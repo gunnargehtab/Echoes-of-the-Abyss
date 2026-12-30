@@ -1062,7 +1062,11 @@ export class PerspectiveView {
   private mapId: string | null = null;
   /** The map the ground standing was built for: its stones' scours trail from that map's current. */
   private groundMapId: string | null = null;
-  /** Whether it was built for High, whose ground is another mesh over another bake. */
+  /**
+   * Whether `applyGraphicsQuality` last stood the ground, roofs and props for
+   * High. Losing the context turns `high` off and leaves them standing, so the
+   * two part until it next runs (#2427).
+   */
   private groundHigh = false;
   /** The skins of the session a launch is on its way to (`prepareGround`), or null. */
   private ahead: SkinsAhead | null = null;
@@ -1996,7 +2000,11 @@ export class PerspectiveView {
     publishGraphicsQualityStatus(this.qualityState);
     // At Low the water is the backdrop's; at High the composite adds it.
     this.backdrop.mesh.visible = !this.high.on;
-    if (this.high.on === was) return;
+    // Two reasons to stand the scene again: High has just gone on or off, as it
+    // comes on at a restore, after a loss that took its targets; or the scene is
+    // still High's, because a lost context had turned High off already.
+    if (this.high.on === was && this.high.on === this.groundHigh) return;
+    this.groundHigh = this.high.on;
     // A wreck is drawn from the template of the quality it was lost at, and goes with it.
     this.wrecks.clear();
     this.models.setWorldPass(this.high.on);
@@ -2210,7 +2218,8 @@ export class PerspectiveView {
 
   /**
    * Whether this ground is the one standing, cell for cell, on the seed it was
-   * built on, for the map and the quality it was built for. A ground a mission has written
+   * built on, for the map it was built for. A change of quality builds it itself
+   * (`applyGraphicsQuality`). A ground a mission has written
    * since the join is built again, on the seed the room's opening ground gives
    * (`refreshGroundCache`). A placed view's surround is its region's, which
    * moves only with no ground standing (`rehome`), so the cells answer for the
@@ -2223,7 +2232,6 @@ export class PerspectiveView {
       a.length === b.length && a.every((v, i) => v === b[i]);
     return (
       this.groundMapId === this.mapId &&
-      this.groundHigh === this.high.on &&
       now.cols === terrain.cols &&
       now.cellM === terrain.cellM &&
       same(now.floor, terrain.floor) &&
@@ -4201,7 +4209,6 @@ export class PerspectiveView {
     const terrain = this.terrain;
     this.disposeGround();
     this.groundMapId = this.mapId;
-    this.groundHigh = this.high.on;
 
     // The grid gives the ground its shape; the seabed bake gives it its skin.
     // One texture, one geometry, one draw call — the lighting is already in

@@ -2142,36 +2142,122 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
-  it('builds the same ground again at another quality, after a lost context hid the change (#2427)', async () => {
+  it('stands Low’s ground after Low is picked under a lost context, and keeps it when the room sends it again (#2427)', async () => {
     const world = await boot();
     try {
-      type Probes = {
-        __perspectiveQuality: (quality: 'low' | 'high') => string;
-        __perspectiveProbe: () => { ground: { eroded: boolean } };
-        __perspectiveSeabedM: (x: number, z: number) => number;
-      };
+      type Probes = { __perspectiveQuality: (quality: 'low' | 'high') => string };
       const probes = (globalThis as unknown as { window: Probes }).window;
       const meshes = (perCell: number) => {
         world.frame(1);
-        let found = 0;
+        const found: Object3D[] = [];
         world.gl.lastScene?.traverse((object) => {
           const { geometry } = object as Mesh;
           const vertices = (COLS * perCell + 1) * (ROWS * perCell + 1);
-          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices) found++;
+          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices)
+            found.push(object);
         });
         return found;
       };
       world.conn.setMap('kelp-labyrinth');
       assert.equal(probes.__perspectiveQuality('high'), 'high');
-      assert.ok(meshes(ERODED_VERTS_PER_CELL) > 0, "the premise: High's ground stands");
+      assert.ok(meshes(ERODED_VERTS_PER_CELL).length > 0, "the premise: High's ground stands");
       world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
       world.conn.setGraphicsQuality('low');
       world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      assert.equal(meshes(ERODED_VERTS_PER_CELL).length, 0, "High's ground was kept at Low");
+      const low = meshes(VERTS_PER_CELL);
+      assert.ok(low.length > 0, "Low's ground stands");
       // The room sends the ground it sent before: a reconnection does.
       world.conn.setTerrain(cannedTerrain());
-      assert.equal(meshes(ERODED_VERTS_PER_CELL), 0, "High's ground was kept at Low");
-      assert.ok(meshes(VERTS_PER_CELL) > 0);
+      const again = meshes(VERTS_PER_CELL);
+      assert.ok(
+        again.length === low.length && again.every((mesh, i) => mesh === low[i]),
+        'and is not built twice'
+      );
     } finally {
+      world.teardown();
+    }
+  });
+
+  it('draws the whole scene at the quality it reports once a lost context is back (#2427)', async () => {
+    // Losing the context turns High off, so a view that asked only whether High
+    // had just changed kept High's ground and props under a frame drawn at Low.
+    type Probes = {
+      __perspectiveProbe: () => { graphicsQuality: { drawn: string; groundBytes: number } };
+    };
+    // The clock is held, so no contact or hit runs out between two readings.
+    const now = performance.now();
+    const clock = mock.method(performance, 'now', () => now);
+    const world = await boot();
+    const { gl, conn } = world;
+    try {
+      const probe = () =>
+        (globalThis as unknown as { window: Probes }).window.__perspectiveProbe().graphicsQuality;
+      /** What stands in the scene: each draw by its kind, its program and its layer. */
+      const standing = () => {
+        world.frame(3);
+        const draws: string[] = [];
+        gl.lastScene!.traverse((object) => {
+          const { material } = object as Mesh;
+          if (material === undefined) return;
+          for (const m of [material].flat()) {
+            draws.push([object.type, object.layers.mask, m.customProgramCacheKey()].join('|'));
+          }
+        });
+        return draws.sort();
+      };
+      const lose = () => {
+        gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+        // A lost context answers null to every parameter it is asked for.
+        gl.context.maxSamples = 0;
+      };
+      const restore = (samples = 4) => {
+        gl.context.maxSamples = samples;
+        gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      };
+      conn.setGraphicsQuality('high');
+      const high = standing();
+      conn.setGraphicsQuality('low');
+      const low = standing();
+      assert.notDeepEqual(low, high, 'the premise: the two qualities stand different scenes');
+
+      const cases: [string, 'low' | 'high', () => void, string][] = [
+        ['Low picked while lost', 'high', () => conn.setGraphicsQuality('low'), 'low'],
+        ['High picked while lost', 'low', () => conn.setGraphicsQuality('high'), 'high'],
+        ['nothing picked at High', 'high', () => {}, 'high'],
+        ['nothing picked at Low', 'low', () => {}, 'low'],
+        [
+          'Low picked and taken back',
+          'high',
+          () => {
+            conn.setGraphicsQuality('low');
+            conn.setGraphicsQuality('high');
+          },
+          'high',
+        ],
+      ];
+      for (const [when, before, change, drawn] of cases) {
+        conn.setGraphicsQuality(before);
+        lose();
+        change();
+        restore();
+        assert.equal(probe().drawn, drawn, when);
+        assert.deepEqual(standing(), drawn === 'high' ? high : low, when);
+        assert.equal(probe().groundBytes > 0, drawn === 'high', `${when}: the lit ground's pixels`);
+      }
+
+      // The choice stands, and the context that came back cannot draw it.
+      conn.setGraphicsQuality('high');
+      lose();
+      restore(1);
+      assert.equal(probe().drawn, 'unavailable: fewer than 4 samples');
+      assert.deepEqual(standing(), low, 'a restored context that refuses High');
+      lose();
+      restore();
+      assert.equal(probe().drawn, 'high');
+      assert.deepEqual(standing(), high, 'and one that takes it again');
+    } finally {
+      clock.mock.restore();
       world.teardown();
     }
   });
