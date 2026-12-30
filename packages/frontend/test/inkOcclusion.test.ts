@@ -36,6 +36,7 @@ import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import {
   columnsFor,
   COLUMNS_LONG,
+  glassSpan,
   InkOcclusion,
   modelColumns,
   rayMeetsColumns,
@@ -208,6 +209,41 @@ describe('InkOcclusion', () => {
     ink.begin(camera, 1280, 720);
     ink.add(modelColumns(boxRoot(40, 0)), new Matrix4().makeTranslation(5, 0, 0));
     assert.equal(ink.end(), first + 1);
+  });
+});
+
+describe('glassSpan', () => {
+  const camera = new PerspectiveCamera(40, 1280 / 720, 10, 60_000);
+  camera.position.set(0, 100, 300);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld(true);
+  const span: [number, number] = [0, 0];
+  const cut = (from: Vector3, to: Vector3) => glassSpan(camera, 1280, 720, from, to, span);
+  /** How far off the glass the point at `t` along the segment is drawn, in pixels. */
+  const off = (from: Vector3, to: Vector3, t: number): number => {
+    const p = new Vector3().lerpVectors(from, to, t).project(camera);
+    const x = ((p.x + 1) / 2) * 1280;
+    const y = ((1 - p.y) / 2) * 720;
+    return Math.max(-x, x - 1280, -y, y - 720);
+  };
+
+  it('takes the whole of a segment on the glass, and none of one beside it', () => {
+    assert.equal(cut(new Vector3(-20, 0, 0), new Vector3(20, 0, 0)), true);
+    assert.deepEqual(span, [0, 1]);
+    assert.equal(cut(new Vector3(-900, 0, 0), new Vector3(-900, 0, -40)), false);
+  });
+
+  // The near end is a few metres from the eye and the far one 2 km out, so a
+  // cut taken along the screen line would land far from this one.
+  it('cuts a segment running away from the eye just past the edge it crosses', () => {
+    const near = new Vector3(-60, 60, 260);
+    const far = new Vector3(600, 0, -1700);
+    assert.ok(off(near, far, 0) > 100, 'the near end is well off the glass');
+    assert.equal(cut(near, far), true);
+    assert.ok(span[0] > 0 && span[1] === 1);
+    assert.ok(Math.abs(off(near, far, span[0]) - 8) < 1e-6, 'eight pixels past the edge');
+    assert.equal(cut(far, near), true);
+    assert.ok(span[0] === 0 && Math.abs(off(far, near, span[1]) - 8) < 1e-6, 'from either end');
   });
 });
 
@@ -495,6 +531,34 @@ describe('the chart behind a model', () => {
           assert.ok(off > 0.5, `(${p.sx}, ${p.sy}) is hidden, and ${off} px off a line`);
         else assert.ok(off < 0.01, `(${p.sx}, ${p.sy}) is in sight, and ${off} px off its line`);
       }
+    } finally {
+      teardown();
+    }
+  });
+
+  // From low beside a base a ring runs on for thousands of pixels past the
+  // frame, and nineteen in twenty of the walk's tests were out there (#2401).
+  it('tests a ring only where it is on the glass', async () => {
+    const { conn, asked, frame, ring, teardown } = await boot();
+    try {
+      const at = cannedSnapshot().structures.find((s) => s.id === 21)!;
+      conn.focusWorld(at.x, at.y, 250);
+      frame();
+      let taken = 0;
+      let far = 0;
+      const project = conn.projectHeight.bind(conn);
+      mock.method(conn, 'projectHeight', (...args: Parameters<typeof project>) => {
+        const p = project(...args);
+        taken++;
+        far = Math.max(far, -p.x, p.x - 1280, -p.y, p.y - 720);
+        return p;
+      });
+      // Out to where the ring only grazes the frame, and one wholly past it.
+      for (const radius of [120, 240, 400]) ring(at.x, at.y, radius);
+      assert.ok(taken > 50, `some of a ring is on the glass (${taken} tests)`);
+      // The margin a stroke's width needs, and one step of the walk past it.
+      assert.ok(far < 30, `and none is tested past it (${far} px)`);
+      assert.ok(asked.length > 0);
     } finally {
       teardown();
     }

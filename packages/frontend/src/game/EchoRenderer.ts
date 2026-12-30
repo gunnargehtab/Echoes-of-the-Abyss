@@ -2604,6 +2604,8 @@ export class EchoRenderer {
   private projectNext = 0;
   /** Scratch for `clipSegment`'s two parameters, consumed at once. */
   private readonly clipSpan: [number, number] = [0, 0];
+  /** Scratch for `penTo`'s stretch on the glass: `clipSpan` is in use around it. */
+  private readonly walkSpan: [number, number] = [0, 0];
   /**
    * The pen a ground-lying run is traced with (`penTo`): whether a line is
    * open, whether the last point projected (so the next segment is tested
@@ -3934,6 +3936,11 @@ export class EchoRenderer {
    * hiding it. Every sample used to be stroked: beside a base, where the
    * models' boxes fill the screen, Pixi was building thousands of 2 px lines
    * a frame.
+   *
+   * Nor is a sample taken off the glass, where no break can be seen: from low
+   * beside a base, nineteen in twenty of them were (#2401). A model the eye
+   * stands near has no screen box but the whole plane, and a ring 2,400 m out
+   * runs on for thousands of pixels past the frame.
    */
   private penTo(g: Graphics, x: number, y: number, depthM: number | null): void {
     const pen = this.pen;
@@ -3951,7 +3958,12 @@ export class EchoRenderer {
     let owed = false;
     let owedX = 0;
     let owedY = 0;
-    if (pen.held && conn.inkCrosses(pen.sx, pen.sy, sx, sy)) {
+    const span = this.walkSpan;
+    if (
+      pen.held &&
+      conn.inkCrosses(pen.sx, pen.sy, sx, sy) &&
+      conn.inkSpan(pen.x, pen.wy, pen.y, x, wy, y, span)
+    ) {
       const x0 = pen.x;
       const y0 = pen.y;
       const wy0 = pen.wy;
@@ -3959,7 +3971,11 @@ export class EchoRenderer {
         OCCLUSION_STEPS_MAX,
         Math.ceil(Math.hypot(sx - pen.sx, sy - pen.sy) / OCCLUSION_STEP_PX)
       );
-      for (let k = 1; k < steps; k++) {
+      // From the sample at or before the glass to the one at or past it, so a
+      // run that starts or ends off the glass does so out of sight.
+      const first = Math.max(1, Math.floor(span[0] * steps));
+      const last = Math.min(steps - 1, Math.ceil(span[1] * steps));
+      for (let k = first; k <= last; k++) {
         const t = k / steps;
         const qx = x0 + (x - x0) * t;
         const qy = y0 + (y - y0) * t;

@@ -20,6 +20,7 @@ import {
   Matrix4,
   Mesh,
   Vector3,
+  Vector4,
   type BufferGeometry,
   type Material,
   type Object3D,
@@ -149,6 +150,53 @@ export function modelColumns(root: Object3D): ModelColumns {
     }
   });
   return { box, cols, rows, cellX, cellZ, low, high };
+}
+
+const SPAN_FROM = new Vector4();
+const SPAN_TO = new Vector4();
+
+/**
+ * How far past the glass a traced line is still walked, in CSS pixels: wider
+ * than any line is stroked, so a break the walk leaves out shows no edge.
+ */
+const GLASS_MARGIN_PX = 8;
+
+/**
+ * The part of a world segment drawn on the glass, as the two parameters along
+ * it, or false when none is. Both ends are in front of the eye. Taken in clip
+ * space, where an edge of the glass is a plane and a parameter along the world
+ * line is one along the clipped line too, as one along the screen line is not.
+ */
+export function glassSpan(
+  camera: PerspectiveCamera,
+  width: number,
+  height: number,
+  from: Vector3,
+  to: Vector3,
+  out: [number, number]
+): boolean {
+  const a = SPAN_FROM.set(from.x, from.y, from.z, 1);
+  const b = SPAN_TO.set(to.x, to.y, to.z, 1);
+  a.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+  b.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+  const mx = 1 + (2 * GLASS_MARGIN_PX) / width;
+  const my = 1 + (2 * GLASS_MARGIN_PX) / height;
+  let t0 = 0;
+  let t1 = 1;
+  for (let edge = 0; edge < 4; edge++) {
+    // How far inside the edge each end stands.
+    const p = edge === 0 ? a.x : edge === 1 ? -a.x : edge === 2 ? a.y : -a.y;
+    const q = edge === 0 ? b.x : edge === 1 ? -b.x : edge === 2 ? b.y : -b.y;
+    const m = edge < 2 ? mx : my;
+    const inA = m * a.w + p;
+    const inB = m * b.w + q;
+    if (inA < 0 && inB < 0) return false;
+    if (inA < 0) t0 = Math.max(t0, inA / (inA - inB));
+    else if (inB < 0) t1 = Math.min(t1, inA / (inA - inB));
+  }
+  out[0] = t0;
+  out[1] = t1;
+  return t0 <= t1;
 }
 
 /** One model in this frame: its columns, where it stands and its screen box. */

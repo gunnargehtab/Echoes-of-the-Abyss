@@ -303,7 +303,7 @@ import { LAMP_HALO } from './lampHalo.ts';
 import { publishLampHaloStatus } from './lampHaloStatus.ts';
 import { gatherHaloSplats } from './haloSource.ts';
 import { ChromaticSplit } from './chromaticSplit.ts';
-import { columnsFor, InkOcclusion } from './inkOcclusion.ts';
+import { columnsFor, glassSpan, InkOcclusion } from './inkOcclusion.ts';
 import { FURNITURE_OUTLINE_ALPHA } from './ladder.ts';
 import { FaunaStipple } from './faunaStipple.ts';
 import { DREAM_LOOP } from './dreamLoop.ts';
@@ -554,6 +554,9 @@ interface LeftBehind {
  * GC part of the frame budget.
  */
 const PROJECT_TMP = new Vector3();
+/** The two ends of a chart line's segment (`inkSpan`), consumed at once. */
+const SPAN_A = new Vector3();
+const SPAN_B = new Vector3();
 /**
  * More scratch, for the same reason (#432): `resolveGround` runs per pointer
  * event, `groundQuad` and `applyCamera` per frame, and each used to allocate
@@ -2919,6 +2922,29 @@ export class PerspectiveView {
   /** Whether the screen segment between two projected points crosses a model's screen box. */
   inkCrosses(ax: number, ay: number, bx: number, by: number): boolean {
     return this.ink.size > 0 && this.ink.crosses(ax, ay, bx, by);
+  }
+
+  /**
+   * The part of a world segment drawn on the glass, as `glassSpan` has it: the
+   * part the chart's occlusion walk need look at. Heights are world heights.
+   */
+  inkSpan(
+    x0: number,
+    worldY0: number,
+    y0: number,
+    x1: number,
+    worldY1: number,
+    y1: number,
+    out: [number, number]
+  ): boolean {
+    return glassSpan(
+      this.camera,
+      this.viewWidth,
+      this.viewHeight,
+      SPAN_A.set(x0, worldY0, y0),
+      SPAN_B.set(x1, worldY1, y1),
+      out
+    );
   }
 
   /**
