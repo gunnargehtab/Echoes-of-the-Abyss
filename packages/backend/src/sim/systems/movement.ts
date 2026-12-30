@@ -195,7 +195,8 @@ function steerPoint(
         crowdTick: -Infinity,
         nearestOrderM: Infinity,
         nearestOrderTick: tick,
-        edgeDepthM: NaN,
+        // Ordered from so near, it has been at its place already (`isDone`).
+        edgeDepthM: Math.hypot(tx - px, ty - py) <= MOVEMENT.ARRIVAL_EPSILON_M ? depthM : NaN,
         edgeTicks: 0,
         detour: [],
       };

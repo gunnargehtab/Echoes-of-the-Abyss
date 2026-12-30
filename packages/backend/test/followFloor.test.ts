@@ -1309,6 +1309,18 @@ describe('an order ends over its place’s own ground (#2428)', () => {
     assert.equal(MoveOrder.active[eid], 0, 'combat sent it off again');
   });
 
+  it('nor one shoved off on the first tick of its order, given within 5 m of the place', () => {
+    let ticks = 0;
+    const each = (m: Match, eid: number): void => {
+      if (++ticks > 1) return;
+      assert.ok(shortOfIt(m, eid) && MoveOrder.active[eid], 'the premise: it is to be carried');
+      Position.y[eid] = to[1] - 30;
+      m.setEngineOff(0, eid, true);
+    };
+    const { m } = ended(rift, scout, [to[0], to[1] - 4], to, { each });
+    assert.ok(m.world.tick < 10, `it took ${m.world.tick} ticks to end`);
+  });
+
   for (const [mapId, kind, at, place] of [
     [rift, scout, [372, 1682], [899.4, 1754.3]],
     [rift, UnitKind.Cruiser, [4146, 3104], [3253, 3619.5]],
