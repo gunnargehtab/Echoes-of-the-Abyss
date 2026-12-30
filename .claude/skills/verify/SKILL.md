@@ -23,7 +23,7 @@ Run every row that applies.
 | Simulation, missions, combat | The backend test file, alone: `npm -w packages/backend exec -- node --import tsx --test test/<file>.test.ts` |
 | The room, the wire, an HTTP route | Its backend test file, and [`run-game`](../run-game/SKILL.md)'s default drive, which joins a real room and fails on any console error |
 | Anything rendered, HUD or world | A screenshot through [`run-game`](../run-game/SKILL.md), against a real match |
-| A look | `dev-loop`'s "Look work": three frames beside the target frame, one clip, and Low's frame unchanged, which a change to gate 4's recolour does not owe |
+| A look | `dev-loop`'s "Look work": three frames beside the target frame, one clip, and a control frame left unchanged, which a change to gate 4's recolour does not owe |
 | A shader on a material already drawn | Frames at `tools/render-stack/capture.mjs`' four cameras, on and off, and gate 6's queued `avgGpuMs` from an unpaced run on the named GPU, owed on the collective GPU issue (`dev-loop`, "Look work") |
 | A screen, a panel, a control | Its frontend test, plus the accessibility path (`docs/ui-ux.md` §11) |
 | A hull, structure or prop | [`hull-intake`](../hull-intake/SKILL.md)'s bake and report; for an existing model, `node tools/hull-models/diff.mjs <slug>`, the lit sheet `node tools/hull-renders/inspect.mjs <slug> --before <base-sha>` and the sweep `node tools/hull-models/contacts.mjs <slug>` |

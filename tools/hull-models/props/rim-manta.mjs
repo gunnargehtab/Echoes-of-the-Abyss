@@ -1,6 +1,6 @@
 /**
  * The rim manta — 18 m of footprint, the one body of the free-water crater
- * that the High graphics quality alone stands (#1867, part of #1637): a
+ * seen from below (#1867, part of #1637): a
  * manta gliding over the rim, read from below. The owner named its target
  * in session on 21 November 2026, a photograph of a manta's belly against
  * the light (docs/screenshots/issue-1867/target-manta.jpg), and took three
@@ -10,7 +10,7 @@
  * variant of ENV STYLE, not an animal of the bestiary: no SIG, no entity,
  * no collision, nothing lit.
  *
- * "Crater rim approach, suspended, High alone | env-rim-manta | 18 m |
+ * "Crater rim approach, suspended | env-rim-manta | 18 m |
  * 2.04 m | ≤ 4,000 | none" (docs/asset-prompts-3d.md, Block 4). Two
  * materials, `fish_belly` on the underside's skin and `fish_flank` on
  * everything else, the flank at 0.199 of the belly's linear luminance;
@@ -20,7 +20,7 @@
  * wingspan, across z; the whole is 16.00 m long from the lobes' ends to
  * the tail's, so the span is what `settle` holds and what the runtime
  * scales by. The 4,000 is over the registry's 800 fence as the kelp
- * stand's 9,000 is: one body near the eye at High, whose facets carry its
+ * stand's 9,000 is: one body near the eye, whose facets carry its
  * curvature (the author's call on #1867, waiting on the owner).
  *
  * Authored as a formula rather than ported: there is no export, as the

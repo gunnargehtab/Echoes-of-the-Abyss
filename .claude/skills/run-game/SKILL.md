@@ -284,11 +284,10 @@ node .claude/skills/run-game/scripts/drive.mjs --headed --channel msedge \
 ```
 
 #974's paired set: home, close, low and survey cameras on the own force, each held for at
-least 240 frames of both painters and asserted against gate 6's environment budget, and
-its call and triangle budgets on a frame drawn at Low. The run draws the stored quality,
-High by default since #2175; `SETTINGS_JSON='{"graphicsQuality":"low"}'` takes Low. `readings.json` lands beside the frames: the renderer string, whether
-it is a software one, the viewport, and each camera's whole probe, `look`, `toneMapping`
-and `environmentBytes` included, so a frame says which lighting path drew it. Use a map's
+least 240 frames of both painters and asserted against gate 6's environment budget.
+`readings.json` lands beside the frames: the renderer string, whether it is a software one,
+the viewport, and each camera's whole probe, its calls and triangles, `look`, `toneMapping`
+and `environmentBytes` included, so a frame says what it cost and how it was lit. Use a map's
 real id: an unknown `?map=` boots the default map without a word. The tutorial is
 `?mission=prologue-sorrowgate`, and a before set is the same script against servers at the
 base commit. Its header says what each millisecond field measures. It holds the fleet at

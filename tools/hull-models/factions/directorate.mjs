@@ -358,7 +358,7 @@ export const ink = {
 };
 
 /**
- * The navy's shell in relief, worn at the High graphics quality (#2248;
+ * The navy's shell in relief, worn by an own hull or yard (#2248;
  * surface.mjs draws it, surfaces.mjs writes it into the client's assets, and
  * docs/art-direction.md, "A navy's surface", says how a hull wears one without a
  * layout). The numbers its table prints are SPEC and the rest TUNABLE. One image for both

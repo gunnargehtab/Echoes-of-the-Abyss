@@ -16,8 +16,8 @@ unchanged. What changes is what a round is graded against.
   brief may explain the frame; it never replaces it.
 - **The frame comes before the SPEC.** Build to a frame the owner accepts, then write the
   look's numbers into `docs/` from it, in the pull request that promotes it. Until then they
-  are TUNABLE, live behind the High graphics quality (`docs/graphics-standards.md` gate 6)
-  unless the look changes gate 4's recolour ("Low does not move", below), and the doc says
+  are TUNABLE and live in every match, since there is one graphics standard
+  (`docs/graphics-standards.md` gate 6), and the doc says
   the look is in development. This does not reach the laws: what no look may do is in
   `docs/art-direction.md`, "Two layers, two laws", and changing that is still a doc first
   and the owner's call.
@@ -31,11 +31,12 @@ unchanged. What changes is what a round is graded against.
   taken on a real GPU. A software rasteriser's frames may guide a round; they are labelled
   so and never offered for acceptance. Colour-vision palettes, reduced motion and the GPU
   station table run once, at promotion.
-- **Low does not move.** Each increment shows the Low quality's frame unchanged at the same
-  cameras, as its non-target control. One look is excepted: a change to gate 4's recolour,
-  which Low, High and the chart's sprites share, moves both qualities, says so in its pull
-  request and owes no unchanged Low frame (#2161).
-- **A claim a script can measure carries the script.** Low's frame unchanged is a pixel
+- **The control does not move.** Each increment names a frame it should not reach, such as
+  another map or the campaign board's chart, and shows it unchanged at the same
+  cameras. One look is excepted: a change to gate 4's recolour,
+  which every hull shares, says so in its pull
+  request and owes no such frame (#2161).
+- **A claim a script can measure carries the script.** A frame unchanged is a pixel
   difference from `main` at the same camera, beside two takes of `main` for the noise. A
   cost is gate 6's reading, and an edge is a profile across it. The difference and the
   profile are `tools/render-stack/framediff.mjs`, not a script of the round's own: `--floor`

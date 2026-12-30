@@ -9,7 +9,7 @@
  *
  * At capture.mjs's four cameras it reads:
  * - the near-black share: the conn canvas alone (readPixels inside the frame
- *   that drew it, as fog.mjs does) and the composited frame with the HUD,
+ *   that drew it, since it keeps no drawing buffer) and the composited frame with the HUD,
  *   each as the share of pixels whose encoded luma is under 5, 10 and 20 %.
  *   style-neon-noir.md asks 85–90 % near-black and names no threshold, so
  *   three are reported rather than one chosen;

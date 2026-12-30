@@ -1,8 +1,8 @@
 /**
  * #974's paired cameras, as a run-game `--steps` module: four held views of a
- * live match with the HUD on, gate 6's counts asserted at each (or logged, with
- * OVER_BUDGET=record), the own hulls and structures on screen counted, and the
- * probe saved as readings.json beside the frames.
+ * live match with the HUD on, the own hulls and structures on screen counted,
+ * and the probe saved as readings.json beside the frames. Its calls and
+ * triangles are in the probe: gate 6 reports them and caps the frame's time.
  *
  *   node .claude/skills/run-game/scripts/drive.mjs --headed --channel msedge \
  *     --url 'http://localhost:5173/?map=ventfront-divide' --out <dir> \
@@ -10,10 +10,6 @@
  *
  * `?mission=prologue-sorrowgate` is the tutorial, and a pair is two revisions
  * captured into two <dir>s; `VIEW_DPR=1.5` takes gate 6's second pixel ratio.
- * The quality is the stored setting's, High by default since #2175:
- * `SETTINGS_JSON='{"graphicsQuality":"low"}'` takes Low. Low's limits on calls and
- * triangles are the ones the probe reports (`LOW_GRAPHICS`), asserted only on a
- * frame drawn at Low; at High gate 6 reports the counts and does not cap them.
  * Headed, because headless Chromium may rasterise through SwiftShader on a
  * machine with a GPU (drive.mjs), and `software` records when it did: that
  * frame time is the rasteriser's, not the scene's. connMs and overlayMs are
@@ -41,12 +37,6 @@ import { dirname, join } from 'node:path';
 
 /** halo-cost.mjs's load: about 3.6 ms on the named GPU (gpuQueueLoad.ts). */
 const QUEUE_STEPS = Number(process.env.QUEUE_STEPS ?? 12000);
-/**
- * OVER_BUDGET=record logs a breach of gate 6's counts instead of failing on
- * it: a frame measured because it breaches them, the berth ceiling's (#1027),
- * is evidence. The breaches land in readings.json either way.
- */
-const OVER_BUDGET = process.env.OVER_BUDGET === 'record';
 
 export default async ({ page, shot }) => {
   await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked > 0);
@@ -121,21 +111,6 @@ export default async ({ page, shot }) => {
       // a software one that read some would be quoted.
       assert.equal(probe.gpuTimer, software ? 'software' : 'timing', `${name}: GPU timer`);
     }
-    const breaches = [];
-    // Absent before #1801, when every frame was Low's.
-    const quality = probe.graphicsQuality;
-    const low = quality?.drawn !== 'high';
-    // Low's limits are the client's own (`LOW_GRAPHICS`), so a pair of revisions is each held to
-    // the gate it was built under. A client before #2319 reports none, and these were its two.
-    const { frameCallBudget = 150, frameTriangleBudget = 400000 } = quality ?? {};
-    if (low && probe.drawCalls > frameCallBudget) {
-      breaches.push(`${name}: draw budget (${probe.drawCalls} of ${frameCallBudget})`);
-    }
-    if (low && probe.triangles > frameTriangleBudget) {
-      breaches.push(`${name}: triangle budget (${probe.triangles} of ${frameTriangleBudget})`);
-    }
-    if (OVER_BUDGET) breaches.forEach((breach) => console.log(`BREACH ${breach}`));
-    else assert.deepEqual(breaches, [], 'gate 6');
     // Null before 33af0f74, so a baseline capture of 1df288a still runs.
     const onScreen = await page.evaluate(() => {
       if (typeof window.__perspectiveLamps !== 'function') return null;
@@ -148,7 +123,7 @@ export default async ({ page, shot }) => {
     // Absent before #974, so a baseline capture of 1df288a still runs.
     assert.ok((probe.environmentBytes ?? 0) < 2 ** 20, `${name}: environment over 1 MiB (gate 6)`);
     dir = dirname(await shot(name));
-    readings.push({ name, probe, queued: null, onScreen, breaches });
+    readings.push({ name, probe, queued: null, onScreen });
   }
   if (queueable && readings.some(({ probe }) => probe.gpuTimer === 'timing')) {
     await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), QUEUE_STEPS);
@@ -187,7 +162,7 @@ export default async ({ page, shot }) => {
     }
     await page.evaluate(() => window.__perspectiveGpuQueue(0));
   }
-  const record = { renderer, software, unpaced, halo, viewport, overBudget: OVER_BUDGET, readings };
+  const record = { renderer, software, unpaced, halo, viewport, readings };
   writeFileSync(join(dir, 'readings.json'), JSON.stringify(record, null, 2) + '\n');
   console.log(JSON.stringify(record));
 };
