@@ -20,6 +20,7 @@ import {
   Health,
   MoveOrder,
   Position,
+  Posture,
   Pressure,
   SilentRunning,
 } from '../src/sim/components.ts';
@@ -1210,4 +1211,125 @@ describe('no climb ends under a roof (#2394)', () => {
     assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
     assert.ok(trip.dives <= 1, `it began ${trip.dives} dives`);
   });
+});
+
+describe('an order ends over its place’s own ground (#2428)', () => {
+  /** A lone hull at the clearance, sent along the floor: the match and the hull, its order ended. */
+  function ended(
+    mapId: string,
+    kind: UnitKind,
+    [x, y]: readonly [number, number],
+    [tx, ty]: readonly [number, number],
+    how: { silent?: boolean; attack?: boolean; each?: (m: Match, eid: number) => void } = {}
+  ) {
+    const m = new Match((mapById(mapId) ?? missionMapById(mapId))!, { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const { terrain } = m.world;
+    const depth = terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+    const eid = spawnUnit(m.world, { kind, slot: 0, faction: Faction.Directorate, x, y, depth });
+    // Where it ends is the subject, not what the deep does to a hull rated short of it.
+    Health.hp[eid] = Health.max[eid] = 1e9;
+    if (how.silent === true) m.setSilentRunning(0, eid, true);
+    if (how.attack === true) m.orderAttackMove(0, eid, tx, ty, false, terrain.floorAt(tx, ty));
+    else m.orderMove(0, eid, tx, ty, false, terrain.floorAt(tx, ty));
+    for (let t = 0; t < 600 && (MoveOrder.active[eid] || Posture.engage[eid]);) {
+      m.update(STEP_MS);
+      how.each?.(m, eid);
+      t += 1 / SIM.TICK_HZ;
+    }
+    assert.equal(MoveOrder.active[eid], 0, 'its order is still open');
+    const endsM = terrain.floorAt(Position.x[eid]!, Position.y[eid]!);
+    return { m, eid, endsM, placeM: terrain.floorAt(tx, ty) };
+  }
+
+  it('a Cruiser sent up onto a shelf’s edge ends on the shelf, not over the deep at its foot', () => {
+    const from = [4930, 2513] as const;
+    const { m, eid, endsM } = ended('ventfront-divide', UnitKind.Cruiser, from, [2251, 4373]);
+    assert.equal(endsM, 380);
+    advance(m, 60);
+    assert.ok(Math.abs(Position.depth[eid]! - 350) <= EPS, `at ${Position.depth[eid]} m`);
+  });
+
+  const scout = UnitKind.LightScout;
+  // From one 1,400 m shelf of the Rift to 2 m inside the next, with 2,900 m of water between.
+  const rift = 'abyssal-rift-corridor';
+  const [from, to] = [[2976, 1898] as const, [3071, 3502] as const];
+
+  it('a silent scout level with its shelf reaches it over the deep, and stays silent', () => {
+    const { m, eid, endsM } = ended(rift, scout, from, to, { silent: true });
+    assert.equal(endsM, 1400);
+    advance(m, 60);
+    assert.ok(Math.abs(Position.depth[eid]! - 1370) <= EPS, `at ${Position.depth[eid]} m`);
+    assert.equal(SilentRunning.active[eid], 1, 'it sank beside the shelf, and was heard');
+  });
+
+  /** Whether the hull is within the arrival distance of its place, and not over its ground. */
+  const shortOfIt = (m: Match, eid: number): boolean => {
+    const [x, y] = [Position.x[eid]!, Position.y[eid]!];
+    return Math.hypot(x - to[0], y - to[1]) <= 5 && m.world.terrain.floorAt(x, y) !== 1400;
+  };
+
+  it('and so does an attack-move, though a fight stops it a metre short', () => {
+    let stopped = false;
+    const each = (m: Match, eid: number): void => {
+      if (stopped || !shortOfIt(m, eid)) return;
+      stopped = true;
+      MoveOrder.active[eid] = 0; // as `combatSystem` halts a hull in range
+    };
+    const { endsM } = ended(rift, scout, from, to, { attack: true, each });
+    assert.ok(stopped, 'the premise: it was stopped over the deep');
+    assert.equal(endsM, 1400);
+  });
+
+  it('but a hull held in the last metres does not keep its order open', () => {
+    let cutTick = 0;
+    const each = (m: Match, eid: number): void => {
+      if (cutTick !== 0 || !shortOfIt(m, eid)) return;
+      cutTick = m.world.tick;
+      m.setEngineOff(0, eid, true);
+    };
+    const { m, endsM } = ended(rift, scout, from, to, { each });
+    assert.notEqual(cutTick, 0, 'the premise: its engine was cut over the deep');
+    assert.equal(endsM, 2900);
+    const seconds = (m.world.tick - cutTick) / SIM.TICK_HZ;
+    assert.ok(seconds < 60, `it took ${seconds.toFixed(0)} s to end`);
+  });
+
+  for (const mapId of ['ventfront-divide', rift, 'kelp-labyrinth', 'banding-ground']) {
+    it(`wherever a lone hull is sent just inside an edge: ${mapId}`, () => {
+      const map = (mapById(mapId) ?? missionMapById(mapId))!;
+      const terrain = terrainFor(map);
+      const { cellM } = terrain;
+      const rng = new Rng(2428);
+      const inMap = (x: number, y: number) =>
+        Math.min(x, y, map.widthM - x, map.heightM - y) > cellM && terrain.ceilingAt(x, y) === 0;
+      const kinds = [UnitKind.LightScout, UnitKind.Corvette, UnitKind.Cruiser];
+      const off: string[] = [];
+      for (let sent = 0; sent < 20;) {
+        // A place 0.5 to 4.5 m inside one side of a cell, whose neighbour there is deeper or
+        // shallower, and a start anywhere in the half of the map's water beyond that side.
+        const cell = [rng.next() * terrain.cols, rng.next() * terrain.rows].map(Math.floor);
+        const across = Math.floor(rng.next() * 2);
+        const sign = rng.next() < 0.5 ? 1 : -1;
+        const place = cell.map((c) => (c + rng.next()) * cellM);
+        const edgeM = (cell[across]! + (sign > 0 ? 1 : 0)) * cellM;
+        place[across] = edgeM - sign * (0.5 + 4 * rng.next());
+        const beside = [...place];
+        beside[across] = edgeM + sign;
+        const bearing = rng.next() * 2 * Math.PI;
+        const farM = 300 + 2000 * rng.next();
+        const start = [place[0]! + farM * Math.cos(bearing), place[1]! + farM * Math.sin(bearing)];
+        if (sign * (start[across]! - edgeM) < 0) continue;
+        const [px, py] = place as [number, number];
+        const [sx, sy] = start as [number, number];
+        if (!inMap(px, py) || !inMap(sx, sy) || !inMap(beside[0]!, beside[1]!)) continue;
+        if (terrain.floorAt(px, py) === terrain.floorAt(beside[0]!, beside[1]!)) continue;
+        const kind = kinds[sent++ % 3]!;
+        const { endsM, placeM } = ended(mapId, kind, [sx, sy], [px, py]);
+        if (endsM === placeM) continue;
+        off.push(`${UnitKind[kind]} ${start.map(Math.round)} to ${place}: over ${endsM} m`);
+      }
+      assert.deepEqual(off, [], `${off.length} of 20 end over other ground`);
+    });
+  }
 });

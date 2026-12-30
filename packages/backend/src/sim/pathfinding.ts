@@ -157,6 +157,12 @@ export interface PathPlan {
   crowdTick: number;
   nearestOrderM: number;
   nearestOrderTick: number;
+  /**
+   * Of a hull at its place in the plan, but not yet over its ground (`hasMetresToGo`): its
+   * depth a tick ago, and for how many ticks it has been so without climbing or diving.
+   */
+  edgeDepthM: number;
+  edgeTicks: number;
   /** Turns of the way round such a building, x/y interleaved, steered at before the route's. */
   detour: number[];
 }

@@ -121,6 +121,7 @@ function steerPoint(
       plan.noWay = 0;
       plan.held = false;
       plan.nearestOrderM = Infinity;
+      plan.edgeTicks = 0;
       plan.index = 0;
       plan.tick = -MOVEMENT.ROUTE_REVALIDATE_TICKS;
       plan.exhausted = false;
@@ -193,6 +194,8 @@ function steerPoint(
         crowdTick: -Infinity,
         nearestOrderM: Infinity,
         nearestOrderTick: tick,
+        edgeDepthM: NaN,
+        edgeTicks: 0,
         detour: [],
       };
       world.paths.set(eid, plan);
@@ -936,6 +939,37 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
   return ((there && level) || pressing) && distanceM <= Math.sqrt(area / MOVEMENT.CROWD_PACKED);
 }
 
+/**
+ * Whether a hull that follows the floor is over other ground than (x, y) is on (#2428).
+ *
+ * Such a hull lies at the depth of the ground it stops over. A few metres short of a
+ * shelf's edge that is the deep beside it, however near its place it is in the plan.
+ */
+export function offGroundOf(world: SimWorld, eid: number, x: number, y: number): boolean {
+  if (!hasComponent(world, DepthOrder, eid) || DepthOrder.follow[eid] !== 1) return false;
+  const { terrain } = world;
+  return terrain.floorAt(Position.x[eid]!, Position.y[eid]!) !== terrain.floorAt(x, y);
+}
+
+/**
+ * Whether a hull within `ARRIVAL_EPSILON_M` of its place is still to be carried the last
+ * metres, onto its place's ground (docs/systems-depth.md §2, #2428).
+ *
+ * Not where no way leads there: that move ends beside its place. Nor for longer than a hull
+ * at an edge presses on in a crowd, but for the time it climbs or dives: a current, or an
+ * engine cut there, would hold the move open for good.
+ */
+function hasMetresToGo(world: SimWorld, eid: number): boolean {
+  if (!offGroundOf(world, eid, MoveOrder.x[eid]!, MoveOrder.y[eid]!)) return false;
+  const plan = world.paths.get(eid);
+  if (plan === undefined) return true;
+  if (plan.exhausted) return false;
+  const depthM = Position.depth[eid]!;
+  if (depthM === plan.edgeDepthM) plan.edgeTicks++;
+  plan.edgeDepthM = depthM;
+  return plan.edgeTicks < MOVEMENT.CROWD_EDGE_STALLS * MOVEMENT.ROUTE_STALL_TICKS;
+}
+
 /** An attack-move that ended short of its point is over: combat sends a hull back to one left open. */
 function endAttackMove(world: SimWorld, eid: number): void {
   if (!hasComponent(world, Posture, eid) || !Posture.engage[eid]) return;
@@ -969,8 +1003,10 @@ export function movementSystem(world: SimWorld): void {
     const distance = Math.hypot(dx, dy);
 
     const crowded = crowdedOut(world, eid, distance);
-    if (crowded) endAttackMove(world, eid);
-    if (crowded || distance <= MOVEMENT.ARRIVAL_EPSILON_M) {
+    if (crowded || (distance <= MOVEMENT.ARRIVAL_EPSILON_M && !hasMetresToGo(world, eid))) {
+      if (crowded || offGroundOf(world, eid, MoveOrder.x[eid]!, MoveOrder.y[eid]!)) {
+        endAttackMove(world, eid);
+      }
       MoveOrder.active[eid] = 0;
       Velocity.x[eid] = 0;
       Velocity.y[eid] = 0;

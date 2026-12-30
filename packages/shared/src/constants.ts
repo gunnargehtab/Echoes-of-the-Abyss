@@ -3835,7 +3835,10 @@ export const SIM = {
  * serving both would couple two tunings that have no reason to agree.
  */
 export const MOVEMENT = {
-  /** Close enough to a move target to count as arrived, in metres. */
+  /**
+   * Close enough to a move target to count as arrived, in metres. A hull that follows the
+   * floor has to be over its target's own ground as well (docs/systems-depth.md §2, #2428).
+   */
   ARRIVAL_EPSILON_M: 5,
   /**
    * Routing around ground (#431) — TUNABLE throughout. The docs specify what
@@ -3878,7 +3881,9 @@ export const MOVEMENT = {
   CROWD_PACKED: 0.6,
   /**
    * How many times `ROUTE_STALL_TICKS` a hull that follows the floor presses on before its
-   * move ends in a crowd, while part of it is off the ground its place is on.
+   * move ends in a crowd, while part of it is off the ground its place is on. One that is
+   * sent alone gets as long to cross its last metres onto that ground, besides the time it
+   * climbs or dives there (#2428).
    */
   CROWD_EDGE_STALLS: 5,
   /** For how many ticks a hull jostled clear of its crowd is still in it. */
