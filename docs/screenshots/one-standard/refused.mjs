@@ -95,9 +95,13 @@ try {
   console.log('a player with Low stored draws the lit world');
   const given = await orders();
   assert.ok(given > 0, 'the keys give orders in a match');
+  /** The shape the HUD's canvas is cut to, which is none where no dialog stands over it. */
+  const cut = () => page.evaluate(() => getComputedStyle(document.querySelector('.game-host')).clipPath);
+  assert.equal(await cut(), 'none');
   await lose();
   await page.screenshot({ path: `${out}/mid-match.png` });
-  console.log('a context that comes back unable to draw it says so');
+  assert.match(await cut(), /^path/, 'no word of the HUD prints through the notice');
+  console.log('a context that comes back unable to draw it says so, and the HUD is cut to its outline');
   // The match goes on, and nothing under the notice answers: no Tab, no key.
   const before = heard;
   await page.waitForTimeout(5000);

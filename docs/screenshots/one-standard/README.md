@@ -84,8 +84,8 @@ agree on it. The flash, the front, the gas and the silt are the same.
 - **That player's match is lit.**
 - **A display that cannot draw the lit world is told so**, here a browser with `EXT_color_buffer_float` taken away. It asks
   for no seat. The campaign board opens without the Rift behind it, and a mission from it is refused too.
-- **So is one that loses its graphics context in a match** and gets it back without that extension. The match goes on, 50
-  messages in 5 s. Three keys that had sent the room two orders send none under the notice.
+- **So is one that loses its graphics context in a match** and gets it back without that extension. The HUD is cut to the
+  notice's outline. The match goes on, 50 messages in 5 s. Three keys that had sent the room two orders send none under it.
 - **Reload brings that player back to the same match**, lit. Return to port asks once more before it gives the seat up.
 
 [edges.mjs](edges.mjs) checks the rest:
