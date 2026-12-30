@@ -776,9 +776,9 @@ export class MarineSnow {
     uSizePx: { value: new Vector2(1, 3.5) },
     uGain: { value: SNOW_GAIN },
     /**
-     * A placed mission's rectangle and how far its border fade has ramped in
+     * A placed mission's rectangle, and whether the view has one
      * (worldBorder.ts): the snow is water, and §7.4 fades exterior water as it
-     * fades exterior ground. Strength 0 — every view but the pilot's — leaves
+     * fades exterior ground. Strength 0, for a view with no border, leaves
      * every mote as it was.
      */
     uBorderRect: { value: new Vector4(0, 0, 0, 0) },

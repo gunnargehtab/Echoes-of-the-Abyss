@@ -1353,8 +1353,8 @@ export const GARDEN = { PLANTS: 3, STRAY_M: 9 } as const;
  */
 export type OpenKelp = 'whole' | 'thinned' | 'returned' | 'lines';
 
-/** Unbudgeted candidates, shared with the opt-in view-bounded material study.
- * Consumers must apply both reservations before creating instances. */
+/** Unbudgeted candidates. Consumers must apply both reservations before
+ * creating instances. */
 export function* scatterProps(
   terrain: TerrainGrid,
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS,

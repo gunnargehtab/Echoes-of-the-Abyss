@@ -486,10 +486,10 @@ export class EnvironmentLayer {
       return;
     }
     this.clear();
-    // Only the default placement stands the fields, so only it hazes them: the
-    // opt-in study hands in its own budgeted list and stands no field. A
-    // caller that hands in placements hands in the landmarks admitted beside
-    // them (environment.ts `placeAll`), or none.
+    // Only the default placement stands the fields, so only it hazes them: a
+    // region's baseline detail hands in its own budgeted list and stands no
+    // field. A caller that hands in placements hands in the landmarks admitted
+    // beside them (environment.ts `placeAll`), or none.
     const standsFields = placements === undefined;
     if (placements === undefined) {
       const all = this.dressing(terrain);
