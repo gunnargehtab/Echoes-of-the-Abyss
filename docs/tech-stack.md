@@ -587,13 +587,16 @@ lost Bastion takes. The tempting alternative — quietly drop the player from th
 leaves the survivor in a game they have already won, forever, because the victory check
 needs two rosters to declare a winner.
 
-**Walking out on a dead line is heard when the signal returns** (#2531). Until the client
+**Walking out on a dead line is heard when the room comes back** (#2531). Until the client
 notices a line that died without a word, the esc menu still offers the way out, and a leave
 sent then is lost. The server knows only of a drop, so it holds the seat and its fleet for the
-grace. The SDK goes on retrying after the player has gone, because it keeps no note of a leave.
-So the client leaves again each time the room comes back, and that is the resignation. The
-retries are not stopped on the way out: the opponent would then wait out the whole grace
-against an empty fleet.
+grace. The SDK keeps no note of a leave: once the browser finds the old socket dead, it retries
+for a player who has gone as for any other. So the client leaves again each time the room comes
+back, and that is the resignation.
+
+The retries are not stopped on the way out, or the opponent would always wait out the grace
+against an unpiloted fleet. Sometimes they still do. The SDK gives up after fifteen tries, about
+a minute where each fails at once, and a socket that is never found dead starts none.
 
 A commander can also leave a match without anyone resigning and without their Bastion
 falling. `Match` reads the **scuttling** rule once per simulated second, inside the fixed

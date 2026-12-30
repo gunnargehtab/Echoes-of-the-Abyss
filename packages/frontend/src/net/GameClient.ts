@@ -372,7 +372,10 @@ export class GameClient {
   private echoLast: { seq: number; snapshot: EchoSnapshot } | null = null;
   /** Which room kind this client is in, so a parked token can be matched. */
   private missionId = '';
-  /** True once the player has deliberately left; suppresses reconnection. */
+  /**
+   * True once the player has deliberately left: the shell is told no more of a
+   * drop or a return, and a room that comes back is left again (`giveBack`).
+   */
   private leaving = false;
   /** The beat a live match's silence is counted on (`watchSignal`). */
   private signalWatch: ReturnType<typeof setInterval> | null = null;
