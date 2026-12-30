@@ -2176,6 +2176,89 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
+  it('draws the whole scene at the quality it reports once a lost context is back (#2427)', async () => {
+    // Losing the context turns High off, so a view that asked only whether High
+    // had just changed kept High's ground and props under a frame drawn at Low.
+    type Probes = {
+      __perspectiveProbe: () => { graphicsQuality: { drawn: string; groundBytes: number } };
+    };
+    // The clock is held, so no contact or hit runs out between two readings.
+    const now = performance.now();
+    const clock = mock.method(performance, 'now', () => now);
+    const world = await boot();
+    const { gl, conn } = world;
+    try {
+      const probe = () =>
+        (globalThis as unknown as { window: Probes }).window.__perspectiveProbe().graphicsQuality;
+      /** What stands in the scene: each draw by its kind, its program and its layer. */
+      const standing = () => {
+        world.frame(3);
+        const draws: string[] = [];
+        gl.lastScene!.traverse((object) => {
+          const { material } = object as Mesh;
+          if (material === undefined) return;
+          for (const m of [material].flat()) {
+            draws.push([object.type, object.layers.mask, m.customProgramCacheKey()].join('|'));
+          }
+        });
+        return draws.sort();
+      };
+      const lose = () => {
+        gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+        // A lost context answers null to every parameter it is asked for.
+        gl.context.maxSamples = 0;
+      };
+      const restore = (samples = 4) => {
+        gl.context.maxSamples = samples;
+        gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      };
+      conn.setGraphicsQuality('high');
+      const high = standing();
+      conn.setGraphicsQuality('low');
+      const low = standing();
+      assert.notDeepEqual(low, high, 'the premise: the two qualities stand different scenes');
+
+      const cases: [string, 'low' | 'high', () => void, string][] = [
+        ['Low picked while lost', 'high', () => conn.setGraphicsQuality('low'), 'low'],
+        ['High picked while lost', 'low', () => conn.setGraphicsQuality('high'), 'high'],
+        ['nothing picked at High', 'high', () => {}, 'high'],
+        ['nothing picked at Low', 'low', () => {}, 'low'],
+        [
+          'Low picked and taken back',
+          'high',
+          () => {
+            conn.setGraphicsQuality('low');
+            conn.setGraphicsQuality('high');
+          },
+          'high',
+        ],
+      ];
+      for (const [when, before, change, drawn] of cases) {
+        conn.setGraphicsQuality(before);
+        lose();
+        change();
+        restore();
+        assert.equal(probe().drawn, drawn, when);
+        assert.deepEqual(standing(), drawn === 'high' ? high : low, when);
+        assert.equal(probe().groundBytes > 0, drawn === 'high', `${when}: the lit ground's pixels`);
+      }
+
+      // The choice stands, and the context that came back cannot draw it.
+      conn.setGraphicsQuality('high');
+      lose();
+      restore(1);
+      assert.equal(probe().drawn, 'unavailable: fewer than 4 samples');
+      assert.deepEqual(standing(), low, 'a restored context that refuses High');
+      lose();
+      restore();
+      assert.equal(probe().drawn, 'high');
+      assert.deepEqual(standing(), high, 'and one that takes it again');
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('draws the Kelp Labyrinth and the Ventfront Divide on eroded edges at High, and no other shipped map (#2417, #2449)', async () => {
     // docs/map-visuals.md §4, their clauses. The switch is the map's id and the
     // quality, so whichever of them comes last, the mesh and the view's own

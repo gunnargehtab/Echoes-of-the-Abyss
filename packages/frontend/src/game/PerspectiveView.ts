@@ -1339,6 +1339,12 @@ export class PerspectiveView {
    */
   private qualityAsked: GraphicsQuality = 'low';
   private readonly high = new HighFrame();
+  /**
+   * Whether what stands in the scene is High's: its ground, props and models.
+   * Losing the context turns `high` off and leaves the scene as it was, so the
+   * two part until the next `applyGraphicsQuality` (#2427).
+   */
+  private standsHigh = false;
   /** The focus's depth this frame, as the backdrop is anchored (`syncWater`). */
   private focusDepthNowM = 0;
   /**
@@ -1977,7 +1983,11 @@ export class PerspectiveView {
     publishGraphicsQualityStatus(this.qualityState);
     // At Low the water is the backdrop's; at High the composite adds it.
     this.backdrop.mesh.visible = !this.high.on;
-    if (this.high.on === was) return;
+    // Two reasons to stand the scene again: High has just gone on or off, a
+    // restore among them, which took High's targets; or the scene is still the
+    // other quality's, because a lost context had turned High off already.
+    if (this.high.on === was && this.high.on === this.standsHigh) return;
+    this.standsHigh = this.high.on;
     // A wreck is drawn from the template of the quality it was lost at, and goes with it.
     this.wrecks.clear();
     this.models.setWorldPass(this.high.on);
