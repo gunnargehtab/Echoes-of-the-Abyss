@@ -1253,15 +1253,22 @@ export const HIGH_GRAPHICS = {
    * `SILT`: from `LAG_S` it runs out over the floor to `OUT` of the blast's
    * reach, closing on it at `RUNS_PER_S`, stands up to `HEIGHT_M` at its lip and
    * is gone by `LIFE_S`. It starts as clods, at `STARTS` of its full strength,
-   * that join into one cloud by `THICKENS_S`. It sends on `ALBEDO` of the light on it, `WHITE` of the
-   * flash's white and `INK` of the navy's glow. `PER_M` is how close its noise
-   * is: two that heap it and one that roughens the heaps. Where the noise is under
-   * the first of `HEAPS` there is none, over the second a heap stands whole, and
-   * from the one to the other it goes from the first of `STANDS` of its height to
-   * the second. `CLODS` is how much higher that bar stands before they join. A line through it is read about every `STEP_M`, no fewer and no
-   * more times than the two of `STEPS`. A blast over ground that others have just
-   * stirred throws less, by `STIRRED` for each that stands whole over the same
-   * ground. `WARMTH` is what of the silt colour's red, green and blue it keeps
+   * that join into one cloud by `THICKENS_S`. It rolls on a little past the blast:
+   * all of it lies on ground up to the first of `LIES` of the blast's reach away,
+   * with depth at its true length, and none on ground past the second.
+   *
+   * It sends on `ALBEDO` of the light on it, `WHITE` of the flash's white and
+   * `INK` of the navy's glow. `PER_M` is how close its noise is: two that heap it
+   * and one that roughens the heaps. Where the noise is under the first of `HEAPS`
+   * there is no heap: clear water at first, and a thin layer once the clods have
+   * joined. Over the second a heap stands whole, and from the one to the other it
+   * goes from the first of `STANDS` of its height to the second. `CLODS` is how
+   * much higher that bar stands before they join.
+   *
+   * A line through it is read about every `STEP_M`, no fewer and no more times
+   * than the two of `STEPS`. A blast over ground that others have just stirred
+   * throws less, by `STIRRED` for each that stands whole over the same ground.
+   * `WARMTH` is what of the silt colour's red, green and blue it keeps
    * (docs/style-neon-noir.md, "Suspended matter is not light").
    */
   BLAST: {
@@ -1350,6 +1357,7 @@ export const HIGH_GRAPHICS = {
       RUNS_PER_S: 3.2,
       LAG_S: 0.03,
       THICKENS_S: 2.2,
+      LIES: [1.1, 1.3],
       STARTS: 0.5,
       LIFE_S: 8,
       HEIGHT_M: 20,

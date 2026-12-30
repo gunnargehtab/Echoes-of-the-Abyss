@@ -46,14 +46,7 @@ import {
   BLAST_UNIFORMS,
   BLAST_WHITE_GLSL,
 } from './blastLight.ts';
-import {
-  blastHash as hash,
-  GAS_FALLS_S,
-  GAS_TEARS_S,
-  gasAt,
-  SILT_LIES,
-  SKIRT_BOX,
-} from './blastTime.ts';
+import { blastHash as hash, GAS_FALLS_S, GAS_TEARS_S, gasAt, SKIRT_BOX } from './blastTime.ts';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
 import { SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
 import { SILT_COLOR } from './siltPlume.ts';
@@ -191,9 +184,10 @@ const SILT_FRAGMENT = [
   `    float apart = ${glsl(SILT.CLODS)} * ( 1.0 - skirt.w );`,
   `    float heap = smoothstep( ${glsl(SILT.HEAPS[0])} + apart, ${glsl(SILT.HEAPS[1])} + apart, slow );`,
   // It has no edge of its own: it ends where its heaps do, each at its own distance.
-  // And it lies on no ground the blast did not reach, a wall's top beside it or the foot of one.
+  // And it thins out on ground just past the blast's reach: what is thrown rolls on a little,
+  // but not up a wall to its top, nor down to a floor the blast never touched.
   `    float off = length( vec3( d.x, floorY - heart.y, d.y ) * ${BLAST_LENS_GLSL} ) / uBlastReach[ i ];`,
-  `    float edge = ( 1.0 - smoothstep( 0.8, 1.25, x + ( 0.5 - slow ) * 0.7 + ( 0.5 - quick ) * 0.16 ) ) * ( 1.0 - smoothstep( ${glsl(SILT_LIES[0])}, ${glsl(SILT_LIES[1])}, off ) );`,
+  `    float edge = ( 1.0 - smoothstep( 0.8, 1.25, x + ( 0.5 - slow ) * 0.7 + ( 0.5 - quick ) * 0.16 ) ) * ( 1.0 - smoothstep( ${glsl(SILT.LIES[0])}, ${glsl(SILT.LIES[1])}, off ) );`,
   '    if ( edge <= 0.0 ) continue;',
   // Filled from the crater out and a little higher toward the edge. It thins over a step at the
   // least, so no one step decides a pixel.

@@ -1,7 +1,8 @@
 """How bright the silt is and of what colour, beside the pick's: python3 tone.py.
 
-Read off the committed sheets, in levels of 255, at 0.6, 1.2 and 2.5 s: the brightest fifth of a
-patch that holds silt and none of the gas, from low down to the left of it and from home under it.
+Read off the committed sheets at 0.6, 1.2 and 2.5 s, in levels of 255. It takes the brightest
+fifth of a patch that holds silt and none of the gas: left of the gas from low down and from
+close, and under it from home.
 """
 import pathlib
 
@@ -12,7 +13,11 @@ HERE = pathlib.Path(__file__).parent
 CELL, GAP = 460, 3
 MOMENTS = {'0.6 s': 2, '1.2 s': 3, '2.5 s': 4}
 # The sheet, how high a row of it is, and the patch in a cell: left, top, right, bottom.
-PATCHES = {'low': (247, (120, 155, 205, 215)), 'home': (230, (190, 150, 280, 190))}
+PATCHES = {
+    'low': (247, (120, 155, 205, 215)),
+    'home': (230, (190, 150, 280, 190)),
+    'close': (247, (120, 150, 200, 240)),
+}
 
 for camera, (high, (x0, y0, x1, y1)) in PATCHES.items():
     sheet = Image.open(HERE / f'{camera}.jpg').convert('RGB')

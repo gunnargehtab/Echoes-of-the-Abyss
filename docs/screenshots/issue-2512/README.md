@@ -34,10 +34,11 @@ The flash and the front are the pick's, number for number, less the 9% that the 
 camera is set to. Two things differ, the first of them asked for:
 
 - **The gas and the column are the second mock-up's**: a ball up to 30 m in radius and 1,500 bubbles, where the pick had
-  22 m and 850. It falls in 0.07 s later, so at 0.6 s there is more light on the silt than in the pick.
+  22 m and 850. It falls in 0.07 s later, so at 0.6 s there is more light on the floor than in the pick: it is brighter
+  and greener there, by up to half as much again from close, and the clods stand out less on it.
 - **The silt is one cloud**, marched through in one draw, where the pick's was 300 soft balls. From above those showed as a
-  count of balls. Its reach and how long it lasts are the pick's, and its level and its tone are held to it. At 0.6 s its
-  clods read softer than the balls did.
+  count of balls. Its reach and how long it lasts are the pick's. So are its level and its tone from 1.2 s on, to within
+  15% at each of the three cameras.
 
 [tone.py](tone.py) reads that off these sheets: the brightest fifth of a patch of silt with no gas in it, red, green and
 blue, in levels of 255.
@@ -50,6 +51,9 @@ blue, in levels of 255.
 | Home | 0.6 s | 77, 76, 47 | 86, 94, 55 |
 | Home | 1.2 s | 52, 52, 46 | 52, 55, 48 |
 | Home | 2.5 s | 49, 50, 49 | 48, 52, 51 |
+| Close | 0.6 s | 96, 92, 50 | 132, 132, 74 |
+| Close | 1.2 s | 59, 56, 47 | 67, 62, 48 |
+| Close | 2.5 s | 51, 52, 49 | 58, 57, 53 |
 
 ![From far out, 2,600 m, five moments: a small pale ring round a point of light beside the base, and then nothing to see but the silt's faint patch. The white spot to the right is the harvester's own silt, which piles up because the page's clock is held](survey.jpg)
 

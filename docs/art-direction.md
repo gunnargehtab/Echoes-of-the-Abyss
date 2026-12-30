@@ -4871,9 +4871,10 @@ always did. In the order they come:
 - **The column** is that gas climbing away, up to 100 drawn metres, as fine bubbles.
 - **The silt** is thrown off the floor on every side at once, as clods that join into one low
   cloud by 2.2 s. It runs out, slows, hangs and settles: less of it the higher the blast stood
-  over the floor, and none on ground past the blast's reach, the top of a wall beside it or the
-  foot of one. A floor gives its silt up once, so a blast over ground that another
-  has just stirred throws less.
+  over the floor. It thins out just past the blast's reach, and none lies past 1.3 of it, with
+  depth at its true length: so none climbs a high wall beside it, or lies at the foot of a deep
+  one. A floor gives its silt up once, so a blast over ground that another has just stirred
+  throws less.
 
 **It says how loud and how far, and nothing else.** Its light is its bang's SIG on gate 3's
 curve, against a mine's 90: a charge's 85 burns at 0.70 of it, and either in a Spore Veil is

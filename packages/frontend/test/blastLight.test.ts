@@ -7,7 +7,7 @@
  * ends where the blast does harm; that a quieter bang lights less; that no mark is bent,
  * since the depth handed to the pass that draws them is the pixel's own; that the water
  * between takes its share; and that the silt lies round the blast on every side, so it states
- * no current, and on no ground the blast did not reach.
+ * no current, and on no ground well past the blast's reach.
  */
 
 import assert from 'node:assert/strict';
@@ -369,7 +369,7 @@ describe('the silt an own blast throws', () => {
     assert.ok(cloud < clods / 2, `${cloud} of it still is once it has joined`);
   });
 
-  it('lies on no ground the blast did not reach, however near it is on the map', () => {
+  it('lies on no ground well past the blast’s reach, however near it is on the map', () => {
     /** The most it shows by on the west side and on the east, where the ground steps by so many metres of depth. */
     const sides = (stepM: number, rings = [80, 110, 140]): [number, number] => {
       const groundAt = (x: number) =>

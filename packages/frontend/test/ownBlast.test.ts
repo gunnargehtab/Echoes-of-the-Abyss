@@ -185,7 +185,7 @@ describe('a blast in time', () => {
     for (let k = 0; k < 64 * 8; k++) {
       const [turn, r] = [(k / 64) * Math.PI * 2, 25 * (1 + ((k / 64) | 0))];
       const y = ground(50 + Math.cos(turn) * r, 80 + Math.sin(turn) * r);
-      // What the blast did not reach has none on it, and would only make the box larger.
+      // Ground well past the reach has none on it, and would only make the box larger.
       if (Math.hypot(r, (ground(50, 80) + 5 - y) / DEPTH_VISUAL_M_PER_M) > 200) continue;
       assert.ok(y >= lowY && y + BLAST.SILT.HEIGHT_M <= highY, `${y} in ${lowY} to ${highY}`);
       held++;
