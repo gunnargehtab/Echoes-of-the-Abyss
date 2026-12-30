@@ -754,7 +754,7 @@ AudioContext
 | Audio thread budget | What nobody can hear is not rendered | A browser renders whatever is connected, at full price, at any gain, and this mix is mostly beds that are silent nearly all the time |
 | Format | Opus in WebM, AAC fallback | Browser coverage without shipping two full banks at full size |
 | Loudness target | −18 LUFS integrated, −1 dBTP | Headroom for the exposure cue, which is deliberately the loudest event in the game |
-| Tab blur | Suspend the context, hold state, and play nothing that happened meanwhile | An unfocused tab that keeps emitting contact voices is a nuisance, not a feature, and one that saves them up is worse |
+| Tab blur | Suspend the context, hold state, and play nothing that happened meanwhile or was still waiting its turn | An unfocused tab that keeps emitting contact voices is a nuisance, not a feature, and one that saves them up is worse |
 
 **Determinism note:** audio is presentation only. No audio state may feed back into the simulation, and the mix must never be the reason two clients disagree.
 
