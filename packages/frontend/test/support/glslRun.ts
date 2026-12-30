@@ -18,6 +18,8 @@ import ts from 'typescript';
 
 /** A float, a vector's components, or a matrix's columns end to end as three keeps them. */
 export type GlslValue = number | number[];
+/** An array of uniforms, a value a slot. */
+export type GlslSlots = GlslValue[];
 /** A sampler: the texel at a coordinate. */
 export type GlslSampler = (uv: number[]) => number[];
 
@@ -68,6 +70,12 @@ const BUILT_IN = {
   sqrt: each(Math.sqrt),
   sin: each(Math.sin),
   cos: each(Math.cos),
+  atan: each((y, x = 1) => Math.atan2(y, x)),
+  floor: each(Math.floor),
+  fract: each((v) => v - Math.floor(v)),
+  step: each((edge, v) => (v < edge ? 0 : 1)),
+  float: Number,
+  int: Math.trunc,
   mod: each((v, by) => v - by * Math.floor(v / by)),
   min: each(Math.min),
   max: each(Math.max),
@@ -139,17 +147,20 @@ function withCalls(text: string): string {
  */
 export function glslProgram(
   text: string
-): (bound: Record<string, GlslValue | GlslSampler>) => GlslFunctions {
+): (bound: Record<string, GlslValue | GlslSlots | GlslSampler>) => GlslFunctions {
   const inputs: string[] = [];
   const functions: string[] = [];
   const outs = ['gl_Position', 'gl_FragColor'];
   const varyings: string[] = [];
   const untyped = text
-    .replace(/^\s*(uniform|varying|attribute) \w+ (\w+);$/gm, (_, kind: string, name: string) => {
-      inputs.push(name);
-      if (kind === 'varying') varyings.push(name);
-      return '';
-    })
+    .replace(
+      /^\s*(uniform|varying|attribute) \w+ (\w+)(?:\[ \d+ \])?;$/gm,
+      (_, kind: string, name: string) => {
+        inputs.push(name);
+        if (kind === 'varying') varyings.push(name);
+        return '';
+      }
+    )
     .replace(/\bdiscard;/g, '{ gl_FragColor = undefined; return; }')
     .replace(/^\w+ (\w+)\(([^)]*)\) \{$/gm, (_, name: string, params: string) => {
       functions.push(name);
@@ -160,7 +171,7 @@ export function glslProgram(
       }
       return `function ${name}(${taken.join(', ')}) {`;
     })
-    .replace(/\b(?:float|bool|vec[234]) (\w+)(?=\s*[=;])/g, 'let $1');
+    .replace(/\b(?:float|int|bool|vec[234]) (\w+)(?=\s*[=;])/g, 'let $1');
   const run = new Function(
     ...Object.keys(BUILT_IN),
     ...inputs,

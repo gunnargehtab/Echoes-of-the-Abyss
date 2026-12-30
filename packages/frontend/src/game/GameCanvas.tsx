@@ -1294,6 +1294,7 @@ export function GameCanvas({
           {resultUp && missionOver === null && lobby !== null && (
             <MatchResult
               winnerSlot={lobby.winnerSlot}
+              winner={lobby.winner}
               players={lobby.players}
               sessionId={sessionId}
               onRematch={setReady}

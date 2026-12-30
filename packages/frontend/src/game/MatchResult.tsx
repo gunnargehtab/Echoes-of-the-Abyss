@@ -17,7 +17,10 @@ import { FACTION_FULL_NAME } from './factions.ts';
 import { GlassBacking } from './GlassBacking.tsx';
 
 export interface MatchResultProps {
+  /** -1 for a match nobody was left standing in. */
   winnerSlot: number;
+  /** Who won, whether or not they are still in the room; null if this client never saw them. */
+  winner: LobbyPlayerView | null;
   players: LobbyPlayerView[];
   sessionId: string | null;
   onRematch(ready: boolean): void;
@@ -27,13 +30,14 @@ export interface MatchResultProps {
 
 export function MatchResult({
   winnerSlot,
+  winner,
   players,
   sessionId,
   onRematch,
   onExitToMenu,
 }: MatchResultProps) {
   const self = players.find((player) => player.sessionId === sessionId) ?? null;
-  const winner = players.find((player) => player.slot === winnerSlot) ?? null;
+  const drawn = winnerSlot < 0;
   const won = self !== null && self.slot === winnerSlot;
   const others = players.filter(
     (player) => player.connected && player.sessionId !== sessionId && !player.ready
@@ -43,13 +47,15 @@ export function MatchResult({
     <div className="result" role="dialog" aria-label="Match result">
       <div className="result-panel">
         <GlassBacking dialog />
-        <h2 className={won ? 'result-won' : winnerSlot < 0 ? 'result-drawn' : 'result-lost'}>
-          {winner === null ? 'Match ended' : won ? 'The water is yours' : 'Contact lost'}
+        <h2 className={won ? 'result-won' : drawn ? 'result-drawn' : 'result-lost'}>
+          {drawn ? 'Match ended' : won ? 'The water is yours' : 'Contact lost'}
         </h2>
         <p className="result-line">
-          {winner === null
+          {drawn
             ? 'No commander was left standing.'
-            : `${winner.name} — ${FACTION_FULL_NAME[winner.faction]}`}
+            : winner === null
+              ? 'The winner has left the room.'
+              : `${winner.name} — ${FACTION_FULL_NAME[winner.faction]}`}
         </p>
         <div className="result-actions">
           <button

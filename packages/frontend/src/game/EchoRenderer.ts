@@ -2997,7 +2997,7 @@ export class EchoRenderer {
   private lastClick = { at: 0, x: 0, y: 0 };
   /** Non-null while the next left-click places this structure. */
   private pendingBuild: StructureKind | null = null;
-  /** The camera opens on the player's own base exactly once. */
+  /** The camera opens on the player's own base exactly once a match. */
   private cameraCentered = false;
   /** Contact handle to the moment it reached Tier 4, for the lock brackets. */
   private readonly lockFlash = new Map<number, number>();
@@ -8239,6 +8239,9 @@ export class EchoRenderer {
   resetForNewMatch(): void {
     this.cancelDestination();
     this.homeCamera();
+    // The new force is found as the first was. A rematch travels nowhere, so a
+    // frame a travel held (`holdOpeningFrame`) is not this match's either.
+    this.cameraCentered = false;
     this.gameOver = null;
     // Not optional: a mission followed by another run would otherwise keep a
     // greyed-out ping key over live water for the rest of the session.

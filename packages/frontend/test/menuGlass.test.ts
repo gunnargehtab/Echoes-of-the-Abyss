@@ -191,6 +191,7 @@ const MATCH: ReadonlyArray<readonly [string, () => ReactElement]> = [
     () =>
       createElement(MatchResult, {
         winnerSlot: 0,
+        winner: SEAT,
         players: [SEAT],
         sessionId: 'seat-1',
         onRematch: nothing,

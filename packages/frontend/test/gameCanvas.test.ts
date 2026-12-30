@@ -62,6 +62,7 @@ import { cannedMap, cannedNodes, cannedSnapshot, cannedTerrain } from './support
 import { LEAVE_S } from '../src/audio/engine.ts';
 import { agentStippleContext, agentStippleContextCount } from '../src/game/faunaAgentStipple.ts';
 import { GameCanvas, type GameCanvasProps } from '../src/game/GameCanvas.tsx';
+import { EchoRenderer } from '../src/game/EchoRenderer.ts';
 import { heldUiScale, panelType } from '../src/game/uiScale.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
 import { worldView } from '../src/game/worldView.ts';
@@ -1606,6 +1607,36 @@ describe('the shell: the glass over the water', () => {
     }
   });
 
+  it('still names the winner once they have left the room (#2442)', async () => {
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      const playing = readyRoom(MatchPhase.Playing);
+      const mine = playing.players.get('seat-1')!;
+      playing.players.set('seat-2', {
+        ...mine,
+        sessionId: 'seat-2',
+        name: 'Tessel',
+        slot: 1,
+        faction: Faction.Hadron,
+      });
+      world.room.changeState(playing);
+      await world.settle();
+      const { players } = playing;
+      world.room.changeState({ phase: MatchPhase.Ended, winnerSlot: 1, players });
+      await world.settle();
+      assert.ok(shows(world.tree, 'Contact lost'), 'the premise: slot 1 won, and is here');
+
+      world.room.unseat('seat-2');
+      await world.settle();
+      assert.ok(shows(world.tree, 'Contact lost'), 'lost still');
+      assert.ok(shows(world.tree, 'Tessel'), 'and to the same commander');
+      assert.equal(shows(world.tree, 'No commander was left standing.'), false);
+    } finally {
+      await world.unmount();
+    }
+  });
+
   it('never leaves the water inert behind a menu a lost signal closed', async () => {
     // A signal that is not 'connected' closes the menu, because the reconnect
     // overlay is information the player must see. The flag has to come down
@@ -2235,6 +2266,53 @@ describe('the shell: the persistent world view', () => {
       await world.unmount();
     }
   });
+
+  for (const run of [
+    { name: 'a skirmish', options: {} },
+    { name: 'a mission', options: pilot },
+  ]) {
+    it(`opens ${run.name}'s rematch on the player's own force, as the first match opened (#2444)`, async () => {
+      // The conn view as the shell hands it to the chart: `worldView` holds a mission's alone.
+      const adopted = mock.method(EchoRenderer.prototype, 'setConn');
+      const world = await mount(run.options);
+      const view = adopted.mock.calls.at(-1)!.arguments[0];
+      adopted.mock.restore();
+      const force = (tick: number, dx: number) => {
+        const snapshot = cannedSnapshot(tick);
+        for (const own of [...snapshot.units, ...snapshot.structures]) own.x += dx;
+        return snapshot;
+      };
+      try {
+        await joinMatch(world);
+        world.room.changeState({ phase: MatchPhase.Playing });
+        const framed = view.frame;
+        world.room.emit(SERVER_MSG.echo, encodeEcho(null, force(12, 0), 0));
+        await world.settle();
+        const opening = view.frame;
+        assert.notDeepEqual(opening, framed, 'the premise: the first sight moved the camera');
+
+        view.focusWorld(2_600, 2_600, 900);
+        world.room.emit(SERVER_MSG.gameOver, { winnerSlot: 1 });
+        world.room.changeState({ phase: MatchPhase.Ended });
+        await world.settle();
+        world.room.emit(SERVER_MSG.terrain, { ...cannedTerrain(), revision: 1 });
+        world.room.changeState({ phase: MatchPhase.Playing });
+        await world.settle();
+        world.room.emit(SERVER_MSG.echo, encodeEcho(null, force(12, 0), 1));
+        await world.settle();
+        assert.deepEqual(view.frame, opening, 'the rematch opens where the first match did');
+
+        // Once a match: the next sight of the force leaves the player's camera alone.
+        view.focusWorld(2_600, 2_600, 900);
+        const moved = view.frame;
+        world.room.emit(SERVER_MSG.echo, encodeEcho(null, force(24, 200), 2));
+        await world.settle();
+        assert.deepEqual(view.frame, moved, 'and only its first sight moves the camera');
+      } finally {
+        await world.unmount();
+      }
+    });
+  }
 
   it('gives back a room that answers after the session is gone, and draws nothing from it', async () => {
     const late = await mount({ ...pilot, hang: true });

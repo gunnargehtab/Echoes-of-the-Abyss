@@ -1097,6 +1097,11 @@ to the game. A plume is the hull's, as its lamps are: a mote peaks at the thrott
 and so it may respond to the throttle. The ladder weighs neither:
 a soft fill, as §5 of [map-visuals.md](map-visuals.md) leaves a haze unweighed.
 
+Silt an own mine or depth charge throws (#2512, [art-direction.md](art-direction.md#ui-fx))
+is matter too, lit as the arch's dust is, below. It keeps the silt colour's red whole, 0.80 of
+its green and 0.55 of its blue: the owner picked it in that warm tone, and under the Lid's blue
+the colour as it stands read as snow.
+
 The arch study adds two more kinds of the ground's matter, on its landmark alone. Silt sifts
 from the arch's fractures and fittings: at most 256 motes from at most eight sites, sinking
 and never drifting. It takes the silt colour at the haze's cap, 0.10 of it, and keeps rules 3

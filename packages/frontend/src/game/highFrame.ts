@@ -19,7 +19,8 @@
  *    own hull throws a searchlight: the light those scatter in the water,
  *    summed against the world's depth into a half-resolution target
  *    (lightVolumes.ts, searchlightVolumes.ts), and what the dust of a
- *    landmark's fall sends on while it is aloft (fallDust.ts).
+ *    landmark's fall sends on while it is aloft (fallDust.ts), or the silt an
+ *    own blast threw (blastMatter.ts).
  * 3. **The occlusion pass and the bloom passes** (highChain.ts): how much of
  *    the water above each point the ground round it hides, and the light
  *    over a soft threshold spread down four levels and back.
@@ -27,7 +28,9 @@
  *    light: the world's, occluded; the water's own, by what each pixel lost
  *    (waterMedium.ts); the sources' volumes; and the bloom. It grades the
  *    sum, runs the curve, and writes the world's depth, so the pass after it
- *    is hidden by the world.
+ *    is hidden by the world. While an own blast lights the frame it is
+ *    another program, which adds the blast's light and bends the world behind
+ *    its front (blastLight.ts).
  * 5. **The tactical pass.** Everything else in the scene, drawn to the canvas
  *    unlit: its own materials, the per-material tone curve, and the fog that
  *    mixes toward the water's colour. So the world's light never reaches a mark,
@@ -71,6 +74,8 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { Biome, HIGH_GRAPHICS, type PlanRect } from '@echoes/shared';
+import { BLAST_LIGHT_GLSL, BLAST_UNIFORMS } from './blastLight.ts';
+import type { BlastMatter } from './blastMatter.ts';
 import { BLOOM_THRESHOLD_GLSL, LightChain } from './highChain.ts';
 import type { FallDust } from './fallDust.ts';
 import { LightVolumes } from './lightVolumes.ts';
@@ -133,7 +138,12 @@ const COMPOSITE_VERTEX = [
 const vec3 = (values: readonly number[]): string =>
   `vec3( ${values.map((value) => glsl(value)).join(', ')} )`;
 
-const COMPOSITE_FRAGMENT = [
+/** Lines of the composite that differ while an own blast lights the frame (blastLight.ts). */
+interface EitherWay {
+  plain?: string[];
+  blasts?: string[];
+}
+const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
   'uniform sampler2D tWorld;',
   'uniform sampler2D tDepth;',
   'uniform sampler2D tScatter;',
@@ -145,24 +155,48 @@ const COMPOSITE_FRAGMENT = [
   'uniform float uFocusDepthM;',
   'uniform float uReachM;',
   'uniform float uBorderStrength;',
+  { blasts: ['uniform vec2 uWorldTexel;'] },
   'varying vec2 vUv;',
   'varying vec4 vFarPoint;',
   EXTERIOR_FADE_GLSL,
   WATER_RAMP_GLSL,
   WATER_MEDIUM_GLSL,
   BLOOM_THRESHOLD_GLSL,
+  {
+    blasts: [
+      BLAST_LIGHT_GLSL,
+      // Where the world stands behind a point of the frame.
+      'vec3 echoesWorldAt( vec2 uv ) {',
+      '  vec4 at = uInvViewProj * vec4( uv * 2.0 - 1.0, texture2D( tDepth, uv ).r * 2.0 - 1.0, 1.0 );',
+      '  return at.xyz / at.w;',
+      '}',
+    ],
+  },
   // The frame's light at this pixel, scene-referred, before the bloom, in two
   // parts: what the world's surfaces send, returned, and `medium`, what the
   // water adds between them and the eye. The prefilter cuts their sum and
   // the composite grades it.
   'vec3 echoesHighLight( out float depth, out vec3 medium ) {',
-  '  vec4 world = texture2D( tWorld, vUv );',
-  '  depth = texture2D( tDepth, vUv ).r;',
+  {
+    plain: ['  vec4 world = texture2D( tWorld, vUv );', '  depth = texture2D( tDepth, vUv ).r;'],
+    // A front and a gas body are lenses before the world, so it is read where
+    // they bend this pixel's line to.
+    blasts: [
+      '  vec3 own = echoesWorldAt( vUv ) - uEye;',
+      '  float ownM = length( own );',
+      '  vec2 seen = echoesBlastBend( vUv, uEye, own / ownM, ownM );',
+      '  vec4 world = texture2D( tWorld, seen );',
+      '  depth = texture2D( tDepth, seen ).r;',
+    ],
+  },
   // The water a pixel looks into: where there is ground, the water the ground
   // stands in, and where there is none, the backdrop's reading of the ray
   // from the focus (water.ts `WaterBackdrop`). The wall under a map's edge is
   // none, whatever its depth (`openWaterSurface`).
-  '  vec4 at = uInvViewProj * vec4( vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );',
+  {
+    plain: ['  vec4 at = uInvViewProj * vec4( vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );'],
+    blasts: ['  vec4 at = uInvViewProj * vec4( seen * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );'],
+  },
   '  vec3 ground = at.xyz / at.w;',
   '  vec3 ray = normalize( vFarPoint.xyz / vFarPoint.w - uEye );',
   `  float openDepthM = uFocusDepthM - ray.y * ${glsl(BACKDROP_SPAN_M)};`,
@@ -207,7 +241,19 @@ const COMPOSITE_FRAGMENT = [
   '    texture2D( tOcclusion, vUv + uOcclusionTexel * vec2( 0.5, - 0.5 ) ).r +',
   '    texture2D( tOcclusion, vUv + uOcclusionTexel * vec2( - 0.5, - 0.5 ) ).r );',
   '  medium = ( 1.0 - clamp( world.a, 0.0, 1.0 ) ) * water + texture2D( tScatter, vUv ).rgb;',
-  `  return world.rgb * mix( 1.0, open, ${glsl(HIGH_GRAPHICS.AO.STRENGTH)} );`,
+  {
+    plain: [`  return world.rgb * mix( 1.0, open, ${glsl(HIGH_GRAPHICS.AO.STRENGTH)} );`],
+    blasts: [
+      `  vec3 lit = world.rgb * mix( 1.0, open, ${glsl(HIGH_GRAPHICS.AO.STRENGTH)} );`,
+      // The way the surface faces, off the depth beside it, toward the eye.
+      '  vec3 face = normalize( cross( echoesWorldAt( seen + vec2( uWorldTexel.x, 0.0 ) ) - ground, echoesWorldAt( seen + vec2( 0.0, uWorldTexel.y ) ) - ground ) );',
+      '  face = dot( face, uEye - ground ) < 0.0 ? - face : face;',
+      '  medium += echoesBlastLight( lit, uEye, own / ownM, ground, face, solid, ownM );',
+      // The depth handed on is the pixel's own: no mark drawn after this is bent.
+      '  depth = texture2D( tDepth, vUv ).r;',
+      '  return lit + echoesBlastOnWorld;',
+    ],
+  },
   '}',
   'void main() {',
   '  float depth;',
@@ -229,7 +275,15 @@ const COMPOSITE_FRAGMENT = [
   '    gl_FragDepth = depth;',
   '  #endif',
   '}',
-].join('\n');
+];
+/**
+ * The composite's text. With `blasts` it is the one drawn while an own blast
+ * lights the frame; without, it is what it was before there was one.
+ */
+const compositeFragment = (blasts: boolean): string =>
+  COMPOSITE_FRAGMENT.flatMap((part) =>
+    typeof part === 'string' ? [part] : ((blasts ? part.blasts : part.plain) ?? [])
+  ).join('\n');
 
 /** What the composite reads of the frame beside the world pass's target. */
 export interface HighFrameView {
@@ -244,6 +298,8 @@ export interface HighFrameView {
   columnDensity: number;
   /** The dust of a landmark's fall (fallDust.ts): drawn while any is aloft. */
   dust?: FallDust | null;
+  /** What the player's own blasts have stirred up (blastMatter.ts), as last updated. */
+  blasts?: BlastMatter | null;
 }
 
 /** One texel of one colour, for a sampler nothing has been handed for yet. */
@@ -279,6 +335,7 @@ export class HighFrame {
     uEye: { value: new Vector3() },
     uFocusDepthM: { value: 0 },
     uReachM: { value: 0 },
+    uWorldTexel: { value: new Vector2(1, 1) },
   };
   /** The light the world's own sources scatter in the water (lightVolumes.ts). */
   private readonly volumes = new LightVolumes();
@@ -288,24 +345,16 @@ export class HighFrame {
    * frame, before it draws (searchlights.ts `setSearchlights`).
    */
   private readonly beams = new SearchlightVolumes();
-  private readonly material = new ShaderMaterial({
-    uniforms: this.uniforms,
-    vertexShader: COMPOSITE_VERTEX,
-    fragmentShader: COMPOSITE_FRAGMENT,
-    // Every pixel takes the world's depth, whatever the canvas held.
-    depthTest: true,
-    depthFunc: AlwaysDepth,
-    depthWrite: true,
-  });
+  private readonly material = this.composite(false);
   /** The same sum, cut by the bloom's threshold and drawn into its first level. */
-  private readonly prefilter = new ShaderMaterial({
-    uniforms: this.uniforms,
-    defines: { BLOOM_PREFILTER: '' },
-    vertexShader: COMPOSITE_VERTEX,
-    fragmentShader: COMPOSITE_FRAGMENT,
-    depthTest: false,
-    depthWrite: false,
-  });
+  private readonly prefilter = this.prefiltered(false);
+  /**
+   * The two again with the player's own blasts in them (blastLight.ts), drawn
+   * only while one lights the frame. Programs of their own, so that a frame
+   * without one is drawn by the programs, and at the cost, it always was.
+   */
+  private readonly blastMaterial = this.composite(true);
+  private readonly blastPrefilter = this.prefiltered(true);
   /** Ambient occlusion and bloom (highChain.ts). */
   private readonly chain = new LightChain();
   private readonly quad = new Mesh(new PlaneGeometry(2, 2), this.material);
@@ -319,6 +368,29 @@ export class HighFrame {
   constructor() {
     this.quad.frustumCulled = false;
     this.scene.add(this.quad);
+  }
+
+  private composite(blasts: boolean): ShaderMaterial {
+    return new ShaderMaterial({
+      uniforms: blasts ? { ...this.uniforms, ...BLAST_UNIFORMS } : this.uniforms,
+      vertexShader: COMPOSITE_VERTEX,
+      fragmentShader: compositeFragment(blasts),
+      // Every pixel takes the world's depth, whatever the canvas held.
+      depthTest: true,
+      depthFunc: AlwaysDepth,
+      depthWrite: true,
+    });
+  }
+
+  private prefiltered(blasts: boolean): ShaderMaterial {
+    return new ShaderMaterial({
+      uniforms: blasts ? { ...this.uniforms, ...BLAST_UNIFORMS } : this.uniforms,
+      defines: { BLOOM_PREFILTER: '' },
+      vertexShader: COMPOSITE_VERTEX,
+      fragmentShader: compositeFragment(blasts),
+      depthTest: false,
+      depthWrite: false,
+    });
   }
 
   /** Whether the frame is drawn by this path: a match's is, and the chart's is not. */
@@ -398,6 +470,8 @@ export class HighFrame {
     this.openWater.dispose();
     this.material.dispose();
     this.prefilter.dispose();
+    this.blastMaterial.dispose();
+    this.blastPrefilter.dispose();
     this.quad.geometry.dispose();
   }
 
@@ -469,6 +543,43 @@ export class HighFrame {
   }
 
   /**
+   * Ask the driver for the two programs an own blast is composited by, each for
+   * the target it draws into, so that the first blast of a match links none in
+   * its own frame: a lost hull's did, and held the picture for a second on the
+   * named GPU (#2259). Nobody waits on them. No blast is seconds into a match,
+   * and `blastsLinked` draws the frame without its light until both are there.
+   */
+  compileBlasts(renderer: WebGLRenderer): void {
+    if (this.blastPrograms(renderer).every((program) => program !== undefined)) return;
+    const { width, height } = this.sized(renderer);
+    const drawn = this.quad.material;
+    try {
+      this.quad.material = this.blastPrefilter;
+      renderer.setRenderTarget(this.chain.bloomSource(width, height));
+      renderer.compile(this.scene, this.camera);
+      this.quad.material = this.blastMaterial;
+      renderer.setRenderTarget(null);
+      renderer.compile(this.scene, this.camera);
+    } finally {
+      this.quad.material = drawn;
+      renderer.setRenderTarget(null);
+    }
+  }
+
+  private blastPrograms(renderer: WebGLRenderer): ({ isReady(): boolean } | undefined)[] {
+    return [this.blastMaterial, this.blastPrefilter].map(
+      (material) =>
+        (renderer.properties.get(material) as { currentProgram?: { isReady(): boolean } })
+          .currentProgram
+    );
+  }
+
+  /** Whether both have linked. One never asked for links as it draws, as any program does. */
+  private blastsLinked(renderer: WebGLRenderer): boolean {
+    return this.blastPrograms(renderer).every((program) => program?.isReady() ?? true);
+  }
+
+  /**
    * Draw the frame's passes and name them, in order. The scene, its camera
    * and its fog are handed back as they came.
    */
@@ -502,7 +613,8 @@ export class HighFrame {
       // depth the world pass just resolved.
       const beams = this.beams.count > 0;
       const dust = (view.dust?.puffs ?? 0) > 0 ? view.dust! : null;
-      const scattered = this.volumes.count > 0 || beams || dust !== null;
+      const blasts = (view.blasts?.count ?? 0) > 0 ? view.blasts! : null;
+      const scattered = this.volumes.count > 0 || beams || dust !== null || blasts !== null;
       if (scattered) {
         this.marker?.('high-scatter');
         this.uniforms.tScatter.value = this.volumes.render(
@@ -527,6 +639,10 @@ export class HighFrame {
           dust.render(renderer, camera, target.depthTexture!, this.volumes.surface!, view.reachM);
           renderer.autoClear = true;
         }
+        if (blasts !== null) {
+          blasts.render(renderer, camera, target.depthTexture!, this.volumes.surface!);
+          renderer.autoClear = true;
+        }
       } else {
         this.uniforms.tScatter.value = this.dark;
       }
@@ -537,6 +653,8 @@ export class HighFrame {
       this.uniforms.uEye.value.copy(camera.position);
       this.uniforms.uFocusDepthM.value = view.focusDepthM;
       this.uniforms.uReachM.value = view.reachM;
+      this.uniforms.uWorldTexel.value.set(1 / target.width, 1 / target.height);
+      const lit = BLAST_UNIFORMS.uBlastLit.value > 0 && this.blastsLinked(renderer);
 
       // 3. The chain: what the ground hides of the water above it, then the
       // frame's light over the bloom's threshold, spread.
@@ -551,12 +669,12 @@ export class HighFrame {
       this.uniforms.uOcclusionTexel.value.set(2 / target.width, 2 / target.height);
       this.marker?.('high-bloom');
       this.uniforms.tBloom.value = this.dark;
-      this.quad.material = this.prefilter;
+      this.quad.material = lit ? this.blastPrefilter : this.prefilter;
       renderer.setRenderTarget(this.chain.bloomSource(target.width, target.height));
       renderer.autoClear = true;
       renderer.render(this.scene, this.camera);
       this.uniforms.tBloom.value = this.chain.bloom(renderer);
-      this.quad.material = this.material;
+      this.quad.material = lit ? this.blastMaterial : this.material;
 
       // 4. The composite, to the canvas, writing the world's depth.
       this.marker?.('high-composite');

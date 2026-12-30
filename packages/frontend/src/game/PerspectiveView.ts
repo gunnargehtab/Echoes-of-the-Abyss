@@ -175,6 +175,7 @@ import { HullWake, wakeStrength, type WakeSource } from './hullWake.ts';
 import { HullHits, flashedGlow, hitStrength } from './hullHit.ts';
 import { Wrecks } from './hullWreck.ts';
 import { GunFire, isSiegeHull } from './gunFire.ts';
+import { hasGoneOff, OwnBlasts } from './ownBlast.ts';
 import { SiltPlume, plumeStrength, type PlumeSource } from './siltPlume.ts';
 import { WorkLights } from './workLight.ts';
 import { EnvironmentLayer, type StudySwitches } from './environmentLayer.ts';
@@ -1152,6 +1153,8 @@ export class PerspectiveView {
   private ordnance: OwnOrdnance[] = [];
   /** Own ordnance glides between ticks as own hulls do (ownMotion.ts). */
   readonly ordnanceMotion = new OwnMotion();
+  /** Own mines and depth charges going off (ownBlast.ts, #2512). */
+  private readonly blasts = new OwnBlasts();
   /** Every own hull's cavitation wake, one draw call (hullWake.ts, #1508). */
   private readonly wake = new HullWake();
   /** The wake's per-hull inputs, reused frame to frame: nothing allocated. */
@@ -1506,6 +1509,7 @@ export class PerspectiveView {
       this.wake.points,
       this.hits.points,
       this.gunFire.points,
+      this.blasts.matter.bubbles,
       this.plume.points,
       this.workLights.group,
       this.structureGroup,
@@ -1697,6 +1701,7 @@ export class PerspectiveView {
     this.wake.setReducedMotion(reduced);
     this.hits.setReducedMotion(reduced);
     this.gunFire.setReducedMotion(reduced);
+    this.blasts.setReducedMotion(reduced);
     this.plume.setReducedMotion(reduced);
     this.workLights.setReducedMotion(reduced);
     this.life.setReducedMotion(reduced);
@@ -2323,6 +2328,7 @@ export class PerspectiveView {
     if (this.renderer !== null) this.syncEntities();
     if (struck !== null) this.throwHits(struck);
     this.fireGuns(snapshot);
+    this.hearBlasts(snapshot.ordnance, arrivedAt);
     // The veil is a 5 Hz fact about where the fleet's ears are, so it moves
     // with the snapshot rather than with the frame (docs/ui-ux.md §4.5).
     this.refreshVeil();
@@ -2349,6 +2355,7 @@ export class PerspectiveView {
     this.lastHitAt = null;
     this.gunFire.reset();
     this.lastShotAt = null;
+    this.blasts.reset();
     // A force of nobody is not a dark map (acousticVeil.ts): the veil comes
     // off with the fleet rather than closing over the whole chart.
     this.veil.clear();
@@ -2505,6 +2512,7 @@ export class PerspectiveView {
     this.wake.dispose();
     this.hits.dispose();
     this.gunFire.dispose();
+    this.blasts.dispose();
     this.plume.dispose();
     this.workLights.dispose();
     this.models.dispose();
@@ -4289,11 +4297,14 @@ export class PerspectiveView {
       // or of a context restored while it is aloft.
       const { dust } = this.environment;
       if (this.landmarkLamps.length > 0 || dust.puffs > 0) worlds.push(dust.scene);
+      // Nor may the first blast of a match link its silt in its own frame.
+      worlds.push(this.blasts.matter.scene);
       for (const world of worlds) {
         for (const material of this.high.compile(renderer, world, this.camera)) {
           materials.add(material);
         }
       }
+      this.high.compileBlasts(renderer);
     }
     this.linking = { materials, until: performance.now() + PROGRAM_HOLD_MAX_MS };
   }
@@ -6786,7 +6797,8 @@ export class PerspectiveView {
     const ink = FACTION_PALETTE[this.faction];
     this.ordnanceLayer.setPalette(ink.primary, ink.glow);
     this.ordnanceLayer.sync(
-      this.ordnance,
+      // A piece that has gone off gives way to its blast (ownBlast.ts).
+      this.ordnance.filter((item) => !hasGoneOff(item)),
       (item) => {
         const at = this.ordnanceMotion.at(item, nowMs, this.drawn);
         this.drawnInWater(at.x, at.y, at.depth, at);
@@ -6800,6 +6812,26 @@ export class PerspectiveView {
       this.drawScale,
       nowMs
     );
+  }
+
+  /**
+   * Start a blast for each own mine and depth charge that has gone off since the
+   * last snapshot (ownBlast.ts). Where the piece itself would be drawn, so it goes
+   * off out of the mesh the player was watching: beside a wall that is drawn over
+   * it, and clear of the ground.
+   */
+  private hearBlasts(ordnance: readonly OwnOrdnance[], nowMs: number): void {
+    const place = (item: OwnOrdnance) => {
+      const at = this.drawnInWater(item.x, item.y, item.depth, { x: 0, y: 0 });
+      this.displayShadeAt(at.x, at.y, this.veilColor);
+      return {
+        x: at.x,
+        y: Math.max(depthToWorldY(item.depth), this.groundUnderY(at.x, at.y) + 2 * this.drawScale),
+        z: at.y,
+        shade: (this.veilColor.r + this.veilColor.g + this.veilColor.b) / 3,
+      };
+    };
+    this.blasts.hear(ordnance, nowMs, place, (x, z) => this.groundUnderY(x, z));
   }
 
   private mapDiagonal(): number {
@@ -7253,6 +7285,16 @@ export class PerspectiveView {
     this.hits.tick(now);
     this.kickRecoils(now);
     this.gunFire.tick(now);
+    this.blasts.tick(now, {
+      camera: this.camera,
+      heightPx: renderer.getContext().drawingBufferHeight,
+      scale: this.drawScale,
+      reachM:
+        this.scene.fog instanceof FogExp2 && this.scene.fog.density > 0
+          ? 1 / this.scene.fog.density
+          : 0,
+      glow: FACTION_PALETTE[this.faction].glow,
+    });
     this.syncPlumes(now);
     // Programs still linking (`precompile`): no pass draws, so none waits on
     // them, and the canvas keeps its last frame until they are ready.
@@ -7335,6 +7377,7 @@ export class PerspectiveView {
                 : 0,
             columnDensity: this.waterColumn,
             dust: this.environment.dust,
+            blasts: this.blasts.matter,
           })
         );
       } else if (this.charting) {
@@ -7895,6 +7938,9 @@ export class PerspectiveView {
       shotParticles: this.gunFire.particles,
       recoiling: this.gunFire.recoiling,
       shotAt: this.lastShotAt,
+      // Own mines and charges going off, still drawn, and where the last one went (#2512).
+      blasts: this.blasts.count,
+      blastAt: this.blasts.lastAt,
       // The prop layer's own ledger (gate 6): a prop regression is a
       // number, not an impression.
       ...this.environment.stats(),
