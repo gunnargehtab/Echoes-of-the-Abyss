@@ -78,9 +78,8 @@ export interface LobbyView {
   /** -1 until a match resolves, and after one that left nobody standing. */
   winnerSlot: number;
   /**
-   * Who held `winnerSlot` when the result came, kept after they leave: a seat
-   * empties the moment its commander goes, and who won does not change with it
-   * (#2442). Null while nobody has won, and for a page that never saw the
+   * Who holds `winnerSlot`, or held it before they left: a seat empties the
+   * moment its commander goes, and who won does not change with it (#2442). Null while nobody has won, and for a page that never saw the
    * winner seated: one reloaded during the match, and back after they had gone.
    */
   winner: LobbyPlayerView | null;
@@ -395,9 +394,14 @@ export class GameClient {
     room: MatchRoom;
     listener: (state: MatchLobbyState) => void;
   } | null = null;
-  /** `LobbyView.winner`, and the roster of the view before, which `pushLobby` finds it in. */
-  private winner: LobbyPlayerView | null = null;
-  private lastRoster: readonly LobbyPlayerView[] = [];
+  /**
+   * Every seat this room has shown, by slot, as last seen: where `LobbyView.winner`
+   * comes from. Not the live roster, because the room tells of a result on the Echo
+   * pass after the step that decided it, and the winner can leave in between. Never
+   * thinned either: a room lets nobody in once it has started, so a slot that empties
+   * after that is nobody else's.
+   */
+  private readonly seen = new Map<number, LobbyPlayerView>();
 
   /**
    * `client` is a seam with exactly one non-default caller: the headless
@@ -583,6 +587,7 @@ export class GameClient {
       return false;
     }
     this.unwatchLobby();
+    this.seen.clear();
     this.room = room;
     setReportRoom(room.roomId);
     rememberToken(room.reconnectionToken, this.missionId);
@@ -824,20 +829,14 @@ export class GameClient {
     });
     players.sort((a, b) => a.slot - b.slot);
 
-    // The roster before this one as well, because a winner who leaves at once
-    // can be gone in the same patch that says they won.
+    for (const player of players) this.seen.set(player.slot, player);
     const winnerSlot = state.winnerSlot ?? -1;
-    if (this.winner?.slot !== winnerSlot) {
-      const won = (player: LobbyPlayerView): boolean => player.slot === winnerSlot;
-      this.winner = players.find(won) ?? this.lastRoster.find(won) ?? null;
-    }
-    this.lastRoster = players;
 
     this.handlers.onLobby({
       phase: state.phase ?? MatchPhase.Lobby,
       mapId: state.mapId ?? '',
       winnerSlot,
-      winner: this.winner,
+      winner: this.seen.get(winnerSlot) ?? null,
       players,
     });
   }

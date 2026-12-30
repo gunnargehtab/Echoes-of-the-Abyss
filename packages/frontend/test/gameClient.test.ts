@@ -785,18 +785,19 @@ describe('the match client: what the room says', () => {
     assert.equal(last().winner?.name, 'Marr', 'and then its own');
   });
 
-  it('knows a winner whose seat emptied in the patch that said they won (#2442)', async () => {
+  it('knows a winner who left before the room told of the result (#2442)', async () => {
+    // The step that decides a match and the Echo pass that tells of it are up to a
+    // fifth of a second apart, and the roster is patched in between.
     const { room, log } = await connected({});
+    const last = () => log.argsOf('onLobby').at(-1)?.[0] as LobbyView;
     room.seat('seat-1', { name: 'Marr', slot: 1 });
     room.seat('seat-2', { name: 'Tessel', slot: 0, faction: Faction.Hadron });
     room.changeState({ phase: MatchPhase.Playing });
 
-    // The seat is gone already when this client first hears of the result. The slot
-    // goes first because the stub moves one field at a time and the decoder does not.
-    room.state.players.decodeRemoval('seat-2');
-    room.changeState({ winnerSlot: 0, phase: MatchPhase.Ended });
-    const view = log.argsOf('onLobby').at(-1)?.[0] as LobbyView;
-    assert.deepEqual([view.players.length, view.winner?.name], [1, 'Tessel']);
+    room.unseat('seat-2');
+    assert.equal(last().winner, null, 'the premise: gone, with no result yet');
+    room.changeState({ phase: MatchPhase.Ended, winnerSlot: 0 });
+    assert.deepEqual([last().players.length, last().winner?.name], [1, 'Tessel']);
   });
 
   it('takes its listeners with it when a seat empties', async () => {
