@@ -42,7 +42,7 @@ import { STANDING_WAVE } from '@echoes/shared';
 import { Layer, perBlock } from './layer.ts';
 import { createDrift } from './noise.ts';
 import type { RegionMix } from './region.ts';
-import { screenPan, type ScreenRight } from './screenPan.ts';
+import { screenPan } from './screenPan.ts';
 
 /**
  * SPEC — docs/audio-direction.md §9, "Tuned water".
@@ -209,9 +209,14 @@ export interface CorridorReading {
 export interface TunedNode {
   x: number;
   y: number;
+  /** Metres, for the pan alone: in flight the ear is above it or below it. */
+  depth: number;
   /** Hull remaining, 0-1. */
   hpFraction: number;
 }
+
+/** Where across the picture a place is heard, by its offset from the ear and its depth, metres. */
+export type PanAt = (dx: number, dy: number, depthM: number) => number;
 
 /**
  * The strongest corridor a pool of nodes can be read as holding, or null.
@@ -253,10 +258,8 @@ export interface TunedNode {
 export function corridorFrom(
   nodes: readonly TunedNode[],
   ear: { x: number; y: number },
-  /** The conn camera's turn, radians anticlockwise from north (`screenPan.ts`, #1324). */
-  yawRad: number | ScreenRight = 0,
-  /** How high the ear stands, metres (`screenPan.ts`, EAR_HEIGHT_SHARE). */
-  heightM = 0
+  /** The rule every other sound is panned by. Without one the ear faces north, on the ground. */
+  panAt: PanAt = (dx, dy) => screenPan(dx, dy, 0)
 ): CorridorReading | null {
   let best: CorridorReading | null = null;
   for (let i = 0; i < nodes.length; i++) {
@@ -269,10 +272,11 @@ export function corridorFrom(
       const rangeM = Math.hypot(dx, dy);
       if (rangeM > TUNED.CORRIDOR_RANGE_M) continue;
       const reading: CorridorReading = {
-        // On the screen's axis, as every pan is (`screenPan.ts`, #1324). Full
-        // authority, because a corridor's ends are an own structure or a
-        // Tier-4 track and both are exact.
-        pan: screenPan(dx, dy, yawRad, heightM),
+        // On the screen's axis, as every pan is (`screenPan.ts`, #1324), and handed
+        // the rule rather than what goes into it: a second copy here had no height
+        // in flight (#2524). Full authority, because a corridor's ends are an own
+        // structure or a Tier-4 track and both are exact.
+        pan: panAt(dx, dy, (a.depth + b.depth) / 2),
         rangeM,
         hpFraction: Math.min(a.hpFraction, b.hpFraction),
       };
