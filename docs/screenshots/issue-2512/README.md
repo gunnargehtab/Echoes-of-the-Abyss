@@ -104,6 +104,29 @@ frame, so here they link as they are first drawn. With
 [links-init.js](../issue-2259/links-init.js) standing in for the extension a GPU's driver has, all are asked for ahead:
 113 links before the first charge, and 113 still after it and after a mine ([links-readings.json](links-readings.json)).
 
+## Its bang, and the log
+
+![A whole frame 0.3 s after a real charge. The contact log's two newest rows are "Depth Charge went off", with its bearing and range, and the battle site it left](log-row.jpg)
+
+In that match the mix played one bang and no other cue of the player's own (`window.__audioProbe().selfCues`), and the log
+wrote its row on the same update. Neither depends on the graphics quality (`packages/frontend/test/bangRecord.test.ts`).
+
+What it measures at the output, the loudest 400 ms in LUFS, the middle of five runs of
+`node tools/audio-meter/meter.mjs --case 'cue:bang*,cue:blow,cue:breaking-silence,scene:fight,scene:mining-a-fight'`:
+
+| | Loudest 400 ms |
+| --- | ---: |
+| Breaking silence, for comparison | -17.3 |
+| One beside the ear | -18.4 |
+| A blow, for comparison | -20.2 |
+| One 2.4 km away | -23.2 |
+| Twelve on one tick | -18.4 |
+| Nine in a row, a snapshot apart | -17.7 |
+| A fight at full plant, and the same with four of the player's mines in it | -16.9, -15.4 |
+
+[audio-direction.md](../../audio-direction.md) §4, "Your own charge going off", has the rule, and
+[ui-ux.md](../../ui-ux.md) §5 the row's.
+
 ## Nothing moves without a blast
 
 **At High** a frame with no blast in it is drawn by the program it always was. The composite's text and the bloom
@@ -138,7 +161,6 @@ room's own clock, which no two takes share to the tick: hulls, their rings, the 
 - **What it costs on a GPU**, and any frame of one. Both are owed on #1637.
 - **A blast under an enemy.** The mock-up's stage tried three times, and no contact ever reached the client there. A
   contact is drawn on the canvas after the blast, as the ships' rings here are.
-- **The bang.** It is silent until the sound comes, in a change of its own.
 - **The colour-vision palettes.** They run once, when the look is accepted. A blast takes the navy's glow from the palette
   in use.
 
@@ -156,4 +178,4 @@ python3 docs/screenshots/issue-2512/sheet.py /tmp/takes
 
 [art-direction.md](../../art-direction.md) ("UI FX", "Two layers, two laws") ·
 [graphics-standards.md](../../graphics-standards.md) (gate 6) · [map-visuals.md](../../map-visuals.md) §8 ·
-[ui-ux.md](../../ui-ux.md) §11 · [issue-2259](../issue-2259/README.md) (a lost hull's wreck)
+[ui-ux.md](../../ui-ux.md) §5 and §11 · [audio-direction.md](../../audio-direction.md) §4 · [issue-2259](../issue-2259/README.md) (a lost hull's wreck)

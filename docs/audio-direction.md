@@ -826,7 +826,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A ping, with the two contacts it finds | | -16.8 |
 | Breaking silence | | -17.3 |
 | A hull or a building lost | | -18.4 |
-| An own mine or charge going off, beside the ear and 2.4 km from it | | -18.7, -22.9 |
+| An own mine or charge going off, beside the ear and 2.4 km from it | | -18.4, -23.2 |
 | A vent going off under a hull, and beside the ear | | -19.0, -25.1 |
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
