@@ -464,7 +464,8 @@ behind a Graphics quality setting, as High beside a plainer Low, a step at a tim
 three steps accepted on 19 November ([art-direction.md](art-direction.md#what-is-built-at-high)
 lists them). On 21 December the owner accepted the slice whole and made it the default
 ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)). On 30 December the
-setting went, and Low with it. The standard keeps its name: High is what these docs, the
+setting went, and Low with it, and nothing High drew moved
+([one-standard](screenshots/one-standard/README.md)). The standard keeps its name: High is what these docs, the
 constants and the code still call it.
 
 This gate once bounded a frame by what it draws. It bounds a match by what its frame costs:
