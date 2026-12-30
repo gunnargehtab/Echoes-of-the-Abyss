@@ -612,7 +612,7 @@ export class SelfMixer {
    * Own mines and charges going off. Those of one tick are one bang, the nearest's, and
    * so are any inside `BANG_GAP_S` of the last, which are in the next: struck once for
    * each, a minefield under a column was a roll of drums. The first of them is with the
-   * picture, and one that begins while the last still sounds strays (`STRAY_S`).
+   * picture, and one that begins within `BANG_S` of the last strays (`STRAY_S`).
    */
   private bangs({ bangs = [] }: SelfAudioFrame, now: number): void {
     for (const bang of bangs) if (bang.near >= (this.owed?.near ?? 0)) this.owed = bang;

@@ -3,8 +3,9 @@
 A player's own mine and depth charge went off with nothing drawn but their lamp at full for 0.6 s
 ([#2512](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2512)). At High the whole blast is drawn now: a
 flash, a pressure front out to the blast's own reach, the gas, the bubbles it climbs away as, and the silt it throws off
-the floor. Low is as it was. [art-direction.md](../../art-direction.md), "UI FX", has the rule and its numbers, TUNABLE
-until the owner accepts the look.
+the floor. In the world Low is as it was, and at either quality it is heard and has a row in the log.
+[art-direction.md](../../art-direction.md), "UI FX", has the look's rule and its numbers, TUNABLE until the owner accepts
+it.
 
 **Every frame here is a software rasteriser's**, so it guides and is offered for no acceptance. The owner's GTX 1070 has
 not drawn it: the run is owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), with what a
@@ -135,8 +136,8 @@ prefilter's were read off the class on `main` at `aeaee22fe` and on this branch:
 A blast's light is in two programs of its own, and `packages/frontend/test/ownBlast.test.ts` holds which of them draws a
 frame.
 
-**At Low** nothing is drawn for a blast but what always was. With nothing going off, the opening fleet at three cameras,
-two takes of `main` beside this branch, the page's clock standing at the same moment in each
+**At Low** nothing is drawn in the world for a blast but what always was. With nothing going off, the opening fleet at
+three cameras, two takes of `main` beside this branch, the page's clock standing at the same moment in each
 ([low-control/](low-control)):
 
 ```sh

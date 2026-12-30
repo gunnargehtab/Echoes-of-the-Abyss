@@ -174,7 +174,7 @@ A mine or a depth charge of the player's goes off at SIG 90 or 85, where a ping 
 
 **It says that one went off, and where.** What it hit is the target's to say, on the health bar of a contact held at Track ([ui-ux.md](ui-ux.md) §4). A torpedo's end has no sound, because its launcher is never told what it found ([systems-combat.md](systems-combat.md) §5).
 
-**A field is one sound for each moment of it.** Those that go off on one tick are one bang, the nearest's, and another is not begun inside 0.3 s of the last: the ones between are in the next. The first is with the picture. One that begins while the last still sounds strays from its snapshot by up to 0.15 s, as the player's guns do (§5), or a field going off was an exact beat too. Struck once for each, twelve charges on one tick came to 10 dB over the one, and over the exposure strike, which nothing may be (§12).
+**A field is one sound for each moment of it.** Those that go off on one tick are one bang, the nearest's, and another is not begun inside 0.3 s of the last: the ones between are in the next. The first is with the picture. One that begins within 1.1 s of the last strays from its snapshot by up to 0.15 s, as the player's guns do (§5), or a field going off was an exact beat too. Struck once for each, twelve charges on one tick came to 10 dB over the one, and over the exposure strike, which nothing may be (§12).
 
 ### An eruption
 
