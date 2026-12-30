@@ -358,9 +358,11 @@ asked for it, is in §5: a mine dropped astern is the hull-sized answer to a see
   mines are untouched, for the trigger's reasons above.
 - **Detonation is SIG 90** and lays a battle-site Echo Mark: a triggered mine maps the
   field's edge for whoever is paying attention. The field spends secrecy to deal damage.
-- **Its owner sees it go off.** At the High graphics quality the whole blast is drawn, a
-  charge's (§8) as a mine's: where it was and how far it did harm, and never what it hit
-  ([art-direction.md](art-direction.md#ui-fx), #2512).
+- **Its owner sees it go off, and hears it.** At the High graphics quality the whole blast is
+  drawn, a charge's (§8) as a mine's: where it was and how far it did harm, and never what it hit
+  ([art-direction.md](art-direction.md#ui-fx), #2512). At either quality its bang is heard, near or
+  far ([audio-direction.md](audio-direction.md) §4), and the log says that it went off and where
+  ([ui-ux.md](ui-ux.md) §5). A mine still reports nothing it heard.
 
 ### Laying and sweeping
 

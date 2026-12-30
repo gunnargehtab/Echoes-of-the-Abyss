@@ -58,6 +58,28 @@ export function hasGoneOff(item: OwnOrdnance): boolean {
   return item.sig > ordnanceStatsFor(item.kind).sig;
 }
 
+/**
+ * Each own piece the once, on the snapshot that first says it has gone off. The picture and
+ * the mix each read a snapshot for themselves, so each keeps one of these, and both start a
+ * blast on the same one.
+ */
+export class GoneOff {
+  /** The pieces last listed as gone off. A piece that takes a spent one's id is another. */
+  private ringing = new Set<number>();
+
+  read(ordnance: readonly OwnOrdnance[]): OwnOrdnance[] {
+    const spent = ordnance.filter(hasGoneOff);
+    const fresh = spent.filter(({ id }) => !this.ringing.has(id));
+    this.ringing = new Set(spent.map(({ id }) => id));
+    return fresh;
+  }
+
+  /** Another match: its pieces are none of the last one's. */
+  reset(): void {
+    this.ringing.clear();
+  }
+}
+
 /** How far a blast of this kind does harm, metres (docs/systems-combat.md §6, §8). */
 export function blastReachM(kind: OrdnanceKind): number {
   return kind === OrdnanceKind.Mine
@@ -110,8 +132,7 @@ export class OwnBlasts {
   readonly matter = new BlastMatter();
   /** Newest first. */
   private readonly live: LiveBlast[] = [];
-  /** The pieces last listed as gone off, so that each starts one blast. */
-  private ringing = new Set<number>();
+  private readonly gone = new GoneOff();
   private readonly flashes = new WhiteFlashes();
   private still = false;
   /** Where the last one went off, world units, so a drive can frame it. */
@@ -137,11 +158,9 @@ export class OwnBlasts {
     place: ((item: OwnOrdnance) => BlastPlace) | null,
     groundAt: (x: number, z: number) => number
   ): void {
-    const ringing = new Set<number>();
-    for (const item of ordnance) {
-      if (!hasGoneOff(item)) continue;
-      ringing.add(item.id);
-      if (this.ringing.has(item.id) || place === null) continue;
+    const fresh = this.gone.read(ordnance);
+    if (place === null) return;
+    for (const item of fresh) {
       const at = place(item);
       const reachM = blastReachM(item.kind);
       const skirt = laySkirt(at.x, at.y, at.z, reachM, groundAt);
@@ -160,7 +179,6 @@ export class OwnBlasts {
     }
     // Past the most that are drawn, the oldest goes: its silt is all that is left of it.
     this.live.length = Math.min(this.live.length, BLAST.MAX);
-    this.ringing = ringing;
   }
 
   /**
@@ -269,7 +287,7 @@ export class OwnBlasts {
   /** Another match: its pieces are none of the last one's. */
   reset(): void {
     this.clear();
-    this.ringing.clear();
+    this.gone.reset();
     this.lastAt = null;
   }
 
