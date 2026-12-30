@@ -96,7 +96,7 @@ import {
   LIGHT_BUCKET_MS,
   setCourtBounceCompiled,
 } from './landmarkLight.ts';
-import { CollapseCloud, LandmarkSift, SIFT_SITE_CAP, type SiftSite } from './landmarkSift.ts';
+import { LandmarkSift, SIFT_SITE_CAP, type SiftSite } from './landmarkSift.ts';
 import type { LandmarkState } from '@echoes/shared';
 import type { WorldLook } from './tutorialLook.ts';
 import type { MaskLandmarkPart } from './archMask.ts';
@@ -259,12 +259,10 @@ export class EnvironmentLayer {
   readonly haze = new FieldHaze();
   /** The arch study's silt sift, one draw; in the group while a landmark stands (#1637). */
   readonly sift = new LandmarkSift();
-  /** The collapse's cloud at Low, one draw, alive for the 14 s after the ground change. */
-  readonly cloud = new CollapseCloud();
   /**
-   * The collapse's dust at High, in place of that cloud (#2429). It hangs on
-   * no group: the view hands it to the High frame, whose scatter pass draws it
-   * while any is aloft (highFrame.ts), so a rebuild mid-fall never drops it.
+   * The collapse's dust, High's alone (#2429, #2432). It hangs on no group:
+   * the view hands it to the High frame, whose scatter pass draws it while any
+   * is aloft (highFrame.ts), so a rebuild mid-fall never drops it.
    */
   readonly dust = new FallDust();
   /**
@@ -562,7 +560,7 @@ export class EnvironmentLayer {
       }
       // The collapse: this layer stood it intact and now stands it ruined,
       // on the ground change it just received. Reduced motion cuts to the
-      // ruin with no sequence and no cloud (§8).
+      // ruin with no sequence and no dust (§8).
       if (prior === 'intact' && stand.state === 'ruined' && !this.reducedMotion) {
         this.falling = true;
         this.fallStartedMs = null;
@@ -579,12 +577,8 @@ export class EnvironmentLayer {
           new Vector3(landmark.anchorXM + ex, originY, landmark.anchorYM + ez),
         ] as const;
         const south = new Vector3(sx, 0, sz);
-        if (!this.worldPass) {
-          this.cloud.build(line, south);
-          this.group.add(this.cloud.points);
-        }
-        // High's, in place of those motes. Raised at either quality, so one
-        // chosen in the middle of the fall finds it where it would be.
+        // Drawn at High alone, and raised at either quality, so a switch to
+        // High in the middle of the fall finds it where it would be.
         this.dust.raise(line, south, this.shade);
         if (this.worldPass) {
           this.stones.start();
@@ -1310,9 +1304,8 @@ export class EnvironmentLayer {
   /**
    * The study's clocks, each on the 5 Hz bucket (rule 3): the four lamps'
    * levels and their pools with them, held at 1 under reduced motion; the
-   * hung fittings' clock, held still; the debris's progress over
-   * `FALL_SECONDS` from the first tick after the change, and the cloud's
-   * over its 14 s, after which the cloud leaves the group.
+   * hung fittings' clock, held still; and the debris's progress over
+   * `FALL_SECONDS` from the first tick after the change.
    */
   private tickLandmarks(nowMs: number): void {
     this.sift.tick(nowMs);
@@ -1351,7 +1344,6 @@ export class EnvironmentLayer {
       uniforms.uHangTime.value = this.reducedMotion ? SWAY_HOLD_S : stepped / 1000;
       uniforms.uFallT.value = fallT;
     }
-    if (this.cloud.motes > 0 && this.cloud.tick(nowMs)) this.group.remove(this.cloud.points);
   }
 
   /**
@@ -1456,10 +1448,6 @@ export class EnvironmentLayer {
       // the next bucket.
       this.falling = false;
       this.fallStartedMs = null;
-      if (this.cloud.motes > 0) {
-        this.cloud.clear();
-        this.group.remove(this.cloud.points);
-      }
       this.dust.clear();
       this.cutFall();
       this.lampBucket = -1;
@@ -1518,7 +1506,6 @@ export class EnvironmentLayer {
     landmarks: number;
     landmarkTris: number;
     siftMotes: number;
-    cloudMotes: number;
     dustPuffs: number;
     stonesFalling: number;
     decorativePhotophores: number;
@@ -1538,7 +1525,6 @@ export class EnvironmentLayer {
       landmarks: this.landmarksStanding,
       landmarkTris: this.landmarkTris,
       siftMotes: this.sift.motes,
-      cloudMotes: this.cloud.motes,
       // Raised at either quality, and drawn at High alone.
       dustPuffs: this.dust.puffs,
       stonesFalling: this.stoneMeshes.some(({ visible }) => visible) ? this.stones.count : 0,
@@ -1675,7 +1661,6 @@ export class EnvironmentLayer {
     this.leave(null);
     this.falling = false;
     this.fallStartedMs = null;
-    this.cloud.clear();
     this.dust.clear();
   }
 
@@ -1686,7 +1671,6 @@ export class EnvironmentLayer {
     this.smoke.dispose();
     this.haze.dispose();
     this.sift.dispose();
-    this.cloud.dispose();
     this.dust.dispose();
     this.stones.dispose();
     this.glow.dispose();
@@ -1703,9 +1687,7 @@ export class EnvironmentLayer {
       // belong to the template cache and must survive the rebuild.
       if (child instanceof InstancedMesh) child.dispose();
     }
-    // Emptied, not disposed: their materials outlive the rebuild. The cloud
-    // is not emptied here: a rebuild mid-sequence (a second delta in the 14 s)
-    // leaves it settling, and the group it is re-added to is this one.
+    // Emptied, not disposed: their materials outlive the rebuild.
     this.plume.clear();
     this.smoke.clear();
     this.haze.clear();

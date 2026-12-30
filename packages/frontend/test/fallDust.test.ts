@@ -39,7 +39,6 @@ import { PUBLIC_LANDMARK_SPECS } from '../src/game/environment.ts';
 import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
 import { LID_GLOW } from '../src/game/palette.ts';
 import { FALL_DUST_SECONDS, FallDust, fallDustPuffs, PUFF_STRIDE } from '../src/game/fallDust.ts';
-import { CLOUD_MOTE_CAP } from '../src/game/landmarkSift.ts';
 import {
   buildLandmarkTemplate,
   primeLandmarkTemplate,
@@ -571,9 +570,6 @@ describe('when the layer raises it', () => {
         fall();
         layer.tick(10_000);
         assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 0]);
-        // At High it stands in for the motes, which Low alone raises.
-        assert.equal(layer.stats().cloudMotes, high ? 0 : CLOUD_MOTE_CAP);
-        assert.equal(layer.group.children.includes(layer.cloud.points), !high);
         rebuild();
         layer.tick(16_000);
         assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 6]);
@@ -581,6 +577,27 @@ describe('when the layer raises it', () => {
         assert.equal(layer.stats().dustPuffs, PUFFS);
         layer.tick(10_000 + 20_500);
         assert.equal(layer.stats().dustPuffs, 0);
+      }
+    }));
+
+  it('is High’s alone: through each rebuild of the fall, Low draws what a reload of the ruin draws', () =>
+    withArch(() => {
+      const drawn = (layer: EnvironmentLayer) => layer.group.children.map(({ name }) => name);
+      const reloaded = stand(false);
+      reloaded.fall();
+      const ruin = drawn(reloaded.layer);
+      assert.ok(ruin.includes('arch_sift'), 'the premise: the ruin still sifts');
+
+      const { layer, rebuild, fall } = stand(false);
+      rebuild();
+      layer.tick(9_980);
+      fall();
+      // A rebuild can come at any point of the fall, and one used to change what Low drew (#2432).
+      for (const atMs of [10_000, 10_600, 11_400, 16_000, 24_200]) {
+        layer.tick(atMs);
+        assert.deepEqual(drawn(layer), ruin, `at ${atMs} ms`);
+        rebuild();
+        assert.deepEqual(drawn(layer), ruin, `rebuilt at ${atMs} ms`);
       }
     }));
 
@@ -651,8 +668,7 @@ describe('when the layer raises it', () => {
         back.rebuild();
         back.fall();
         layer.tick(31_000);
-        const { dustPuffs, cloudMotes } = layer.stats();
-        assert.deepEqual([dustPuffs, cloudMotes], [0, 0]);
+        assert.equal(layer.stats().dustPuffs, 0);
       }
     }));
 

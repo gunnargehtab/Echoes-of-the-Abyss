@@ -287,10 +287,10 @@ on 23 December 2026 shipped them with the arch, so the prologue plays them in ev
 six hung fittings sway at most 1.5 m, over 9–14 s, each on its own axis, the axes spread over
 at least 120° so the set states no current. The four lamps gutter on the 5 Hz grid
 ([style-neon-noir.md](style-neon-noir.md#the-arch-studys-licence)). And when the 10:40 ground
-arrives, the collapse is seen: debris down the new wall's south face for at most 4 s and a
-silt cloud at its foot, settled by 14 s. At High the arch itself falls apart, the crown first,
-and is down in 4 s ([§12 there](sorrowgate-arch-study.md#the-fall-of-the-stones)). The cloud
-there is dust that hangs where the arch stood and rolls out over the court, settled by 21 s
+arrives, the collapse is seen: debris down the new wall's south face for at most 4 s. At
+High the arch itself falls apart, the crown first, and is down in 4 s
+([§12 there](sorrowgate-arch-study.md#the-fall-of-the-stones)). There, and only there, its dust
+hangs where the arch stood and rolls out over the court, settled by 21 s
 ([the same](sorrowgate-arch-study.md#the-dust-of-the-fall)). The collapse starts on the
 received change and never before it. Nothing else moves: no stone sways, no fauna and no
 traffic are added, and reduced motion holds all four.

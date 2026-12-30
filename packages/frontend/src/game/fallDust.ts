@@ -2,11 +2,11 @@
  * The dust Sorrowgate's arch raises when it falls, at the High graphics
  * quality (docs/sorrowgate-arch-study.md §12, "The dust of the fall"; #2429).
  *
- * At Low the fall raises a cloud of motes at the wall's foot, a tenth of the
- * silt's colour, on the canvas (landmarkSift.ts). At High the world layer is
- * lit, so its dust is matter in the water, which shows by the light on it, the
- * Lid's glow. Half of it hangs where the arch stood, in the arch's own outline,
- * and comes down; the rest rolls out from the wall's foot over the floor.
+ * Low raises none: motes at a level of their own, a tenth of the silt's colour,
+ * could not be seen there (#2432). At High the world layer is lit, so its dust
+ * is matter in the water, which shows by the light on it, the Lid's glow. Half
+ * of it hangs where the arch stood, in the arch's own outline, and comes down;
+ * the rest rolls out from the wall's foot over the floor.
  *
  * It takes no pool and no searchlight. The arch's lamps are out, and the
  * mission stands no beam in it: the flight under way is too quiet to throw one,

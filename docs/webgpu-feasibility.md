@@ -103,7 +103,7 @@ paths are under `packages/frontend/src/game/`.
 | **Clouds of points** | | |
 | `lifeGlow.ts`, `lifeGlowMaterial`; `jellyLight.ts`, `JellyLights` | High: a fry's light, photophores, comb rows and a jelly's beads | An instanced sprite |
 | `beamMotes.ts`; `ventSmoke.ts` | High: snow in a beam, smoke over a vent | An instanced sprite |
-| `ventPlume.ts`; `fieldHaze.ts`; `landmarkSift.ts`, `makeMaterial`, which two clouds share | Steam, a field's haze, the arch's sift and its collapse | An instanced sprite |
+| `ventPlume.ts`; `fieldHaze.ts`; `landmarkSift.ts`, `makeMaterial` | Steam, a field's haze and the arch's sift | An instanced sprite |
 | **Development-only** | | |
 | `dreamLoop.ts`, two; `archMask.ts`, two | The Dream Loop study, and the mask the arch's capture reads | May be dropped rather than ported |
 
