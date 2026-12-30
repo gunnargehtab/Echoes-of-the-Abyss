@@ -1025,11 +1025,12 @@ of 8. How it was built and picked is in [issue-2429](screenshots/issue-2429/READ
 The arch falling is the prologue's biggest moment, and nobody could see the cloud §8 first gave
 it. Its motes were a tenth as bright as silt, and rose at most 30 m from the arch's foot, where
 the court's floor is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a
-cloud to see, at High, and Low lost the one nobody saw
-([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)). The owner picked from three mock-ups on Look Calls. **Dust that rolls out** from the wall's
-foot shows the force, and leaves the arch's place empty. **Dust that hangs** in the arch's
-outline shows what fell, and stays where it was. **Both** is taken: it hangs for a moment where
-the arch stood, then rolls out over the flight.
+cloud to see, at High, and picked from three mock-ups on Look Calls. **Dust that rolls out**
+from the wall's foot shows the force, and leaves the arch's place empty. **Dust that hangs** in
+the arch's outline shows what fell, and stays where it was. **Both** is taken: it hangs for a
+moment where the arch stood, then rolls out over the flight. Low went on drawing the first cloud
+until 30 December, when it was taken out, since nobody could see it
+([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)).
 
 - **It is matter, and shows by the light on it**, as a chimney's breath does at High
   ([art-direction.md](art-direction.md#the-vents-at-work)). The Lid's glow falls on it at its

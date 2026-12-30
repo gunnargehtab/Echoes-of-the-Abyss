@@ -18,7 +18,9 @@ rest.
 
 Three of High's shaders are younger than that commit, and the counts and tables below leave them
 out: a lost hull thinning away (`hullWreck.ts`, `thinAway`), the arch's falling stones
-(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). Shaders the tables do list have been edited
+(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). One cloud they count is
+gone since: the motes that fall raised at Low, in `landmarkSift.ts`
+([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)). Shaders the tables do list have been edited
 since too, `litGround.ts` and `groundShadows.ts` among them. This names every file under `game/`
 that holds a shader and has changed since, whether or not the shader is what changed:
 
@@ -103,7 +105,7 @@ paths are under `packages/frontend/src/game/`.
 | **Clouds of points** | | |
 | `lifeGlow.ts`, `lifeGlowMaterial`; `jellyLight.ts`, `JellyLights` | High: a fry's light, photophores, comb rows and a jelly's beads | An instanced sprite |
 | `beamMotes.ts`; `ventSmoke.ts` | High: snow in a beam, smoke over a vent | An instanced sprite |
-| `ventPlume.ts`; `fieldHaze.ts`; `landmarkSift.ts`, `makeMaterial` | Steam, a field's haze and the arch's sift | An instanced sprite |
+| `ventPlume.ts`; `fieldHaze.ts`; `landmarkSift.ts`, `makeMaterial`, which two clouds share | Steam, a field's haze, the arch's sift and its collapse | An instanced sprite |
 | **Development-only** | | |
 | `dreamLoop.ts`, two; `archMask.ts`, two | The Dream Loop study, and the mask the arch's capture reads | May be dropped rather than ported |
 
