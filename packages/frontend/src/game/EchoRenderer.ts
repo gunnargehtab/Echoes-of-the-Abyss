@@ -8745,7 +8745,11 @@ export class EchoRenderer {
         const { rangeM, pan } = this.fromEar(piece);
         return { pan, near: Math.max(0, 1 - rangeM / BANG_FAR_M) };
       }),
-      crossed: this.layerWatch.read(this.units, this.selectedUnits()[0]?.id),
+      crossed: this.layerWatch.read(
+        this.units,
+        // The readout's hull (`drawDepthRibbon`), without filling `selectedUnits`' cache early.
+        this.units.find((unit) => this.selected.has(unit.id))?.id
+      ),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };
