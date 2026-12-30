@@ -64,7 +64,7 @@ Abyssal Submersible (Directorate)
 
 - Role: Deep operations / raiding
 - SIG: 22 / 28 / +20
-- HYD: 85 (the best mobile ears in the game — the Directorate's "best HYD by a wide margin",
+- HYD: 85 (the best armed ears in the game — the Directorate's "best HYD by a wide margin",
   systems-echo.md §8, is carried by their native hull)
 - PR: 3
 - Cost: 260, plus 80 Resonance Crystal — the crystal-locked hull, built to live where the
@@ -93,7 +93,7 @@ Chorister (Directorate)
   faction lock (design notes)
 - Build time: 10s
 - Berths: 1 (economy.md §10)
-- Speed: Slow (the slowest combat hull in the roster — factions.md, "Very many, cheap, slow")
+- Speed: Slow (among the slowest combat hulls in the roster — factions.md, "Very many, cheap, slow")
 - HP: 200
 - Hull: 50 m — the shortest in the roster, and beneath a Sounder's notice (bestiary.md §4:
   the colossus grinds hulls of 95 m and up, which is the Submersible exactly)

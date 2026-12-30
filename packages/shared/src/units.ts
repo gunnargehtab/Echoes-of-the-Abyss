@@ -443,7 +443,7 @@ export const UNIT_STATS: Record<UnitKind, UnitStats> = {
      */
     pressureRating: 2,
     maxHp: 200,
-    // The slowest combat hull in the roster: "very many, cheap, slow".
+    // Among the slowest combat hulls in the roster: "very many, cheap, slow".
     speed: 40,
     // The shortest hull in the roster, and 45 m under DRIFT.TRANSIT_MIN_HULL_M:
     // a Sounder grinds Submersibles and ignores these.

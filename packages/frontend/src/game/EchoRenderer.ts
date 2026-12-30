@@ -2604,6 +2604,8 @@ export class EchoRenderer {
   private projectNext = 0;
   /** Scratch for `clipSegment`'s two parameters, consumed at once. */
   private readonly clipSpan: [number, number] = [0, 0];
+  /** Scratch for `penTo`'s stretch on the glass: `clipSpan` is in use around it. */
+  private readonly walkSpan: [number, number] = [0, 0];
   /**
    * The pen a ground-lying run is traced with (`penTo`): whether a line is
    * open, whether the last point projected (so the next segment is tested
@@ -3927,6 +3929,18 @@ export class EchoRenderer {
    * the test is of the line drawn. The ground was also most of the walk's
    * cost, read twice a sample: at a close dolly a model's screen box is
    * hundreds of pixels wide and a traced line crosses it in long segments.
+   *
+   * A sample is a test and not a point of the line (#2401). A straight world
+   * line is straight on screen, so between two vertices the stroke turns
+   * nowhere, and it is given only the samples where a model starts or stops
+   * hiding it. Every sample in sight used to be stroked: beside a base, where the
+   * models' boxes fill the screen, Pixi was building thousands of 2 px lines
+   * a frame.
+   *
+   * Nor is a sample taken off the glass, where no break can be seen: from low
+   * beside a base, nineteen in twenty of them were (#2401). A model the eye
+   * stands near has no screen box but the whole plane, and a ring 2,400 m out
+   * runs on for thousands of pixels past the frame.
    */
   private penTo(g: Graphics, x: number, y: number, depthM: number | null): void {
     const pen = this.pen;
@@ -3940,7 +3954,16 @@ export class EchoRenderer {
     const sx = p.x;
     const sy = p.y;
     const wy = p.worldY;
-    if (pen.held && conn.inkCrosses(pen.sx, pen.sy, sx, sy)) {
+    // The last sample in sight that the line has passed and not been given.
+    let owed = false;
+    let owedX = 0;
+    let owedY = 0;
+    const span = this.walkSpan;
+    if (
+      pen.held &&
+      conn.inkCrosses(pen.sx, pen.sy, sx, sy) &&
+      conn.inkSpan(pen.x, pen.wy, pen.y, x, wy, y, span)
+    ) {
       const x0 = pen.x;
       const y0 = pen.y;
       const wy0 = pen.wy;
@@ -3948,20 +3971,34 @@ export class EchoRenderer {
         OCCLUSION_STEPS_MAX,
         Math.ceil(Math.hypot(sx - pen.sx, sy - pen.sy) / OCCLUSION_STEP_PX)
       );
-      for (let k = 1; k < steps; k++) {
+      // From the sample at or before the glass to the one at or past it, so a
+      // run that starts or ends off the glass does so out of sight.
+      const first = Math.max(1, Math.floor(span[0] * steps));
+      const last = Math.min(steps - 1, Math.ceil(span[1] * steps));
+      for (let k = first; k <= last; k++) {
         const t = k / steps;
         const qx = x0 + (x - x0) * t;
         const qy = y0 + (y - y0) * t;
         const qwy = wy0 + (wy - wy0) * t;
         const q = conn.projectHeight(qx, qwy, qy, this.walkScratch);
-        if (!q.visible) {
-          pen.open = false;
+        if (q.visible && !conn.inkHidden(qx, qwy, qy, q.x, q.y)) {
+          // A run opens at the sample, and an open one carries on past it.
+          if (pen.open) {
+            owed = true;
+            owedX = q.x;
+            owedY = q.y;
+          } else this.penPoint(g, q.x, q.y, false);
           continue;
         }
-        this.penPoint(g, q.x, q.y, conn.inkHidden(qx, qwy, qy, q.x, q.y));
+        // The run ends at the last sample that was in sight.
+        if (owed) this.penPoint(g, owedX, owedY, false);
+        owed = false;
+        pen.open = false;
       }
     }
-    this.penPoint(g, sx, sy, conn.inkHidden(x, wy, y, sx, sy));
+    const hidden = conn.inkHidden(x, wy, y, sx, sy);
+    if (hidden && owed) this.penPoint(g, owedX, owedY, false);
+    this.penPoint(g, sx, sy, hidden);
     pen.held = true;
     pen.x = x;
     pen.y = y;
@@ -4224,8 +4261,8 @@ export class EchoRenderer {
         beginChord(e);
         return;
       }
-      // The sonar scope and the command bar swallow presses before any world
-      // interpretation happens.
+      // The sonar scope and the command bar swallow a left press before any world
+      // interpretation happens. A right press on them is only a camera drag, below.
       if (e.button === 0 && this.pressMinimap(e.clientX, e.clientY)) {
         minimapDrag = true;
         minimapPress = { x: e.clientX, y: e.clientY };
@@ -4270,6 +4307,10 @@ export class EchoRenderer {
       }
 
       if (e.button === 2) {
+        // On the console the click is not the water's behind the glass, and the
+        // console has no use for it: no order (docs/ui-ux.md §9, #2375). The
+        // press waits all the same, since a drag from there turns the camera.
+        if (this.overConsole(e.clientX, e.clientY)) return;
         // Shift queues the order behind whatever the unit is already doing,
         // and Ctrl makes it the launch. Both are read here, at the press.
         pendingRight = {
@@ -12927,7 +12968,8 @@ export class EchoRenderer {
    * and never crushes: following the floor stops where the ground falls past a
    * hull's rating (docs/systems-depth.md §2). So over a floor below a selected
    * hull's rating the mark is a depth that hull will not reach, and
-   * `stopsShort` is what says so. Null off the water or before a conn view.
+   * `stopsShort` is what says so. Null off the water, as the console is (§9,
+   * #2375), or before a conn view.
    */
   private clickPreview(selected: readonly OwnUnit[]): {
     depthM: number;
@@ -12941,6 +12983,7 @@ export class EchoRenderer {
   } | null {
     const lead = selected[0];
     const terrain = this.terrain;
+    if (this.overConsole(this.pointerClient.x, this.pointerClient.y)) return null;
     const water = this.screenToWater(this.pointerClient.x, this.pointerClient.y);
     if (lead === undefined || terrain === null || water === null) return null;
     const cell = this.terrainCell(water.x, water.y);

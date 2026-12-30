@@ -36,6 +36,8 @@ import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import {
   columnsFor,
   COLUMNS_LONG,
+  GLASS_MARGIN_PX,
+  glassSpan,
   InkOcclusion,
   modelColumns,
   rayMeetsColumns,
@@ -211,6 +213,47 @@ describe('InkOcclusion', () => {
   });
 });
 
+describe('glassSpan', () => {
+  const camera = new PerspectiveCamera(40, 1280 / 720, 10, 60_000);
+  camera.position.set(0, 100, 300);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld(true);
+  const span: [number, number] = [0, 0];
+  const cut = (from: Vector3, to: Vector3) => glassSpan(camera, 1280, 720, from, to, span);
+  /** How far off the glass the point at `t` along the segment is drawn, in pixels. */
+  const off = (from: Vector3, to: Vector3, t: number): number => {
+    const p = new Vector3().lerpVectors(from, to, t).project(camera);
+    const x = ((p.x + 1) / 2) * 1280;
+    const y = ((1 - p.y) / 2) * 720;
+    return Math.max(-x, x - 1280, -y, y - 720);
+  };
+
+  it('takes the whole of a segment on the glass, and none of one beside it', () => {
+    assert.equal(cut(new Vector3(-20, 0, 0), new Vector3(20, 0, 0)), true);
+    assert.deepEqual(span, [0, 1]);
+    assert.equal(cut(new Vector3(-900, 0, 0), new Vector3(-900, 0, -40)), false);
+  });
+
+  // The near end is a few metres from the eye and the far one 2 km out, so a
+  // cut taken along the screen line would land far from this one.
+  it('cuts a segment running away from the eye just past the edge it crosses', () => {
+    const near = new Vector3(-60, 60, 260);
+    const far = new Vector3(600, 0, -1700);
+    assert.ok(off(near, far, 0) > 100, 'the near end is well off the glass');
+    assert.equal(cut(near, far), true);
+    assert.ok(span[0] > 0 && span[1] === 1);
+    assert.ok(
+      Math.abs(off(near, far, span[0]) - GLASS_MARGIN_PX) < 1e-6,
+      'the margin past the edge'
+    );
+    assert.equal(cut(far, near), true);
+    assert.ok(
+      span[0] === 0 && Math.abs(off(far, near, span[1]) - GLASS_MARGIN_PX) < 1e-6,
+      'from either end'
+    );
+  });
+});
+
 const views: PerspectiveView[] = [];
 afterEach(() => {
   for (const view of views.splice(0)) view.destroy();
@@ -244,6 +287,8 @@ describe('the chart behind a model', () => {
     box: Box3;
     eye: Vector3;
     frame(): void;
+    /** One ring on the ground, as every ring of the chart is traced. */
+    ring(x: number, y: number, radiusM: number): Graphics;
     teardown(): void;
   }> {
     const template = await bastion();
@@ -307,8 +352,58 @@ describe('the chart behind a model', () => {
       pumpAnimationFrames();
       app.frame();
     };
-    return { app, conn, hidden, asked, box, eye, frame, teardown: () => chart.destroy() };
+    const ring = (x: number, y: number, radiusM: number): Graphics => {
+      const g = new Graphics();
+      const tracer = chart as unknown as {
+        traceCircle(g: Graphics, x: number, y: number, radiusM: number, depthM: null): boolean;
+      };
+      tracer.traceCircle(g, x, y, radiusM, null);
+      g.stroke({ width: 1, color: 0xffffff });
+      return g;
+    };
+    return { app, conn, hidden, asked, box, eye, frame, ring, teardown: () => chart.destroy() };
   }
+
+  /** The runs a graphic strokes: each a list of the pixels its line turns at. */
+  const strokedRuns = (g: Graphics): [number, number][][] => {
+    const runs: [number, number][][] = [];
+    for (const instruction of g.context.instructions) {
+      const path = (instruction.data as { path?: { instructions: unknown[] } }).path;
+      for (const step of path?.instructions ?? []) {
+        const { action, data } = step as { action: string; data: [number, number] };
+        // One pen on the stage is put down nowhere, and its NaN would be nearest to everything.
+        if (!Number.isFinite(data[0]) || !Number.isFinite(data[1])) continue;
+        if (action === 'moveTo') runs.push([[data[0], data[1]]]);
+        else if (action === 'lineTo') runs.at(-1)?.push([data[0], data[1]]);
+      }
+    }
+    return runs;
+  };
+
+  /** How far a pixel stands from the nearest line of the runs. */
+  const offLine = (runs: [number, number][][], sx: number, sy: number): number => {
+    let least = Infinity;
+    for (const run of runs) {
+      for (let i = 0; i < run.length; i++) {
+        const [ax, ay] = run[Math.max(0, i - 1)]!;
+        const [bx, by] = run[i]!;
+        const dx = bx - ax;
+        const dy = by - ay;
+        const long = dx * dx + dy * dy;
+        const t =
+          long === 0 ? 0 : Math.min(1, Math.max(0, ((sx - ax) * dx + (sy - ay) * dy) / long));
+        least = Math.min(least, Math.hypot(sx - ax - dx * t, sy - ay - dy * t));
+      }
+    }
+    return least;
+  };
+
+  /** Every run the graphics on the stage stroke. */
+  const stageRuns = (node: Container): [number, number][][] =>
+    node.children.flatMap((child) => [
+      ...(child instanceof Graphics ? strokedRuns(child) : []),
+      ...stageRuns(child as Container),
+    ]);
 
   /** Every point a stroked path on the stage moves or draws to. */
   const pathPoints = (app: HeadlessApplication): Set<string> => {
@@ -342,9 +437,11 @@ describe('the chart behind a model', () => {
       frame();
       frame();
       assert.ok(hidden.length > 0, 'some ground ink runs behind the Bastion');
-      const drawn = pathPoints(app);
+      // Against the lines and not the points they turn at: a line that ran on
+      // across the roof would turn at none of the samples it crossed (#2401).
+      const runs = stageRuns(app.stage as unknown as Container);
       assert.deepEqual(
-        hidden.filter((p) => drawn.has(key(p))),
+        hidden.filter((p) => offLine(runs, p.sx, p.sy) < 0.01),
         [],
         'no hidden point is drawn'
       );
@@ -410,6 +507,70 @@ describe('the chart behind a model', () => {
     }
   });
 
+  // The walk tests every 2 px, and used to stroke every 2 px too: beside a base
+  // the models' boxes fill the screen, and the chart's lines were thousands of
+  // points a frame (#2401). A model's edge is the only thing between two
+  // vertices a line can turn at, since the walk's samples are on it already.
+  it('strokes a point where the Bastion starts or stops hiding a ring, not at each test', async () => {
+    const { conn, asked, frame, ring, teardown } = await boot();
+    try {
+      const at = cannedSnapshot().structures.find((s) => s.id === 21)!;
+      // Close in, where the model's box is most of the screen.
+      conn.focusWorld(at.x, at.y, 700);
+      frame();
+      asked.length = 0;
+      const runs = strokedRuns(ring(at.x, at.y, 240));
+      const vertices = 49;
+      const points = runs.reduce((sum, run) => sum + run.length, 0);
+      const turns = asked.filter((p, i) => i > 0 && p.hidden !== asked[i - 1]!.hidden).length;
+      assert.ok(asked.length > 4 * vertices, `the ring is walked (${asked.length} tests)`);
+      assert.ok(turns >= 2, `and the Bastion cuts it (${turns} edges)`);
+      assert.ok(
+        points <= vertices + turns,
+        `${points} points stroked for ${vertices} vertices and ${turns} edges`
+      );
+      // And the ink is where it was: over every sample in sight, and over none
+      // that is hidden. Samples stand up to 2 px apart, so half a pixel off is
+      // a line that ends at the wrong one.
+      for (const p of asked) {
+        const off = offLine(runs, p.sx, p.sy);
+        if (p.hidden)
+          assert.ok(off > 0.5, `(${p.sx}, ${p.sy}) is hidden, and ${off} px off a line`);
+        else assert.ok(off < 0.01, `(${p.sx}, ${p.sy}) is in sight, and ${off} px off its line`);
+      }
+    } finally {
+      teardown();
+    }
+  });
+
+  // From low beside a base a ring runs on for thousands of pixels past the
+  // frame, and nineteen in twenty of the walk's tests were out there (#2401).
+  it('tests a ring only where it is on the glass', async () => {
+    const { conn, asked, frame, ring, teardown } = await boot();
+    try {
+      const at = cannedSnapshot().structures.find((s) => s.id === 21)!;
+      conn.focusWorld(at.x, at.y, 250);
+      frame();
+      let taken = 0;
+      let far = 0;
+      const project = conn.projectHeight.bind(conn);
+      mock.method(conn, 'projectHeight', (...args: Parameters<typeof project>) => {
+        const p = project(...args);
+        taken++;
+        far = Math.max(far, -p.x, p.x - 1280, -p.y, p.y - 720);
+        return p;
+      });
+      // Out to where the ring only grazes the frame, and one wholly past it.
+      for (const radius of [120, 240, 400]) ring(at.x, at.y, radius);
+      assert.ok(taken > 50, `some of a ring is on the glass (${taken} tests)`);
+      // The margin a stroke's width needs, and one step of the walk past it.
+      assert.ok(far < GLASS_MARGIN_PX + 20, `and none is tested past it (${far} px)`);
+      assert.ok(asked.length > 0);
+    } finally {
+      teardown();
+    }
+  });
+
   it('resumes a run past the Bastion, on the far side of what it hides', async () => {
     const { app, asked, frame, teardown } = await boot();
     try {
@@ -449,9 +610,9 @@ describe('the chart behind a model', () => {
       frame();
       frame();
       assert.ok(hidden.length > 0);
-      const drawn = pathPoints(app);
+      const runs = stageRuns(app.stage as unknown as Container);
       assert.ok(
-        hidden.some((p) => drawn.has(key(p))),
+        hidden.some((p) => offLine(runs, p.sx, p.sy) < 0.01),
         'uncut, the ink runs across the Bastion'
       );
     } finally {

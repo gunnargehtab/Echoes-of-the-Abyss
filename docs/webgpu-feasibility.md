@@ -16,6 +16,17 @@ as read, beside `WebGLRenderer` where it has a counterpart:
 reading was against r169. A migration on a later release runs the scripts again and re-reads the
 rest.
 
+Three of High's shaders are younger than that commit, and the counts and tables below leave them
+out: a lost hull thinning away (`hullWreck.ts`, `thinAway`), the arch's falling stones
+(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). Shaders the tables do list have been edited
+since too, `litGround.ts` and `groundShadows.ts` among them. This names every file under `game/`
+that holds a shader and has changed since, whether or not the shader is what changed:
+
+```bash
+git diff --name-only 1b50bed7a -- packages/frontend/src/game \
+  | xargs grep -lE 'onBeforeCompile|ShaderMaterial|\bvec[234]\b'
+```
+
 ## The answer
 
 Every patch has a TSL equivalent. Under r169 three things stood in the way beneath the patches.

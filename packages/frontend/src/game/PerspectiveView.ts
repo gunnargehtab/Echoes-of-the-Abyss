@@ -111,7 +111,6 @@ import {
   bakeSeabedInSlices,
   CIVIC_LAMP_LEVEL,
   civicLamps,
-  cutSeabed,
   EMBER_GAIN,
   emberFlicker,
   ERODED_MAPS,
@@ -208,6 +207,13 @@ import {
   type LitGroundSurface,
 } from './litGround.ts';
 import {
+  bakeSessionSkins,
+  disposeSkins,
+  sameTerms,
+  type SessionSkins,
+  type SkinTerms,
+} from './sessionSkins.ts';
+import {
   apronSilt,
   type ApronSilt,
   bakeLitApron,
@@ -303,7 +309,7 @@ import { LAMP_HALO } from './lampHalo.ts';
 import { publishLampHaloStatus } from './lampHaloStatus.ts';
 import { gatherHaloSplats } from './haloSource.ts';
 import { ChromaticSplit } from './chromaticSplit.ts';
-import { columnsFor, InkOcclusion } from './inkOcclusion.ts';
+import { columnsFor, glassSpan, InkOcclusion } from './inkOcclusion.ts';
 import { FURNITURE_OUTLINE_ALPHA } from './ladder.ts';
 import { FaunaStipple } from './faunaStipple.ts';
 import { DREAM_LOOP } from './dreamLoop.ts';
@@ -554,6 +560,9 @@ interface LeftBehind {
  * GC part of the frame budget.
  */
 const PROJECT_TMP = new Vector3();
+/** The two ends of a chart line's segment (`inkSpan`), consumed at once. */
+const SPAN_A = new Vector3();
+const SPAN_B = new Vector3();
 /**
  * More scratch, for the same reason (#432): `resolveGround` runs per pointer
  * event, `groundQuad` and `applyCamera` per frame, and each used to allocate
@@ -797,6 +806,14 @@ function glRenderer(): WebGLRenderer {
   return new WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
 }
 
+/** Skins being baked for a session not yet joined, and what they become (`prepareGround`). */
+interface SkinsAhead {
+  terms: SkinTerms;
+  abort: AbortController;
+  skins: SessionSkins | null;
+  done: Promise<void>;
+}
+
 /**
  * A placed region's detail drawn where no session holds it (#1459,
  * `PerspectiveView.loadRegionDetail`): its mesh and the ground it stands for,
@@ -806,8 +823,6 @@ interface RegionDetail {
   mesh: Mesh;
   cells: DataTexture;
   terrain: TerrainPayload;
-  /** Its skin, which a session opening on its baseline takes again (`baselineSkin`, #1495). */
-  canvas: HTMLCanvasElement;
   /** The map's baseline cut from `terrain`, and its pads: drawn in its own frame (#1491). */
   mission: TerrainPayload;
   pads: ApronPads;
@@ -1049,8 +1064,16 @@ export class PerspectiveView {
   private mapId: string | null = null;
   /** The map the ground standing was built for: its stones' scours trail from that map's current. */
   private groundMapId: string | null = null;
-  /** Whether it was built for High, whose ground is another mesh over another bake. */
+  /**
+   * Whether `applyGraphicsQuality` last stood the ground, roofs and props for
+   * High. Losing the context turns `high` off and leaves them standing, so the
+   * two part until it next runs (#2427).
+   */
   private groundHigh = false;
+  /** The skins of the session a launch is on its way to (`prepareGround`), or null. */
+  private ahead: SkinsAhead | null = null;
+  /** Skins this view shaded whole on a held frame since it was built, for the probe. */
+  private skinsBaked = 0;
   private stones: StoneSeat[] = [];
   private readonly terrainDressing = new Group();
   private readonly dreamStudy: boolean;
@@ -1979,7 +2002,11 @@ export class PerspectiveView {
     publishGraphicsQualityStatus(this.qualityState);
     // At Low the water is the backdrop's; at High the composite adds it.
     this.backdrop.mesh.visible = !this.high.on;
-    if (this.high.on === was) return;
+    // Two reasons to stand the scene again: High has just gone on or off, as it
+    // comes on at a restore, after a loss that took its targets; or the scene is
+    // still High's, because a lost context had turned High off already.
+    if (this.high.on === was && this.high.on === this.groundHigh) return;
+    this.groundHigh = this.high.on;
     // A wreck is drawn from the template of the quality it was lost at, and goes with it.
     this.wrecks.clear();
     this.models.setWorldPass(this.high.on);
@@ -2165,9 +2192,10 @@ export class PerspectiveView {
     // A room's ground is a session's own, never one a return is letting go.
     this.groundLeaving = false;
     this.environment.forgetShown();
+    const placed = this.worldRegion !== null && region === this.worldRegion.id;
     // A room sends its ground on the join and again as the match starts, and
     // building it holds the page for seconds: the one standing is kept.
-    if (this.stands(terrain)) {
+    if (placed === this.placed && this.stands(terrain)) {
       if (fit) this.fitToMap();
       return;
     }
@@ -2180,31 +2208,32 @@ export class PerspectiveView {
       floor: [...terrain.floor],
       ceiling: [...terrain.ceiling],
     };
-    this.placed = this.worldRegion !== null && region === this.worldRegion.id;
+    this.placed = placed;
     // A placed view turns High on with its session's ground, before that
     // ground is built, so it is built once and lit (#2369).
     this.applyGraphicsQuality({ rebuild: false });
     this.refreshGroundCache();
     if (fit) this.fitToMap();
-    this.rebuildTerrain();
+    this.rebuildTerrain(this.takeSkins());
     this.refreshVeil();
   }
 
   /**
    * Whether this ground is the one standing, cell for cell, on the seed it was
-   * built on, for the map and the quality it was built for. A ground a mission has written
+   * built on, for the map it was built for. A change of quality builds it itself
+   * (`applyGraphicsQuality`). A ground a mission has written
    * since the join is built again, on the seed the room's opening ground gives
-   * (`refreshGroundCache`). A placed view's is always built: its surround and
-   * the board's copy go with each ground it is handed (#2402).
+   * (`refreshGroundCache`). A placed view's surround is its region's, which
+   * moves only with no ground standing (`rehome`), so the cells answer for the
+   * ring too (#2402).
    */
   private stands(terrain: TerrainPayload): boolean {
     const now = this.terrain;
-    if (now === null || this.terrainMesh === null || this.worldRegion !== null) return false;
+    if (now === null || this.terrainMesh === null) return false;
     const same = (a: readonly number[], b: readonly number[]) =>
       a.length === b.length && a.every((v, i) => v === b[i]);
     return (
       this.groundMapId === this.mapId &&
-      this.groundHigh === this.high.on &&
       now.cols === terrain.cols &&
       now.cellM === terrain.cellM &&
       same(now.floor, terrain.floor) &&
@@ -2212,6 +2241,76 @@ export class PerspectiveView {
       same(now.biomes, terrain.biomes) &&
       seabedSeed(terrain) === this.groundSeed
     );
+  }
+
+  /**
+   * Bake the skins a session placed in `region` will open on, before its room
+   * is joined (docs/world-map.md §7.6 step 2; sessionSkins.ts, #2402): in
+   * slices between frames, so nothing on screen waits for them. Settles once
+   * they are held or have failed, never throwing, so a launch is not held on
+   * it. Asked again on the same terms it answers with the same bake; on others
+   * it lets the first go, so at most one session's skins are held. The next
+   * ground takes them (`takeSkins`).
+   */
+  prepareGround(asked: SkinTerms): Promise<void> {
+    const renderer = this.renderer;
+    if (renderer === null) return Promise.resolve();
+    // A display that refuses High draws the session at Low, so it takes Low's.
+    const terms = { ...asked, high: asked.high && this.high.refusal(renderer) === null };
+    if (this.ahead !== null && sameTerms(this.ahead.terms, terms)) return this.ahead.done;
+    this.dropPrepared();
+    const abort = new AbortController();
+    const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const yieldTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+    const ahead: SkinsAhead = { terms, abort, skins: null, done: Promise.resolve() };
+    ahead.done = bakeSessionSkins(terms, anisotropy, yieldTask, abort.signal).then(
+      (skins) => {
+        if (skins === undefined) return;
+        if (this.ahead === ahead) ahead.skins = skins;
+        else disposeSkins(skins);
+      },
+      () => {
+        // Let go or failed: nothing is held, the join bakes its own, and a
+        // later launch asks again.
+        if (this.ahead === ahead) this.ahead = null;
+      }
+    );
+    this.ahead = ahead;
+    return ahead.done;
+  }
+
+  /** Let go of the skins baked ahead, or of their bake: the launch they were for is off. */
+  dropPrepared(): void {
+    const ahead = this.ahead;
+    if (ahead === null) return;
+    this.ahead = null;
+    ahead.abort.abort();
+    if (ahead.skins !== null) disposeSkins(ahead.skins);
+  }
+
+  /**
+   * The skins baked ahead, for the ground just handed over, or null when they
+   * are not that ground's: another region, look or quality, or cells that are
+   * not the region's baseline. Either way none is held after, since a session
+   * has begun.
+   */
+  private takeSkins(): SessionSkins | null {
+    const skins = this.ahead?.skins ?? null;
+    const region = this.worldRegion;
+    if (
+      skins === null ||
+      region === null ||
+      this.apron === null ||
+      this.mapId !== region.mapId ||
+      !sameTerms(skins.terms, { region, look: this.look, high: this.high.on }) ||
+      skins.seed !== this.groundSeed ||
+      !sameGround(skins.padded, this.apron.terrain)
+    ) {
+      this.dropPrepared();
+      return null;
+    }
+    this.ahead = null;
+    return skins;
   }
 
   applyGround(
@@ -2499,6 +2598,7 @@ export class PerspectiveView {
 
   destroy(): void {
     this.setActive(false);
+    this.dropPrepared();
     this.disposeApron();
     this.residency?.dispose();
     this.disposeOverview();
@@ -2921,6 +3021,29 @@ export class PerspectiveView {
   /** Whether the screen segment between two projected points crosses a model's screen box. */
   inkCrosses(ax: number, ay: number, bx: number, by: number): boolean {
     return this.ink.size > 0 && this.ink.crosses(ax, ay, bx, by);
+  }
+
+  /**
+   * The part of a world segment drawn on the glass, as `glassSpan` has it: the
+   * part the chart's occlusion walk need look at. Heights are world heights.
+   */
+  inkSpan(
+    x0: number,
+    worldY0: number,
+    y0: number,
+    x1: number,
+    worldY1: number,
+    y1: number,
+    out: [number, number]
+  ): boolean {
+    return glassSpan(
+      this.camera,
+      this.viewWidth,
+      this.viewHeight,
+      SPAN_A.set(x0, worldY0, y0),
+      SPAN_B.set(x1, worldY1, y1),
+      out
+    );
   }
 
   /**
@@ -4083,12 +4206,11 @@ export class PerspectiveView {
     return worn;
   }
 
-  private rebuildTerrain(): void {
+  private rebuildTerrain(skins: SessionSkins | null = null): void {
     if (this.renderer === null || this.terrain === null) return;
     const terrain = this.terrain;
     this.disposeGround();
     this.groundMapId = this.mapId;
-    this.groundHigh = this.high.on;
 
     // The grid gives the ground its shape; the seabed bake gives it its skin.
     // One texture, one geometry, one draw call — the lighting is already in
@@ -4146,30 +4268,25 @@ export class PerspectiveView {
     this.stones = this.seabedDetail
       ? stoneSeats(terrain, duneSource(this.mapId, terrain), this.drawnFloor(terrain))
       : [];
-    // A board launch opens on the ground the board's baseline detail already
-    // baked, so its skin is cut from that one rather than baked again on the
-    // join's held frame (#1495). The baseline seats no stones, so a ground
-    // seating any still bakes its own; so does every entry with no baseline.
-    // High bakes its own light, which no baseline holds.
-    const baseline = this.high.on ? null : this.baselineSkin();
-    const apron = this.apron;
     // Under High the bake below also writes the lit ground's pixels
-    // (`bakeOptions`), so they are allocated before it.
+    // (`bakeOptions`), so they are allocated before it. A board launch's are
+    // baked already, and its skin with them (`prepareGround`).
     if (this.high.on) {
-      this.litSurface = litGroundSurface(
+      this.litSurface =
+        skins?.lit ??
+        litGroundSurface(terrain, Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
+    }
+    let canvas = skins?.canvas;
+    if (canvas === undefined) {
+      this.skinsBaked++;
+      canvas = bakeSeabed(
         terrain,
-        Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
+        this.groundSeed,
+        this.seabedRange,
+        this.stones,
+        this.bakeOptions()
       );
     }
-    const canvas =
-      baseline !== null && apron !== null && this.stones.length === 0
-        ? cutSeabed(baseline, {
-            col: apron.pads.west,
-            row: apron.pads.north,
-            cols: terrain.cols,
-            rows: terrain.rows,
-          })
-        : bakeSeabed(terrain, this.groundSeed, this.seabedRange, this.stones, this.bakeOptions());
     const texture = new CanvasTexture(canvas);
     // The bake's row 0 is the map's north edge, and so is the grid's iz 0;
     // an unflipped texture keeps the two aligned without inverting the v axis.
@@ -4261,7 +4378,7 @@ export class PerspectiveView {
     }
     this.scene.add(this.terrainMesh);
     this.buildOuterGround(grid, cells);
-    if (this.apron !== null && this.apron.mesh === null) this.buildApron(grid, baseline);
+    if (this.apron !== null && this.apron.mesh === null) this.buildApron(grid, skins?.ring);
     this.cutOverview();
     this.terrainGrid = grid;
     this.groundShadows?.setGround(grid);
@@ -5302,16 +5419,13 @@ export class PerspectiveView {
   /**
    * The apron's mesh and skin (docs/world-map.md §7.3–§7.4). Its skin is the
    * mission's bake run over the padded ground on the mission's own terms —
-   * seed, rock top, depth range — so the colours meet at the edge; or, given
-   * the `baseline` that bake would match (`baselineSkin`), a copy of it, whose
-   * mission rectangle is the mission's own skin rather than the padded
-   * ground's. The apron draws no quad there, so only filtering at its inner
-   * edge reads those texels, toward what the mission's mesh draws. Unlit, like
-   * the mission mesh, and fogged like everything; then faded by plan distance
-   * from the mission, after the fog, to the deepest water the ramp has, which
-   * is the backdrop's darkness and the scene's clear colour.
+   * seed, rock top, depth range — so the colours meet at the edge; or the
+   * `ring` a board launch baked ahead, which is that bake (sessionSkins.ts).
+   * Unlit, like the mission mesh, and fogged like everything; then faded by
+   * plan distance from the mission, after the fog, to the deepest water the
+   * ramp has, which is the backdrop's darkness and the scene's clear colour.
    */
-  private buildApron(missionGrid: HeightGrid, baseline: HTMLCanvasElement | null): void {
+  private buildApron(missionGrid: HeightGrid, ring?: SessionSkins['ring']): void {
     const apron = this.apron;
     const terrain = this.terrain;
     const region = this.worldRegion;
@@ -5326,18 +5440,14 @@ export class PerspectiveView {
     geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
     geometry.setIndex(new BufferAttribute(data.indices, 1));
     if (this.high.on) {
-      this.standLitApron(geometry, grid);
+      this.standLitApron(geometry, grid, ring !== undefined && 'bake' in ring ? ring : undefined);
       return;
     }
-    const canvas =
-      baseline !== null
-        ? cutSeabed(baseline, {
-            col: 0,
-            row: 0,
-            cols: apron.terrain.cols,
-            rows: apron.terrain.rows,
-          })
-        : bakeSeabed(apron.terrain, this.groundSeed, this.seabedRange);
+    let canvas = ring !== undefined && !('bake' in ring) ? ring : undefined;
+    if (canvas === undefined) {
+      this.skinsBaked++;
+      canvas = bakeSeabed(apron.terrain, this.groundSeed, this.seabedRange);
+    }
     const texture = new CanvasTexture(canvas);
     texture.flipY = false;
     texture.colorSpace = SRGBColorSpace;
@@ -5394,16 +5504,23 @@ export class PerspectiveView {
    * alone: the overview and every other detail are not drawn at full strength,
    * which is all High draws (`syncWater`).
    */
-  private standLitApron(geometry: BufferGeometry, grid: HeightGrid): void {
+  private standLitApron(
+    geometry: BufferGeometry,
+    grid: HeightGrid,
+    baked?: LitGroundSurface
+  ): void {
     const apron = this.apron;
     const terrain = this.terrain;
     if (apron === null || terrain === null || this.renderer === null) return;
-    const surface = litApronSurface(
-      apron.terrain,
-      this.groundSeed,
-      this.seabedRange,
-      Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
-    );
+    if (baked === undefined) this.skinsBaked++;
+    const surface =
+      baked ??
+      litApronSurface(
+        apron.terrain,
+        this.groundSeed,
+        this.seabedRange,
+        Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
+      );
     const material = new MeshBasicMaterial({ map: surface.albedo, toneMapped: false });
     // The ink's carrier hands on the plan position and draws no stroke, so it
     // reads no cell: the mission's own texture, which a ground delta patches.
@@ -5443,24 +5560,6 @@ export class PerspectiveView {
       this.displayShadeAt(xM, yM, this.veilColor);
       return this.veilColor;
     });
-  }
-
-  /**
-   * The skin the region's resident baseline detail baked, when the session's
-   * padded ground is that baseline cell for cell (#1495): what a board launch
-   * joins on, since the board holds its region's detail until the session's
-   * ground takes the region (`syncDetail`). Then the apron's bake and the
-   * mission's would shade exactly the pixels it holds, outside the mission
-   * rectangle on the padded ground's terms and inside it on the mission's.
-   * Null for any other ground, and whenever no baseline is built: a direct
-   * link's entry, or a launch that outran its bake.
-   */
-  private baselineSkin(): HTMLCanvasElement | null {
-    const apron = this.apron;
-    const region = this.worldRegion;
-    const detail = region === null ? undefined : this.residency?.get(region.id);
-    if (apron === null || detail === undefined || detail.seed !== this.groundSeed) return null;
-    return sameGround(detail.terrain, apron.terrain) ? detail.canvas : null;
   }
 
   /**
@@ -5845,7 +5944,6 @@ export class PerspectiveView {
       mesh,
       cells: cellsTexture,
       terrain,
-      canvas,
       mission,
       pads,
       seed,
@@ -8032,7 +8130,9 @@ export class PerspectiveView {
       },
       // The ground as drawn: whether its cell transitions are the study's
       // eroded ones (docs/free-water-slice.md §9, "Crater walls").
-      ground: { eroded: this.erodedGround },
+      // `skinsBaked` counts the skins shaded whole on the frame that needed them,
+      // the mission's and its ring's each one (`prepareGround`, #2402).
+      ground: { eroded: this.erodedGround, skinsBaked: this.skinsBaked },
       hullScale: Number(this.drawScale.toFixed(2)),
       // The whole last frame's, every pass summed: info is reset once a frame
       // (renderFrame), not on every render(). `passes` names the renders.

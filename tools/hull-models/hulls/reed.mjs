@@ -35,10 +35,9 @@
  * scale — the nose's apex is the bow at x 35 and the fluke's port lobe the
  * stern at −35, and `metreTrue` returns 1. Port is −z (#642); every part
  * that has a side is placed at its own signed z, one at a time, never
- * through `bothSides` (docs/models-plan.md §3.6). The plan bullet routes
- * the two leaves "through `flank`"; §3.6 is the rule that governs and
- * `flank` is the Z-long ports' pair placement, which an X-long built hull
- * has no use for, so each leaf is placed by the sign of its root's z as the
+ * through `bothSides` (docs/models-plan.md §3.6). `flank` is the Z-long
+ * ports' pair placement, which an X-long built hull has no use for, so
+ * each leaf is placed by the sign of its root's z as the
  * Glider's wing and vane were before #2028 gave it a pair.
  *
  * The silhouette law (docs/factions.md, "The Commune: one smooth body, and

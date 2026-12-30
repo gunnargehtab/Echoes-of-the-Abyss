@@ -1519,44 +1519,75 @@ export function bakeSeabed(
 }
 
 /**
- * A rectangle of a skin already baked, copied onto a canvas of its own:
- * `cols` × `rows` cells from `col`, `row` in. A copy, not a shade, so a skin
- * baked once is taken again for the cost of a blit (#1495): the board's
- * baseline detail holds the ground a board launch's session opens on.
- */
-export function cutSeabed(
-  source: HTMLCanvasElement,
-  { col, row, cols, rows }: { col: number; row: number; cols: number; rows: number },
-  pxPerCell = SEABED_PX_PER_CELL
-): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = cols * pxPerCell;
-  canvas.height = rows * pxPerCell;
-  const ctx = canvas.getContext('2d');
-  if (ctx === null) throw new Error('seabed cut: no 2d context');
-  const { width, height } = canvas;
-  ctx.drawImage(source, col * pxPerCell, row * pxPerCell, width, height, 0, 0, width, height);
-  return canvas;
-}
-
-/**
  * TUNABLE — milliseconds of shading a sliced bake spends before it yields:
- * half a 60 Hz frame. It holds a frame for at most that and one slice, and
- * how many slices fit adapts to the machine. A yield after every slice tied
- * the bake to the frame rate instead, since each yield waits out a frame: 360
- * of them, 450 ms each on a software rasteriser, kept the overview's skin off
- * the screen for minutes (#1459).
+ * half a 60 Hz frame. It holds a frame for at most that and one slice, unless
+ * it is given a share of a slow one (`SlicePace.frameShare`), and how many
+ * slices fit adapts to the machine. A yield after every slice tied the bake to
+ * the frame rate instead, since each yield waits out a frame: 360 of them,
+ * 450 ms each on a software rasteriser, kept the overview's skin off the
+ * screen for minutes (#1459).
  */
 export const SLICED_BAKE_BUDGET_MS = 8;
 
 /**
- * `bakeSeabed` a slice of `sliceCells` cells of one row at a time, yielding
- * (`yieldTask`) once `SLICED_BAKE_BUDGET_MS` of `now` has passed since the
- * last yield: for a bake too large to hold a frame for, the overview's skin
- * (worldOverview.ts) and a region's detail (`PerspectiveView`, §7.5). A slice
+ * TUNABLE — the most a run of slices takes under a `frameShare`, however long
+ * the last yield waited: a wait counts any long task or throttled timer as a
+ * slow frame, and a quarter of a two-second one would hold the page for half a
+ * second.
+ */
+export const SLICED_BAKE_MAX_MS = 100;
+
+/** How a sliced shading is paced, and what stops it. */
+export interface SlicePace {
+  now?: () => number;
+  signal?: AbortSignal;
+  /**
+   * The share of the last yield's wait the next run of slices may take, where
+   * that is more than `SLICED_BAKE_BUDGET_MS`, up to `SLICED_BAKE_MAX_MS`; 0
+   * unless given. A yield waits
+   * out a frame, so with a share a slow frame is asked for more at once and
+   * the shading does not take a thousand of them.
+   */
+  frameShare?: number;
+}
+
+/**
+ * Shade a ground's cells a slice of `sliceCells` cells of one row at a time,
+ * yielding (`yieldTask`) once `SLICED_BAKE_BUDGET_MS` of `now` has passed since
+ * the last yield, or what `frameShare` allows where frames are slow. An aborted `signal` stops it at the next yield, throwing the
+ * signal's reason, so a request let go stops shading.
+ */
+export async function shadeInSlices(
+  { cols, rows }: Pick<TerrainPayload, 'cols' | 'rows'>,
+  sliceCells: number,
+  yieldTask: () => Promise<void>,
+  shade: (rect: CellRect) => void,
+  { now = () => performance.now(), signal, frameShare = 0 }: SlicePace = {}
+): Promise<void> {
+  signal?.throwIfAborted();
+  let budget = SLICED_BAKE_BUDGET_MS;
+  let since = now();
+  for (let row = 0; row < rows; row++) {
+    for (let col0 = 0; col0 < cols; col0 += sliceCells) {
+      const col1 = Math.min(cols, col0 + sliceCells) - 1;
+      shade({ col0, row0: row, col1, row1: row });
+      const at = now();
+      if (at - since < budget) continue;
+      await yieldTask();
+      signal?.throwIfAborted();
+      since = now();
+      const share = Math.min(SLICED_BAKE_MAX_MS, (since - at) * frameShare);
+      budget = Math.max(SLICED_BAKE_BUDGET_MS, share);
+    }
+  }
+}
+
+/**
+ * `bakeSeabed` in slices (`shadeInSlices`): for a bake too large to hold a
+ * frame for, the overview's skin (worldOverview.ts), a region's detail
+ * (`PerspectiveView`, §7.5) and a session's skins (sessionSkins.ts). A slice
  * shades the pixels a whole bake would, the promise the partial rebake stands
- * on, so the slices add up to exactly it. An aborted `signal` stops it at the
- * next yield, throwing the signal's reason, so a request let go stops shading.
+ * on, so the slices add up to exactly it.
  * `into` paints onto a canvas already baked instead, `col` and `row` cells in
  * from its corner: a mission's skin laid over its region's (#1491).
  */
@@ -1568,12 +1599,11 @@ export async function bakeSeabedInSlices(
   sliceCells: number,
   yieldTask: () => Promise<void>,
   {
-    now = () => performance.now(),
-    signal,
+    stones = [],
     into,
-  }: {
-    now?: () => number;
-    signal?: AbortSignal;
+    ...pace
+  }: SlicePace & {
+    stones?: readonly StoneSeat[];
     into?: { canvas: HTMLCanvasElement; col: number; row: number };
   } = {}
 ): Promise<HTMLCanvasElement> {
@@ -1585,20 +1615,16 @@ export async function bakeSeabedInSlices(
   }
   const dx = (into?.col ?? 0) * ppc;
   const dy = (into?.row ?? 0) * ppc;
-  signal?.throwIfAborted();
-  let since = now();
-  for (let row = 0; row < terrain.rows; row++) {
-    for (let col0 = 0; col0 < terrain.cols; col0 += sliceCells) {
-      const col1 = Math.min(terrain.cols, col0 + sliceCells) - 1;
-      const rect = { col0, row0: row, col1, row1: row };
-      const pixels = shadeSeabed(terrain, seed, range, rect, [], options);
+  await shadeInSlices(
+    terrain,
+    sliceCells,
+    yieldTask,
+    (rect) => {
+      const pixels = shadeSeabed(terrain, seed, range, rect, stones, options);
       paintSeabed(canvas, { ...pixels, x: pixels.x + dx, y: pixels.y + dy });
-      if (now() - since < SLICED_BAKE_BUDGET_MS) continue;
-      await yieldTask();
-      signal?.throwIfAborted();
-      since = now();
-    }
-  }
+    },
+    pace
+  );
   return canvas;
 }
 

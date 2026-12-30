@@ -678,6 +678,64 @@ describe('the world behind the board (§7.6)', () => {
   });
 });
 
+describe("a launch's ground, baked before the join (§7.6 step 2, #2402)", () => {
+  const INTAKE = { kind: 'mission', missionId: ATTENDING_INTAKE_HEADER.id } as const;
+  type Held = { ahead: { done: Promise<void>; skins: unknown } | null };
+  const ahead = (view: object) => (view as unknown as Held).ahead;
+
+  beforeEach(() => {
+    installStorage();
+    clock = 0;
+    performance.now = () => clock;
+  });
+
+  afterEach(() => {
+    performance.now = realNow;
+    worldView.dispose();
+    clearStorage();
+  });
+
+  it('bakes while the briefing is read, keeps the bake on Descend, and is let go on Back', async () => {
+    const board = await mountBackdrop({}, true, () => Promise.resolve());
+    const view = worldView.current!;
+    try {
+      assert.equal(ahead(view), null, 'nothing is asked for on the board');
+      await board.update({ briefing: INTAKE.missionId });
+      const asked = ahead(view);
+      assert.ok(asked !== null, 'the briefing opened: its ground is asked for');
+      await board.update({ target: INTAKE, briefing: undefined });
+      assert.equal(ahead(view), asked, 'Descend keeps the bake under way');
+      await asked.done;
+      assert.ok(asked.skins !== null, 'and it lands');
+      await board.update({ target: { kind: 'board' } });
+      assert.equal(ahead(view), null, 'Cancel lets it go');
+      await board.update({ briefing: SEEDING_RADICALS_HEADER.id });
+      assert.equal(ahead(view), null, 'a mission drawn off the world asks for none');
+    } finally {
+      await board.unmount();
+    }
+  });
+
+  it('holds the launch for the bake, and hands it to the session past the board', async () => {
+    const board = await mountBackdrop({}, true, () => Promise.resolve());
+    const view = worldView.current!;
+    let land!: () => void;
+    const held = new Promise<void>((resolve) => (land = resolve));
+    const real = view.prepareGround.bind(view);
+    view.prepareGround = (terms) => Promise.all([real(terms), held]).then(() => undefined);
+    await board.update({ target: INTAKE });
+    await frameAt(1);
+    await frameAt(2_501);
+    await ahead(view)!.done;
+    await frameAt(2_600);
+    assert.equal(board.settled, 0, 'the camera has arrived, and the launch waits');
+    land();
+    await untilSettled(board, 1);
+    await board.unmount();
+    assert.ok(ahead(view)?.skins, 'held past the board, for the session to take');
+  });
+});
+
 describe('a second placed mission, in the same world (#1598)', () => {
   const INTAKE = { kind: 'mission', missionId: ATTENDING_INTAKE_HEADER.id } as const;
   const look = (view: object) => (view as { look: string }).look;

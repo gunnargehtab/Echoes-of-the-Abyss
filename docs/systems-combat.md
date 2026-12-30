@@ -636,7 +636,7 @@ argument about sound or depth, per the editing rules.
   volleys (no seeker, straight-running, cheap) from point-blank silence. They fight once
   per engagement, then vanish. Caught loud, they die — that is already their doctrine.
 - **Abyssal Directorate — the firing solution.** Their torpedoes carry **seeker HYD 70**
-  against the baseline 50 — the best mobile ears in the game, miniaturised — and their
+  against the baseline 50 — the best armed ears in the game, miniaturised — and their
   Cantor-dome contacts extend the bearing-only envelope: they launch on ghosts nobody else
   could shoot at. And their megafauna are ordnance the *enemy* loads by being loud
   ([bestiary.md](bestiary.md)). Weak point-blank, and above 400 m their whole kit sickens

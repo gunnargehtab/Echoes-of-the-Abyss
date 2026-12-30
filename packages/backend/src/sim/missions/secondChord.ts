@@ -875,7 +875,7 @@ export const CHORD_SECOND_CHORD: MissionDefinition = {
           'ninth-one',
           5500,
           3650,
-          "The 9th Trench Cohort, at the sill where First Arrival left them. The best mobile ears in the game, and 95 m of hull — `DRIFT.TRANSIT_MIN_HULL_M` to the metre, and 2,500 m off the basin's line"
+          "The 9th Trench Cohort, at the sill where First Arrival left them. The best armed ears in the game, and 95 m of hull — `DRIFT.TRANSIT_MIN_HULL_M` to the metre, and 2,500 m off the basin's line"
         ),
         submersible('ninth-two', 5600, 3650, ''),
         submersible('ninth-three', 5700, 3650, ''),

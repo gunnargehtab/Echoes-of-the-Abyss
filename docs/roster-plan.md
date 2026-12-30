@@ -1077,7 +1077,7 @@ in the `rungRoster.test.ts` register for every effect hull; the four-faction bas
 six duels re-run and read, with the guard-rails in [economy.md](economy.md) §9 held.
 
 **Allowed to lag.** The model. `tools/hull-maps/build.mjs` gets a `UNITS` entry and
-`hullMaps.ts` its three imports once a GLB clears `hull-intake`; until then the procedural
+`hullMaps.ts` its imports, one a map, once a GLB clears `hull-intake`; until then the procedural
 bake is gate 1's sanctioned state. [asset-prompts-3d.md](asset-prompts-3d.md) gets the
 hull's prompt with its authored length in the same PR as its stat block, so the art can start
 the day the numbers land.

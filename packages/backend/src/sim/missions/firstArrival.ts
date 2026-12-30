@@ -385,7 +385,7 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
           'ninth-one',
           5500,
           3650,
-          'The 9th Trench Cohort, at the sill. The best mobile ears in the game, and the shortest hull a Sounder grinds — 95 m, which is `DRIFT.TRANSIT_MIN_HULL_M` to the metre'
+          'The 9th Trench Cohort, at the sill. The best armed ears in the game, and the shortest hull a Sounder grinds — 95 m, which is `DRIFT.TRANSIT_MIN_HULL_M` to the metre'
         ),
         watchHull('ninth-two', 5600, 3650, ''),
         watchHull('ninth-three', 5700, 3650, ''),
