@@ -580,11 +580,11 @@ export class GameClient {
    */
   private attach(room: MatchRoom): boolean {
     // A join that answers after the player left is a seat nobody is in: give
-    // it straight back and wire nothing to it. Before #1458 its handlers wrote
-    // into a view already destroyed; now a mission's view is the page's
+    // it straight back and wire none of its messages. Before #1458 its handlers
+    // wrote into a view already destroyed; now a mission's view is the page's
     // world (worldView.ts), and the next session would be drawn on.
     if (this.leaving) {
-      room.leave();
+      this.giveBack(room);
       return false;
     }
     this.unwatchLobby();
@@ -669,6 +669,22 @@ export class GameClient {
     this.watchSignal(room);
     this.pushLobby();
     return true;
+  }
+
+  /**
+   * Give a seat back, and again each time the SDK brings its room back (#2531,
+   * docs/tech-stack.md "Reconnection").
+   *
+   * The SDK keeps no note of a leave. One sent down a dead line is lost, and
+   * the retry that lands later puts this page back in a seat nobody is in, for
+   * as long as its tab is open. The retry is not stopped here, because it is
+   * also what carries the leave: without it the room holds the seat, and
+   * whoever else is in the match waits, until the grace runs out.
+   */
+  private giveBack(room: MatchRoom): void {
+    room.onReconnect(() => room.leave());
+    // Only down an open socket: while a retry is dialling, a send throws.
+    if (room.connection.isOpen) room.leave();
   }
 
   /**
@@ -1094,8 +1110,9 @@ export class GameClient {
     // double-mount in development would otherwise leave a stale token behind
     // that the next mount tries, and fails, to redeem.
     rememberToken(null);
-    if (this.room !== null) leaveReportRoom(this.room.roomId);
-    this.room?.leave();
+    if (this.room === null) return;
+    leaveReportRoom(this.room.roomId);
+    this.giveBack(this.room);
     this.room = null;
   }
 }
