@@ -7,11 +7,12 @@
  * Audio calls are injected.
  *
  * Every discrete cue here comes from a server-sent `SelfEvent`, but for the
- * vent's and the storm's, and none is a guess. §5 makes exposure "the loudest event in the
- * game", and the cost of firing that on a guess is a player who learns to
- * distrust the loudest thing they hear — which would undo the mix as an
- * information channel far more thoroughly than having no cue at all. Those two
- * are worked out (`ventWatch.ts`), from a ring and hulls the server sent whole (§12).
+ * vent's, the storm's and an own bang, and none is a guess. §5 makes exposure "the
+ * loudest event in the game", and the cost of firing that on a guess is a player who
+ * learns to distrust the loudest thing they hear — which would undo the mix as an
+ * information channel far more thoroughly than having no cue at all. Those three are
+ * worked out from what the server sent whole (§12): a ring and hulls (`ventWatch.ts`),
+ * and the piece's own signature (`ownBlast.ts`).
  */
 
 import {
@@ -69,16 +70,16 @@ const UNDER_FIRE_REARM_TICKS = PERSISTENCE.UNDER_FIRE_REARM_S * SIM.TICK_HZ;
 export const OWN_GUNS_GAP_S = 0.45;
 
 /**
- * How far past its snapshot a sound of the player's guns may stray, seconds.
- * TUNABLE.
+ * How far past its snapshot a sound of the player's guns may stray, or a bang that
+ * follows another, seconds. TUNABLE.
  *
  * Snapshots come five a second and the gap above lets one in three of them
  * sound, so a fight with a shot on most of them was a pulse at 0.6 s to the
- * millisecond, held for half a minute at a time. An exact beat is what the
- * Consortium's machines are known by (§8). The shots happened somewhere inside
- * the snapshot anyway.
+ * millisecond, held for half a minute at a time. A field of mines was one at 0.4 s.
+ * An exact beat is what the Consortium's machines are known by (§8). The shots
+ * happened somewhere inside the snapshot anyway.
  */
-const OWN_GUNS_STRAY_S = 0.15;
+const STRAY_S = 0.15;
 
 /**
  * Seconds for the water to come back once nothing is holding it down, and to
@@ -458,7 +459,7 @@ export class SelfMixer {
     }
 
     if (this.shots > 0 && now - this.lastGunsAt >= OWN_GUNS_GAP_S) {
-      this.lastGunsAt = now + this.stray() * OWN_GUNS_STRAY_S;
+      this.lastGunsAt = now + this.stray() * STRAY_S;
       this.sink.ownGuns(this.lastGunsAt, this.shots);
       this.shots = 0;
     }
@@ -610,15 +611,17 @@ export class SelfMixer {
   /**
    * Own mines and charges going off. Those of one tick are one bang, the nearest's, and
    * so are any inside `BANG_GAP_S` of the last, which are in the next: struck once for
-   * each, a minefield under a column was a roll of drums.
+   * each, a minefield under a column was a roll of drums. The first of them is with the
+   * picture, and one that begins while the last still sounds strays (`STRAY_S`).
    */
   private bangs({ bangs = [] }: SelfAudioFrame, now: number): void {
     for (const bang of bangs) if (bang.near >= (this.owed?.near ?? 0)) this.owed = bang;
     if (this.owed === null || now - this.lastBangAt < BANG_GAP_S) return;
-    this.sink.bang(now, this.owed);
+    const at = now - this.lastBangAt < BANG_S ? now + this.stray() * STRAY_S : now;
+    this.sink.bang(at, this.owed);
     this.count('Bang');
-    this.raise('self', now, BANG_S);
-    this.lastBangAt = now;
+    this.raise('self', at, BANG_S);
+    this.lastBangAt = at;
     this.owed = null;
   }
 

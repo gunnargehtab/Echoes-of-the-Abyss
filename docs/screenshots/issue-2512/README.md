@@ -112,17 +112,18 @@ In that match the mix played one bang and no other cue of the player's own (`win
 wrote its row on the same update. Neither depends on the graphics quality (`packages/frontend/test/bangRecord.test.ts`).
 
 What it measures at the output, the loudest 400 ms in LUFS, the middle of five runs of
-`node tools/audio-meter/meter.mjs --case 'cue:bang*,cue:blow,cue:breaking-silence,scene:fight,scene:mining-a-fight'`:
+`node tools/audio-meter/meter.mjs --case 'cue:bang*,cue:blow,cue:breaking-silence,cue:exposure,scene:fight,scene:mining-a-fight'`:
 
 | | Loudest 400 ms |
 | --- | ---: |
-| Breaking silence, for comparison | -17.3 |
-| One beside the ear | -18.4 |
-| A blow, for comparison | -20.2 |
-| One 2.4 km away | -23.2 |
-| Twelve on one tick | -18.4 |
-| Nine in a row, a snapshot apart | -17.7 |
-| A fight at full plant, and the same with four of the player's mines in it | -16.9, -15.4 |
+| Breaking silence, for comparison | -17.2 |
+| One beside the ear | -18.5 |
+| A blow, for comparison | -20.3 |
+| One 2.4 km away | -22.9 |
+| Twelve on one tick | -18.3 |
+| Nine in a row, a snapshot apart | -16.8 |
+| A fight at full plant, and the same with four of the player's mines in it | -16.8, -15.7 |
+| An enemy's ping lighting a hull, the loudest cue there is | -12.7 |
 
 [audio-direction.md](../../audio-direction.md) §4, "Your own charge going off", has the rule, and
 [ui-ux.md](../../ui-ux.md) §5 the row's.

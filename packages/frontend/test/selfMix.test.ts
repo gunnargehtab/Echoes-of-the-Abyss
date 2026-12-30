@@ -14,6 +14,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ACTIVE_SONAR,
+  Faction,
   LID,
   PERSISTENCE,
   SILENT_RUNNING,
@@ -21,6 +22,7 @@ import {
   SIM,
   SelfEventKind,
   UNIT_STATS,
+  mineCapFor,
   type SelfEvent,
 } from '@echoes/shared';
 import {
@@ -1314,6 +1316,8 @@ describe("the Sounder's answering call (§5, #2231)", () => {
 
 describe('the player’s own mines and charges going off (§4, #2512)', () => {
   const STEP_S = 1 / SIM.ECHO_HZ;
+  /** The most mines a navy may hold armed: the Commune's (docs/systems-combat.md §6). */
+  const MOST_LAID = mineCapFor(Faction.Pelagia);
   const at = (near: number, pan = 0): BangHeard => ({ near, pan });
   /** Snapshot `i` of a match, with these going off on it. */
   const hear = (mixer: SelfMixer, i: number, bangs?: BangHeard[]) =>
@@ -1353,6 +1357,23 @@ describe('the player’s own mines and charges going off (§4, #2512)', () => {
     const heard = bangs.length;
     for (let i = 20; i < 40; i++) hear(mixer, i);
     assert.equal(bangs.length, heard, 'and it went on after the last');
+  });
+
+  it('keeps no beat, though a field goes off a mine a snapshot', () => {
+    // Kept to its snapshots, the longest string a navy can lay was 0.4 s exactly, each
+    // thud on the next one's crack, and a beat is the Consortium's (§8).
+    const { sink, bangs } = recorder();
+    const mixer = new SelfMixer(sink);
+    for (let i = 1; i <= MOST_LAID; i++) hear(mixer, i, [at(1)]);
+    assert.equal(bangs[0]!.at, STEP_S, 'the first is with the picture');
+    const gaps = bangs.slice(1).map((bang, i) => bang.at - bangs[i]!.at);
+    assert.ok(gaps.length > 5, `${gaps.length + 1} for the whole field`);
+    assert.ok(Math.min(...gaps) >= BANG_GAP_S - 1e-9, `two came ${Math.min(...gaps)} s apart`);
+    const alike = gaps.slice(1).filter((gap, i) => Math.abs(gap - gaps[i]!) < 0.01).length;
+    assert.ok(alike < gaps.length / 5, `${alike} of ${gaps.length} gaps are the one before again`);
+    // One on its own is never late, however lately there was a field.
+    hear(mixer, 40, [at(1)]);
+    assert.ok(Math.abs(bangs.at(-1)!.at - 40 * STEP_S) < 1e-9);
   });
 
   it('owes the next match nothing', () => {

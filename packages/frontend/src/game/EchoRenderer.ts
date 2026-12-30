@@ -8648,7 +8648,7 @@ export class EchoRenderer {
     }
 
     // A row for each kind that went off, however many did: §11's half of the bang, and all
-    // there is on the screen of one that no hull was near enough to hear the site of.
+    // that stays on the screen of one that no hull was near enough to hear the site of.
     const spent = this.goneOff.read(snapshot.ordnance);
     for (const kind of new Set(spent.map((piece) => piece.kind))) {
       const went = spent.filter((piece) => piece.kind === kind);

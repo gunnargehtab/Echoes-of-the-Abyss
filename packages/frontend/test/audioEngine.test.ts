@@ -1701,10 +1701,17 @@ describe('the audio engine: a device that is not always there', () => {
     // Each strike and line was placed on a clock that was not moving, so all of
     // them sounded together on the way back.
     const { engine, context } = boot();
+    const cues = () => Object.values(engine.selfCuesFired).reduce((a, b) => a + b, 0);
     try {
       engine.applySelf(selfFrame());
       engine.applyContacts(contactFrame(2));
       engine.onEchoTick();
+      // Two mines a snapshot apart: the second is waiting out the first when the tab goes.
+      for (let i = 1; i <= 2; i++) {
+        engine.applySelf(selfFrame({ tick: 100 + i, bangs: [{ pan: 0, near: 1 }] }));
+        engine.onEchoTick();
+      }
+      assert.deepEqual(engine.selfCuesFired, { Bang: 1 }, 'the premise');
       await context.suspend();
       context.resetLedger();
       for (let i = 1; i <= 50; i++) {
@@ -1721,16 +1728,19 @@ describe('the audio engine: a device that is not always there', () => {
 
       await context.resume();
       engine.onEchoTick();
+      context.advance(1);
+      engine.applySelf(selfFrame({ tick: 900 }));
+      engine.onEchoTick();
       assert.equal(engine.speechCuesFired, 0, 'a line from while the tab was away');
-      assert.deepEqual(
-        Object.values(engine.selfCuesFired).reduce((a, b) => a + b, 0),
-        0,
-        `a strike from while the tab was away (${JSON.stringify(engine.selfCuesFired)})`
+      assert.equal(
+        cues(),
+        1,
+        `a cue from while the tab was away (${JSON.stringify(engine.selfCuesFired)})`
       );
       // And the next thing to happen is heard as it always was.
       engine.applySelf(lit(1000));
       engine.onEchoTick();
-      assert.ok(Object.values(engine.selfCuesFired).some((count) => count > 0));
+      assert.equal(cues(), 2);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

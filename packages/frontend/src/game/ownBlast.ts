@@ -60,8 +60,8 @@ export function hasGoneOff(item: OwnOrdnance): boolean {
 
 /**
  * Each own piece the once, on the snapshot that first says it has gone off. The picture and
- * the mix read a snapshot apart, so each keeps one of these, and both start a blast on the
- * same one.
+ * the mix each read a snapshot for themselves, so each keeps one of these, and both start a
+ * blast on the same one.
  */
 export class GoneOff {
   /** The pieces last listed as gone off. A piece that takes a spent one's id is another. */

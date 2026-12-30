@@ -77,6 +77,9 @@ describe('an own charge going off (§4)', () => {
     assert.ok(opensTo[2]! > 2 * thud, `opens to ${opensTo[2]} Hz over a thud at ${thud}`);
     const levels = [1, 0.5, 0].map((near) => bangLevelFor({ near }));
     assert.ok(levels[0] === 1 && levels[0] > levels[1]! && levels[1]! > levels[2]!, `${levels}`);
-    assert.ok(levels[2]! > 0.5, `${levels[2]} of it is left`);
+    // §4's half is of what is heard, and the water takes 3 dB more out of the far one than
+    // its level does (`tools/audio-meter`: `cue:bang`, `cue:bang-far`).
+    const water = 10 ** (-3 / 20);
+    assert.ok(levels[2]! * water > 0.5, `${levels[2]! * water} of it is left`);
   });
 });

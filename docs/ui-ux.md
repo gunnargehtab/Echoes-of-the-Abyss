@@ -559,8 +559,8 @@ return is something the server actually sent.
   goes dark over about two seconds ([art-direction.md](art-direction.md), "UI FX", #2259).
 - **A mine or a depth charge of the player's that goes off is said** (#2512): `Mine went off`,
   or `3 mines went off` for all that go on one snapshot, and the row goes to where it was, or to
-  the middle of them. It is the whole of what the screen has at Low for one that no hull of theirs
-  is near: the battle site it leaves is on the chart only where one of them can hear it
+  the middle of them. It is all that stays on the screen of one that no hull of theirs is
+  near: the battle site it leaves is on the chart only where one of them can hear it
   ([systems-echo.md](systems-echo.md) §7). It says nothing of what was hit, which is the target's
   own bar to show. Its sound is [audio-direction.md](audio-direction.md) §4's, "Your own charge
   going off".
@@ -591,11 +591,11 @@ return is something the server actually sent.
   reason exactly: two clients watching one slot cannot disagree about what was marked.
   [competitive.md](competitive.md) §5 designs team play, and its markers reach allies only.
 
-Every cue here but the vent's and the storm's is a server-sent event, and none is a guess — a falling hp number
+Every cue here but the vent's, the storm's and the mine's is a server-sent event, and none is a guess — a falling hp number
 cannot tell a shell from crush attrition. The wedge is the one that needed no new sound: it is the
 exposure strike's own mark moved onto the scope, and that strike has been the loudest thing in the
-game since §11's flash. The five genuinely new facts — a blow landing, a harvester stalling, a hull
-lost, and a vent waking or a storm gathering on one — each shipped with their audio half in the same change, because
+game since §11's flash. The six genuinely new facts — a blow landing, a harvester stalling, a hull
+lost, a mine or a charge going off, and a vent waking or a storm gathering on a hull — each shipped with their audio half in the same change, because
 §1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a steady ring, and
 the idle marker stops breathing; each still says what it said. The cross never moved.
 
@@ -1724,7 +1724,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Ten rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Eleven rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 

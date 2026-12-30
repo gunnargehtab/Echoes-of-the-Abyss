@@ -2,7 +2,7 @@
  * What the log says of an own mine or charge going off (#2512) — docs/ui-ux.md §5 and §11.
  *
  * The sound is one bang however many went, and says neither which nor how many. So the row
- * does, and it is all a player who hears nothing has of one that no hull was near.
+ * does, and it is all that stays on the screen of one that no hull was near.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
