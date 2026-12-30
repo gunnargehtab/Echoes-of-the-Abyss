@@ -663,7 +663,7 @@ describe('when the view plays it', () => {
         it.stand();
         it.conn.setTerrain(it.terrain);
         it.conn.applyGround(it.fallen);
-        assert.equal(it.view.environment.stats().cloudMotes, 0);
+        assert.equal(it.view.environment.stats().dustPuffs, 0);
         return it;
       },
       // No frame is drawn while the page is hidden: the first comes long after the change.

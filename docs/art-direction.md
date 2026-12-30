@@ -2754,7 +2754,7 @@ Built, in the campaign's missions:
   28 December 2026, on the named GPU's frames
   ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)).* It hangs for a
   moment where the arch stood, then rolls out over the flight. It is lit matter, as a
-  chimney's breath is, and stands in for the faint motes Low raises
+  chimney's breath is, and High alone raises it
   ([The dust of the fall](sorrowgate-arch-study.md#the-dust-of-the-fall)).
 
 Not built: the scarp bands and the roofed cut's ruled sides
