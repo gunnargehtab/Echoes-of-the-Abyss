@@ -85,6 +85,9 @@ a stack. The dust of Sorrowgate's fall is lit matter too (#2429, `fallDust.ts`),
 the scatter pass, and the arch comes down in its own stones (#2435, `archFall.ts`). For those
 5 s the drawn ground is behind the ground (`risingRock.ts`): what is drawn on it stands at
 `drawnYAt`, a shadow lies on its `drawnY`, and what is told reads `seabedDepthAt` or the grid.
+An own mine or charge going off is High's too (#2512, `ownBlast.ts`): its light is a second
+program of the composite, drawn only while a blast lights the frame (`blastLight.ts`), and its
+silt, milk and bubbles are a draw each for any number of blasts (`blastMatter.ts`).
 The lit ground's silt is not Low's dunes alone (#2227, #2247): a few long
 ridges over a low swell of them, and on a Thermal Vein's floor the cracks between plates
 of basalt, all hollows in the relief half of `seabedDetail.ts`, none of it in Low's

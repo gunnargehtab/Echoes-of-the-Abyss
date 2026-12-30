@@ -1,0 +1,1246 @@
+{
+ "high/target": {
+  "spent": [
+   {
+    "x": 1210,
+    "y": 1700,
+    "depth": 588,
+    "kind": 3,
+    "sig": 85
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 47,
+    "links": null
+   },
+   {
+    "camera": "survey",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 154,
+    "triangles": 1318800,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "survey",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 152,
+    "triangles": 1316560,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "survey",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 150,
+    "triangles": 1315004,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "survey",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 153,
+    "triangles": 1317176,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "survey",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 155,
+    "triangles": 1319236,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 147,
+    "triangles": 1379300,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 146,
+    "triangles": 1379484,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 146,
+    "triangles": 1380528,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 144,
+    "triangles": 1379000,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 145,
+    "triangles": 1379612,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1381190,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378762,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 143,
+    "triangles": 1381642,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 137,
+    "triangles": 1378942,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 137,
+    "triangles": 1379986,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 136,
+    "triangles": 1377512,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378732,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378732,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 145,
+    "triangles": 1382756,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1381612,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 132,
+    "triangles": 1378548,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   }
+  ]
+ },
+ "high/floor": {
+  "spent": [
+   {
+    "x": 1210,
+    "y": 1700,
+    "depth": 719,
+    "kind": 3,
+    "sig": 85
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 52,
+    "links": null
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 150,
+    "triangles": 1381732,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 148,
+    "triangles": 1379302,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 155,
+    "triangles": 1384212,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 151,
+    "triangles": 1382184,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 145,
+    "triangles": 1379116,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 135,
+    "triangles": 1378574,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1381190,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378762,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378762,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1381642,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 131,
+    "triangles": 1378210,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   }
+  ]
+ },
+ "high/mine": {
+  "spent": [
+   {
+    "x": 1210,
+    "y": 1700,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 52,
+    "links": null
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 150,
+    "triangles": 1381730,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 148,
+    "triangles": 1379300,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 155,
+    "triangles": 1384134,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 146,
+    "triangles": 1379482,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 146,
+    "triangles": 1380526,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 133,
+    "triangles": 1376462,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378762,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378762,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 146,
+    "triangles": 1383594,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 137,
+    "triangles": 1378942,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 132,
+    "triangles": 1379494,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   }
+  ]
+ },
+ "high/field": {
+  "spent": [
+   {
+    "x": 985,
+    "y": 1550,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1135,
+    "y": 1550,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1285,
+    "y": 1550,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1435,
+    "y": 1550,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 985,
+    "y": 1700,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1135,
+    "y": 1700,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1285,
+    "y": 1700,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1435,
+    "y": 1700,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 985,
+    "y": 1850,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1135,
+    "y": 1850,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1285,
+    "y": 1850,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   },
+   {
+    "x": 1435,
+    "y": 1850,
+    "depth": 588,
+    "kind": 1,
+    "sig": 90
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 52,
+    "links": null
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 151,
+    "triangles": 1386634,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 145,
+    "triangles": 1384532,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 144,
+    "triangles": 1383248,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 146,
+    "triangles": 1383434,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 148,
+    "triangles": 1383304,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 120,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1385468,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 300,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1382736,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 600,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1382736,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 1200,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 138,
+    "triangles": 1382916,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 2500,
+    "blasts": 12,
+    "ordnance": 0,
+    "drawCalls": 138,
+    "triangles": 1383044,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 133,
+    "triangles": 1378368,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   }
+  ]
+ },
+ "live/real": {
+  "spent": [
+   {
+    "x": 1462.12646484375,
+    "y": 560.6704711914062,
+    "depth": 998.25,
+    "kind": 3,
+    "sig": 85
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 49,
+    "links": null
+   },
+   {
+    "camera": "close",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 117,
+    "triangles": 1375641,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 112,
+    "triangles": 1372845,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 113,
+    "triangles": 1373915,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 111,
+    "triangles": 1372387,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 111,
+    "triangles": 1372999,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 115,
+    "triangles": 1367170,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 114,
+    "triangles": 1366090,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 115,
+    "triangles": 1366090,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 115,
+    "triangles": 1366090,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 114,
+    "triangles": 1366090,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 125,
+    "triangles": 1372162,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 121,
+    "triangles": 1370906,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 121,
+    "triangles": 1369990,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 120,
+    "triangles": 1369622,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 118,
+    "triangles": 1368462,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 116,
+    "triangles": 1369318,
+    "programs": 54,
+    "links": null,
+    "quality": "high"
+   }
+  ]
+ },
+ "low/target": {
+  "spent": [
+   {
+    "x": 1210,
+    "y": 1700,
+    "depth": 588,
+    "kind": 3,
+    "sig": 85
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 29,
+    "links": null
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 0,
+    "ordnance": 1,
+    "drawCalls": 76,
+    "triangles": 171043,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 0,
+    "ordnance": 1,
+    "drawCalls": 76,
+    "triangles": 171043,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 76,
+    "triangles": 171043,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 74,
+    "triangles": 170967,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 74,
+    "triangles": 170967,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 73,
+    "triangles": 170967,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   }
+  ]
+ },
+ "low/floor": {
+  "spent": [
+   {
+    "x": 1210,
+    "y": 1700,
+    "depth": 719,
+    "kind": 3,
+    "sig": 85
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 31,
+    "links": null
+   },
+   {
+    "camera": "close",
+    "ageMs": 120,
+    "blasts": 0,
+    "ordnance": 1,
+    "drawCalls": 68,
+    "triangles": 165747,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "close",
+    "ageMs": 300,
+    "blasts": 0,
+    "ordnance": 1,
+    "drawCalls": 69,
+    "triangles": 165747,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "close",
+    "ageMs": 600,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 69,
+    "triangles": 165747,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "close",
+    "ageMs": 1200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 66,
+    "triangles": 165671,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "close",
+    "ageMs": 2500,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 65,
+    "triangles": 165671,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 64,
+    "triangles": 165673,
+    "programs": 31,
+    "links": null,
+    "quality": "low"
+   }
+  ]
+ },
+ "reduced/target": {
+  "spent": [
+   {
+    "x": 1210,
+    "y": 1700,
+    "depth": 588,
+    "kind": 3,
+    "sig": 85
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 47,
+    "links": null
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1380164,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 141,
+    "triangles": 1378880,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1376640,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 146,
+    "triangles": 1380484,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 144,
+    "triangles": 1378938,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 134,
+    "triangles": 1378398,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 133,
+    "triangles": 1379622,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 137,
+    "triangles": 1380778,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 132,
+    "triangles": 1378210,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 134,
+    "triangles": 1378398,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 137,
+    "triangles": 1380826,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   }
+  ]
+ }
+}

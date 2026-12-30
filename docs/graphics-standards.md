@@ -683,6 +683,20 @@ That is one draw call for any number of guns and none once the last ring fades. 
 hull's recoil costs no draw: it moves the hull the view already places. The probe reports
 `shots` fired, their live `shotParticles`, and the hulls still `recoiling`.
 
+At High an own mine or depth charge going off (`ownBlast.ts`, #2512) is three draws for any
+number of blasts: its silt and its milk of fine gas in the scatter pass, and its bubbles,
+1,500 a blast, on the canvas. Each shape is built once, and an instance reads its own blast's
+slot of one set of uniforms, so a blast writes no buffer. Eighteen are drawn at once, as many as
+the mines the Commune may hold armed, the most of any navy (`mineCapFor`), and past that the
+oldest goes. Its light is in the
+composite, by a second program there and a second for the bloom's threshold, drawn only while
+a blast in view gives light, 2.8 s at the most: a frame without one is drawn by the programs
+it always was. Every program is asked for with the scene's own (#1495), so where the driver
+links off the frame the first blast of a match links none. The composite's two are not waited
+for, and until both are linked a blast is drawn without its light. Low draws none of it. What it costs at High is owed to the named
+GPU ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)). The probe
+reports the blasts still drawn as `blasts`, and where the last went off as `blastAt`.
+
 An own harvester's silt plume is one more `Points` (`siltPlume.ts`, #1512): a fixed ring of
 960 motes, twenty-four for each of the 40 berths, so a berth list of harvesters all on
 Overburden fits it. That is one draw call for every plume and none once the last mote

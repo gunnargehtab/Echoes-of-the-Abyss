@@ -33,7 +33,8 @@ world pass ([A model in the world's light](#a-model-in-the-worlds-light)). On 22
 2026 the owner read the tactical layer's law for the survey ink: at High it fades by the
 water over the ground it lies on ([The crater from above](#the-crater-from-above)). On
 28 December 2026 the owner read it for a lost own hull: its last two seconds are drawn at
-High alone ([UI FX](#ui-fx)).*
+High alone ([UI FX](#ui-fx)). On 30 December 2026 the owner picked the same for an own mine
+or depth charge going off ([UI FX](#ui-fx)).*
 
 The owner turned the look down three times in two weeks. Three proposed designs "seem
 lifeless" (26 October, #1637). The free-water slice was "a map editor, not an ocean" on
@@ -50,7 +51,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)). A fourth is in development: on the two maps drawn worn at High, a hull beside a wall stands beside the wall each quality draws, and its marks with it ([Camera & Projection](#camera--projection)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)). A fourth is in development: on the two maps drawn worn at High, a hull beside a wall stands beside the wall each quality draws, and its marks with it ([Camera & Projection](#camera--projection)). A fifth is in development, by the owner's call: at High an own mine or depth charge that has gone off gives way to its blast, whose bubbles are drawn on the canvas ([UI FX](#ui-fx)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -245,14 +246,17 @@ High draws the one scene as two layers
 2. **The scatter pass** draws what the world's own sources and the own hulls'
    searchlights scatter in the water, against the world's depth, at half the frame's
    size. The dust of [an arch's fall](sorrowgate-arch-study.md#the-dust-of-the-fall) is
-   drawn there too, while any is aloft.
+   drawn there too, while any is aloft, and so is the silt an own blast throws
+   ([UI FX](#ui-fx)).
 3. **The chain** runs at half the frame's size and smaller: ambient occlusion off the
    world's depth, then the frame's light over a soft threshold, spread down four levels
    and back as bloom.
 4. **The composite** is one full-screen draw to the canvas. It sums the world's light,
    occluded, the water's own light by how much of each pixel the water took, the sources'
    volumes and the bloom. It grades the sum and runs the tone curve, and lays the world's
-   depth so the next pass is hidden by the world as it is at Low.
+   depth so the next pass is hidden by the world as it is at Low. While an own blast lights
+   the frame it is another program, which adds the blast's light and bends the world behind
+   its front ([UI FX](#ui-fx)).
 5. **The tactical pass** draws everything else on the canvas as Low draws it: the same
    materials, the same per-material curve, the same fog. Every lamp is drawn here, and
    so is a contact's model, whole. The survey ink is drawn here,
@@ -4849,6 +4853,64 @@ gun can be firing at a smudge or a ghost, so the event carries no bearing: a hul
 leaves along its own heading, and a turret's flashes all round with nothing to kick. Reduced
 motion keeps the flash and drops the ring and the recoil.
 
+An own mine or depth charge going off (#2512) is drawn as its whole blast, at High, over
+eight seconds. At Low its lamp burns at full for as long as its bang rings, 0.6 s, as it
+always did. In the order they come:
+
+- **The flash** is white for about a tenth of a second and then the faction glow. It lights
+  the water round it, and the ground out to 460 m.
+- **The front** runs out to the blast's own reach in 0.42 s, 200 m for a mine and 180 m for a
+  charge, stands there for 0.45 s and goes out. It bends what is behind it and washes over the
+  floor it meets. Depth is drawn at 0.22 of plan, so a front true to its reach is a low lens
+  and not a ball. A charge's blast is that shape. A mine's is measured on the map, at
+  every depth over it (`blast`, `packages/backend/src/sim/systems/ordnance.ts`), so its front
+  says how far that goes in plan and never how high.
+- **The gas** swells to a ball 30 m in radius, lit from within, falls in, swells again torn,
+  falls in and tears apart. Each fall gives light back, most of it the faction's glow: about
+  two thirds of the flash's at the first and a third at the second.
+- **The column** is that gas climbing away, up to 100 drawn metres, as fine bubbles.
+- **The silt** is thrown off the floor on every side at once, as clods that join into one low
+  cloud by 2.2 s. It runs out, slows, hangs and settles: less of it the higher the blast stood
+  over the floor. It thins out just past the blast's reach, and none lies past 1.3 of it, with
+  depth at its true length: so none climbs a high wall beside it, or lies at the foot of a deep
+  one. A floor gives its silt up once, so a blast over ground that another has just stirred
+  throws less.
+
+**It says how loud and how far, and nothing else.** Its light is its bang's SIG on gate 3's
+curve, against a mine's 90: a charge's 85 burns at 0.70 of it, and either in a Spore Veil is
+all but dark. The silt and the column are matter, and as much of them comes of a muffled bang
+as of a loud one, in what light the water has. It never says what it hit. A torpedo's end
+shows nothing at either quality, because its launcher is not told of it
+([systems-combat.md](systems-combat.md) §5), and an enemy's blast is a contact, at the tier it
+earned.
+
+The trigger is the player's own ordnance. A spent mine or charge stays in its owner's
+snapshot for those 0.6 s at its bang's SIG, which no live one reaches, in a Spore Veil or out
+of it. In the conn view the piece gives way to its blast. Its mark on the chart stays for as
+long as it is listed, as at Low.
+
+The flash, the front and the gas are light, added in the composite before the curve. The water
+between takes its share of them, as of any light, so a blast across the map does not burn like
+one beside the eye. The silt is matter in the water and shows by the light on it, as the arch's dust does
+([sorrowgate-arch-study.md](sorrowgate-arch-study.md#the-dust-of-the-fall)). Every mark, ring
+and lamp is drawn after both, so none is bent, covered or lit. The bubbles are drawn on the
+canvas, as a launch's are. That the silt goes outward is an exception to the rule against
+sideways motion in the water, by the owner's call ([map-visuals.md](map-visuals.md) §8).
+
+No second holds more than three white flashes, however many mines go off in it
+([ui-ux.md](ui-ux.md) §11). One that would be the fourth keeps its front, its gas, its column
+and its silt, and a quarter of its glow. Reduced motion keeps that quarter of the glow and
+stands the front at its reach from the first, where it fades over 1.5 s: nothing runs,
+swells, climbs or rolls.
+
+*The look is in development.* The owner picked it on 30 December 2026 from a software
+rasteriser's mock-up of three ([issue-2512](screenshots/issue-2512/README.md)), the third
+with the second's bubbles, and has not seen it on the named GPU. Its flash and its front are the
+third's, number for number, and its gas and its column the second's. The numbers to tune are in
+`HIGH_GRAPHICS.BLAST`, all TUNABLE, and the shapes' own arithmetic is in `blastTime.ts`,
+`blastLight.ts` and `blastMatter.ts`. A blast's reach, its SIG and how long it rings are
+`ORDNANCE`'s, and not the look's to move.
+
 ### Echo Layer Requirements
 
 The Echo Layer (see [systems-echo.md](systems-echo.md)) only works if it's readable at a glance:
@@ -4997,7 +5059,7 @@ has left, a diamond for a mine, a breathing ring for a noisemaker, a down-pointi
 for a depth charge — and the scope carries an own-force dot for every one. A launch, the
 loudest moment of a shot's life, throws a short burst of bubbles where the torpedo first
 appears; they climb straight up and fade within a second and a half, and reduced motion
-skips them.
+skips them. A mine or a charge going off is drawn as its blast, at High ([UI FX](#ui-fx)).
 
 ### Far-zoom readability scale — SPEC
 

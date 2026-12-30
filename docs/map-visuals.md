@@ -465,6 +465,10 @@ the Echo Layer knows.
   trail with it. A field may not travel across the chart. Lateral motion states a current, and
   a current is a real mechanic ([hazards.md](hazards.md)). This is the marine-snow argument
   again.
+- **Silt off an own blast goes outward**, by the owner's call of 30 December 2026
+  ([#2512](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2512)). A current carries
+  everything one way. This leaves the blast on every side at once, slows and settles
+  ([art-direction.md](art-direction.md#ui-fx)), so it points nowhere and states no current.
 - **Classified animals are stipple agents (rung 7).** At Tier 3 a fauna contact is drawn as its
   species' shape in dots. Tier 4 draws the same shape denser, so more dots means more knowledge.
 - **A roused creature has its hackles up** ([bestiary.md](bestiary.md) §3, #2235): eight short
