@@ -50,6 +50,8 @@ import {
   type OwnStructure,
   type OwnUnit,
   type EchoSnapshot,
+  ORDNANCE,
+  OrdnanceKind,
 } from '@echoes/shared';
 import { FOCUS_DRAG_M_PER_PX } from '../src/game/PerspectiveView.ts';
 import { HIT_PARTICLES_MIN } from '../src/game/hullHit.ts';
@@ -69,6 +71,7 @@ import {
 } from './support/headless.ts';
 import { cannedMap, cannedNodes, cannedSnapshot, CELL_M, COLS } from './support/cannedMatch.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
+import { BANG_FAR_M } from '../src/audio/chargeBang.ts';
 import { LOCK_GAP_S, type ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import { NOBODYS } from '../src/audio/region.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
@@ -2222,6 +2225,37 @@ describe('what the mix is told', () => {
         assert.deepEqual(sent(sig, true).returns, [], 'nobody asked, so nothing answers');
         assert.equal(sent(sig, false).returns.length, 1, `an order heard at SIG ${sig}`);
       }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('hears its own mine go off once, from where it lay', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const mine = (id: number, x: number, sig: number = ORDNANCE.MINE.SIG_DETONATION) => ({
+        id,
+        kind: OrdnanceKind.Mine,
+        x,
+        y: 3000,
+        depth: 600,
+        heading: 0,
+        sig,
+        remainingS: 0,
+      });
+      world.conn.aimFrame({ xM: 2500, yM: 3000, distanceM: 400, yawDeg: 0, pitchDeg: 55 }, null);
+      world.frame();
+      const armed = ORDNANCE.MINE.SIG_ARMED;
+      assert.deepEqual(own({ ordnance: [mine(9001, 2500, armed)] }).bangs, [], 'an armed one');
+      const [here] = own({ ordnance: [mine(9001, 2500)] }).bangs!;
+      assert.ok(here!.near > 0.9 && Math.abs(here!.pan) < 0.1, JSON.stringify(here));
+      // It is listed for as long as it rings, and it went off the once.
+      assert.deepEqual(own({ ordnance: [mine(9001, 2500)] }).bangs, []);
+      const [east] = own({ ordnance: [mine(9002, 3700)] }).bangs!;
+      assert.ok(east!.pan > 0.3 && east!.near < here!.near, JSON.stringify(east));
+      // Off the far side of the map it is still told.
+      assert.equal(own({ ordnance: [mine(9003, 2500 + 3 * BANG_FAR_M)] }).bangs![0]!.near, 0);
     } finally {
       world.teardown();
     }

@@ -635,6 +635,27 @@ describe('the audio engine: what a tick costs', () => {
     }
   });
 
+  it('hears an own charge go off on its side of the picture, over the water (#2512)', () => {
+    const { engine, context } = boot();
+    try {
+      const { self, world } = engine.graph as unknown as Record<'self' | 'world', StubGainNode>;
+      const from = context.nodes.length;
+      engine.applySelf(selfFrame({ bangs: [{ pan: -0.5, near: 0.2 }] }));
+      engine.onEchoTick();
+      const panner = context.nodes
+        .slice(from)
+        .find((node): node is StubStereoPannerNode => node instanceof StubStereoPannerNode)!;
+      assert.equal(panner.pan.value, -0.5);
+      assert.deepEqual(
+        [self, world].map((bus) => panner.reaches(bus)),
+        [true, false]
+      );
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
   it("puts the Sounder's call past every gain the mix writes, and nowhere in the stereo (#2231)", () => {
     const { engine, context } = boot();
     try {

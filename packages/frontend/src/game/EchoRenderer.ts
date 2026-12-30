@@ -269,6 +269,7 @@ import {
 } from '../audio/contactMixer.ts';
 import { ROUSED_WAIT } from '../audio/contactVoice.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
+import { BANG_FAR_M } from '../audio/chargeBang.ts';
 import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
 import {
@@ -314,6 +315,7 @@ import {
   structureTexture,
 } from './structureTextures.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
+import { GoneOff } from './ownBlast.ts';
 import { VentWatch, type VentBurst } from './ventWatch.ts';
 import {
   TRACK_HIT_DOT_PX,
@@ -3073,6 +3075,8 @@ export class EchoRenderer {
   private readonly losses: { x: number; y: number; atMs: number }[] = [];
   /** Which vents and storms the player's own hulls are in, and which vents went off. */
   private readonly ventWatch = new VentWatch();
+  /** Own mines and charges as the mix hears them go off (ownBlast.ts, #2512). */
+  private readonly goneOff = new GoneOff();
 
   private destroyed = false;
   private detachInput: (() => void) | null = null;
@@ -8262,6 +8266,7 @@ export class EchoRenderer {
     this.underFire.clear();
     this.losses.length = 0;
     this.ventWatch.reset();
+    this.goneOff.reset();
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
@@ -8642,6 +8647,23 @@ export class EchoRenderer {
       });
     }
 
+    // A row for each kind that went off, however many did: §11's half of the bang, and all
+    // there is on the screen of one that no hull was near enough to hear the site of.
+    const spent = this.goneOff.read(snapshot.ordnance);
+    for (const kind of new Set(spent.map((piece) => piece.kind))) {
+      const went = spent.filter((piece) => piece.kind === kind);
+      const { name } = ordnanceStatsFor(kind);
+      this.writeOwnRow(
+        snapshot.tick,
+        {
+          x: went.reduce((sum, { x }) => sum + x, 0) / went.length,
+          y: went.reduce((sum, { y }) => sum + y, 0) / went.length,
+          name: went.length === 1 ? name : `${went.length} ${name.toLowerCase()}s`,
+        },
+        'went off'
+      );
+    }
+
     const { under, storm, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
     for (const { x, y, hulls, what } of rows) {
       // One row however many are over it, as it is one sound: it is one vent or one
@@ -8712,6 +8734,10 @@ export class EchoRenderer {
       ...(under === undefined ? {} : { vent: { ...under, pan: this.fromEar(under).pan } }),
       ...(storm === undefined ? {} : { storm: { ...storm, pan: this.fromEar(storm).pan } }),
       bursts: this.heardBursts(bursts),
+      bangs: spent.map((piece) => {
+        const { rangeM, pan } = this.fromEar(piece);
+        return { pan, near: Math.max(0, 1 - rangeM / BANG_FAR_M) };
+      }),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };

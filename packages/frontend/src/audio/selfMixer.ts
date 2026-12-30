@@ -23,6 +23,7 @@ import {
   UNIT_STATS,
   type SelfEvent,
 } from '@echoes/shared';
+import { BANG_GAP_S, BANG_S, type BangHeard } from './chargeBang.ts';
 import {
   BURST_S,
   STIR_NEWS_S,
@@ -245,6 +246,8 @@ export interface SelfAudioFrame {
   storm?: StirInput;
   /** Vents that went off on this snapshot, and could be heard to. */
   bursts?: BurstHeard[];
+  /** Own mines and depth charges that went off on it — §4, "Your own charge going off". */
+  bangs?: BangHeard[];
   /** Server-sent events about the player's own force, this tick. */
   events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
@@ -297,6 +300,8 @@ export interface SelfSink {
   stir(mix: StirMix, pan: number, news: boolean, now: number): void;
   /** A storm on a hull — §4, "A storm". State, but for the first of it and its setting in. */
   storm(mix: StormMix, pan: number, news: boolean, now: number): void;
+  /** A mine or a depth charge of the player's going off — §4. */
+  bang(at: number, bang: BangHeard): void;
   /** A vent going off, struck as hard as `level`. */
   eruption(at: number, burst: BurstHeard, level: number): void;
 }
@@ -342,6 +347,9 @@ export class SelfMixer {
   /** Own guns fired and not yet heard, when they were last heard, and how far each strays. */
   private shots = 0;
   private lastGunsAt = Number.NEGATIVE_INFINITY;
+  private lastBangAt = Number.NEGATIVE_INFINITY;
+  /** The nearest bang that has gone off since the last one sounded. */
+  private owed: BangHeard | null = null;
   private readonly stray = lcg(1511);
   /** The camera's turn on the frame being voiced: `SelfAudioFrame.yawRad`. */
   private yawRad: number | ScreenRight = 0;
@@ -468,6 +476,7 @@ export class SelfMixer {
     // After the water, because how loud somebody else's vent goes off is set against it.
     this.vents(frame, now);
     this.storm(frame, now);
+    this.bangs(frame, now);
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
     // a three-second window so the player "literally hears the sweep resolve
@@ -596,6 +605,21 @@ export class SelfMixer {
     if (!news) return;
     this.count('Storm');
     this.raise('self', now, STORM_NEWS_S);
+  }
+
+  /**
+   * Own mines and charges going off. Those of one tick are one bang, the nearest's, and
+   * so are any inside `BANG_GAP_S` of the last, which are in the next: struck once for
+   * each, a minefield under a column was a roll of drums.
+   */
+  private bangs({ bangs = [] }: SelfAudioFrame, now: number): void {
+    for (const bang of bangs) if (bang.near >= (this.owed?.near ?? 0)) this.owed = bang;
+    if (this.owed === null || now - this.lastBangAt < BANG_GAP_S) return;
+    this.sink.bang(now, this.owed);
+    this.count('Bang');
+    this.raise('self', now, BANG_S);
+    this.lastBangAt = now;
+    this.owed = null;
   }
 
   /** Voice one event. Returns whether a cue actually sounded. */
@@ -757,6 +781,8 @@ export class SelfMixer {
     this.hushUntil = 0;
     this.shots = 0;
     this.lastGunsAt = Number.NEGATIVE_INFINITY;
+    this.lastBangAt = Number.NEGATIVE_INFINITY;
+    this.owed = null;
     this.unclaim();
   }
 

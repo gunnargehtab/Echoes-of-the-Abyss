@@ -49,6 +49,7 @@ import {
   type SelfSink,
 } from '../src/audio/selfMixer.ts';
 import type { SourMix } from '../src/audio/selfNoise.ts';
+import { BANG_GAP_S, type BangHeard } from '../src/audio/chargeBang.ts';
 import type { BurstHeard, StirInput } from '../src/audio/eruption.ts';
 import { EXPOSURE_TAIL_S, PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 import { SOUNDER_CALL_S } from '../src/audio/sounderCall.ts';
@@ -64,6 +65,7 @@ function recorder() {
   const storms: { gain: number; pan: number; news: boolean }[] = [];
   const bursts: BurstHeard[] = [];
   const burstLevels: number[] = [];
+  const bangs: ({ at: number } & BangHeard)[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
     world: (gain, _now, rampS) => {
@@ -78,6 +80,7 @@ function recorder() {
     breakSilence: () => calls.push('breakSilence'),
     underFire: () => calls.push('underFire'),
     loss: () => calls.push('loss'),
+    bang: (at, bang) => bangs.push({ at, ...bang }),
     sounderCall: () => calls.push('sounderCall'),
     notice: () => calls.push('notice'),
     sour: (mix) => sourMixes.push(mix),
@@ -101,6 +104,7 @@ function recorder() {
     storms,
     bursts,
     burstLevels,
+    bangs,
   };
 }
 
@@ -1305,5 +1309,62 @@ describe("the Sounder's answering call (§5, #2231)", () => {
     mixer.update(frame({ tick: 12, sounderCall: true, events: blow }), 0);
     assert.equal(mixer.rungAt(0.1), 'self');
     assert.equal(mixer.rungAt(1), 'world', 'and takes the rung back once the blow has rung');
+  });
+});
+
+describe('the player’s own mines and charges going off (§4, #2512)', () => {
+  const STEP_S = 1 / SIM.ECHO_HZ;
+  const at = (near: number, pan = 0): BangHeard => ({ near, pan });
+  /** Snapshot `i` of a match, with these going off on it. */
+  const hear = (mixer: SelfMixer, i: number, bangs?: BangHeard[]) =>
+    mixer.update(frame({ tick: 12 * i, ...(bangs === undefined ? {} : { bangs }) }), i * STEP_S);
+
+  it('is one bang for all that go off on a tick, and it is the nearest', () => {
+    const { sink, bangs } = recorder();
+    const mixer = new SelfMixer(sink);
+    hear(mixer, 1, [at(0.2, 0.9), at(0.8, -0.3), at(0.5, 0.1)]);
+    assert.deepEqual(bangs, [{ at: STEP_S, near: 0.8, pan: -0.3 }]);
+    assert.equal(mixer.firedCounts.Bang, 1);
+    assert.equal(mixer.rungAt(STEP_S + 0.5), 'self', 'the rest of the mix stood where it was');
+  });
+
+  it('is told however far off it is', () => {
+    const { sink, bangs } = recorder();
+    hear(new SelfMixer(sink), 1, [at(0)]);
+    assert.equal(bangs.length, 1);
+  });
+
+  it('begins no two inside the gap, and loses none of a string', () => {
+    const { sink, bangs } = recorder();
+    const mixer = new SelfMixer(sink);
+    // A mine a snapshot, and the eighth is the one beside the ear. It goes off inside the
+    // seventh's gap, so it has to wait to be heard.
+    const nears = [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1];
+    nears.forEach((near, i) => hear(mixer, i + 1, [at(near)]));
+    assert.ok(bangs.at(-1)!.near < 1, 'the premise: the last of them is still waiting');
+    // Nothing goes off after it, and it is still owed.
+    for (let i = nears.length + 1; i < nears.length + 6; i++) hear(mixer, i);
+    for (let i = 1; i < bangs.length; i++) {
+      const gapS = bangs[i]!.at - bangs[i - 1]!.at;
+      assert.ok(gapS >= BANG_GAP_S - 1e-9, `${gapS} s between two`);
+    }
+    assert.ok(bangs.length < nears.length && bangs.length > 2, `${bangs.length} for a string`);
+    assert.equal(bangs.at(-1)!.near, 1, 'the last of them was never heard');
+    const heard = bangs.length;
+    for (let i = 20; i < 40; i++) hear(mixer, i);
+    assert.equal(bangs.length, heard, 'and it went on after the last');
+  });
+
+  it('owes the next match nothing', () => {
+    const { sink, bangs } = recorder();
+    const mixer = new SelfMixer(sink);
+    hear(mixer, 1, [at(1)]);
+    hear(mixer, 2, [at(1)]);
+    mixer.reset();
+    hear(mixer, 3);
+    assert.equal(bangs.length, 1);
+    // And its first is not held back for the last match's.
+    hear(mixer, 3, [at(1)]);
+    assert.equal(bangs.length, 2);
   });
 });
