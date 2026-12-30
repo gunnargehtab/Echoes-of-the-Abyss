@@ -1340,9 +1340,9 @@ export class PerspectiveView {
   private qualityAsked: GraphicsQuality = 'low';
   private readonly high = new HighFrame();
   /**
-   * Whether what stands in the scene is High's: its ground, props and models.
-   * Losing the context turns `high` off and leaves the scene as it was, so the
-   * two part until the next `applyGraphicsQuality` (#2427).
+   * The quality `applyGraphicsQuality` last stood the scene at: whether its
+   * ground, roofs and props are High's. Losing the context turns `high` off
+   * and leaves them standing, so the two part until it next runs (#2427).
    */
   private standsHigh = false;
   /** The focus's depth this frame, as the backdrop is anchored (`syncWater`). */
