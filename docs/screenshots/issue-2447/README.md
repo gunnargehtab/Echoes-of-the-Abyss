@@ -25,6 +25,9 @@ the most any pixel moved read apart:
 - **Outside a beam no pixel moves.** The first three pairs are the same files to the byte.
 - **In one, every pixel that moved over 2 is in the beam's pool or on its rim**, and the pool is as
   bright: 210.0 of 255 before and after from the side, and 221.3 from over the hull.
+- **Both of those look from about 300 m**, where a step is its least, 1.5 m. Farther off a step is a pixel, and a longer
+  one turns the normal less exactly: by `wallRibs.test.ts`, under a tenth of the ribs' own turn is lost at 1.5 m, and
+  under three tenths at 4.6.
 
 What it saves is the GTX 1070's to say, over the maze and in the lobby's hold. That run is owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
