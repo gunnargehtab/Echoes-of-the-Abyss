@@ -22,6 +22,9 @@
 // room dropped nothing. A camera named
 // `clip` turns about the blast for six seconds, 15 frames to each.
 //
+// BLAST_PAIR=1 is for two builds side by side: each take waits for one tick of the room, holds the
+// page's clock at one moment and hides the HUD, so what is left to move is what the builds do.
+//
 // INIT_SCRIPT=docs/screenshots/issue-2259/links-init.js stands in for the extension a driver
 // links off the frame by, and counts every link, for a reading of whether a blast links one.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -32,6 +35,9 @@ const TAKES = (process.env.BLAST_TAKES ?? 'target:survey,home,low,close').split(
   const [stage, cameras] = take.split(':');
   return { stage, cameras: cameras.split(',') };
 });
+const PAIR = process.env.BLAST_PAIR === '1';
+/** The tick of the room that the nth take of a pair waits for. */
+const PAIR_TICK = (nth) => 3600 + 5400 * nth;
 /** The moments of a strip, ms after it, and a clip's step and end. */
 const MOMENTS = (process.env.BLAST_AT ?? '120,300,600,1200,2500').split(',').map(Number);
 const CLIP = { stepMs: 1000 / 15, endMs: 6000 };
@@ -159,7 +165,7 @@ export default async ({ page, shot }) => {
         // Listed for the 0.6 s a spent piece is, by the clock the page is on, and once: the
         // next camera turns that clock back, and a piece listed again would go off again. Its
         // mark alone is put back on the chart, by `__frame`.
-        if (window.__stage !== null) {
+        if (window.__stage !== null && snapshot.tick >= window.__fromTick) {
           if (!copies.has(snapshot)) {
             const { pieces, marks } = window.__stage;
             copies.set(snapshot, {
@@ -172,15 +178,15 @@ export default async ({ page, shot }) => {
           window.__due = true;
         }
         if (drawer === EchoRenderer) window.__chart = this;
-        const result = apply.call(this, snapshot, ...rest);
         // A spent piece reads its bang's SIG, which no live mine or charge does.
         const spent = snapshot.ordnance.filter((o) => (o.kind === 1 || o.kind === 3) && o.sig > 33);
+        // Held before it is applied, since a blast is born by the page's clock.
         if (drawer === PerspectiveView && !window.__held && (spent.length > 0 || window.__due)) {
           window.__listed = spent;
           window.__spent = spent.map(({ x, y, depth, kind, sig }) => ({ x, y, depth, kind, sig }));
           hold();
         }
-        return result;
+        return apply.call(this, snapshot, ...rest);
       };
     }
   });
@@ -216,6 +222,10 @@ export default async ({ page, shot }) => {
   const probe = () => page.evaluate(() => window.__perspectiveProbe());
   const held = () => page.evaluate(() => window.__held === true);
   await page.waitForTimeout(6000);
+  if (PAIR) {
+    const world = '.game-under > *:not(.perspective-host) { visibility: hidden !important }';
+    await page.addStyleTag({ content: world });
+  }
   let warm = false;
   for (const [nth, { stage, cameras }] of TAKES.entries()) {
     const dir = `${OUT}/${stage}`;
@@ -227,10 +237,12 @@ export default async ({ page, shot }) => {
       await page.waitForTimeout(warm ? 3000 : 12_000);
       // The floor's own shimmer runs on the page's clock, which starts with the page. Two
       // builds are only alike at one moment of it, so for a control it stands at the same one.
-      const stands = stage === 'none' ? 120_000 : null;
+      const stands = PAIR || stage === 'none' ? 120_000 : null;
+      const fromTick = PAIR ? PAIR_TICK(nth) : 0;
       await page.evaluate(
-        ([stage, stands]) => Object.assign(window, { __stands: stands, __stage: stage }),
-        [staged(stage, nth), stands]
+        ([stage, stands, fromTick]) =>
+          Object.assign(window, { __stands: stands, __fromTick: fromTick, __stage: stage }),
+        [staged(stage, nth), stands, fromTick]
       );
     }
     warm = true;

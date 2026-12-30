@@ -56,6 +56,26 @@ The stones, the puffs of dust, the draw calls, the triangles and the passes are 
 
 [fall.mjs](fall.mjs) holds the seconds, in a private copy whose fall [early.py](../issue-2429/early.py) brings forward.
 
+### An own charge or mine going off
+
+That blast ([#2512](../issue-2512/README.md)) reached `main` while this was in review, drawn at High alone. Every match
+draws it here. `main` at `8d36e5abe` twice, and the change with it merged in, `f726bcaa0`, at 1,280 × 760 with full motion.
+[blast.mjs](../issue-2512/blast.mjs) films them with `BLAST_PAIR=1`, which holds every take at one tick of the room and one
+moment of the page's clock. Each cell is the range over the five moments below, of the pixels round the blast that moved by
+more than 2 of 255:
+
+| Take | Box | `main` against itself | `main` against the change |
+| --- | --- | ---: | ---: |
+| A charge, from home | `390,300,890,600` | 0.15 to 0.16% | 0.16 to 0.17% |
+| A charge, from low down | `300,300,850,612` | 0.44 to 0.46% | 0.47 to 0.49% |
+| A charge, from close | `250,320,850,612` | 0.29 to 0.30% | 0.30 to 0.32% |
+| A mine, from home | `390,300,890,600` | 0.17 to 0.19% | 0.17 to 0.20% |
+
+They are specks of marine snow, no patch of them over 18 pixels: its drift is added up a frame at a time, so no two takes
+agree on it. The flash, the front, the gas and the silt are the same.
+
+![A charge going off, from home, at 0.12, 0.3, 0.6, 1.2 and 2.5 s, main above and the change below: a white core in a pale ring, the ring at its reach round a ball of gas, the gas falling in on a lit floor, then a clump of bubbles over brown silt. Each pair is alike](blast.jpg)
+
 ## What a player sees
 
 [refused.mjs](refused.mjs) checks these in Chromium, against a real match:
