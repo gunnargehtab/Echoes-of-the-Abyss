@@ -805,9 +805,9 @@ on a card, not on `MENU`, not on the space between the cards and not on the scop
 the water behind them is one nobody aimed. The water beside `MENU` is the player's (§2) and
 takes the order. On the scope a click is the left button's, and moves the view: a place there
 has no depth to give a move, and a move reads its depth off the click. The press decides, so one
-that begins on the console gives nothing wherever it ends, and holding `Alt` over the console
-previews nothing (§8). A right drag that begins there still turns the camera, as one from the
-water does.
+that begins on the console gives nothing wherever it ends. `Alt` held with the pointer there
+prices no click (§8), and still draws the ping's rings. A right drag that begins there still
+turns the camera, as one from the water does.
 
 The browser's own menu is held back over the water, the console and the strip, and for a right
 press that began on the water or the console, wherever it ends (#2370). A right drag turns the camera
