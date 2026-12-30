@@ -1520,13 +1520,22 @@ export function bakeSeabed(
 
 /**
  * TUNABLE — milliseconds of shading a sliced bake spends before it yields:
- * half a 60 Hz frame. It holds a frame for at most that and one slice, and
- * how many slices fit adapts to the machine. A yield after every slice tied
- * the bake to the frame rate instead, since each yield waits out a frame: 360
- * of them, 450 ms each on a software rasteriser, kept the overview's skin off
- * the screen for minutes (#1459).
+ * half a 60 Hz frame. It holds a frame for at most that and one slice, unless
+ * it is given a share of a slow one (`SlicePace.frameShare`), and how many
+ * slices fit adapts to the machine. A yield after every slice tied the bake to
+ * the frame rate instead, since each yield waits out a frame: 360 of them,
+ * 450 ms each on a software rasteriser, kept the overview's skin off the
+ * screen for minutes (#1459).
  */
 export const SLICED_BAKE_BUDGET_MS = 8;
+
+/**
+ * TUNABLE — the most a run of slices takes under a `frameShare`, however long
+ * the last yield waited: a wait counts any long task or throttled timer as a
+ * slow frame, and a quarter of a two-second one would hold the page for half a
+ * second.
+ */
+export const SLICED_BAKE_MAX_MS = 100;
 
 /** How a sliced shading is paced, and what stops it. */
 export interface SlicePace {
@@ -1534,7 +1543,8 @@ export interface SlicePace {
   signal?: AbortSignal;
   /**
    * The share of the last yield's wait the next run of slices may take, where
-   * that is more than `SLICED_BAKE_BUDGET_MS`; 0 unless given. A yield waits
+   * that is more than `SLICED_BAKE_BUDGET_MS`, up to `SLICED_BAKE_MAX_MS`; 0
+   * unless given. A yield waits
    * out a frame, so with a share a slow frame is asked for more at once and
    * the shading does not take a thousand of them.
    */
@@ -1544,7 +1554,7 @@ export interface SlicePace {
 /**
  * Shade a ground's cells a slice of `sliceCells` cells of one row at a time,
  * yielding (`yieldTask`) once `SLICED_BAKE_BUDGET_MS` of `now` has passed since
- * the last yield. An aborted `signal` stops it at the next yield, throwing the
+ * the last yield, or what `frameShare` allows where frames are slow. An aborted `signal` stops it at the next yield, throwing the
  * signal's reason, so a request let go stops shading.
  */
 export async function shadeInSlices(
@@ -1566,7 +1576,8 @@ export async function shadeInSlices(
       await yieldTask();
       signal?.throwIfAborted();
       since = now();
-      budget = Math.max(SLICED_BAKE_BUDGET_MS, (since - at) * frameShare);
+      const share = Math.min(SLICED_BAKE_MAX_MS, (since - at) * frameShare);
+      budget = Math.max(SLICED_BAKE_BUDGET_MS, share);
     }
   }
 }

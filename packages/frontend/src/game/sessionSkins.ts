@@ -33,9 +33,9 @@ import { apronFrame, missionCells } from './worldBorder.ts';
 
 /**
  * TUNABLE — how much of the last frame a slice may take when frames are slow:
- * a quarter of it, where that is more than `SLICED_BAKE_BUDGET_MS`. A launch
- * waits for these skins, and at 8 ms a frame a machine drawing two frames a
- * second would wait a minute for a second's work.
+ * a quarter of it, between `SLICED_BAKE_BUDGET_MS` and `SLICED_BAKE_MAX_MS`.
+ * A launch waits for these skins, and at 8 ms a frame a machine drawing two
+ * frames a second would wait a minute for a second's work.
  */
 export const SKIN_FRAME_SHARE = 0.25;
 

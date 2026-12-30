@@ -239,7 +239,7 @@ describe('the overview grid (§7.3)', () => {
       let yields = 0;
       rects.length = 0;
       await shadeInSlices(
-        { cols: 100, rows: 1 },
+        { cols: 300, rows: 1 },
         1,
         async () => {
           yields++;
@@ -251,13 +251,15 @@ describe('the overview grid (§7.3)', () => {
         },
         { now: () => t, ...(frameShare === undefined ? {} : { frameShare }) }
       );
-      assert.equal(new Set(rects).size, 100, 'every cell, once');
+      assert.equal(new Set(rects).size, 300, 'every cell, once');
       return yields;
     };
-    assert.equal(await run(400), 12, '8 ms a frame, however slow the frame');
-    // 8 ms, then 100 of the 400: the rest in one.
-    assert.equal(await run(400, 0.25), 1);
-    assert.equal(await run(16, 0.25), 12, 'and no more than 8 where frames are quick');
+    assert.equal(await run(400), 37, '8 ms a frame, however slow the frame');
+    // 8 ms, then 50 at a time.
+    assert.equal(await run(200, 0.25), 6);
+    assert.equal(await run(16, 0.25), 37, 'and no more than 8 where frames are quick');
+    // 8 ms, then 100 at a time: a stall is not a frame to take a quarter of.
+    assert.equal(await run(2_000, 0.25), 3, 'nor more than the most a run may hold');
   });
 
   it('stops at its next yield once its signal aborts, a region let go (§7.5)', async () => {
