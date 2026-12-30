@@ -2,7 +2,7 @@
 // keeps room for the longest line"). With the client's dev server up:
 //   node docs/screenshots/issue-2529/still.mjs [<url>]
 //     rests a pointer 4 px inside the head and the foot of every slot, in two loose windows and two
-//     tight ones, at the smallest and the largest UI scale, and exits 1 if anything moved. 25 s.
+//     tight ones, at the smallest and the largest UI scale, and exits 1 if anything moved. 35 s.
 //   node docs/screenshots/issue-2529/still.mjs frames <dir> [<url>]
 //     the board at rest and with Radicals lit, whose line is the longest, over the world it stands on.
 // The reading asks for no world and paints no glass. Neither takes any room, and a software
@@ -15,14 +15,16 @@ const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
 const { chromium } = createRequire(import.meta.url)(`${root}/playwright/index.js`);
 const frames = process.argv[2] === 'frames';
 const url = process.argv[frames ? 4 : 2] ?? 'http://localhost:5173/';
-const RADICALS = 22;
 const EDGE = 4;
 const FRAMES = 8;
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 
 /** The board, open in a window of its own, with nothing under the pointer. */
 async function open([width, height], uiScale, bare) {
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+  const context = await browser.newContext({
+    viewport: { width, height },
+    reducedMotion: 'reduce',
+  });
   const page = await context.newPage();
   await page.addInitScript(
     ([uiScale, bare]) => {
@@ -51,7 +53,9 @@ const watch = (page, count) =>
     while (seen.length < count) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       const things = document.querySelectorAll('.campaign-slot, .campaign-chart, .menu-foot');
-      seen.push([...things].flatMap((one) => [one.getBoundingClientRect()].flatMap((b) => [b.x, b.y])));
+      seen.push(
+        [...things].flatMap((one) => [one.getBoundingClientRect()].flatMap((b) => [b.x, b.y]))
+      );
     }
     const body = document.querySelector('.campaign-body').getBoundingClientRect().height;
     const tight = document.querySelector('.menu-panel').classList.contains('tight');
@@ -92,7 +96,11 @@ async function read(size, uiScale) {
   if (far.length === 0) return { at, line: `${board}, and no mission of 29 moves it` };
   const names = far.slice(0, 5).map((one) => `${one.title} ${one.far.toFixed(1)}`);
   const pointer = `a still pointer moved it ${worst.times} times in ${FRAMES} frames, at the ${worst.edge} of ${worst.title}`;
-  return { at, bad: true, line: `${board}, moved by ${far.length} of 29: ${names.join(', ')} px; ${pointer}` };
+  return {
+    at,
+    bad: true,
+    line: `${board}, moved by ${far.length} of 29: ${names.join(', ')} px; ${pointer}`,
+  };
 }
 
 if (frames) {
@@ -110,7 +118,9 @@ if (frames) {
     await page.waitForFunction(drawn, null, { timeout: 60_000, polling: 200 });
     await page.waitForTimeout(3_000);
     await page.screenshot({ path: `${dir}/${size[0]}-rest.png` });
-    await page.locator('.campaign-slot').nth(RADICALS).hover();
+    await page
+      .locator('.campaign-slot', { has: page.getByText('Radicals', { exact: true }) })
+      .hover();
     await page.waitForTimeout(1_000);
     await page.screenshot({ path: `${dir}/${size[0]}-radicals.png` });
     await page.context().close();
