@@ -132,7 +132,7 @@ describe('a draw that adds light, in the water (#2403)', () => {
     }
   });
 
-  it('adds nothing where the particle is spent, at any distance and either quality', () => {
+  it('adds nothing where the particle is spent, at any distance and in either pass', () => {
     for (const [name, material] of added) {
       for (const atM of [0, 500, 4000, 20_000]) {
         for (const high of [false, true]) {

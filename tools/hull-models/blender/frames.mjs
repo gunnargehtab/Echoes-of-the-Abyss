@@ -3,7 +3,7 @@
  * Corvette in the free-water crater from six held cameras, HUD on, so one hull
  * can be shown beside another from the same eye.
  *
- *   QUALITY=high node .claude/skills/run-game/scripts/drive.mjs \
+ *   node .claude/skills/run-game/scripts/drive.mjs \
  *     --url 'http://localhost:5173/?study=free-water' --out <dir> \
  *     --steps tools/hull-models/blender/frames.mjs
  *
@@ -33,14 +33,10 @@
  * hull while the camera moves. CLIP_FRAMES=<dir> writes each step as a PNG
  * too, for a clip that can show shimmer (#1811 took 120 steps of 80 ms).
  *
- * QUALITY=low or QUALITY=high sets the Graphics quality by its development
- * switch (docs/screenshots/issue-1801/frames.mjs). Unset, the view draws what
- * the setting says, and the readings say `as set`: High, the default since
- * #2175, unless the run's settings chose Low. The readings beside the frames are the
- * probe's calls and triangles at each camera, the Corvette's lamps in pixels
- * there, the quality drawn, and the rasteriser's name: a frame a software
- * one drew guides a round and is never offered for acceptance (the dev-loop
- * skill, "Look work").
+ * The readings beside the frames are the probe's calls and triangles at each
+ * camera, the Corvette's lamps in pixels there, and the rasteriser's name: a
+ * frame a software one drew guides a round and is never offered for acceptance
+ * (the dev-loop skill, "Look work").
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -66,17 +62,6 @@ export default async ({ page, shot }) => {
     HULL
   );
   if (!hull) throw new Error(`the study seats no ${HULL}`);
-
-  // The development switch beside the setting, as issue-1801/frames.mjs uses
-  // it: the ground is rebuilt for the quality, so wait for its programs.
-  let quality = 'as set';
-  if (process.env.QUALITY === 'low' || process.env.QUALITY === 'high') {
-    quality = await page.evaluate((q) => window.__perspectiveQuality(q), process.env.QUALITY);
-    if (quality !== process.env.QUALITY) throw new Error(`the view draws ${quality}`);
-    await page.waitForFunction(() => !window.__perspectiveProbe().programHold.holding, null, {
-      timeout: 120000,
-    });
-  }
 
   if (process.env.CLIP === '1') {
     const steps = Number(process.env.CLIP_STEPS ?? 60);
@@ -123,8 +108,8 @@ export default async ({ page, shot }) => {
           }),
         { hull, pose }
       );
-      // A software rasteriser draws High at about a frame a second.
-      await page.waitForTimeout(software && quality === 'high' ? 9000 : 2500);
+      // A software rasteriser draws the study at about a frame a second.
+      await page.waitForTimeout(software ? 9000 : 2500);
     }
     const probe = await page.evaluate(() => window.__perspectiveProbe());
     // The Corvette's lamps as this camera projects them (lampScreen.ts): each
@@ -168,7 +153,7 @@ export default async ({ page, shot }) => {
 
   writeFileSync(
     join(dir, 'readings.json'),
-    `${JSON.stringify({ renderer, software, quality, viewport: page.viewportSize(), readings }, null, 2)}\n`
+    `${JSON.stringify({ renderer, software, viewport: page.viewportSize(), readings }, null, 2)}\n`
   );
   console.log(`${software ? 'SOFTWARE RASTERISER' : 'GPU'}: ${renderer}`);
   for (const r of readings)

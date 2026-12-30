@@ -16,14 +16,13 @@ import {
   MeshBasicMaterial,
   type Material,
   Raycaster,
-  ShaderLib,
   Vector2,
   Vector3,
   type Camera,
 } from 'three';
 import {
   BANDING_GROUND_REGION,
-  LOW_GRAPHICS,
+  CHART_GRAPHICS,
   SORROWGATE_GROUND,
   SORROWGATE_REGION,
   WORLD,
@@ -50,7 +49,6 @@ import {
   rockTopDepthM,
 } from '../src/game/perspectiveTerrain.ts';
 import {
-  bakeSeabed,
   bakeSeabedInSlices,
   seabedRange,
   seabedSeed,
@@ -98,9 +96,19 @@ function sorrowgate(): TerrainPayload & { region: string } {
 
 const HOLE = detailRect(SORROWGATE_REGION);
 
-/** Whether a frame's ledger is within gate 6's two counts at Low, which every placed mission draws. */
+/** Whether a frame's ledger is within gate 6's two counts for the chart (`CHART_GRAPHICS`). */
 const insideGate6 = ({ calls, triangles }: { calls: number; triangles: number }): boolean =>
-  calls <= LOW_GRAPHICS.FRAME_CALLS && triangles <= LOW_GRAPHICS.FRAME_TRIANGLES;
+  calls <= CHART_GRAPHICS.FRAME_CALLS && triangles <= CHART_GRAPHICS.FRAME_TRIANGLES;
+
+/** A whole ground's skin, shaded at once: what a sliced bake has to add up to. */
+const wholeSkin = (terrain: TerrainPayload, options: Parameters<typeof shadeSeabed>[4] = {}) =>
+  shadeSeabed(
+    terrain,
+    seabedSeed(terrain),
+    seabedRange(terrain),
+    { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 },
+    options
+  );
 
 describe('the overview grid (§7.3)', () => {
   it('covers the atlas at two vertices a 1,000 m cell, on the authored floor alone', () => {
@@ -171,15 +179,12 @@ describe('the overview grid (§7.3)', () => {
     assert.deepEqual([skin.width, skin.height], [40 * OVERVIEW_PX_PER_CELL, 90 * 16]);
     const terrain = overviewTerrain();
     // Taken a slice at a time, it is the bake taken whole.
-    const whole = bakeSeabed(terrain, seabedSeed(terrain), seabedRange(terrain), [], {
-      pxPerCell: OVERVIEW_PX_PER_CELL,
-      detail: false,
-    });
+    const whole = wholeSkin(terrain, { pxPerCell: OVERVIEW_PX_PER_CELL, detail: false });
     const pixels = (canvas: HTMLCanvasElement) =>
       canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
     // By the first byte that differs: assert's diff of 3.7M bytes takes five
     // minutes to print, so a slice gone wrong would stall the shard, not fail it.
-    const [sliced, taken] = [pixels(skin), pixels(whole)];
+    const [sliced, taken] = [pixels(skin), whole.data];
     assert.equal(sliced.length, taken.length);
     const differs = sliced.findIndex((v, i) => v !== taken[i]);
     assert.equal(differs, -1, `the sliced skin differs from the whole at byte ${differs}`);
@@ -187,7 +192,7 @@ describe('the overview grid (§7.3)', () => {
     const rect = { col0: 14, row0: 37, col1: 16, row1: 39 };
     const flat = { pxPerCell: OVERVIEW_PX_PER_CELL, detail: false };
     const shade = (seed: number, options: typeof flat | { pxPerCell: number }) =>
-      shadeSeabed(terrain, seed, seabedRange(terrain), rect, [], options).data;
+      shadeSeabed(terrain, seed, seabedRange(terrain), rect, options).data;
     assert.deepEqual(shade(1, flat), shade(2, flat), 'two seeds, one skin');
     assert.notDeepEqual(
       shade(1, { pxPerCell: 16 }),
@@ -222,7 +227,7 @@ describe('the overview grid (§7.3)', () => {
     assert.equal((await bake(3)).yields, 10);
     const pixels = (canvas: HTMLCanvasElement) =>
       canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
-    const whole = pixels(bakeSeabed(terrain, seed, range, [], options));
+    const whole = wholeSkin(terrain, options).data;
     const sliced = pixels(frozen.canvas);
     assert.equal(sliced.length, whole.length);
     assert.equal(
@@ -413,10 +418,6 @@ describe('the overview in the pilot view (#1459)', () => {
     assert.deepEqual(mesh.position.toArray(), [-SORROWGATE_REGION.x, 0, -SORROWGATE_REGION.y]);
     const positions = mesh.geometry.getAttribute('position') as BufferAttribute;
     assert.deepEqual([positions.getX(80), positions.getZ(181 * 81 - 1)], [40_000, 90_000]);
-    assert.equal(
-      (mesh.material as MeshBasicMaterial).customProgramCacheKey(),
-      'echoes-world-overview-2'
-    );
     const alone = new PerspectiveView('sorrowgate', null);
     views.push(alone);
     const gl = new HeadlessWebGLRenderer();
@@ -429,28 +430,19 @@ describe('the overview in the pilot view (#1459)', () => {
     assert.equal(internals(alone).overview, null, 'a mission drawn alone draws no world');
   });
 
-  it('is drawn until the fade is full, and the frame pays for it only then', async () => {
+  it("is the chart's alone, and a mission's frame draws none of it", async () => {
     const { view, gl } = await mountPilot();
     const mesh = internals(view).overview!.mesh;
-    assert.equal(mesh.visible, true, 'no state yet: the world is unfaded');
-    // The first state, a frame into the ramp, then the ramp cut to full: two
-    // frames of the same force that differ by the fade alone. A quiet tick:
-    // the canned one's Damaged throws a spray reduced motion drops (#1510).
-    view.setReducedMotion(false);
-    pumpAnimationFrames();
-    view.applySnapshot({ ...cannedSnapshot(), selfEvents: [] });
-    pumpAnimationFrames();
-    assert.equal(mesh.visible, true, 'part-way in, the world still shows');
-    const drawn = { ...gl.ledger };
-    view.setReducedMotion(true);
-    pumpAnimationFrames();
-    assert.equal(mesh.visible, false, 'at full strength all of it is backdrop');
-    assert.equal(drawn.calls - gl.ledger.calls, 1, 'one draw call');
-    assert.equal(drawn.triangles - gl.ledger.triangles, 28_080, 'its triangles, cut');
-    assert.ok(insideGate6(drawn), 'inside gate 6 with it drawn');
+    const drawn = () => gl.frameDraws.some((pass) => pass.includes(mesh));
+    assert.equal(drawn(), false, 'nor before any state has come');
+    view.applySnapshot(cannedSnapshot());
     view.resetForNewMatch();
     pumpAnimationFrames(2);
-    assert.equal(mesh.visible, true, 'and drawn again as the fade goes out');
+    assert.equal(drawn(), false, 'nor after it has gone, while the ground stands');
+    view.clearTerrain();
+    pumpAnimationFrames();
+    assert.equal(drawn(), true, 'and is there in the frame the ground is not');
+    assert.ok(insideGate6(gl.ledger), "inside the chart's counts");
   });
 
   it('is cut where the detail stands, in the one buffer it was built with', async () => {
@@ -493,7 +485,7 @@ describe('the overview in the pilot view (#1459)', () => {
 
   it('refuses a click over the overview only while it is drawn', async () => {
     const { view } = await mountPilot();
-    // The first state, the ramp cut straight to full: the overview is hidden.
+    // A mission's ground is drawn, so the overview is hidden. The sway is held.
     view.setReducedMotion(true);
     view.applySnapshot(cannedSnapshot());
     pumpAnimationFrames();
@@ -504,6 +496,8 @@ describe('the overview in the pilot view (#1459)', () => {
     const screen = view.projectPoint(2_500, 2_000, null);
     const ray = new Raycaster();
     ray.setFromCamera(new Vector2((screen.x / 1280) * 2 - 1, -((screen.y / 720) * 2 - 1)), camera);
+    // The mission's ground is on the world pass's layer.
+    ray.layers.enableAll();
     const ground = ray.intersectObject(terrainMesh!, false)[0]!.point;
     const eye = camera.position;
     assert.ok(eye.z > 10_000, `the eye stands past the detail: z ${eye.z}`);
@@ -514,7 +508,7 @@ describe('the overview in the pilot view (#1459)', () => {
     overview!.mesh.scale.y = 1e-3;
     overview!.mesh.position.y = ground.y + s * (eye.y - ground.y);
     overview!.mesh.updateMatrixWorld();
-    assert.equal(overview!.mesh.visible, false, 'hidden at full strength');
+    assert.equal(overview!.mesh.visible, false, 'hidden under a mission');
     assert.equal(view.refusesPick(screen.x, screen.y), false, 'a hidden sheet refuses nothing');
     overview!.mesh.visible = true;
     assert.equal(view.refusesPick(screen.x, screen.y), true, 'a drawn one stands in front');
@@ -598,9 +592,13 @@ describe('programs linked off the frame (#1495)', () => {
       const { view, gl } = await mountPilot(false);
       gl.extensionNames.add('KHR_parallel_shader_compile');
       let frames = gl.ledger.frames;
+      // The view's own scene. The match's first blast has programs asked for too
+      // (ownBlast.test.ts).
+      const asked = () => gl.compiles.filter((scene) => scene === gl.lastScene).length;
       view.setTerrain(sorrowgate());
-      assert.equal(gl.compiles.length, 1, 'the ground asks for its programs');
-      assert.equal(gl.compiles[0], gl.lastScene, "the view's own scene");
+      // Once for the canvas and once for the world pass's target: a program is
+      // keyed by where it draws.
+      assert.equal(asked(), 2, 'the ground asks for its programs');
       assert.equal(linking(view), true);
       clock += 16;
       pumpAnimationFrames(3);
@@ -612,7 +610,7 @@ describe('programs linked off the frame (#1495)', () => {
 
       // The session's force: its handles and hulls are new to the scene too.
       view.applySnapshot(cannedSnapshot());
-      assert.equal(gl.compiles.length, 2, 'the force asks for its own');
+      assert.equal(asked(), 4, 'the force asks for its own');
       frames = gl.ledger.frames;
       pumpAnimationFrames();
       assert.equal(gl.ledger.frames, frames, 'held again');
@@ -625,8 +623,9 @@ describe('programs linked off the frame (#1495)', () => {
       assert.equal(gl.ledger.frames, frames + 1, 'drawn past it, waiting in the draw');
 
       // A snapshot that adds nothing asks for nothing.
+      const all = gl.compiles.length;
       view.applySnapshot(cannedSnapshot());
-      assert.equal(gl.compiles.length, 2);
+      assert.equal(gl.compiles.length, all);
     } finally {
       performance.now = realNow;
     }
@@ -641,10 +640,14 @@ describe('programs linked off the frame (#1495)', () => {
     assert.equal(gl.ledger.frames, frames, 'held');
     // Every material the hold waits on, disposed before its link finished:
     // none has a program left to ask.
-    gl.compiles[0]!.traverse((object) => {
-      const material = (object as { material?: Material | Material[] }).material;
-      for (const m of Array.isArray(material) ? material : material ? [material] : []) m.dispose();
-    });
+    for (const scene of gl.compiles) {
+      scene.traverse((object) => {
+        const material = (object as { material?: Material | Material[] }).material;
+        for (const m of Array.isArray(material) ? material : material ? [material] : []) {
+          m.dispose();
+        }
+      });
+    }
     pumpAnimationFrames();
     assert.equal(gl.ledger.frames, frames + 1, 'drawn: nothing left to wait for');
   });
@@ -761,7 +764,7 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
     assert.equal(held.counts.requests, 1);
   });
 
-  it('asks for nothing at full strength, where the overview it is cut into is hidden', async () => {
+  it('asks for nothing under a mission, where the overview it is cut into is hidden', async () => {
     const { view } = await mountPilot();
     // A second placed region east of the pilot's detail, which the atlas does
     // not have yet: its request fails for want of ground, so only the asking
@@ -776,18 +779,18 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
     };
     (view as unknown as { detailRegions: WorldRegion[] }).detailRegions = [SORROWGATE_REGION, east];
     const held = residency(view);
-    // A first state, the ramp cut straight to full, then the camera on it.
-    view.setReducedMotion(true);
     view.applySnapshot(cannedSnapshot());
     camera(12_500, 2_000, 6_000, { pitchDeg: 60 });
     pumpAnimationFrames();
-    assert.equal(internals(view).overview!.mesh.visible, false, 'full strength');
+    assert.equal(internals(view).overview!.mesh.visible, false, 'a mission stands');
     assert.equal(held.counts.requests, 0, 'nothing asked for');
-    // The session's state gone, the fade goes out and the overview is drawn.
+    // The session gone, its ground with it, and the overview is drawn.
     view.resetForNewMatch();
+    view.clearTerrain();
+    camera(12_500, 2_000, 6_000, { pitchDeg: 60 });
     pumpAnimationFrames();
-    assert.equal(internals(view).overview!.mesh.visible, true, 'the fade gone out');
-    assert.equal(held.counts.requests, 1, 'asked for once the overview is drawn');
+    assert.equal(internals(view).overview!.mesh.visible, true, 'the board stands');
+    assert.ok(held.counts.requests > 0, 'asked for once the overview is drawn');
   });
 
   /**
@@ -833,32 +836,6 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
     r.heightM,
   ];
 
-  it("points the session's apron and a resident detail at each other, the session winning a tie", async () => {
-    const { view } = await mountPilot();
-    const apronRival = (view as unknown as { apronRival: DetailRival }).apronRival;
-    assert.equal(apronRival.uRival.value, 0, 'drawn alone, it draws every cell');
-    assert.deepEqual(apronRival.uOwnMapRect.value, [0, 0, 5_000, 4_000]);
-    // The apron's own program discards what its rival owns, off these very slots.
-    const apron = internals(view).apron!.mesh.material as MeshBasicMaterial;
-    const shader = {
-      uniforms: {} as Record<string, unknown>,
-      vertexShader: ShaderLib.basic.vertexShader,
-      fragmentShader: ShaderLib.basic.fragmentShader,
-    };
-    apron.onBeforeCompile(shader as never, null as never);
-    assert.match(shader.fragmentShader, /if \( echoesRivalOwns\( vBorderWorld\.xz \) \) discard;/);
-    assert.equal(shader.uniforms.uRival, apronRival.uRival, 'the slot the view writes');
-    assert.equal(shader.uniforms.uRivalMapRect, apronRival.uRivalMapRect);
-    const other = alsoDrawn(view, over);
-    pumpAnimationFrames();
-    assert.equal(apronRival.uRival.value, 1, 'a rival, which loses a tie to the session');
-    assert.deepEqual(apronRival.uRivalMapRect.value, scene(over));
-    assert.deepEqual(apronRival.uRivalDetailRect.value, scene(detailRect(over)));
-    assert.equal(other.rival.uRival.value, 2, "the session's apron, which wins one");
-    assert.deepEqual(other.rival.uRivalMapRect.value, [0, 0, 5_000, 4_000]);
-    assert.deepEqual(other.rival.uOwnMapRect.value, scene(over));
-  });
-
   it('settles a tie on the board by id, and stands each prop only where its ground is drawn', async () => {
     const rebuilds = mock.method(EnvironmentLayer.prototype, 'rebuild');
     try {
@@ -878,6 +855,8 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
       pumpAnimationFrames();
       // 'over' sorts before 'sorrowgate', so it takes the tie whatever order they arrived in.
       assert.equal(own.rival.uRival.value, 2);
+      assert.deepEqual(own.rival.uRivalMapRect.value, scene(over));
+      assert.deepEqual(own.rival.uRivalDetailRect.value, scene(detailRect(over)));
       assert.equal(stood(), 2, 're-stood once for the new drawn set');
       const kept = rebuilds.mock.calls.filter((c) => c.this === own.props)[1]!
         .arguments[2] as PropPlacement[];
@@ -1011,42 +990,12 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
       }
     }
     // The patch's skin is the map's bake on the session's seed and ramp.
-    const bake = bakeSeabed(map, seabedSeed(map), seabedRange(map));
+    const bake = wholeSkin(map);
     const ppc = skin.width / (map.cols + pads.west + pads.east);
     const patch = skin
       .getContext('2d')!
-      .getImageData(pads.west * ppc, pads.north * ppc, bake.width, bake.height).data;
-    const own = bake.getContext('2d')!.getImageData(0, 0, bake.width, bake.height).data;
-    assert.ok(Buffer.from(patch).equals(Buffer.from(own)), "the map's own skin");
-  });
-
-  it('builds a detail under the veil, before it is ever resident', async () => {
-    // A session's veil listens; a sessionless view's does not. The floor is
-    // the fade's one uniform (#1532), so a detail built before anything
-    // admits it drains by the same one as the overview.
-    const { view } = await mountPilot();
-    view.setVeilIntensity(1);
-    view.applySnapshot(cannedSnapshot());
-    pumpAnimationFrames();
-    const border = (view as unknown as { border: { uExteriorFloor: { value: number[] } } }).border;
-    assert.ok(border.uExteriorFloor.value[0]! < 0.5, 'someone listens: the floor shade');
-    const build = view as unknown as {
-      loadRegionDetail: (id: string, signal: AbortSignal) => Promise<{ mesh: Mesh }>;
-      releaseRegionDetail: (detail: { mesh: Mesh }) => void;
-    };
-    // Built as the residency's request builds it, before anything admits it.
-    const signal = new AbortController().signal;
-    const detail = await build.loadRegionDetail(SORROWGATE_REGION.id, signal);
-    const material = detail.mesh.material as MeshBasicMaterial;
-    assert.equal(material.color.getHex(), 0xffffff, 'no linear tint of its own');
-    const shader = {
-      uniforms: {} as Record<string, unknown>,
-      vertexShader: ShaderLib.basic.vertexShader,
-      fragmentShader: ShaderLib.basic.fragmentShader,
-    };
-    material.onBeforeCompile(shader as never, undefined as never);
-    assert.equal(shader.uniforms.uExteriorFloor, border.uExteriorFloor, 'the same floor');
-    build.releaseRegionDetail(detail);
+      .getImageData(pads.west * ppc, pads.north * ppc, bake.w, bake.h).data;
+    assert.ok(Buffer.from(patch).equals(Buffer.from(bake.data)), "the map's own skin");
   });
 
   it('cancels a request its region no longer needs, and leaves nothing behind', async () => {
@@ -1073,38 +1022,27 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
     assert.equal(residency(view).counts.requests, 0);
   });
 
-  it('builds its own region hidden on a return, and swaps it in once the fade is out (§7.6 step 4)', async () => {
-    // The ramp on a clock the test holds, so the build cannot outrun it.
-    const realNow = performance.now.bind(performance);
-    let clock = 0;
-    performance.now = () => clock;
-    try {
-      const { view } = await mountPilot();
-      const held = residency(view);
-      view.setReducedMotion(false);
-      view.applySnapshot(cannedSnapshot());
-      for (clock = 0; clock <= 1_000; clock += 100) pumpAnimationFrames();
-      assert.equal(internals(view).overview!.mesh.visible, false, 'the fade is all the way in');
-      const mission = internals(view).terrainMesh;
-      view.resetForNewMatch();
-      view.releaseGround();
-      await until(() => held.get(SORROWGATE_REGION.id) !== undefined, 'built');
-      const baseline = held.get(SORROWGATE_REGION.id)!.mesh;
-      assert.equal(view.borderSettled, false, 'the clock held, the fade is still going out');
-      assert.equal(internals(view).terrainMesh === mission, true, "the session's ground stays");
-      assert.equal(baseline.visible, false, 'the baseline built under it, hidden');
-      clock += 400;
-      pumpAnimationFrames();
-      assert.equal(internals(view).terrainMesh === mission, true, 'half out: still the session');
-      clock += 400;
-      pumpAnimationFrames();
-      // The frame the fade lands is the frame the baseline is drawn.
-      assert.equal(internals(view).terrainMesh === null, true, "the session's ground is gone");
-      assert.equal(baseline.visible, true, 'and the baseline drawn in its place');
-      assert.equal(held.counts.requests, 1, 'asked for once');
-    } finally {
-      performance.now = realNow;
+  it('builds its own region hidden on a return, and swaps it in on the next frame (§7.6 step 4)', async () => {
+    const { view } = await mountPilot();
+    const held = residency(view);
+    view.applySnapshot(cannedSnapshot());
+    pumpAnimationFrames();
+    const mission = internals(view).terrainMesh;
+    view.resetForNewMatch();
+    view.releaseGround();
+    pumpAnimationFrames();
+    // Its build runs on real timers, and no frame is drawn once it is held.
+    for (let i = 0; i < 2_000 && held.get(SORROWGATE_REGION.id) === undefined; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 2));
     }
+    const baseline = held.get(SORROWGATE_REGION.id)!.mesh;
+    assert.equal(view.leavingGround, true, "the session's ground stays");
+    assert.equal(internals(view).terrainMesh === mission, true);
+    assert.equal(baseline.visible, false, 'the baseline built under it, hidden');
+    pumpAnimationFrames();
+    assert.equal(internals(view).terrainMesh === null, true, "the session's ground is gone");
+    assert.equal(baseline.visible, true, 'and the baseline drawn in its place, in one frame');
+    assert.equal(held.counts.requests, 1, 'asked for once');
   });
 
   it('gives way to the overview on a return whose baseline fails to build', async () => {

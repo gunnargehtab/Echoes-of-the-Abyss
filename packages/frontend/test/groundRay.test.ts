@@ -64,6 +64,8 @@ describe('the ground ray walks the grid, not the mesh (#2156)', () => {
     it(`finds three's own hit on ${name}, for a sliver of its triangles`, () => {
       const { mesh, grid } = mountGround(make());
       const raycaster = new Raycaster();
+      // The ground is the world pass's, which a ray does not look at by default.
+      raycaster.layers.enableAll();
       const random = seeded(2156);
       const triangles = (grid.vertsX - 1) * (grid.vertsZ - 1) * 2;
       const bound = 2 * (grid.vertsX - 1 + (grid.vertsZ - 1) + 2);

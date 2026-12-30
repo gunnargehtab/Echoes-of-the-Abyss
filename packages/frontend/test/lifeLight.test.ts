@@ -1,10 +1,9 @@
 /**
- * The crater's decorative life in the world's light at the High graphics
- * quality (docs/art-direction.md, "Life in the world's light"; #1837). What
- * that section promises: a body draws from a template of its own at High and
- * Low's is the object it always was; the High one stands at the cladding's
- * register and takes the Lid's glow, the pools and an own hull's searchlight,
- * shadowed by the ground and by a hull; a schooling fry carries one light of
+ * The crater's decorative life in the world's light (docs/art-direction.md,
+ * "Life in the world's light"; #1837). What that section promises: a body
+ * stands at the cladding's register and takes the Lid's glow, the pools and an
+ * own hull's searchlight, shadowed by the ground and by a hull, where a prop on
+ * the chart takes none of them; a schooling fry carries one light of
  * its own in `life-glint`, drawn in the world pass, never narrower than its
  * floor and cut by the area the floor adds. A drifting jelly is a lantern, in
  * a token of its own: jellyLight.test.ts. What it looks
@@ -95,8 +94,8 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     );
   });
 
-  it('builds a body’s High template apart from Low’s, at the cladding’s register', async () => {
-    // Every body but the jelly, which is a lantern at High and no lit body
+  it('builds a body’s lit template apart from the chart’s, at the cladding’s register', async () => {
+    // Every body but the jelly, which is a lantern and no lit body
     // (jellyLight.test.ts), the comb jelly, which is light too
     // (combLight.test.ts), and the manta, whose belly has a register of its
     // own (mantaWing.test.ts).
@@ -108,30 +107,29 @@ describe('the crater’s life in the world’s light (#1837)', () => {
     )) {
       const spec = propSpec(slug)!;
       const scene = await parse(slug);
-      const low = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
-      const high = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', true);
-      assert.equal(high.trianglesPerInstance, low.trianglesPerInstance);
-      assert.equal(high.parts.length, low.parts.length);
-      const materials = (parts: typeof low.parts) =>
+      const chart = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
+      const match = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', true);
+      assert.equal(match.trianglesPerInstance, chart.trianglesPerInstance);
+      assert.equal(match.parts.length, chart.parts.length);
+      const materials = (parts: typeof chart.parts) =>
         parts.map((part) => part.material as MeshStandardMaterial);
-      for (const [i, lit] of materials(high.parts).entries()) {
-        const was = materials(low.parts)[i]!;
-        assert.notEqual(lit, was, `${slug}: the two qualities share a material`);
-        assert.equal(takesLifeLight(lit), true, `${slug} at High`);
-        assert.equal(takesLifeLight(was), false, `${slug} at Low`);
+      for (const [i, lit] of materials(match.parts).entries()) {
+        const plain = materials(chart.parts)[i]!;
+        assert.notEqual(lit, plain, `${slug}: the two share a material`);
+        assert.equal(takesLifeLight(lit), true, `${slug} in a match`);
+        assert.equal(takesLifeLight(plain), false, `${slug} on the chart`);
         // A body's own light is never its skin's: no GLB changed.
         assert.equal(lit.emissive.getHex(), 0);
-        assert.equal(was.emissive.getHex(), 0);
-        // Another program, so Low's is the one every build before High compiled.
-        assert.notEqual(lit.customProgramCacheKey(), was.customProgramCacheKey());
+        assert.equal(plain.emissive.getHex(), 0);
+        assert.notEqual(lit.customProgramCacheKey(), plain.customProgramCacheKey());
       }
       // Hue and the ratio between a body's materials are the export's; only
       // the register moved, from the props' to the cladding's ceiling.
-      const brightest = (parts: typeof low.parts) => Math.max(...materials(parts).map(luminance));
-      assert.ok(Math.abs(brightest(low.parts) - 0.06) < 1e-6, `${slug} at Low`);
+      const brightest = (parts: typeof chart.parts) => Math.max(...materials(parts).map(luminance));
+      assert.ok(Math.abs(brightest(chart.parts) - 0.06) < 1e-6, `${slug} on the chart`);
       assert.ok(
-        Math.abs(brightest(high.parts) - HIGH_GRAPHICS.LIFE.ALBEDO) < 1e-6,
-        `${slug} at High`
+        Math.abs(brightest(match.parts) - HIGH_GRAPHICS.LIFE.ALBEDO) < 1e-6,
+        `${slug} in a match`
       );
       // No brighter than a vessel's cladding, whatever that ceiling becomes.
       assert.ok(HIGH_GRAPHICS.LIFE.ALBEDO <= CLADDING_CEILING, 'scenery out-reads a vessel');
@@ -351,25 +349,21 @@ describe('a fry’s own light (#1837)', () => {
     assert.deepEqual(school.photophoreFacings, []);
   });
 
-  it('is in the crater’s layer while the view draws a world pass, and out of it at Low', () => {
+  it('is in the crater’s layer, and in no other look’s', () => {
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
-    const layer = new EnvironmentLayer('free-water');
     const groundY = () => -132;
-    layer.rebuild(terrain, groundY);
-    assert.equal(layer.glow.points.parent, null, 'Low draws no light of a body’s');
-    layer.setWorldPass(true);
-    layer.rebuild(terrain, groundY);
-    assert.equal(layer.glow.points.parent, layer.group);
-    layer.setWorldPass(false);
-    layer.rebuild(terrain, groundY);
-    assert.equal(layer.glow.points.parent, null);
-    assert.equal(layer.stats().lifeGlints, 0);
-    layer.destroy();
+    for (const look of ['free-water', 'sorrowgate'] as const) {
+      const layer = new EnvironmentLayer(look);
+      layer.rebuild(terrain, groundY);
+      const crater = look === 'free-water';
+      assert.equal(layer.glow.points.parent, crater ? layer.group : null, look);
+      layer.destroy();
+    }
   });
 });
 
 describe('a frame’s lights, copied into their clouds (#2087)', () => {
-  // The crater's 41,375 jelly lights were copied so every frame at High, until the
+  // The crater's 41,375 jelly lights were copied so every frame, until the
   // card placed them (#2367). A view a light, as `subarray` made, cost 3 to 4 ms a
   // frame in a container profile.
   const stand = (count: number, stride: 5 | 8) => {

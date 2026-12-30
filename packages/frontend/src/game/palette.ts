@@ -113,9 +113,8 @@ export interface Palette {
    */
   fauna: number;
   /**
-   * A drifting jelly's own light at the High graphics quality
-   * (`jelly-lantern`, docs/style-neon-noir.md "World light", accepted
-   * with #1939): its bell, its seats and the beads of its strands
+   * A drifting jelly's own light (`jelly-lantern`, docs/style-neon-noir.md
+   * "World light", accepted with #1939): its bell, its seats and the beads of its strands
    * (jellyLight.ts). A palette's own, as a navy's inks are, because one pink
    * cannot stand clear of every ink for every eye: to a deuteranope the first
    * cut's was a Tier 2 contact. The floor is 25 dE from every navy's inks,
@@ -128,9 +127,8 @@ export interface Palette {
    */
   lantern: number;
   /**
-   * A comb jelly's own light at the High graphics quality (`comb-light`,
-   * docs/style-neon-noir.md "World light", accepted with #1939): the
-   * deep body's skin and its eight comb rows (combLight.ts). The second hue
+   * A comb jelly's own light (`comb-light`, docs/style-neon-noir.md "World
+   * light", accepted with #1939): the deep body's skin and its eight comb rows (combLight.ts). The second hue
    * of the crater's life, so a hue tells depth: the lantern lives over the
    * Shelf's 400 m line and this under it. A palette's own, and held to the
    * lantern's floor, 25 dE from every navy's inks, every contact tier, the
@@ -569,29 +567,27 @@ export let RESOURCE_COLOR: Record<ResourceKind, number> = STANDARD.resource;
 export let FAUNA_COLOR: number = STANDARD.fauna;
 
 /**
- * A drifting jelly's own light at the High graphics quality, in the active
- * palette (`Palette.lantern`). World light, and still a palette's: the
- * environment layer reads it each frame, so a lantern follows a palette
+ * A drifting jelly's own light, in the active palette (`Palette.lantern`).
+ * World light, and still a palette's: the environment layer reads it each frame, so a lantern follows a palette
  * changed mid-match as a mark does.
  */
 export let JELLY_LANTERN: number = STANDARD.lantern;
 
 /**
- * A comb jelly's own light at the High graphics quality, in the active
- * palette (`Palette.comb`). Read each frame by the environment layer, as the
- * lantern's is, so it follows a palette changed mid-match.
+ * A comb jelly's own light, in the active palette (`Palette.comb`). Read each
+ * frame by the environment layer, as the lantern's is, so it follows a palette changed mid-match.
  */
 export let COMB_LIGHT: number = STANDARD.comb;
 
 /**
  * The five world-light families' tokens in the active palette
  * (`Palette.worldLight`): what an ember, a lamp, a chimney's steam and a
- * prop's licensed emissive are drawn in at both graphics qualities, and what
- * pools on the ground and scatters in the water at High (worldLights.ts).
+ * prop's licensed emissive are drawn in, and what pools on a match's ground and
+ * scatters in its water (worldLights.ts).
  * Read at draw time like every ink here, never copied into a constant. What
  * holds a token between frames is laid again when the palette changes: a
  * prop's emissive and the arch's lamps by the layer (environmentLayer.ts
- * `wearWorldLight`), High's pools and volumes by the view (PerspectiveView.ts
+ * `wearWorldLight`), the pools and volumes by the view (PerspectiveView.ts
  * `standWorldLights`).
  */
 export let WORLD_LIGHT: Record<WorldLightFamily, number> = STANDARD.worldLight;
@@ -733,7 +729,7 @@ const LIGHT_X = -0.45;
 const LIGHT_Y = -0.6;
 const LIGHT_Z = 0.66;
 
-/** The same key light, for the shaders that shade the ground after the bake. */
+/** The same key light, for a test: nothing a match draws of its ground is shaded by it. */
 export const KEY_LIGHT = { x: LIGHT_X, y: LIGHT_Y, z: LIGHT_Z } as const;
 
 /**
@@ -745,15 +741,14 @@ export const RELIEF_REFERENCE_M = 550;
 
 /**
  * The Lid's glow, docs/style-neon-noir.md "World light" (SPEC by token): the
- * light the ground takes from above at the High graphics quality
- * (litGround.ts). It is the colour of the rig's cold ambient,
+ * light a match's ground takes from above (litGround.ts). It is the colour of the rig's cold ambient,
  * `MODEL_LIGHTING.AMBIENT_COLOR`, so the ground under the Lid and the hulls in
  * it stand in one colour of light; its level is the ground's own.
  */
 export const LID_GLOW = 0x5a6b80;
 
 /**
- * Life's own light at the High graphics quality, docs/style-neon-noir.md
+ * Life's own light, docs/style-neon-noir.md
  * "World light" (`life-glint`, accepted with #1837 and, on the seats, #1857): the one point a
  * schooling fry of the crater's decorative life carries, and the one on each
  * of a deep fish's six photophore seats (lifeGlow.ts, #1857). A pale
@@ -763,9 +758,9 @@ export const LID_GLOW = 0x5a6b80;
 export const LIFE_GLINT = 0xb9bfa2;
 
 /**
- * The water's hue over each biome at the High graphics quality,
- * docs/style-neon-noir.md "World light", the water hues (SPEC by token,
- * accepted with High's first step, #1801): the biome fill's own hue at one
+ * The water's hue over each biome in a match, docs/style-neon-noir.md "World
+ * light", the water hues (SPEC by token, accepted with High's first step,
+ * #1801): the biome fill's own hue at one
  * luminance, its chroma eased, so water tells what the ground under it does
  * (docs/art-direction.md "Reading the Water"). The brightness is not these:
  * it is the ramp's (water.ts), and only their chromaticity is drawn
@@ -798,7 +793,7 @@ export const ROCK_FACE = 0x0c1014;
 export const ROCK_SHADOW = 0x06090d;
 
 /** TUNABLE. How much of a cell's colour the deepest shadow may take. */
-export const RELIEF_DEPTH = 0.42;
+const RELIEF_DEPTH = 0.42;
 
 /**
  * Shade a cell by the *shape* of the ground, after `depthShade` has said how

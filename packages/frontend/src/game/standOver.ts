@@ -2,12 +2,13 @@
  * What a match puts away under a dialog — docs/ui-ux.md §12.5, rule 7: the
  * lens bends the world, and never a mark or a word.
  *
- * The esc menu and a result stand over the HUD, which no other pane does, and
- * a navy's field frosts by a pixel or so: the HUD's words behind it would
- * print through the dialog's own. So the canvas HUD is cut to each dialog's
- * outline, and a DOM panel a dialog meets is hidden whole, since a clip on one
- * would cut its own pane off from the water behind it. The world stays, and so
- * does the HUD's glass, which has nothing in it to read.
+ * The esc menu, a result and the notice of a display that cannot draw the match
+ * (`NoLight.tsx`) stand over the HUD, which no other pane does, and a field
+ * frosts by a pixel or so: the HUD's words behind it would print through the
+ * dialog's own. So the canvas HUD is cut to each dialog's outline, and a DOM
+ * panel a dialog meets is hidden whole, since a clip on one would cut its own
+ * pane off from the water behind it. The world stays, and so does the HUD's
+ * glass, which has nothing in it to read.
  *
  * Dialogs stack in the order the page paints them, which is the order they
  * stand in the document, since no dialog has a `z-index`. The one on top puts

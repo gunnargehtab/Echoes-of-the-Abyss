@@ -152,15 +152,15 @@ export interface LeftOn {
   beds: readonly KelpBed[];
   /** Whether its kelp is a garden's, where nobody leaves a wreck lying. */
   garden?: boolean;
-  /** Everything the scatter stands at either quality, which a story gives way to. */
+  /** Everything the scatter stands in a match, which a story gives way to. */
   standing: Stood;
-  /** What of it stands at both, and so may light a story. */
+  /** What of it stands on the chart too, and so may light a story there as here. */
   always: Stood;
 }
 
 /**
  * Every story a map's quarters hold, a story at a time, quarters in reading
- * order: the first of each list is what Low stands, and High the whole
+ * order: the Rift's chart stands the first of each list, and a match the whole
  * (environment.ts `placeAll`).
  */
 export function leavings(map: LeftOn, specs: readonly PropSpec[]): PropPlacement[][][] {

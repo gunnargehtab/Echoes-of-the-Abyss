@@ -1,9 +1,8 @@
 /**
- * Marine snow in a searchlight, at the High graphics quality
- * (docs/art-direction.md, "Snow in a beam"; #1855).
+ * Marine snow in a searchlight (docs/art-direction.md, "Snow in a beam"; #1855).
  *
  * The snow the water draws is its coarse flakes, in the water's own colour
- * and on the canvas at both qualities (water.ts `MarineSnow`). Under them the
+ * and on the canvas (water.ts `MarineSnow`). Under them the
  * water is full of finer matter that the Lid's glow is too faint to show. An
  * own hull's beam is not: where one crosses the water the fine snow shows by
  * the beam's light, in the navy's glow, and the cone reads as water with
@@ -243,7 +242,7 @@ export class BeamMotes {
       blendSrcAlpha: ZeroFactor,
       blendDstAlpha: OneFactor,
       depthWrite: false,
-      // In the fog chunk, for its High half: the water takes the light a mote
+      // In the fog chunk, for its lit half: the water takes the light a mote
       // sends with distance (water.ts `installWaterFog`).
       fog: true,
     });
@@ -261,7 +260,7 @@ export class BeamMotes {
   }
 
   /**
-   * Per frame under High, after the frame's beams are aimed
+   * Per lit frame, after its beams are aimed
    * (searchlights.ts `setSearchlights`): how many there are, and the clock.
    * No beam draws nothing. Two uniform writes and no buffer.
    */
@@ -278,7 +277,7 @@ export class BeamMotes {
     this.points.visible = this.geometry.instanceCount > 0;
   }
 
-  /** Draw nothing: the view has left the High quality, and no beam is aimed. */
+  /** Draw nothing: the match is over, and no beam is aimed on the chart. */
   hide(): void {
     this.geometry.instanceCount = 0;
     this.points.visible = false;

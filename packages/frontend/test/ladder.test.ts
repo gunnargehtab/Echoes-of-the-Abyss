@@ -163,7 +163,7 @@ const RUNG_7_UNDER_RUNG_6_FLOOR: Record<PaletteName, readonly string[]> = {
 
 describe('the loudness ladder’s palest ground', () => {
   it('is the ground every comparison here is weighed over, by name', () => {
-    // ladder.ts exports it for the High graphics quality, whose Lid glow is
+    // ladder.ts exports it for the lit ground, whose Lid glow is
     // bounded by it (test/litGround.test.ts): a mark stands bare on the lit
     // world, so the ground the Lid alone lights must be one these tests reach.
     assert.equal(LADDER_GROUND, LIFTED_GROUND);

@@ -1,12 +1,12 @@
 /**
- * The water as a medium at the High graphics quality
- * (docs/art-direction.md, "Two layers, two laws" and "Reading the Water";
- * #1801).
+ * The water as a medium, in a match (docs/art-direction.md, "Two layers, two
+ * laws" and "Reading the Water"; #1801).
  *
- * At Low the water is one blue that changes brightness (water.ts). At High
- * "the ramp's brightness stands and its one blue is released": the water
- * wears the hue of the biome under it, and light scatters in it. Three things
- * here, all read by the High frame's composite (highFrame.ts):
+ * The tactical layer and the campaign board's chart fade into one blue that
+ * changes brightness (water.ts). In a match's world "the ramp's brightness
+ * stands and its one blue is released": the water wears the hue of the biome
+ * under it, and light scatters in it. Three things here, all read by the lit
+ * frame's composite (highFrame.ts):
  *
  * 1. **The hue**, a plan texture of each cell's water token
  *    (docs/style-neon-noir.md "World light", the water hues). Hue is biome and
@@ -15,7 +15,7 @@
  *    tell, so the hue eases out to open water's (#2267), and the water behind
  *    the map's ground is open water's, but for the murk round an eye that is
  *    in the water itself (#2361).
- * 2. **The brightness**, the Low ramp's own, carried through the grade and
+ * 2. **The brightness**, the ramp's own (water.ts), carried through the grade and
  *    the tone curve: the composite adds the water's light before both, so
  *    each stop is the scene-referred level the two bring back to the stop's
  *    luminance. Depth still darkens, by the table it always did.
@@ -98,7 +98,7 @@ export function highShownGreyInverse(display: number): number {
 }
 
 /**
- * The water's light at each of the Low ramp's stops: the level that, through
+ * The water's light at each of the ramp's stops (water.ts): the level that, through
  * the composite's grade and curve, shows the stop's own luminance. So the
  * ramp's brightness stands on the screen, and the stops stay water.ts's to
  * tune.

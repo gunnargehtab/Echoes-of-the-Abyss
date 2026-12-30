@@ -62,7 +62,7 @@ So the answer to V1 is not brighter ground. The fills stay at 5–10%, the darkn
 and the shape comes from **survey ink**: thin, neutral lines that the chart already owns,
 drawn on the sculpted seabed through the one camera. That keeps the rule that light belongs to
 agents and instruments ([style-neon-noir.md](style-neon-noir.md)). Ink is not light. It is what
-a survey wrote down. At the High graphics quality the ground is lit and the ink still carries
+a survey wrote down. In a match the ground is lit since 11 November 2026, and the ink still carries
 the survey ([art-direction.md](art-direction.md#two-layers-two-laws)). Since
 [#1988](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1988) the ink draws no
 depth contour: the coastlines alone carry it (§4).
@@ -82,7 +82,7 @@ reference, the way `WATER_RAMP` is: the values are TUNABLE, the shape is not.
   ease into each other across 60 m of the edge ([art-direction.md](art-direction.md),
   "Reading the Sea Floor"); the dashed coast is what states the boundary, so the ink stays
   on the edge whatever the fill does beside it. The free-water study is one exception, and the
-  shipped maps drawn worn at High are the others (their clauses below).
+  shipped maps drawn worn are the others (their clauses below).
 - **No isobaths.** No line contours the floor's depth. Until 28 November 2026 a minor line
   ran every 100 m of the authored floor, a major one at each depth-band boundary and a double
   rule at the thermocline. The owner asked for no grey lines on the terrain, a sore to the
@@ -97,8 +97,8 @@ Six rules ride with the ink, and each is a review question:
 
 1. **Ink traces the authored cells, never the texture.** The detail relief is render-only
    texture; a line drawn off it would dress noise up as measurement. The coastlines lie on the
-   cell edges the author wrote. The free-water study, and the Kelp Labyrinth and the Ventfront
-   Divide at High, round their cells (their clauses below), and the ink traces that ground: a
+   cell edges the author wrote. The free-water study, the Kelp Labyrinth and the Ventfront
+   Divide round their cells (their clauses below), and the ink traces that ground: a
    second reading of the same cells, not texture laid on them.
 2. **Ink reveals nothing a client does not already hold.** The floor, the ceiling and the biome
    of every cell are public map data. Ink reads nothing else — no contact, no field, no veil.
@@ -112,8 +112,8 @@ Six rules ride with the ink, and each is a review question:
    survey is what both navies *own*. Gate 7 already asks that the veil's floor still carry the
    ridges and the biome boundaries, and ink is how it does.
 6. **Ink fades into the water like the ground it lies on.** It is drawn before the fog, so the
-   reach rule in "Reading the Water" governs it with no second rule. At the High graphics
-   quality the ink is a layer of its own over the lit ground, and where that ground takes the
+   reach rule in "Reading the Water" governs it with no second rule. It is
+   a layer of its own over the lit ground, and where that ground takes the
    water over it the ink takes the same
    ([art-direction.md](art-direction.md#the-crater-from-above); the owner's call in session on
    22 November 2026).
@@ -146,8 +146,8 @@ cell edges, but for the two below.
 **The Kelp Labyrinth's clause.** Its walls stood up in #2368, and drawn on the cell edges they
 are ruled boxes with flat sides. On 27 December 2026 the owner asked in session for the
 study's edges there
-([#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417)). So at the High
-graphics quality this map draws its ground, its ink, its fills and the brows over its roofs'
+([#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417)). So
+this map draws its ground, its ink, its fills and the brows over its roofs'
 mouths by the study's clause, with the study's numbers. Its coral keeps its square blocks and
 takes none of the study's benches, by the owner's call of 23 December on every reef
 ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). The owner accepted
@@ -158,8 +158,8 @@ reduced-motion frame.
 
 - **Nothing the simulation prices moves.** The propagation factor, the routes and the water a
   hull fits in are the cells', and no drawn edge stands as far as 115 m from its cell edge.
-- **Low draws the cell edges**, as it did, and so does every shipped map with no clause here.
-- **Its walls are bare, ribbed rock at High**, in the light on a face and not in the ground
+- **Every shipped map with no clause here draws the cell edges.**
+- **Its walls are bare, ribbed rock**, in the light on a face and not in the ground
   ([art-direction.md](art-direction.md#ribs-on-a-worn-wall),
   [#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)).
 - **The map's symmetry is the cells'.** The wander is one field over the plan, so the four
@@ -190,7 +190,7 @@ name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own fr
 ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)). A new match opens on
 this map. Its plateaus, its two reefs and its gardens stand 1,900 to 2,220 m over the seabed, and
 drawn on the cell edges their rims run in stairs. On 28 December 2026 the owner asked in session
-for the Labyrinth's walls there. So at High it takes the Labyrinth's clause whole, with its
+for the Labyrinth's walls there. So it takes the Labyrinth's clause whole, with its
 numbers, its ribs and its coral in square blocks. The owner accepted it as built the same day, on
 the named GPU's frames ([#2459](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2459)),
 so this clause is SPEC. What is its own:
@@ -237,16 +237,16 @@ light"): points and seams only, the ember as the ceiling, static or on the 5 Hz 
 to 7 the tactical layer. Two things on those rungs are world layer: the surfaces of rung 7's
 models, and the modelled bodies of rung 5's public life with their light, whose field marks
 and stipple stay tactical
-([art-direction.md](art-direction.md#two-layers-two-laws), decided on 11 November 2026). At
-the High graphics quality rung 3's 5–10% band, rung 1's one blue and world light's first
-three rules are released. The order of the rungs is not. At High a mark stands bare on the
+([art-direction.md](art-direction.md#two-layers-two-laws), decided on 11 November 2026). In
+a match, whose world is lit, rung 3's 5–10% band, rung 1's one blue and world light's first
+three rules are released. The order of the rungs is not. A mark stands bare on the
 lit world. The Lid's glow lights no ground paler than the palest ground weighed here, so over
-it each tactical floor reads as it does at Low, and over a pool a mark is read by the glance
+it each tactical floor reads as this table has it, and over a pool a mark is read by the glance
 test ([art-direction.md](art-direction.md#a-mark-on-the-lit-world)). An
-own model's surface is lit by the world, and a contact's is drawn as Low draws it
+own model's surface is lit by the world, and a contact's stands under the rig alone
 ([art-direction.md](art-direction.md#a-model-in-the-worlds-light)). Rung 4's ink fades by the
-water over the ground it lies on (§4, rule 6), which only quiets it. At Low, and on the chart at
-both qualities, the table stands as written.
+water over the ground it lies on (§4, rule 6), which only quiets it. On the campaign board's chart
+the table stands as written.
 
 **A mark on the ground ends at the rim.** The rings, fills and lines rungs 5 and 6 lay on the
 seabed have no seabed past the rim: a mission drawn alone ends in the skirt, the deep water the
@@ -256,7 +256,7 @@ the whole map would then draw nothing, which [systems-echo.md](systems-echo.md) 
 the rim itself is stroked in the reach's ink: the heard water ends at it ([ui-ux.md](ui-ux.md)
 §3.5). A placed
 mission's exterior is ground ([world-map.md](world-map.md) §7.4), so a mark there keeps drawing
-on it (#1556). The free-water study at the High graphics quality also draws ground past its rim
+on it (#1556). The free-water study also draws ground past its rim
 ([art-direction.md](art-direction.md#the-crater-from-above)), and a mark still ends at the rim
 there: no cell lies under that ground, so a ring laid on it would draw heard water the
 simulation does not have.
@@ -373,11 +373,11 @@ Two consequences worth naming:
 ## 6. Colour, light and depth — one grammar
 
 V3 is mostly already law. This section collects it, so that the next revision cites one place.
-At the High graphics quality three lines below are narrowed
+In a match, whose world is lit, three lines below are narrowed
 ([art-direction.md](art-direction.md#two-layers-two-laws)). Light is loudness on the tactical
 layer only, and the ground may be lit by light that is not. The water over a biome may wear
 that biome's hue. World light may move off the 5 Hz grid, which also narrows that sentence in
-the last line. Depth, ink and the rest of the ground's ears stand at both qualities.
+the last line. Depth, ink and the rest of the ground's ears stand.
 
 - **Depth is luminance**, on the ground and in the water, and never hue. Depth darkens a
   fill toward 0.55 of itself at the foot of a map's range, and never below the Abyssal
@@ -410,7 +410,7 @@ biomes, so they need no new row: their silhouettes come from their floors and th
 
 | Biome | PF | Fill (`BIOME_COLOR`) | Relief character | World light | Props | Admits public life |
 | --- | --- | --- | --- | --- | --- | --- |
-| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None; flora biolight at a wall's foot, at High ([art-direction.md](art-direction.md#environmental-shapes)) | Boulders, and growth there | Yes |
+| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None; flora biolight at a wall's foot ([art-direction.md](art-direction.md#environmental-shapes)) | Boulders, and growth there | Yes |
 | Thermal Vein | 0.45 | `#2C130A` | Broken, 95 m | Vent ember | Chimneys, basalt | No — the Ashgrazer's ground alone |
 | Kelp Forest | 0.55 | `#0A1E18` | Rolling, 65 m | Flora biolight | Kelp, coral towers, growth | Yes |
 | Abyssal Trench | 1.6 | `#040609` | Pressure-smoothed, 40 m | None | Spires, slabs | Yes |
@@ -492,7 +492,7 @@ the Echo Layer knows.
 *Built as [#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367), and taken by
 the owner as built on 26 December 2026 on the named GPU's frames. What the table does not give,
 how many swim together and how they move (`MAP_LIFE`), stays TUNABLE, as the crater's slots do.*
-At the High graphics quality a skirmish map's places hold the eight decorative animals the
+A skirmish map's places hold the eight decorative animals the
 free-water crater was given ([free-water-slice.md](free-water-slice.md) §5), under the licence in
 [bestiary.md](bestiary.md) §3. The crater's stand where an author put each one. A shipped
 map's stand by one rule, and the rule reads only what the room publishes about the ground:
@@ -522,7 +522,7 @@ every one of them:
   an outer fish to 1,700 and a comb jelly to 3,500. Lanterns, rays and mantas have no limit.
 
 **A trench stays black.** "Pitch-black voids" is the biome's own first line
-([environments.md](environments.md) §3), and the owner took the crater's deep pocket dark at High
+([environments.md](environments.md) §3), and the owner took the crater's deep pocket dark
 ([art-direction.md](art-direction.md#life-in-the-worlds-light)). What light a hull finds down
 there is a body's. Three readings were written. **The fish alone**: their lights are pinpricks at
 250 m and gone at 2 km. **The comb jellies' column carried on down to 2,690 m**, just over the
@@ -531,7 +531,7 @@ the Abyssal Rift Corridor's trench hold some, where two did while the column end
 **Red lights**, which environments.md named too, would be a new light, and red is a threat's ink
 and the Directorate's: the owner declined them on 26 December 2026.
 
-Low draws none, and a mission's map holds none. `packages/frontend/test/mapLife.test.ts` holds
+A mission's map holds none. `packages/frontend/test/mapLife.test.ts` holds
 the rules over the three maps.
 
 ### What the stipple spends

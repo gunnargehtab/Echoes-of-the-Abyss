@@ -195,10 +195,10 @@ No cloned material may lose its fog, instancing, sway or glow-preservation hooks
 
 The northern pocket is an untended edge, not a city: holdfasts, cut-back stone and a
 water-polished rim. Forty-metre kelp and dim living tips recall the Plateaus. No civic
-lamp, vent chimney, glowing sky or overhead light is licensed here. That is Low, and it
-stands. At the High graphics quality the owner licensed one vent stand on the outside rim
+lamp, glowing sky or overhead light is licensed here. The owner licensed one vent stand on the
+outside rim
 on 20 November 2026 (High's own vents, below). The bowl remains mostly empty, so the
-forest ends rather than dissolving into props at every depth. At High a river of
+forest ends rather than dissolving into props at every depth. A river of
 lanterns drifts over its north half, accepted on 13 December 2026 (#1859, below).
 
 | Place / purpose | Retained or commissioned kit | Boundary |
@@ -208,10 +208,10 @@ lanterns drifts over its north half, accepted on 13 December 2026 (#1859, below)
 | Crater / distance | Existing authored-floor relief and water | Bare drop, no illuminated floor, false cave mouth or copy of Sorrowgate's arch |
 | Small life / close inspection | The four small shapes below, public decoration | No dependency on own or enemy positions, contacts, occupancy, fauna AI or future events |
 | Large life / the opening | The ray below, one public decorative body of 18 m (#1777) | The same independence; no silhouette of a classified animal, and nothing of the colossus |
-| Drifting life / over the fleet's start, High alone | The jelly below, a public decorative medusa of 6 m (#1837) | The same independence. Not the Tetherjelly or its stipple figure: a field's bell is seven times as wide, a figure in dots in the fauna colour with six tentacles, and stands where it is, where a lantern is a lit skin in a hue of its own over eighteen strands, adrift alone. Not the Hollow's crescent. No light in its file |
-| Far life / over the bowl, High alone | The jelly again: the far bloom below, 120 of it in one river (#1859) | The same independence, and no file of its own. Not a Tetherjelly field: a lantern is a lit skin 6 m across in a hue of its own, adrift, where a field's bell is a figure in dots seven times as wide, in the fauna colour, and stands where it is. No bell among the hulls' 300 m or under it |
-| Large life / before the Close eye, High alone | The manta below, a public decorative body of 18 m (#1867) | The same independence; no silhouette of a classified animal, nothing of a hunter and nothing of the colossus. It is not the rim ray reshaped: that file and its glide stand as they did |
-| Deep life / under 400 m over the rim, High alone | The comb jelly below, a public decorative body 3.5 m across and about 5 m tall (#1858) | The same independence. Not the lantern: an upright egg, with no bell, no margin and nothing that trails. Not the Tetherjelly or its stipple figure, and not the Hollow's crescent. No light in its file |
+| Drifting life / over the fleet's start | The jelly below, a public decorative medusa of 6 m (#1837) | The same independence. Not the Tetherjelly or its stipple figure: a field's bell is seven times as wide, a figure in dots in the fauna colour with six tentacles, and stands where it is, where a lantern is a lit skin in a hue of its own over eighteen strands, adrift alone. Not the Hollow's crescent. No light in its file |
+| Far life / over the bowl | The jelly again: the far bloom below, 120 of it in one river (#1859) | The same independence, and no file of its own. Not a Tetherjelly field: a lantern is a lit skin 6 m across in a hue of its own, adrift, where a field's bell is a figure in dots seven times as wide, in the fauna colour, and stands where it is. No bell among the hulls' 300 m or under it |
+| Large life / before the Close eye | The manta below, a public decorative body of 18 m (#1867) | The same independence; no silhouette of a classified animal, nothing of a hunter and nothing of the colossus. It is not the rim ray reshaped: that file and its glide stand as they did |
+| Deep life / under 400 m over the rim | The comb jelly below, a public decorative body 3.5 m across and about 5 m tall (#1858) | The same independence. Not the lantern: an upright egg, with no bell, no margin and nothing that trails. Not the Tetherjelly or its stipple figure, and not the Hollow's crescent. No light in its file |
 
 Two placement options were considered:
 
@@ -325,10 +325,11 @@ than moved from it, by the owner's calls of that day:
   outer fish cross the clearing 185 to 385 m out, which is why they are licensed over
   the garden; and four crab patches stand on its floor 220 to 395 m out, as near as the
   floor showed above the console when they were placed, where a crab is a speck.
-- **Low** looks into the pocket over the southern wall, and only its northern part
-  clears the console, so its three new deep-fish patches stand along the north edge, as
-  rings of photophore pinpricks. That is Low's frame. At High the seats are world light
-  and the water takes them from this eye, 2 km off (#1857): the rings read from the
+- **Low**, the camera and not a quality, looks into the pocket over the southern wall, and only
+  its northern part
+  clears the console, so its three new deep-fish patches stand along the north edge. Their
+  photophores are world light, and the water takes it from this eye, 2 km off (#1857): the
+  rings read from the
   pocket itself, and from here the pocket is dark.
 - **Opening** gets the ray, the one body large enough to project there (#1777, the
   owner's call of 6 November 2026). Its eye stands above the Lid, so no water in the
@@ -349,36 +350,33 @@ than moved from it, by the owner's calls of that day:
   and where it swims toward or away from the eye it thins to a crescent or a sliver,
   thinner than the level ray drew there
   ([issue-1780](screenshots/issue-1780/README.md)). The pocket
-  shows only at the frame's right edge, where two of the low pose's deep-fish patches
-  read as photophore pinpricks 2.2 to 2.5 km out. That is Low's frame. No Opening frame
-  was taken at High for #1857: from gate 6's low camera, 2 km off, the water takes a
-  seat's light there, so none is expected from farther. A nearer opening is §9's call,
+  shows only at the frame's right edge, and dark: its deep fish are 2.2 to 2.5 km out, and the
+  water takes a seat's light at 2 (#1857). A nearer opening is §9's call,
   not taken.
-- **Survey** keeps decoration below tactical ink; the new deep-fish patches add faint
-  pinpricks along the pocket's north edge. That is Low's frame too: at High no seat's
+- **Survey** keeps decoration below tactical ink. No seat's
   light reaches an eye 10 km off, and the pocket shows none (#1857).
 
 Life may cross the clearing row although plants may not: a crab, a fry or a fish is
 neither a tall prop nor a blocker (§3).
 
-**High's own life (#1837).** *Accepted with the High graphics quality's third look step
+**High's own life (#1837).** *Accepted with the lit world's third look step
 on 17 December 2026; the slots below stay TUNABLE, as placement. The owner chose the crater's decorative life as that step's
-bodies in session on 20 November 2026.* The list above is Low's, and High draws all of it.
-Behind the Graphics quality setting the fixture stands more, where
+bodies in session on 20 November 2026.* The list above stood before the lit world did. This is what
+was added for it, where
 [the target's](screenshots/issue-1799/README.md) Home and Close cameras read a body:
 Home's eye is 840 m and more from the hulls and Close's 350 to 530 m, and #1771's patches
-stand a kilometre off in the garden. High's slots follow Low's in the list and never
-stand among them, so Low's counts, order and frame do not move.
+stand a kilometre off in the garden. These slots follow the first list's and never
+stand among them, so none of those has moved.
 
 **Life by depth band (#1858).** *The owner's calls of 24 and 25 November 2026 in #1858.
 The placements below keep it, and the owner accepted it on 13 December 2026, on the named
 GPU's Close and Home frames (#1939). Where each body hangs stays TUNABLE: this section
-writes the band, not the slot.* At High each decorative
+writes the band, not the slot.* Each decorative
 body keeps its axis inside one of [systems-depth.md](systems-depth.md) §1's bands all lap
 long, its swing and station included, so what lives beside a hull says how deep it is,
 with no HUD. Water depth is public map data, so the rule tells nothing a match hides.
 
-| Water | Axis depth | What lives there at High |
+| Water | Axis depth | What lives there |
 | --- | --- | --- |
 | The Lid | Above 150 m | Nothing: its glow is an empty roof over the lanterns |
 | Shelf | 150 to 400 m | The lanterns, in `jelly-lantern`; the fry; the backlit mill; the manta |
@@ -391,7 +389,7 @@ with no HUD. Water depth is public map data, so the rule tells nothing a match h
   tells, so the rim's outer fish swing 11 m about 430 m, where they swung 40.
 - **The deep body's line is 400 m, the Shelf's floor, not the thermocline.** The crater's
   eyes stand at 233 m and higher, and under 1,200 m there is only the pocket, which they
-  see dark at High (#1857). The thermocline waits for a camera that sees under it (§9).
+  see dark (#1857). The thermocline waits for a camera that sees under it (§9).
 - **A hue tells which side of the line.** The lantern lives over it and the comb jelly
   under it, each in a token of its own
   ([style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs)), and
@@ -399,11 +397,11 @@ with no HUD. Water depth is public map data, so the rule tells nothing a match h
   lime under it is Mid-Water. The red-green palettes tell them by hue too, a violet over
   a yellow. Tritanopia's pair is one hue to that eye, and is told by lightness, an orchid
   over a dark umber.
-- **Low is unchanged**, and High draws Low's list whole. So Low's two fry schools over the
-  clearing, 105 to 170 m, stand in the Lid at High too: the rule's one known exception,
+- **The first list is as it was.** So its two fry schools over the
+  clearing, 105 to 170 m, stand in the Lid: the rule's one known exception,
   2.1 km from the Close eye, where a 0.5 m fry draws under half a pixel.
 
-`packages/frontend/test/freeWaterDecoration.test.ts` holds every High body to its band
+`packages/frontend/test/freeWaterDecoration.test.ts` holds every body added since to its band
 and out of the Lid, and names the exception. Software frames of the Close and Home
 cameras, before and after, are in [issue-1858](screenshots/issue-1858/README.md).
 
@@ -513,8 +511,8 @@ TUNABLE in `FREE_WATER_HIGH_LIFE.BACKLIT_STREAM`: placement, which no table here
 **A manta before the Close eye (#1867).** *Accepted on 24 November 2026, on the named
 GPU's Close frame ([art-direction.md](art-direction.md#a-manta-shows-its-belly)). The owner
 named [its target](screenshots/issue-1867/README.md) in session on 21 November 2026, a
-manta seen from below, and took three calls the same day: the manta is a new model that
-High alone stands, it keeps the rim ray's 18 m, and the photograph is committed.* The rim
+manta seen from below, and took three calls the same day: the manta is a new model of
+its own, it keeps the rim ray's 18 m, and the photograph is committed.* The rim
 ray glides where the opening's far eye reads a plan from above, and from the Close eye it
 is a chip 900 m off. The target's view is a belly, so the manta glides where the one low
 eye of [the three](screenshots/issue-1799/README.md) is under it and close.
@@ -555,10 +553,10 @@ Home frame (#1939).
 [issue-1837](screenshots/issue-1837/README.md) offered it with its frames and did not
 build it. The owner took its count, its loop and its procession in session on
 22 November 2026, on the frames of a first cut.* From Home's eye the bowl beyond the
-fleet was empty water. At High a river of 120 lanterns drifts over it, each a whole
+fleet was empty water. A river of 120 lanterns drifts over it, each a whole
 `env-drift-jelly` as the five by the fleet are
 ([art-direction.md](art-direction.md#a-far-bloom-of-lanterns)). Its slots are the last
-of High's list, so every slot before them keeps its index, and Low stands none.
+of the list, so every slot before them keeps its index.
 
 | River | Loop centre, radii east-west and north-south, period | Depth | Lanterns, and the share of the loop they fill | Station: across, depth |
 | --- | --- | --- | --- | --- |
@@ -632,10 +630,9 @@ client, held still under reduced motion. The numbers stay TUNABLE in
 
 **High's own vents (#1837).** *Accepted with the same look step on 17 December 2026; the
 slots stay TUNABLE, as placement. The owner chose an authored stand on the rim in session on 20 November 2026, against
-frames from another map and against leaving the vents out.* At High the fixture stands
+frames from another map and against leaving the vents out.* The fixture stands
 one vent stand, by authored slots as its plants are: two `env-vent-chimney` and three
-`env-vent-basalt`, the Thermal Veins' retained kit, each at scale 1. Low stands none of
-it.
+`env-vent-basalt`, the Thermal Veins' retained kit, each at scale 1.
 
 | Prop | Slots: map x / y, heading |
 | --- | --- |
@@ -648,7 +645,7 @@ here blocks, hides or tells (§2). The stand is 109 m north-west of the Corvette
 and 164 m south of the Light Scout's, on the floor 300 m under both. From the Close eye
 it is 421 m off, between those two hulls, and its light reaches both their rings.
 [art-direction.md](art-direction.md#the-vents-at-work) has that reading, how the slot was
-found and what a chimney breathes there at High. The slots are TUNABLE in
+found and what a chimney breathes there. The slots are TUNABLE in
 `FREE_WATER_HIGH_VENTS` (`packages/shared/src/constants.ts`), since this section writes
 bands and not slots.
 
@@ -657,12 +654,12 @@ the existing stipples would preserve today's presentation but not the requested 
 wildlife. Converting gameplay fauna into public fish would disclose hidden state and is
 not an option. The chosen alternative is public microfauna decoration, only in this
 opt-in fixture, independent of the bestiary's simulated roster. *Since #2367 the same bodies
-also stand on the skirmish maps at High, by a rule and not by this list
+also stand on the skirmish maps, by a rule and not by this list
 ([map-visuals.md](map-visuals.md) §8); what is written here is the crater's.* These are descriptive
 asset names, not new gameplay species; no statistics or ecological powers are implied.
-The ray is the one large body of Low's list, added on #1777 when the opening frame could
+The ray is the one large body of the first list, added on #1777 when the opening frame could
 read none of the four small ones: 18 m across, under a third of the smallest Sounder, a
-grazer of the water and nothing of a hunter. The manta (#1867) is High's, at the same
+grazer of the water and nothing of a hunter. The manta (#1867) came after it, at the same
 18 m and under the same line.
 
 | New asset slug | Canonical rendered size | Maximum instances / triangles per instance | Placement and motion |
@@ -672,9 +669,9 @@ grazer of the water and nothing of a hunter. The manta (#1867) is High's, at the
 | `env-outer-fish` | 4 m long | 16 / 600 | Open bowl, 700..1,000 m depth, and the garden clearing, 200..300 m; slow closed swimming paths |
 | `env-deep-fish` | 2 m long | 26 / 400 | Deep pocket, 1,900..2,100 m depth; sparse photophore points |
 | `env-rim-ray` | 18 m across | 1 / 800 | Outside rim south-east of the start, 200..300 m depth; one slow closed glide, banked 30 degrees into its turn |
-| `env-drift-jelly` | 6 m across its bell | 5 / 700 | Over the outside rim by the start, 150..210 m depth, at the High graphics quality alone; each alone on one slow closed drift |
-| `env-rim-manta` | 18 m across | 1 / 4,000 | Over the outside rim before the Close eye, 150..180 m depth, at the High graphics quality alone; one slow closed glide, banked 40 degrees into its turn |
-| `env-comb-jelly` | 3.5 m across, 5 m tall | 6 / 700 | Over the outside rim before the Close eye, 432..558 m depth, at the High graphics quality alone; each alone on one slow closed loop, leaning 8 degrees into its turn |
+| `env-drift-jelly` | 6 m across its bell | 5 / 700 | Over the outside rim by the start, 150..210 m depth; each alone on one slow closed drift |
+| `env-rim-manta` | 18 m across | 1 / 4,000 | Over the outside rim before the Close eye, 150..180 m depth; one slow closed glide, banked 40 degrees into its turn |
+| `env-comb-jelly` | 3.5 m across, 5 m tall | 6 / 700 | Over the outside rim before the Close eye, 432..558 m depth; each alone on one slow closed loop, leaning 8 degrees into its turn |
 
 All motion is deterministic from published placement, a fixed seed and shared match
 time. It never reacts to a hull, a shot, a ping, damage or the camera. Reduced motion
@@ -689,18 +686,14 @@ and are not a fake Lampfry scatter tell. Their silhouettes must not borrow the b
 classified predator shapes. This is a bounded visual abstraction, not silent replacements
 for the animals in [bestiary.md](bestiary.md).
 
-The deep fish's photophores use the existing public-life channel: soft additive dots,
-`FAUNA_COLOR` in each accessible palette, at no more than the existing rung-5 furniture
-gain ([style-neon-noir.md](style-neon-noir.md), World light). At most six points per fish,
-no body emission, bloom halo, point light or smooth brightness pulse. This adds no sixth
-ground-light family and does not enter the own-agent lamp halo. Other new animals emit
-nothing. The kelp retains `flora-biolight` and its licensed sway. That is Low. At the
-High graphics quality a schooling fry carries one point of world light, in a token of its
-own (High's own life, above), and its body is still no emitter: its GLB is unchanged. Each
-of a deep fish's six seats carries a point of that token there, and no dot of the
-public-life channel
+No body emits, and none enters the own-agent lamp halo: its GLB carries no light. The kelp
+retains `flora-biolight` and its licensed sway. A schooling fry carries one point of world light,
+in a token of its
+own ([style-neon-noir.md](style-neon-noir.md), World light). Each
+of a deep fish's six photophore seats carries a point of that token, and no dot of the
+public-life channel, which they were until
 ([art-direction.md](art-direction.md#life-in-the-worlds-light), #1857). A
-jelly is drawn there as a lantern, in a token of its own
+jelly is drawn as a lantern, in a token of its own
 ([art-direction.md](art-direction.md#a-jelly-is-a-lantern)): a lit membrane over strands
 of beads of light, which are the renderer's and not its file's.
 
@@ -732,9 +725,8 @@ is for these eight decorative forms, the ray under its own large-body clause, th
 under its drifting-body clause, the manta under its own and the comb jelly under its
 deep-body clause, not gameplay fauna or other floating props.
 All eight rows carry **Light `none`**, including `env-deep-fish`: its GLB has no emissive,
-and runtime supplies the separately budgeted rung-5 photophore dots described above, or
-at High a point of world light a seat. The
-jelly's six seats are dark facets too, and are lit at High alone, as world light. So
+and runtime supplies a point of world light a seat. The
+jelly's six seats are dark facets too, and are lit as world light. So
 are the comb jelly's eight comb rows, dark ridges in its file.
 This preserves the inverted intake light gate. No links to nonexistent exports,
 placeholder primitives passed off as finished assets, or one-off fish loader.
@@ -882,7 +874,7 @@ requires the following, in a real authoritative match with the HUD present.
 **Tactical ink at Survey means marks.** The owner decided this on 13 December 2026 (#2037).
 Survey's decoration stays below a mark's stroke: own hulls, contacts and their rings, read
 at 184 of 255 by #1859. It may read over the survey ink's coastlines, isobaths and biome
-borders. At High the far bloom does: its points read 16 to 128, median 41, against the
+borders. The far bloom does: its points read 16 to 128, median 41, against the
 bowl's borders at 11 to 36 ([issue-2015](screenshots/issue-2015/README.md)), and that stands.
 
 Baseline evidence is the actual pre-flight client in
@@ -894,26 +886,26 @@ before/after sequence for each implemented camera or world increment, keeping me
 evidence folders unchanged. A standalone model viewer cannot pass the integrated row.
 
 **Budgets are gates, not forecasts.** Retain [graphics-standards.md](graphics-standards.md)
-gate 6's draw calls and DPR of at most 1.5. At the Low graphics quality this study's
-frame cap is 720,000 triangles
-over every pass rather than gate 6's 400,000, by the owner's decision on #1712
-(2 November 2026): the kelp forest is a development slice for map design patterns and may
-spend what a shipped map may not; shipped maps keep 400,000. Reserve at most 30 calls /
-600,000 triangles for all props and decorative life of the Low list together, raised from 400,000 by
-decision 5 on #1748 (§9). The authored list totals at
+gate 6's 8 ms of GPU time and DPR of at most 1.5. **This study's frame cap is 950,000 triangles**
+over every pass, by the owner's decision in session on 29 November 2026 (#1928): the kelp forest is
+a development slice for map design patterns and may
+spend what a shipped map does not. It was 720,000 by the owner's decision on #1712
+(2 November 2026), then 900,000 from
+20 November 2026 (#1856), and the figures below up to #1858's were read against that.
+The first list totals at
 most 569,728 triangles: 56 new kelp stands at at most 9,000 each (504,000), 16 retained
 clusters (6,208), wildlife (59,520: 58,720 since #1771, from 31,680, and the one rim ray's
-800 since #1777), and zero other dressing.
-The remaining reservation is unused, not permission to fill the bowl. Counts are the
+800 since #1777), and zero other dressing. The whole list sums to 763,967 by the registry's
+budgets, to 759,923 before #1858's comb jellies, to 688,643 before #1859's river, to
+685,954 before #1867 and to 644,914 before #1856. It has no reservation of its own: it is counted
+against the
+frame's 950,000. The owner kept it one number on
+29 November 2026, against a count of their own for the casters' passes.
+What is left under the cap is unused, not permission to fill the bowl. Counts are the
 opening list's contract; per-model triangle limits remain ceilings. Share instanced
-batches per template/material; no per-fish draw or further relaxation of this study's
-caps, 720,000 at Low and 950,000 at High (below).
+batches per template/material; no per-fish draw or further relaxation of this study's cap.
 
-**At the High graphics quality the frame cap is 950,000 triangles** over every pass, by
-the owner's decision in session on 29 November 2026 (#1928). It was 900,000 from
-20 November 2026 (#1856), and the figures below up to #1858's were read against that.
-High stands life and a vent
-stand that Low does not (§5): its frame stood at up to 720,318 after #1837 and at up to
+The frame stood at up to 720,318 after #1837 and at up to
 761,358 with #1856's school, at up to 764,047 with #1867's manta, at up to 835,327
 with #1859's river of 120 lanterns, and at up to 851,455 with the ground #1891
 draws past the map's edge. #1858's six comb jellies add 4,032, each 672 drawn
@@ -924,16 +916,7 @@ study's own fleet reads 855,491, and 859,091 with them. Staged, a Cruiser that l
 a Bastion with two beams read 904,689, which the single-seat study never fields
 ([issue-1928](screenshots/issue-1928/README.md#what-the-frame-costs)). That frame is why
 the cap moved. The two-seat study with its Bastions is read at
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s run. Low keeps
-720,000, and gate 6's 8 ms of GPU time
-still binds High's frame. The 600,000 reservation above binds the Low list alone, by the
-owner's decision the same day, against binding High's list too and against a second
-reservation for High. It is what `packages/frontend/test/freeWaterDecoration.test.ts`
-sums: 551,850 by the registry's budgets. High's list sums to 763,967 by the same
-budgets, to 759,923 before #1858's comb jellies, to 688,643 before #1859's river, to
-685,954 before #1867 and to 644,914 before #1856. What High alone stands is counted against the
-frame's 950,000 and has no reservation of its own. The owner kept it one number on
-29 November 2026, against a count of their own for the casters' passes.
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)'s run.
 
 Record actual whole-frame calls, triangles, instances, texture/target bytes, hardware,
 and gate-6 unpaced/queued GPU timing at DPR 1 and 1.5. Exercise motion, not only stills.
@@ -975,14 +958,13 @@ nothing for balance.
 
 **Overruled in part on 11 November 2026**, by the owner in session
 ([art-direction.md](art-direction.md#two-layers-two-laws)). Decision 1 stands: no sunlight
-below the Lid, so no sunlit shafts and no caustics. At the High graphics quality five
+below the Lid, so no sunlit shafts and no caustics. Five
 things are released: light shafts from the world's own lights, the water wearing its
 biome's hue, a new full-screen pass, glow on terrain, and the retained 5–10% ground. Effects that rotate with
-the projection stay refused. This section stays the record of the study as built, which is
-the Low quality's.
+the projection stay refused. This section stays the record of the study as it was built, unlit.
 
 The owner parked the study's re-acceptance the same day. The merged ground of #1774 stands
-and is judged again at High, against
+and was judged again in the lit world, against
 [the target frame](screenshots/issue-1799/README.md). The two-player fight, #1754, waits
 until a look is accepted.
 
@@ -1116,9 +1098,9 @@ its ink with them:
   roof's curtains stand on the cell edges; each jamb keeps its step on them.
 - **Mesh.** The study draws its ground at 8 vertices a cell, one every 31.25 m, where a
   shipped map keeps 4 ([three-layer-ocean.md](three-layer-ocean.md) §5), those drawn worn
-  at High apart ([map-visuals.md](map-visuals.md) §4, their clauses). An 80 m scarp
+  apart ([map-visuals.md](map-visuals.md) §4, their clauses). An 80 m scarp
   that curves across vertices 62.5 m apart saw-tooths in its lip. The
-  finer mesh adds 25,984 triangles to a study frame, inside §7's 720,000. Its squares are
+  finer mesh adds 25,984 triangles to a study frame, inside §7's cap. Its squares are
   all split one way, as they were accepted. A shipped map drawn worn splits each along its
   flatter diagonal ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).
 - **Terraces.** Coral's blocks become benches cut in the relief's own depth, so their edges
@@ -1129,24 +1111,25 @@ its ink with them:
   ([map-visuals.md](map-visuals.md) §4, the study's clause). The cells stay the truth the
   simulation plays on and the scope draws.
 
-**At the High graphics quality** the crater is judged again from the survey dolly (#1891),
+**In the lit world** the crater was judged again from the survey dolly (#1891),
 where it still read as built: panels with outlines, a black pocket and a square edge. That
 look was accepted on 17 December 2026, and it moves no ground. The water over each floor takes its light,
 each wall hides the Lid's glow from the floor under it, and the survey ink fades with the
 ground it lies on ([art-direction.md](art-direction.md#the-crater-from-above)). The
 ground also runs on 2,000 m past the map's edge and falls away to the map's floor: the
-edge's own ground read on, with no cell under it, in 15,904 triangles of High's frame
+edge's own ground read on, with no cell under it, in 15,904 triangles of the frame
 (§7). The scarps keep their dark bands at Survey
 ([art-direction.md](art-direction.md#the-crater-from-above), "Not built"), and the roofed
 cut keeps its ruled sides, by the hold above.
 
 ### Kelp (#1751)
 
-The prop reservation rose from 400,000 to 600,000 triangles in #1751; §7 carries the
-figure. The study's frame cap of 720,000 triangles, gate 6's 150 calls, the prop layer's
-30 calls and DPR of at most 1.5 are unchanged. At the per-model ceilings, 600,000 admits at
+The prop reservation rose from 400,000 to 600,000 triangles in #1751. The study's frame cap
+of 720,000 triangles then, gate 6's 150 calls, the prop layer's 30 calls and DPR of at most
+1.5 did not move with it. At the per-model ceilings, 600,000 admitted at
 most 62 stands of 9,000 beside the 16 retained clusters (6,208) and the wildlife (31,680),
-as it stood before #1771.
+as it stood before #1771. That reservation bound the list Low stood, and went with it on
+30 December 2026: every prop is counted against the frame's cap (§7).
 
 More stands fill the garden's flanks to the edges of the clearing, north and south, so the
 clearing reads as a cut through one forest rather than a lane between two strips. The

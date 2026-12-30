@@ -2,12 +2,12 @@
  * The mission border in the continuous world — docs/world-map.md §7.3–§7.4
  * (#1461).
  *
- * Inside a placed mission the border is a fade into darkness, not a wall: the
- * ground goes on past the edge, and the exterior falls to the backdrop's
- * darkness over §7.4's W by plan distance alone, whatever the eye is doing.
+ * Inside a placed mission the border is a fade into the water, not a wall: the
+ * ground goes on past the edge, and the exterior falls away into the water it
+ * stands in over §7.4's W by plan distance alone, whatever the eye is doing.
  * This module is the data half of that, with no three.js at runtime so it can
  * be tested under node: the exterior ground the fade acts on, and the GLSL that
- * states the fade.
+ * states the fade (litApron.ts wears it).
  *
  * **The exterior is the region's authored surround** (#1457): §7.3's detail
  * ground from `@echoes/shared/rift`, the overview's cells under its last
@@ -20,10 +20,10 @@
  * apron, nothing out there can be detected, and a click on it is refused
  * (`PerspectiveView.refusesPick`).
  *
- * **Past the surround is the overview** (#1459, worldOverview.ts): the
- * apron's last 500 m ease into it, heights on the vertex and colour in the
- * fragment, so the two meet on the seam with neither a crack nor a line, and
- * the overview takes the same fade from the same uniforms.
+ * **Past the surround is the overview** (#1459, worldOverview.ts): the last
+ * 500 m of a region's detail ease into it, heights on the vertex and, on the
+ * board's chart, colour in the fragment (`installDetailShading`), so the two
+ * meet on the seam with neither a crack nor a line.
  */
 
 import {
@@ -349,31 +349,10 @@ export function patchApronMesh(
 
 const glslFloat = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
-/**
- * One step of §7.4's ramp: the fade comes in over `WORLD.FADE_RAMP_S` once a
- * mission's first state arrives and goes out over the same, linearly, and at
- * once under reduced motion (docs/ui-ux.md §11). `strength` 0 is no border at
- * all; 1 is the whole fade.
- */
-export function stepBorderStrength(
-  strength: number,
-  target: 0 | 1,
-  dtMs: number,
-  reducedMotion: boolean
-): number {
-  if (reducedMotion) return target;
-  const step = Math.max(0, dtMs) / (WORLD.FADE_RAMP_S * 1000);
-  return target === 1 ? Math.min(1, strength + step) : Math.max(0, strength - step);
-}
-
-/** The fade's inputs, as uniform objects shared with whoever else reads them. */
+/** What the fade round a placed mission reads, as uniform objects. */
 export interface BorderUniforms {
   /** The mission rectangle in plan metres: x, y, width, height. */
   uBorderRect: { value: number[] };
-  /** How far the fade has ramped in (`stepBorderStrength`). */
-  uBorderStrength: { value: number };
-  /** The backdrop's own anchor (`WaterBackdrop.focusDepthUniform`), the object itself. */
-  uFocusDepthM: { value: number };
   /**
    * The veil's floor, in display terms (`veilShade` at no clarity), that the
    * exterior drains toward as it fades: white while nobody listens.
@@ -381,31 +360,19 @@ export interface BorderUniforms {
   uExteriorFloor: { value: number[] };
 }
 
-/** The padded grid the apron's cells are read from, and where the mission sits in it. */
-export interface ApronCells {
-  cells: unknown;
-  cols: number;
-  rows: number;
-  cellM: number;
-  padCols: number;
-  padRows: number;
-}
-
-/** The apron uniforms that place it in the view's metres (`installApronShading`). */
-export interface ApronFrameUniforms {
-  uApronPad: { value: number[] };
+/** The uniforms that place a region's detail in the view's metres (`installDetailShading`). */
+export interface DetailFrameUniforms {
   uOverviewFrame: { value: number[] };
   uDetailRect: { value: number[] };
 }
 
-/** What the apron's seam band blends toward: the overview's skin, and where it lies. */
+/** What a detail's seam band blends toward: the overview's skin, and where it lies. */
 export interface SeamBlend {
   /**
-   * The overview's skin, the texture its own mesh is drawn with, and 1 once
-   * it has landed: uniform objects the view sets when the bake is done.
+   * The overview's skin, the texture its own mesh is drawn with: a uniform
+   * object the view sets when the bake is done, before any detail is drawn.
    */
   map: { value: unknown };
-  on: { value: number };
   /** Mission metres to atlas metres, x then y: the region's origin. */
   originM: [number, number];
   /** The atlas's size in metres, which the skin spans. */
@@ -491,178 +458,58 @@ bool echoesRivalOwns(vec2 p) {
 }
 `;
 
-/** The world position every exterior fragment is faded by, and the hooks' plan position. */
-const borderVertex = (shader: { vertexShader: string }) => {
-  shader.vertexShader = shader.vertexShader
-    .replace(
-      '#include <common>',
-      '#include <common>\nvarying vec3 vBorderWorld;\nvarying vec2 vSurveyXZ;'
-    )
-    .replace(
-      '#include <begin_vertex>',
-      `#include <begin_vertex>
-        vBorderWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
-        vSurveyXZ = vBorderWorld.xz;`
-    );
-};
-
 /**
- * The fade, after the fog, as §7.4 has it: `f`, ramped by the strength,
- * mixing toward the colour the backdrop draws behind this fragment — its ray
- * graded from the backdrop's own anchor by the backdrop's own span — so at W
- * the ground has become exactly the water behind it, at any pitch (#1023's
- * ramp, composed as the fog composes it). The apron and the overview run this
- * one chunk off one set of uniforms: one boundary term, wherever it is drawn.
- *
- * The veil's floor rides the same factor (#1532): the exterior is drained
- * toward it as it fades, so it is as clear as the mission's ground at the
- * edge and wholly unheard by W, where it is the backdrop anyway. Multiplied
- * here, after the output transform, so the floor means in the frame what
- * `veilShade` says in display terms. Laid flat on the material's colour from
- * the edge, it multiplied linear texels in the transfer curve's toe, where a
- * third in display terms lands nearer a tenth, and drew the whole surround
- * below the backdrop behind it.
- *
- * `feathered` adds #1461's feather, the apron's alone: its last 500 m go to
- * the backdrop at every strength until the overview's skin lands (`uSeamOn`),
- * since until then nothing is drawn past its straight far edge, and a fade
- * part-way in would show where it ends (the owner's call on #1461, kept for
- * that window on #1459).
- */
-const borderFadeFragment = (backdropSpanM: number, feathered = false) => `#include <fog_fragment>
-        #ifdef USE_FOG
-          vec3 borderRay = normalize( vBorderWorld - cameraPosition );
-          vec3 borderDark = echoesWaterColor( uFocusDepthM - borderRay.y * ${glslFloat(backdropSpanM)} );
-          borderDark = linearToOutputTexel( vec4( borderDark, 1.0 ) ).rgb;
-          float borderFade = mix( 1.0, echoesExteriorFade( vBorderWorld.xz ), uBorderStrength );${
-            feathered
-              ? `
-          float borderFeather =
-            1.0 - smoothstep( ${glslFloat(WORLD.FADE_M)}, ${glslFloat(WORLD.DETAIL_SURROUND_M)}, echoesExteriorDistance( vBorderWorld.xz ) );
-          borderFade *= mix( borderFeather, 1.0, uSeamOn );`
-              : ''
-          }
-          gl_FragColor.rgb *= mix( uExteriorFloor, vec3( 1.0 ), borderFade );
-          gl_FragColor.rgb = mix( borderDark, gl_FragColor.rgb, borderFade );
-        #endif`;
-
-/**
- * Shade the apron the way the mission's ground is shaded, ease it into the
- * overview, then fade it.
- *
- * - **What the ground hooks read.** `vSurveyXZ` in the mission's own metres,
- *   so a surface pattern laid by plan position (`installGroundSurface`'s
- *   paving) runs across the seam unbroken, and `surveyCellAt` offset into the
- *   padded grid, so a hook asking for the biome under a point gets the apron's.
- *   No ink: the survey is the mission's instrument, and nothing out here is
- *   surveyed.
- * - **The seam band.** Over the apron's last 500 m its colour, hooks and all,
- *   goes to the overview's skin at the same point by the vertex blend's
- *   weight, under the same veil, so on the seam the two are one colour; not
- *   before the skin has landed, when the overview is not drawn either.
- * - **The fade**, `borderFadeFragment`, feathered until the skin lands and the
- *   overview is drawn past the apron's edge.
- *
- * Chain `installGroundSurface` after this, as the mission mesh chains it after
- * the ink; its own key wraps this one.
+ * Ease a region's detail into the overview, on the board's chart: over its last
+ * 500 m its colour goes to the overview's skin at the same point by the vertex
+ * blend's weight, so on the seam the two are one colour. Where another drawn
+ * detail owns a cell, this one leaves it (#1528).
  *
  * Returns the uniforms that say where the mesh stands in the view's metres,
  * so a view moved to another region (`PerspectiveView.rehome`) can move a
  * detail it keeps without building it again.
  */
-export function installApronShading(
-  material: Material,
-  border: BorderUniforms,
-  grid: ApronCells,
-  backdropSpanM: number,
-  seam: SeamBlend
-): ApronFrameUniforms {
+export function installDetailShading(material: Material, seam: SeamBlend): DetailFrameUniforms {
   const uniforms = {
-    ...border,
-    uSurveyCells: { value: grid.cells },
-    uSurveyGrid: { value: [grid.cols, grid.rows, grid.cellM] },
-    uApronPad: { value: [grid.padCols, grid.padRows] },
     uOverviewMap: seam.map,
-    uSeamOn: seam.on,
     uOverviewFrame: { value: [...seam.originM, ...seam.sizeM] },
     uDetailRect: { value: seam.detailRect },
     ...seam.rival,
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    borderVertex(shader);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vDetailXZ;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vDetailXZ = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;`
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
-        varying vec3 vBorderWorld;
-        varying vec2 vSurveyXZ;
-        uniform sampler2D uSurveyCells;
-        uniform vec3 uSurveyGrid;
-        uniform vec2 uApronPad;
-        uniform float uBorderStrength;
-        uniform float uFocusDepthM;
-        uniform vec3 uExteriorFloor;
+        varying vec2 vDetailXZ;
         uniform sampler2D uOverviewMap;
-        uniform float uSeamOn;
         uniform vec4 uOverviewFrame;
-        ${EXTERIOR_FADE_GLSL}
         ${SEAM_WEIGHT_GLSL}
-        ${DETAIL_OWNER_GLSL}
-        float surveyCell( ivec2 c ) { return texelFetch( uSurveyCells, c, 0 ).r; }
-        float surveyCellAt( vec2 xz ) {
-          ivec2 c = ivec2( floor( xz / uSurveyGrid.z ) ) + ivec2( uApronPad );
-          return surveyCell( clamp( c, ivec2( 0 ), ivec2( uSurveyGrid.xy ) - 1 ) );
-        }`
+        ${DETAIL_OWNER_GLSL}`
       )
       .replace(
         '#include <clipping_planes_fragment>',
         `#include <clipping_planes_fragment>
-        if ( echoesRivalOwns( vBorderWorld.xz ) ) discard;`
+        if ( echoesRivalOwns( vDetailXZ ) ) discard;`
       )
       .replace(
         '#include <opaque_fragment>',
-        `vec2 seamUV = ( vBorderWorld.xz + uOverviewFrame.xy ) / uOverviewFrame.zw;
+        `vec2 seamUV = ( vDetailXZ + uOverviewFrame.xy ) / uOverviewFrame.zw;
         vec3 seamOverview = texture2D( uOverviewMap, seamUV ).rgb * diffuse;
-        outgoingLight = mix( outgoingLight, seamOverview, echoesSeamWeight( vBorderWorld.xz ) * uSeamOn );
+        outgoingLight = mix( outgoingLight, seamOverview, echoesSeamWeight( vDetailXZ ) );
         #include <opaque_fragment>`
-      )
-      .replace('#include <fog_fragment>', borderFadeFragment(backdropSpanM, true));
+      );
   };
-  material.customProgramCacheKey = () => 'echoes-world-border-7';
+  material.customProgramCacheKey = () => 'echoes-region-detail-1';
   material.needsUpdate = true;
   return uniforms;
-}
-
-/**
- * Fade the overview (worldOverview.ts) by the apron's own rule: the same
- * chunk off the same uniforms, so the exterior has one boundary term wherever
- * it is drawn. Nothing else: the overview carries no surface hook and no ink,
- * and its colour is its skin under the veil.
- */
-export function installOverviewShading(
-  material: Material,
-  border: BorderUniforms,
-  backdropSpanM: number
-): void {
-  material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, border);
-    borderVertex(shader);
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-        varying vec3 vBorderWorld;
-        varying vec2 vSurveyXZ;
-        uniform float uBorderStrength;
-        uniform float uFocusDepthM;
-        uniform vec3 uExteriorFloor;
-        ${EXTERIOR_FADE_GLSL}`
-      )
-      .replace('#include <fog_fragment>', borderFadeFragment(backdropSpanM));
-  };
-  material.customProgramCacheKey = () => 'echoes-world-overview-2';
-  material.needsUpdate = true;
 }
 
 /**

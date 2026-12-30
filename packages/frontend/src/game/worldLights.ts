@@ -1,18 +1,17 @@
 /**
- * The world's own light sources at the High graphics quality
- * (docs/art-direction.md, "Two layers, two laws": "Carry light sources of its
- * own"; #1801).
+ * The world's own light sources in a match (docs/art-direction.md, "Two layers,
+ * two laws": "Carry light sources of its own"; #1801).
  *
- * At Low a world light is a point or a seam and lights nothing
- * (docs/style-neon-noir.md "World light", rules 1 and 2). At High those rules
- * are released: the same families pool on the ground and scatter in the water
- * as a visible volume. This module turns what the map already stands (the vent
+ * On the chart a world light is a point or a seam and lights nothing
+ * (docs/style-neon-noir.md "World light", rules 1 and 2). A match's world layer
+ * is released from both: the same families pool on the ground and scatter in
+ * the water as a visible volume. This module turns what the map already stands (the vent
  * embers, the civic lamps and the props that carry a licensed family) into a
  * list of lights, and that list into the two things that draw them: a plan
  * texture of the light the ground takes (`litGround.ts`), and the instances
  * of the volumes the water shows (`highFrame.ts`).
  *
- * The limits that bind both qualities hold by construction. The list is a
+ * The limits that bind every world light hold by construction. The list is a
  * pure function of the public ground and the props standing on it, so it is
  * identical for every client and answers no activity, occupancy or proximity
  * (limit 4); nothing of a contact or an enemy is in it (limit 2); and every

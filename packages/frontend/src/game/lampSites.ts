@@ -9,8 +9,7 @@
  *
  * The lamp halo shares an entity's energy among its sites by area
  * (docs/art-direction.md, "Lamp halo — SPEC"); lampScreen.ts reads their size
- * on screen; the Dream Loop study's halos sit on them. Cached per geometry,
- * since instances share their template's.
+ * on screen. Cached per geometry, since instances share their template's.
  */
 import { Box3, BufferGeometry, Sphere, Vector3 } from 'three';
 

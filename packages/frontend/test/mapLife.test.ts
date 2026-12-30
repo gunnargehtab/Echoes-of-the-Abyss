@@ -5,7 +5,7 @@
  * These hold what lets lit animals swim in a hidden-information game: the list
  * reads public map data alone, no body can be taken for an animal that is a
  * tell, each keeps clear of the ground and of the lines of depth a player reads,
- * and no other map and no other quality draws one. How it looks is a frame's.
+ * and no other map draws one. How it looks is a frame's.
  */
 
 import assert from 'node:assert/strict';
@@ -231,19 +231,15 @@ describe('where the animals are drawn', () => {
     }
   }
 
-  it('is a skirmish map at High, and never Low or a mission', async () => {
+  it('is a skirmish map’s, and never a mission’s', async () => {
     const drawn = async (set: (layer: EnvironmentLayer) => void) => {
       let meshes = 0;
       await stood(set, (rays) => (meshes = rays.length));
       return meshes;
     };
-    const skirmishHigh = await drawn((layer) => {
-      layer.setLife(true);
-      layer.setWorldPass(true);
-    });
-    assert.ok(skirmishHigh > 0, 'positive control: no ray on a skirmish map at High');
-    assert.equal(await drawn((layer) => layer.setLife(true)), 0, 'Low drew one');
-    assert.equal(await drawn((layer) => layer.setWorldPass(true)), 0, 'a mission’s map drew one');
+    const skirmish = await drawn((layer) => layer.setLife(true));
+    assert.ok(skirmish > 0, 'positive control: no ray on a skirmish map');
+    assert.equal(await drawn((layer) => layer.setLife(false)), 0, 'a mission’s map drew one');
   });
 
   it('is as far as a body reads, each where the clock alone puts it', async () => {
@@ -252,10 +248,7 @@ describe('where the animals are drawn', () => {
     LIFE_SEEN_M[RAY] = 900;
     try {
       await stood(
-        (layer) => {
-          layer.setLife(true);
-          layer.setWorldPass(true);
-        },
+        (layer) => layer.setLife(true),
         (meshes, layer) => {
           const near = rays[0]!;
           const eye = new Vector3(near.xM, depthToWorldY(near.motion!.depthM!), near.yM);

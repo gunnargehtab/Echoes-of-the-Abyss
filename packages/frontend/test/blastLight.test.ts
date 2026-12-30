@@ -1,5 +1,5 @@
 /**
- * What an own blast adds to a pixel at High (blastLight.ts, blastMatter.ts):
+ * What an own blast adds to a pixel (blastLight.ts, blastMatter.ts):
  * docs/art-direction.md "UI FX", "Two layers, two laws"; #2512.
  *
  * Every pixel here is the shipped programs' own text, run (support/glslRun.ts): that with

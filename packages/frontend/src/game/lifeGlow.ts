@@ -1,24 +1,20 @@
 /**
- * The light a decorative body carries of its own, at the High graphics
- * quality (docs/art-direction.md, "Life in the world's light"; #1837).
+ * The light a decorative body carries of its own (docs/art-direction.md, "Life
+ * in the world's light"; #1837).
  *
  * The law gives the world layer "the modelled bodies of public life with
  * their light", each source "in its own token" (limits 3 and 4). A fry of the
  * crater's schools carries one point of it on its flank, in `life-glint`
  * (docs/style-neon-noir.md "World light"), so a school in unlit water reads as
  * a drift of faint lights and not as holes in it. A deep fish carries six in
- * the same cloud, one on each photophore seat its file marks (#1857): at Low
- * those seats are the stipple channel's dots, and at High no dot is drawn for
- * one. A drifting jelly's seats and the beads of its strands are points of
+ * the same cloud, one on each photophore seat its file marks (#1857). A drifting jelly's seats and the beads of its strands are points of
  * the same kind in a cloud of their own, in the jelly's token (jellyLight.ts).
  *
  * It is world light, not a mark, and it is drawn where world light is: one
  * `Points` in the world pass (highFrame.ts), scene-referred, so the water
  * takes it with distance, the bloom spreads it and the grade and the curve
- * reach it. Nothing draws it at Low, and nothing of it is on the canvas at
- * either quality: rung 5's stipple is another thing, in another colour, and
- * is still the tactical layer's (faunaStipple.ts), where Low keeps the deep
- * fish's seats.
+ * reach it. Nothing of it is on the canvas: rung 5's stipple is another thing,
+ * in another colour, and is the tactical layer's (faunaStipple.ts).
  *
  * World-owned, so it tells nothing (limit 4): a light stands where its body
  * swims, on the fixture's authored loop and the shared match time
@@ -144,9 +140,8 @@ export function patchLifeGlow(shader: { vertexShader: string; fragmentShader: st
  * light is `stride` floats of `staged`, its place then its width and level,
  * then, at a stride of 8, the way its seat faces.
  *
- * Float by float, every frame. The crater stood 41,375 jelly lights so at High,
- * and a `subarray` view a field made two or three objects a light: in a
- * container profile (SwiftShader) that copy was 3 to 4 ms of High's 7.7 to
+ * Float by float, every frame. The crater stood 41,375 jelly lights so, and a `subarray` view a field made two or three objects a light: in a
+ * container profile (SwiftShader) that copy was 3 to 4 ms of the frame's 7.7 to
  * 10.4 ms of CPU a frame. The 3 December GPU run read 7.5 to 8.8 (#2087). The
  * card places a jelly's own since #2367 (jellyLight.ts), and the fry's, the deep
  * fish's and the comb jellies' are what is left to copy.
@@ -193,7 +188,7 @@ export function lifeGlowMaterial(token: number, level: number): PointsMaterial {
     blendSrcAlpha: ZeroFactor,
     blendDstAlpha: OneFactor,
     depthWrite: false,
-    // In the fog chunk, for its High half: the water takes a light with
+    // In the fog chunk, for its lit half: the water takes a light with
     // distance and gives none back (water.ts `installWaterFog`).
     fog: true,
   });

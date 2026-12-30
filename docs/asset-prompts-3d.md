@@ -23,8 +23,8 @@ describe *own-force* rendering only, and no prompt in this kit generates fauna �
 are contacts, drawn at earned fidelity, never world meshes
 ([bestiary.md](bestiary.md) §3) — but for the eight public decorative bodies Block 4's
 public-microfauna variant scopes under that section's own licence (#1711, #1777 for
-the one large body, #1837 for the one drifting body, #1867 for the manta the High
-graphics quality alone stands and #1858 for the comb jelly it stands under 400 m),
+the one large body, #1837 for the one drifting body, #1867 for the manta
+and #1858 for the comb jelly under 400 m),
 environment geometry that is no animal of the roster.
 
 ## Workflow rules
@@ -150,7 +150,7 @@ under half opacity neither hides a lamp from the chart nor holds one up.
 
 ### Searchlights a hull class throws
 
-*Accepted with the High graphics quality's searchlight look on 20 December 2026, by the
+*Accepted with the lit world's searchlight look on 20 December 2026, by the
 owner, on the named GPU's frames of [issue-2185](screenshots/issue-2185/README.md)
 ([#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186)). The owner
 decided on 24 November 2026 that a class's count is written here first, and on
@@ -186,7 +186,7 @@ A new class takes its row by its idle SIG. `HIGH_GRAPHICS.LAMPS`
 
 #### The lamp each beam starts at
 
-*Accepted with the High graphics quality's searchlight look on 20 December 2026, by the
+*Accepted with the lit world's searchlight look on 20 December 2026, by the
 owner, on the named GPU's frames of [issue-2185](screenshots/issue-2185/README.md)
 ([#2177](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2177)). The owner
 sent #1845's frames back on 17 December 2026, since every cone began in open water
@@ -506,7 +506,7 @@ multiplied in: the Responsory's alloy wore 0.29 of the ink there on average, aga
 its mesh. The sprite stands until its model has decoded, and through a structure's
 construction.
 
-The owner accepted the look on 17 December 2026, at both qualities, on the named GPU's
+The owner accepted the look on 17 December 2026, on the named GPU's
 frames of the Knights and of every navy
 ([#2151](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2151), [#2158](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2158);
 [issue-2158/alloy](screenshots/issue-2158/alloy/README.md),
@@ -557,8 +557,8 @@ The Commune's `spore_pod` left it with
 ([The Commune's hull finish](#the-communes-hull-finish--spec-2280)).
 
 The owner picked 1.5 on software frames, beside the alloy as built and at twice the
-register, and accepted it on 17 December 2026 with the fade, on the named GPU's frames at
-both qualities, the middle Clarion's blue-white bloom at High with it. Its number is SPEC,
+register, and accepted it on 17 December 2026 with the fade, on the named GPU's frames,
+the middle Clarion's blue-white bloom with it. Its number is SPEC,
 held to `claddingInk.ts` as the fade's are.
 
 | What | Constant | Value |
@@ -606,7 +606,7 @@ the share they wear moves little on screen. The fifth, `satin_table`, is a pale 
 0.69 for 0.70.
 
 The owner picked 0.45 on software frames, beside 0.70 and 0.20, and accepted it on
-17 December 2026 with the fade, on the named GPU's frames of every navy at both qualities.
+17 December 2026 with the fade, on the named GPU's frames of every navy.
 Its three numbers are SPEC, held to `claddingInk.ts` as the fade's are.
 
 | What | Constant | Value |
@@ -687,9 +687,9 @@ owner accepted them on 27 December on [the named GPU's frames](screenshots/issue
   light out, three hulls burned white, the Responsory at its bow, the Cruiser along its deck and the
   Offertory round its bow, and five yards did, the Vent Tap's panels the widest. A lamp's light is all
   in its `emissive`, so none moved in place, colour or strength.
-- **At High the alloy is laid in swept plates, and a pale line runs along each convex rim** of
+- **On an own hull the alloy is laid in swept plates, and a pale line runs along each convex rim** of
   the alloy and the crystal ([A navy's surface](art-direction.md#a-navys-surface)). The finish
-  itself moves both qualities.
+  itself is a contact's too.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -762,13 +762,13 @@ their hulls' finishes now, name for name, but for the rock under the Directorate
   ([step 2](screenshots/issue-2258/step-2/README.md)).
 - **The Vent Tap and the Bio-Reactor wear a second black** with no ribs: `ground_black` on the rock the
   one stands on, and `brim_black` on the mat and the slab under the other. Ribs would make a shell of
-  either. It costs each a draw call, and the Cantor saves one, so the navy asks 120 of its 160
-  ([the budget](graphics-standards.md#low-the-counted-budgets), "A mixed fleet").
-- **The Vent Tap's rock is drawn under its yard,** at 0.65 of the yard's own black. At High the yard throws
+  either. It costs each a draw call, and the Cantor saves one, so the navy asks 120
+  ([gate 6](graphics-standards.md#what-a-frame-spends), "A mixed fleet").
+- **The Vent Tap's rock is drawn under its yard,** at 0.65 of the yard's own black. The yard throws
   a flood on its own apron. In the yard's black that pool averaged luma 147 beside a lit mouth at 114, where
   the two had been level before the yard was dressed. The owner took the darker rock from a trial on the
   named GPU, and the build draws as the trial did ([step 3](screenshots/issue-2258/step-3/README.md)).
-  Low throws no pool, and its rock is as dark, since one name is one value. At 0.055 on the register the
+  A contact's yard throws no pool, and its rock is as dark, since one name is one value. At 0.055 on the register the
   rock stands under the palest prop's 0.06, the exception that
   [the rig's rule](art-direction.md#the-rig-falls-with-depth) names.
 
@@ -782,7 +782,7 @@ What the acceptance settled:
 
 - **Block 2** asked for "polished pale alloy with mirror facets" on a structure, and
   [factions.md](factions.md) for one "polished to a mirror". Both ask for matte now, as on a hull.
-- **The Sounding Spire's blades** stay dark. At Low they were a faint navy and are near black now. The
+- **The Sounding Spire's blades** stay dark. Unlit they were a faint navy and are near black now. The
   owner kept them as built: what shows there from a player's cameras is the crystal between them, and that
   is as bright as it was.
 
@@ -1017,8 +1017,8 @@ dulled too, and the owner accepted them on 27 December on
   counts parts. A midrib drawn on the sheet is not one, and the plate round a leaf is a narrow
   one.
 - **No lamp changed,** in its place, its strength or the area it shows.
-- **At High the skin's veins are paler than the skin**
-  ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
+- **On an own hull the skin's veins are paler than the skin**
+  ([A navy's surface](art-direction.md#a-navys-surface)). Everything else is a contact's too.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -1108,15 +1108,15 @@ were already. These ten are all that the navy's models carry
   were. The paint is the lamps' own hue, so it is held under a lamp at rest.
 - **The paint dims with the lamps** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309):
   the owner's call of 24 December 2026). A silent hull's lamps dim by how loud it is at rest. Paint
-  that did not dim outshone them at High on the twelve of the twenty hulls that rest over SIG 22, and
-  at Low on eleven of those. So a hull's own lamps light its paint, the gear and the numbers alike. At
+  that did not dim outshone them on the twelve of the twenty hulls that rest over SIG 22.
+  So a hull's own lamps light its paint, the gear and the numbers alike. At
   rest and at anything louder it is whole. Under that it falls with them, down to what the black plate
   has, and a number all but goes out. A silent Harvester keeps 0.57 of its paint's light and a silent
   Derrick a third. The rule reads how loud the hull is and not which order it has, so a hull with its
   drive cut or in a Spore Veil, whose lamps are down too, does the same, and so does a yard in a Veil.
   An enemy's paint never dims, since the client is not told how loud an enemy is.
-- **At High the plate is dented and its edges are worn to the metal**
-  ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
+- **On an own hull the plate is dented and its edges are worn to the metal**
+  ([A navy's surface](art-direction.md#a-navys-surface)). Everything else is a contact's too.
 - **No two finishes share a plane the camera can see**
   ([#2251](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2251);
   `coplanar.test.mjs`). Seven models had some, 1,922 m² in all, most of it the Slipway's gantry
@@ -1248,9 +1248,8 @@ software ([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/232
   as mirrored pairs, so port was stood half a step off starboard. The second step laid most
   of the navy's lights again, each on one lapped plate, and held what each hull shows from
   above ([below](#the-directorates-lapped-shells--spec-2268)).
-- **At High the shell wears a relief**
-  ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
-  qualities.
+- **The player's own shell wears a relief**
+  ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself is a contact's too.
 
 What the acceptance settled:
 
@@ -1378,10 +1377,10 @@ Cruiser's `amber_vent` burns at 3.516 on `#B07A1E` where it burned at 2.2 on `#F
 Metalness and roughness survive the recolour where a hue does not, so the finish moves are
 the visible ones, in the conn view; the chart's bake reads base colour and light alone.
 
-**A finish is a draw call.** At the Low quality every finish a model wears costs a call, however
-many of it are in the water, and a navy's models have one share of the frame's calls between them
+**A finish is a draw call.** Every finish a model wears costs the frame a call, however
+many of it are in the water, and a call costs the processor about 0.025 ms
 ([graphics-standards.md](graphics-standards.md) gate 6, "A mixed fleet"; #2319). A finish a model
-wears already is free to use again; a new one is spent out of that share.
+wears already is free to use again; a new one is paid for by every fleet that fields the model.
 
 ### Two names, one fixture — folded in #891
 
@@ -1936,9 +1935,10 @@ and recorded — a call taken in the open, in #1053's Options — as the measure
 a 22 m craft: the band is the median of a hull whose fittings are a tenth of its plan, and on
 a craft every fitting is.
 
-**What the rule costs.** Since #1027, gate 6 ([graphics-standards.md](graphics-standards.md)
-§6) allows 400 k triangles for forty berths of hulls and a dozen structures. The rule was
-cut against the 250 k it allowed before, for five hulls and a dozen structures, and that
+**What the rule costs.** Gate 6 ([graphics-standards.md](graphics-standards.md) §6) has not
+capped a match's triangles since 30 December 2026: from #1027 until then it allowed 400 k for
+forty berths of hulls and a dozen structures. The rule was
+cut against the 250 k it allowed before that, for five hulls and a dozen structures, and that
 arithmetic is kept below as the record. That gate allowed
 the conn view 250 k triangles on screen, the terrain heightfield and the own roster together,
 and reserved 105 k of them for the environment props, as it still does. The heightfield is a 129 × 129 grid
@@ -3809,7 +3809,7 @@ ENV STYLE, public-microfauna variant (for exactly eight models of the
 docs/free-water-slice.md section 5 commissions: env-rim-crab,
 env-shoal-fry, env-outer-fish, env-deep-fish, the one large body,
 env-rim-ray, the one drifting body, env-drift-jelly, the one body
-the High graphics quality alone stands, env-rim-manta, and the one deep
+seen from below, env-rim-manta, and the one deep
 body, env-comb-jelly): everything in ENV STYLE holds — no faction,
 nothing manufactured, desaturated dark low-luminance materials, at most
 two, crisp low-poly facets, no lights and no emissive — with two lines
@@ -3841,8 +3841,8 @@ middle a short core of a few frilled oral lobes hung from one stalk,
 well inside the margin, so the bell is the silhouette; no arm, no
 tentacle of any length, no open hollow bell, nothing coiled, nothing
 ending on a barb — and regular enough about its own vertical axis that
-a slow turn about it reads as drifting. The one body the High graphics
-quality alone stands, the rim manta, is held to every line above at 18 m
+a slow turn about it reads as drifting. The one body seen from below,
+the rim manta, is held to every line above at 18 m
 of span, beside the rim ray and never in its place, with two lines more
 changed for it alone, its belly's material and its facets, each named
 where it falls below: a manta as it is
@@ -3893,15 +3893,14 @@ decorative bodies, environment geometry with no SIG, entity, yield, collision or
 to anything, never a scenic copy of a hidden gameplay animal, and a fifth, the rim ray
 (#1777), one large body for the opening frame, where none of the four reads (a 4 m fish
 draws 5 px at 900 m), and a sixth, the drift jelly (#1837), one drifting body for the
-High graphics quality's life, which the owner commissioned in session on 20 November
+lit world's life, which the owner commissioned in session on 20 November
 2026: one medusa under a seventh as wide as a single stipple bell of a Tetherjelly field
 ([map-visuals.md](map-visuals.md) §8). Its clause first drew it away from that figure in
 every line, a bell taller than a hemisphere over lappets and thick arms. The owner's
 target of the same day is a shallow dome over a plain margin, which the stipple bell also
 is, so the clause now names that shape and what still stands between the two: its size,
 its closed underside, its oral core, and that its file carries nothing that trails. The
-seventh is the rim manta (#1867), the one body the High graphics quality alone stands,
-for the look #1637 is building. The owner named its target in session on 21 November 2026, a photograph of a manta's belly
+seventh is the rim manta (#1867), for the look #1637 was building. The owner named its target in session on 21 November 2026, a photograph of a manta's belly
 against the light ([issue-1867](screenshots/issue-1867/README.md)), and took three calls
 with it: the photograph is committed as the target, the manta is a new model and the rim
 ray's file does not change, and it keeps the ray's 18 m. So its clause is written from
@@ -3914,13 +3913,12 @@ smoothed. Both are the author's calls, taken in the open on #1867 for the owner'
 target, and wait on the owner. The readings each was taken against are written where
 the call falls: the token's in [style-neon-noir.md](style-neon-noir.md) "The props",
 and the facets' in [art-direction.md](art-direction.md#a-manta-shows-its-belly), "Its
-skin is smooth". So does a third, which is the runtime's: at the High
-graphics quality the belly is lifted to a register of its own, over a body's and over a
+skin is smooth". So does a third, which is the runtime's: the belly is lifted to a register of its own, over a body's and over a
 vessel's cladding ([art-direction.md](art-direction.md#a-manta-shows-its-belly)), so
 of this block's checklist the manta's belly does not answer "darker and quieter than any
 vessel", and whether it may not is the owner's glance at the frame. The
 eighth is the comb jelly (#1858), the one deep body, which the owner commissioned in
-session on 27 November 2026 for the water under 400 m at the High graphics quality: "a
+session on 27 November 2026 for the water under 400 m: "a
 comb jelly, an upright egg with eight lit comb rows and no strands". Its clause draws it
 away from the lantern in every line, tall where the lantern is wide, closed and bare
 where the lantern has a margin and a core, and with nothing for the runtime to hang a
@@ -3929,19 +3927,18 @@ covers those eight slugs and nothing else — no other floating prop, no
 gameplay fauna — and the rest of ENV STYLE
 binds them as it binds a crag. All eight rows carry Light `none`, the deep fish, the
 drift jelly and the comb jelly included. The deep fish's
-photophores are the runtime's, at most six soft rung-5 dots on the public-life channel
-([style-neon-noir.md](style-neon-noir.md) "World light") or, at the High graphics quality,
-six points of world light, and its file marks where they sit
+photophores are the runtime's,
+six points of world light ([style-neon-noir.md](style-neon-noir.md) "World light"), and its file marks where they sit
 with six named `photophore_NN` facets in the body's own material, 2 cm proud and
 non-emissive, so #1713 reads the seats off the file rather than inventing them (the
 owner's call, 3 November 2026). The drift jelly's file marks six the same way, under the
 same names, evenly round its bell's margin, in its second material and not the bell's
-own, for the runtime to light at the High graphics quality; what light a seat takes
+own, for the runtime to light; what light a seat takes
 there, and what the runtime hangs from the margin, is the runtime's and
 [art-direction.md](art-direction.md)'s to say, and nothing in the file. The comb jelly's
 file marks no seat: its eight comb rows are eight named nodes, `comb_01`..`_08`, dark
 ridges in its second material, and the runtime reads each row's line off its node and
-lights it at the High graphics quality. The swimmers, the medusa and the comb jelly are
+lights it. The swimmers, the medusa and the comb jelly are
 built as every prop is, lowest vertex on
 y = 0 (`seabed.mjs` `stand`), and the fixture hangs each at its listed depth; nothing in
 the file says where in the column it belongs (the owner's call of 3 November 2026 too). Their
@@ -4006,8 +4003,8 @@ metre (to the centimetre for the eight decorative bodies), a range the band a ge
 | Crater deep pocket, suspended | `env-deep-fish` | 2 m | 0.84 m | ≤ 400 | none |
 | Crater rim approach, suspended | `env-rim-ray` | 18 m | 4.05 m | ≤ 800 | none |
 | Crater open water, suspended | `env-drift-jelly` | 6 m | 4.11 m | ≤ 700 | none |
-| Crater rim approach, suspended, High alone | `env-rim-manta` | 18 m | 2.04 m | ≤ 4,000 | none |
-| Crater rim, suspended under 400 m, High alone | `env-comb-jelly` | 3.5 m | 5.00 m | ≤ 700 | none |
+| Crater rim approach, suspended | `env-rim-manta` | 18 m | 2.04 m | ≤ 4,000 | none |
+| Crater rim, suspended under 400 m | `env-comb-jelly` | 3.5 m | 5.00 m | ≤ 700 | none |
 | Industrial scrap (any biome) | `env-wreck-hauler` | 80 m | 14 m | ≤ 2,400 | none |
 | Industrial scrap (any biome) | `env-dead-pipeline` | 70 m | 6 m | ≤ 1,000 | none |
 | Industrial scrap (any biome) | `env-mining-rig` | 36 m | 44 m | ≤ 2,000 | none |
@@ -4060,9 +4057,9 @@ authored list places it; intake takes `--max-tris 9000` for this row, over its d
 decorative bodies [free-water-slice.md](free-water-slice.md) §5 commissions for the crater
 fixture (#1711), `env-rim-ray` the fifth, the one large body #1777 adds for the
 opening frame, `env-drift-jelly` the sixth, the one drifting body #1837 adds for the
-High graphics quality's life, `env-rim-manta` the seventh, the manta #1867 adds for
-the same quality's Close camera, and `env-comb-jelly` the eighth, the one deep
-body that #1858 adds for the same quality's water under 400 m, under the variant above
+lit world's life, `env-rim-manta` the seventh, the manta #1867 adds for
+its Close camera, and `env-comb-jelly` the eighth, the one deep
+body that #1858 adds for its water under 400 m, under the variant above
 and nothing else; the Footprint
 column is the slice's canonical size for each, the crab's its spread across the legs, a
 fish's its length, the ray's and the manta's their wingspan, the jelly's the width of
@@ -4216,7 +4213,7 @@ dome, and tentacles that are strands of beads of light. The strands are the runt
 draw, as world light, and [art-direction.md](art-direction.md)'s to say; the file carries
 none. A dome over a margin is the stipple bell's own figure, so this shape stands nearer it
 than the first did, and what stands between the two is narrower: one animal under a
-seventh of a stipple bell across; a body of the world layer at High alone and never a
+seventh of a stipple bell across; a body of the world layer and never a
 stipple; closed underneath, a dish 0.50 m deep and no hollow, so no view of it is an open
 bell's crescent; a stalk and five folded lobes under its middle, which neither figure has;
 and nothing in the file that trails. Its six seats stand evenly round its margin, and six
@@ -4285,16 +4282,16 @@ mid-height, half way from its margin to its apex, is y 2.76. Intake takes
 `--footprint-m 6 --max-tris 700` for this row, under its default of 800, and no
 `--world-light`. Authored in `tools/hull-models/props/drift-jelly.mjs`.
 
-`env-rim-manta` is the one body the High graphics quality alone stands, a manta gliding
-over the crater's rim for that quality's low Close camera, the eye that sees a belly
+`env-rim-manta` is a manta gliding
+over the crater's rim for the low Close camera, the eye that sees a belly
 ([issue-1867](screenshots/issue-1867/README.md)). It stands beside `env-rim-ray`, which
-keeps the opening frame and every frame Low draws, and it is the target photograph's
+keeps the opening frame, and it is the target photograph's
 animal where the ray is a ray's plan at 26–30 px: the same `wingBody` across the same
 18 m, forty-seven twenty-cornered chord sections where the ray has nineteen of twelve,
 each station's section a blend of a blunt head's and a thin wing's, and no corner pushed,
 since the runtime draws this skin with one normal a vertex and a pushed corner would
 smooth into a lump. Its budget is 4,000 rather than the 800 the registry fences, as the
-kelp stand's is 9,000: one body, stood by the High quality alone and near the eye, whose
+kelp stand's is 9,000: one body near the eye, whose
 facets are all the curvature it has. The stand's figure is the owner's decision on #1712;
 this one is the author's call, taken in the open on #1867 and waiting on the owner's
 word.

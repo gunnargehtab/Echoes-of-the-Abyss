@@ -1,5 +1,5 @@
 /**
- * What an own blast adds to the High composite (docs/art-direction.md, "UI FX"; #2512):
+ * What an own blast adds to the composite (docs/art-direction.md, "UI FX"; #2512):
  * its flash on the ground and in the water, the pressure front and how it bends what
  * stands behind it, and the gas. `ownBlast.ts` says what each is by now, and
  * `highFrame.ts` draws with these only while a blast is lighting the frame, by a program

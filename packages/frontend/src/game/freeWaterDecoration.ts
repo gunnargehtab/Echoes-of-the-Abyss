@@ -110,15 +110,10 @@ const RIM_STAND = new Set(['env-vent-chimney', 'env-vent-basalt']);
  * docs/free-water-slice.md §5. Slots, not scatter: neither hidden state nor the
  * camera is an input. Every closed path's entire envelope stays in its patch.
  *
- * `high` adds the slots the High graphics quality alone stands (§5, "High's
- * own life", #1837), after Low's list and never among it: Low's slots keep
- * their order and their indices, so the frame Low draws does not move.
+ * A slot's seed and its place in its file's list are its own, so a later step
+ * adds its bodies after every slot that stands and moves none of them.
  */
-export function freeWaterPlacements(
-  terrain: TerrainGrid,
-  retainInvalid = false,
-  high = false
-): PropPlacement[] {
+export function freeWaterPlacements(terrain: TerrainGrid, retainInvalid = false): PropPlacement[] {
   const slots: PropPlacement[] = [];
   const add = (
     slug: string,
@@ -300,8 +295,7 @@ export function freeWaterPlacements(
   // the rim's edge, for the opening's first minute.
   const { startDeg, ...ray } = RAY;
   add('env-rim-ray', 735, 2210, { ...ray, phase: (startDeg * Math.PI) / 180 });
-  if (!high) return slots;
-  // High's own (#1837): streams where the target's cameras read a body. A
+  // The streams (§5, "High's own life", #1837), where the target's cameras read a body. A
   // stream is schools sharing one loop, evenly round it, each keeping station
   // as a school does; the seed takes the school's number, so no two schools
   // of a stream are one formation turned. Where the first school stands when

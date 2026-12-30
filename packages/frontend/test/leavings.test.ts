@@ -201,20 +201,20 @@ describe('what people left on the seabed (#2371)', () => {
     assert.ok(runs > 10, `${runs} rigs stand over the whole game`);
   });
 
-  it('stands Low the first of each story and High the rest, and moves nothing for it', () => {
+  it('stands the first of each story on the chart and the rest in a match, and moves nothing for it', () => {
     const bare = ENVIRONMENT_PROPS.filter((spec) => !SLUGS.has(spec.slug));
     for (const { id, terrain, fields, beds } of maps) {
-      const at = (high: boolean, specs = ENVIRONMENT_PROPS) =>
-        placeProps(terrain, specs, 'standard', fields, [], { beds, high });
-      const [low, high] = [at(false), at(true)];
+      const at = (match: boolean, specs = ENVIRONMENT_PROPS) =>
+        placeProps(terrain, specs, 'standard', fields, [], { beds, match });
+      const chart = at(false);
       const left = (list: PropPlacement[]) => list.filter((p) => SLUGS.has(p.slug));
-      const lowKeys = new Set(left(high).map((p) => JSON.stringify(p)));
-      for (const p of left(low)) {
-        assert.ok(lowKeys.has(JSON.stringify(p)), `${id}: a quality switch moved ${p.slug}`);
+      const stood = new Set(left(at(true)).map((p) => JSON.stringify(p)));
+      for (const p of left(chart)) {
+        assert.ok(stood.has(JSON.stringify(p)), `${id}: a match moved ${p.slug}`);
       }
       // The scatter is the scatter, with them or without: it is they that give way.
       assert.deepEqual(
-        low.filter((p) => !SLUGS.has(p.slug)),
+        chart.filter((p) => !SLUGS.has(p.slug)),
         at(false, bare),
         `${id}: something else moved to make room`
       );

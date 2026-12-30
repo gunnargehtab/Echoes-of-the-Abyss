@@ -1,5 +1,5 @@
 /**
- * The water as a medium at the High graphics quality
+ * The water as a medium
  * (docs/art-direction.md, "Reading the Water": "the ramp's brightness stands
  * and its one blue is released"; docs/style-neon-noir.md "World light", the
  * water hues; #1801).
@@ -478,9 +478,8 @@ describe('the water behind the map at High (#2361)', () => {
 });
 
 describe('the water’s brightness at High (#1801)', () => {
-  it('stands: through the grade and the curve, each stop shows the Low ramp’s own luminance', () => {
-    // art-direction.md "Reading the Water": "At the High graphics quality the
-    // ramp's brightness stands". The composite adds the water's light before
+  it('stands: through the grade and the curve, each stop shows the ramp’s own luminance', () => {
+    // art-direction.md "Reading the Water": the ramp's brightness stands. The composite adds the water's light before
     // its grade and the tone curve, so each stop is the level the two bring
     // back to it: held to what the GPU runs (support/highDisplay.ts), on a
     // grey. The hues are the next test's.

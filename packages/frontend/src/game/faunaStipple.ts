@@ -260,7 +260,7 @@ export class StippleCloud {
   };
 
   constructor(
-    readonly kind: 'jelly' | 'shoal' | 'decoration',
+    readonly kind: 'jelly' | 'shoal',
     motion: {
       periodS: number;
       squeeze: number;

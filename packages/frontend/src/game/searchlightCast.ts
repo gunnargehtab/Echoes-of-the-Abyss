@@ -1,5 +1,5 @@
 /**
- * Shadows of the player's own models and public stands in High searchlights
+ * Shadows of the player's own models and public stands in the searchlights
  * (docs/art-direction.md, "A hull's shadow on a hull"; #1928, #1927).
  *
  * The ground's shadow is read from its heights (searchlights.ts). A hull is
@@ -16,9 +16,9 @@
  * asks what it drew.
  *
  * - **Limit 2.** What it draws is `CAST_LAYER`, which the batches of the
- *   player's own models put their High cladding on (rosterBatches.ts) and
- *   the opaque standing props join (#1927). A contact's model draws from
- *   Low's template, whole on the canvas, and is in no map.
+ *   player's own models put their cladding on (rosterBatches.ts) and the
+ *   opaque standing props join (#1927). A contact's model is whole on the
+ *   canvas, and is in no map.
  * - **A model knows itself.** The map holds the nearest caster's id beside
  *   its distance, and each instance's cladding carries its own
  *   (`CASTER_ATTRIBUTE`), so a point whose own model is the nearest is lit
@@ -65,7 +65,7 @@ import {
 const SPEC = HIGH_GRAPHICS.SEARCHLIGHT;
 const CAST = HIGH_GRAPHICS.CAST;
 
-/** The layer a lamp draws: own High cladding and solid standing props. */
+/** The layer a lamp draws: own cladding and solid standing props. */
 export const CAST_LAYER = 2;
 
 /**
@@ -285,8 +285,8 @@ export class SearchlightCast {
   }
 
   /**
-   * Hand the readers no shadow and let the target go: a view that leaves
-   * High holds nothing of it, and builds it again with its next beam there.
+   * Hand the readers no shadow and let the target go: the campaign board's
+   * chart holds nothing of it, and the next match's first beam builds it again.
    */
   free(): void {
     this.release();

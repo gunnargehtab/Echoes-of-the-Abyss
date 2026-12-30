@@ -1,10 +1,9 @@
 /**
- * The light the world's own sources scatter in the water, at the High
- * graphics quality (docs/art-direction.md, "Two layers, two laws": a source
- * "may pool on the ground and scatter in the water as a visible volume";
- * #1801).
+ * The light the world's own sources scatter in the water (docs/art-direction.md,
+ * "Two layers, two laws": a source "may pool on the ground and scatter in the
+ * water as a visible volume"; #1801).
  *
- * One pass of the High frame (highFrame.ts), between the world pass and the
+ * One pass of the lit frame (highFrame.ts), between the world pass and the
  * composite: every source (worldLights.ts) is one instanced quad that covers
  * its reach on screen, and each fragment sums the source's light along the
  * part of its sight line that lies inside that reach and in front of the

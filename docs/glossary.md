@@ -448,10 +448,15 @@ Tactical layer · World layer
 - The two halves of the picture since 11 November 2026 (art-direction.md, "Two layers, two laws"). The tactical layer is everything a player reads to command: survey ink, map furniture, public life's field marks and stipple, instruments, agents' marks and lamps, contacts, the scope and the HUD. The world layer is the place it is read in: water, stone, ground, flora, the modelled bodies of public life and the surfaces of every model.
 - Not the Echo Layer, which is the detection system and computes what the tactical layer shows. Not the three-layer ocean either, which is the water column's three bands (three-layer-ocean.md).
 
-Graphics quality
+High · Low
 
-- The renderer a player chooses: Low or High (graphics-standards.md gate 6). Low is the renderer on its counted budgets, a player's choice. High is the lit world layer on a frame-time budget, the default since the owner accepted the High slice whole on 21 December 2026 (#2175).
-- A *quality*, never a tier: Tier is the Echo Layer's word for how well a contact is resolved, and it keeps it.
+- *High* is the name of the game's one graphics standard: every match drawn with the lit world layer, on a frame-time budget (graphics-standards.md gate 6). There is no other and no setting for it.
+- *Low* is the plainer, unlit renderer a player could pick beside it, on counted budgets, until 30 December 2026. A record that says "at Low" means a frame that renderer drew.
+- Each is a graphics *quality*, never a tier: Tier is the Echo Layer's word for how well a contact is resolved, and it keeps it.
+
+Chart (the campaign board's)
+
+- The Rift as the campaign board and the flights to and from a mission draw it: unlit, in one pass (world-map.md §7.6). It is not the sonar scope's flat chart, nor the survey ink.
 
 Target frame · Look work
 

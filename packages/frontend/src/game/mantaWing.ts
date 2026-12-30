@@ -1,6 +1,6 @@
 /**
- * The manta at the High graphics quality (docs/art-direction.md, "A manta
- * shows its belly"; #1867): what its template has that a fish's has not.
+ * The manta (docs/art-direction.md, "A manta shows its belly"; #1867): what its
+ * template has that a fish's has not.
  *
  * The owner's target is a manta seen from below
  * (docs/screenshots/issue-1867/target-manta.jpg): a smooth pale belly with
@@ -28,8 +28,7 @@
  *   off the file once, a vertex at a time. The Lid's own light in the Lid's
  *   token, and no source of the manta's.
  *
- * Nothing here emits and nothing is a mark. Low never builds this template:
- * the manta is not stood there (docs/free-water-slice.md §5).
+ * Nothing here emits and nothing is a mark.
  *
  * TUNABLE until a frame of it is accepted: `HIGH_GRAPHICS.LIFE.MANTA` in
  * packages/shared/src/constants.ts.

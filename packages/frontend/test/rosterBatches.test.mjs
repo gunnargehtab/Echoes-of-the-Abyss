@@ -45,11 +45,11 @@ import { HeadlessWebGLRenderer } from './support/headless.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 
-async function template(key, high = false) {
+async function template(key, own = false) {
   const bytes = readFileSync(new URL(`${slugFor(key)}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const raw = (await new GLTFLoader().parseAsync(stripImages(buffer), '')).scene;
-  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, high);
+  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, own);
 }
 
 const kinds = (e) => Object.values(e).filter((v) => typeof v === 'number');
@@ -388,12 +388,12 @@ function opaqueDraws(...roots) {
 }
 
 describe('a lamp something hides marks nothing (docs/art-direction.md, "Lamp halo — SPEC", #2321)', () => {
-  it('draws every opaque lamp after everything opaque, on every roster model at both qualities', async () => {
-    for (const high of [false, true]) {
+  it('draws every opaque lamp after everything opaque, on every roster model, a contact’s and an own', async () => {
+    for (const own of [false, true]) {
       const batches = new RosterBatches();
       const slugOf = new Map();
       for (const key of ROSTER) {
-        batches.attach(instantiate(await template(key, high)));
+        batches.attach(instantiate(await template(key, own)));
         for (const part of batches.group.children)
           if (!slugOf.has(part)) slugOf.set(part, slugFor(key));
       }
@@ -405,7 +405,7 @@ describe('a lamp something hides marks nothing (docs/art-direction.md, "Lamp hal
       const first = draws.findIndex((draw) => draw.material.stencilWrite);
       const over = draws.slice(first).filter((draw) => !draw.material.stencilWrite);
       const named = over.map((d) => `${slugOf.get(d.object) ?? 'the world'} ${d.material.name}`);
-      const where = high ? "High's templates" : 'Low';
+      const where = own ? 'an own model' : 'a contact';
       assert.equal(
         over.length,
         0,

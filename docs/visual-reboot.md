@@ -26,9 +26,11 @@ The direction is **inhabited darkness**: a drowned public building, Commune-buil
 escorts and freight under a silence order. Close views describe construction and wear;
 home and survey views describe the fleet, the route and the depth. No new neon,
 sunlight, cinematic blur or full-detail enemy fleet is licensed by this decision.
-Since 11 November 2026 a lit world is licensed at the High graphics quality
+Since 11 November 2026 a lit world is licensed
 ([art-direction.md](art-direction.md#two-layers-two-laws)); new neon, sunlight, blur over
-play and the enemy fleet stay refused, and this slice at Low is unchanged.
+play and the enemy fleet stay refused. The prologue is drawn in it since 27 December
+([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-in-the-lit-world)), and this slice stays
+the record of the unlit look before it.
 
 ## 2. Game-design contract
 
@@ -149,7 +151,8 @@ selection and movement, the flight's idle/cruise reading, and refusal of active 
 construction; do not bypass the mission locks.
 
 Hold the existing [graphics gates](graphics-standards.md): gate 6's draw calls and
-400,000 triangles for the whole frame, with props inside their existing reservation. Count at least 240
+400,000 triangles for the whole frame, which bound a match until 30 December 2026, with props
+inside their existing reservation. Count at least 240
 rendered frames per measured station, report both canvases' work and name the GPU.
 Check the non-target path, a palette switch, reduced motion, a ground delta and teardown.
 No phone timing is inferred from a desktop result.
@@ -277,6 +280,10 @@ Allow eleven minutes for the authored clock, and do not run a build during captu
 `readings.json` is marked `complete: true` only after the final control succeeds.
 
 ### Development-study compatibility
+
+*A record: the `?dream-loop=1` study was deleted on 30 December 2026 with the Low graphics
+quality it drew on ([graphics-standards.md](graphics-standards.md) gate 6), so this drive no
+longer runs.*
 
 The [compatibility drive](screenshots/issue-979/compatibility.mjs) repeats tutorial entry
 with `--url 'http://localhost:5173/?dream-loop=1'`, then enters Tend through Campaign.

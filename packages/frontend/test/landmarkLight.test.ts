@@ -8,19 +8,24 @@
  * licence's four bounds, the pools' radius and the shader text each patch
  * lays, the hung fittings' weights, axes and periods laid on the committed
  * file's vertices, the debris's attributes from the file's extras, the sift's
- * caps and its sink-only shape, the collapse
- * sequence starting on a ground change this layer received and never on a
- * first ground that already holds the ruin, and reduced motion holding all
- * four. How it looks is the run-game evidence in docs/screenshots/issue-1637/.
+ * cap and its sink-only shape, the collapse sequence starting on a ground
+ * change this layer received and never on a first ground that already holds the
+ * ruin, and reduced motion holding them all. How it looks is the run-game
+ * evidence in docs/screenshots/issue-1637/.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Color, Group, Mesh, MeshStandardMaterial, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { paintGround, PUBLIC_LANDMARKS, SIM, SORROWGATE_GROUND } from '@echoes/shared';
+import {
+  HIGH_GRAPHICS,
+  paintGround,
+  PUBLIC_LANDMARKS,
+  SIM,
+  SORROWGATE_GROUND,
+} from '@echoes/shared';
 import { PUBLIC_LANDMARK_SPECS, standLandmarks } from '../src/game/environment.ts';
-import { LAMP_ORDER } from '../src/game/lampHaloPass.ts';
 import {
   buildLandmarkTemplate,
   lampCentres,
@@ -32,7 +37,6 @@ import {
 import {
   DIP_WINDOW_BUCKETS,
   FALL_ATTRIBUTE,
-  FALL_SECONDS,
   HANG_AMPLITUDE_M,
   HANG_ATTRIBUTE,
   HANG_PERIOD_S,
@@ -320,7 +324,7 @@ describe('the layer’s sequence', () => {
   const stand = (layer: EnvironmentLayer, terrain: ReturnType<typeof sorrowgate>) =>
     layer.rebuild(terrain, ground);
 
-  it('starts the collapse on the ground change it received, lamps dark, debris down in 4 s', async () => {
+  it('starts the collapse on the ground change it received, lamps dark, and settles', async () => {
     const template = buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate');
     primeLandmarkTemplate(template, 'sorrowgate');
     const lampParts = (layer: EnvironmentLayer) =>
@@ -347,9 +351,13 @@ describe('the layer’s sequence', () => {
         layer.stats().siftMotes,
         SIFT_SITE_CAP.ruined * Math.floor(SIFT_MOTE_CAP / SIFT_SITE_CAP.ruined)
       );
-      layer.tick(10_000);
-      layer.tick(10_000 + FALL_SECONDS * 1000 + BUCKET_MS);
-      assert.equal(layer.collapsing, false, 'the debris is down within 4 s');
+      // The last pieces are down the new wall when §12's clock says they are.
+      const [, downS] = HIGH_GRAPHICS.ARCH_FALL.DEBRIS_S;
+      const downMs = BUCKET_MS + downS * 1000;
+      for (let ms = BUCKET_MS; ms < downMs; ms += 100) layer.tick(ms);
+      assert.equal(layer.collapsing, true);
+      layer.tick(downMs);
+      assert.equal(layer.collapsing, false, `the debris is down by ${downS} s`);
     } finally {
       resetLandmarkModels();
     }
@@ -384,7 +392,7 @@ describe('the layer’s sequence', () => {
     }
   });
 
-  it('stands the arch opaque in both states, and before an own lamp draws (#2321)', async () => {
+  it('stands the arch opaque in both states, so the world pass draws it before any lamp (#2321)', async () => {
     // The registry's props are held to the same in environmentModels.test.ts, which says why.
     primeLandmarkTemplate(
       buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate'),
@@ -398,10 +406,15 @@ describe('the layer’s sequence', () => {
         if (state === 'ruined') collapse(terrain);
         stand(layer, terrain);
         const parts = layer.group.children.filter((child) => child instanceof Mesh);
-        assert.ok(parts.length > 0 && parts.every(({ name }) => name.includes(`:${state}:`)));
+        // Its stones stand ready, unseen, until it comes down in them (#2435).
+        const stones = ({ name }: Mesh) => name.includes(':stones:');
+        if (state === 'intact')
+          assert.ok(parts.some(stones), 'the premise: they are held to it too');
+        const standing = parts.filter((part) => !stones(part));
+        assert.ok(standing.length > 0);
+        assert.ok(standing.every(({ name }) => name.includes(`:${state}:`)));
         for (const part of parts) {
           assert.equal((part.material as Material).transparent, false, `${part.name} blends`);
-          assert.ok(part.renderOrder < LAMP_ORDER, `${part.name} draws among the lamps`);
         }
       }
     } finally {
@@ -409,12 +422,11 @@ describe('the layer’s sequence', () => {
     }
   });
 
-  it('stands a template of High’s own, in the beam, and hands on its lamps till it falls (#2378)', async () => {
-    const scene = await parseArch();
-    const low = buildLandmarkTemplate(scene, SPEC, 'sorrowgate');
-    const high = buildLandmarkTemplate(scene, SPEC, 'sorrowgate', { high: true });
-    primeLandmarkTemplate(low, 'sorrowgate');
-    primeLandmarkTemplate(high, 'sorrowgate', false, true);
+  it('stands in the beam, and hands on its lamps till it falls (#2378)', async () => {
+    primeLandmarkTemplate(
+      buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate'),
+      'sorrowgate'
+    );
     try {
       const layer = new EnvironmentLayer('sorrowgate');
       layer.setLandmarks([ARCH]);
@@ -422,14 +434,10 @@ describe('the layer’s sequence', () => {
       stand(layer, terrain);
       const drawn = () =>
         (layer.group.children as Mesh[])
-          .filter(({ name }) => name.startsWith(ARCH.slug))
+          .filter(({ name, visible }) => visible && name.startsWith(ARCH.slug))
           .map(({ material }) => material as Material);
       const beam = (material: Material) => material.customProgramCacheKey().includes('prop-beam');
-      assert.ok(drawn().length === 4 && drawn().every((m) => !beam(m)), 'Low takes no beam');
-      assert.equal(layer.casters.group.children.length, 0, 'and casts in none');
-
-      layer.setWorldPass(true);
-      stand(layer, terrain);
+      assert.equal(drawn().length, 4);
       const glass = (m: Material) => m.name === 'civic_lamp';
       assert.ok(
         drawn().every((m) => beam(m) !== glass(m)),

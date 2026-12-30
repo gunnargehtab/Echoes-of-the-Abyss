@@ -4,7 +4,7 @@
  * convex crease of the finish over 25 degrees, whole, and along no other
  * side, a 5 cm step included; a fragment knows how far it stands from its nearest
  * edge in metres; it is no lamp and no colour, so the Knights' multiplies the material's own ink
- * and the Consortium's is the grey under its finish; and it is High's alone, on both navies' hulls
+ * and the Consortium's is the grey under its finish; and it is an own model's alone, on both navies' hulls
  * and yards (#2258), but on none of the Consortium's fittings. The runner draws nothing, so what is
  * held is the geometry and who wears it. A frame through run-game holds the program.
  */
@@ -99,12 +99,12 @@ function reads(geometry: BufferGeometry, place: readonly [number, number, number
 const drawn = (distance: number): number => Math.min(distance, RULE.halfM);
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
-async function template(key: RosterModelKey, high: boolean): Promise<Mesh[]> {
+async function template(key: RosterModelKey, own: boolean): Promise<Mesh[]> {
   const bytes = readFileSync(new URL(`${slugFor(key)}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const { scene } = await new GLTFLoader().parseAsync(buffer as ArrayBuffer, '');
   const meshes: Mesh[] = [];
-  buildTemplate(scene, key, 'standard', ACTIVE_PALETTE, high).root.traverse((o) => {
+  buildTemplate(scene, key, 'standard', ACTIVE_PALETTE, own).root.traverse((o) => {
     if (o instanceof Mesh) meshes.push(o);
   });
   return meshes;
@@ -248,28 +248,28 @@ describe('who wears an edge', () => {
     assert.equal(navyEdge('pelagia', 'chitin_hull'), null);
   });
 
-  it('is a hull at High: its alloy, crystal and stone tables, no lamp, no other finish, and Low untouched', async () => {
+  it('is on an own hull’s alloy, crystal and stone tables, on no lamp, no other finish and no contact', async () => {
     const key = { unit: UnitKind.Clarion, faction: Faction.Hadron };
-    const [low, high] = [await template(key, false), await template(key, true)];
-    assert.deepEqual(high.map(named), low.map(named), 'an edge split a material into two draws');
-    const worn = high.filter((mesh) => mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE));
+    const [contact, own] = [await template(key, false), await template(key, true)];
+    assert.deepEqual(own.map(named), contact.map(named), 'an edge split a material into two draws');
+    const worn = own.filter((mesh) => mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE));
     assert.deepEqual(worn.map(named).sort(), ['satin_alloy', 'satin_crystal', 'satin_table']);
-    high.forEach((mesh, i) => {
+    own.forEach((mesh, i) => {
       const material = mesh.material as MeshStandardMaterial;
       const edged = worn.includes(mesh);
       assert.equal(material.userData.groundEdge, edged ? true : undefined, material.name);
       assert.equal(material.customProgramCacheKey().includes(':ground-edge'), edged, material.name);
       // Gate 4: the ink is the recolour's. Gate 3: so is the light.
-      const plain = low[i]!.material as MeshStandardMaterial;
+      const plain = contact[i]!.material as MeshStandardMaterial;
       assert.deepEqual(material.color, plain.color, `${material.name} changed its ink`);
       assert.equal(material.emissiveIntensity, plain.emissiveIntensity);
-      assert.equal(low[i]!.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false);
+      assert.equal(contact[i]!.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false);
       assert.doesNotMatch(plain.customProgramCacheKey(), /ground-edge/);
       const triangles = (one: Mesh): number =>
         (one.geometry.index ?? one.geometry.getAttribute('position')).count / 3;
-      assert.equal(triangles(mesh), triangles(low[i]!), `${material.name} gained a triangle`);
+      assert.equal(triangles(mesh), triangles(contact[i]!), `${material.name} gained a triangle`);
     });
-    assert.ok(high.some((mesh) => (mesh.material as MeshStandardMaterial).emissive.getHex() !== 0));
+    assert.ok(own.some((mesh) => (mesh.material as MeshStandardMaterial).emissive.getHex() !== 0));
   });
 
   it("is a Knights yard's too, three and a third times as wide on the opening base (#2258)", async () => {
@@ -279,11 +279,15 @@ describe('who wears an edge', () => {
       [StructureKind.Refinery, 1],
     ] as const) {
       const key = { structure, faction: Faction.Hadron };
-      const [low, high] = [await template(key, false), await template(key, true)];
-      assert.deepEqual(high.map(named), low.map(named), 'an edge split a material into two draws');
-      for (const mesh of low)
+      const [contact, own] = [await template(key, false), await template(key, true)];
+      assert.deepEqual(
+        own.map(named),
+        contact.map(named),
+        'an edge split a material into two draws'
+      );
+      for (const mesh of contact)
         assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false, named(mesh));
-      for (const mesh of high) {
+      for (const mesh of own) {
         const name = named(mesh);
         const edge = NAVY_EDGES.hadron![name];
         assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), edge !== undefined, name);
@@ -305,16 +309,20 @@ describe('who wears an edge', () => {
     }
   });
 
-  it("is every plate of the Consortium's, hull or yard, at High and at no other quality", async () => {
+  it("is every plate of the Consortium's, hull or yard, and on no contact", async () => {
     for (const key of [
       { unit: UnitKind.Corvette, faction: Faction.Bathyarch },
       { structure: StructureKind.Foundry, faction: Faction.Bathyarch },
     ]) {
-      const [low, high] = [await template(key, false), await template(key, true)];
-      assert.deepEqual(high.map(named), low.map(named), 'an edge split a material into two draws');
-      for (const mesh of low)
+      const [contact, own] = [await template(key, false), await template(key, true)];
+      assert.deepEqual(
+        own.map(named),
+        contact.map(named),
+        'an edge split a material into two draws'
+      );
+      for (const mesh of contact)
         assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false, named(mesh));
-      for (const mesh of high) {
+      for (const mesh of own) {
         const plate = NAVY_EDGES.bathyarch![named(mesh)] !== undefined;
         assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), plate, named(mesh));
         const program = (mesh.material as MeshStandardMaterial).customProgramCacheKey();

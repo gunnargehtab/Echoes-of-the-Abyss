@@ -29,6 +29,7 @@ import {
   SURVEY_WIDTH_PX,
   surveyCellClasses,
   surveyCellTexture,
+  type SurveyInkMode,
 } from '../src/game/surveyInk.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 
@@ -80,7 +81,7 @@ describe('survey ink lines', () => {
     // isobath was a distance to a depth level, taken off a floor the shader
     // read, so a shader that reads no floor can draw none, in any mode.
     for (const drawn of [false, true]) {
-      for (const mode of ['ground', 'overlay', 'carrier'] as const) {
+      for (const mode of ['overlay', 'carrier'] as const) {
         const material = new MeshBasicMaterial();
         const cells = surveyCellTexture(oneCell, surveyCellClasses(oneCell));
         installSurveyInk(material, oneCell, cells, drawn, mode);
@@ -106,10 +107,9 @@ describe('survey ink lines', () => {
 
 describe('survey ink shader', () => {
   /**
-   * The High graphics quality splits the ink from its ground
-   * (docs/art-direction.md, "Two layers, two laws"): the tactical layer's
-   * strokes are drawn over ground the lit world pass drew, and the lit ground
-   * carries none. The Low quality's patch is the one every build drew.
+   * The ink is split from its ground (docs/art-direction.md, "Two layers, two
+   * laws"): the tactical layer's strokes are drawn over ground the lit world
+   * pass drew, and the lit ground carries none.
    */
   describe('the modes (#1801)', () => {
     const terrain: TerrainPayload = {
@@ -120,51 +120,33 @@ describe('survey ink shader', () => {
       floor: [1000],
       ceiling: [0],
     };
-    const compile = (mode?: 'ground' | 'overlay' | 'carrier') => {
+    const compile = (mode: SurveyInkMode) => {
       const material = new MeshBasicMaterial();
       const cells = surveyCellTexture(terrain, surveyCellClasses(terrain));
-      if (mode === undefined) installSurveyInk(material, terrain, cells);
-      else installSurveyInk(material, terrain, cells, false, mode);
+      installSurveyInk(material, terrain, cells, false, mode);
       const shader = { ...ShaderLib.basic, uniforms: {} as Record<string, unknown> };
       material.onBeforeCompile(shader as never, {} as never);
       return { material, shader };
     };
-    const MIX = 'surveyDecode( mix( surveyEncode( diffuseColor.rgb ), uSurveyInk, ink ) )';
     const STROKE = 'float ink = max( border';
 
-    it('mixes the strokes into its own ground by default, as Low always has', () => {
-      const byDefault = compile();
-      const ground = compile('ground');
-      assert.equal(byDefault.shader.fragmentShader, ground.shader.fragmentShader);
-      assert.equal(byDefault.material.customProgramCacheKey(), 'survey-ink');
-      assert.ok(ground.shader.fragmentShader.includes(MIX));
-      assert.ok(!ground.shader.fragmentShader.includes('discard'));
-      assert.ok(
-        ground.shader.fragmentShader.includes('#include <fog_fragment>'),
-        'fogged as ground'
-      );
-    });
-
-    it('draws the same strokes alone as an overlay, swimming out by coverage', () => {
-      const ground = compile('ground');
+    it('draws the strokes alone as an overlay, swimming out by coverage', () => {
       const overlay = compile('overlay');
       assert.equal(overlay.material.customProgramCacheKey(), 'survey-ink-overlay');
-      // The stroke's coverage is the ground mode's, to the character.
-      const stroke = (source: string) =>
-        source.slice(source.indexOf(STROKE), source.indexOf(';', source.indexOf(STROKE)) + 1);
-      assert.ok(stroke(ground.shader.fragmentShader).includes('coast *'));
-      assert.equal(stroke(overlay.shader.fragmentShader), stroke(ground.shader.fragmentShader));
-      assert.ok(!overlay.shader.fragmentShader.includes(MIX), 'it has no ground to mix into');
+      assert.ok(overlay.shader.fragmentShader.includes(STROKE));
       assert.ok(overlay.shader.fragmentShader.includes('if ( ink <= 0.0 ) discard;'));
-      // The ink's own colour at the stroke's coverage: the canvas blends
-      // encoded, which is the ground mode's mix.
-      assert.ok(
-        overlay.shader.fragmentShader.includes(
-          'diffuseColor = vec4( surveyDecode( uSurveyInk ), ink );'
-        )
-      );
-      // Mixed toward the water's colour, a far stroke would paint Low's water
-      // over the lit world's: it fades by alpha instead.
+      // The ink's own colour at the stroke's coverage, which the canvas blends
+      // encoded. It is all the patch writes, over the material's opening line:
+      // the ground is another pass's, so there is none here to mix into.
+      const writes = [
+        ...overlay.shader.fragmentShader.matchAll(/\bdiffuseColor(?:\.\w+)? [-+*/]?= ([^;]*);/g),
+      ].map(([, value]) => value);
+      assert.deepEqual(writes, [
+        'vec4( diffuse, opacity )',
+        'vec4( surveyDecode( uSurveyInk ), ink )',
+      ]);
+      // Mixed toward the water's colour, a far stroke would paint that colour
+      // over the lit world's own water: it fades by alpha instead.
       assert.ok(!overlay.shader.fragmentShader.includes('#include <fog_fragment>'));
       assert.ok(
         overlay.shader.fragmentShader.includes(
@@ -175,7 +157,7 @@ describe('survey ink shader', () => {
 
     it('fades an overlay stroke by the water over the ground it lies on (#1891)', () => {
       // docs/map-visuals.md §4, rule 6: ink fades into the water like the
-      // ground it lies on. At High the ground takes the column over it
+      // ground it lies on. The ground takes the column over it
       // (water.ts `waterColumnDensity`), so the overlay takes the same one,
       // off the fog chunk's own depth: the owner's call on 22 November 2026.
       const overlay = compile('overlay');
@@ -194,10 +176,8 @@ describe('survey ink shader', () => {
       // 0 until a view writes one, which is every shipped map: no fade.
       const uniforms = overlay.shader.uniforms as { uSurveyColumn?: { value: number } };
       assert.equal(uniforms.uSurveyColumn?.value, 0);
-      // Low's ink, and the lit ground's carrier, read none.
-      for (const mode of ['ground', 'carrier'] as const) {
-        assert.ok(!compile(mode).shader.fragmentShader.includes('uSurveyColumn'), mode);
-      }
+      // The lit ground's carrier reads none.
+      assert.ok(!compile('carrier').shader.fragmentShader.includes('uSurveyColumn'));
     });
 
     it('carries the varyings and the encode pair for a lit ground, and draws no stroke', () => {
@@ -226,7 +206,7 @@ describe('survey ink shader', () => {
     const compile = (drawn: boolean) => {
       const material = new MeshBasicMaterial();
       const cells = surveyCellTexture(terrain, surveyCellClasses(terrain));
-      installSurveyInk(material, terrain, cells, drawn);
+      installSurveyInk(material, terrain, cells, drawn, 'overlay');
       const shader = { ...ShaderLib.basic, uniforms: {} as Record<string, unknown> };
       material.onBeforeCompile(shader as never, {} as never);
       return { material, shader };
@@ -243,7 +223,7 @@ describe('survey ink shader', () => {
       assert.match(shader.fragmentShader, /coastSound \? surveyLine/);
       assert.match(shader.fragmentShader, /water && surveyFieldSound\( borderGrad/);
       assert.doesNotMatch(shader.fragmentShader, /surveyEdge\( here/);
-      assert.equal(material.customProgramCacheKey(), 'survey-ink-drawn');
+      assert.equal(material.customProgramCacheKey(), 'survey-ink-drawn-overlay');
     });
 
     it('leaves every other ground drawing its coasts on the cell edges', () => {
@@ -251,7 +231,7 @@ describe('survey ink shader', () => {
       assert.match(shader.fragmentShader, /surveyEdge\( here/);
       assert.doesNotMatch(shader.fragmentShader, /vSurveyCoast/);
       assert.doesNotMatch(shader.vertexShader, /surveyCoast/);
-      assert.equal(material.customProgramCacheKey(), 'survey-ink');
+      assert.equal(material.customProgramCacheKey(), 'survey-ink-overlay');
     });
   });
 });

@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PlaneGeometry } from 'three';
+import { BoxGeometry, PlaneGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   GLOW_FACTOR_MAX,
@@ -212,5 +212,21 @@ describe('lamp sites: the connected lights a lamp mesh holds', () => {
     assert.ok(close(sites[1]!.box.max.x - sites[1]!.box.min.x, 2));
     assert.equal(lampSiteParts(geometry), lampSiteParts(geometry), 'cached per geometry');
     assert.equal(lampSites(geometry).length, 2, 'the spheres agree');
+  });
+
+  it('finds disconnected lamps inside one merged indexed or flat mesh', () => {
+    const a = new BoxGeometry(2, 2, 2).translate(-10, 0, 0);
+    const b = new BoxGeometry(2, 2, 2).translate(10, 0, 0);
+    const merged = mergeGeometries([a, b]);
+    assert.ok(merged);
+    for (const geometry of [merged, merged.toNonIndexed()]) {
+      const sites = lampSites(geometry);
+      assert.equal(sites.length, 2);
+      assert.deepEqual(
+        sites.map((s) => s.center.x).sort((p, q) => p - q),
+        [-10, 10]
+      );
+      assert.equal(lampSites(geometry), sites, 'lamp topology was rebuilt');
+    }
   });
 });

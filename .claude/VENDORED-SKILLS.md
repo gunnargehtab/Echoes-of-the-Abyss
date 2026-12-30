@@ -360,8 +360,8 @@ Recorded so the next search does not repeat this one.
 - **`threejs-lighting`** (`cloudai-x/threejs-skills`), checked for #974 at
   `f3a21972` against `b1c6230`, and again for #1450 at `16c77f45` against
   `0e18186`. The client still builds one `AmbientLight`, two `DirectionalLight`s and
-  one `PMREMGenerator`, plus a `PointLight` in the development-only Dream Loop
-  study, and `grep -rE 'castShadow|receiveShadow|shadowMap' packages/frontend/src`
+  one `PMREMGenerator`, and
+  `grep -rE 'castShadow|receiveShadow|shadowMap' packages/frontend/src`
   still finds nothing, because the shared rig adds no shadows. The rest — shadows,
   hemisphere and point lights — belongs to the two `tools/hull-renders` rigs, which
   are not a gate. The r186 rewrite's IBL recipe still keeps only `.texture` from
@@ -371,8 +371,8 @@ Recorded so the next search does not repeat this one.
   ship and r187 does (#1804). Revisit if a production shadow map or a new runtime
   light type lands.
 - **`threejs-shaders`** (same upstream and checks). It passes the import half by
-  more than it did: at `16c77f45` the client builds ten `ShaderMaterial`s outside
-  the Dream Loop study, patches built-in materials through `onBeforeCompile` at nine
+  more than it did: at `16c77f45` the client builds ten `ShaderMaterial`s, a
+  since-deleted study's apart, patches built-in materials through `onBeforeCompile` at nine
   sites and rewrites three's global fog chunks in
   `packages/frontend/src/game/water.ts`. At `b1c6230` it failed the half that earns
   context, with no `customProgramCacheKey`, an `output_fragment` chunk and WebGL1

@@ -53,6 +53,7 @@ import { MissionLog } from './MissionLog.tsx';
 import { MissionPanel } from './MissionPanel.tsx';
 import { watchPanels, type PanelWatch } from './panelRects.ts';
 import { MissionResult } from './MissionResult.tsx';
+import { NoLight } from './NoLight.tsx';
 import { SkirmishOrders, harvestRow, sameHarvestRow, type HarvestRow } from './SkirmishOrders.tsx';
 import { StripReadouts } from './StripReadouts.tsx';
 import type { ReadoutBox } from './readouts.ts';
@@ -520,13 +521,16 @@ export function GameCanvas({
           perspectiveHost === null ||
           !perspective.mount(perspectiveHost, harness?.glRenderer, harness?.environment)
         ) {
-          // No WebGL, no world. Say so rather than leaving a black screen
-          // wearing a working HUD — and take no seat in a match this device
-          // cannot render.
+          // No WebGL, or none that can draw the lit world, is no world. Say so
+          // rather than leaving a black screen wearing a working HUD — and take
+          // no seat in a match this device cannot render.
           setGlFailed(true);
           return;
         }
       }
+      // A context lost from here on may come back unable to draw a match (gate 6),
+      // and one lost after that may come back able.
+      perspective.onRestored = (drawsMatches) => setGlFailed(!drawsMatches);
       perspective.setActive(true);
 
       const activeRenderer = new EchoRenderer(
@@ -612,8 +616,15 @@ export function GameCanvas({
       // other state by seconds on a resume; unknown is not unlocked (#1693).
       if (missionId !== undefined) activeRenderer.awaitMissionView();
       await activeRenderer.init(host, glassHostRef.current ?? undefined);
-      if (cancelled) {
+      // Asked again before the room is: a display that failed while the HUD was
+      // starting takes no seat, as one refused at the mount takes none.
+      if (cancelled || !perspective.drawsMatches) {
         activeRenderer.destroy();
+        if (!cancelled) {
+          // The way in ends here, so a display mended later has no match to go back to.
+          perspective.onRestored = null;
+          setGlFailed(true);
+        }
         return;
       }
       renderer = activeRenderer;
@@ -897,9 +908,6 @@ export function GameCanvas({
         // The lamp halo's toggle (art-direction.md "Lamp halo — SPEC"): the
         // view runs its capability check on the way on and may refuse.
         perspective.setLampHalos(settings.lampHalos);
-        // The Graphics quality (graphics-standards.md gate 6): the view runs
-        // its capability check on the way to High and may refuse.
-        perspective.setGraphicsQuality(settings.graphicsQuality);
         activeRenderer.setEdgeScroll(settings.edgeScroll);
         applyScale(settings.uiScale);
       };
@@ -973,6 +981,7 @@ export function GameCanvas({
       clientRef.current = null;
       renderer?.destroy();
       rendererRef.current = null;
+      if (perspectiveRef.current !== null) perspectiveRef.current.onRestored = null;
       // A borrowed world view goes back with the session's state taken off it;
       // a view built for this match goes with the match.
       if (worldClaim !== null) {
@@ -1024,28 +1033,6 @@ export function GameCanvas({
   }, []);
 
   const live = status === 'connected';
-  /**
-   * The esc menu is up. Not on the press alone: React draws a key press ahead
-   * of a message still waiting its turn, so `Esc` on the heels of the join drew
-   * the menu under "Listening…" until the join was drawn too.
-   */
-  const menuUp = live && menuOpen;
-
-  /**
-   * While the esc menu is up, the water cannot hear the keyboard (§9.5). The
-   * renderer holds the window-level key listeners, so it is the one that has
-   * to stop listening; pointer input dies on the menu's own glass, and the
-   * renderer additionally ends any drag a pointer capture would have carried
-   * through it. The DOM half goes `inert` so Tab cannot walk under the glass
-   * onto a live button — the property rather than the attribute, because
-   * React 18 has no boolean `inert`. At mount both refs are still null and
-   * both halves start with the flag down, which agrees with `menuUp`'s
-   * initial state.
-   */
-  useEffect(() => {
-    rendererRef.current?.setMenuOpen(menuUp);
-    if (underRef.current !== null) underRef.current.inert = menuUp;
-  }, [menuUp]);
 
   /**
    * The panels again once a new UI scale is on them: they scale by a CSS
@@ -1103,6 +1090,38 @@ export function GameCanvas({
    * a seat resumed into a match already over it comes well after the ending.
    */
   const resultUp = live && !ashore && phase === MatchPhase.Ended;
+  /** The display cannot draw the match (§14). A result needs no water behind it. */
+  const undrawn = glFailed && !resultUp;
+  /** Cut off from a room once joined: the overlay below says what is left of the seat. */
+  const cutOff =
+    status === 'reconnecting' || status === 'closed' || (status === 'error' && joinFailed === null);
+  /**
+   * The notice of that display is up. A result outranks it, and so does being
+   * cut off: a seat can be neither kept by a reload nor given up on a dead line.
+   */
+  const unseen = undrawn && !cutOff;
+  /**
+   * The esc menu is up. Not on the press alone: React draws a key press ahead
+   * of a message still waiting its turn, so `Esc` on the heels of the join drew
+   * the menu under "Listening…" until the join was drawn too.
+   */
+  const menuUp = live && menuOpen && !unseen;
+  /**
+   * While the esc menu is up, or the match goes undrawn, the water cannot hear
+   * the keyboard (§9.5). The renderer holds the window-level key listeners, so it
+   * is the one that has to stop listening; pointer input dies on the menu's own
+   * glass, and the renderer additionally ends any drag a pointer capture would
+   * have carried through it. The DOM half goes `inert` so Tab cannot walk under
+   * the glass onto a live button — the property rather than the attribute,
+   * because React 18 has no boolean `inert`. At mount both refs are still null
+   * and both halves start with the flag down, which agrees with its initial
+   * state.
+   */
+  const covered = menuUp || undrawn;
+  useEffect(() => {
+    rendererRef.current?.setMenuOpen(covered);
+    if (underRef.current !== null) underRef.current.inert = covered;
+  }, [covered]);
 
   /**
    * A result outranks chrome: the menu steps aside as one comes up, so the
@@ -1143,6 +1162,8 @@ export function GameCanvas({
    * two still standing, and a resignation decides the match (§9.5).
    */
   const seated = lobby?.players.length ?? 0;
+  /** A match under way that this commander's leaving would end (§9.5). */
+  const leavingDecides = skirmish && phase === MatchPhase.Playing && seated === 2;
 
   return (
     <div
@@ -1287,9 +1308,10 @@ export function GameCanvas({
           )}
         </div>
       </DressContext.Provider>
-      {/* Above everything it made inert. It never coexists with the notice
+      {/* Above everything it made inert. It never coexists with a notice
           below: a signal that is not 'connected' closes the menu and refuses to
-          open it, and a joined player's wait stands aside for it. */}
+          open it, and so does a display that cannot draw the match, while a
+          joined player's wait stands aside for it. */}
       {menuUp && (
         // The seat's own glass, as the console's round it; the port's in the
         // ready room, where the seat changes with every card a commander
@@ -1303,27 +1325,18 @@ export function GameCanvas({
             ended={phase === MatchPhase.Ended}
             onResume={() => setMenuOpen(false)}
             onExit={exit}
-            {...(skirmish && phase === MatchPhase.Playing && seated === 2
-              ? { onResign: resign }
-              : {})}
+            {...(leavingDecides ? { onResign: resign } : {})}
           />
         </DressContext.Provider>
       )}
-      {glFailed && (
-        <div className="game-overlay">
-          <GlassBacking shade small />
-          <h2>No light in the water</h2>
-          <p>
-            Your browser could not start the 3D view the game draws the water with. Turning on
-            hardware acceleration in the browser&apos;s settings, or opening the game in another
-            browser, usually fixes it.
-          </p>
-          <button type="button" className="game-overlay-back" onClick={exit}>
-            Return to port
-          </button>
-        </div>
+      {unseen && (
+        <NoLight
+          seated={live && phase === MatchPhase.Playing}
+          decides={leavingDecides}
+          onExit={exit}
+        />
       )}
-      {(!live || (waiting && !menuUp)) && !glFailed && (
+      {(!live || (waiting && !menuUp)) && !unseen && (
         // The menu is a player's way out of a wait, so the notice stands aside
         // for it. A travelled entry waiting on its room holds the frame the travel
         // ended on (docs/world-map.md §7.6 step 3): the wait is a caption at

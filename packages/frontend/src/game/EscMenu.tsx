@@ -44,6 +44,16 @@ export interface EscMenuProps {
   onResign?(): void;
 }
 
+/**
+ * What leaving a match under way costs, in the words the menu and the notice of
+ * a display that fails in one share (§9.5, NoLight.tsx): where it decides the
+ * match, a skirmish of two commanders, and anywhere else.
+ */
+export const LEAVING = {
+  DECIDES: 'Leaving ends the match as your loss, and you will not see the result.',
+  OTHERWISE: 'A seat left on purpose is not held, and you will not see how the match ends.',
+} as const;
+
 /** Which face the menu is showing. Esc steps back the way it came (§9.5). */
 type View = 'root' | 'settings' | 'controls';
 
@@ -222,9 +232,7 @@ export function EscMenu({ ended, onResume, onExit, onResign }: EscMenuProps) {
                       seated and one already beaten it ends the match too, and
                       the client cannot tell that from three still standing. So
                       that line claims only what holds either way. */}
-                  {resignable
-                    ? 'Leaving ends the match as your loss, and you will not see the result. Resign shows it.'
-                    : 'A seat left on purpose is not held, and you will not see how the match ends.'}
+                  {resignable ? `${LEAVING.DECIDES} Resign shows it.` : LEAVING.OTHERWISE}
                 </p>
                 <button
                   type="button"
