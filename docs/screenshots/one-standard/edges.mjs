@@ -1,6 +1,7 @@
 /**
  * The notice of a display that fails, where a reload would keep nothing: the ready room, and a lost
- * signal. Then a launch from the campaign board after the display failed under it.
+ * signal. Then a display that mends itself, and a launch from the campaign board after the display
+ * failed under it.
  *
  *   node docs/screenshots/one-standard/edges.mjs <dir> [<url>]
  *
@@ -28,13 +29,13 @@ const open = async (path = '') => {
   await page.goto(url + path);
   return page;
 };
-/** Lose the context, and give it back unable to draw a match. The next context asks as any does. */
-const fail = (page) =>
-  page.evaluate(async () => {
+/** Lose the context, and give it back able to draw a match or not. The next context asks as any does. */
+const lose = (page, able) =>
+  page.evaluate(async (able) => {
     const { prototype } = WebGL2RenderingContext;
     const real = prototype.getExtension;
     prototype.getExtension = function (name) {
-      return name === 'EXT_color_buffer_float' ? null : real.call(this, name);
+      return name === 'EXT_color_buffer_float' && !able ? null : real.call(this, name);
     };
     const canvas = document.querySelector('.perspective-host canvas, .world-backdrop canvas');
     const context = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
@@ -43,7 +44,9 @@ const fail = (page) =>
     context.restoreContext();
     await new Promise((done) => setTimeout(done, 400));
     prototype.getExtension = real;
-  });
+  }, able);
+const fail = (page) => lose(page, false);
+const mend = (page) => lose(page, true);
 const heading = (page, name) => page.getByRole('heading', { name });
 const buttons = async (page) =>
   (await page.locator('.game-overlay button').allInnerTexts()).map((name) => name.toLowerCase());
@@ -80,8 +83,17 @@ try {
     execSync(`kill -CONT ${server}`);
   }
   await heading(page, NOTICE).waitFor({ timeout: 30_000 });
-  await page.context().close();
   console.log('a lost signal takes the place of the notice, and gives it back');
+
+  // A display that gets its graphics back whole needs no reload.
+  await mend(page);
+  await heading(page, NOTICE).waitFor({ state: 'detached', timeout: 30_000 });
+  assert.equal(await page.evaluate(() => document.querySelector('.game-under').inert), false);
+  await page.waitForFunction(() => window.__perspectiveProbe().high.on, null, { timeout: 30_000 });
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${out}/mended.png` });
+  await page.context().close();
+  console.log('the notice goes once the display can draw the match again');
 
   // The board is unlit, so a display can fail under it unsaid. The launch asks a context of its own.
   page = await open();

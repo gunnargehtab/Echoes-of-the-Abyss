@@ -528,8 +528,9 @@ export function GameCanvas({
           return;
         }
       }
-      // A context lost from here on may come back unable to draw a match (gate 6).
-      perspective.onRefused = () => setGlFailed(true);
+      // A context lost from here on may come back unable to draw a match (gate 6),
+      // and one lost after that may come back able.
+      perspective.onRestored = (drawsMatches) => setGlFailed(!drawsMatches);
       perspective.setActive(true);
 
       const activeRenderer = new EchoRenderer(
@@ -619,7 +620,11 @@ export function GameCanvas({
       // starting takes no seat, as one refused at the mount takes none.
       if (cancelled || !perspective.drawsMatches) {
         activeRenderer.destroy();
-        if (!cancelled) setGlFailed(true);
+        if (!cancelled) {
+          // The way in ends here, so a display mended later has no match to go back to.
+          perspective.onRestored = null;
+          setGlFailed(true);
+        }
         return;
       }
       renderer = activeRenderer;
@@ -976,7 +981,7 @@ export function GameCanvas({
       clientRef.current = null;
       renderer?.destroy();
       rendererRef.current = null;
-      if (perspectiveRef.current !== null) perspectiveRef.current.onRefused = null;
+      if (perspectiveRef.current !== null) perspectiveRef.current.onRestored = null;
       // A borrowed world view goes back with the session's state taken off it;
       // a view built for this match goes with the match.
       if (worldClaim !== null) {

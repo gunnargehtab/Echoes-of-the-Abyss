@@ -92,6 +92,7 @@ agree on it. The flash, the front, the gas and the silt are the same.
 
 - **Where a reload would keep nothing, none is offered.** The ready room holds no seat for one, so the notice there is the
   first one, with Return to port alone. A lost signal's own notice takes the place of this one until the signal is back.
+- **A display that gets its graphics back whole takes the notice down**, and the match is drawn again.
 - **A mission launched after the display failed under the board** is drawn by a view of its own, and opens on the fleet.
 
 ![Settings: the Sight column ends at Lamp halos and Edge scrolling, with no graphics row](settings.jpg)

@@ -244,6 +244,14 @@ async function spoilDisplay(world: Mounted): Promise<void> {
   await world.settle();
 }
 
+/** It loses them once more, and this time gets back a context that can. */
+async function mendDisplay(world: Mounted): Promise<void> {
+  world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+  world.gl.extensionNames.add('EXT_color_buffer_float');
+  world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+  await world.settle();
+}
+
 /** Hand the shell a whole match, the way the room does on join. */
 async function joinMatch(world: Mounted): Promise<void> {
   const terrain = cannedTerrain();
@@ -539,9 +547,46 @@ describe('the shell: booting', () => {
         await world.settle();
         assert.ok(shows(world.tree, 'No light in the water'));
         assert.equal(world.net.calls.length, 0, 'nor after it');
+        // The way in ended there, so a display that is mended has no match to go back to.
+        await mendDisplay(world);
+        assert.ok(shows(world.tree, 'No light in the water'), 'and the way out stays');
       } finally {
         await world.unmount();
       }
+    }
+  });
+
+  it('takes that notice down once the display can draw the match again (§14)', async () => {
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Playing)(world);
+      await world.settle();
+      await spoilDisplay(world);
+      assert.ok(standing(world).notice && standing(world).inert, 'the premise: it is up');
+      const { frames } = world.gl.ledger;
+      await mendDisplay(world);
+      assert.equal(standing(world).notice, false);
+      assert.equal(standing(world).inert, false, 'the HUD answers again');
+      pumpAnimationFrames();
+      assert.ok(world.gl.ledger.frames > frames, 'and the match is drawn');
+    } finally {
+      await world.unmount();
+    }
+
+    // Mended before the HUD is up, it goes on to the room as if nothing had been wrong.
+    let start!: () => void;
+    const slow = await mount({ slowHud: new Promise((resolve) => (start = resolve)) });
+    try {
+      await spoilDisplay(slow);
+      assert.ok(shows(slow.tree, 'No light in the water'), 'the premise: it is up');
+      await mendDisplay(slow);
+      start();
+      await slow.settle();
+      assert.equal(slow.net.calls.length, 1, 'the room is asked');
+      assert.equal(shows(slow.tree, 'No light in the water'), false, 'with nothing over it');
+    } finally {
+      await slow.unmount();
     }
   });
 

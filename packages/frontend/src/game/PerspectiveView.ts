@@ -1035,11 +1035,12 @@ export class PerspectiveView {
   /** Whether the canvas has lost its context, and nothing can be drawn. */
   private contextLost = false;
   /**
-   * Told when this display turns out not to draw the frame a match is
-   * (`HighFrame.refusal`): a restored context may refuse what the lost one gave.
-   * One that refuses from the start is never mounted (`mount`).
+   * Told each time a lost context comes back, and whether the display can draw a
+   * match on it (`drawsMatches`): one may refuse what the lost one gave, and the
+   * next may give it again. A display that refuses from the start is never
+   * mounted (`mount`).
    */
-  onRefused: (() => void) | null = null;
+  onRestored: ((drawsMatches: boolean) => void) | null = null;
   /** The skins of the session a launch is on its way to (`prepareGround`), or null. */
   private ahead: SkinsAhead | null = null;
   /** Skins this view shaded whole on a held frame since it was built, for the probe. */
@@ -1290,6 +1291,7 @@ export class PerspectiveView {
     if (this.haloWanted) this.setLampHalos(true, true);
     this.setChromaticSplit(this.splitWanted);
     this.applyLight();
+    this.onRestored?.(this.drawsMatches);
   };
 
   /**
@@ -1944,11 +1946,9 @@ export class PerspectiveView {
     if (renderer === null || this.contextLost) return;
     const was = this.high.on;
     if (this.charting) this.high.disable();
-    else if (!this.high.enable(renderer)) {
-      // Only a restored context can (`mount`), and nothing is drawn in its place.
-      this.onRefused?.();
-      return;
-    }
+    // A restored context can refuse, and then nothing is drawn in the match's
+    // place: `onRestored` tells the host.
+    else if (!this.high.enable(renderer)) return;
     // The backdrop is the chart's water; a lit frame's composite adds its own.
     this.backdrop.mesh.visible = !this.high.on;
     // Two reasons to stand the scene again: the light has just come on or gone

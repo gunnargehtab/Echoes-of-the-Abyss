@@ -1489,14 +1489,14 @@ describe('renderer smoke test: the conn view', () => {
       // And one that could until its context was lost tells its host, once.
       const world = await boot();
       try {
-        let refused = 0;
-        world.conn.onRefused = () => refused++;
+        const told: boolean[] = [];
+        world.conn.onRestored = (drawsMatches) => told.push(drawsMatches);
         world.frame(2);
         world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
-        assert.equal(refused, 0, 'a lost context has refused nothing yet');
+        assert.deepEqual(told, [], 'a lost context has refused nothing yet');
         take(world.gl);
         world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
-        assert.equal(refused, 1, why);
+        assert.deepEqual(told, [false], why);
       } finally {
         world.teardown();
       }
@@ -2020,8 +2020,8 @@ describe('renderer smoke test: the water', () => {
     const clock = mock.method(performance, 'now', () => now);
     const world = await boot();
     const { gl, conn } = world;
-    let refused = 0;
-    conn.onRefused = () => refused++;
+    const told: boolean[] = [];
+    conn.onRestored = (drawsMatches) => told.push(drawsMatches);
     try {
       const lit = () =>
         (globalThis as unknown as { window: Probes }).window.__perspectiveProbe().high;
@@ -2064,16 +2064,17 @@ describe('renderer smoke test: the water', () => {
         assert.deepEqual(standing(), whole, when);
         assert.ok(lit().groundBytes > 0, `${when}: the lit ground's pixels`);
       }
-      assert.equal(refused, 0, 'a lost context asked for a frame has refused none');
+      assert.deepEqual(told, [true, true, true], 'each restore told once, and no loss');
 
       lose();
       restore(1);
       assert.equal(lit().on, false);
-      assert.equal(refused, 1, 'a restored context that cannot draw it says so');
+      assert.equal(told.at(-1), false, 'a restored context that cannot draw it says so');
       lose();
       restore();
       assert.equal(lit().on, true);
       assert.deepEqual(standing(), whole, 'and one that takes it again');
+      assert.equal(told.at(-1), true, 'says that too');
     } finally {
       clock.mock.restore();
       world.teardown();

@@ -31,7 +31,7 @@ split's copy is the encoded canvas, so its draw writes texels back without
 There is one graphics standard since 30 December 2026 (`docs/graphics-standards.md` gate 6), and
 its name is High: no setting, and no plainer frame behind it. A display that cannot draw it is
 refused at `mount` (`HighFrame.refusal`), as one with no WebGL is. A context lost in a match is asked
-again as it comes back (`onRefused`), and a refusal there keeps the seat for a reload (`NoLight.tsx`):
+again as it comes back (`onRestored`), and a refusal there keeps the seat for a reload (`NoLight.tsx`):
 nothing under that notice hears a key. `highFrame.ts` draws the scene as
 two layers (`docs/art-direction.md`, "Two layers, two laws"): the world layer into a linear
 half-float target, one composite to the canvas that adds the water's light, runs the

@@ -2630,7 +2630,8 @@ graphics there and gets them back without what the lit world needs. A fresh page
 **Reload** comes first and has the focus, and the room holds the seat meanwhile ("Resume", below).
 Return to port is armed (§9.5). The HUD stays under the notice and hears no key and no click, as
 under the esc menu. The notice stands aside for a result, which needs no water behind it, and for a
-lost signal and a closed room, whose own notices say what is left of the seat. Before the match
+lost signal and a closed room, whose own notices say what is left of the seat. It goes by itself if
+the display loses its graphics once more and gets them back whole. Before the match
 begins a reload keeps no seat ([tech-stack.md](tech-stack.md), "Reconnection"), so a display that
 fails in the ready room gets the first of the two notices.
 
