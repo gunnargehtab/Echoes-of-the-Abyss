@@ -27,6 +27,7 @@ import {
   tunedMixFor,
   type TunedNode,
 } from '../src/audio/tunedBed.ts';
+import { screenPan } from '../src/audio/screenPan.ts';
 
 const EAR = { x: 0, y: 0 };
 
@@ -174,8 +175,8 @@ describe('and an interval that goes flat', () => {
 
   it('reads the worst of the two nodes holding the line', () => {
     const nodes: TunedNode[] = [
-      { x: 0, y: 0, hpFraction: 1 },
-      { x: 800, y: 0, hpFraction: 0.2 },
+      { x: 0, y: 0, depth: 0, hpFraction: 1 },
+      { x: 800, y: 0, depth: 0, hpFraction: 0.2 },
     ];
     const reading = corridorFrom(nodes, EAR);
     assert.ok(reading !== null);
@@ -186,10 +187,10 @@ describe('and an interval that goes flat', () => {
 
 describe('reading a corridor off what the wire carries', () => {
   it('needs two nodes inside the pairing range', () => {
-    assert.equal(corridorFrom([{ x: 0, y: 0, hpFraction: 1 }], EAR), null);
+    assert.equal(corridorFrom([{ x: 0, y: 0, depth: 0, hpFraction: 1 }], EAR), null);
     const apart: TunedNode[] = [
-      { x: 0, y: 0, hpFraction: 1 },
-      { x: STANDING_WAVE.PAIR_RANGE_M + 1, y: 0, hpFraction: 1 },
+      { x: 0, y: 0, depth: 0, hpFraction: 1 },
+      { x: STANDING_WAVE.PAIR_RANGE_M + 1, y: 0, depth: 0, hpFraction: 1 },
     ];
     assert.equal(corridorFrom(apart, EAR), null);
   });
@@ -197,8 +198,8 @@ describe('reading a corridor off what the wire carries', () => {
   it('places the line at its midpoint, panned by the same cos the voices use', () => {
     const reading = corridorFrom(
       [
-        { x: 1000, y: 0, hpFraction: 1 },
-        { x: 2000, y: 0, hpFraction: 1 },
+        { x: 1000, y: 0, depth: 0, hpFraction: 1 },
+        { x: 2000, y: 0, depth: 0, hpFraction: 1 },
       ],
       EAR
     );
@@ -210,8 +211,8 @@ describe('reading a corridor off what the wire carries', () => {
     // rendered scene and the azimuth is measured from world +x.
     const north = corridorFrom(
       [
-        { x: 0, y: -1000, hpFraction: 1 },
-        { x: 0, y: -2000, hpFraction: 1 },
+        { x: 0, y: -1000, depth: 0, hpFraction: 1 },
+        { x: 0, y: -2000, depth: 0, hpFraction: 1 },
       ],
       EAR
     );
@@ -221,23 +222,39 @@ describe('reading a corridor off what the wire carries', () => {
 
   it('turns the line with the camera, so it sounds where it is drawn (#1324)', () => {
     const east: TunedNode[] = [
-      { x: 1000, y: 0, hpFraction: 1 },
-      { x: 2000, y: 0, hpFraction: 1 },
+      { x: 1000, y: 0, depth: 0, hpFraction: 1 },
+      { x: 2000, y: 0, depth: 0, hpFraction: 1 },
     ];
     // Turned round, east is drawn on the left; a quarter turn draws it below
     // the focus, toward the viewer, which is dead centre.
-    assert.ok(Math.abs(corridorFrom(east, EAR, Math.PI)!.pan + 1) < 1e-9, 'turned round: left');
-    assert.ok(Math.abs(corridorFrom(east, EAR, Math.PI / 2)!.pan) < 1e-9, 'a quarter turn: centre');
+    const turned = (yawRad: number) =>
+      corridorFrom(east, EAR, (dx, dy) => screenPan(dx, dy, yawRad))!.pan;
+    assert.ok(Math.abs(turned(Math.PI) + 1) < 1e-9, 'turned round: left');
+    assert.ok(Math.abs(turned(Math.PI / 2)) < 1e-9, 'a quarter turn: centre');
+  });
+
+  it('asks for the pan of its middle, depth and all (#2524)', () => {
+    const asked: number[][] = [];
+    const line: TunedNode[] = [
+      { x: 1000, y: 100, depth: 1200, hpFraction: 1 },
+      { x: 2000, y: 500, depth: 1800, hpFraction: 1 },
+    ];
+    const reading = corridorFrom(line, { x: 400, y: 200 }, (...place) => {
+      asked.push(place);
+      return 0.25;
+    });
+    assert.deepEqual(asked, [[1100, 100, 1500]]);
+    assert.equal(reading?.pan, 0.25);
   });
 
   it('hears a failing line over a whole one that is nearer, then the nearest', () => {
     // The question the sound answers is "is a line failing", so the one that is
     // wins from further off.
     const nodes: TunedNode[] = [
-      { x: 0, y: 0, hpFraction: 1 },
-      { x: 400, y: 0, hpFraction: 1 },
-      { x: 2000, y: 0, hpFraction: 0.1 },
-      { x: 2400, y: 0, hpFraction: 0.1 },
+      { x: 0, y: 0, depth: 0, hpFraction: 1 },
+      { x: 400, y: 0, depth: 0, hpFraction: 1 },
+      { x: 2000, y: 0, depth: 0, hpFraction: 0.1 },
+      { x: 2400, y: 0, depth: 0, hpFraction: 0.1 },
     ];
     const reading = corridorFrom(nodes, EAR);
     assert.ok(reading !== null);
@@ -265,10 +282,10 @@ describe('reading a corridor off what the wire carries', () => {
     // zero in place of the sound one standing beside the listener.
     const reading = corridorFrom(
       [
-        { x: 0, y: 0, hpFraction: 1 },
-        { x: 400, y: 0, hpFraction: 1 },
-        { x: TUNED.CORRIDOR_RANGE_M, y: 0, hpFraction: 0.1 },
-        { x: TUNED.CORRIDOR_RANGE_M + 400, y: 0, hpFraction: 0.1 },
+        { x: 0, y: 0, depth: 0, hpFraction: 1 },
+        { x: 400, y: 0, depth: 0, hpFraction: 1 },
+        { x: TUNED.CORRIDOR_RANGE_M, y: 0, depth: 0, hpFraction: 0.1 },
+        { x: TUNED.CORRIDOR_RANGE_M + 400, y: 0, depth: 0, hpFraction: 0.1 },
       ],
       EAR
     );

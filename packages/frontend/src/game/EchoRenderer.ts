@@ -278,6 +278,7 @@ import {
   TUNED,
   corridorFrom,
   worthHearing,
+  type PanAt,
   type TunedInputs,
   type TunedNode,
 } from '../audio/tunedBed.ts';
@@ -370,6 +371,13 @@ import {
   STRIP_PANE,
   TOP_BAR_HEIGHT,
 } from './uiScale.ts';
+
+/** Where a sound comes from. `depth` is in metres, for what has one on the wire. */
+interface Placed {
+  x: number;
+  y: number;
+  depth?: number;
+}
 
 /**
  * An order the player gave that the server has not yet echoed back
@@ -8775,15 +8783,18 @@ export class EchoRenderer {
   }
 
   /** How far a place is from the ear over the ground, and where across the picture. */
-  private fromEar({ x, y, depth }: { x: number; y: number; depth?: number }): {
-    rangeM: number;
-    pan: number;
-  } {
+  private fromEar(place: Placed): { rangeM: number; pan: number } {
     const ear = this.earPosition();
-    return {
-      rangeM: Math.hypot(x - ear.x, y - ear.y),
-      pan: this.heardPan(x - ear.x, y - ear.y, depth),
-    };
+    const [dx, dy] = [place.x - ear.x, place.y - ear.y];
+    return { rangeM: Math.hypot(dx, dy), pan: this.heardPan(dx, dy, this.depthOf(place)) };
+  }
+
+  /**
+   * How deep a placed sound is: its own depth, or the ground's as it is drawn for what has
+   * none on the wire. A vent and a storm are where their rings lie (#2524).
+   */
+  private depthOf({ x, y, depth }: Placed): number | undefined {
+    return depth ?? this.conn?.drawnDepthAt(x, y);
   }
 
   /** The vents that went off and can be heard to: under a hull, or near enough to the ear. */
@@ -9064,7 +9075,8 @@ export class EchoRenderer {
       // is a node holding nothing (docs/mission-standing-wave.md §4).
       if (structure.buildProgress < 1 || structure.sig < activeSig) continue;
       if (structure.maxHp <= 0) continue;
-      own.push({ x: structure.x, y: structure.y, hpFraction: structure.hp / structure.maxHp });
+      const { x, y, depth } = structure;
+      own.push({ x, y, depth, hpFraction: structure.hp / structure.maxHp });
     }
 
     // The other side of §8's sentence. A track is the tier that carries hull,
@@ -9079,13 +9091,14 @@ export class EchoRenderer {
       if (contact.tier < ResolutionTier.Track) continue;
       if (contact.hp === undefined || contact.maxHp === undefined || contact.maxHp <= 0) continue;
       if (now - entry.lastSeenMs > decayMs) continue;
-      tracked.push({ x: contact.x, y: contact.y, hpFraction: contact.hp / contact.maxHp });
+      const { x, y } = contact;
+      const depth = this.depthOf(contact) ?? 0;
+      tracked.push({ x, y, depth, hpFraction: contact.hp / contact.maxHp });
     }
 
-    const yaw = this.conn?.flying ? this.conn.audioRight : this.earYawRad();
-    const height = this.conn?.flying ? 0 : this.earHeightM();
-    const mine = corridorFrom(own, ear, yaw, height);
-    const theirs = corridorFrom(tracked, ear, yaw, height);
+    const panAt: PanAt = (dx, dy, depthM) => this.heardPan(dx, dy, depthM);
+    const mine = corridorFrom(own, ear, panAt);
+    const theirs = corridorFrom(tracked, ear, panAt);
     const corridor = worthHearing(mine, theirs);
 
     const region = regionOnMap(this.map?.id, ear, terrain);
