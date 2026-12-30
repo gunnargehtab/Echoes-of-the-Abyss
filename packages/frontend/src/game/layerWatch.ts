@@ -36,9 +36,11 @@ export class LayerWatch {
     for (const { id, depth } of units) {
       const out = thermoclineZone(depth) !== ThermoclineZone.Duct;
       const last = this.sides.get(id);
-      // On the line itself it is still on the side it came from.
-      const under =
-        depth === THERMOCLINE.DEPTH_M ? (last?.under ?? false) : depth > THERMOCLINE.DEPTH_M;
+      // On the line itself it is still on the side it came from, and one first seen there
+      // came from neither, for all that can be told: it has no side until it is off it.
+      const onLine = depth === THERMOCLINE.DEPTH_M;
+      if (last === undefined && onLine) continue;
+      const under = last !== undefined && onLine ? last.under : depth > THERMOCLINE.DEPTH_M;
       if (last === undefined) {
         sides.set(id, { under, clear: true });
       } else if (under !== last.under && (last.clear || out)) {

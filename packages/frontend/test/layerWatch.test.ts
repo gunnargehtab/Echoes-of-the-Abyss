@@ -101,6 +101,12 @@ describe('the hull in hand crossing the thermocline (§9, #2463)', () => {
     assert.deepEqual(crossings([1250, 1190, 1150]), [1]);
   });
 
+  it('puts one first seen on the line on neither side until it is off it', () => {
+    assert.deepEqual(crossings([1200, 1200, 1250, 1350]), []);
+    assert.deepEqual(crossings([1200, 1200, 1150, 1050]), []);
+    assert.deepEqual(crossings([1200, 1250, 1150]), [2]);
+  });
+
   it('spends nothing on a crossing nobody was told of', () => {
     const watch = new LayerWatch();
     const [silent, inHand] = [undefined, HULL];
