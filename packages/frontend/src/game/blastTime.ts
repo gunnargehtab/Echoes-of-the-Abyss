@@ -21,7 +21,9 @@ export const BLAST_LIT_S = BLAST.FLASH.OUT_S;
 export const BLAST_LIFE_S = Math.max(
   BLAST_LIT_S,
   BLAST.SILT.LIFE_S,
-  GAS_GONE_S + BLAST.COLUMN.LETS_GO_S + BLAST.COLUMN.LIFE_S[1] * 1.15
+  GAS_GONE_S +
+    BLAST.COLUMN.LETS_GO_S +
+    BLAST.COLUMN.LIFE_S[1] * Math.max(...BLAST.COLUMN.KINDS.map(({ LASTS }) => LASTS))
 );
 
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
@@ -99,22 +101,22 @@ export interface BlastLightNow {
 }
 
 /**
- * The light `s` seconds after the blast. Each fall of the gas gives a little of it back,
+ * The light `s` seconds after the blast. Each fall of the gas gives some of it back,
  * but not under reduced motion, where there is no gas and the glow fades evenly.
  */
 export function lightAt(s: number, whites: Whites, still = false): BlastLightNow {
   if (s < 0 || s >= BLAST_LIT_S) return { white: 0, glow: 0, ember: 0 };
   const { WHITE_S, GLOW, GLOW_S, EMBER, EMBER_S, HELD } = BLAST.FLASH;
-  const { AGAIN, AGAIN_S } = BLAST.GAS;
+  const { AGAIN, AGAIN_WHITE, AGAIN_S } = BLAST.GAS;
   const up = Math.min(1, s / 0.015);
   let white = whites[0] ? up * Math.exp(-s / WHITE_S) : 0;
   let glow = (whites[0] ? 1 : HELD) * up * GLOW * Math.exp(-s / GLOW_S);
   (still ? [] : GAS_FALLS_S).forEach((falls, k) => {
     const since = s - falls + 0.02;
     if (since <= 0) return;
-    const size = AGAIN[k]! * Math.min(1, since / 0.02);
-    if (whites[k + 1]) white += size * 0.5 * Math.exp(-since / AGAIN_S[0]);
-    glow += size * (whites[k + 1] ? 1 : HELD) * Math.exp(-since / AGAIN_S[1]);
+    const comes = Math.min(1, since / 0.02);
+    if (whites[k + 1]) white += AGAIN_WHITE[k]! * comes * Math.exp(-since / AGAIN_S[0]);
+    glow += AGAIN[k]! * comes * (whites[k + 1] ? 1 : HELD) * Math.exp(-since / AGAIN_S[1]);
   });
   // Out by the end, so the frame the composite stops reading it changes nothing.
   const left = 1 - smooth(BLAST_LIT_S * 0.6, BLAST_LIT_S, s);
@@ -215,19 +217,23 @@ export interface SiltNow {
   strength: number;
   /** How far its churn has rolled, metres. */
   churnM: number;
+  /** How far its clods have joined into one cloud, 0–1. */
+  joined: number;
 }
 
 /**
- * The skirt `s` seconds after the blast: it races out, slows, creeps and hangs, then
- * settles. Its churn rolls with the lip and after that only sinks.
+ * The skirt `s` seconds after the blast: it races out as clods that join and thicken into one
+ * cloud as it slows, creeps and hangs, then settles. Its churn rolls with the lip and after
+ * that only sinks.
  */
 export function siltAt(s: number, skirt: Skirt): SiltNow {
-  const { LAG_S, LIFE_S, RUNS_PER_S, HEIGHT_M, ALBEDO } = BLAST.SILT;
+  const { LAG_S, LIFE_S, RUNS_PER_S, HEIGHT_M, ALBEDO, THICKENS_S, STARTS } = BLAST.SILT;
   const age = s - LAG_S;
   const t = clamp01(age / (LIFE_S - LAG_S));
-  if (age <= 0 || t >= 1) return { lipM: 0, heightM: 0, strength: 0, churnM: 0 };
+  if (age <= 0 || t >= 1) return { lipM: 0, heightM: 0, strength: 0, churnM: 0, joined: 0 };
   const gone = (1 - Math.exp(-age * RUNS_PER_S)) * (0.9 + 0.1 * t);
   const lipM = Math.max(4, skirt.reachM * gone);
+  const joined = smooth(0, THICKENS_S, age);
   return {
     lipM,
     heightM: HEIGHT_M * (0.45 + 0.55 * gone) * (1 - 0.45 * smooth(0.3, 1, t)),
@@ -235,9 +241,10 @@ export function siltAt(s: number, skirt: Skirt): SiltNow {
       ALBEDO *
       (0.4 + 0.6 * skirt.near) *
       smooth(0, 0.1, age) *
-      (0.15 + 0.85 * gone ** 3) *
+      (STARTS + (1 - STARTS) * joined) *
       Math.pow(1 - t, 1.5),
     churnM: 0.75 * lipM + 1.2 * age,
+    joined,
   };
 }
 

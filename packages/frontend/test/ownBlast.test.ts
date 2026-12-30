@@ -150,6 +150,20 @@ describe('a blast in time', () => {
     assert.ok(lip > skirt.reachM * 0.9);
   });
 
+  it('thickens its silt until it has joined, and only settles after', () => {
+    const { THICKENS_S, LIFE_S } = BLAST.SILT;
+    const skirt = laySkirt(0, -100, 0, 200, () => -110)!;
+    let last = siltAt(0.2, skirt);
+    for (let s = 0.25; s < LIFE_S; s += 0.05) {
+      const silt = siltAt(s, skirt);
+      assert.ok(silt.joined >= last.joined, `${s} s: it came apart`);
+      if (s < THICKENS_S * 0.7) assert.ok(silt.strength > last.strength, `${s} s: it thinned`);
+      if (s > THICKENS_S) assert.ok(silt.strength < last.strength, `${s} s: it grew again`);
+      last = silt;
+    }
+    assert.equal(last.joined, 1);
+  });
+
   it('throws no silt where the ground is past the blast’s reach', () => {
     // 200 m of water is 44 drawn.
     assert.equal(

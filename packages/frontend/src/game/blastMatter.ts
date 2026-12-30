@@ -173,14 +173,16 @@ const SILT_FRAGMENT = [
   `    vec2 was = d * ( skirt.z / ( ${glsl(SKIRT_BOX)} * silt.x ) );`,
   `    float slow = 0.68 * echoesBlastNoise( echoesSiltTilt( vec3( was * ${glsl(SILT.PER_M[0])}, h * 0.02 + silt.w * 0.016 ) ) + seed ) + 0.32 * echoesBlastNoise( echoesSiltTilt( vec3( h * 0.04 - silt.w * 0.03, was * ${glsl(SILT.PER_M[1])} ) ) + seed * 2.0 );`,
   `    float quick = echoesBlastNoise( echoesSiltTilt( vec3( was * ${glsl(SILT.PER_M[2])}, h * 0.14 - silt.w * 0.05 ) ) - seed );`,
-  '    float heap = smoothstep( 0.34, 0.62, slow );',
+  // Clods at first, with clear water between them, and one cloud once they have joined.
+  `    float apart = ${glsl(SILT.CLODS)} * ( 1.0 - skirt.w );`,
+  `    float heap = smoothstep( ${glsl(SILT.HEAPS[0])} + apart, ${glsl(SILT.HEAPS[1])} + apart, slow );`,
   // It has no edge of its own: it ends where its heaps do, each at its own distance.
   '    float edge = 1.0 - smoothstep( 0.8, 1.25, x + ( 0.5 - slow ) * 0.7 + ( 0.5 - quick ) * 0.16 );',
   '    if ( edge <= 0.0 ) continue;',
-  // Filled from the crater out and a little higher toward the edge, and a heap is from a third
-  // to one and a half times that. It thins over a step at the least, so no one step decides a pixel.
-  '    float top = silt.y * ( 0.72 + 0.28 * x * x ) * mix( 0.33, 1.5, heap ) * ( 0.7 + 0.6 * quick ) * sqrt( edge );',
-  '    float body = clamp( ( top - h ) / max( 0.38 * top, 1.3 * stepH ), 0.0, 1.0 ) * ( 0.24 + 0.76 * heap ) * edge;',
+  // Filled from the crater out and a little higher toward the edge. It thins over a step at the
+  // least, so no one step decides a pixel.
+  `    float top = silt.y * ( 0.72 + 0.28 * x * x ) * mix( ${glsl(SILT.STANDS[0])}, ${glsl(SILT.STANDS[1])}, heap ) * ( 0.7 + 0.6 * quick ) * sqrt( edge );`,
+  '    float body = clamp( ( top - h ) / max( 0.38 * top, 1.3 * stepH ), 0.0, 1.0 ) * ( 0.24 * skirt.w + 0.76 * heap ) * edge;',
   '    if ( body <= 0.0 ) continue;',
   // White-hot for the instant. After, its own colour under what comes down from above, paler
   // at a heap's top than in its foot, and the ink only on the side that faces the heart.
@@ -239,13 +241,13 @@ const MILK_VERTEX = [
   '  vec3 toHeart = uBlastAt[ i ].xyz - vCentre;',
   '  vec4 glow = uBlastGlow[ i ];',
   `  float fall = ${glsl(FLASH.GROUND)} / ( 1.0 + dot( toHeart, toHeart ) / ${glsl(FLASH.CORE_M ** 2)} );`,
-  `  vec3 lit = echoesLitIrradiance( vec3( 0.0, 0.7, 0.0 ), vCentre.y ) + ${BLAST_WHITE_GLSL} * ( glow.x * fall * 2.4 );`,
+  `  vec3 lit = echoesLitIrradiance( vec3( 0.0, 0.7, 0.0 ), vCentre.y ) + ${BLAST_WHITE_GLSL} * ( glow.x * fall * ${glsl(COLUMN.MILK_FLASH)} );`,
   '  vec3 tone = mix( vec3( 0.8 ), uBlastInk, 0.35 );',
   // Packed tight at the start it would be a lamp: it shows as it spreads.
   '  float left = 1.0 - t;',
   '  float shows = smoothstep( 0.0, 0.1, age ) * mix( 0.1, 1.0, gone * gone * gone ) * left * sqrt( left ) * aPuff.z * uBlastFront[ i ].w;',
   '  vLight = lit * tone * shows;',
-  '  vInk = uBlastInk * tone * ( glow.y * fall * 2.4 * shows );',
+  `  vInk = uBlastInk * tone * ( glow.y * fall * ${glsl(COLUMN.MILK_FLASH)} * shows );`,
   '  vToHeart = vec4( normalize( toHeart ), aPuff.w );',
   // A shape square to the line from the eye, just wide enough to cover the ball (fallDust.ts).
   '  vec3 toCentre = vCentre - uEye;',
@@ -335,7 +337,7 @@ const BUBBLE_VERTEX = [
   '  float fine = min( 1.0, px / 1.6 );',
   '  float swim = uReachM > 0.0 ? exp( - ( seen.z * seen.z ) / ( uReachM * uReachM ) ) : 1.0;',
   // Lit by the blast while it burns, and after by the little that comes down from above.
-  `  float lit = ${glsl(COLUMN.LIGHT)} * ( 0.5 + 2.0 * ( uBlastGlow[ i ].x + uBlastGlow[ i ].y ) );`,
+  `  float lit = ${glsl(COLUMN.LIGHT)} * ( ${glsl(COLUMN.LIT[0])} + ${glsl(COLUMN.LIT[1])} * ( uBlastGlow[ i ].x + uBlastGlow[ i ].y ) );`,
   '  vShows = vec3( smoothstep( 0.0, 0.06, age ) * ( 1.0 - t ) * ( 1.0 - t * t ) * swim * fine * fine * lit, px, 0.0 );',
   '}',
 ].join('\n');
@@ -369,16 +371,18 @@ const BODY_M = Math.max(6, GAS.RADIUS_M * 0.45);
 /** When the `i`th bubble is let go: a gasp at each fall of the gas, and the rest as its last swell tears. */
 function letGoAt(i: number): number {
   const lot = hash(i, 19);
-  if (lot < 0.12) return GAS_FALLS_S[0] + 0.12 * hash(i, 15);
-  if (lot < 0.26) return GAS_FALLS_S[1] + 0.12 * hash(i, 15);
+  const [first, second] = COLUMN.AT_FALLS;
+  if (lot < first) return GAS_FALLS_S[0] + 0.12 * hash(i, 15);
+  if (lot < first + second) return GAS_FALLS_S[1] + 0.12 * hash(i, 15);
   return GAS_TEARS_S + (GAS.TEARS_S + COLUMN.LETS_GO_S) * Math.pow(hash(i, 15), 1.4);
 }
 
 /** How high the gas's middle has climbed by then, metres. */
 const climbedAt = (s: number): number => GAS.RISE_M * gasAt(s).rise;
 
-const lifeOf = (share: number): number =>
-  COLUMN.LIFE_S[0] + (COLUMN.LIFE_S[1] - COLUMN.LIFE_S[0]) * share;
+/** How far from the first of a pair to the second. */
+const between = ([from, to]: readonly [number, number], share: number): number =>
+  from + (to - from) * share;
 
 /** Every bubble of a blast, as the vertex program reads them. */
 export function bubbleFloats(): { home: Float32Array; way: Float32Array; churn: Float32Array } {
@@ -394,10 +398,9 @@ export function bubbleFloats(): { home: Float32Array; way: Float32Array; churn: 
     const r = BODY_M * Math.sqrt(hash(i, 12));
     // A few great ones, some middling, and a haze of fine ones that climbs slowest and
     // spreads widest.
+    const [great, middling, fine] = COLUMN.KINDS;
     const lot = hash(i, 13);
-    const kind = lot < 0.012 ? 0 : lot < 0.14 ? 1 : 2;
-    const width = [1.8 + 1.2 * hash(i, 14), 0.8 + 0.7 * hash(i, 14), 0.3 + 0.45 * hash(i, 14)];
-    const climb = [0.8 + 0.2 * hash(i, 17), 0.6 + 0.4 * hash(i, 17), 0.3 + 0.6 * hash(i, 17)];
+    const kind = lot < great.SHARE ? great : lot < great.SHARE + middling.SHARE ? middling : fine;
     home.set(
       [
         Math.cos(turn) * r,
@@ -409,18 +412,18 @@ export function bubbleFloats(): { home: Float32Array; way: Float32Array; churn: 
     );
     way.set(
       [
-        lifeOf(hash(i, 16)) * [0.85, 1, 1.15][kind]!,
-        COLUMN.CLIMBS_M * climb[kind]!,
-        width[kind]!,
+        between(COLUMN.LIFE_S, hash(i, 16)) * kind.LASTS,
+        COLUMN.CLIMBS_M * between(kind.CLIMBS, hash(i, 17)),
+        between(kind.WIDE_M, hash(i, 14)),
         hash(i, 18),
       ],
       i * 4
     );
     churn.set(
       [
-        COLUMN.SPREADS_M * [0.35, 0.7, 1][kind]! * Math.sqrt(hash(i, 20)),
+        COLUMN.SPREADS_M * kind.SPREADS * Math.sqrt(hash(i, 20)),
         (hash(i, 29) - 0.5) * 2.4,
-        [1.6, 0.6, 0.25][kind]!,
+        kind.WOBBLES_M,
       ],
       i * 3
     );
@@ -477,7 +480,7 @@ function milkShape(): InstancedBufferGeometry {
         Math.cos(turn) * wide,
         Math.sin(turn) * wide,
         COLUMN.CLIMBS_M * (0.45 + 0.4 * hash(i, 27)) * 1.6,
-        lifeOf(hash(i, 24))
+        between(COLUMN.LIFE_S, hash(i, 24))
       );
       puff!.push(
         size * 0.6,

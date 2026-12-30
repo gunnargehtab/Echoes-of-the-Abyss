@@ -18,7 +18,8 @@
 //   none    nothing goes off, for a control
 //
 // All but the first are staged, in the page: the piece is written into the update the page
-// draws from, spent, as the server lists one, so the room dropped nothing. A camera named
+// draws from, spent, as the server lists one, with the battle site it leaves on the chart. The
+// room dropped nothing. A camera named
 // `clip` turns about the blast for six seconds, 15 frames to each.
 //
 // SETTINGS_JSON='{"graphicsQuality":"low"}' takes Low, whose piece only burns its lamp.
@@ -42,6 +43,8 @@ const SPOT = { x: 1210, y: 1700, depth: 588, floorM: 739 };
 const MINE = 1;
 const CHARGE = 3;
 const SIG = { [MINE]: 90, [CHARGE]: 85 };
+/** EchoMarkKind. */
+const BATTLE = 0;
 
 const CAMERAS = {
   close: { distance: 380, pitchDeg: 34, yawDeg: 25, deep: true },
@@ -61,16 +64,23 @@ function staged(stage, nth) {
     sig: SIG[kind],
     remainingS: 100,
   });
-  if (stage === 'target') return [piece(0, CHARGE)];
-  if (stage === 'floor') return [piece(0, CHARGE, 0, 0, SPOT.floorM - 20)];
-  if (stage === 'mine') return [piece(0, MINE)];
-  if (stage === 'field') {
+  const pieces = {
+    target: () => [piece(0, CHARGE)],
+    floor: () => [piece(0, CHARGE, 0, 0, SPOT.floorM - 20)],
+    mine: () => [piece(0, MINE)],
     // Four by three, 150 m apart: near enough that every front crosses its neighbours'.
-    return Array.from({ length: 12 }, (_, i) =>
-      piece(i, MINE, ((i % 4) - 1.5) * 150, (Math.floor(i / 4) - 1) * 150)
-    );
-  }
-  return [];
+    field: () =>
+      Array.from({ length: 12 }, (_, i) =>
+        piece(i, MINE, ((i % 4) - 1.5) * 150, (Math.floor(i / 4) - 1) * 150)
+      ),
+    none: () => [],
+  }[stage]();
+  // The battle site a detonation leaves, which the ships beside it hear: 0.35 of a whole one
+  // each, and those of a field are one mark (`EchoMarks.add`, ordnance.ts).
+  const mark = { id: 8_000_000 + nth, kind: BATTLE, x: SPOT.x, y: SPOT.y };
+  const marks =
+    pieces.length > 0 ? [{ ...mark, intensity: Math.min(1, 0.35 * pieces.length) }] : [];
+  return { pieces, marks };
 }
 
 export default async ({ page, shot }) => {
@@ -124,6 +134,10 @@ export default async ({ page, shot }) => {
       window.__frame = (ageMs) => {
         window.__age = ageMs;
         window.__rang ||= ageMs >= 600;
+        // Its mark on the chart stands for the 0.6 s it is listed, whichever camera this is.
+        const { ordnance } = window.__chart;
+        const rest = ordnance.filter(({ id }) => !window.__listed.some((o) => o.id === id));
+        window.__chart.ordnance = ageMs <= 600 ? [...rest, ...window.__listed] : rest;
         for (const callback of due.splice(0)) callback(performance.now());
       };
     };
@@ -145,19 +159,26 @@ export default async ({ page, shot }) => {
       const apply = drawer.prototype.applySnapshot;
       drawer.prototype.applySnapshot = function (snapshot, ...rest) {
         // Listed for the 0.6 s a spent piece is, by the clock the page is on, and once: the
-        // next camera turns that clock back, and a piece listed again would go off again.
-        if (window.__stage !== null && !window.__rang) {
+        // next camera turns that clock back, and a piece listed again would go off again. Its
+        // mark alone is put back on the chart, by `__frame`.
+        if (window.__stage !== null) {
           if (!copies.has(snapshot)) {
-            const ordnance = [...snapshot.ordnance, ...window.__stage];
-            copies.set(snapshot, { ...snapshot, ordnance });
+            const { pieces, marks } = window.__stage;
+            copies.set(snapshot, {
+              ...snapshot,
+              ordnance: window.__rang ? snapshot.ordnance : [...snapshot.ordnance, ...pieces],
+              marks: [...snapshot.marks, ...marks],
+            });
           }
           snapshot = copies.get(snapshot);
           window.__due = true;
         }
+        if (drawer === EchoRenderer) window.__chart = this;
         const result = apply.call(this, snapshot, ...rest);
         // A spent piece reads its bang's SIG, which no live mine or charge does.
         const spent = snapshot.ordnance.filter((o) => (o.kind === 1 || o.kind === 3) && o.sig > 33);
         if (drawer === PerspectiveView && !window.__held && (spent.length > 0 || window.__due)) {
+          window.__listed = spent;
           window.__spent = spent.map(({ x, y, depth, kind, sig }) => ({ x, y, depth, kind, sig }));
           hold();
         }
@@ -210,7 +231,7 @@ export default async ({ page, shot }) => {
       // builds are only alike at one moment of it, so for a control it stands at the same one.
       const stands = stage === 'none' ? 120_000 : null;
       await page.evaluate(
-        ([pieces, stands]) => Object.assign(window, { __stands: stands, __stage: pieces }),
+        ([stage, stands]) => Object.assign(window, { __stands: stands, __stage: stage }),
         [staged(stage, nth), stands]
       );
     }

@@ -1220,45 +1220,56 @@ export const HIGH_GRAPHICS = {
    * `FLASH`: the light it throws on the `GROUND` and scatters in the `WATER`,
    * white, and the navy's glow at `GLOW` of that. They fall to 1/e in `WHITE_S`
    * and `GLOW_S`, and the gas keeps an `EMBER` that takes `EMBER_S`; all are out
-   * by `OUT_S`. On ground it is half as strong `CORE_M` away and gone by
-   * `REACH_M`; in the water it is a core and a veil at `VEIL` of it, each
-   * falling to 1/e in its own of `WATER_M`. One the limit holds back, and any
-   * under reduced motion, has no white and `HELD` of its glow.
+   * by `OUT_S`. On ground it falls by the square of the distance past `CORE_M`,
+   * and to nothing at `REACH_M`; in the water it is a core and a veil at `VEIL` of
+   * it, each falling to 1/e in its own of `WATER_M`. One the limit holds back, and
+   * any under reduced motion, has no white and `HELD` of its glow.
    *
    * `FRONT`: the pressure front runs to the blast's reach in `RUNS_S` and
    * stands there `STANDS_S`, or under reduced motion stands there from the
    * first and fades over `STILL_S`. Its lip is `THICK_M` through, churned water
    * trails `WAKE_M` behind it, and it bends what is behind it by `BEND_M`.
    * `LIGHT`, `HAZE` and `GROUND` are what the lip, that water and its wash over
-   * the floor show by.
+   * the floor show by, in the navy's glow made `PALE` that much of the way to
+   * white, as the gas's edge is.
    *
    * `GAS`: it swells to `RADIUS_M`, falls in, swells again and falls in, then
    * tears, by the three `SWELLS_S`, each to its share in `SWELLS`, and over
    * `TEARS_S`, climbing `RISE_M`. `SKIN` and `HEART` are what its edge and its
-   * inside show by. Its two falls give back `AGAIN` of the flash, white and
-   * glow falling to 1/e in the two of `AGAIN_S`.
+   * inside show by. Each of its two falls gives light back: `AGAIN` of glow and
+   * `AGAIN_WHITE` of white, against the flash's own, falling to 1/e in the two of
+   * `AGAIN_S`, the white first.
    *
-   * `COLUMN`: `BUBBLES` leave the gas, most as it tears and for `LETS_GO_S`
-   * after, live for between the two of `LIFE_S` and climb up to `CLIMBS_M`,
-   * the column opening to `SPREADS_M`. `MILK` soft balls of gas too fine to see
-   * hang among them. `LIGHT` and `MILK_LIGHT` are what the two show by.
+   * `COLUMN`: `BUBBLES` leave the gas, `AT_FALLS` of them as it falls in and the
+   * rest as it tears and for `LETS_GO_S` after. They live for between the two of
+   * `LIFE_S` and climb up to `CLIMBS_M`, the column opening to `SPREADS_M`.
+   * `KINDS` are the great, the middling and the fine: what `SHARE` each is, how
+   * `WIDE_M`, how much of that climb and that spread it makes, how many times that
+   * life it `LASTS` and how far it `WOBBLES_M`. `LIGHT` is what one shows by, at
+   * the first of `LIT` in the dark and the second more for all of a flash's light.
+   * `MILK` soft balls of gas too fine to see hang among them and show by
+   * `MILK_LIGHT`, and by `MILK_FLASH` times what a flash throws there.
    *
    * `SILT`: from `LAG_S` it runs out over the floor to `OUT` of the blast's
    * reach, closing on it at `RUNS_PER_S`, stands up to `HEIGHT_M` at its lip and
-   * is gone by `LIFE_S`. It sends on `ALBEDO` of the light on it, `WHITE` of the
+   * is gone by `LIFE_S`. It starts as clods, at `STARTS` of its full strength,
+   * that join into one cloud by `THICKENS_S`. It sends on `ALBEDO` of the light on it, `WHITE` of the
    * flash's white and `INK` of the navy's glow. `PER_M` is how close its noise
-   * is: two that heap it and one that roughens the heaps. A line through it is
-   * read about every `STEP_M`, no fewer and no more times than the two of
-   * `STEPS`. A blast over ground that others have just stirred throws less, by
-   * `STIRRED` for each that stands whole over the same ground. `WARMTH` is what of the silt colour's red, green and blue
-   * it keeps (docs/style-neon-noir.md, "Suspended matter is not light").
+   * is: two that heap it and one that roughens the heaps. Where the noise is under
+   * the first of `HEAPS` there is none, over the second a heap stands whole, and
+   * from the one to the other it goes from the first of `STANDS` of its height to
+   * the second. `CLODS` is how much higher that bar stands before they join. A line through it is read about every `STEP_M`, no fewer and no
+   * more times than the two of `STEPS`. A blast over ground that others have just
+   * stirred throws less, by `STIRRED` for each that stands whole over the same
+   * ground. `WARMTH` is what of the silt colour's red, green and blue it keeps
+   * (docs/style-neon-noir.md, "Suspended matter is not light").
    */
   BLAST: {
     MAX: 12,
     WHITES_PER_S: 3,
     FLASH: {
-      GROUND: 8,
-      WATER: 2.8,
+      GROUND: 9,
+      WATER: 3,
       WHITE_S: 0.07,
       GLOW: 0.34,
       GLOW_S: 0.45,
@@ -1266,21 +1277,22 @@ export const HIGH_GRAPHICS = {
       EMBER_S: 1.1,
       OUT_S: 2.8,
       CORE_M: 90,
-      REACH_M: 420,
+      REACH_M: 460,
       WATER_M: [55, 240],
       VEIL: 0.22,
       HELD: 0.25,
     },
     FRONT: {
       RUNS_S: 0.42,
-      STANDS_S: 0.3,
+      STANDS_S: 0.45,
       STILL_S: 1.5,
-      THICK_M: 7,
-      WAKE_M: 45,
-      BEND_M: 8,
-      LIGHT: 0.17,
-      HAZE: 0.04,
-      GROUND: 0.22,
+      THICK_M: 9,
+      WAKE_M: 50,
+      BEND_M: 9,
+      LIGHT: 0.2,
+      HAZE: 0.06,
+      GROUND: 0.35,
+      PALE: 0.45,
     },
     GAS: {
       RADIUS_M: 30,
@@ -1291,28 +1303,63 @@ export const HIGH_GRAPHICS = {
       SKIN: 0.71,
       HEART: 1.6,
       AGAIN: [0.55, 0.275],
+      AGAIN_WHITE: [0.275, 0.1375],
       AGAIN_S: [0.035, 0.16],
     },
     COLUMN: {
       BUBBLES: 1500,
       MILK: 44,
+      AT_FALLS: [0.12, 0.14],
       LETS_GO_S: 1.1,
       LIFE_S: [1.5, 3.2],
       CLIMBS_M: 100,
       SPREADS_M: 20,
+      KINDS: [
+        {
+          SHARE: 0.012,
+          WIDE_M: [1.8, 3],
+          CLIMBS: [0.8, 1],
+          SPREADS: 0.35,
+          LASTS: 0.85,
+          WOBBLES_M: 1.6,
+        },
+        {
+          SHARE: 0.128,
+          WIDE_M: [0.8, 1.5],
+          CLIMBS: [0.6, 1],
+          SPREADS: 0.7,
+          LASTS: 1,
+          WOBBLES_M: 0.6,
+        },
+        {
+          SHARE: 0.86,
+          WIDE_M: [0.3, 0.75],
+          CLIMBS: [0.3, 0.9],
+          SPREADS: 1,
+          LASTS: 1.15,
+          WOBBLES_M: 0.25,
+        },
+      ],
       LIGHT: 0.8,
+      LIT: [0.5, 2],
       MILK_LIGHT: 0.32,
+      MILK_FLASH: 2.4,
     },
     SILT: {
       OUT: 0.95,
       RUNS_PER_S: 3.2,
       LAG_S: 0.03,
+      THICKENS_S: 2.2,
+      STARTS: 0.5,
       LIFE_S: 8,
-      HEIGHT_M: 26,
+      HEIGHT_M: 20,
       ALBEDO: 0.8,
-      WHITE: 0.7,
-      INK: 0.22,
+      WHITE: 0.25,
+      INK: 0.2,
       PER_M: [0.042, 0.083, 0.16],
+      HEAPS: [0.34, 0.62],
+      STANDS: [0.33, 1.5],
+      CLODS: 0.12,
       STEP_M: 14,
       STEPS: [12, 32],
       STIRRED: 2,

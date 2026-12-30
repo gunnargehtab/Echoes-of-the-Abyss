@@ -68,7 +68,8 @@ export function blastReachM(kind: OrdnanceKind): number {
 /**
  * How bright a bang of this SIG burns, against a mine's 90 at 1: gate 3's curve, as every
  * lamp of the player's own reads it. A charge's 85 is 0.70, and one in a Spore Veil is all
- * but dark, since its bang is.
+ * but dark, since its bang is. It is the light's alone: what a blast stirs up is matter, and
+ * no less for being muffled.
  */
 export function blastStrength(sig: number): number {
   return Math.min(1, Math.exp((sig - ORDNANCE.MINE.SIG_DETONATION) / SIG_GLOW_EFOLD));
@@ -254,7 +255,7 @@ export class OwnBlasts {
     const silt = siltAt(s, skirt);
     const shows = silt.strength * blast.silt * blast.shade;
     u.uBlastSilt.value[i]!.set(silt.lipM, silt.heightM, shows, silt.churnM);
-    u.uBlastSkirt.value[i]!.set(skirt.lowY, skirt.highY, skirt.reachM * SKIRT_BOX, 0);
+    u.uBlastSkirt.value[i]!.set(skirt.lowY, skirt.highY, skirt.reachM * SKIRT_BOX, silt.joined);
   }
 
   /** Let every blast go: another match, or a quality that draws none. */

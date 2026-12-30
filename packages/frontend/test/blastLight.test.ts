@@ -328,6 +328,24 @@ describe('the silt an own blast throws', () => {
     assert.ok(drift < 0.06, `all of them together lean ${drift} of a lip to one side`);
   });
 
+  it('starts as clods with clear water between them, and joins into one cloud', () => {
+    /** The share of the ground inside its lip where it all but does not show. */
+    const clear = (s: number): number => {
+      const blasts = burn(s);
+      const light = seen(blasts);
+      const lipM = BLAST_UNIFORMS.uBlastSilt.value[0]!.x;
+      const shows = [0.15, 0.25, 0.35, 0.45, 0.55, 0.65].flatMap((x) =>
+        TURNS.map((turn) => light(Math.cos(turn) * x * lipM, Math.sin(turn) * x * lipM))
+      );
+      blasts.dispose();
+      const most = Math.max(...shows);
+      return shows.filter((l) => l < most / 20).length / shows.length;
+    };
+    const [clods, cloud] = [clear(0.4), clear(HIGH_GRAPHICS.BLAST.SILT.THICKENS_S)];
+    assert.ok(clods > 0.4, `${clods} of it is clear water at first`);
+    assert.ok(cloud < clods / 2, `${cloud} of it still is once it has joined`);
+  });
+
   it('is thrown once: a floor others have just stirred gives less', () => {
     /** What the silt of mines that went off together at these places, metres east, shows by. */
     const strengths = (...east: number[]): number[] => {

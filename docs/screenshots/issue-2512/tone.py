@@ -1,9 +1,7 @@
-"""The silt's own colour, read off the committed sheets: python3 tone.py.
+"""How bright the silt is and of what colour, beside the pick's: python3 tone.py.
 
-What each cloud adds to its own bare ground, 2.5 s after the blast. The mock-ups' stage has the
-chart's battle discs on the floor and the build's has none, so the pick is read against the second
-mock-up, which throws no silt, and the build against reduced motion, which throws none either.
-In levels of 255, over the ground's half of the picture, where the three add up to more than 45.
+Read off the committed sheets, in levels of 255, at 0.6, 1.2 and 2.5 s: the brightest fifth of a
+patch that holds silt and none of the gas, from low down to the left of it and from home under it.
 """
 import pathlib
 
@@ -11,21 +9,17 @@ import numpy as np
 from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
-CELL, GAP, LAST = 460, 3, 4
-HIGH = {'home': 230, 'low': 247}
+CELL, GAP = 460, 3
+MOMENTS = {'0.6 s': 2, '1.2 s': 3, '2.5 s': 4}
+# The sheet, how high a row of it is, and the patch in a cell: left, top, right, bottom.
+PATCHES = {'low': (247, (120, 155, 205, 215)), 'home': (230, (190, 150, 280, 190))}
 
-
-def cell(sheet, top, high):
-    """The last moment of the row that starts `top` pixels down, its ground half."""
-    x = LAST * (CELL + GAP)
-    box = (x, top + high // 2, x + CELL, top + high * 19 // 20)
-    return np.asarray(Image.open(HERE / sheet).convert('RGB').crop(box)).astype(float)
-
-
-for camera, bare in (('home', 0), ('low', HIGH['home'] + GAP)):
-    high = HIGH[camera]
-    pick, second, built = (cell(f'{camera}.jpg', k * (high + GAP), high) for k in range(3))
-    for name, cloud, ground in (('pick', pick, second), ('built', built, cell('reduced.jpg', bare, high))):
-        adds = cloud - ground
-        inside = adds.sum(2) > 45
-        print(camera, name, 'adds', adds[inside].mean(0).round().astype(int), 'reads', cloud[inside].mean(0).round().astype(int))
+for camera, (high, (x0, y0, x1, y1)) in PATCHES.items():
+    sheet = Image.open(HERE / f'{camera}.jpg').convert('RGB')
+    for moment, k in MOMENTS.items():
+        for name, row in (('pick', 0), ('built', 2)):
+            left, top = k * (CELL + GAP), row * (high + GAP)
+            patch = np.asarray(sheet.crop((left + x0, top + y0, left + x1, top + y1))).reshape(-1, 3)
+            light = patch @ [0.2126, 0.7152, 0.0722]
+            brightest = patch[light >= np.quantile(light, 0.8)].mean(0).round().astype(int)
+            print(camera, moment, name, *brightest)

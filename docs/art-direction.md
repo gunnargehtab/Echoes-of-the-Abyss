@@ -4858,26 +4858,29 @@ eight seconds. At Low its lamp burns at full for as long as its bang rings, 0.6 
 always did. In the order they come:
 
 - **The flash** is white for about a tenth of a second and then the faction glow. It lights
-  the water round it, and the ground out to 420 m.
+  the water round it, and the ground out to 460 m.
 - **The front** runs out to the blast's own reach in 0.42 s, 200 m for a mine and 180 m for a
-  charge, stands there for 0.3 s and goes out. It bends what is behind it and washes over the
+  charge, stands there for 0.45 s and goes out. It bends what is behind it and washes over the
   floor it meets. Depth is drawn at 0.22 of plan, so a front true to its reach is a low lens
   and not a ball. A charge's blast is that shape. A mine's is measured on the map, at
   every depth over it (`blast`, `packages/backend/src/sim/systems/ordnance.ts`), so its front
   says how far that goes in plan and never how high.
 - **The gas** swells to a ball 30 m in radius, lit from within, falls in, swells again torn,
-  falls in and tears apart. Each fall gives back a little of the flash.
+  falls in and tears apart. Each fall gives light back, most of it the faction's glow: about
+  two thirds of the flash's at the first and a third at the second.
 - **The column** is that gas climbing away, up to 100 drawn metres, as fine bubbles.
-- **The silt** is thrown off the floor on every side at once. It runs out, slows, hangs and
-  settles: less of it the higher the blast stood over the floor, and none where the floor is
-  past the blast's reach. A floor gives its silt up once, so a blast over ground that another
+- **The silt** is thrown off the floor on every side at once, as clods that join into one low
+  cloud by 2.2 s. It runs out, slows, hangs and settles: less of it the higher the blast stood
+  over the floor, and none where the floor is past the blast's reach. A floor gives its silt up once, so a blast over ground that another
   has just stirred throws less.
 
 **It says how loud and how far, and nothing else.** Its light is its bang's SIG on gate 3's
 curve, against a mine's 90: a charge's 85 burns at 0.70 of it, and either in a Spore Veil is
-all but dark. It never says what it hit. A torpedo's end shows nothing at either quality,
-because its launcher is not told of it ([systems-combat.md](systems-combat.md) §5), and an
-enemy's blast is a contact, at the tier it earned.
+all but dark. The silt and the column are matter, and as much of them comes of a muffled bang
+as of a loud one, in what light the water has. It never says what it hit. A torpedo's end
+shows nothing at either quality, because its launcher is not told of it
+([systems-combat.md](systems-combat.md) §5), and an enemy's blast is a contact, at the tier it
+earned.
 
 The trigger is the player's own ordnance. A spent mine or charge stays in its owner's
 snapshot for those 0.6 s at its bang's SIG, which no live one reaches, in a Spore Veil or out
@@ -4899,8 +4902,10 @@ swells, climbs or rolls.
 
 *The look is in development.* The owner picked it on 30 December 2026 from a software
 rasteriser's mock-up of three ([issue-2512](screenshots/issue-2512/README.md)), the third
-with the second's bubbles, and has not seen it on the named GPU. Every number of the look is
-TUNABLE, in `HIGH_GRAPHICS.BLAST`. A blast's reach, its SIG and how long it rings are
+with the second's bubbles, and has not seen it on the named GPU. Its flash and its front are the
+third's, number for number, and its gas and its column the second's. The numbers to tune are in
+`HIGH_GRAPHICS.BLAST`, all TUNABLE, and the shapes' own arithmetic is in `blastTime.ts`,
+`blastLight.ts` and `blastMatter.ts`. A blast's reach, its SIG and how long it rings are
 `ORDNANCE`'s, and not the look's to move.
 
 ### Echo Layer Requirements

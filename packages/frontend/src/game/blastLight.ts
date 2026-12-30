@@ -47,7 +47,7 @@ export const BLAST_UNIFORMS = {
   uBlastSkin: { value: vectors() },
   /** x where the silt's lip stands, metres; y its height there; z its strength; w how far its churn has rolled. */
   uBlastSilt: { value: vectors() },
-  /** x the lowest and y the highest the silt can be, world Y; z half the width of the box that holds it. */
+  /** x the lowest and y the highest the silt can be, world Y; z half the width of the box that holds it; w how far its clods have joined. */
   uBlastSkirt: { value: vectors() },
   /** The navy's glow. */
   uBlastInk: { value: new Color(1, 1, 1) },
@@ -156,7 +156,7 @@ export const BLAST_LIGHT_GLSL = [
   'vec3 echoesBlastLight( vec3 lit, vec3 eye, vec3 ray, vec3 ground, vec3 normal, bool solid, float tWorld ) {',
   '  vec3 medium = vec3( 0.0 );',
   '  vec3 onWorld = vec3( 0.0 );',
-  '  vec3 edge = mix( uBlastInk, vec3( 1.0 ), 0.45 );',
+  `  vec3 edge = mix( uBlastInk, vec3( 1.0 ), ${glsl(FRONT.PALE)} );`,
   '  float swash = 0.0;',
   '  vec3 churnIn = vec3( 0.0 );',
   '  vec3 churnOut = vec3( 0.0 );',
