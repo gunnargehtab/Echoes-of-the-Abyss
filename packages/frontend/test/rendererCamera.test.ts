@@ -14,6 +14,7 @@ import {
   DEPTH,
   FOLLOW_FLOOR,
   FREE_WATER_OPENING,
+  HazardPhase,
   MOVEMENT,
   onTheGround,
   ORDNANCE,
@@ -21,6 +22,7 @@ import {
   ResolutionTier,
   SelfEventKind,
   StructureKind,
+  structureStatsFor,
 } from '@echoes/shared';
 import { FOCUS_STEP_M, HOME_DOLLY_M, HOME_PITCH_DEG } from '../src/game/PerspectiveView.ts';
 import { depthToWorldY } from '../src/game/perspectiveTerrain.ts';
@@ -29,6 +31,8 @@ import type { MovePreviewReading } from '../src/game/movePreview.ts';
 import { dispatchWindow, fireResizeObservers, textContents } from './support/headless.ts';
 import { cannedSnapshot, cannedTerrain, CELL_M, COLS, ROWS } from './support/cannedMatch.ts';
 import { panFor } from '../src/audio/contactVoice.ts';
+import { lcg } from '../src/audio/menuBed.ts';
+import type { TunedInputs } from '../src/audio/tunedBed.ts';
 import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
@@ -1614,52 +1618,156 @@ describe('the ear turns with the camera (#1324)', () => {
     }
   });
 
-  it('pans an own charge going off where a contact in its place is, in flight as in orbit', async () => {
-    const world = await boot({ controlsStudy: true });
-    try {
-      const template = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
-      let tick = 1000;
-      /** One going off at a place, and a contact there: where the mix is told each of them is. */
-      const pansAt = (x: number, y: number, depth: number): { bang: number; contact: number } => {
-        world.frame(2);
-        world.log.calls.length = 0;
-        tick += 12;
-        const spent = {
-          id: tick,
-          kind: OrdnanceKind.DepthCharge,
-          heading: 0,
-          sig: ORDNANCE.DEPTH_CHARGE.SIG_DETONATION,
-          remainingS: 0,
-        };
-        world.chart.applySnapshot({
-          ...cannedSnapshot(tick),
-          contacts: [{ ...template, id: 7777, x, y, depth }],
-          ordnance: [{ ...spent, x, y, depth }],
-        });
-        const told = (name: string) => world.log.calls.filter((c) => c.name === name).at(-1)!;
-        const { bangs } = told('onSelfAudio').args[0] as SelfAudioFrame;
-        const { entries } = told('onContactAudio').args[0] as ContactAudioFrame;
-        assert.equal(bangs!.length, 1, 'the premise: it went off');
-        const bearing = entries.find((entry) => entry.id === 7777)!.bearing;
-        return { bang: bangs![0]!.pan, contact: panFor(ResolutionTier.Track, bearing) };
+  it('pans everything that has a place where a contact there is, however the camera stands', async () => {
+    // The corridor is the player's own line in one match and somebody else's in the other: a
+    // line that has gone from the water stays in the picture for a while.
+    for (const ownLine of [true, false]) {
+      // §3: a sound is placed by how far across the picture it is drawn. In flight a charge, a
+      // vent, a storm and a corridor were each taken to be level with the eye in turn, and one
+      // almost straight below was hard in one ear (#2512, #2524). There the picture is the
+      // referee of the contact too, or a fault in every sound at once would pass.
+      type Camera = {
+        __perspectiveCamera: (
+          x: number,
+          z: number,
+          distance: number,
+          aim: { yawDeg: number; pitchDeg: number }
+        ) => void;
       };
-      world.conn.focusWorld(2000, 2000, 1000);
-      const orbit = pansAt(2300, 2000, 1500);
-      assert.ok(orbit.bang > 0, 'it is on the right');
-      assert.ok(Math.abs(orbit.bang - orbit.contact) < 1e-6);
+      const world = await boot({ controlsStudy: true });
+      try {
+        const probes = (globalThis as unknown as { window: Camera }).window;
+        const random = lcg(2524);
+        const between = (low: number, high: number) => low + random() * (high - low);
+        const canned = cannedSnapshot();
+        const [hull] = canned.units;
+        const [building] = canned.structures;
+        const track = canned.contacts.find((c) => c.tier === ResolutionTier.Track)!;
+        const spire = { kind: StructureKind.SoundingSpire, buildProgress: 1 };
+        const { sigActive: sig } = structureStatsFor(spire.kind);
+        const FLOOR = 7777;
+        const WATER = 7778;
+        let tick = 1000;
+        let seen = 0;
+        /** How far across the picture a point is drawn, as a pan, or null behind the eye. */
+        const drawnAt = (x: number, y: number, depthM: number): number | null => {
+          const point = world.conn.projectPoint(x, y, depthM);
+          if (!point.visible) return null;
+          const { fov } = (world.conn as unknown as { camera: { fov: number } }).camera;
+          const { innerWidth: width, innerHeight: height } = window;
+          const lensPx = height / 2 / Math.tan((fov * Math.PI) / 360);
+          const across = (point.x - width / 2) / lensPx;
+          return across / Math.hypot(1, across, (point.y - height / 2) / lensPx);
+        };
+        /** One of each at a place, each held to the contact beside it; and the floor's own pan. */
+        const pansAt = (x: number, y: number): number => {
+          const floor = world.conn.drawnDepthAt(x, y);
+          const depth = between(300, floor - 200);
+          const at = { x, y, depth: floor };
+          const hazard = { x, y, radiusM: 400, progress: 0, remainingS: 5 };
+          const ends = [-300, 300].map((dx, i) => ({ ...at, id: 90 + i, x: x + dx }));
+          const line = ends.map((end) => ({ ...building!, ...spire, ...end, sig }));
+          const theirs = ends.map((end) => ({ ...track, ...end, structure: spire.kind }));
+          const id = tick;
+          const heard = new Set<string>();
+          let contact = 0;
+          // Asleep, waking, and going off: a burst is heard on the one snapshot.
+          for (const phase of [HazardPhase.Dormant, HazardPhase.Warning, HazardPhase.Active]) {
+            tick += 12;
+            world.frame(2);
+            world.log.calls.length = 0;
+            const ring = ORDNANCE.DEPTH_CHARGE.SIG_DETONATION;
+            const charge = { id: tick, kind: OrdnanceKind.DepthCharge, heading: 0, remainingS: 0 };
+            world.chart.applySnapshot({
+              ...cannedSnapshot(tick),
+              units: [{ ...hull!, x, y }],
+              contacts: [
+                { ...track, ...at, id: FLOOR },
+                { ...track, ...at, id: WATER, depth },
+                ...(ownLine ? [] : theirs),
+              ],
+              structures: ownLine ? line : [],
+              hazards: [
+                { ...hazard, id, kind: 'geothermal-eruption', phase },
+                { ...hazard, id: id + 1, kind: 'resonance-storm', phase },
+              ],
+              ordnance: [{ ...charge, x, y, depth, sig: ring }],
+              selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull!.id }],
+            });
+            const told = <T>(name: string): T =>
+              world.log.calls.filter((call) => call.name === name).at(-1)!.args[0] as T;
+            const self = told<SelfAudioFrame>('onSelfAudio');
+            const { entries } = told<ContactAudioFrame>('onContactAudio');
+            const panOf = (contactId: number): number =>
+              panFor(
+                ResolutionTier.Track,
+                entries.find((entry) => entry.id === contactId)!.bearing
+              );
+            const echo = (contactId: number) => self.returns.find((r) => r.contactId === contactId);
+            contact = panOf(FLOOR);
+            for (const [contactId, depthM] of [
+              [FLOOR, floor],
+              [WATER, depth],
+            ] as const) {
+              const drawn = world.conn.flying ? drawnAt(x, y, depthM) : null;
+              if (drawn === null) continue;
+              seen++;
+              const pan = panOf(contactId);
+              assert.ok(Math.abs(pan - drawn) < 1e-6, `heard at ${pan}, and drawn at ${drawn}`);
+            }
+            const pans: [string, number | undefined, number][] = [
+              ['echo off the floor', echo(FLOOR)?.pan, contact],
+              ['echo above it', echo(WATER)?.pan, panOf(WATER)],
+              ['charge', self.bangs?.[0]?.pan, panOf(WATER)],
+              ['vent', self.vent?.pan, contact],
+              ['storm', self.storm?.pan, contact],
+              ['burst', self.bursts?.[0]?.pan, contact],
+              ['corridor', told<TunedInputs>('onTunedAudio').corridor?.pan, contact],
+            ];
+            for (const [name, pan, there] of pans) {
+              if (pan === undefined) continue;
+              heard.add(name);
+              const off = Math.abs(pan - there);
+              assert.ok(off < 1e-6, `the ${name} at ${pan}, and a contact there at ${there}`);
+            }
+          }
+          assert.equal(heard.size, 7, `the premise: only ${[...heard].join(', ')} was heard`);
+          return contact;
+        };
+        const anywhere = () => pansAt(between(700, 3300), between(700, 3300));
 
-      world.conn.raiseFocusBy(world.conn.focusDepth() - 300);
-      world.chart.toggleNavigation();
-      assert.equal(world.conn.flying, true);
-      // Far under the eye and a little to one side of it, so nearly in the middle of what it
-      // sees. The height left out, that was hard in one ear.
-      const eye = world.conn.eyePosition;
-      const flight = pansAt(eye.x + 50, eye.y, eye.depthM + 1800);
-      const { bang, contact } = flight;
-      assert.ok(Math.abs(bang - contact) < 1e-6, `the bang at ${bang}, a contact at ${contact}`);
-      assert.ok(Math.abs(bang) < 0.3, `${bang} for one almost straight below`);
-    } finally {
-      world.teardown();
+        world.conn.setReducedMotion(true);
+        for (let i = 0; i < 10; i++) {
+          const aim = { yawDeg: between(-180, 180), pitchDeg: between(15, 80) };
+          probes.__perspectiveCamera(
+            between(700, 3300),
+            between(700, 3300),
+            between(300, 2500),
+            aim
+          );
+          anywhere();
+        }
+        world.conn.focusWorld(2000, 2000, 1000);
+        world.conn.raiseFocusBy(world.conn.focusDepth() - 300);
+        world.chart.toggleNavigation();
+        assert.equal(world.conn.flying, true);
+        // Far under the eye and a little to one side of it is nearly in the middle of what it sees.
+        const eye = world.conn.eyePosition;
+        const below = pansAt(eye.x + 50, eye.y);
+        assert.ok(Math.abs(below) < 0.3, `${below} for one almost straight below`);
+        for (let i = 0; i < 16; i++) {
+          world.conn.turnFlight(between(-2, 2), between(-1, 1), between(-1, 1));
+          world.conn.flyLocal(between(-300, 300), between(-80, 80), between(-300, 300));
+          world.frame(2);
+          // Under some point of the screen, where this view has ground in it.
+          const at = world.conn.pickPlane(between(100, 1180), between(60, 660), 1800);
+          if (at === null) anywhere();
+          else pansAt(at.x, at.y);
+        }
+        assert.ok(seen > 30, `the premise: only ${seen} of them were in front of the eye`);
+      } finally {
+        world.teardown();
+      }
     }
   });
 

@@ -86,6 +86,8 @@ This is the rule the whole section exists to protect. Stereo position is the pla
 
 **A sound is placed by how far across the picture it is drawn**, and not merely by which side. The ear is over the camera's focus, raised by a third of the camera's distance from it. On the ground, where it used to be, a direction is all or nothing: the contact a player had just centred was hard in one ear, and five metres across the middle of the screen swung it to the other (#2229). A contact, its tail, its echo and its lock are placed by the one rule, and an echo and a lock are moved with the contact until they sound, so they are never in two places: a player who has just pinged looks round while the answers come in.
 
+**In flight the ear is the eye**, so how far above or below it a sound is counts as well. Flight is still a development study ([free-camera.md](free-camera.md), "Opt-in six-degree flight"). A mine or a charge going off is at its own depth, and a corridor at its nodes'. A vent and a storm have none on the wire, and are on the ground, where their rings are drawn. Each of those was once taken to be level with the eye, and one almost straight below was hard in one ear (#2524). A Tier 2 contact has earned no depth, and is panned to its bearing, level with the eye.
+
 ### Decay
 
 Ghost markers decay over 20 s. Their voices decay with them: level falls on the same curve as marker alpha, and the loop's period lengthens by up to 40% so a fading contact audibly slows rather than simply thinning. Contacts refreshed by a new detection snap back to full level in 80 ms — the return of a sound that was dying is itself a warning.
@@ -754,7 +756,7 @@ AudioContext
 | Audio thread budget | What nobody can hear is not rendered | A browser renders whatever is connected, at full price, at any gain, and this mix is mostly beds that are silent nearly all the time |
 | Format | Opus in WebM, AAC fallback | Browser coverage without shipping two full banks at full size |
 | Loudness target | −18 LUFS integrated, −1 dBTP | Headroom for the exposure cue, which is deliberately the loudest event in the game |
-| Tab blur | Suspend the context, hold state, and play nothing that happened meanwhile | An unfocused tab that keeps emitting contact voices is a nuisance, not a feature, and one that saves them up is worse |
+| Tab blur | Suspend the context, hold state, and play nothing that happened meanwhile or was still waiting its turn | An unfocused tab that keeps emitting contact voices is a nuisance, not a feature, and one that saves them up is worse |
 
 **Determinism note:** audio is presentation only. No audio state may feed back into the simulation, and the mix must never be the reason two clients disagree.
 
