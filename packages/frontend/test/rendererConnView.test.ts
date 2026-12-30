@@ -2142,7 +2142,7 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
-  it('builds the ground for Low as it is picked under a lost context, and keeps it when the room sends it again (#2427)', async () => {
+  it('stands Low’s ground after Low is picked under a lost context, and keeps it when the room sends it again (#2427)', async () => {
     const world = await boot();
     try {
       type Probes = { __perspectiveQuality: (quality: 'low' | 'high') => string };
