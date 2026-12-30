@@ -15,7 +15,8 @@
  * `target` is where the camera should stand. The board's frame is held from
  * mount; a mission's id travels home — the spawn, at the home dolly — over
  * §7.6's 2.5 s, a cut under reduced motion, while the region's public ground
- * and assets are fetched (`prepareRegion`), and `onSettled` says both are done.
+ * and assets are fetched (`prepareRegion`) and the session's ground is baked
+ * (`PerspectiveView.prepareGround`), and `onSettled` says all are done.
  * A travel the device cannot draw has arrived at once, so the launch is never
  * held waiting on a world that is not there.
  *
@@ -42,6 +43,11 @@ export type WorldTarget = { kind: 'board' } | { kind: 'mission'; missionId: stri
 
 export interface WorldBackdropProps {
   target: WorldTarget;
+  /**
+   * The mission whose briefing is open over the board, the likeliest launch:
+   * its ground is baked while the briefing is read (`prepareGround`, #2402).
+   */
+  briefing?: string;
   /** Cut the travel under way to its end (§7.6, "skippable at any point"). */
   skip?: boolean;
   /**
@@ -89,10 +95,18 @@ interface Run {
   announced: boolean;
 }
 
-export function WorldBackdrop({ target, skip = false, onSettled, devices }: WorldBackdropProps) {
+export function WorldBackdrop({
+  target,
+  briefing,
+  skip = false,
+  onSettled,
+  devices,
+}: WorldBackdropProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const claimRef = useRef<symbol | null>(null);
   const runRef = useRef<Run | null>(null);
+  /** The bake of the ground the travel ends on, settled when there is none to wait for. */
+  const groundRef = useRef<Promise<void>>(Promise.resolve());
   // Read through a ref so a parent re-rendering with a new callback does not
   // restart a travel already under way.
   const settledRef = useRef(onSettled);
@@ -111,6 +125,26 @@ export function WorldBackdrop({ target, skip = false, onSettled, devices }: Worl
     // Mounted once for the run of screens it sits behind; `devices` is a
     // property of the run, as `GameCanvas`'s harness is.
   }, []);
+
+  // Ahead of the travel's own effect, which waits on what this one starts. One
+  // key from the briefing to the end of its travel, so Descend keeps the bake
+  // already under way. Not let go on unmount: a launch unmounts the board on
+  // its way to the session that takes it.
+  const ahead = target.kind === 'mission' ? target.missionId : briefing;
+  useEffect(() => {
+    const view = claimRef.current === null ? null : worldView.current;
+    const region = worldRegionForMission(ahead);
+    groundRef.current = Promise.resolve();
+    if (view === null) return;
+    if (region === undefined) view.dropPrepared();
+    else {
+      groundRef.current = view.prepareGround({
+        region,
+        look: lookForMission(ahead),
+        high: loadSettings().graphicsQuality === 'high',
+      });
+    }
+  }, [ahead]);
 
   const key = target.kind === 'board' ? 'board' : `mission:${target.missionId}`;
   useEffect(() => {
@@ -142,7 +176,7 @@ export function WorldBackdrop({ target, skip = false, onSettled, devices }: Worl
         announce(run);
       };
     }
-    void planned.prepared.then(() => {
+    void Promise.all([planned.prepared, groundRef.current]).then(() => {
       run.prepared = true;
       announce(run);
     });
