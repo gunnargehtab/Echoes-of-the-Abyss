@@ -801,12 +801,12 @@ the press's modifiers. What the click asked for is drawn where it asked (§12): 
 acknowledges it closes on the point at its depth, with a plumb line to the ground below it.
 
 **A right click on the console gives no order** (#2375), with `Shift` or `Ctrl` or without: not
-on a card, not on `MENU`, not on the bare glass between them and not on the scope. The console
-stands over water the player cannot see, and an order to it is one nobody aimed. The water
-beside `MENU` is the player's (§2) and takes the order. The scope takes the left button alone,
-which moves the view: a place on it has no depth to give a move, and an order reads its depth
-off the click. The press decides, so one that begins on the console gives nothing wherever it
-ends. A right drag that begins there still turns the camera, as one from the water does.
+on a card, not on `MENU`, not on the space between the cards and not on the scope. An order to
+the water behind them is one nobody aimed. The water beside `MENU` is the player's (§2) and
+takes the order. On the scope a click is the left button's, and moves the view: a place there
+has no depth to give a move, and a move reads its depth off the click. The press decides, so one
+that begins on the console gives nothing wherever it ends. A right drag that begins there still
+turns the camera, as one from the water does.
 
 The browser's own menu is held back over the water and the strip, and for a right press that
 began on the water, wherever it ends (#2370). A right drag turns the camera and can end over a
