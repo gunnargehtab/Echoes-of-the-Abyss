@@ -23,8 +23,8 @@
  * ids that left; their order is sent whole only when an entry came or went,
  * because the server's order is part of the contract (own lists ascend by
  * id, and the client keeps them that way). Scalars and small objects are sent
- * when they differ. Self events are per-tick and always sent whole, and so is
- * the Sounder's call, on the one message it is made on. Drift
+ * when they differ. Self events are per-tick and always sent whole, and so are
+ * the Sounder's call and the player's own bells, on the one message each is made on. Drift
  * Health is sent as the regions that moved.
  *
  * Nothing here decides *what* a client may know: the delta of a snapshot the
@@ -36,6 +36,7 @@
  */
 
 import type {
+  BellsRung,
   BerthReport,
   BoundSig,
   Contact,
@@ -112,6 +113,8 @@ export interface EchoPatch {
   selfEvents: SelfEvent[];
   /** An event like the line above, so absent is "not made", never "unchanged". */
   sounderCall?: true;
+  /** And this. */
+  bells?: BellsRung;
 }
 
 export interface EchoKeyframe {
@@ -244,6 +247,7 @@ export function encodeEcho(
   if (prev === null || keyframe) return { kind: 'full', seq, snapshot: next };
   const patch: EchoPatch = { kind: 'patch', seq, tick: next.tick, selfEvents: next.selfEvents };
   if (next.sounderCall === true) patch.sounderCall = true;
+  if (next.bells !== undefined) patch.bells = next.bells;
   const units = diffCollection(prev.units, next.units);
   if (units !== undefined) patch.units = units;
   const structures = diffCollection(prev.structures, next.structures);
@@ -337,9 +341,10 @@ export function applyEchoWire(
     draw: wire.draw ?? base.draw,
     driftHealth,
     selfEvents: wire.selfEvents,
-    // Off the message and never off `base`, or one call would be heard on every
-    // snapshot until the next keyframe.
+    // These two off the message and never off `base`, or one call would be heard on
+    // every snapshot until the next keyframe.
     ...(wire.sounderCall === true ? { sounderCall: true as const } : {}),
+    ...(wire.bells === undefined ? {} : { bells: wire.bells }),
     ...applyBoundSig(base, wire),
   };
 }

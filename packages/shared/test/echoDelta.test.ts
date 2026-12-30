@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  BellCall,
   KEYFRAME_EVERY,
   ResolutionTier,
   UnitKind,
@@ -156,6 +157,19 @@ describe('the Echo delta', () => {
     assert.equal('sounderCall' in encodeEcho(made, after, 3), false);
     // Two in a row are two calls, whatever the client was last told.
     assert.deepEqual(roundTrip(made, { ...made, tick: 84 }, 3), { ...made, tick: 84 });
+  });
+
+  it('carries bells on the message they are struck on, and on no other', () => {
+    const before = snapshot(60, [hull(1, 0, 0)]);
+    const rows = [
+      { x: 1625, y: 500, depth: 240 },
+      { x: 750, y: 875, depth: 240 },
+    ];
+    const rung = snapshot(72, [hull(1, 0, 0)], { bells: { call: BellCall.Altered, rows } });
+    const after = snapshot(84, [hull(1, 0, 0)]);
+    assert.deepEqual(roundTrip(before, rung, 3), rung);
+    assert.deepEqual(roundTrip(rung, after, 3), after);
+    assert.equal('bells' in encodeEcho(rung, after, 3), false);
   });
 
   it('is whole for a first send and on the keyframe cadence', () => {

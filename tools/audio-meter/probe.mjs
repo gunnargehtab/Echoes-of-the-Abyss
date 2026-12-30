@@ -18,6 +18,7 @@
  */
 
 import {
+  BellCall,
   Biome,
   EchoMarkKind,
   Faction,
@@ -476,6 +477,20 @@ cue('bang-x12', 'self', { bangs: Array.from({ length: 12 }, () => ({ pan: 0, nea
 add('cue:bang-string', { bus: 'self', seconds: CUE_S }, (now, i) => ({
   self: i >= AT && i < AT + 9 ? { bangs: [{ pan: 0, near: 1 }] } : {},
 }));
+/**
+ * The bells of the player's own rows (§4): one beside the ear and as far as it dulls, five
+ * for a walk that has come back, and all seven, spread over the terrace and at the ear.
+ */
+const bells = (call, nears) => ({
+  bells: { call, bells: nears.map((near, k) => ({ pan: 0.9 * Math.sin(2 * k), near })) },
+});
+cue('bell', 'self', bells(BellCall.Convened, [1]));
+cue('bell-far', 'self', bells(BellCall.Convened, [0]));
+add('cue:bells-5', { bus: 'self', seconds: CUE_S }, (_, i) => ({
+  self: i === AT ? bells(BellCall.Altered, [0.9, 0.7, 0.6, 0.4, 0.8]) : {},
+}));
+cue('bells-7', 'self', bells(BellCall.Every, [0.9, 0.7, 0.6, 0.4, 0.8, 0.7, 0.5]));
+cue('bells-7-near', 'self', bells(BellCall.Every, [1, 1, 1, 1, 1, 1, 1]));
 /**
  * The Sounder's answering call (§5), which is eight seconds long: alone, and where the
  * world bus is lowest, at full plant with a contact arriving. The two have to read the

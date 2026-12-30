@@ -6,7 +6,8 @@
  * same reason — the decisions are pure, so they are testable, and the Web
  * Audio calls are injected.
  *
- * Every discrete cue here comes from a server-sent `SelfEvent`, but for the
+ * Every discrete cue here comes from a server-sent `SelfEvent` or, for the Sounder's call
+ * and the player's own bells, a field of the snapshot's own, but for the
  * vent's, the storm's and an own bang, and none is a guess. §5 makes exposure "the
  * loudest event in the game", and the cost of firing that on a guess is a player who
  * learns to distrust the loudest thing they hear — which would undo the mix as an
@@ -24,6 +25,7 @@ import {
   UNIT_STATS,
   type SelfEvent,
 } from '@echoes/shared';
+import { BELL_S, strokesFor, type BellHeard, type BellsHeard, type Stroke } from './bells.ts';
 import { BANG_GAP_S, BANG_S, type BangHeard } from './chargeBang.ts';
 import {
   BURST_S,
@@ -171,6 +173,13 @@ const SAME_EVENT_S: Partial<Record<Cue, number>> = {
  */
 const STRUCK_S = 1;
 
+/**
+ * How far ahead of the snapshot a stroke of the bells is placed, seconds. A toll goes on for
+ * seconds after the snapshot that told of it, and what is not yet placed can be dropped
+ * when the picture stops.
+ */
+const TOLL_HORIZON_S = 0.3;
+
 /** An enemy who goes on pinging: how soon the next is no news, and how hard it strikes — §5. TUNABLE. */
 const STILL_PINGING = { WITHIN_S: 45, LEVEL: 0.5 } as const;
 
@@ -249,6 +258,8 @@ export interface SelfAudioFrame {
   bursts?: BurstHeard[];
   /** Own mines and depth charges that went off on it — §4, "Your own charge going off". */
   bangs?: BangHeard[];
+  /** The bells of the player's own rows that rang on it — §4, "The bells of a convocation". */
+  bells?: BellsHeard;
   /** Server-sent events about the player's own force, this tick. */
   events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
@@ -303,6 +314,8 @@ export interface SelfSink {
   storm(mix: StormMix, pan: number, news: boolean, now: number): void;
   /** A mine or a depth charge of the player's going off — §4. */
   bang(at: number, bang: BangHeard): void;
+  /** One stroke of one bell of the player's own — §4. */
+  bell(at: number, bell: BellHeard, stroke: Pick<Stroke, 'level' | 'cents'>): void;
   /** A vent going off, struck as hard as `level`. */
   eruption(at: number, burst: BurstHeard, level: number): void;
 }
@@ -351,6 +364,9 @@ export class SelfMixer {
   private lastBangAt = Number.NEGATIVE_INFINITY;
   /** The nearest bang that has gone off since the last one sounded. */
   private owed: BangHeard | null = null;
+  /** The strokes of the bells still to be placed, in order, and the tick they rang on. */
+  private tolls: (Stroke & { at: number; bell: BellHeard })[] = [];
+  private rangOn = -1;
   private readonly stray = lcg(1511);
   /** The camera's turn on the frame being voiced: `SelfAudioFrame.yawRad`. */
   private yawRad: number | ScreenRight = 0;
@@ -478,6 +494,7 @@ export class SelfMixer {
     this.vents(frame, now);
     this.storm(frame, now);
     this.bangs(frame, now);
+    this.bells(frame, now);
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
     // a three-second window so the player "literally hears the sweep resolve
@@ -625,6 +642,30 @@ export class SelfMixer {
     this.owed = null;
   }
 
+  /**
+   * The bells: every stroke there is, and no two of a walk's together, since how many there
+   * are is what a restart says. Late ones wait and are not bunched, for the same reason.
+   * What rings now ends what was still tolling.
+   */
+  private bells({ bells, tick }: SelfAudioFrame, now: number): void {
+    if (bells !== undefined && tick !== this.rangOn) {
+      this.rangOn = tick;
+      this.tolls = strokesFor(bells.call, bells.bells.length, this.stray).map((stroke, i) => ({
+        ...stroke,
+        at: now + stroke.lagS,
+        bell: bells.bells[i]!,
+      }));
+      this.count('Bells');
+    }
+    const lateS = Math.max(0, now - (this.tolls[0]?.at ?? now));
+    for (const toll of this.tolls) toll.at += lateS;
+    while (this.tolls.length > 0 && this.tolls[0]!.at < now + TOLL_HORIZON_S) {
+      const { at, bell, level, cents } = this.tolls.shift()!;
+      this.sink.bell(at, bell, { level, cents });
+      this.raise('self', now, at - now + BELL_S);
+    }
+  }
+
   /** Voice one event. Returns whether a cue actually sounded. */
   private voice(event: HeardEvent, now: number, tick: number): boolean {
     switch (event.kind) {
@@ -750,10 +791,11 @@ export class SelfMixer {
   /**
    * Note a tick nobody could hear, so what is heard next still agrees with the
    * log: an engagement that opened behind a hidden tab is not a new one when the
-   * tab comes back (docs/ui-ux.md §5), and a bang still waiting then is old news.
+   * tab comes back (docs/ui-ux.md §5), and a bang or a bell still waiting then is old news.
    */
   miss(frame: SelfAudioFrame): void {
     this.owed = null;
+    this.tolls = [];
     for (const event of frame.events) {
       if (event.kind === SelfEventKind.Damaged) this.underFireTick.set(event.unitId, frame.tick);
     }
@@ -771,6 +813,7 @@ export class SelfMixer {
     this.hushUntil = 0;
     this.shots = 0;
     this.owed = null;
+    this.tolls = [];
   }
 
   reset(): void {
@@ -788,6 +831,8 @@ export class SelfMixer {
     this.lastGunsAt = Number.NEGATIVE_INFINITY;
     this.lastBangAt = Number.NEGATIVE_INFINITY;
     this.owed = null;
+    this.tolls = [];
+    this.rangOn = -1;
     this.unclaim();
   }
 

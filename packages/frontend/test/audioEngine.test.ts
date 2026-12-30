@@ -24,6 +24,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  BellCall,
   Biome,
   EchoMarkKind,
   Faction,
@@ -629,6 +630,32 @@ describe('the audio engine: what a tick costs', () => {
       assert.deepEqual(weather.buses, [false, true]);
       // And the distance is in the one and not in the other, which has a hull there.
       assert.ok(under.opensTo > 2 * weather.opensTo, `${under.opensTo}, ${weather.opensTo}`);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('hears its own bells each on its side of the picture, over the water (#2464)', () => {
+    const { engine, context } = boot();
+    try {
+      const { self, world } = engine.graph as unknown as Record<'self' | 'world', StubGainNode>;
+      const from = context.nodes.length;
+      const pans = [-0.5, 0, 0.7];
+      engine.applySelf(
+        selfFrame({
+          bells: { call: BellCall.Every, bells: pans.map((pan) => ({ pan, near: 0.5 })) },
+        })
+      );
+      engine.onEchoTick();
+      const bells = context.nodes
+        .slice(from)
+        .filter((node): node is StubStereoPannerNode => node instanceof StubStereoPannerNode);
+      assert.deepEqual(
+        bells.map(({ pan }) => pan.value),
+        pans
+      );
+      assert.ok(bells.every((bell) => bell.reaches(self) && !bell.reaches(world)));
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

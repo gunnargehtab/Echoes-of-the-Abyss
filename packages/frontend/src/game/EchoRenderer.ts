@@ -55,6 +55,7 @@ import {
   ACTIVE_SONAR,
   affords,
   BERTHS,
+  BellCall,
   Biome,
   damageMultiplierFor,
   DEPTH,
@@ -269,6 +270,7 @@ import {
 } from '../audio/contactMixer.ts';
 import { ROUSED_WAIT } from '../audio/contactVoice.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
+import { bellsHeard } from '../audio/bells.ts';
 import { BANG_FAR_M } from '../audio/chargeBang.ts';
 import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
@@ -741,6 +743,13 @@ const LOSS_CAUSE_WORDS: Record<LossCause, string> = {
   [LossCause.Eruption]: 'eruption',
   [LossCause.Storm]: 'storm',
   [LossCause.Aboard]: 'still aboard',
+};
+
+/** What the plateau's bells rang for, as their log row ends (docs/ui-ux.md §5). */
+const BELL_CALL_WORDS: Record<BellCall, string> = {
+  [BellCall.Convened]: 'work stops',
+  [BellCall.Altered]: 'the walk starts over',
+  [BellCall.Every]: 'the rows left turn together',
 };
 
 /** Something of the player's own, as a log row speaks of it. */
@@ -8667,6 +8676,22 @@ export class EchoRenderer {
       );
     }
 
+    // And one for the plateau's bells, however many rang: they are own noise and no contact,
+    // so it is all that stays on the screen of them. The count is what a restart says.
+    const { bells } = snapshot;
+    if (bells !== undefined) {
+      const { call, rows: rang } = bells;
+      this.writeOwnRow(
+        snapshot.tick,
+        {
+          x: rang.reduce((sum, { x }) => sum + x, 0) / rang.length,
+          y: rang.reduce((sum, { y }) => sum + y, 0) / rang.length,
+          name: rang.length === 1 ? 'Bell' : `${rang.length} bells`,
+        },
+        `rang — ${BELL_CALL_WORDS[call]}`
+      );
+    }
+
     const { under, storm, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
     for (const { x, y, hulls, what } of rows) {
       // One row however many are over it, as it is one sound: it is one vent or one
@@ -8741,6 +8766,7 @@ export class EchoRenderer {
         const { rangeM, pan } = this.fromEar(piece);
         return { pan, near: Math.max(0, 1 - rangeM / BANG_FAR_M) };
       }),
+      ...(bells === undefined ? {} : { bells: bellsHeard(bells, (row) => this.fromEar(row)) }),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };

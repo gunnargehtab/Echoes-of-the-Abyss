@@ -344,9 +344,9 @@ The plateau, with the work missing from it.
   the same Lid overhead, and the 18-SIG working hum that this player spent a whole mission
   learning simply not there. A plateau that has convened is a plateau that has stopped, and the
   campaign lets the player hear the stop before anybody explains it.
-- **The bell, off-tide, once** — 00:00. The loudest deliberate act on a plateau, and every
-  neighbour hears it. Anholt Plateau and Teel's landing both go quiet in the minute after,
-  listening.
+- **The bell, off-tide, once** — 00:00, and it is one bell: Home's own row, which Marr rings from
+  the Holdfast. The loudest deliberate act on a plateau, and every neighbour hears it. Anholt
+  Plateau and Teel's landing both go quiet in the minute after, listening.
 - **The pack at the foot of the drop**, working the lane traffic's leavings at 900 m, audible
   all mission and physically unable to climb ([bestiary.md](bestiary.md) §4). The same pack, in
   the same water, on the same map, six tides on: the sound of safety, which this mission is
@@ -366,6 +366,13 @@ The plateau, with the work missing from it.
   and down the lanes. The vote becoming audible to anything listening up the drop is not a
   mistake in the design. It is the design, and [habitats.md](habitats.md) §2 wrote it down
   before this mission existed.
+
+**The plateau hears its own bells** (#2464). They are own noise, which is no contact, so the player
+who rang them was the one party in the water who heard none. The server now says which rows rang and
+what for, on the snapshot they ring on, and [audio-direction.md](audio-direction.md) §4 has the
+sound: one stroke at 00:00, one for each turned row when the walk returns altered, and every bell at
+once for the act. A muted player reads the same three in the contact log: `Bell rang — work stops`,
+`5 bells rang — the walk starts over` and `7 bells rang — the rows left turn together`.
 
 No Sounder, no hazard event, no new species. The mission's discipline is the same as *Tend*'s
 and it is harder to keep here: refusing to add a threat to a design whose threat is that a
@@ -428,7 +435,7 @@ players lose one circuit.
 
 | Time | Beat |
 | --- | --- |
-| 00:00 | Off-tide. **The bell, once**, rung by Marr. Work stops across the terrace; Anholt Plateau and Teel's landing go quiet, listening. The plateau has announced that it has stopped |
+| 00:00 | Off-tide. **The bell, once**, rung by Marr at Home's own row. Work stops across the terrace; Anholt Plateau and Teel's landing go quiet, listening. The plateau has announced that it has stopped |
 | 00:30 | Marr speaks the briefing, and orders nobody to do anything (§12) |
 | 01:00 | **The walk opens at the first row**, the Gardens' east end. Nothing is on the map that should not be |
 | 02:00 | **The watch calls the drop** — three on the lane, standing off, not climbing. Two light, one heavy behind them |
@@ -692,6 +699,7 @@ all three are somebody else's (see below).
 | **The walk — an ordered set of held positions with a ceiling** | **Built** (#373). `MissionWalk` in `packages/backend/src/sim/missions/types.ts`: an ordered list of rows, a hold that resets when it breaks, a ceiling measured over the player's own hulls standing inside the radius, and a stall when a hull of another party is inside it. §13 predicted the third would need care and it did — `foreignPresence` is the one place in the runtime that asks where somebody else is, it returns a boolean and cannot return anything else, and what the player is shown is the objective's `stallText`: *that's still turning*, never a position. The rule the union has held on every previous addition is stated in the comment on `MissionWalk`, on `applyWalk` and on `foreignPresence`, exactly as this row asked |
 | **The restart — a sequence that returns to its start** | **Built** (#373). `MissionWalk.stallTicks`, and the `walk` predicate is the first counter in the objective union that can go *down*. The status it feeds stays monotone — a walk is only ever met at the full count — so what changes is the reading rather than the ladder, which is the narrowest version of "it changes what a predicate means" that works |
 | **A commander ability, at all** | **Built** (#373). `MissionCommanderAbility`, and it is deliberately *not* an eighth member of `MissionAbility`: that union is a lock list, this is a grant, and conflating them would have `locks` mean "off" seven times and "on" once. The smallest version this row specified, and no more: an authored point, a radius, a duration, a speed multiplier, a Silent Running immunity, a SIG the act broadcasts, and one flag for the mission-specific consequence. `COMMANDER_ABILITY` in shared constants carries Marr's three figures, SPEC, cited to [characters.md](characters.md); the SIG is §4's and stays in the literal. The command path is `Match.commanderAbility` — recorded like every order, refused by the runtime, and replayed from a `type: 'ability'` command with no unit on it, because an act is the commander's and not a hull's |
+| **The bells, heard by the plateau that rings them** | **Built** (#2464) — `EchoSnapshot.bells`, §7. The 00:00 beat rang all seven rows until then, which is the act §4 says nobody has rung. It rings one now, for the player and for the water alike |
 | **Emergency convocation's second half** — the bell collapsing the remaining circuit | **Built** (#373), and built with the first half rather than after it, as this row required. `collapsesWalk` rings every row's bell and turns every remaining row together over one hold instead of in sequence; the walk stops returning altered from that tick, because a circuit that restarted after an emergency convocation would be the mission taking back the one thing it gave |
 | The Holdfast held as a failure state | **Built** (#373), and it was nothing new, exactly as predicted: `MissionHold` is a region, a duration and an objective, and `foreignPresence` answers it and the walk's stall with the same call. One thing the row did not anticipate — campaign.md §10's telegraph is measured between two authored ticks and a hold has one, so the rule is paid out of the hold's own sixty seconds instead, and `missions.test.ts` holds every closing hold to `MISSION.FAILURE_TELEGRAPH_S` |
 | **Cross-mission Drift Health** — §2 rule 5's first concrete pair | **Built** (#379), and built against this pair, which is what §11 chose the map for. The plateau's regions open where *Tend* left them: the third row's Tetherjelly masking is thinner for a player who worked this ground loudly, and the mission says nothing about it, because §2 rule 5 ends "and nobody tells them why". The grid rides out on `missionOver` and back in at join, per-map rather than per-mission — the pair share water, not a mission id — and the room validates what the client presents before seeding anything from it. [bestiary.md](bestiary.md) §6 carries the three rules the build settled: the carry is a debt and never a gift, Dead is permanent past the match, and nothing recovers in the gap |
