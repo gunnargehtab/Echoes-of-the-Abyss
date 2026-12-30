@@ -1091,7 +1091,7 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
     return view;
   }
   let launchOnce: Promise<Paced> | undefined;
-  /** What a launch onto the pilot waits for (§7.6 step 2), on slow frames. */
+  /** The bake a launch onto the pilot waits for (§7.6 step 2), on slow frames. */
   const aLaunch = () =>
     (launchOnce ??= mountIdle().then(async (view) => {
       const launch = await onSlowFrames(() =>
