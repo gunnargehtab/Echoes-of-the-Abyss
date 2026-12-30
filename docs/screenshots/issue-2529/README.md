@@ -13,14 +13,15 @@ node docs/screenshots/issue-2529/still.mjs frames <dir>
 
 The script rests a pointer 4 px inside the head and the foot of every slot. It reads where each slot,
 the chart and the pane's foot stand in the next eight frames, against where they stood with nothing
-under the pointer.
+under the pointer. It scrolls to a slot the window does not show, as the fourth column at 640 px, and
+stops if a slot's own line was never drawn.
 
 | Window | Layout | Missions of 29 that move it, before | after | Farthest, before | after | The body at rest, before | after |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1,440 × 900 | loose | 5 | 0 | 20.5 px | 0 | 472.8 px | 513.7 px |
 | 1,280 × 720 | loose | 4 | 0 | 12.6 px | 0 | 488.6 px | 513.7 px |
 | 1,024 × 768 | tight | 8 | 0 | 9.2 px | 0 | 589.0 px | 607.4 px |
-| 640 × 900 | tight | 19 | 0 | 18.4 px | 0 | 636.2 px | 673.0 px |
+| 640 × 900 | tight | 26 | 0 | 18.4 px | 0 | 636.2 px | 673.0 px |
 
 - **The UI scale changes none of it.** Each row reads the same at 75 % and at 200 %, since the port's
   screens do not take the scale.

@@ -2,7 +2,8 @@
 // keeps room for the longest line"). With the client's dev server up:
 //   node docs/screenshots/issue-2529/still.mjs [<url>]
 //     rests a pointer 4 px inside the head and the foot of every slot, in two loose windows and two
-//     tight ones, at the smallest and the largest UI scale, and exits 1 if anything moved. 35 s.
+//     tight ones, at the smallest and the largest UI scale, and exits 1 if anything moved. It stops
+//     if a mission was never lit, so no reading counts one it did not take. 45 s.
 //   node docs/screenshots/issue-2529/still.mjs frames <dir> [<url>]
 //     the board at rest and with Radicals lit, whose line is the longest, over the world it stands on.
 // The reading asks for no world and paints no glass. Neither takes any room, and a software
@@ -46,22 +47,27 @@ async function open([width, height], uiScale, bare) {
   return page;
 }
 
-/** Where every slot, the chart and the pane's foot stand in each of the next `count` frames. */
+/**
+ * The next `count` frames: where every slot, the chart and the pane's foot stand in each, and the
+ * line the caption draws.
+ */
 const watch = (page, count) =>
   page.evaluate(async (count) => {
     const seen = [];
     while (seen.length < count) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       const things = document.querySelectorAll('.campaign-slot, .campaign-chart, .menu-foot');
-      seen.push(
-        [...things].flatMap((one) => [one.getBoundingClientRect()].flatMap((b) => [b.x, b.y]))
-      );
+      const lines = [...document.querySelectorAll('.campaign-chart-line')];
+      seen.push({
+        at: [...things].flatMap((one) => [one.getBoundingClientRect()].flatMap((b) => [b.x, b.y])),
+        line: lines.find((one) => getComputedStyle(one).visibility === 'visible')?.textContent,
+      });
     }
     const body = document.querySelector('.campaign-body').getBoundingClientRect().height;
     const tight = document.querySelector('.menu-panel').classList.contains('tight');
     return { seen, body, tight };
   }, count);
-const farthest = (a, b) => Math.max(...a.map((value, i) => Math.abs(value - b[i])));
+const farthest = (a, b) => Math.max(...a.at.map((value, i) => Math.abs(value - b.at[i])));
 
 /** One window at one scale: the missions that move the board, and how often a still pointer does. */
 async function read(size, uiScale) {
@@ -71,17 +77,24 @@ async function read(size, uiScale) {
   let worst = { times: 0 };
   let rest;
   for (let i = 0; i < 29; i++) {
-    const title = await slots.nth(i).locator('.campaign-slot-title').textContent();
+    const slot = slots.nth(i);
+    const title = await slot.locator('.campaign-slot-title').textContent();
+    const line = await slot.locator('.campaign-slot-line').textContent();
     for (const edge of ['head', 'foot']) {
       await page.mouse.move(1, 1);
+      // A narrow window scrolls the board sideways, and a pointer off the window lights nothing.
+      await slot.scrollIntoViewIfNeeded();
       rest = await watch(page, 3);
       const still = rest.seen.at(-1);
-      const box = await slots.nth(i).boundingBox();
+      const box = await slot.boundingBox();
       await page.mouse.move(
         box.x + box.width / 2,
         edge === 'head' ? box.y + EDGE : box.y + box.height - EDGE
       );
       const { seen } = await watch(page, FRAMES);
+      if (!seen.some((one) => one.line === line)) {
+        throw new Error(`${size.join('x')}: a pointer at the ${edge} of ${title} never lit it`);
+      }
       const far = Math.max(...seen.map((one) => farthest(one, still)));
       if (far > 0.05) moved.set(i, { title, far: Math.max(far, moved.get(i)?.far ?? 0) });
       const steps = [still, ...seen];
