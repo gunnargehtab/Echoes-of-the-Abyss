@@ -10,7 +10,7 @@
 // Each take is a blast and the cameras it is filmed from, into a folder of its own:
 //
 //   real    a real charge. A Caisson of the opening fleet is sent up out of the Mid-Water
-//           band over the trench beside the base, and drops it with the player's own key.
+//           band over the trench north of the base, and drops it with the player's own key.
 //   target  the mock-up's charge, at its place and depth, so the two stand side by side
 //   floor   the same, 20 m over the ground
 //   mine    a mine there
@@ -116,7 +116,7 @@ export default async ({ page, shot }) => {
     const hold = () => {
       if (window.__held) return;
       window.__held = true;
-      const t0 = own.now();
+      const t0 = window.__stands ?? own.now();
       window.__age = 0;
       performance.now = () => t0 + window.__age;
       window.requestAnimationFrame = (callback) => due.push(callback);
@@ -171,7 +171,8 @@ export default async ({ page, shot }) => {
     // Out of the band it opens in, so that a charge set for the next band's station,
     // 1,000 m, goes off in open water.
     const first = (await hulls()).filter((u) => u.name === 'Caisson').at(-1);
-    const [x, z] = [1435, 935];
+    // No wall within 400 m of it, so every camera sees the blast.
+    const [x, z] = [1460, 560];
     await look({ x: first.x, z: first.z, depthM: first.depthM }, { ...CAMERAS.home, deep: true });
     await page.waitForTimeout(1500);
     await page.mouse.click(C.x, C.y);
@@ -205,7 +206,13 @@ export default async ({ page, shot }) => {
       await look({ x: SPOT.x, z: SPOT.y, depthM: SPOT.depth }, CAMERAS.home);
       // Every model is fetched and built, and every program linked, before it goes off.
       await page.waitForTimeout(warm ? 3000 : 12_000);
-      await page.evaluate((pieces) => (window.__stage = pieces), staged(stage, nth));
+      // The floor's own shimmer runs on the page's clock, which starts with the page. Two
+      // builds are only alike at one moment of it, so for a control it stands at the same one.
+      const stands = stage === 'none' ? 120_000 : null;
+      await page.evaluate(
+        ([pieces, stands]) => Object.assign(window, { __stands: stands, __stage: pieces }),
+        [staged(stage, nth), stands]
+      );
     }
     warm = true;
     const { programs: before } = await probe();
@@ -240,7 +247,9 @@ export default async ({ page, shot }) => {
     };
     console.log(stage, 'held', JSON.stringify(spent));
     for (const name of cameras) {
-      const cam = CAMERAS[name === 'clip' ? 'low' : name];
+      // A real one goes off far over its ground, so each camera looks at its own depth.
+      const { deep, ...rest } = CAMERAS[name === 'clip' ? 'low' : name];
+      const cam = { ...rest, deep: deep || stage === 'real' };
       if (name === 'clip') {
         for (let i = 0; i * CLIP.stepMs <= CLIP.endMs; i++) {
           await look(at, cam, cam.yawDeg - 10 + (i * CLIP.stepMs * 20) / CLIP.endMs);
@@ -248,8 +257,9 @@ export default async ({ page, shot }) => {
         }
       } else {
         await look(at, cam);
-        // The marks over the world stand by the last frame's camera, so one more after a move.
-        await frame(MOMENTS[0]);
+        // The marks over the world are laid again as the clock moves, so it moves a little
+        // for the new camera before the first frame that is kept.
+        for (const back of [90, 60, 30]) await frame(MOMENTS[0] - back);
         for (const ageMs of MOMENTS) {
           await frame(ageMs, `${name}-${String(ageMs).padStart(4, '0')}`);
           await read(name, ageMs);

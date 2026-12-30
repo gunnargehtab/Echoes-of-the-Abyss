@@ -105,10 +105,14 @@ export default async ({ page }) => {
     await page.waitForTimeout(5000);
   }
 
-  await page.evaluate(
-    (steps) => window.__perspectiveGpuQueue(steps),
-    Number(process.env.QUEUE_STEPS ?? 60_000)
-  );
+  // Only where there is a GPU to time: a software rasteriser is held up by it for over a minute.
+  // Five times capture.mjs' length, since it has to outlast a frame with twelve blasts in it.
+  if ((await probe()).gpuTimer === 'timing') {
+    await page.evaluate(
+      (steps) => window.__perspectiveGpuQueue(steps),
+      Number(process.env.QUEUE_STEPS ?? 60_000)
+    );
+  }
   const rows = [];
   const read = async (camera, what, atMs) => {
     await page.evaluate((label) => window.__perspectiveStation(label), `${camera}-${what}-${atMs}`);
@@ -127,6 +131,8 @@ export default async ({ page }) => {
       avgGpuMs,
       worstGpuMs,
       loadMs: gpuQueue?.avgMs,
+      // A reading whose load ran out first counts the wait for commands too, and is no cost.
+      outlasted: timed ? gpuQueue.avgMs > avgGpuMs : null,
       drawCalls,
       triangles,
       blasts,
