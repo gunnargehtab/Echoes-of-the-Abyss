@@ -42,8 +42,8 @@
     "ageMs": 600,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 151,
-    "triangles": 1315276,
+    "drawCalls": 150,
+    "triangles": 1315004,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -53,8 +53,8 @@
     "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 149,
-    "triangles": 1314876,
+    "drawCalls": 153,
+    "triangles": 1317176,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -64,8 +64,8 @@
     "ageMs": 2500,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 154,
-    "triangles": 1318352,
+    "drawCalls": 155,
+    "triangles": 1319236,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -76,200 +76,6 @@
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 147,
-    "triangles": 1379302,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "home",
-    "ageMs": 300,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 150,
-    "triangles": 1381782,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "home",
-    "ageMs": 600,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 146,
-    "triangles": 1380398,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "home",
-    "ageMs": 1200,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 145,
-    "triangles": 1380526,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "home",
-    "ageMs": 2500,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 145,
-    "triangles": 1379610,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "low",
-    "ageMs": 120,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 142,
-    "triangles": 1381190,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "low",
-    "ageMs": 300,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 139,
-    "triangles": 1378762,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "low",
-    "ageMs": 600,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 146,
-    "triangles": 1383670,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "low",
-    "ageMs": 1200,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 142,
-    "triangles": 1381514,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "low",
-    "ageMs": 2500,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 137,
-    "triangles": 1379858,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "close",
-    "ageMs": 120,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 137,
-    "triangles": 1378544,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "close",
-    "ageMs": 300,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 143,
-    "triangles": 1381160,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "close",
-    "ageMs": 600,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 139,
-    "triangles": 1378732,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "close",
-    "ageMs": 1200,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 139,
-    "triangles": 1378732,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "close",
-    "ageMs": 2500,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 142,
-    "triangles": 1381612,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "gone",
-    "ageMs": 8200,
-    "blasts": 0,
-    "ordnance": 0,
-    "drawCalls": 132,
-    "triangles": 1378548,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   }
-  ]
- },
- "high/floor": {
-  "spent": [
-   {
-    "x": 1210,
-    "y": 1700,
-    "depth": 719,
-    "kind": 3,
-    "sig": 85
-   }
-  ],
-  "readings": [
-   {
-    "camera": "before",
-    "programs": 52,
-    "links": null
-   },
-   {
-    "camera": "home",
-    "ageMs": 120,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 146,
     "triangles": 1379300,
     "programs": 52,
     "links": null,
@@ -280,8 +86,8 @@
     "ageMs": 300,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 151,
-    "triangles": 1382182,
+    "drawCalls": 146,
+    "triangles": 1379484,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -292,7 +98,7 @@
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 146,
-    "triangles": 1379482,
+    "triangles": 1380528,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -302,8 +108,8 @@
     "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 145,
-    "triangles": 1380526,
+    "drawCalls": 144,
+    "triangles": 1379000,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -324,8 +130,8 @@
     "ageMs": 120,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 137,
-    "triangles": 1378762,
+    "drawCalls": 142,
+    "triangles": 1381190,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -375,12 +181,206 @@
     "quality": "high"
    },
    {
+    "camera": "close",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 136,
+    "triangles": 1377512,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378732,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378732,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 145,
+    "triangles": 1382756,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "close",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1381612,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
     "camera": "gone",
     "ageMs": 8200,
     "blasts": 0,
     "ordnance": 0,
+    "drawCalls": 132,
+    "triangles": 1378548,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   }
+  ]
+ },
+ "high/floor": {
+  "spent": [
+   {
+    "x": 1210,
+    "y": 1700,
+    "depth": 719,
+    "kind": 3,
+    "sig": 85
+   }
+  ],
+  "readings": [
+   {
+    "camera": "before",
+    "programs": 52,
+    "links": null
+   },
+   {
+    "camera": "home",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 150,
+    "triangles": 1381732,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 148,
+    "triangles": 1379302,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 155,
+    "triangles": 1384212,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 151,
+    "triangles": 1382184,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 145,
+    "triangles": 1379116,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 120,
+    "blasts": 1,
+    "ordnance": 0,
     "drawCalls": 135,
-    "triangles": 1380658,
+    "triangles": 1378574,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1381190,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378762,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 1200,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1378762,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "low",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 142,
+    "triangles": 1381642,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "gone",
+    "ageMs": 8200,
+    "blasts": 0,
+    "ordnance": 0,
+    "drawCalls": 131,
+    "triangles": 1378210,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -408,8 +408,8 @@
     "ageMs": 120,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 146,
-    "triangles": 1379300,
+    "drawCalls": 150,
+    "triangles": 1381730,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -417,6 +417,28 @@
    {
     "camera": "home",
     "ageMs": 300,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 148,
+    "triangles": 1379300,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 155,
+    "triangles": 1384134,
+    "programs": 52,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
+    "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 146,
@@ -427,7 +449,7 @@
    },
    {
     "camera": "home",
-    "ageMs": 600,
+    "ageMs": 2500,
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 146,
@@ -437,34 +459,12 @@
     "quality": "high"
    },
    {
-    "camera": "home",
-    "ageMs": 1200,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 145,
-    "triangles": 1379610,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "home",
-    "ageMs": 2500,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 144,
-    "triangles": 1379242,
-    "programs": 52,
-    "links": null,
-    "quality": "high"
-   },
-   {
     "camera": "low",
     "ageMs": 120,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 137,
-    "triangles": 1378762,
+    "drawCalls": 133,
+    "triangles": 1376462,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -474,8 +474,8 @@
     "ageMs": 300,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 145,
-    "triangles": 1383670,
+    "drawCalls": 139,
+    "triangles": 1378762,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -485,8 +485,8 @@
     "ageMs": 600,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 142,
-    "triangles": 1381642,
+    "drawCalls": 139,
+    "triangles": 1378762,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -496,8 +496,8 @@
     "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 135,
-    "triangles": 1378574,
+    "drawCalls": 146,
+    "triangles": 1383594,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -507,8 +507,8 @@
     "ageMs": 2500,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 136,
-    "triangles": 1379986,
+    "drawCalls": 137,
+    "triangles": 1378942,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -519,7 +519,7 @@
     "blasts": 0,
     "ordnance": 0,
     "drawCalls": 132,
-    "triangles": 1378706,
+    "triangles": 1379494,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -624,8 +624,8 @@
     "ageMs": 120,
     "blasts": 12,
     "ordnance": 0,
-    "drawCalls": 154,
-    "triangles": 1388140,
+    "drawCalls": 151,
+    "triangles": 1386634,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -636,7 +636,7 @@
     "blasts": 12,
     "ordnance": 0,
     "drawCalls": 145,
-    "triangles": 1383500,
+    "triangles": 1384532,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -646,7 +646,7 @@
     "ageMs": 600,
     "blasts": 12,
     "ordnance": 0,
-    "drawCalls": 145,
+    "drawCalls": 144,
     "triangles": 1383248,
     "programs": 52,
     "links": null,
@@ -658,7 +658,7 @@
     "blasts": 12,
     "ordnance": 0,
     "drawCalls": 146,
-    "triangles": 1383436,
+    "triangles": 1383434,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -669,7 +669,7 @@
     "blasts": 12,
     "ordnance": 0,
     "drawCalls": 148,
-    "triangles": 1383306,
+    "triangles": 1383304,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -679,8 +679,8 @@
     "ageMs": 120,
     "blasts": 12,
     "ordnance": 0,
-    "drawCalls": 137,
-    "triangles": 1383960,
+    "drawCalls": 142,
+    "triangles": 1385468,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -690,7 +690,7 @@
     "ageMs": 300,
     "blasts": 12,
     "ordnance": 0,
-    "drawCalls": 138,
+    "drawCalls": 139,
     "triangles": 1382736,
     "programs": 52,
     "links": null,
@@ -712,8 +712,8 @@
     "ageMs": 1200,
     "blasts": 12,
     "ordnance": 0,
-    "drawCalls": 146,
-    "triangles": 1387568,
+    "drawCalls": 138,
+    "triangles": 1382916,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -724,7 +724,7 @@
     "blasts": 12,
     "ordnance": 0,
     "drawCalls": 138,
-    "triangles": 1383832,
+    "triangles": 1383044,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -734,8 +734,8 @@
     "ageMs": 8200,
     "blasts": 0,
     "ordnance": 0,
-    "drawCalls": 132,
-    "triangles": 1378676,
+    "drawCalls": 133,
+    "triangles": 1378368,
     "programs": 52,
     "links": null,
     "quality": "high"
@@ -745,8 +745,8 @@
  "live/real": {
   "spent": [
    {
-    "x": 1463.1195068359375,
-    "y": 562.9698486328125,
+    "x": 1462.12646484375,
+    "y": 560.6704711914062,
     "depth": 998.25,
     "kind": 3,
     "sig": 85
@@ -774,8 +774,8 @@
     "ageMs": 300,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 113,
-    "triangles": 1373213,
+    "drawCalls": 112,
+    "triangles": 1372845,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -785,8 +785,8 @@
     "ageMs": 600,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 112,
-    "triangles": 1372845,
+    "drawCalls": 113,
+    "triangles": 1373915,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -796,8 +796,8 @@
     "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 112,
-    "triangles": 1374257,
+    "drawCalls": 111,
+    "triangles": 1372387,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -808,7 +808,7 @@
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 111,
-    "triangles": 1374513,
+    "triangles": 1372999,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -818,8 +818,8 @@
     "ageMs": 120,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 116,
-    "triangles": 1368330,
+    "drawCalls": 115,
+    "triangles": 1367170,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -829,8 +829,8 @@
     "ageMs": 300,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 118,
-    "triangles": 1368518,
+    "drawCalls": 114,
+    "triangles": 1366090,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -862,7 +862,7 @@
     "ageMs": 2500,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 115,
+    "drawCalls": 114,
     "triangles": 1366090,
     "programs": 54,
     "links": null,
@@ -895,8 +895,8 @@
     "ageMs": 600,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 119,
-    "triangles": 1368794,
+    "drawCalls": 121,
+    "triangles": 1369990,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -906,8 +906,8 @@
     "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 121,
-    "triangles": 1369990,
+    "drawCalls": 120,
+    "triangles": 1369622,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -917,8 +917,8 @@
     "ageMs": 2500,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 120,
-    "triangles": 1369622,
+    "drawCalls": 118,
+    "triangles": 1368462,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -928,8 +928,8 @@
     "ageMs": 8200,
     "blasts": 0,
     "ordnance": 0,
-    "drawCalls": 113,
-    "triangles": 1368098,
+    "drawCalls": 116,
+    "triangles": 1369318,
     "programs": 54,
     "links": null,
     "quality": "high"
@@ -1041,7 +1041,7 @@
     "ageMs": 120,
     "blasts": 0,
     "ordnance": 1,
-    "drawCalls": 69,
+    "drawCalls": 68,
     "triangles": 165747,
     "programs": 31,
     "links": null,
@@ -1052,7 +1052,7 @@
     "ageMs": 300,
     "blasts": 0,
     "ordnance": 1,
-    "drawCalls": 68,
+    "drawCalls": 69,
     "triangles": 165747,
     "programs": 31,
     "links": null,
@@ -1063,7 +1063,7 @@
     "ageMs": 600,
     "blasts": 0,
     "ordnance": 0,
-    "drawCalls": 68,
+    "drawCalls": 69,
     "triangles": 165747,
     "programs": 31,
     "links": null,
@@ -1085,7 +1085,7 @@
     "ageMs": 2500,
     "blasts": 0,
     "ordnance": 0,
-    "drawCalls": 66,
+    "drawCalls": 65,
     "triangles": 165671,
     "programs": 31,
     "links": null,
@@ -1126,7 +1126,7 @@
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 142,
-    "triangles": 1379120,
+    "triangles": 1380164,
     "programs": 49,
     "links": null,
     "quality": "high"
@@ -1134,17 +1134,6 @@
    {
     "camera": "home",
     "ageMs": 300,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 142,
-    "triangles": 1379248,
-    "programs": 49,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "home",
-    "ageMs": 600,
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 141,
@@ -1155,11 +1144,22 @@
    },
    {
     "camera": "home",
+    "ageMs": 600,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 139,
+    "triangles": 1376640,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
+    "camera": "home",
     "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 143,
-    "triangles": 1378940,
+    "drawCalls": 146,
+    "triangles": 1380484,
     "programs": 49,
     "links": null,
     "quality": "high"
@@ -1169,8 +1169,8 @@
     "ageMs": 2500,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 147,
-    "triangles": 1381368,
+    "drawCalls": 144,
+    "triangles": 1378938,
     "programs": 49,
     "links": null,
     "quality": "high"
@@ -1180,8 +1180,8 @@
     "ageMs": 120,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 140,
-    "triangles": 1382422,
+    "drawCalls": 134,
+    "triangles": 1378398,
     "programs": 49,
     "links": null,
     "quality": "high"
@@ -1189,17 +1189,6 @@
    {
     "camera": "low",
     "ageMs": 300,
-    "blasts": 1,
-    "ordnance": 0,
-    "drawCalls": 132,
-    "triangles": 1378210,
-    "programs": 49,
-    "links": null,
-    "quality": "high"
-   },
-   {
-    "camera": "low",
-    "ageMs": 600,
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 133,
@@ -1210,18 +1199,18 @@
    },
    {
     "camera": "low",
-    "ageMs": 1200,
+    "ageMs": 600,
     "blasts": 1,
     "ordnance": 0,
-    "drawCalls": 133,
-    "triangles": 1378706,
+    "drawCalls": 137,
+    "triangles": 1380778,
     "programs": 49,
     "links": null,
     "quality": "high"
    },
    {
     "camera": "low",
-    "ageMs": 2500,
+    "ageMs": 1200,
     "blasts": 1,
     "ordnance": 0,
     "drawCalls": 132,
@@ -1231,12 +1220,23 @@
     "quality": "high"
    },
    {
+    "camera": "low",
+    "ageMs": 2500,
+    "blasts": 1,
+    "ordnance": 0,
+    "drawCalls": 134,
+    "triangles": 1378398,
+    "programs": 49,
+    "links": null,
+    "quality": "high"
+   },
+   {
     "camera": "gone",
     "ageMs": 8200,
     "blasts": 0,
     "ordnance": 0,
-    "drawCalls": 133,
-    "triangles": 1378398,
+    "drawCalls": 137,
+    "triangles": 1380826,
     "programs": 49,
     "links": null,
     "quality": "high"
