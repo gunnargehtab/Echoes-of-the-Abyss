@@ -1624,7 +1624,8 @@ describe('the ear turns with the camera (#1324)', () => {
     for (const ownLine of [true, false]) {
       // §3: a sound is placed by how far across the picture it is drawn. In flight a charge, a
       // vent, a storm and a corridor were each taken to be level with the eye in turn, and one
-      // almost straight below was hard in one ear (#2512, #2524).
+      // almost straight below was hard in one ear (#2512, #2524). There the picture is the
+      // referee of the contact too, or a fault in every sound at once would pass.
       type Camera = {
         __perspectiveCamera: (
           x: number,
@@ -1647,6 +1648,17 @@ describe('the ear turns with the camera (#1324)', () => {
         const FLOOR = 7777;
         const WATER = 7778;
         let tick = 1000;
+        let seen = 0;
+        /** How far across the picture a point is drawn, as a pan, or null out of sight. */
+        const drawnAt = (x: number, y: number, depthM: number): number | null => {
+          const point = world.conn.projectPoint(x, y, depthM);
+          if (!point.visible) return null;
+          const { fov } = (world.conn as unknown as { camera: { fov: number } }).camera;
+          const { innerWidth: width, innerHeight: height } = window;
+          const lensPx = height / 2 / Math.tan((fov * Math.PI) / 360);
+          const across = (point.x - width / 2) / lensPx;
+          return across / Math.hypot(1, across, (point.y - height / 2) / lensPx);
+        };
         /** One of each at a place, each held to the contact beside it; and the floor's own pan. */
         const pansAt = (x: number, y: number): number => {
           const floor = world.conn.drawnDepthAt(x, y);
@@ -1693,6 +1705,16 @@ describe('the ear turns with the camera (#1324)', () => {
               );
             const echo = (contactId: number) => self.returns.find((r) => r.contactId === contactId);
             contact = panOf(FLOOR);
+            for (const [contactId, depthM] of [
+              [FLOOR, floor],
+              [WATER, depth],
+            ] as const) {
+              const drawn = world.conn.flying ? drawnAt(x, y, depthM) : null;
+              if (drawn === null) continue;
+              seen++;
+              const pan = panOf(contactId);
+              assert.ok(Math.abs(pan - drawn) < 1e-6, `heard at ${pan}, and drawn at ${drawn}`);
+            }
             const pans: [string, number | undefined, number][] = [
               ['echo off the floor', echo(FLOOR)?.pan, contact],
               ['echo above it', echo(WATER)?.pan, panOf(WATER)],
@@ -1736,8 +1758,13 @@ describe('the ear turns with the camera (#1324)', () => {
         for (let i = 0; i < 16; i++) {
           world.conn.turnFlight(between(-2, 2), between(-1, 1), between(-1, 1));
           world.conn.flyLocal(between(-300, 300), between(-80, 80), between(-300, 300));
-          anywhere();
+          world.frame(2);
+          // Somewhere in sight, where this view has the ground in it.
+          const at = world.conn.pickPlane(between(100, 1180), between(60, 660), 1800);
+          if (at === null) anywhere();
+          else pansAt(at.x, at.y);
         }
+        assert.ok(seen > 30, `the premise: only ${seen} of them were in sight`);
       } finally {
         world.teardown();
       }

@@ -86,7 +86,7 @@ This is the rule the whole section exists to protect. Stereo position is the pla
 
 **A sound is placed by how far across the picture it is drawn**, and not merely by which side. The ear is over the camera's focus, raised by a third of the camera's distance from it. On the ground, where it used to be, a direction is all or nothing: the contact a player had just centred was hard in one ear, and five metres across the middle of the screen swung it to the other (#2229). A contact, its tail, its echo and its lock are placed by the one rule, and an echo and a lock are moved with the contact until they sound, so they are never in two places: a player who has just pinged looks round while the answers come in.
 
-**In flight the ear is the eye**, so how far above or below it a sound is counts as well. A mine or a charge going off is at its own depth, and a corridor at its nodes'. A vent and a storm have none on the wire, and are on the ground, where their rings are drawn. Each of those was once taken to be level with the eye, and one almost straight below was hard in one ear (#2524).
+**In flight the ear is the eye**, so how far above or below it a sound is counts as well. Flight is still a development study ([free-camera.md](free-camera.md), "Opt-in six-degree flight"). A mine or a charge going off is at its own depth, and a corridor at its nodes'. A vent and a storm have none on the wire, and are on the ground, where their rings are drawn. Each of those was once taken to be level with the eye, and one almost straight below was hard in one ear (#2524). A contact below Tier 3 has earned no depth, and is panned to its bearing, level with the eye.
 
 ### Decay
 

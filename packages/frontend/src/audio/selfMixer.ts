@@ -775,7 +775,8 @@ export class SelfMixer {
   /**
    * Let go of what was waiting its turn, a shot or a bang inside the gap after the last.
    * Whoever was to hear it has stopped listening, and it would sound on its own when they
-   * came back. One list, because `miss` and `letGo` each kept one and forgot the shots (#2523).
+   * came back. One list, because `miss` and `letGo` each kept one, and `miss`'s forgot the
+   * shots (#2523).
    */
   private dropWaiting(): void {
     this.shots = 0;

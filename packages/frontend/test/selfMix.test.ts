@@ -1316,8 +1316,8 @@ describe("the Sounder's answering call (§5, #2231)", () => {
 
 describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', () => {
   it('leaves nothing waiting to be heard when it comes back', () => {
-    // A shot and a bang wait out the one before them. Everything a frame can say is in
-    // here, so whatever is made to wait next is held to it too (#2523).
+    // A shot and a bang wait out the one before them. Everything a frame can announce is
+    // in here, so whatever is made to wait next is held to it too (#2523).
     const kinds = Object.values(SelfEventKind).filter((kind) => typeof kind === 'number');
     const everything = (i: number): SelfAudioFrame =>
       frame({
@@ -1325,16 +1325,19 @@ describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', ()
         events: kinds.map((kind) => event(kind, i, 0.4)),
         returns: [{ rangeM: 500, pan: 0 }],
         sounderCall: true,
+        quieted: true,
+        vent: { phase: HazardPhase.Warning, progress: 0, pan: 0, news: true },
+        storm: { phase: HazardPhase.Warning, progress: 0, pan: 0, news: true },
         bursts: [{ pan: 0, near: 1, caught: true }],
         bangs: [{ pan: 0, near: 1 }],
       });
     /** What is heard in the ten seconds after two such snapshots and `stop`. */
     const heardAfter = (stop: (mixer: SelfMixer) => void): string[] => {
-      const { sink, calls, guns, bangs, bursts, returns } = recorder();
+      const { sink, calls, guns, bangs, bursts, returns, stirs, storms } = recorder();
       const mixer = new SelfMixer(sink);
       for (let i = 1; i <= 2; i++) mixer.update(everything(i), i / SIM.ECHO_HZ);
       stop(mixer);
-      for (const each of [calls, guns, bangs, bursts, returns]) each.length = 0;
+      for (const each of [calls, guns, bangs, bursts, returns, stirs, storms]) each.length = 0;
       // The clock stood still meanwhile, so it goes on from where it was.
       for (let i = 3; i < 50; i++) mixer.update(frame({ tick: 9000 + 12 * i }), i / SIM.ECHO_HZ);
       return [
@@ -1342,6 +1345,7 @@ describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', ()
         ...guns.map(() => 'a shot'),
         ...bangs.map(() => 'a bang'),
         ...[...bursts, ...returns].map(() => 'something else'),
+        ...[...stirs, ...storms].filter(({ news }) => news).map(() => 'a breath'),
       ];
     };
     assert.deepEqual(
