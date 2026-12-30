@@ -95,6 +95,26 @@ describe('the hull in hand crossing the thermocline (§9, #2463)', () => {
     assert.equal(at(1400, 1000), false, 'nothing in hand');
   });
 
+  it('is told of one first seen inside the duct as it passes the line, and once', () => {
+    // Set down there by a transport, or there when the page was loaded.
+    assert.deepEqual(crossings([1150, 1210, 1250, 1190, 1250]), [1]);
+    assert.deepEqual(crossings([1250, 1190, 1150]), [1]);
+  });
+
+  it('spends nothing on a crossing nobody was told of', () => {
+    const watch = new LayerWatch();
+    const [silent, inHand] = [undefined, HULL];
+    const at = (depth: number, held: number | undefined) => watch.read([{ id: HULL, depth }], held);
+    at(1000, silent);
+    assert.equal(at(1250, silent), false, 'it goes down in nobody’s hand');
+    assert.equal(at(1150, inHand), true, 'and comes up in the player’s');
+    // From here it has been told of, and it is hovering, whoever holds it.
+    for (const held of [inHand, silent, inHand, inHand]) {
+      assert.equal(at(1250, held), false);
+      assert.equal(at(1150, held), false);
+    }
+  });
+
   it('says nothing of a hull that was carried across, or of another match', () => {
     const watch = new LayerWatch();
     assert.deepEqual(crossings([1000], watch), []);

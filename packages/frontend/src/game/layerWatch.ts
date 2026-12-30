@@ -4,11 +4,15 @@
  *
  * The one in hand is the one the depth readout names (docs/ui-ux.md §8), and it is the only
  * one told of. The rest are followed too, silently: a player who picks up a hull that has
- * crossed already, or goes back and forth between two that are hovering, has crossed nothing.
+ * crossed already has crossed nothing, and one who goes back and forth between two that are
+ * hovering is told of each once at the most.
  */
 import { THERMOCLINE, ThermoclineZone, thermoclineZone, type OwnUnit } from '@echoes/shared';
 
-/** Which side a hull was last counted on, and whether it has been out of the duct since. */
+/**
+ * Which side a hull was last counted on, and whether its next crossing is news: it is until
+ * one has been told of, and again once the hull has been out of the duct since.
+ */
 interface Side {
   under: boolean;
   clear: boolean;
@@ -36,9 +40,10 @@ export class LayerWatch {
       const under =
         depth === THERMOCLINE.DEPTH_M ? (last?.under ?? false) : depth > THERMOCLINE.DEPTH_M;
       if (last === undefined) {
-        sides.set(id, { under, clear: out });
+        sides.set(id, { under, clear: true });
       } else if (under !== last.under && (last.clear || out)) {
-        sides.set(id, { under, clear: out });
+        // Nothing is spent on one that nobody heard.
+        sides.set(id, { under, clear: out || id !== inHand });
         if (id === inHand) crossed = true;
       } else {
         sides.set(id, { under: last.under, clear: last.clear || out });
