@@ -5550,8 +5550,9 @@ export class PerspectiveView {
     const atlas = detailRect(region);
     const yieldTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
     // A return holds the mission's last frame until its own region is baked, so
-    // that bake takes a launch's share of a slow frame. Under the board nobody
-    // waits, and a longer run shows as a stutter (§7.6 step 4, #2530).
+    // that bake takes a launch's share of a slow frame. Nobody waits on any
+    // other, and a longer run shows under the board as a stutter (§7.6 step 4,
+    // #2530).
     const frameShare = () =>
       this.leavingGround && this.worldRegion?.id === id ? SKIN_FRAME_SHARE : 0;
     const grid = buildHeightGrid(terrain, seed, rockTopM);
