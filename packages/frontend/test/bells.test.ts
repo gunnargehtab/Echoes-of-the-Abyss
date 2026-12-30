@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BellCall, SIM, type BellsRung } from '@echoes/shared';
+import { BellCall, SIM } from '@echoes/shared';
 import {
   HeadlessAudioContext,
   type StubBiquadFilterNode,
@@ -15,7 +15,7 @@ import {
   type StubStereoPannerNode,
 } from './support/headlessAudio.ts';
 import { quietChart } from './support/quietChart.ts';
-import { BELL_FAR_M, TOLL_S, bellsHeard, playBell, strokesFor } from '../src/audio/bells.ts';
+import { BELL_FAR_M, TOLL_S, bellsFrom, playBell, strokesFor } from '../src/audio/bells.ts';
 import { lcg } from '../src/audio/menuBed.ts';
 
 const AT = 2;
@@ -93,18 +93,10 @@ describe('the strokes of what rang (docs/mission-convocation.md §7)', () => {
   });
 
   it('is told however far off, and in the order it rang', () => {
-    const rung: BellsRung = {
-      call: BellCall.Altered,
-      rows: [
-        { x: 0, y: 0, depth: 240 },
-        { x: BELL_FAR_M / 2, y: 0, depth: 240 },
-        { x: 9 * BELL_FAR_M, y: 0, depth: 240 },
-      ],
-    };
-    const heard = bellsHeard(rung, ({ x }) => ({ rangeM: x, pan: x / BELL_FAR_M }));
-    assert.equal(heard.call, BellCall.Altered);
+    const rows = [0, BELL_FAR_M / 2, 9 * BELL_FAR_M].map((x) => ({ x, y: 0, depth: 240 }));
+    const heard = bellsFrom(rows, ({ x }) => ({ rangeM: x, pan: x / BELL_FAR_M }));
     assert.deepEqual(
-      heard.bells.map(({ near }) => near),
+      heard.map(({ near }) => near),
       [1, 0.5, 0]
     );
   });

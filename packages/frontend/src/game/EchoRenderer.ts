@@ -124,6 +124,7 @@ import {
   YARDS,
   type AbilityLock,
   type BerthReport,
+  type BellsRung,
   type BoundSig,
   type Contact,
   type DrawReport,
@@ -270,7 +271,7 @@ import {
 } from '../audio/contactMixer.ts';
 import { ROUSED_WAIT } from '../audio/contactVoice.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
-import { bellsHeard } from '../audio/bells.ts';
+import { bellsFrom } from '../audio/bells.ts';
 import { BANG_FAR_M } from '../audio/chargeBang.ts';
 import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
@@ -3095,6 +3096,8 @@ export class EchoRenderer {
   private readonly ventWatch = new VentWatch();
   /** Own mines and charges as the mix hears them go off (ownBlast.ts, #2512). */
   private readonly goneOff = new GoneOff();
+  /** The rows whose bells rang last, for the mix to place a toll that is still going (#2464). */
+  private rungRows: BellsRung['rows'] | null = null;
 
   private destroyed = false;
   private detachInput: (() => void) | null = null;
@@ -8289,6 +8292,7 @@ export class EchoRenderer {
     this.losses.length = 0;
     this.ventWatch.reset();
     this.goneOff.reset();
+    this.rungRows = null;
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
@@ -8691,6 +8695,7 @@ export class EchoRenderer {
     const { bells } = snapshot;
     if (bells !== undefined) {
       const { call, rows: rang } = bells;
+      this.rungRows = rang;
       this.writeOwnRow(
         snapshot.tick,
         {
@@ -8757,6 +8762,8 @@ export class EchoRenderer {
     // it is quiet as well. A stopped fleet that is firing or diving is not.
     this.fleetSilent = isQuiet(allSilent, fleetSig);
 
+    const tolling = this.rungRows && bellsFrom(this.rungRows, (row) => this.fromEar(row));
+
     return {
       tick: snapshot.tick,
       fleetSig,
@@ -8776,7 +8783,8 @@ export class EchoRenderer {
         const { rangeM, pan } = this.fromEar(piece);
         return { pan, near: Math.max(0, 1 - rangeM / BANG_FAR_M) };
       }),
-      ...(bells === undefined ? {} : { bells: bellsHeard(bells, (row) => this.fromEar(row)) }),
+      ...(tolling === null ? {} : { tolling }),
+      ...(bells === undefined ? {} : { bells: { call: bells.call, bells: tolling! } }),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };

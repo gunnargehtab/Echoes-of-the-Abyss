@@ -90,18 +90,15 @@ export function strokesFor(call: BellCall, count: number, stray: () => number): 
   });
 }
 
-/** What rang, from where the ear is. */
-export function bellsHeard(
-  rung: BellsRung,
+/** The bells of these rows, from where the ear is. */
+export function bellsFrom(
+  rows: BellsRung['rows'],
   fromEar: (at: BellsRung['rows'][number]) => { rangeM: number; pan: number }
-): BellsHeard {
-  return {
-    call: rung.call,
-    bells: rung.rows.map((row) => {
-      const { rangeM, pan } = fromEar(row);
-      return { pan, near: Math.max(0, 1 - rangeM / BELL_FAR_M) };
-    }),
-  };
+): BellHeard[] {
+  return rows.map((row) => {
+    const { rangeM, pan } = fromEar(row);
+    return { pan, near: Math.max(0, 1 - rangeM / BELL_FAR_M) };
+  });
 }
 
 /** The two halves as waves, built once a context: a wave is immutable and every bell is one bell. */

@@ -1321,7 +1321,7 @@ describe("the Sounder's answering call (§5, #2231)", () => {
 
 describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', () => {
   it('leaves nothing waiting to be heard when it comes back', () => {
-    // A shot and a bang wait out the one before them. Every one-shot a frame can ask for
+    // A shot and a bang wait out the one before them, and a toll goes on. Every one-shot a frame can ask for
     // is in here, so whatever is made to wait next is held to it too (#2523).
     const kinds = Object.values(SelfEventKind).filter((kind) => typeof kind === 'number');
     const everything = (i: number): SelfAudioFrame =>
@@ -1335,27 +1335,31 @@ describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', ()
         storm: { phase: HazardPhase.Warning, progress: 0, pan: 0, news: true },
         bursts: [{ pan: 0, near: 1, caught: true }],
         bangs: [{ pan: 0, near: 1 }],
+        bells: { call: BellCall.Altered, bells: [0, 1, 0].map((near) => ({ pan: 0, near })) },
       });
     /** What is heard in the ten seconds after two such snapshots and `stop`. */
     const heardAfter = (stop: (mixer: SelfMixer) => void): string[] => {
-      const { sink, calls, guns, bangs, bursts, returns, stirs, storms } = recorder();
+      const { sink, calls, guns, bangs, bells, bursts, returns, stirs, storms } = recorder();
       const mixer = new SelfMixer(sink);
       for (let i = 1; i <= 2; i++) mixer.update(everything(i), i / SIM.ECHO_HZ);
       stop(mixer);
-      for (const each of [calls, guns, bangs, bursts, returns, stirs, storms]) each.length = 0;
+      for (const each of [calls, guns, bangs, bells, bursts, returns, stirs, storms]) {
+        each.length = 0;
+      }
       // The clock stood still meanwhile, so it goes on from where it was.
       for (let i = 3; i < 50; i++) mixer.update(frame({ tick: 9000 + 12 * i }), i / SIM.ECHO_HZ);
       return [
         ...calls.filter((call) => call !== 'bed'),
         ...guns.map(() => 'a shot'),
         ...bangs.map(() => 'a bang'),
+        ...bells.map(() => 'a bell'),
         ...[...bursts, ...returns].map(() => 'something else'),
         ...[...stirs, ...storms].filter(({ news }) => news).map(() => 'a breath'),
       ];
     };
     assert.deepEqual(
       heardAfter(() => {}),
-      ['a shot', 'a bang'],
+      ['a shot', 'a bang', 'a bell', 'a bell'],
       'the premise: these are what waits'
     );
     assert.deepEqual(
@@ -1489,6 +1493,33 @@ describe('the bells of the player’s own rows (§4, #2464)', () => {
       assert.ok(Math.min(...gaps) >= TOLL_S.GAP - 1e-9, `two ran together: ${gaps}`);
       assert.equal(mixer.firedCounts.Bells, 1);
     }
+  });
+
+  it('strikes each where its row is drawn by then, and not where it was when they rang', () => {
+    // The player clicks the log's new row and the camera goes there, while it tolls.
+    const { sink, bells } = recorder();
+    const mixer = new SelfMixer(sink);
+    const from = (pan: number) => Array.from({ length: 5 }, (_, i) => ({ pan, near: i / 10 }));
+    hear(mixer, 1, { call: BellCall.Altered, bells: from(0.8) });
+    const struck = bells.length;
+    assert.ok(struck < 5, 'the premise: some of them are waiting');
+    for (let i = 2; i < 40; i++) {
+      mixer.update(frame({ tick: 12 * i, tolling: from(-0.8) }), i * STEP_S);
+    }
+    assert.deepEqual(
+      bells.map(({ pan, near }) => [pan, near]),
+      [0, 1, 2, 3, 4].map((i) => [i < struck ? 0.8 : -0.8, i / 10])
+    );
+  });
+
+  it('strikes nothing for where the bells are, when none has rung', () => {
+    // An engine opened late in a match is told where they hang and never heard them ring.
+    const { sink, bells } = recorder();
+    const mixer = new SelfMixer(sink);
+    for (let i = 1; i < 20; i++) {
+      mixer.update(frame({ tick: 12 * i, tolling: [{ pan: 0, near: 1 }] }), i * STEP_S);
+    }
+    assert.deepEqual(bells, []);
   });
 
   it('strikes all seven at once when the player rings them, over a toll still going', () => {

@@ -260,6 +260,11 @@ export interface SelfAudioFrame {
   bangs?: BangHeard[];
   /** The bells of the player's own rows that rang on it — §4, "The bells of a convocation". */
   bells?: BellsHeard;
+  /**
+   * Where the bells that rang last are heard now, in the same order. A toll goes on for
+   * seconds, and the player looks round while it does (§3). Never a ring of itself.
+   */
+  tolling?: BellHeard[];
   /** Server-sent events about the player's own force, this tick. */
   events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
@@ -365,7 +370,7 @@ export class SelfMixer {
   /** The nearest bang that has gone off since the last one sounded. */
   private owed: BangHeard | null = null;
   /** The strokes of the bells still to be placed, in order, and the tick they rang on. */
-  private tolls: (Stroke & { at: number; bell: BellHeard })[] = [];
+  private tolls: (Stroke & { at: number; bell: BellHeard; row: number })[] = [];
   private rangOn = -1;
   private readonly stray = lcg(1511);
   /** The camera's turn on the frame being voiced: `SelfAudioFrame.yawRad`. */
@@ -645,20 +650,25 @@ export class SelfMixer {
   /**
    * The bells: every stroke there is, and no two of a walk's together, since how many there
    * are is what a restart says. Late ones wait and are not bunched, for the same reason.
+   * Each is struck where its row is drawn by then, and not where it was when they rang (§3).
    * What rings now ends what was still tolling.
    */
-  private bells({ bells, tick }: SelfAudioFrame, now: number): void {
+  private bells({ bells, tolling, tick }: SelfAudioFrame, now: number): void {
     if (bells !== undefined && tick !== this.rangOn) {
       this.rangOn = tick;
       this.tolls = strokesFor(bells.call, bells.bells.length, this.stray).map((stroke, i) => ({
         ...stroke,
         at: now + stroke.lagS,
         bell: bells.bells[i]!,
+        row: i,
       }));
       this.count('Bells');
     }
     const lateS = Math.max(0, now - (this.tolls[0]?.at ?? now));
-    for (const toll of this.tolls) toll.at += lateS;
+    for (const toll of this.tolls) {
+      toll.at += lateS;
+      toll.bell = tolling?.[toll.row] ?? toll.bell;
+    }
     while (this.tolls.length > 0 && this.tolls[0]!.at < now + TOLL_HORIZON_S) {
       const { at, bell, level, cents } = this.tolls.shift()!;
       this.sink.bell(at, bell, { level, cents });
