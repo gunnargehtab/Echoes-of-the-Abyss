@@ -387,7 +387,7 @@ describe('information into tempo — §4’s four movements, in seconds', () => 
     const seat = cohort[0]!;
     assert.equal(away(seat, FACES[5]!), 583, '§4: the eastern seat to the sixth face');
     assert.equal(away(seat, FACES[0]!), 4571, '§4: and to the first');
-    assert.equal(CHORISTER.speed, 40, '§3: the slowest combat hull in the game');
+    assert.equal(CHORISTER.speed, 40, '§3: among the slowest combat hulls in the game');
     assert.equal(Math.round(583 / CHORISTER.speed), 15, '§4: fifteen seconds');
     assert.equal(Math.round(4571 / CHORISTER.speed), 114, '§4: a hundred and fourteen');
     const silentSpeed = CHORISTER.speed * SILENT_RUNNING.SPEED_MULTIPLIER;

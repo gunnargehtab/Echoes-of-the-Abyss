@@ -36,7 +36,7 @@
  * player-built structure sits at 600 m and this map is all below the
  * thermocline, so the works sit on the floor (`works.onFloor`); and the
  * roster's Cantor is a structure and does not move, so the column's dome is a
- * fifth Abyssal Submersible with the best mobile ears in the game.
+ * fifth Abyssal Submersible with the best armed ears in the game.
  */
 
 import {
@@ -127,7 +127,7 @@ const CORRIDOR_STANDS: MissionPredicate = {
  * The dome is the seventh, and it is a Submersible: the roster's Cantor is a
  * structure (units.md) and a structure does not move, so the "1,200 m Tier-3
  * listening dome travelling up a canyon" of §5 is transcribed as the hull
- * with the best mobile ears in the game — HYD 85, within five of a Cruiser
+ * with the best armed ears in the game — HYD 85, within five of a Cruiser
  * under the dome. §13 carries the substitution.
  */
 const COLUMN_HULLS: readonly {

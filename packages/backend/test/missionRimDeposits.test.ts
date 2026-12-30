@@ -620,7 +620,7 @@ describe('the faces, as docs/mission-rim-deposits.md §6 sites them', () => {
   it('walks both corrections in the seconds §9 prices them at', () => {
     // §9: "1,521–1,722 m at 40 m/s: they are standing between 04:38 and 04:43"
     // and "1,185–1,485 m: standing between 07:30 and 07:37". The Chorister is
-    // the slowest combat hull in the roster and the correction takes forty
+    // among the slowest combat hulls in the roster and the correction takes forty
     // seconds to arrive and arrives anyway — that is the mission's tempo, and
     // it is arithmetic over authored points rather than a claim.
     assert.equal(CHORISTER.speed, 40, '§9: the cohort walks at forty');

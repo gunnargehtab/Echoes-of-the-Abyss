@@ -110,7 +110,7 @@ survey, no column. The mission seats the player and the Drift is not populated.
 
 | Hull | Count | Stats | Why |
 | --- | --- | --- | --- |
-| Abyssal Submersible — the watch | 4 | **SIG 22 idle / 28 cruise · HYD 85 · PR-3** ([units.md](units.md)) | The best mobile ears in the game, on the faction whose doctrine is carried by that number and not by a special case. Born to depth: no refit, and PR-3 covers the whole Abyssal band, so nothing on this map crushes them |
+| Abyssal Submersible — the watch | 4 | **SIG 22 idle / 28 cruise · HYD 85 · PR-3** ([units.md](units.md)) | The best armed ears in the game, on the faction whose doctrine is carried by that number and not by a special case. Born to depth: no refit, and PR-3 covers the whole Abyssal band, so nothing on this map crushes them |
 | Cantor — the dome | 1 | SIG 35 idle · HYD 80 · **+25 HYD within 1,200 m, capped at 95** ([units.md](units.md)) | The Cantorate's instrument, standing at the gallery face. Structure, not hull; placed, never moved |
 
 ### What the watch does not carry
