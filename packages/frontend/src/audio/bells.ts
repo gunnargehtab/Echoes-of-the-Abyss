@@ -34,8 +34,8 @@ const FAR_LEVEL = 0.8;
 export const BELL_S = 0.9;
 
 /**
- * How far apart the strokes of a walk that has come back are, seconds: never nearer than
- * can be counted, and never the same twice, since a beat is the Consortium's (§8). TUNABLE.
+ * SPEC — §4: how far apart the strokes of a walk that has come back are, seconds. Never
+ * nearer than can be counted, and never the same twice, since a beat is the Consortium's (§8).
  */
 export const TOLL_S = { GAP: 0.5, STRAY: 0.25 } as const;
 

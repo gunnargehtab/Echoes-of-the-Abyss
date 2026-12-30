@@ -566,7 +566,7 @@ return is something the server actually sent.
   going off".
 - **The player's own bells are said** (#2464), which one mission has
   ([mission-convocation.md](mission-convocation.md) §7): `Bell rang — work stops`,
-  `5 bells rang — the walk starts over`, `7 bells rang — the rows left turn together`. One row for
+  `5 bells rang — the walk starts over`, `7 bells rang — every row at once`. One row for
   all that ring on one snapshot, with the count, and it goes to the middle of them. They are own
   noise and no contact, so nothing on the chart marks one.
 - **A vent waking under a hull is said while there is time to leave** (#2234), and it is the

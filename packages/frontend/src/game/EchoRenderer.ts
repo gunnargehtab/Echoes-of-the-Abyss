@@ -749,7 +749,7 @@ const LOSS_CAUSE_WORDS: Record<LossCause, string> = {
 const BELL_CALL_WORDS: Record<BellCall, string> = {
   [BellCall.Convened]: 'work stops',
   [BellCall.Altered]: 'the walk starts over',
-  [BellCall.Every]: 'the rows left turn together',
+  [BellCall.Every]: 'every row at once',
 };
 
 /** Something of the player's own, as a log row speaks of it. */

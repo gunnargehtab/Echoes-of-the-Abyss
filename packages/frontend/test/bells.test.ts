@@ -135,7 +135,7 @@ describe('what a muted player has of the bells (docs/ui-ux.md §5, §11)', () =>
         [
           ['Bell rang — work stops', true, 2],
           ['5 bells rang — the walk starts over', true, 4],
-          ['7 bells rang — the rows left turn together', true, 6],
+          ['7 bells rang — every row at once', true, 6],
         ].map(([label, own, step]) => [label, own, (Number(step) * SIM.TICK_HZ) / SIM.ECHO_HZ])
       );
       assert.deepEqual([world.rows[0]!.focusX, world.rows[0]!.focusY], [2600, 600]);

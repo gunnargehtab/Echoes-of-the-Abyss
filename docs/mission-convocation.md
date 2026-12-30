@@ -372,7 +372,7 @@ who rang them was the one party in the water who heard none. The server now says
 what for, on the snapshot they ring on, and [audio-direction.md](audio-direction.md) §4 has the
 sound: one stroke at 00:00, one for each turned row when the walk returns altered, and every bell at
 once for the act. A muted player reads the same three in the contact log: `Bell rang — work stops`,
-`5 bells rang — the walk starts over` and `7 bells rang — the rows left turn together`.
+`5 bells rang — the walk starts over` and `7 bells rang — every row at once`.
 
 No Sounder, no hazard event, no new species. The mission's discipline is the same as *Tend*'s
 and it is harder to keep here: refusing to add a threat to a design whose threat is that a

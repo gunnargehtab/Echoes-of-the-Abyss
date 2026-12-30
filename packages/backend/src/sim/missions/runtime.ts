@@ -656,9 +656,9 @@ export class MissionRuntime {
    * **On the player's own slot**, which is the opposite of the rule
    * `MissionEmitter` states and right for the opposite reason. An authored
    * emitter is never on the player's party because the player has to be able to
-   * *hear* it; a bell is not something the plateau listens for, it is something
-   * the plateau does — and the whole price of ringing one is that everybody
-   * else hears it. Ownership here is the fiction: the plateau identifies
+   * *hear* it; a bell is something the plateau does, and the whole price of
+   * ringing one is that everybody else hears it. So the emitter is for everybody
+   * else, and the plateau is told of its own bells by `takeBells` (#2464). Ownership here is the fiction: the plateau identifies
    * itself, and it identifies itself.
    *
    * A period of one tick with one tick on means "loud whenever active", so the
