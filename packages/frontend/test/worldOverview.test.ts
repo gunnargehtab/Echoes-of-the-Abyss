@@ -239,9 +239,10 @@ describe('the overview grid (§7.3)', () => {
 
   it('asks a slow frame for more at once, by the share it is given (#2402)', async () => {
     const rects: string[] = [];
-    const run = async (frameMs: number, frameShare?: number) => {
+    const run = async (frameMs: number, share?: number | ((yields: number) => number)) => {
       let t = 0;
       let yields = 0;
+      const frameShare = typeof share === 'function' ? () => share(yields) : () => share!;
       rects.length = 0;
       await shadeInSlices(
         { cols: 300, rows: 1 },
@@ -254,7 +255,7 @@ describe('the overview grid (§7.3)', () => {
           rects.push(`${col0}`);
           t += 1;
         },
-        { now: () => t, ...(frameShare === undefined ? {} : { frameShare }) }
+        { now: () => t, ...(share === undefined ? {} : { frameShare }) }
       );
       assert.equal(new Set(rects).size, 300, 'every cell, once');
       return yields;
@@ -265,6 +266,9 @@ describe('the overview grid (§7.3)', () => {
     assert.equal(await run(16, 0.25), 37, 'and no more than 8 where frames are quick');
     // 8 ms, then 100 at a time: a stall is not a frame to take a quarter of.
     assert.equal(await run(2_000, 0.25), 3, 'nor more than the most a run may hold');
+    // Ten runs of 8 ms, two of 100, then 20 ms left at 8: whoever waited has gone (#2530).
+    const waited = (yields: number) => (yields > 9 && yields < 12 ? 0.25 : 0);
+    assert.equal(await run(400, waited), 14, 'asked after every yield, not once');
   });
 
   it('stops at its next yield once its signal aborts, a region let go (§7.5)', async () => {
@@ -1043,6 +1047,110 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
     assert.equal(internals(view).terrainMesh === null, true, "the session's ground is gone");
     assert.equal(baseline.visible, true, 'and the baseline drawn in its place, in one frame');
     assert.equal(held.counts.requests, 1, 'asked for once');
+  });
+
+  /** What a bake did: its yields, and the longest it held the page between two. */
+  type Paced = { yields: number; longestMs: number };
+  /**
+   * What the bakes `run` starts do on a display drawing two and a half frames a
+   * second (#2530), on a clock of the test's own: a look at it costs a
+   * millisecond, and a slice looks once; a yield waits out a frame.
+   */
+  async function onSlowFrames(run: (seen: Paced) => Promise<unknown>): Promise<Paced> {
+    const seen: Paced = { yields: 0, longestMs: 0 };
+    let now = Math.ceil(performance.now());
+    let back: number | null = null;
+    const clock = mock.method(performance, 'now', () => ++now);
+    const timers = mock.method(globalThis, 'setTimeout', ((resolve: () => void) => {
+      seen.yields++;
+      if (back !== null) seen.longestMs = Math.max(seen.longestMs, now - back);
+      return setImmediate(() => {
+        back = now += 400;
+        resolve();
+      });
+    }) as unknown as typeof setTimeout);
+    try {
+      await run(seen);
+    } finally {
+      clock.mock.restore();
+      timers.mock.restore();
+    }
+    return seen;
+  }
+  /** Lets the bakes under way run until `done`, drawing no frame. */
+  async function undrawn(done: () => boolean, what: string): Promise<void> {
+    for (let i = 0; i < 10_000 && !done(); i++) await new Promise((r) => setImmediate(r));
+    assert.ok(done(), `never ${what}`);
+  }
+  /** The board looking away from every region, so nothing is baking behind a count. */
+  async function mountIdle(): Promise<PerspectiveView> {
+    const { view } = await mountPilot(false);
+    camera(-15_000, 40_000, 2_000, { pitchDeg: 88 });
+    pumpAnimationFrames();
+    assert.equal(residency(view).pending, 0, 'the premise: nothing is baking');
+    return view;
+  }
+  let launchOnce: Promise<Paced> | undefined;
+  /** What a launch onto the pilot waits for (§7.6 step 2), on slow frames. */
+  const aLaunch = () =>
+    (launchOnce ??= mountIdle().then(async (view) => {
+      const launch = await onSlowFrames(() =>
+        view.prepareGround({ region: SORROWGATE_REGION, look: 'sorrowgate' })
+      );
+      assert.ok(launch.longestMs > 2 * SLICED_BAKE_BUDGET_MS, 'the premise: it takes its share');
+      return launch;
+    }));
+  const built = (view: PerspectiveView) => () =>
+    residency(view).get(SORROWGATE_REGION.id) !== undefined;
+
+  it("bakes the ground a return waits on in as few yields as a launch's, where frames are slow (#2530)", async () => {
+    const launch = await aLaunch();
+    const view = await mountIdle();
+    view.setTerrain(sorrowgate());
+    pumpAnimationFrames();
+    view.resetForNewMatch();
+    view.releaseGround();
+    const wait = await onSlowFrames(async () => {
+      pumpAnimationFrames();
+      await undrawn(built(view), 'built');
+    });
+    assert.equal(view.leavingGround, true, 'the return waited for all of it');
+    assert.ok(
+      wait.yields <= launch.yields,
+      `${wait.yields} yields, each a slow frame long, against a launch's ${launch.yields}`
+    );
+  });
+
+  it('bakes a region under the board without a stutter, and faster once a return waits on it (#2530)', async () => {
+    const launch = await aLaunch();
+    const view = await mountIdle();
+    const { counts } = residency(view);
+    const before = { ...counts };
+    let board: Paced | undefined;
+    const whole = await onSlowFrames(async (seen) => {
+      camera(2_500, 2_000, 6_000, { pitchDeg: 60 });
+      pumpAnimationFrames();
+      await undrawn(() => seen.yields >= 30, 'half baked');
+      board = { ...seen };
+      // A session's ground arrives and its player leaves before the next frame,
+      // which would have let the board's copy go: the return waits on that copy.
+      view.setTerrain(sorrowgate());
+      view.resetForNewMatch();
+      view.releaseGround();
+      pumpAnimationFrames();
+      await undrawn(built(view), 'built');
+    });
+    assert.ok(
+      board!.longestMs <= SLICED_BAKE_BUDGET_MS + 1,
+      `the board held for ${board!.longestMs} ms, however slow its frames`
+    );
+    assert.deepEqual(
+      [counts.requests - before.requests, counts.cancelled - before.cancelled],
+      [1, 0],
+      'one bake, taken over where it stood'
+    );
+    const rest = whole.yields - board!.yields;
+    assert.ok(rest <= launch.yields, `${rest} yields more, against a launch's ${launch.yields}`);
   });
 
   it('gives way to the overview on a return whose baseline fails to build', async () => {
