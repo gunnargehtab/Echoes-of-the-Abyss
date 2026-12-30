@@ -1,26 +1,23 @@
 /**
- * The acoustic veil inside a mission, applied in display space
- * (docs/ui-ux.md §4.5, #1536): the ground and its roofs, the embers and vent
- * plumes, and the props.
+ * The acoustic veil on a match's ground, applied in display space
+ * (docs/ui-ux.md §4.5, #1536): the ground and its roofs, the embers, the haze
+ * and the sift over it, and the props.
  *
- * `veilShade` (acousticVeil.ts) speaks in display terms, and the exterior's
- * floor is multiplied there already (worldBorder.ts `borderFadeFragment`,
- * #1532). The interior used to convert the shade to linear and multiply the
- * vertex or instance colour by it. The biome fills sit in the sRGB curve's
- * toe, where a linear multiply lands near the linear factor in display: the
- * floor's 0.30 red drew as about 0.07, and unheard ground read as a blackout
- * rather than a drain.
+ * `veilShade` (acousticVeil.ts) speaks in display terms. It used to be
+ * converted to linear and multiplied into the vertex or instance colour. The
+ * biome fills sit in the sRGB curve's toe, where a linear multiply lands near
+ * the linear factor in display: the floor's 0.30 red drew as about 0.07, and
+ * unheard ground read as a blackout rather than a drain.
  *
  * So the shade rides in display terms, and the colour it drains is encoded,
- * multiplied and decoded in the shader. On the unlit layers that is inside
- * `<color_fragment>`, where the vertex colour used to land, rather than after
- * `<colorspace_fragment>`, where the exterior's is: the survey ink is laid
- * over the veiled ground at its own alpha (surveyInk.ts), and its ladder tests
- * weigh it over black, which bounds the drained floor (test/ladder.test.ts),
- * so a multiply after the ink would drain the ink too. Those layers are unlit
- * and not tone-mapped, so what is encoded there is what the output transform
- * writes, before the fog, as the old multiply was. On a lit prop it is after
- * the tone curve, on the surface light alone (`installPropVeil`).
+ * multiplied and decoded in the shader, inside `<color_fragment>`. On the
+ * ground and the roofs that is the colour the light then falls on (litGround.ts),
+ * and the ring round a placed mission drains its own by the same function
+ * (litApron.ts). On the clouds, which are unlit and not tone-mapped, it is what
+ * the output transform writes. The survey ink is a layer over the ground, which
+ * the veil never reaches, and its ladder tests weigh it over black, which bounds
+ * the drained floor (test/ladder.test.ts). On a lit prop it is after the tone
+ * curve, on the surface light alone (`installPropVeil`).
  */
 import { type Material, ShaderChunk } from 'three';
 import { TONED_SURFACE } from './modelLighting.ts';
@@ -50,20 +47,19 @@ export const DISPLAY_VEIL_GLSL = `vec3 echoesDisplayVeil( vec3 c, vec3 shade ) {
   return mix( e / 12.92, pow( ( e + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, e ) );
 }`;
 
-/** The ground's and the lights' half, right after `<color_fragment>`. */
+/** The ground's and the clouds' half, right after `<color_fragment>`. */
 export const DISPLAY_VEIL_FRAGMENT =
   'diffuseColor.rgb = echoesDisplayVeil( diffuseColor.rgb, vVeilShade );';
 
 /**
- * Drain this unlit material's colour by its geometry's `veilShade` attribute,
- * in display terms: the ground and the roofs, and the embers and the vent
- * plumes, which take a plain drain, one figure in all three channels
+ * Drain this material's colour by its geometry's `veilShade` attribute, in
+ * display terms: the ground and the roofs, and the embers, the haze and the
+ * sift, which take a plain drain, one figure in all three channels
  * (PerspectiveView.ts `shadeEmbers`). Chains onto any earlier patch, and lands
  * right after `<color_fragment>`, so a later patch's hook there lands before
- * it: install it after the survey ink and before the ground's surface or
- * detail, so the veil drains the finished ground and the ink goes over it. A
- * geometry drawn with it must carry the attribute, since a missing one reads
- * as black.
+ * it: install it after the survey ink's carrier and before the ground's surface
+ * or detail, so the veil drains the finished ground. A geometry drawn with it
+ * must carry the attribute, since a missing one reads as black.
  */
 export function installDisplayVeil(material: Material): void {
   const before = material.onBeforeCompile;

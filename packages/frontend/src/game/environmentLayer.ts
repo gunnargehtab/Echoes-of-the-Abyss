@@ -759,7 +759,8 @@ export class EnvironmentLayer {
   private breathe(sites: readonly PlumeSite[]): void {
     const column = this.chart ? this.plume : this.smoke;
     this.group.remove(column.points);
-    column.build(sites, this.shade);
+    if (this.chart) this.plume.build(sites);
+    else this.smoke.build(sites, this.shade);
     if (sites.length > 0) this.group.add(column.points);
   }
 
@@ -1391,7 +1392,6 @@ export class EnvironmentLayer {
     for (const { meshes, list } of this.fixtureBatches.values()) {
       for (const mesh of meshes) this.applyShade(mesh, list);
     }
-    this.plume.setShade(shade);
     this.smoke.setShade(shade);
     this.haze.setShade(shade);
     this.sift.setShade(shade);
