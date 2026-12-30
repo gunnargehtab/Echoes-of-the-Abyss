@@ -5384,10 +5384,9 @@ export class PerspectiveView {
    * mission's bake run over the padded ground on the mission's own terms —
    * seed, rock top, depth range — so the colours meet at the edge; or the
    * `ring` a board launch baked ahead, which is that bake (sessionSkins.ts).
-   * Unlit, like
-   * the mission mesh, and fogged like everything; then faded by plan distance
-   * from the mission, after the fog, to the deepest water the ramp has, which
-   * is the backdrop's darkness and the scene's clear colour.
+   * Unlit, like the mission mesh, and fogged like everything; then faded by
+   * plan distance from the mission, after the fog, to the deepest water the
+   * ramp has, which is the backdrop's darkness and the scene's clear colour.
    */
   private buildApron(missionGrid: HeightGrid, ring?: SessionSkins['ring']): void {
     const apron = this.apron;
