@@ -604,7 +604,7 @@ export function bake(root) {
  * variant of ENV STYLE, env-rim-ray (#1777), the one large body the
  * variant's fifth clause admits, env-drift-jelly (#1837), the one
  * drifting body its sixth does, env-rim-manta (#1867), the one body
- * the High graphics quality alone stands, which its seventh does, and
+ * seen from below, which its seventh does, and
  * env-comb-jelly (#1858), the one deep body, which its eighth does. Eight
  * files, one grammar: a body is a
  * `shaft`, a closed run of corner rings whose facets are crisp because

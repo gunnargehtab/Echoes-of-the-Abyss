@@ -1,12 +1,11 @@
 /**
- * A model's cladding in the world pass at the High graphics quality
- * (docs/art-direction.md, "What is built at High"; #1814). What that section
- * promises: at High the world pass draws an own model's cladding and the
- * canvas its lamps, each once; the cladding takes the Lid's glow and the
- * pools beside the rig's light, and its ink is what the recolour wrote
- * (gate 4); a lamp is what it was (gate 3); Low's template names nothing for
- * that pass; and a contact's model stays whole on the canvas. What the light
- * looks like is the frames in docs/screenshots/issue-1814.
+ * A model's cladding in the world pass (docs/art-direction.md, "What is built
+ * at High"; #1814). What that section promises: the world pass draws an own
+ * model's cladding and the canvas its lamps, each once; the cladding takes the
+ * Lid's glow and the pools beside the rig's light, and its ink is what the
+ * recolour wrote (gate 4); a lamp is what it was (gate 3); and a contact's
+ * model names nothing for that pass, and stays whole on the canvas. What the
+ * light looks like is the frames in docs/screenshots/issue-1814.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -112,31 +111,32 @@ function drawn(batches: RosterBatches, ...layers: number[]): Mesh[] {
 }
 
 describe('a model’s cladding in the world pass (#1814)', () => {
-  it('names the opaque cladding for the world pass at High, and nothing at Low', () => {
-    const low = template(false);
-    const high = template(true);
-    assert.equal(low.world.size, 0, 'Low’s template is the canvas’s whole');
+  it('names an own model’s opaque cladding for the world pass, and nothing of a contact’s', () => {
+    const contact = template(false);
+    const own = template(true);
+    assert.equal(contact.world.size, 0, 'a contact’s is the canvas’s whole');
     assert.deepEqual(
-      [...high.world].map((m) => m.name).sort(),
+      [...own.world].map((m) => m.name).sort(),
       ['chitin_hull', 'grown_steel'],
       'a lamp and a blended haze stay on the canvas'
     );
     for (const name of ['chitin_hull', 'grown_steel', 'bio_light', 'spore_haze']) {
-      const lit = named(high, name);
-      const was = named(low, name);
-      assert.equal(takesHullLight(lit), high.world.has(lit), name);
-      assert.equal(takesHullLight(was), false, `${name} at Low`);
+      const lit = named(own, name);
+      const plain = named(contact, name);
+      assert.equal(takesHullLight(lit), own.world.has(lit), name);
+      assert.equal(takesHullLight(plain), false, `${name} on a contact`);
       // Gate 4: the ink and its register are the recolour's. Gate 3: so is
       // every lamp's light.
-      assert.deepEqual(lit.color, was.color, `${name} changed its ink`);
-      assert.deepEqual(lit.emissive, was.emissive);
-      assert.equal(lit.emissiveIntensity, was.emissiveIntensity);
+      assert.deepEqual(lit.color, plain.color, `${name} changed its ink`);
+      assert.deepEqual(lit.emissive, plain.emissive);
+      assert.equal(lit.emissiveIntensity, plain.emissiveIntensity);
     }
-    // Cladding carries no hook at Low; a lamp carries the same ones either way.
-    assert.equal(named(low, 'grown_steel').onBeforeCompile, Material.prototype.onBeforeCompile);
+    // A contact's cladding carries no hook; a lamp carries the same ones either way.
+    const steel = named(contact, 'grown_steel');
+    assert.equal(steel.onBeforeCompile, Material.prototype.onBeforeCompile);
     assert.equal(
-      named(high, 'bio_light').customProgramCacheKey(),
-      named(low, 'bio_light').customProgramCacheKey()
+      named(own, 'bio_light').customProgramCacheKey(),
+      named(contact, 'bio_light').customProgramCacheKey()
     );
   });
 
@@ -149,27 +149,18 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     assert.deepEqual(names(world), ['chitin_hull', 'grown_steel']);
     assert.deepEqual(names(tactical), ['bio_light', 'spore_haze']);
     for (const mesh of world) assert.ok(!tactical.includes(mesh), 'drawn once');
-    // A view that leaves High keeps a model's template until Low's is built,
-    // and a frame with no world pass draws it whole on the canvas meanwhile.
-    batches.setWorldPass(false);
-    assert.equal(drawn(batches, 0).length, 4);
-    assert.equal(drawn(batches, WORLD_LAYER).length, 0);
-    batches.setWorldPass(true);
-    assert.deepEqual(names(drawn(batches, WORLD_LAYER)), names(world));
     batches.dispose();
 
-    // Low's template, and so a contact's at High: the canvas draws it whole.
-    // That a track asks for this template is `highVariant`'s `own`
-    // (test/navySurface.test.ts); no model decodes on the smoke runner, so
-    // the view's own call is not exercised there.
-    const low = new RosterBatches();
-    low.attach(instantiate(template(false)));
-    assert.equal(drawn(low, WORLD_LAYER).length, 0);
-    assert.equal(drawn(low, 0).length, 4);
-    low.dispose();
+    // A contact's: the canvas draws it whole. That a track asks for this one is
+    // the view's `EntityHandle.own` (rendererConnView.test.ts, "and no contact's").
+    const contact = new RosterBatches();
+    contact.attach(instantiate(template(false)));
+    assert.equal(drawn(contact, WORLD_LAYER).length, 0);
+    assert.equal(drawn(contact, 0).length, 4);
+    contact.dispose();
   });
 
-  it('names each model among the casters, and tells its cladding; Low’s is told nothing (#1928)', () => {
+  it('names each model among the casters, and tells its cladding; a contact’s is told nothing (#1928)', () => {
     // A searchlight's shadow map holds the nearest caster's id, and a model's
     // own shadow never falls on itself, so the cladding carries its
     // instance's id. The batches name each instance they draw.
@@ -186,7 +177,7 @@ describe('a model’s cladding in the world pass (#1814)', () => {
       [1, 2, 3],
       'each attached instance holds an id of its own'
     );
-    // The living's parts: under High the kind's wreck batch stands by beside them, empty
+    // The living's parts: the kind's wreck batch stands by beside them, empty
     // and undrawn until one of these is lost (#2259, hullWreck.test.mjs).
     const parts = (batches.group.children as InstancedMesh[]).filter(
       (part) => !part.geometry.hasAttribute(LEFT_ATTRIBUTE)
@@ -214,11 +205,6 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     const next = instantiate(built);
     batches.attach(next);
     assert.ok(![NO_CASTER, 2, 3].includes(next.caster), `the next is named ${next.caster}`);
-    // A frame with no world pass draws the cladding on the canvas, and no
-    // lamp looks at it there.
-    batches.setWorldPass(false);
-    for (const part of clad) assert.equal(part.layers.isEnabled(CAST_LAYER), false);
-    batches.setWorldPass(true);
     // The template's own buffers are shared and never written.
     built.root.traverse((o) => {
       if (o instanceof Mesh) assert.equal(o.geometry.hasAttribute(CASTER_ATTRIBUTE), false);
@@ -226,24 +212,23 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     batches.dispose();
     assert.equal(next.caster, NO_CASTER, 'a batch that goes takes its names with it');
 
-    // Low's template has no cladding of the world's, so it is told no id,
-    // casts nothing, and draws from the template's own geometry, as it
-    // always has.
-    const low = new RosterBatches();
+    // A contact's template has no cladding of the world's, so it is told no id,
+    // casts nothing, and draws from the template's own geometry.
+    const contact = new RosterBatches();
     const plain = template(false);
-    low.attach(instantiate(plain));
+    contact.attach(instantiate(plain));
     const geometries: unknown[] = [];
     plain.root.traverse((o) => {
       if (o instanceof Mesh) geometries.push(o.geometry);
     });
-    for (const part of low.group.children as InstancedMesh[]) {
+    for (const part of contact.group.children as InstancedMesh[]) {
       assert.equal(part.geometry.hasAttribute(CASTER_ATTRIBUTE), false);
       assert.equal(part.layers.isEnabled(CAST_LAYER), false);
       if (!part.geometry.hasAttribute('instanceGlow')) {
-        assert.ok(geometries.includes(part.geometry), 'Low draws the template’s own geometry');
+        assert.ok(geometries.includes(part.geometry), 'it draws the template’s own geometry');
       }
     }
-    low.dispose();
+    contact.dispose();
   });
 
   it('refuses a lamp, and chains onto the hook a material already carries', () => {

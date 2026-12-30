@@ -284,22 +284,19 @@ node .claude/skills/run-game/scripts/drive.mjs --headed --channel msedge \
 ```
 
 #974's paired set: home, close, low and survey cameras on the own force, each held for at
-least 240 frames of both painters and asserted against gate 6's environment budget, and
-its call and triangle budgets on a frame drawn at Low. The run draws the stored quality,
-High by default since #2175; `SETTINGS_JSON='{"graphicsQuality":"low"}'` takes Low. `readings.json` lands beside the frames: the renderer string, whether
-it is a software one, the viewport, and each camera's whole probe, `look`, `toneMapping`
-and `environmentBytes` included, so a frame says which lighting path drew it. Use a map's
+least 240 frames of both painters and asserted against gate 6's environment budget.
+`readings.json` lands beside the frames: the renderer string, whether it is a software one,
+the viewport, and each camera's whole probe, its calls and triangles, `look`, `toneMapping`
+and `environmentBytes` included, so a frame says what it cost and how it was lit. Use a map's
 real id: an unknown `?map=` boots the default map without a word. The tutorial is
 `?mission=prologue-sorrowgate`, and a before set is the same script against servers at the
 base commit. Its header says what each millisecond field measures. It holds the fleet at
 rest; gate 3's quiet-and-loud comparison is `tools/render-stack/lamps.mjs`, run the same
 way against the dev server, which stages each state with the player's own keys.
 
-A development study is a URL flag, so its on/off pair is one server with two URLs:
-`&dream-loop=1` adds the whole #967 study. The silt detail and seated stones draw in every
-match since #1103, so their pair runs the other way: `&seabed-detail=0` takes them out, as
-`?arch-study=0` does the tutorial's arch (#2265). All three
-flags are dead in a production build. A shader on a
+An on/off pair is one server with two URLs: `&seabed-detail=0` takes the silt detail and
+seated stones out, which draw in every match since #1103, and `?arch-study=0` the tutorial's
+arch (#2265). Both flags are dead in a production build. A shader on a
 material the frame already draws costs no call or triangle, so its pair is read unpaced
 (`UNPACED=1`), where `avgGpuMs` and the `queued` reading are gate 6's.
 

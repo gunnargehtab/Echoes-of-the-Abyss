@@ -1,9 +1,11 @@
 /**
- * Steam rising from the vent chimneys (#1514, from #1467's "vent smoke").
+ * Steam rising from the vent chimneys on the campaign board's chart (#1514,
+ * from #1467's "vent smoke"; docs/world-map.md §7.6).
  *
  * docs/environments.md §1 gives Thermal Veins "steam plumes and micro-eruption
- * particles", and the chimney prop stood there with none. Each standing
- * chimney now breathes a column of puffs from its mouth, fading as they climb.
+ * particles". Each chimney the chart stands breathes a column of puffs from its
+ * mouth, fading as they climb. A match's breathe lit smoke in its place
+ * (ventSmoke.ts, #1853), which the chart has no light to show.
  *
  * World light, not matter the game reads: lit by the vent family
  * (docs/style-neon-noir.md "World light") and bound by its five rules.
@@ -13,17 +15,17 @@
  * - **On the 5 Hz grid.** The shader's clock is stepped to the 200 ms sonar
  *   bucket (rule 3), so a puff climbs in steps, as the embers flicker in them.
  * - **Deterministic, stateless.** Where a puff stands and when it rises are a
- *   hash of its chimney's placement and the clock; nothing in the match moves
- *   it (rule 4). The chimneys are the map's, so the plume leaks nothing.
+ *   hash of its chimney's placement and the clock, and nothing else moves it
+ *   (rule 4). The chimneys are the map's, so the plume leaks nothing.
  * - **Straight up.** Each puff keeps its own vertical line from mouth to fade:
  *   lateral motion states a current, and a current is a mechanic
  *   (docs/map-visuals.md §8).
  *
  * One `Points` for every chimney on the map, its buffers written once per
  * rebuild. The climb, the fade and the swim are in the vertex shader, so a
- * frame costs two uniform writes and no buffer is touched (gate 6). The veil's
- * shade, which moves with the fleet rather than the frame, rewrites the colour
- * attribute when it changes, as it re-colours the props themselves.
+ * frame costs two uniform writes and no buffer is touched (gate 6). No veil
+ * reaches it: that is drawn from a fleet's own ears (docs/ui-ux.md §4.5), and
+ * the chart has no fleet.
  */
 
 import {
@@ -37,7 +39,6 @@ import {
 import { SIM } from '@echoes/shared';
 import { propSpec, type PropPlacement } from './environment.ts';
 import { WORLD_LIGHT } from './palette.ts';
-import { installDisplayVeil, VEIL_SHADE_ATTRIBUTE } from './veilShading.ts';
 
 /**
  * TUNABLE — a plume's shape, before the chimney's own scale: puffs alive at
@@ -67,7 +68,7 @@ const PLUME_HOLD_S = 3.1;
 
 const EMBER = new Color();
 
-/** One chimney's mouth, in the layer's own space: where its steam leaves. */
+/** One chimney's mouth, in the layer's own space: where its steam or its smoke leaves. */
 export interface PlumeSite {
   x: number;
   /** Height of the mouth: the ground under the chimney plus its height. */
@@ -75,7 +76,7 @@ export interface PlumeSite {
   z: number;
   /** The chimney's own scale: a taller stack breathes a taller column. */
   scale: number;
-  /** Its placement's cell, the veil's lookup key. */
+  /** Its placement: the hash of its puffs, and a match's lookup key for the veil. */
   xM: number;
   yM: number;
 }
@@ -173,7 +174,6 @@ diffuseColor.a *= 1.0 - plumeR * plumeR;`
       );
     };
     this.material.customProgramCacheKey = () => 'vent-plume';
-    installDisplayVeil(this.material);
     this.points = new Points(new BufferGeometry(), this.material);
     this.points.name = 'vent_plumes';
     // One cloud spans the map: per-object culling would hide it whole.
@@ -186,7 +186,7 @@ diffuseColor.a *= 1.0 - plumeR * plumeR;`
    * Stand one column on every site, replacing the last build. Written once
    * per terrain rebuild; nothing here runs per frame.
    */
-  build(sites: readonly PlumeSite[], shade: ShadeFn | null = null): void {
+  build(sites: readonly PlumeSite[]): void {
     this.sites = sites;
     const n = sites.length * VENT_PLUME_PUFFS;
     const positions = new Float32Array(n * 3);
@@ -215,11 +215,6 @@ diffuseColor.a *= 1.0 - plumeR * plumeR;`
     geometry.setAttribute('aPlume', new Float32BufferAttribute(plume, 2));
     geometry.setAttribute('color', new Float32BufferAttribute(new Float32Array(n * 3), 3));
     this.colour();
-    geometry.setAttribute(
-      VEIL_SHADE_ATTRIBUTE,
-      new Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3)
-    );
-    this.setShade(shade);
     this.points.visible = n > 0;
   }
 
@@ -230,29 +225,6 @@ diffuseColor.a *= 1.0 - plumeR * plumeR;`
     const colors = this.points.geometry.getAttribute('color') as Float32BufferAttribute;
     for (let i = 0; i < colors.count; i++) colors.setXYZ(i, EMBER.r, EMBER.g, EMBER.b);
     colors.needsUpdate = true;
-  }
-
-  /**
-   * Take the acoustic veil's shade (docs/ui-ux.md §4.5): a vent nobody is
-   * listening to goes as cold as the ground it stands on, plume and all.
-   * A plain drain, the shade's mean in all three channels, in display terms
-   * (veilShading.ts). On the veil's cadence, never per frame.
-   */
-  setShade(shade: ShadeFn | null): void {
-    const veils = this.points.geometry.getAttribute(VEIL_SHADE_ATTRIBUTE) as
-      Float32BufferAttribute | undefined;
-    if (veils === undefined) return;
-    this.sites.forEach((site, c) => {
-      let veil = 1;
-      if (shade !== null) {
-        shade(site.xM, site.yM, TMP_SHADE);
-        veil = (TMP_SHADE.r + TMP_SHADE.g + TMP_SHADE.b) / 3;
-      }
-      for (let k = 0; k < VENT_PLUME_PUFFS; k++) {
-        veils.setXYZ(c * VENT_PLUME_PUFFS + k, veil, veil, veil);
-      }
-    });
-    veils.needsUpdate = true;
   }
 
   /**
@@ -303,9 +275,6 @@ diffuseColor.a *= 1.0 - plumeR * plumeR;`
     this.material.dispose();
   }
 }
-
-type ShadeFn = (xM: number, yM: number, out: Color) => void;
-const TMP_SHADE = new Color();
 
 /** A stable 0–1 from a chimney's placement, a puff and a salt. */
 function puffHash(site: PlumeSite, k: number, salt: number): number {

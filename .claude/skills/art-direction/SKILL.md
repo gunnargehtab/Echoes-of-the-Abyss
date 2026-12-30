@@ -9,8 +9,8 @@ Start with `CLAUDE.md`, `docs/art-direction.md`, `docs/graphics-standards.md` an
 mission or screen being changed. `docs/visual-reboot.md` is the first worked brief:
 the tutorial is Sorrowgate, not a skirmish with a tutorial label. The second is
 game-wide: `docs/art-direction.md`'s "Shared model lighting — Abyss Render Stack" gives
-every production match Sorrowgate's rig, ACES and a static water environment, ranks the
-upgrades its follow-ups start from, and rules out the Dream Loop study as the reference.
+every production match Sorrowgate's rig, ACES and a static water environment, and ranks the
+upgrades its follow-ups start from.
 
 ## Author the shared brief
 
@@ -50,8 +50,8 @@ with a reason, not permission to skip the role or asset audit.
 
 Use [run-game](../run-game/SKILL.md) for the real client, with the HUD present. A screenshot
 of a standalone scene does not prove a playable slice. Compare the same cameras before
-and after, and include a non-target control: a mission outside the slice or, for a
-game-wide change, the path it must leave alone (#974's was the baked chart and overlay).
+and after, and include the non-target controls that
+[look work](../dev-loop/LOOK-WORK.md) names, "The chart does not move".
 
 The coordinator runs **one** [dev-loop](../dev-loop/SKILL.md), with its round cap
 and fresh independent critic. Specialists do not start nested loops or approve their own

@@ -1,6 +1,6 @@
 /**
- * The ground past the map's edge, at the High graphics quality
- * (docs/art-direction.md, "The crater from above"; #1891).
+ * The ground past the map's edge (docs/art-direction.md, "The crater from
+ * above"; #1891).
  *
  * A mission drawn alone ends in the skirt: its ground stops on the map's
  * rectangle and a wall falls away under it (PerspectiveView
@@ -261,22 +261,21 @@ export const OUTER_FALL_ATTRIBUTE = 'outerFall';
 
 /**
  * Land the outer ground on the water as it falls (#2017), after the fog. In
- * the High world pass the fog chunk only takes light and writes what
+ * the world pass the fog chunk only takes light and writes what
  * survived into alpha, and the composite adds the water's own light by what
  * the alpha lost (water.ts, highFrame.ts). So mixing toward the water is
  * scaling both by what is left of the ground: the pixel then reads
  * `mix( ground, water, fall )`, and by the reach it is that water whole.
  * The water is the one the ground stands in, at its own depth, which the
- * composite adds for a solid pixel: not the backdrop along the ray that a
- * placed exterior mixes to (worldBorder.ts `borderFadeFragment`;
- * docs/world-map.md §7.4), which would cost the hue texture, the focus depth
- * and the span here, and which Survey's rays grade near the same depth at
- * the reach (docs/screenshots/issue-2017/README.md). The veil drains the
+ * composite adds for a solid pixel: not the backdrop along the ray, which
+ * would cost the hue texture, the focus depth and the span here, and which
+ * Survey's rays grade near the same depth at the reach
+ * (docs/screenshots/issue-2017/README.md). The veil drains the
  * ground before the water takes it, and the column leaves 0.13 of that
  * drained light at the reach, so without this the ground ended under the
  * open water beside it. The ease is the fall's own, as the drain's is
- * (`OuterMesh.drain`). High's half alone: the outer ground stands at High
- * and nowhere else, and Low's half mixes toward a colour instead.
+ * (`OuterMesh.drain`). The fog chunk's lit half alone: the outer ground is only
+ * ever a match's, and the other half mixes toward a colour instead.
  */
 export const OUTER_FALL_FRAGMENT = [
   '#include <fog_fragment>',

@@ -235,9 +235,8 @@ describe('prop placement', () => {
 
   it('holds every registry row to the documented contracts', () => {
     // The rows Block 4's table lets over 800: the kelp stand, by the owner's
-    // decision on #1712, the manta, one body near the eye that High alone
-    // stands (#1867), and the wreck and the rig, one to a quarter of the
-    // chart (#2371).
+    // decision on #1712, the manta, one body near the eye (#1867), and the
+    // wreck and the rig, one to a quarter of the chart (#2371).
     const TRI_ALLOWANCE: Record<string, number> = {
       'env-kelp-stand': 9000,
       'env-rim-manta': 4000,
@@ -438,32 +437,35 @@ describe('kelp beds', () => {
   const own = (terrain: ReturnType<typeof plain>, stand = BED_CLUSTERS, at = bed) =>
     [...scatterBeds(terrain, [at], stand)].map((s) => s.placement);
 
-  it('fills a 400 m bed with clusters at both qualities and stands at High', () => {
+  it('fills a 400 m bed with clusters, and in a match with the crater’s stands too', () => {
     const terrain = plain(Biome.KelpForest, 16, 700);
-    const low = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed] });
-    const high = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], {
+    const chart = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed] });
+    const match = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], {
       beds: [bed],
-      high: true,
+      match: true,
     });
-    const inBed = (slug: string, list: typeof low) =>
+    const inBed = (slug: string, list: typeof chart) =>
       list.filter((p) => p.bed === 0 && p.slug === slug).length;
-    assert.equal(inBed(BED_CLUSTERS.slug, low), 14);
-    assert.equal(inBed(BED_STANDS.slug, low), 0, 'Low stands none of the crater’s stands');
-    assert.equal(inBed(BED_STANDS.slug, high), 13);
-    assert.deepEqual(high.slice(0, low.length), low, 'High moved a slot Low stands');
+    assert.equal(inBed(BED_CLUSTERS.slug, chart), 14);
+    assert.equal(inBed(BED_STANDS.slug, chart), 0, 'the chart stands none of the crater’s stands');
+    assert.equal(inBed(BED_STANDS.slug, match), 13);
+    assert.deepEqual(match.slice(0, chart.length), chart, 'a match moved a slot of the baseline’s');
     // Few of them light the water, or a near frame is all glow: a heart a grove.
-    const lit = high.filter((p) => p.bed === 0 && p.glow !== 0);
+    const lit = match.filter((p) => p.bed === 0 && p.glow !== 0);
     assert.ok(lit.length >= 3 && lit.length <= 6, `${lit.length} plants light the bed`);
     assert.ok(lit.every((p) => p.slug === BED_CLUSTERS.slug));
   });
 
-  it('stands none of the forest’s own plants in a marked bed, at either quality', () => {
+  it('stands none of the forest’s own plants in a marked bed, on the chart or in a match', () => {
     // A bed lies down and goes dark when it opens (docs/hazards.md §4). One of
     // the forest's plants left upright and lit in its ring would say it grips.
     const terrain = plain(Biome.KelpForest, 24, 700);
     const [reach] = BED_CLUSTERS.planM;
-    for (const high of [false, true]) {
-      const all = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed], high });
+    for (const match of [false, true]) {
+      const all = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], {
+        beds: [bed],
+        match,
+      });
       const forest = all.filter((p) => p.slug === BED_CLUSTERS.slug && p.bed === undefined);
       assert.ok(forest.length > 20, `the premise: a forest round it, ${forest.length} plants`);
       const strays = forest.filter(
@@ -473,7 +475,7 @@ describe('kelp beds', () => {
     }
   });
 
-  it('thins the open kelp at Low for its beds, and gives High the rest back as single plants', () => {
+  it('thins the open kelp for its beds, and gives a match the rest back as single plants', () => {
     // The scatter itself, unbudgeted: a map this wide would spend past the
     // reservation, and the cut would be what the test read.
     const terrain = plain(Biome.KelpForest, 40, 700);
@@ -483,15 +485,15 @@ describe('kelp beds', () => {
       list.filter((p) => p.slug === BED_CLUSTERS.slug);
     const [whole, thinned, returned] = [open('whole'), open('thinned'), open('returned')];
     const share = kelp(thinned).length / kelp(whole).length;
-    assert.ok(Math.abs(share - OPEN_KELP_SHARE) < 0.06, `Low keeps ${share.toFixed(2)} of it`);
-    const high = (kelp(thinned).length + returned.length) / kelp(whole).length;
-    assert.ok(Math.abs(high - 1) < 0.1, `High stands ${high.toFixed(2)} of it`);
+    assert.ok(Math.abs(share - OPEN_KELP_SHARE) < 0.06, `it keeps ${share.toFixed(2)} of it`);
+    const match = (kelp(thinned).length + returned.length) / kelp(whole).length;
+    assert.ok(Math.abs(match - 1) < 0.1, `a match stands ${match.toFixed(2)} of it`);
     assert.equal(kelp(returned).length, returned.length, 'something other than kelp came back');
     // One to a cell over the whole forest, and not in its places again.
     assert.equal(new Set(returned.map((p) => p.cellIndex)).size, returned.length);
     const hearts = new Set(kelp(thinned).map((p) => p.cellIndex));
     const inPlaces = returned.filter((p) => hearts.has(p.cellIndex)).length / returned.length;
-    assert.ok(inPlaces < 0.25, `${inPlaces.toFixed(2)} of it stands where Low's does`);
+    assert.ok(inPlaces < 0.25, `${inPlaces.toFixed(2)} of it stands where the thinned does`);
     assert.ok(
       returned.every((p) => p.glow === undefined),
       'and each carries its own light'
@@ -593,8 +595,8 @@ describe('a garden’s kelp (#2381)', () => {
       ceiling: Array.from(cells.ceiling),
     };
   };
-  const dressed = (terrain: ReturnType<typeof furrow>, high = false) =>
-    placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { garden: true, high });
+  const dressed = (terrain: ReturnType<typeof furrow>, match = false) =>
+    placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { garden: true, match });
   const kelp = (list: ReturnType<typeof dressed>) =>
     list.filter((p) => p.slug === BED_CLUSTERS.slug);
 
@@ -602,10 +604,10 @@ describe('a garden’s kelp (#2381)', () => {
     const terrain = furrow();
     const garden = [...terrain.biomes.keys()].filter((i) => terrain.biomes[i] === Biome.KelpForest);
     assert.equal(garden.length, 12, 'the premise: the furrow is twelve cells');
-    for (const high of [false, true]) {
-      const plants = kelp(dressed(terrain, high));
+    for (const match of [false, true]) {
+      const plants = kelp(dressed(terrain, match));
       // The scatter stood two: a garden is smaller than the block its place is drawn in.
-      assert.equal(plants.length, garden.length * GARDEN.PLANTS, high ? 'High' : 'Low');
+      assert.equal(plants.length, garden.length * GARDEN.PLANTS, match ? 'a match' : 'the chart');
       for (const p of plants) {
         const off = Math.abs(p.xM / terrain.cellM - Math.floor(p.xM / terrain.cellM) - 0.5);
         assert.ok(off * terrain.cellM <= GARDEN.STRAY_M, `${p.xM.toFixed(0)} is off its line`);

@@ -1,13 +1,13 @@
 /**
- * The beams of the player's own hulls and working structures at the High
- * graphics quality (docs/art-direction.md, "An own hull's searchlight" and
- * "A structure lights its approach"; #1836, #1929).
+ * The beams of the player's own hulls and working structures
+ * (docs/art-direction.md, "An own hull's searchlight" and "A structure lights
+ * its approach"; #1836, #1929).
  *
  * The world's own sources are placed by the map and never move
  * (worldLights.ts). A searchlight is the other kind the law licenses: agent
  * light, thrown by an own hull, in its navy's glow. It pools on the ground,
  * lights the cladding of another own hull it crosses, scatters in the water
- * as a cone (searchlightVolumes.ts), and is the first light at High with a
+ * as a cone (searchlightVolumes.ts), and is the first light in the world with a
  * direction, so it is the first to cast a shadow.
  *
  * Three limits shape it, and each holds by construction.

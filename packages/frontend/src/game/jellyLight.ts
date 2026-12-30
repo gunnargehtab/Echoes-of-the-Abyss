@@ -1,10 +1,10 @@
 /**
- * A drifting jelly as a lantern, at the High graphics quality
- * (docs/art-direction.md, "A jelly is a lantern"; #1837).
+ * A drifting jelly as a lantern (docs/art-direction.md, "A jelly is a lantern";
+ * #1837).
  *
  * The owner's target shows a jelly as light, not as a lit body: a
  * translucent bell glowing from within, over long strands of beads of light
- * (docs/screenshots/issue-1837/target-jelly.jpg). So at High a jelly's file
+ * (docs/screenshots/issue-1837/target-jelly.jpg). So a jelly's file
  * is drawn as a membrane and not as stone. Each face adds its light to what
  * is behind it and hides nothing, both sides drawn, so the bell's far wall
  * shows through its near one and its edge, where the eye looks along the
@@ -235,7 +235,7 @@ export function jellyUniforms(shape: JellyShape): JellyUniforms {
 }
 
 /**
- * The membrane a part of a jelly's file is drawn as at High: its `bell`, or
+ * The membrane a part of a jelly's file is drawn as: its `bell`, or
  * the short lobes of its `core`, which are a steadier and plainer light.
  */
 export function jellyMembrane(part: 'bell' | 'core', uniforms: JellyUniforms): MeshBasicMaterial {

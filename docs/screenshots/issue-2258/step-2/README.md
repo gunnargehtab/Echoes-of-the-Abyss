@@ -89,7 +89,7 @@ yaw 0.
   the one stands on and the mat and the slab under the other a second with no ribs. **The Cantor costs one
   less:** its three shell plates had a two-sided violet of their own, and are one-sided steel now.
   So the navy's own models ask 120 calls at Low, of the 160 a navy may
-  ([graphics-standards.md](../../../graphics-standards.md#low-the-counted-budgets), "A mixed fleet").
+  ([graphics-standards.md](../../../graphics-standards.md#what-a-frame-spends), "A mixed fleet").
 - **The chart's maps** of height and light are byte for byte what they were, so the outline and the
   glow's budget are too. Only the albedo and the finish maps changed.
 

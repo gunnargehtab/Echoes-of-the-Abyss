@@ -163,7 +163,7 @@ A hull or a building of the player's that is gone is the largest thing that can 
 
 ### Your own charge going off
 
-A mine or a depth charge of the player's goes off at SIG 90 or 85, where a ping is 95, and the mix said nothing of it (#2512). At High it is seen ([art-direction.md](art-direction.md#ui-fx)), and at either quality the log has a row for it that goes to where it was ([ui-ux.md](ui-ux.md) §5).
+A mine or a depth charge of the player's goes off at SIG 90 or 85, where a ping is 95, and the mix said nothing of it (#2512). It is seen ([art-direction.md](art-direction.md#ui-fx)), and the log has a row for it that goes to where it was ([ui-ux.md](ui-ux.md) §5).
 
 **It is a crack, and then the gas.** The crack is over in a tenth of a second. Under it the water is thrown back, and falls in on the gas and is thrown back again: two softer thuds, 0.55 and 0.95 s after the crack, when the gas in the picture falls in. Then what is left of it goes up in bubbles. The three do not keep time, since a beat is the Consortium's (§8), and no part of them slides, since falling is the Lid's *dive* and rising is owed to *rise*.
 
@@ -1213,7 +1213,7 @@ same way (§4, "A storm"; `applyStorm`).
 
 **An own charge going off is the third** (§4, "Your own charge going off", #2512). The server lists
 the player's own pieces with the SIG each stands at, and a mine or a charge is louder than it stands
-at only while it rings, in a Spore Veil too (`hasGoneOff`). The picture at High starts a blast by the
+at only while it rings, in a Spore Veil too (`hasGoneOff`). The picture starts a blast by the
 same test, so the ear and the eye have one.
 
 **The hull in hand crossing the layer is the fourth** (§9, "Crossing the layer", #2463). Its depth is on

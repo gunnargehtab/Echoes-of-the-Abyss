@@ -341,9 +341,10 @@ describe('the layer stands the landmark', () => {
     // templates are not primed, so the props wait on their loads and the
     // landmark, primed, stands at once.
     layer.rebuild(terrain, () => -999);
+    // Its stones stand ready beside it, unseen, until it falls (§12).
     const meshes = layer.group.children.filter(
       (child): child is InstancedMesh =>
-        child instanceof InstancedMesh && child.name.startsWith(ARCH.slug)
+        child instanceof InstancedMesh && child.visible && child.name.startsWith(ARCH.slug)
     );
     return { layer, meshes };
   };
@@ -415,7 +416,7 @@ describe('the layer stands the landmark', () => {
   });
 });
 
-describe('the court at High (#2378)', () => {
+describe('the lit court (#2378)', () => {
   it('is paved where the city stands, with silt and cracked basalt round it', async () => {
     const terrain = sorrowgate();
     const cut = 9 * terrain.cols + 10;
@@ -425,10 +426,6 @@ describe('the court at High (#2378)', () => {
       try {
         world.conn.setMap('sorrowgate');
         world.conn.setTerrain(sorrowgate());
-        const { __perspectiveQuality: quality } = window as unknown as {
-          __perspectiveQuality: (to: string) => string;
-        };
-        assert.equal(quality('high'), 'high');
         // A ground delta over the court rewrites its cells by the same rule.
         const cell = { index: cut, floorM: 1490, ceilingM: 0, biome: Biome.CoralRuins };
         world.conn.applyGround([cell]);
@@ -455,7 +452,7 @@ describe('the court at High (#2378)', () => {
   });
 
   it('is lit by the arch’s lamps, from when its model lands until it falls', async () => {
-    const template = buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate', { high: true });
+    const template = buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate');
     const world = await boot({ look: 'sorrowgate' });
     type Inner = {
       environment: EnvironmentLayer;
@@ -474,15 +471,11 @@ describe('the court at High (#2378)', () => {
     try {
       world.conn.setMap('sorrowgate');
       world.conn.setTerrain(terrain);
-      const { __perspectiveQuality: quality } = window as unknown as {
-        __perspectiveQuality: (to: string) => string;
-      };
-      assert.equal(quality('high'), 'high');
       world.frame(1);
       const without = view.worldLights.length;
 
       // The model lands: the layer stands it itself, as a template's `onReady` does.
-      primeLandmarkTemplate(template, 'sorrowgate', false, true);
+      primeLandmarkTemplate(template, 'sorrowgate');
       view.environment.rebuild(terrain, (x, y) => view.groundYAt(x, y));
       const lamps = view.environment.lampPositions();
       assert.equal(lamps.length, LAMP_COUNT);

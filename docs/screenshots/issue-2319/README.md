@@ -8,7 +8,7 @@ finish they wear, so the count follows the kinds in the water and not the hulls.
 opens with and 191 beside a whole base. With an enemy navy in sight the dearest frame read is 276.
 
 **The owner raised the limit to 300 on 25 December 2026**, on the counts below. One navy's own models
-may ask 160 of it ([graphics-standards.md](../../graphics-standards.md#low-the-counted-budgets), "A
+may ask 160 of it ([graphics-standards.md](../../graphics-standards.md#what-a-frame-spends), "A
 mixed fleet"). **The GTX 1070 draws the dearest frame in 11.2 ms at most**, unpaced
 ([below](#on-the-gtx-1070)).
 

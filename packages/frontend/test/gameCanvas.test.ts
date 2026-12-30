@@ -30,6 +30,7 @@ import { GlobalResourceRegistry } from 'pixi.js';
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import {
+  CLIENT_MSG,
   Faction,
   FaunaSpecies,
   LIFECYCLE,
@@ -110,16 +111,20 @@ interface Mounted {
  *
  * `webgl: false` withholds the GL renderer, which is the degradation path —
  * the one branch a screenshot review can never reach, because a machine that
- * can take a screenshot has a GPU.
+ * can take a screenshot has a GPU. `litWorld: false` hands over one that cannot
+ * draw a match's frame (docs/graphics-standards.md gate 6), which ends the same.
  */
 async function mount(
   options: {
     webgl?: boolean;
+    litWorld?: boolean;
     hang?: boolean;
     /** The first join fails unanswered, or with this refusal from the room. */
     refuse?: boolean | { code: number; message: string };
     /** A tab nobody is looking at: the socket answers, and no animation frame runs. */
     hidden?: boolean;
+    /** The HUD's device comes up only once this settles. */
+    slowHud?: Promise<void>;
     /** React as `main.tsx` mounts it, where one update can be drawn ahead of another. */
     concurrent?: boolean;
     props?: Partial<GameCanvasProps>;
@@ -131,7 +136,13 @@ async function mount(
   if (options.refuse === true) net.fail('joinOrCreate');
   else if (typeof options.refuse === 'object') net.fail('joinOrCreate', options.refuse);
   const app = new HeadlessApplication();
+  const { slowHud } = options;
+  if (slowHud !== undefined) {
+    const init = app.init.bind(app);
+    app.init = (given) => slowHud.then(() => init(given));
+  }
   const gl = new HeadlessWebGLRenderer();
+  if (options.litWorld === false) gl.extensionNames.delete('EXT_color_buffer_float');
   const hosts = new Map<string, StubElement>();
 
   let tree!: ReactTestRenderer;
@@ -223,6 +234,22 @@ async function firstGesture(world: Mounted): Promise<void> {
 /** Wait out the fade a match leaves on, after which its device is closed. */
 async function wentQuiet(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, LEAVE_S * 1000 + 50));
+}
+
+/** The display loses its graphics, and gets back a context that cannot draw a match. */
+async function spoilDisplay(world: Mounted): Promise<void> {
+  world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+  world.gl.extensionNames.delete('EXT_color_buffer_float');
+  world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+  await world.settle();
+}
+
+/** It loses them once more, and this time gets back a context that can. */
+async function mendDisplay(world: Mounted): Promise<void> {
+  world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+  world.gl.extensionNames.add('EXT_color_buffer_float');
+  world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+  await world.settle();
 }
 
 /** Hand the shell a whole match, the way the room does on join. */
@@ -474,13 +501,227 @@ describe('the shell: booting', () => {
     // The branch a screenshot review can never reach: a machine that can take
     // the screenshot has a GPU. Refusing the seat is the point — a commander
     // who cannot see the water should not be occupying one.
-    const world = await mount({ webgl: false });
+    // One with WebGL that cannot draw the lit world is told the same: there is
+    // one graphics standard, and nothing plainer behind it (gate 6).
+    const said = mock.method(console, 'error', () => {});
+    for (const lacks of [{ webgl: false }, { litWorld: false }]) {
+      const world = await mount(lacks);
+      try {
+        assert.ok(shows(world.tree, 'No light in the water'), 'it says so plainly');
+        assert.equal(world.net.calls.length, 0, 'and never joined a room');
+        assert.equal(world.gl.ledger.frames, 0, 'nothing was rendered');
+      } finally {
+        await world.unmount();
+      }
+    }
+    said.mock.restore();
+  });
+
+  it('says so in the middle of a match whose display comes back unable to draw it', async () => {
+    const world = await mount();
     try {
-      assert.ok(shows(world.tree, 'No light in the water'), 'it says so plainly');
-      assert.equal(world.net.calls.length, 0, 'and never joined a room');
-      assert.equal(world.gl.ledger.frames, 0, 'nothing was rendered');
+      await joinMatch(world);
+      assert.equal(shows(world.tree, 'No light in the water'), false);
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+      await world.settle();
+      assert.equal(shows(world.tree, 'No light in the water'), false, 'a loss may yet be mended');
+      world.gl.extensionNames.delete('EXT_color_buffer_float');
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      await world.settle();
+      assert.ok(shows(world.tree, 'No light in the water'));
     } finally {
       await world.unmount();
+    }
+  });
+
+  it('takes no seat on a display that fails while the HUD is starting', async () => {
+    // A placed mission's world is the unlit chart until its ground comes, so
+    // nothing there asks the display for a lit frame: the shell has to.
+    for (const props of [{}, { mapId: 'sorrowgate', missionId: 'prologue-sorrowgate' }]) {
+      let start!: () => void;
+      const world = await mount({ slowHud: new Promise((resolve) => (start = resolve)), props });
+      try {
+        assert.equal(world.net.calls.length, 0, 'the premise: the room is not asked yet');
+        await spoilDisplay(world);
+        start();
+        await world.settle();
+        assert.ok(shows(world.tree, 'No light in the water'));
+        assert.equal(world.net.calls.length, 0, 'nor after it');
+        // The way in ended there, so a display that is mended has no match to go back to.
+        await mendDisplay(world);
+        assert.ok(shows(world.tree, 'No light in the water'), 'and the way out stays');
+      } finally {
+        await world.unmount();
+      }
+    }
+  });
+
+  it('takes that notice down once the display can draw the match again (§14)', async () => {
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Playing)(world);
+      await world.settle();
+      await spoilDisplay(world);
+      assert.ok(standing(world).notice && standing(world).inert, 'the premise: it is up');
+      const { frames } = world.gl.ledger;
+      await mendDisplay(world);
+      assert.equal(standing(world).notice, false);
+      assert.equal(standing(world).inert, false, 'the HUD answers again');
+      pumpAnimationFrames();
+      assert.ok(world.gl.ledger.frames > frames, 'and the match is drawn');
+    } finally {
+      await world.unmount();
+    }
+
+    // Mended before the HUD is up, it goes on to the room as if nothing had been wrong.
+    let start!: () => void;
+    const slow = await mount({ slowHud: new Promise((resolve) => (start = resolve)) });
+    try {
+      await spoilDisplay(slow);
+      assert.ok(shows(slow.tree, 'No light in the water'), 'the premise: it is up');
+      await mendDisplay(slow);
+      start();
+      await slow.settle();
+      assert.equal(slow.net.calls.length, 1, 'the room is asked');
+      assert.equal(shows(slow.tree, 'No light in the water'), false, 'with nothing over it');
+    } finally {
+      await slow.unmount();
+    }
+  });
+
+  it('sends no order from under that notice (§14)', async () => {
+    // The match goes on without the player, and its keys are heard on the window
+    // whatever stands over it: a press meant for the notice would move the fleet.
+    const world = await mount();
+    const { room } = world;
+    const press = async (): Promise<void> => {
+      for (const code of ['Digit0', 'KeyS']) dispatchWindow('keydown', { code });
+      await world.settle();
+    };
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Playing)(world);
+      room.emit(SERVER_MSG.echo, encodeEcho(null, cannedSnapshot(100), 0));
+      await world.settle();
+      await press();
+      assert.equal(room.sentOf(CLIENT_MSG.depth).length, 1, 'the premise: the keys give an order');
+
+      await spoilDisplay(world);
+      const before = room.sent.length;
+      await press();
+      assert.equal(room.sent.length, before, 'and give none under the notice');
+      assert.ok(standing(world).inert, 'nor does Tab reach a button under it');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('gives a live seat up only once its cost is named (§9.5)', async () => {
+    let exits = 0;
+    const world = await mount({ props: { onExit: () => exits++ } });
+    const press = async (label: string): Promise<void> => {
+      const [button] = world.tree.root.findAll(
+        (node) => node.type === 'button' && node.children.join('') === label
+      );
+      assert.ok(button !== undefined, `there is a ${label}`);
+      await act(async () => (button.props as { onClick(): void }).onClick());
+    };
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Playing)(world);
+      await world.settle();
+      await spoilDisplay(world);
+      await press('Return to port');
+      assert.equal(exits, 0, 'one press says what it costs');
+      assert.ok(shows(world.tree, 'you will not see how the match ends'));
+      // With a second commander seated, going ends the match for both.
+      world.room.seat('seat-2', { name: 'Korrin', slot: 1, ready: true });
+      await world.settle();
+      assert.ok(shows(world.tree, 'Leaving ends the match as your loss'));
+      await press('Abandon the water');
+      assert.equal(exits, 1);
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('promises a seat only while the room holds one (§14)', async () => {
+    // Outside a match under way the room lets a dropped seat go at once
+    // (`MatchRoom.onDrop`), so a reload would keep nothing.
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Lobby)(world);
+      await world.settle();
+      assert.ok(standing(world).room, 'the premise: the ready room is up');
+      await spoilDisplay(world);
+      assert.ok(shows(world.tree, 'No light in the water'));
+      assert.equal(shows(world.tree, 'Your seat is held'), false);
+      stateIn(MatchPhase.Playing)(world);
+      await world.settle();
+      assert.ok(shows(world.tree, 'Your seat is held'), 'the match has begun, and holds it');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('gives that notice’s place to a lost signal and to a closed room (§14)', async () => {
+    // Neither is a time to reload or to leave: a page would not load, and a
+    // leave sent down a dead line gives nothing up.
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Playing)(world);
+      await world.settle();
+      await spoilDisplay(world);
+      world.room.drop();
+      await world.settle();
+      assert.ok(shows(world.tree, 'Signal lost'));
+      assert.equal(shows(world.tree, 'No light in the water'), false);
+      assert.ok(standing(world).inert, 'and the HUD stays silent under it');
+      world.room.finishLeave(4002);
+      await world.settle();
+      assert.ok(shows(world.tree, 'Connection closed'));
+      assert.equal(shows(world.tree, 'No light in the water'), false);
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('stands that notice in the menu’s place, and aside for the result (§9.5, §14)', async () => {
+    for (const { what, props, verdict, end } of ENDINGS) {
+      const world = await mount({ props });
+      try {
+        // With its ground, which is what the display has to draw: a mission's
+        // world without one is the chart, and unlit.
+        await joinMatch(world);
+        stateIn(MatchPhase.Playing)(world);
+        await world.settle();
+        dispatchWindow('keydown', { code: 'Escape' });
+        await world.settle();
+        assert.ok(standing(world).menu, 'the premise: the menu is up as the display goes');
+
+        await spoilDisplay(world);
+        for (const when of ['as it comes up', 'after a press of Escape']) {
+          const { notice, menu, inert } = standing(world);
+          assert.ok(notice && shows(world.tree, 'No light in the water'), `${what}, ${when}`);
+          assert.equal(menu, false, `no menu stands with it, ${when}`);
+          assert.ok(inert, `and Tab reaches nothing under it, ${when}`);
+          dispatchWindow('keydown', { code: 'Escape' });
+          await world.settle();
+        }
+
+        // An outcome is seen the moment it exists, and it needs no water behind it.
+        end(world);
+        await world.settle();
+        const { notice, menu, result, inert } = standing(world);
+        assert.ok(result && shows(world.tree, verdict), `the result of ${what}`);
+        assert.ok(!notice && !menu, 'with nothing over it');
+        assert.equal(inert, false, 'and buttons that answer');
+      } finally {
+        await world.unmount();
+      }
     }
   });
 });
@@ -2174,6 +2415,35 @@ describe('the shell: the persistent world view', () => {
       assert.ok(back.gl.ledger.frames > 0);
     } finally {
       await back.unmount();
+    }
+  });
+
+  it('asks the display again after a refusal, before it asks for a seat', async () => {
+    const world = await mount(pilot);
+    await joinMatch(world);
+    const refused = worldView.current;
+    await spoilDisplay(world);
+    assert.ok(shows(world.tree, 'No light in the water'), 'the premise: the mission is refused');
+    await world.unmount();
+    // The next launch builds a view of its own, and on a no there it takes no seat.
+    const said = mock.method(console, 'error', () => {});
+    const still = await mount({ ...pilot, litWorld: false });
+    try {
+      assert.ok(shows(still.tree, 'No light in the water'));
+      assert.equal(still.net.calls.length, 0);
+      assert.equal(worldView.current, null);
+    } finally {
+      await still.unmount();
+      said.mock.restore();
+    }
+    const again = await mount(pilot);
+    try {
+      await joinMatch(again);
+      assert.notEqual(worldView.current, refused);
+      assert.equal(shows(again.tree, 'No light in the water'), false, 'its graphics are back');
+      assert.ok(again.gl.ledger.frames > 0);
+    } finally {
+      await again.unmount();
     }
   });
 

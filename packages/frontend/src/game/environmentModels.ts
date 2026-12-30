@@ -121,13 +121,13 @@ export interface EnvTemplate {
   photophores?: readonly Vector3[];
   /**
    * The way each of those seats faces, a unit vector in the template's
-   * frame: its facet's own normal in the file. A seat's light at High is lit
+   * frame: its facet's own normal in the file. A seat's light is lit
    * by it (lifeGlow.ts, #1876).
    */
   photophoreFacings?: readonly Vector3[];
-  /** Present only on a jelly's High template: what its membrane reads, and where its lip is. */
+  /** Present only on a jelly's lit template: what its membrane reads, and where its lip is. */
   jelly?: { uniforms: JellyUniforms; shape: JellyShape };
-  /** Present only on the manta's High template: what its wings' stroke reads. */
+  /** Present only on the manta's lit template: what its wings' stroke reads. */
   manta?: { uniforms: MantaUniforms };
   /**
    * The comb rows a file marks as nodes `comb_01`..`comb_08`, each the line
@@ -136,7 +136,7 @@ export interface EnvTemplate {
    * jelly's.
    */
   combRows?: readonly (readonly Vector3[])[];
-  /** Present only on the comb jelly's High template: what its membranes read. */
+  /** Present only on the comb jelly's lit template: what its membranes read. */
   comb?: { uniforms: CombUniforms };
 }
 
@@ -264,21 +264,24 @@ export function propFootprint(root: Object3D): number {
   return Math.max(size.x, size.z);
 }
 
-/** False keeps the original template; a stand receives only the beam, not a body's other lights. */
+/**
+ * How a template is lit. False is the chart's, which the world's light never
+ * reaches; a stand receives only the beam, not a body's other lights.
+ */
 export type WorldLit = boolean | 'stand' | 'lantern' | 'wing' | 'comb';
 
-/** What of a prop's row says how High lights it. */
+/** What of a prop's row says how a match lights it. */
 type LitSpec = Pick<PropSpec, 'life' | 'glint' | 'wing'>;
 
-export function templateLighting(spec: LitSpec, high: boolean): WorldLit {
-  if (!high) return false;
+/** How a match lights a prop. */
+export function templateLighting(spec: LitSpec): WorldLit {
   if (spec.life !== true) return 'stand';
   if (spec.glint === 'lantern' || spec.glint === 'comb') return spec.glint;
   return spec.wing === true ? 'wing' : true;
 }
 
 function templateKey(slug: string, look: WorldLook, lighting: WorldLit): string {
-  return `${slug}:${look}${lighting !== false ? `:high:${lighting}` : ''}`;
+  return `${slug}:${look}${lighting !== false ? `:lit:${lighting}` : ''}`;
 }
 
 /**
@@ -312,12 +315,12 @@ function facetFacing(node: Object3D): Vector3 {
 
 /**
  * One prop's template from its parsed file; exported for the test that holds
- * it to intake. `worldLit` builds the High graphics quality's template for a
+ * it to intake. `worldLit` builds a match's template for a
  * decorative body (docs/art-direction.md, "Life in the world's light",
  * #1837): its register is a body's own and it takes the world's light
  * (lifeLight.ts). A `'stand'` keeps the seafloor register and takes only the
- * searchlight (propBeam.ts). Low's template is built without either patch.
- * `'lantern'` is the drifting jelly's High template instead: every part a
+ * searchlight (propBeam.ts). The chart's template is built without either patch.
+ * `'lantern'` is the drifting jelly's instead: every part a
  * lit membrane and none of it stone (jellyLight.ts). `'wing'` is the
  * manta's: a body in the world's light whose skin is smoothed and whose
  * wings stroke (mantaWing.ts, #1867). `'comb'` is the comb jelly's: a fainter
@@ -511,8 +514,9 @@ export function buildTemplate(
     // Last: it wraps the glow's surface term (veilShading.ts).
     installPropVeil(material);
     // The arch study's distance grade (§11) on the prologue's props, after
-    // the fog it extends; the landmark's templates never come through here. Low's
-    // alone: at High the water takes the far ground, and its props with it (§12).
+    // the fog it extends; the landmark's templates never come through here. The
+    // chart's alone: in a match the water takes the far ground, and its props
+    // with it (§12).
     if (look === 'sorrowgate' && ARCH_STUDY_ON && !worldLit) installDistanceGrade(material);
     parts.push({ geometry, material });
   });
@@ -551,8 +555,8 @@ export function envTemplate(
   look: WorldLook = 'standard',
   worldLit: WorldLit = false
 ): EnvTemplate | null {
-  // The High template is another object under another key, so
-  // Low's is never patched and a view at either quality finds its own.
+  // A match's template is another object under another key, so the chart's is
+  // never patched.
   const key = templateKey(slug, look, worldLit);
   const cached = templates.get(key);
   if (cached !== undefined) {
@@ -607,17 +611,16 @@ function settle(key: string): void {
 /**
  * Settles once every named prop's template has loaded or failed, in `look`:
  * a launch's preparation (docs/world-map.md §7.6, `prepareRegion`). One the
- * page already holds, or has no model for, is ready at once. `high` waits for
- * the copies a session at High stands as well: the baseline's are not those, and
- * a copy nobody waited for left the held home frame on the join (#2378).
+ * page already holds, or has no model for, is ready at once. Both copies of
+ * each: the chart's, which the travel ends on, and the lit one the session
+ * stands. A copy nobody waited for left the held home frame on the join (#2378).
  */
 export function whenEnvTemplatesReady(
   props: readonly (Pick<PropSpec, 'slug' | 'footprintM' | 'swayM'> & LitSpec)[],
-  look: WorldLook,
-  high = false
+  look: WorldLook
 ): Promise<void> {
   const copies = props.flatMap((prop) =>
-    (high ? [false, templateLighting(prop, true)] : [false]).map((lit) => ({ prop, lit }))
+    [false, templateLighting(prop)].map((lit) => ({ prop, lit }))
   );
   return Promise.all(
     copies.map(

@@ -1,7 +1,7 @@
 /**
- * High on a placed mission (litApron.ts; docs/world-map.md §7.4 and §7.6,
- * docs/graphics-standards.md gate 6, #2369): the session's ground and the ring
- * round it are lit, and the board and its flights are not.
+ * The lit frame on a placed mission (litApron.ts; docs/world-map.md §7.4 and
+ * §7.6, docs/graphics-standards.md gate 6, #2369): the session's ground and the
+ * ring round it are lit, and the board and its flights are not.
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
@@ -25,14 +25,14 @@ import { WORLD_REGIONS, type WorldRegion } from '@echoes/shared';
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
 
-type Quality = 'low' | 'high';
 const probe = () =>
   (
     globalThis as unknown as {
       window: {
         __perspectiveProbe: () => {
-          graphicsQuality: { drawn: string };
-          world: { borderStrength: number; groundLeaving: boolean };
+          passes: string[];
+          high: { on: boolean };
+          world: { overviewDrawn: boolean; groundLeaving: boolean };
         };
       };
     }
@@ -49,16 +49,14 @@ function ground(): TerrainPayload & { region?: string } {
   return { ...terrainFor(map).serialize(), region: region.id };
 }
 
-function mounted(quality: Quality, home: WorldRegion = region): PerspectiveView {
+function mounted(home: WorldRegion = region, gl = new HeadlessWebGLRenderer()): PerspectiveView {
   const view = new PerspectiveView('standard', home);
   views.push(view);
-  const gl = new HeadlessWebGLRenderer();
   const host = createHost(1280, 720) as unknown as HTMLElement;
   assert.equal(
     view.mount(host, () => gl.asRenderer(), gl.environment),
     true
   );
-  view.setGraphicsQuality(quality);
   view.setActive(true);
   pumpAnimationFrames();
   return view;
@@ -66,11 +64,11 @@ function mounted(quality: Quality, home: WorldRegion = region): PerspectiveView 
 
 const apronOf = (view: PerspectiveView) =>
   (view as unknown as { apron: { mesh: Mesh | null; lit: unknown } | null }).apron;
-/** The Workings at High: a mission whose ring holds cells of another biome than its edge. */
+/** The Workings: a mission whose ring holds cells of another biome than its edge. */
 function workingsRing() {
   const home = WORLD_REGIONS.find((r) => r.id === 'ninefold-workings')!;
   const ground = terrainFor(MISSION_MAPS.find((m) => m.id === home.id)!).serialize();
-  const view = mounted('high', home);
+  const view = mounted(home);
   view.setTerrain({ ...ground, region: home.id });
   pumpAnimationFrames();
   const { apron } = view as unknown as {
@@ -86,7 +84,7 @@ function workingsRing() {
 const overviewOf = (view: PerspectiveView) =>
   (view as unknown as { overview: { mesh: Mesh; ready: boolean } }).overview;
 
-describe('High on a placed mission (#2369)', () => {
+describe('the lit frame on a placed mission (#2369)', () => {
   it('gives each cell of the ring its own silt and its own cracks', () => {
     // Read on from the mission's edge, the Workings' vein cracked 68 cells of
     // open silt round it (docs/art-direction.md, "Long ridges and cracked
@@ -110,7 +108,7 @@ describe('High on a placed mission (#2369)', () => {
     assert.deepEqual(cells.fromM, [-pads.west * cellM, -pads.north * cellM]);
     assert.deepEqual(cells.sizeM, [terrain.cols * cellM, terrain.rows * cellM]);
     const key = (mesh.material as MeshBasicMaterial).customProgramCacheKey();
-    assert.match(key, /-relief-\d+-window:/, 'and the shader reads them there');
+    assert.match(key, /:seabed-detail-\d+-window:/, 'and the shader reads them there');
   });
 
   it('rewrites the silt of the cells a ground delta reaches', () => {
@@ -151,38 +149,27 @@ describe('High on a placed mission (#2369)', () => {
     assert.ok(basaltTexture.version > version, 'and the texture goes up again');
   });
 
-  it('comes on with the session’s ground, border and all, and is refused on the board', () => {
-    const view = mounted('high');
-    assert.match(probe().graphicsQuality.drawn, /^unavailable: the campaign map is a chart/);
+  it('comes on with the session’s ground, and leaves the board a chart', () => {
+    const view = mounted();
+    assert.equal(probe().high.on, false, 'the board is a chart');
+    assert.deepEqual(probe().passes.slice(0, 1), ['canvas'], 'drawn straight to the canvas');
+    const { backdrop } = view as unknown as { backdrop: { mesh: Mesh } };
+    assert.equal(backdrop.mesh.visible, true, 'over the backdrop’s water');
     view.setTerrain(ground());
     pumpAnimationFrames();
-    assert.equal(probe().graphicsQuality.drawn, 'high', 'a mission draws High');
-    assert.equal(probe().world.borderStrength, 1, 'its border whole from its first frame');
+    assert.equal(probe().high.on, true, 'a mission is lit');
+    assert.equal(probe().passes[0], 'high-world');
+    assert.equal(backdrop.mesh.visible, false, 'and its water is the composite’s');
     const { mesh, lit } = apronOf(view)!;
     assert.ok(mesh !== null && lit !== null, 'the ring round it is lit');
     assert.equal(mesh.layers.mask, 1 << WORLD_LAYER, 'and the world pass draws it');
     const key = (mesh.material as MeshBasicMaterial).customProgramCacheKey();
-    assert.match(key, /:lit-ground-\d+:lit-border-1$/, 'in the lit ground’s own chain');
+    assert.match(key, /:lit-ground-\d+:lit-border-\d+$/, 'in the lit ground’s own chain');
     assert.equal(overviewOf(view).mesh.visible, false, 'with no unlit world beside it');
   });
 
-  it('leaves Low’s ring as it was, and stands each again when the choice changes', () => {
-    const view = mounted('low');
-    view.setTerrain(ground());
-    pumpAnimationFrames();
-    const key = () => (apronOf(view)!.mesh!.material as MeshBasicMaterial).customProgramCacheKey();
-    assert.equal(key(), 'echoes-world-border-7', 'Low’s own shading');
-    assert.equal(apronOf(view)!.mesh!.layers.mask, 1);
-    assert.equal(probe().world.borderStrength, 0, 'and Low ramps the border in as it did');
-    view.setGraphicsQuality('high');
-    assert.match(key(), /:lit-border-1$/);
-    view.setGraphicsQuality('low');
-    assert.equal(key(), 'echoes-world-border-7', 'and Low again is Low’s');
-    assert.equal(apronOf(view)!.lit, null, 'holding nothing of High’s');
-  });
-
   it('holds the lit frame on a return until the board can take its place, in one cut', async () => {
-    const view = mounted('high');
+    const view = mounted();
     view.setTerrain(ground());
     view.applySnapshot(cannedSnapshot(400));
     pumpAnimationFrames();
@@ -192,23 +179,43 @@ describe('High on a placed mission (#2369)', () => {
     view.releaseGround();
     pumpAnimationFrames();
     // The baseline is not built yet: nothing has moved, and the shell waits.
-    assert.equal(probe().graphicsQuality.drawn, 'high');
-    assert.equal(probe().world.borderStrength, 1);
-    assert.equal(view.borderSettled, false, 'the travel does not start under it');
+    assert.equal(probe().high.on, true);
+    assert.equal(view.leavingGround, true, 'the travel does not start under it');
     for (let i = 0; i < 4000 && gone === 0; i++) {
       await new Promise((resolve) => setTimeout(resolve, 1));
       pumpAnimationFrames();
     }
     assert.equal(gone, 1, 'the baseline took its place');
-    assert.match(probe().graphicsQuality.drawn, /^unavailable: /, 'and the light went with it');
-    assert.equal(probe().world.borderStrength, 0);
-    assert.equal(view.borderSettled, true, 'so the travel may start');
+    assert.equal(probe().high.on, false, 'and the light went with it');
+    assert.equal(view.leavingGround, false, 'so the travel may start');
     const overview = overviewOf(view);
     assert.equal(overview.mesh.visible, overview.ready, 'with the world drawn in that same frame');
     // The next mission on the same view is lit again.
     view.setTerrain(ground());
     pumpAnimationFrames();
-    assert.equal(probe().graphicsQuality.drawn, 'high');
+    assert.equal(probe().high.on, true);
+  });
+
+  it('goes back to the chart when a mission ends under a lost context (#2427)', () => {
+    // The loss turned the light off already, so the ground's going cannot be what
+    // tells the view to put the mission's own away: the restore is.
+    const gl = new HeadlessWebGLRenderer();
+    const view = mounted(region, gl);
+    const { backdrop } = view as unknown as { backdrop: { mesh: Mesh } };
+    view.setTerrain(ground());
+    pumpAnimationFrames();
+    gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    pumpAnimationFrames();
+    assert.deepEqual(probe().passes, [], 'nothing is drawn under a lost context');
+    view.clearTerrain();
+    gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+    pumpAnimationFrames();
+    assert.equal(probe().high.on, false);
+    assert.equal(probe().passes[0], 'canvas');
+    assert.equal(backdrop.mesh.visible, true, 'the chart has its water back');
+    view.setTerrain(ground());
+    pumpAnimationFrames();
+    assert.equal(probe().passes[0], 'high-world', 'and the next mission is lit');
   });
 
   it('fades by the border’s one curve, light and transmittance alike', () => {
@@ -216,7 +223,7 @@ describe('High on a placed mission (#2369)', () => {
     // a fade that moved the light alone would end the ground in black.
     assert.match(
       LIT_BORDER_FADE,
-      /if \( fogColor\.r < 0\.0 \) gl_FragColor \*= mix\( 1\.0, echoesExteriorFade\( vLitWorld\.xz \), uBorderStrength \);/
+      /if \( fogColor\.r < 0\.0 \) gl_FragColor \*= echoesExteriorFade\( vLitWorld\.xz \);/
     );
     assert.match(LIT_BORDER_VEIL, /mix\( uExteriorFloor, gRim, gLeft \)/, 'from the edge’s shade');
   });

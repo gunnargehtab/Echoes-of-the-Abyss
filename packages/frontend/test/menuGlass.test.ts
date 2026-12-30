@@ -47,6 +47,7 @@ import { RecordScreen } from '../src/menu/RecordScreen.tsx';
 import { TravelScreen } from '../src/menu/TravelScreen.tsx';
 import { MatchBoundary } from '../src/menu/MatchBoundary.tsx';
 import { EscMenu } from '../src/game/EscMenu.tsx';
+import { NoLight } from '../src/game/NoLight.tsx';
 import { Lobby } from '../src/game/Lobby.tsx';
 import { MatchResult } from '../src/game/MatchResult.tsx';
 import { MissionResult } from '../src/game/MissionResult.tsx';
@@ -329,6 +330,19 @@ describe('every menu is a pane (docs/ui-ux.md §12.5, "The menus\' glass")', () 
     } finally {
       console.error = error;
       await view.unmount();
+    }
+  });
+
+  it('stands a match that cannot be drawn on one, before a seat and over a match', async () => {
+    for (const seated of [false, true]) {
+      const view = await render(
+        createElement(NoLight, { seated, decides: false, onExit: nothing })
+      );
+      try {
+        holds(view, `no light, ${seated ? 'over a match' : 'with no seat'}`);
+      } finally {
+        await view.unmount();
+      }
     }
   });
 

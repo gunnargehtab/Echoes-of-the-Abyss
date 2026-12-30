@@ -1,5 +1,5 @@
 /**
- * The decorative life of a skirmish map at the High graphics quality (#2367) —
+ * The decorative life of a skirmish map (#2367) —
  * docs/map-visuals.md §8, "Decorative life on a skirmish map".
  *
  * The free-water crater's eight approved animals were licensed for the crater

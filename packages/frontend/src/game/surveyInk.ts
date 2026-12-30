@@ -16,13 +16,12 @@
  * because the owner asked for no grey lines on the terrain (#1988); the
  * coastlines stayed, because they mark the propagation factor, not depth.
  *
- * Both kinds are drawn inside the terrain's own fragment shader, so the ink costs
- * no draw call and no triangle (gate 6), keeps a constant pixel width at
- * every zoom (rule 4 — which is the whole point at 11 km), and lands before
- * the fog, so it fades into the water exactly as the ground under it does
- * (rule 6). It lands after the vertex colour, which is where the acoustic
- * veil rides: the veil drains what a player hears, and the survey is what
- * both navies own (rule 5).
+ * Both kinds are drawn in a fragment shader over the ground's own mesh, as a
+ * layer of the canvas on the ground the world pass lit (`SurveyInkMode`). So the
+ * ink costs one draw call, keeps a constant pixel width at every zoom (rule 4 —
+ * which is the whole point at 11 km), and fades into the water by coverage, as
+ * the ground under it does (rule 6). It wears no veil: the veil drains what a
+ * player hears, and the survey is what both navies own (rule 5).
  *
  * What it reads is public map data and nothing else (rule 2): each cell's
  * biome and rock flag — or, in the study, the same cells rounded
@@ -183,8 +182,7 @@ function fragmentPars(): string {
     '',
     'float surveyCell( ivec2 c ) { return texelFetch( uSurveyCells, c, 0 ).r; }',
     // The cell under a plan point, held to the grid: what a later hook asks
-    // when it wants a biome rather than a texel (`installGroundSurface`). The
-    // apron (worldBorder.ts) defines its own, offset into its padded grid.
+    // when it wants a biome rather than a texel (`installGroundSurface`).
     'float surveyCellAt( vec2 xz ) {',
     '  return surveyCell( clamp( ivec2( floor( xz / uSurveyGrid.z ) ), ivec2( 0 ), ivec2( uSurveyGrid.xy ) - 1 ) );',
     '}',
@@ -254,49 +252,35 @@ const DRAWN_FRAGMENT_PARS = [
   '}',
 ].join('\n');
 
-/** The strongest stroke at a pixel, shared by both passes and every mode. */
-const INK_COVERAGE = [
+/**
+ * The strongest stroke at a pixel, shared by both passes, as the ink's colour at
+ * the stroke's coverage: a blend over ground the world pass drew. The canvas
+ * blends encoded, which is the space the strengths are stated in.
+ */
+const INK = [
   // The strongest stroke at this pixel wins rather than both stacking: a
   // biome edge that meets the rock is one line, not two.
   `  float ink = max( border * ${glslFloat(SURVEY_ALPHA.border)}, coast * ${glslFloat(SURVEY_ALPHA.coast)} );`,
-].join('\n');
-
-/** That stroke blended into the material's own ground, in encoded space. */
-const INK = [
-  INK_COVERAGE,
-  '  if ( ink > 0.0 ) {',
-  '    diffuseColor.rgb = surveyDecode( mix( surveyEncode( diffuseColor.rgb ), uSurveyInk, ink ) );',
-  '  }',
-].join('\n');
-
-/**
- * The same stroke as a layer of its own (`SurveyInkMode`, `overlay`): the
- * ink's colour at the stroke's coverage, for a blend over ground another pass
- * drew. The canvas blends encoded, so that blend is `INK`'s mix.
- */
-const INK_OVERLAY = [
-  INK_COVERAGE,
   '  if ( ink <= 0.0 ) discard;',
   '  diffuseColor = vec4( surveyDecode( uSurveyInk ), ink );',
 ].join('\n');
 
 /**
- * What the patch draws. `ground` is the Low graphics quality's and every
- * build's before it: the strokes mixed into the material's own ground.
- * The High quality splits the two (docs/art-direction.md, "Two layers, two
- * laws"): `overlay` draws the strokes alone, over ground the lit world pass
- * drew, fading into the water by coverage rather than by colour; `carrier`
- * draws none, and gives a lit ground the varyings and the encode pair the
- * silt detail reads (seabedDetail.ts).
+ * What the patch draws. The ground is the world layer's and the ink the
+ * tactical one's (docs/art-direction.md, "Two layers, two laws"): `overlay`
+ * draws the strokes alone, over ground the lit world pass drew, fading into
+ * the water by coverage rather than by colour; `carrier` draws none, and gives
+ * a lit ground the varyings and the encode pair the silt detail reads
+ * (seabedDetail.ts).
  *
  * The overlay also fades by the water over the ground it lies on
  * (`uSurveyColumn`), as that ground does in the world pass. The owner's call,
  * in session on 22 November 2026 (#1891): rule 6, ink fades into the water
- * like the ground it lies on, holds at High over the rule that the tactical
- * layer is drawn as Low draws it (docs/map-visuals.md §4;
- * docs/art-direction.md, "Two layers, two laws").
+ * like the ground it lies on, holds over the rule that the world's light never
+ * moves the tactical layer (docs/map-visuals.md §4; docs/art-direction.md, "Two
+ * layers, two laws").
  */
-export type SurveyInkMode = 'ground' | 'overlay' | 'carrier';
+export type SurveyInkMode = 'overlay' | 'carrier';
 
 const FRAGMENT_MAIN = [
   '{',
@@ -377,8 +361,8 @@ export function installSurveyInk(
   material: Material,
   terrain: TerrainPayload,
   cells: DataTexture,
-  drawn = false,
-  mode: SurveyInkMode = 'ground'
+  drawn: boolean,
+  mode: SurveyInkMode
 ): SurveyInkUniforms {
   const uniforms: SurveyInkUniforms = {
     uSurveyCells: { value: cells },
@@ -395,8 +379,7 @@ export function installSurveyInk(
   const vertexPars = drawn ? `${VERTEX_PARS}\n${DRAWN_VERTEX_PARS}` : VERTEX_PARS;
   const vertexMain = drawn ? `${VERTEX_MAIN}\n${DRAWN_VERTEX_MAIN}` : VERTEX_MAIN;
   const strokes = drawn ? DRAWN_FRAGMENT_MAIN : FRAGMENT_MAIN;
-  const fragmentMain =
-    mode === 'carrier' ? '' : mode === 'overlay' ? strokes.replace(INK, INK_OVERLAY) : strokes;
+  const fragmentMain = mode === 'carrier' ? '' : strokes;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -431,7 +414,7 @@ export function installSurveyInk(
   // Keyed apart from every unpatched MeshBasicMaterial in the scene — three
   // keys compiled programs by material type — and the study's pass from the
   // cells', which reads attributes the cells' never declares.
-  const key = `${drawn ? 'survey-ink-drawn' : 'survey-ink'}${mode === 'ground' ? '' : `-${mode}`}`;
+  const key = `${drawn ? 'survey-ink-drawn' : 'survey-ink'}-${mode}`;
   material.customProgramCacheKey = () => key;
   material.needsUpdate = true;
   return uniforms;

@@ -24,8 +24,7 @@
  * SETTINGS_JSON='{"palette":"deuteranopia"}' seeds the page's stored settings
  * before it boots (settings/store.ts reads `echoes.settings` once), which is
  * how a capture takes a colour-vision palette: the settings panel is Pixi,
- * so no selector reaches it (#1637). A seeded `graphicsQuality` is marked as the
- * player's pick, since the store reads an unpicked one as the default (#2175).
+ * so no selector reaches it (#1637).
  * INIT_SCRIPT=<file> runs that script in the page before any of its own: what
  * stands in for something the browser lacks, or counts a GL call, must be there
  * before three first asks (docs/screenshots/issue-2259/links-init.js).
@@ -161,12 +160,7 @@ if (process.env.SETTINGS_JSON) {
   // something wrong. The record's version is set here, since the store loads
   // defaults from any record without the version it understands (#1637's
   // palette captures were in the standard palette for want of it).
-  const parsed = JSON.parse(process.env.SETTINGS_JSON);
-  const seed = {
-    version: 1,
-    ...('graphicsQuality' in parsed ? { graphicsQualityChosen: true } : {}),
-    ...parsed,
-  };
+  const seed = { version: 1, ...JSON.parse(process.env.SETTINGS_JSON) };
   await context.addInitScript((settings) => {
     window.localStorage.setItem('echoes.settings', JSON.stringify(settings));
   }, seed);

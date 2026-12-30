@@ -1,5 +1,5 @@
 /**
- * The High graphics quality's accepted numbers (docs/art-direction.md, "Step
+ * The world layer's accepted numbers (docs/art-direction.md, "Step
  * 1's numbers — SPEC"; #1801). The owner accepted step 1's look on 19 November
  * 2026, so its numbers are SPEC: the doc's two tables and `HIGH_GRAPHICS` say
  * the same thing, in both directions, and a number moved in one place alone
@@ -51,7 +51,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { HIGH_GRAPHICS } from '@echoes/shared';
+import { CHART_GRAPHICS, HIGH_GRAPHICS } from '@echoes/shared';
 
 const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
 
@@ -193,6 +193,36 @@ const LATER_STEPS: readonly {
   { block: 'RIDGE', beside: 'CRACK', heading: HEADINGS.RIDGE, next: HEADINGS.MARK },
   { block: 'WALL_REEF', heading: HEADINGS.REEF, next: HEADINGS.NAVIES },
 ];
+
+describe("gate 6's two budgets, as SPEC", () => {
+  // docs/graphics-standards.md gate 6: a match by what its frame costs, and the
+  // campaign board's chart by what it draws.
+  const gate = readFileSync(
+    new URL('../../../docs/graphics-standards.md', import.meta.url),
+    'utf8'
+  );
+  const section = (heading: string) => {
+    const from = gate.indexOf(`\n${heading}\n`);
+    assert.ok(from >= 0, `gate 6 lost "${heading}"`);
+    return gate.slice(from, gate.indexOf('\n#### ', from + 1));
+  };
+
+  it('prints the frame time a match may cost', () => {
+    const [, ms] = /At most (\d+) ms of GPU time/.exec(section('#### One graphics standard')) ?? [];
+    assert.equal(Number(ms), HIGH_GRAPHICS.FRAME_GPU_MS);
+  });
+
+  it('prints the calls and triangles a frame of the chart may count', () => {
+    const [, calls, thousands] =
+      /≤ (\d+) draw calls\*\* and \*\*≤ (\d+) k triangles/.exec(
+        section("#### The chart's counts")
+      ) ?? [];
+    assert.deepEqual(
+      [Number(calls), Number(thousands) * 1000],
+      [CHART_GRAPHICS.FRAME_CALLS, CHART_GRAPHICS.FRAME_TRIANGLES]
+    );
+  });
+});
 
 describe("High's step 1, as SPEC", () => {
   it('has its section', () => {

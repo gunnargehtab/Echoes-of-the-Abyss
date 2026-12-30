@@ -1,7 +1,6 @@
 /**
- * Sorrowgate's arch falling apart when its ground turns to rock, at the High
- * graphics quality (docs/sorrowgate-arch-study.md §12, "The fall of the
- * stones"; #2435).
+ * Sorrowgate's arch falling apart when its ground turns to rock
+ * (docs/sorrowgate-arch-study.md §12, "The fall of the stones"; #2435).
  *
  * The file holds two whole states and nothing between them, so the standing one
  * is broken here, once, when a session stands it. A solid of the file is a
@@ -25,9 +24,8 @@
  *
  * It answers one thing, the ground change every client receives, and never a
  * reload. What each stone does is a hash of its own number: nothing a match
- * does moves one. Its clock runs smoothly, since High releases the 5 Hz grid
- * for the world; reduced motion breaks nothing, and the view cuts to the ruin.
- * So does Low, by the owner's call.
+ * does moves one. Its clock runs smoothly, since the lit world is off the 5 Hz
+ * grid; reduced motion breaks nothing, and the view cuts to the ruin.
  *
  * Its numbers are SPEC, accepted by the owner on 28 December 2026 on the named
  * GPU's frames: `HIGH_GRAPHICS.ARCH_FALL` in packages/shared/src/constants.ts.
@@ -342,7 +340,7 @@ function loosened(worn: Material, uBreakS: { value: number }): Material {
 }
 
 /**
- * How far the ruin's last pieces are down the new wall's face at High
+ * How far the ruin's last pieces are down the new wall's face
  * (landmarkLight.ts `installFallDrop`), 1 at rest. Under 0 none is drawn yet:
  * they are the ruin's, and the arch they are pieces of still stands.
  */
@@ -363,7 +361,7 @@ export class ArchFall {
   /**
    * The stones a template's standing state comes apart into, a part a material.
    * Its lamps' glass is none: the lamps go out with the change. Cut once a
-   * template, and High's is another than Low's.
+   * template.
    */
   of(template: LandmarkTemplate, spec: LandmarkSpec): readonly StonePart[] {
     const known = this.broken.get(template);

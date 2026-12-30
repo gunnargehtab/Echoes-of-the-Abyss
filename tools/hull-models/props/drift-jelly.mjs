@@ -1,8 +1,8 @@
 /**
  * The drift jelly — 6 m of footprint, the one drifting body of the
  * free-water crater: a solitary medusa hanging in the open water, which
- * the owner commissioned in session on 20 November 2026 for the High
- * graphics quality's third look step (#1837). Public decoration under the
+ * the owner commissioned in session on 20 November 2026 for the lit
+ * world's third look step (#1837). Public decoration under the
  * sixth clause of Block 4's public-microfauna variant of ENV STYLE, not an
  * animal of the bestiary: no SIG, no entity, no collision, and nothing lit
  * in the file.
@@ -67,7 +67,7 @@
  * - its bell is 0.45 as tall as it is wide, 2.70 m on 6.00, where the
  *   first was 0.77–0.80 and the stipple's dome is 0.36;
  * - it is one animal under a seventh of a stipple bell across, a body in
- *   the world layer at High alone and never a stipple;
+ *   the world layer and never a stipple;
  * - it is closed underneath, as the first was: a dish 0.50 m deep at its
  *   middle and 2.20 m of body over that, no hollow and no shell, so no
  *   view of it is an open bell's crescent;

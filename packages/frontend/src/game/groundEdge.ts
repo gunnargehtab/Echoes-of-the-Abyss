@@ -1,6 +1,6 @@
 /**
- * The edge a navy's cladding wears along its own creases, at the High graphics
- * quality (#2255; docs/art-direction.md, "A navy's surface").
+ * The edge a navy's cladding wears along its own creases (#2255;
+ * docs/art-direction.md, "A navy's surface").
  *
  * A blade is known by its edge, and a matte plate has none: each facet is one
  * flat tone and the next one starts. So every convex crease of a part carries a

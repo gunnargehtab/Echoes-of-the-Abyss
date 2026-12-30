@@ -1,10 +1,10 @@
 /**
- * What lights a wall from its foot, High's alone: living coral, and vents along
+ * What lights a wall from its foot, in a match alone: living coral, and vents along
  * a rift (docs/art-direction.md, "Environmental Shapes"; #2368, #2455).
  *
  * The Kelp Labyrinth's walls stand 1,100 and 1,350 m over its corridors, and
- * kelp grows on their level tops and nowhere below, so at High their faces
- * stood black. The owner took the walls with some light on those faces, from
+ * kelp grows on their level tops and nowhere below, so under the lit world's
+ * light their faces stood black. The owner took the walls with some light on those faces, from
  * something at their foot: a colony of the coral growth, whose tips glow there
  * as every growth's do, and which throws one wide light up the face
  * (worldLights.ts `reefLights`, `reefGlows`).

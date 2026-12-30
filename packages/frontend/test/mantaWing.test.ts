@@ -1,7 +1,7 @@
 /**
- * The manta at the High graphics quality (docs/art-direction.md, "A manta
- * shows its belly"; #1867). What that section promises: High alone stands
- * it, on a template of its own in the world's light; its belly is the
+ * The manta (docs/art-direction.md, "A manta shows its belly"; #1867). What
+ * that section promises: it stands on a template of its own in the world's
+ * light; its belly is the
  * brightest of it, at the cladding's register, and its back and its marks
  * darker by the file's own ratio; its skin is one normal a vertex across
  * belly and back, with an edge sharper than the crease left an edge; its
@@ -52,7 +52,7 @@ const parse = async (slug: string): Promise<Group> => {
 const luminance = (m: MeshStandardMaterial): number =>
   0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
 
-describe('the manta at High (#1867)', () => {
+describe('the manta (#1867)', () => {
   it('is a body of the crater’s life whose wings stroke, and carries no light', () => {
     const spec = propSpec(SLUG)!;
     assert.equal(spec.life, true);
@@ -62,26 +62,26 @@ describe('the manta at High (#1867)', () => {
     assert.equal(spec.footprintM, 18);
   });
 
-  it('builds a High template of its own: lit by the world, stroked, its belly the brightest', async () => {
+  it('builds a template of its own: lit by the world, stroked, its belly the brightest', async () => {
     const spec = propSpec(SLUG)!;
     const scene = await parse(SLUG);
-    const low = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
-    const high = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'wing');
-    assert.equal(low.manta, undefined);
-    assert.ok(high.manta !== undefined);
-    assert.equal(high.manta.uniforms.uMantaHalfSpan.value, spec.footprintM / 2);
-    assert.equal(high.trianglesPerInstance, spec.triBudget);
+    const plain = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
+    const wing = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'wing');
+    assert.equal(plain.manta, undefined);
+    assert.ok(wing.manta !== undefined);
+    assert.equal(wing.manta.uniforms.uMantaHalfSpan.value, spec.footprintM / 2);
+    assert.equal(wing.trianglesPerInstance, spec.triBudget);
     // Two materials: the belly, and everything else.
-    const named = (parts: typeof high.parts) =>
+    const named = (parts: typeof wing.parts) =>
       new Map(parts.map((part) => [part.material.name, part.material as MeshStandardMaterial]));
-    const lit = named(high.parts);
+    const lit = named(wing.parts);
     assert.deepEqual([...lit.keys()].sort(), ['fish_belly', 'fish_flank']);
     for (const [name, material] of lit) {
       assert.equal(takesLifeLight(material), true, name);
       assert.equal(strokesMantaWing(material), true, name);
       assert.equal(material.emissive.getHex(), 0, `${name} emits`);
     }
-    for (const material of named(low.parts).values()) {
+    for (const material of named(plain.parts).values()) {
       assert.equal(takesLifeLight(material), false);
       assert.equal(strokesMantaWing(material), false);
     }
@@ -93,22 +93,22 @@ describe('the manta at High (#1867)', () => {
     assert.ok(BELLY.ALBEDO > HIGH_GRAPHICS.LIFE.ALBEDO && BELLY.ALBEDO <= 1);
     assert.ok(Math.abs(back / belly - 0.2) < 0.01, `the back at ${(back / belly).toFixed(3)}`);
     assert.ok(back <= HIGH_GRAPHICS.LIFE.ALBEDO, 'the back out-reads a fish');
-    // Low's is a prop at the props' register, as every body's is there.
-    const dull = Math.max(...[...named(low.parts).values()].map(luminance));
+    // The plain one is a prop at the props' register, as every body's is there.
+    const dull = Math.max(...[...named(plain.parts).values()].map(luminance));
     assert.ok(Math.abs(dull - 0.06) < 1e-6);
   });
 
   it('smooths the skin across belly and back, and keeps the file’s place for every vertex', async () => {
     const spec = propSpec(SLUG)!;
     const scene = await parse(SLUG);
-    const low = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
-    const high = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'wing');
-    const part = (template: typeof low, name: string) =>
+    const plain = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
+    const wing = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'wing');
+    const part = (template: typeof plain, name: string) =>
       template.parts.find((p) => p.material.name === name)!.geometry;
     for (const name of ['fish_belly', 'fish_flank']) {
       assert.deepEqual(
-        [...part(high, name).getAttribute('position').array],
-        [...part(low, name).getAttribute('position').array],
+        [...part(wing, name).getAttribute('position').array],
+        [...part(plain, name).getAttribute('position').array],
         `${name}: smoothing moved a vertex`
       );
     }
@@ -123,22 +123,23 @@ describe('the manta at High (#1867)', () => {
       }
       return faces / (n.count / 3);
     };
-    assert.equal(curved(part(low, 'fish_belly')), 0);
-    assert.ok(curved(part(high, 'fish_belly')) > 0.8);
-    assert.ok(curved(part(high, 'fish_flank')) > 0.5);
+    assert.equal(curved(part(plain, 'fish_belly')), 0);
+    assert.ok(curved(part(wing, 'fish_belly')) > 0.8);
+    assert.ok(curved(part(wing, 'fish_flank')) > 0.5);
     // The belly looks down and the wings are symmetric: no normal of the
     // belly's looks up by more than a thin edge's turn.
-    const n = part(high, 'fish_belly').getAttribute('normal');
+    const n = part(wing, 'fish_belly').getAttribute('normal');
     for (let i = 0; i < n.count; i++) assert.ok(n.getY(i) < 0.6, `belly normal ${i} looks up`);
   });
 
   it('measures the body over every vertex: thin at the wing’s margin, thick at the centre', async () => {
     const spec = propSpec(SLUG)!;
     const scene = await parse(SLUG);
-    const high = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'wing');
-    const low = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
-    for (const part of low.parts) assert.equal(part.geometry.getAttribute('mantaThick'), undefined);
-    const belly = high.parts.find((p) => p.material.name === 'fish_belly')!.geometry;
+    const wing = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'wing');
+    const plain = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
+    for (const part of plain.parts)
+      assert.equal(part.geometry.getAttribute('mantaThick'), undefined);
+    const belly = wing.parts.find((p) => p.material.name === 'fish_belly')!.geometry;
     const at = belly.getAttribute('position');
     const thick = belly.getAttribute('mantaThick');
     assert.equal(thick.count, at.count);

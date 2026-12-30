@@ -53,16 +53,16 @@ export { authoredFloorAtM };
 export const VERTS_PER_CELL = 4;
 
 /**
- * SPEC (docs/map-visuals.md §4) — the eroded ground's mesh density, the free-water study's and at
- * High the shipped maps' in seabed.ts `ERODED_MAPS`: 8 vertex
+ * SPEC (docs/map-visuals.md §4) — the eroded ground's mesh density, the free-water study's and
+ * the shipped maps' in seabed.ts `ERODED_MAPS`: 8 vertex
  * steps a cell, one every 31.25 m (docs/free-water-slice.md §9, "Crater
  * walls"). The study's rounded edges curve across the grid, and a scarp 80 m
  * wide drawn through vertices 62.5 m apart saw-tooths wherever it crosses them
  * at an angle: in its lip most (#1774). A plain map's edges run along the grid
  * lines, which 62.5 m draws whole. On the study's 16 × 16 cells this costs
- * 24,576 triangles, inside its 720,000; on the Kelp Labyrinth's 32 × 32, and the
- * Ventfront Divide's, it is 98,304 more than the plain grid's 32,768, all of
- * them High's. Finer vertices alone still leave teeth where a lip crosses the
+ * 24,576 triangles, inside its 950,000; on the Kelp Labyrinth's 32 × 32, and the
+ * Ventfront Divide's, it is 98,304 more than the plain grid's 32,768. Finer
+ * vertices alone still leave teeth where a lip crosses the
  * grid against the way its squares are split, which a shipped map mends
  * (`turnSquares`).
  */
@@ -118,8 +118,8 @@ export function rockTopDepthM(terrain: TerrainPayload): number {
  * and a lip, and coral's relief cut in benches rather than blocks. `benched`
  * off keeps coral its blocks on that ground, as a shipped map does: the
  * owner's call on 23 December 2026 (#2227). `eroded` off, which
- * every shipped map is at Low and all but `ERODED_MAPS` at High, this is the
- * bilinear above to the bit.
+ * every shipped map but `ERODED_MAPS` is, this is the bilinear above to the
+ * bit.
  */
 export function seabedDepthAtM(
   terrain: TerrainPayload,
@@ -244,7 +244,7 @@ export interface HeightGrid {
  * and `v = z / heightM` with an unflipped texture line the two up.
  *
  * `flatter` splits each square of an eroded ground along its flatter diagonal
- * (`turnSquares`): a shipped map's, at High alone. The free-water study keeps
+ * (`turnSquares`): a shipped map's. The free-water study keeps
  * the one split it was accepted on (docs/free-water-slice.md §9, "Mesh").
  */
 export function buildHeightGrid(

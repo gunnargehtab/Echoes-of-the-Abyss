@@ -69,13 +69,9 @@ stack('floor.jpg', [row('high/floor', c, '20 m over the floor', FIVE) for c in (
 stack('mine.jpg', [row('high/mine', c, 'a mine', FIVE) for c in ('home', 'low')])
 stack('field.jpg', [row('high/field', c, 'twelve mines', FIVE) for c in ('home', 'close')])
 stack('reduced.jpg', [row('reduced/target', c, 'reduced motion', FIVE) for c in ('home', 'low')])
-stack('at-low.jpg', [row('low/target', 'home', 'Low', FIVE), row('low/floor', 'close', 'Low', FIVE)])
-whole(
-    'hud.jpg',
-    ['live/real/home-0300.png', 'high/target/home-1200.png', 'high/field/home-0600.png', 'low/target/home-0300.png'],
-)
+whole('hud.jpg', ['live/real/home-0300.png', 'high/target/home-1200.png', 'high/field/home-0600.png'])
 
-takes = ('high/target', 'high/floor', 'high/mine', 'high/field', 'live/real', 'low/target', 'low/floor', 'reduced/target')
+takes = ('high/target', 'high/floor', 'high/mine', 'high/field', 'live/real', 'reduced/target')
 readings = {take: json.loads((IN / take / 'readings.json').read_text()) for take in takes}
 (HERE / 'readings.json').write_text(json.dumps(readings, indent=1) + '\n')
 

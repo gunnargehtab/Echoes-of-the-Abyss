@@ -6,8 +6,8 @@
  * water; what a blast is doing at each moment, against the reach the simulation does harm
  * to; that no second holds more than three white flashes, whatever goes off in it; what
  * reduced motion keeps; and, on the real view, that a blast starts once, from where the
- * piece was drawn, at High alone, with its programs asked for before it. The light itself
- * is blastLight.test.ts's, and how it looks is docs/screenshots/issue-2512/.
+ * piece was drawn, with its programs asked for before it. The light itself is
+ * blastLight.test.ts's, and how it looks is docs/screenshots/issue-2512/.
  */
 
 import assert from 'node:assert/strict';
@@ -267,7 +267,7 @@ interface Probe {
   blasts: number;
   blastAt: { x: number; y: number; z: number } | null;
   ordnance: number;
-  graphicsQuality: { drawn: 'low' | 'high' };
+  high: { on: boolean };
 }
 
 /** The view's own parts a test reaches past its public face for. */
@@ -306,7 +306,7 @@ describe('the conn view on an own blast', () => {
     clock += afterMs;
     pumpAnimationFrames();
   };
-  const boot = (quality: 'low' | 'high', parallelLinks = false) => {
+  const boot = (parallelLinks = false) => {
     clock = 1000;
     performance.now = () => clock;
     gl = new HeadlessWebGLRenderer();
@@ -318,13 +318,12 @@ describe('the conn view on an own blast', () => {
       () => gl.asRenderer(),
       gl.environment
     );
-    view.setGraphicsQuality(quality);
     view.setTerrain(cannedTerrain());
     view.setIdentity(0, Faction.Bathyarch);
     view.setActive(true);
     view.applySnapshot(snapshot());
     pumpAnimationFrames();
-    assert.equal(probe().graphicsQuality.drawn, quality);
+    assert.equal(probe().high.on, true);
     return view;
   };
   /** The names of what the last frame drew that is a blast's own. */
@@ -340,7 +339,7 @@ describe('the conn view on an own blast', () => {
     BLAST_UNIFORMS.uBlastGlow.value.slice(0, probe().blasts).filter((glow) => glow.x > 1e-4).length;
 
   it('starts one blast for a mine that rings through three snapshots, and lets it go', () => {
-    const view = boot('high');
+    const view = boot();
     see(view, 16, piece());
     assert.equal(probe().blasts, 0, 'an armed mine is a listener');
     const drawnAt = inside(view).ordnanceLayer.positionOf(OrdnanceKind.Mine, 0);
@@ -364,7 +363,7 @@ describe('the conn view on an own blast', () => {
   });
 
   it('composites by the blast’s own programs while it lights the frame, and by the old ones else', () => {
-    const view = boot('high');
+    const view = boot();
     const { high } = inside(view);
     const composited = () => high.quad.material;
     assert.equal(composited(), high.material);
@@ -376,7 +375,7 @@ describe('the conn view on an own blast', () => {
   });
 
   it('lights nothing for a blast behind the camera', () => {
-    const view = boot('high');
+    const view = boot();
     const { camera, high } = inside(view);
     see(view, 16, gone());
     assert.ok(BLAST_UNIFORMS.uBlastLit.value === 1);
@@ -387,21 +386,21 @@ describe('the conn view on an own blast', () => {
     assert.equal(high.quad.material, high.blastMaterial);
   });
 
-  it('draws nothing for a blast at Low, and goes on drawing the piece', () => {
-    const view = boot('low');
+  it('goes on through a display that is lost and comes back', () => {
+    const view = boot();
     see(view, 16, gone());
-    assert.equal(probe().blasts, 0);
-    assert.equal(probe().ordnance, 1, 'its lamp at full, for as long as it is listed');
-    assert.deepEqual(drawn(), []);
-    // Turned up while it still rings, the quality starts none late.
-    view.setGraphicsQuality('high');
-    see(view, 16, gone());
-    assert.equal(probe().graphicsQuality.drawn, 'high');
-    assert.equal(probe().blasts, 0);
+    assert.equal(probe().blasts, 1);
+    gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    see(view, 200, gone());
+    gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+    see(view, 200, gone());
+    assert.equal(probe().blasts, 1, 'the one, and not another');
+    assert.deepEqual(drawn(), ['blast-bubbles', 'blast-milk', 'blast-silt'], 'drawn again');
+    assert.equal(inside(view).high.quad.material, inside(view).high.blastMaterial, 'and lit');
   });
 
   it('shows no blast for a torpedo that is gone, nor for a mine or a charge that only leaves', () => {
-    const view = boot('high');
+    const view = boot();
     see(
       view,
       200,
@@ -415,7 +414,7 @@ describe('the conn view on an own blast', () => {
   });
 
   it('starts another for a piece that takes a spent one’s id', () => {
-    const view = boot('high');
+    const view = boot();
     see(view, 200, gone());
     see(view, 200, piece({ kind: OrdnanceKind.DepthCharge, sig: 30 }));
     assert.equal(probe().blasts, 1);
@@ -424,7 +423,7 @@ describe('the conn view on an own blast', () => {
   });
 
   it('keeps the newest of more than it draws', () => {
-    const view = boot('high');
+    const view = boot();
     const field = (n: number) =>
       Array.from({ length: n }, (_, i) => gone({ id: 800 + i, x: 1500 + 20 * i }));
     see(view, 16, ...field(BLAST.MAX));
@@ -439,7 +438,7 @@ describe('the conn view on an own blast', () => {
   });
 
   it('flashes white three times a second at the most, over a whole field', () => {
-    const view = boot('high');
+    const view = boot();
     // Twelve mines a seventh of a second apart, drawn at 60 frames a second.
     const field = Array.from({ length: BLAST.MAX }, (_, i) =>
       gone({ id: 900 + i, x: 1500 + 20 * i })
@@ -470,7 +469,7 @@ describe('the conn view on an own blast', () => {
   });
 
   it('keeps the glow and the front under reduced motion, and moves nothing', () => {
-    const view = boot('high');
+    const view = boot();
     view.setReducedMotion(true);
     see(view, 16, gone());
     assert.equal(probe().blasts, 1);
@@ -493,26 +492,20 @@ describe('the conn view on an own blast', () => {
     }
   });
 
-  it('lets every blast go with the match, and when the quality falls to Low', () => {
-    const view = boot('high');
-    see(view, 16, gone());
-    view.setGraphicsQuality('low');
-    pumpAnimationFrames();
-    assert.equal(probe().blasts, 0);
-    assert.equal(BLAST_UNIFORMS.uBlastLit.value, 0);
-    view.setGraphicsQuality('high');
-    see(view, 16);
+  it('lets every blast go with the match', () => {
+    const view = boot();
     see(view, 16, gone());
     assert.equal(probe().blasts, 1);
     view.resetForNewMatch();
     assert.equal(probe().blasts, 0);
+    assert.equal(BLAST_UNIFORMS.uBlastLit.value, 0);
     assert.equal(probe().blastAt, null);
     see(view, 16, gone());
     assert.equal(probe().blasts, 1, 'the next match’s pieces are its own');
   });
 
   it('asks for a blast’s programs before there is one, and for none when it comes', () => {
-    const view = boot('high', true);
+    const view = boot(true);
     const { high, blasts } = inside(view);
     const program = (material: Material) =>
       (gl.properties.get(material) as { currentProgram?: { isReady(): boolean } }).currentProgram;
@@ -544,7 +537,7 @@ describe('the conn view on an own blast', () => {
   });
 
   it('draws a frame without a blast’s light while its programs still link', () => {
-    const view = boot('high', true);
+    const view = boot(true);
     gl.finishLinking();
     pumpAnimationFrames();
     const { high } = inside(view);

@@ -5,7 +5,7 @@
  * A crack, and then the gas: the water it threw back falls in on it and is thrown back
  * again, twice, each a softer thud than the one before, and what is left goes up in
  * bubbles. The two thuds fall when the gas in the picture falls in (blastTime.ts reads
- * the same swells), so at High the ear and the eye have one blast.
+ * the same swells), so the ear and the eye have one blast.
  *
  * It is told wherever it goes off: on its side of the picture, and duller the farther.
  */

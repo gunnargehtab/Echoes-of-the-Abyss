@@ -123,16 +123,15 @@ export interface PropSpec {
   plume?: true;
   /**
    * A body of the free-water crater's decorative life
-   * (docs/free-water-slice.md §5). At the High graphics quality its template
+   * (docs/free-water-slice.md §5). Its template
    * is lit as a body (lifeLight.ts, #1837), rather than a standing prop.
    */
   life?: true;
   /**
-   * Carries light of its own at High. `axis` is one point on the body's
+   * Carries light of its own. `axis` is one point on the body's
    * axis in `life-glint`, the schooling fry's (lifeGlow.ts). `seats` is the
    * deep fish's: a point of the same token on each photophore seat its file
-   * marks, which at Low are the stipple channel's dots and at High are not
-   * (#1857). `lantern` is the drifting jelly's: its file drawn as a lit
+   * marks (#1857). `lantern` is the drifting jelly's: its file drawn as a lit
    * membrane, with its seats and its strands' beads as points, all in
    * `jelly-lantern` (jellyLight.ts). `comb` is the comb jelly's: its file
    * drawn as a fainter membrane, with the eight comb rows it marks as the
@@ -141,7 +140,7 @@ export interface PropSpec {
    */
   glint?: 'axis' | 'seats' | 'lantern' | 'comb';
   /**
-   * The manta's (#1867): at High its skin is one normal a vertex and its
+   * The manta's (#1867): its skin is one normal a vertex and its
    * wings stroke about the file's pose (mantaWing.ts). A body in the world's
    * light as a fish is, and it carries no light.
    */
@@ -455,8 +454,8 @@ export const ENVIRONMENT_PROPS: readonly PropSpec[] = [
  * 80 k. That figure restored those densities, and the tightest shipped map
  * (Ventfront Divide) dressed at ~101 k of it. Raised to 120 k on #1555, when
  * the resource fields' ore joined the layer: seven fields on Ventfront stand
- * about 14.8 k more, and the whole layer still sits well inside the conn view's
- * 400 k on-screen budget. */
+ * about 14.8 k more, and the whole layer sat well inside the 400 k a frame was
+ * allowed then. */
 export const PROP_INSTANCE_CAP = 600;
 
 /**
@@ -490,7 +489,7 @@ export interface PropPlacement {
    * what lies down while that bed grips nothing (environmentLayer.ts).
    */
   bed?: number;
-  /** How many plants' light it throws at High, 0 where a neighbour carries it (`GROVE_LIT`). */
+  /** How many plants' light it throws, 0 where a neighbour carries it (`GROVE_LIT`). */
   glow?: number;
   /**
    * A growth of the reef at a wall's foot (wallReef.ts), which leans with the
@@ -588,8 +587,11 @@ export function placeProps(
 export interface MapDressing {
   /** The kelp beds the room publishes with the map (`scatterBeds`). */
   beds?: readonly KelpBed[];
-  /** Whether the view draws a world pass: the High graphics quality's own stands. */
-  high?: boolean;
+  /**
+   * Whether a match stands them, and not the Rift's chart: beside the baseline
+   * both have, a match stands more of its own (`placeAll`).
+   */
+  match?: boolean;
   /** Whether its open kelp is a garden's (`GARDEN_MAPS`), and stands in lines. */
   garden?: boolean;
   /**
@@ -616,7 +618,7 @@ export function placeAll(
   look: WorldLook = 'standard',
   fields: readonly ResourceNodeInfo[] = [],
   landmarks: readonly PublicLandmark[] = [],
-  { beds = [], high = false, garden = false, floorM }: MapDressing = {}
+  { beds = [], match = false, garden = false, floorM }: MapDressing = {}
 ): { placements: PropPlacement[]; landmarks: LandmarkStand[] } {
   const placements: PropPlacement[] = [];
   const admitted: LandmarkStand[] = [];
@@ -659,7 +661,7 @@ export function placeAll(
   const scattered = open(garden ? 'lines' : beds.length > 0 ? 'thinned' : 'whole');
   const returned = beds.length > 0 && !garden ? open('returned') : [];
   // What people left: the first of each story here, and the other quarters'
-  // at High, below. Sorrowgate's look keeps the dressing it was accepted in.
+  // in a match, below. Sorrowgate's look keeps the dressing it was accepted in.
   const stories =
     look !== 'standard'
       ? []
@@ -694,10 +696,10 @@ export function placeAll(
     }
     if (!spend(placement, spec)) break;
   }
-  // High's own, after every slot Low stands and outside its reservation, which
-  // is Low's: the frame Low draws does not move, and High's bound is a frame's
-  // time (gate 6).
-  if (high) {
+  // A match's own, after every slot the chart's baseline stands, so the join
+  // moves none of those, and outside the reservation above: a match's bound is
+  // its frame's time (gate 6).
+  if (match) {
     for (const { placement } of scatterBeds(terrain, beds, BED_STANDS, specs)) {
       placements.push(placement);
     }
@@ -1042,8 +1044,8 @@ export interface BedStand {
 }
 
 /**
- * TUNABLE — the kelp of a bed. Clusters at both qualities: 14 in a 400 m bed,
- * where four held 2 to 5. Stands at High alone, the free-water crater's own
+ * TUNABLE — the kelp of a bed. Clusters: 14 in a 400 m bed,
+ * where four held 2 to 5. Stands beside them, the free-water crater's own
  * plant (docs/free-water-slice.md §5): 13 in the same bed, as the target frame
  * has it (docs/screenshots/issue-2366/), and the three a garden's flat top has
  * room for. A stand is 120 by 69 m and two may stand 90 m apart, so a grove's
@@ -1069,13 +1071,12 @@ export const BED_STANDS: BedStand = {
 /**
  * TUNABLE — a bed grows in groves with water between them, never as a carpet:
  * how far apart two groves' hearts are, and how many stands one grove holds.
- * The same hearts serve both plants, so the lit columns stand among High's
- * stands.
+ * The same hearts serve both plants, so the lit columns stand among the stands.
  */
 export const BED_GROVE = { APART_M: 260, STANDS: 5 } as const;
 
 /**
- * TUNABLE — how kelp that stands together lights the water at High: one cluster
+ * TUNABLE — how kelp that stands together lights the water: one cluster
  * in `EACH` of a bed's grove and one a cell of any other, each carrying
  * `PLANTS` clusters' light, the ones it stands for, and the rest none. A stand
  * is dark. Fourteen separate lights in 400 m flood a near frame, and a mark has
@@ -1299,10 +1300,10 @@ function placeOf(col: number, row: number): { share: number; corner: [number, nu
 /**
  * TUNABLE — the share of its density the open kelp keeps on a map with marked
  * beds: what the beds stand, the ground between them gives up, so a bed reads
- * as the kelp there and the map costs what it did (gate 6). High's bound is a
- * frame's time and its stands mark a bed, so there the open kelp has the rest
- * back, after every slot Low stands and singly: a forest between its groves,
- * which left the ground between them dark.
+ * as the kelp there and the scatter keeps inside its reservation (gate 6). A
+ * match has the rest of the open kelp back, outside that reservation (`placeAll`)
+ * and singly: a forest between its groves, which left the ground between them
+ * dark.
  */
 export const OPEN_KELP_SHARE = 0.2;
 
@@ -1327,7 +1328,7 @@ export const PLAIN_SHARE: Readonly<Record<string, number>> = {
  */
 const LEVEL_TRIES = 12;
 
-/** The draw a lone plant of High's takes, past any a cell's own plants reach. */
+/** The draw a lone plant takes (`OPEN_KELP_SHARE`), past any a cell's own plants reach. */
 const LONE_KELP = 97;
 
 /**
@@ -1352,8 +1353,8 @@ export const GARDEN = { PLANTS: 3, STRAY_M: 9 } as const;
  */
 export type OpenKelp = 'whole' | 'thinned' | 'returned' | 'lines';
 
-/** Unbudgeted candidates, shared with the opt-in view-bounded material study.
- * Consumers must apply both reservations before creating instances. */
+/** Unbudgeted candidates. Consumers must apply both reservations before
+ * creating instances. */
 export function* scatterProps(
   terrain: TerrainGrid,
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS,
@@ -1438,7 +1439,7 @@ export function* scatterProps(
           const whole = Math.floor(density * share);
           return whole + (lot < density * share - whole ? 1 : 0);
         };
-        // What High has back stands singly, one here and there over the whole
+        // What a match has back stands singly, one here and there over the whole
         // biome, and in no place: a forest between its groves.
         const lone = openKelp === 'returned';
         if (lone && !isKelp) continue;

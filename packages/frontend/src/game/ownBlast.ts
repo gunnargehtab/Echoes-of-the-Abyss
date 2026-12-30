@@ -1,15 +1,15 @@
 /**
- * The player's own mine or depth charge going off, at the High graphics quality
- * (docs/art-direction.md, "UI FX"; #2512).
+ * The player's own mine or depth charge going off (docs/art-direction.md, "UI FX";
+ * #2512).
  *
  * One of the loudest events in the game used to show as its lamp at full for as long as
- * its bang rang. At High it is now the whole blast: a flash, a pressure front that runs
- * out to the blast's own reach, the gas that swells and falls in and tears, the column of
- * bubbles it climbs away as, and the silt it throws off the floor.
+ * its bang rang. It is now the whole blast: a flash, a pressure front that runs out to the
+ * blast's own reach, the gas that swells and falls in and tears, the column of bubbles it
+ * climbs away as, and the silt it throws off the floor.
  *
  * Own force only, and every input is resolved: the piece is in its owner's snapshot, which
  * lists a spent one for as long as its bang can be heard. Nothing here says what it hit. A
- * torpedo's end shows nothing at either quality, because its owner is not told of it
+ * torpedo's end shows nothing, because its owner is not told of it
  * (docs/systems-combat.md §5), and an enemy's blast is a contact at the tier it earned.
  *
  * This file says when one starts and keeps those alive. `blastTime.ts` is a blast in time.
@@ -149,18 +149,15 @@ export class OwnBlasts {
 
   /**
    * Read a snapshot's own ordnance. Each piece that has gone off since the last starts one
-   * blast where `place` puts it, or none where `place` is null: Low draws none, and a
-   * piece that rang there starts none late if the quality is turned up while it does.
+   * blast where `place` puts it.
    */
   hear(
     ordnance: readonly OwnOrdnance[],
     nowMs: number,
-    place: ((item: OwnOrdnance) => BlastPlace) | null,
+    place: (item: OwnOrdnance) => BlastPlace,
     groundAt: (x: number, z: number) => number
   ): void {
-    const fresh = this.gone.read(ordnance);
-    if (place === null) return;
-    for (const item of fresh) {
+    for (const item of this.gone.read(ordnance)) {
       const at = place(item);
       const reachM = blastReachM(item.kind);
       const skirt = laySkirt(at.x, at.y, at.z, reachM, groundAt);
@@ -277,8 +274,8 @@ export class OwnBlasts {
     u.uBlastSkirt.value[i]!.set(skirt.lowY, skirt.highY, skirt.reachM * SKIRT_BOX, silt.joined);
   }
 
-  /** Let every blast go: another match, or a quality that draws none. */
-  clear(): void {
+  /** Let every blast go. */
+  private clear(): void {
     this.live.length = 0;
     BLAST_UNIFORMS.uBlastLit.value = 0;
     this.matter.update(0, null);

@@ -711,7 +711,7 @@ a.pill { text-decoration: none; }
           <div class="tags"><span class="pill info">Effort high</span><span class="pill ok">Payoff medium</span>${tag(6)}</div></div></div>
         <dl>
           <div><dt>Fixes</dt><dd><code>kit.mjs:339</code> zero-fills UVs, so no model can take a texture. Panel lines and wear need UVs first.</dd></div>
-          <div><dt>Where</dt><dd>The kit's primitives. <code>dreamLoop.ts</code> has dev-only panel shaders to start from.</dd></div>
+          <div><dt>Where</dt><dd>The kit's primitives.</dd></div>
           <div><dt>Watch</dt><dd>Gate 7. Detail that shows only at full zoom is garnish.</dd></div>
         </dl>
       </article>

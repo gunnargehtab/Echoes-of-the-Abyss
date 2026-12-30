@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import { DoubleSide, Mesh, MeshBasicMaterial, ShaderLib } from 'three';
+import { type Material, type Mesh, MeshBasicMaterial, ShaderLib } from 'three';
 import {
   Biome,
   Faction,
@@ -38,8 +38,7 @@ import {
   EXTERIOR_FADE_GLSL,
   assignRivals,
   detailRival,
-  installOverviewShading,
-  stepBorderStrength,
+  installDetailShading,
   apronFrame,
   apronMesh,
   missionCells,
@@ -402,32 +401,13 @@ describe("the session's ground on its region (#1460)", () => {
   });
 });
 
-describe('the ramp: §7.4 fades the border in over 0.8 s', () => {
-  it('comes in and goes out linearly, and at once under reduced motion', () => {
-    assert.equal(WORLD.FADE_RAMP_S, 0.8);
-    assert.equal(stepBorderStrength(0, 1, 400, false), 0.5);
-    assert.equal(stepBorderStrength(0.5, 1, 400, false), 1);
-    assert.equal(stepBorderStrength(1, 1, 5_000, false), 1, 'and holds');
-    assert.equal(stepBorderStrength(1, 0, 200, false), 0.75);
-    assert.equal(stepBorderStrength(0.1, 0, 800, false), 0);
-    assert.equal(stepBorderStrength(0, 1, 16, true), 1, 'a cut under reduced motion');
-    assert.equal(stepBorderStrength(1, 0, 16, true), 0);
-  });
-});
-
 describe('the pilot view at its border', () => {
   it('draws the apron with the fade, keeps the rim and drops the skirt', () => {
     const placed = mountView(true).view;
     const alone = mountView(false).view;
     const skirt = (view: PerspectiveView) =>
-      (
-        view as unknown as { terrainDressing: { children: unknown[] } }
-      ).terrainDressing.children.some(
-        (child) =>
-          child instanceof Mesh &&
-          child.material instanceof MeshBasicMaterial &&
-          child.material.side === DoubleSide &&
-          child.material.color.getHex() === 0x040a12
+      (view as unknown as { terrainDressing: { children: Mesh[] } }).terrainDressing.children.some(
+        (child) => (child.material as Material).name === 'open-water'
       );
     assert.equal(skirt(placed), false, 'the pilot has no wall');
     assert.equal(skirt(alone), true, 'a mission drawn alone keeps its skirt');
@@ -436,11 +416,11 @@ describe('the pilot view at its border', () => {
     const mesh = apron(placed);
     assert.ok(mesh !== null, 'the exterior is drawn');
     assert.equal(apron(alone), null);
-    // The fade's program, with the tutorial's ground surface chained after it,
-    // then the distance grade the tutorial's ground ships with (#2265).
-    assert.equal(
+    // The tutorial's ground surface on the ring as on the mission's own ground,
+    // under the lit ground's light, with the fade last.
+    assert.match(
       (mesh.material as MeshBasicMaterial).customProgramCacheKey(),
-      'echoes-world-border-7:sorrowgate-ground-2:arch-distance-grade-1'
+      /:sorrowgate-ground-2:.*:lit-ground-\d+:lit-border-\d+$/
     );
   });
 
@@ -593,113 +573,82 @@ describe('the pilot view at its border', () => {
     }
   });
 
-  it("fades to the backdrop along each ray, from the backdrop's own anchor", async () => {
+  it("eases a region's detail into the overview's own skin over its last 500 m", async () => {
     const { view } = mountView(true);
     const internals = view as unknown as {
-      apron: { mesh: Mesh };
       overview: { mesh: Mesh };
-      backdrop: { focusDepthUniform: { value: number } };
+      seamMap: { value: unknown };
     };
-    const compile = (material: MeshBasicMaterial) => {
-      const shader = {
-        uniforms: {} as Record<string, unknown>,
-        vertexShader: ShaderLib.basic.vertexShader,
-        fragmentShader: ShaderLib.basic.fragmentShader,
-      };
-      material.onBeforeCompile(shader as never, undefined as never);
-      return shader;
-    };
-    const shader = compile(internals.apron.mesh.material as MeshBasicMaterial);
-    const seamOn = shader.uniforms.uSeamOn as { value: number };
     // The skin lands a task after the view mounts, never inside it.
-    assert.equal(seamOn.value, 0, 'before the skin has landed');
+    assert.equal(internals.seamMap.value, null, 'before the skin has landed');
     await overviewSkin();
-    assert.equal(
-      shader.uniforms.uFocusDepthM,
-      internals.backdrop.focusDepthUniform,
-      'the same uniform object the backdrop draws with, not a copy'
-    );
-    assert.match(shader.fragmentShader, /uFocusDepthM - borderRay\.y \* 2200\.0/);
-    assert.match(shader.fragmentShader, /linearToOutputTexel\( vec4\( borderDark/);
-    const fog = shader.fragmentShader.indexOf('#include <fog_fragment>');
-    assert.ok(fog > 0 && shader.fragmentShader.indexOf('borderFade', fog) > fog, 'after the fog');
-    // The surface hook asks the apron's own cell reader, offset into the padded grid.
-    assert.match(shader.fragmentShader, /surveyCellAt\(vSurveyXZ\)/);
-    assert.match(shader.fragmentShader, /\+ ivec2\( uApronPad \)/);
-    // Until the overview's skin lands nothing is drawn past the apron, so its
-    // last 500 m go to the backdrop whatever the ramp is doing (#1461); the
-    // skin's landing takes the feather off, and the overview never has one.
-    assert.match(shader.fragmentShader, /smoothstep\( 2000\.0, 2500\.0, echoesExteriorDistance/);
-    assert.match(shader.fragmentShader, /borderFade \*= mix\( borderFeather, 1\.0, uSeamOn \);/);
-    const overviewShader = compile(internals.overview.mesh.material as MeshBasicMaterial);
-    assert.doesNotMatch(overviewShader.fragmentShader, /borderFeather/);
+    const skin = (internals.overview.mesh.material as MeshBasicMaterial).map;
+    assert.ok(skin !== null);
+    assert.equal(internals.seamMap.value, skin, 'so the two are one colour on the seam');
+
+    const material = new MeshBasicMaterial();
+    const rival = detailRival();
+    installDetailShading(material, {
+      map: internals.seamMap,
+      originM: [0, 0],
+      sizeM: [WORLD.ATLAS_WIDTH_M, WORLD.ATLAS_HEIGHT_M],
+      detailRect: [0, 0, 10_000, 9_000],
+      rival,
+    });
+    const shader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: ShaderLib.basic.vertexShader,
+      fragmentShader: ShaderLib.basic.fragmentShader,
+    };
+    material.onBeforeCompile(shader as never, undefined as never);
+    assert.equal(shader.uniforms.uOverviewMap, internals.seamMap, 'read as it lands, not a copy');
     assert.match(
       shader.fragmentShader,
-      /vec3 seamOverview = texture2D\( uOverviewMap, seamUV \)\.rgb \* diffuse;\s*outgoingLight = mix\( outgoingLight, seamOverview, echoesSeamWeight\( vBorderWorld\.xz \) \* uSeamOn \);\s*#include <opaque_fragment>/
+      /vec3 seamOverview = texture2D\( uOverviewMap, seamUV \)\.rgb \* diffuse;\s*outgoingLight = mix\( outgoingLight, seamOverview, echoesSeamWeight\( vDetailXZ \) \);\s*#include <opaque_fragment>/
     );
-    assert.equal(
-      (shader.uniforms.uOverviewMap as { value: unknown }).value,
-      (internals.overview.mesh.material as MeshBasicMaterial).map,
-      "the overview's own skin, so the two are one colour on the seam"
-    );
-    assert.equal(seamOn.value, 1, 'once it has landed');
+    // And it leaves the cells another drawn detail owns, off the slots the view writes.
+    assert.match(shader.fragmentShader, /if \( echoesRivalOwns\( vDetailXZ \) \) discard;/);
+    assert.equal(shader.uniforms.uRival, rival.uRival);
+    assert.equal(shader.uniforms.uRivalMapRect, rival.uRivalMapRect);
+    material.dispose();
   });
 
-  it('ramps in over real frames, and lands at detach', () => {
-    const { view } = mountView(true);
-    const strength = () =>
-      (view as unknown as { border: { uBorderStrength: { value: number } } }).border.uBorderStrength
-        .value;
-    view.setReducedMotion(false);
-    view.applySnapshot(cannedSnapshot());
-    pumpAnimationFrames();
-    const start = Date.now();
-    while (Date.now() - start < 120) pumpAnimationFrames();
-    const part = strength();
-    assert.ok(part > 0 && part < 1, `part-way in after a moment, not cut: ${part}`);
-    view.detach();
-    assert.equal(
-      (view as unknown as { borderStrength: number }).borderStrength,
-      1,
-      'detached, the ramp lands on its target: nothing was drawn to ramp'
-    );
-  });
-
-  it('ramps the fade in on the first state, for the apron and the snow alike', () => {
-    const { view } = mountView(true);
+  it("stands the border whole from the mission's first frame to its last, for the snow alike", () => {
+    // docs/world-map.md §7.4: what lies past the ring is a chart, and a chart
+    // is not drawn beside lit water, so the border never ramps.
+    type Strength = { value: { uBorderStrength: { value: number } } };
     type Internals = {
-      border: { uBorderStrength: { value: number } } | null;
-      snow: { points: { material: { uniforms: { uBorderStrength: { value: number } } } } };
+      snow: { points: { material: { uniforms: Strength['value'] } } };
+      high: { uniforms: Strength['value'] };
     };
-    const internals = view as unknown as Internals;
-    const snow = (v: Internals) => v.snow.points.material.uniforms.uBorderStrength.value;
-    pumpAnimationFrames(3);
-    assert.equal(internals.border!.uBorderStrength.value, 0, 'no state yet, no border');
-    assert.equal(snow(internals), 0);
-    view.setReducedMotion(true);
+    const strengths = (view: PerspectiveView) => {
+      const { snow, high } = view as unknown as Internals;
+      return [
+        snow.points.material.uniforms.uBorderStrength.value,
+        high.uniforms.uBorderStrength.value,
+      ];
+    };
+    const { view } = mountView(true);
+    assert.deepEqual(strengths(view), [1, 1], 'whole before any state has come');
     view.applySnapshot(cannedSnapshot());
-    pumpAnimationFrames();
-    assert.equal(internals.border!.uBorderStrength.value, 1, 'cut in under reduced motion');
-    assert.equal(snow(internals), 1);
     view.resetForNewMatch();
     pumpAnimationFrames();
-    assert.equal(internals.border!.uBorderStrength.value, 0, 'and out with the mission state');
+    assert.deepEqual(strengths(view), [1, 1], 'and until its ground goes');
+    view.clearTerrain();
+    assert.equal(strengths(view)[0], 0, 'and the snow is the open board’s in that same frame');
 
     const alone = mountView(false).view;
-    alone.applySnapshot(cannedSnapshot());
-    pumpAnimationFrames(3);
-    assert.equal(snow(alone as unknown as Internals), 0, 'no border on a view drawn alone');
+    assert.deepEqual(strengths(alone), [0, 0], 'no border on a view drawn alone');
   });
 
   it('drains the exterior to the veil floor along the fade while anyone listens (#1532)', () => {
     // docs/world-map.md §7.4: the exterior drains to the veil's floor by W,
     // so at the edge it is as clear as the mission's ground. The floor is the
-    // fade's uniform, in display terms; the materials' own colour stays white,
-    // since a linear tint flat from the edge drew the surround below the
-    // backdrop.
+    // fade's uniform, in display terms; the ring's own colour stays white, since
+    // a linear tint flat from the edge drew the surround below the water.
     const { view } = mountView(true);
-    const mesh = (name: 'apron' | 'overview') =>
-      (view as unknown as Record<string, { mesh: Mesh }>)[name]!.mesh.material as MeshBasicMaterial;
+    const ring = () =>
+      (view as unknown as { apron: { mesh: Mesh } }).apron.mesh.material as MeshBasicMaterial;
     const floor = () =>
       (view as unknown as { border: { uExteriorFloor: { value: number[] } } }).border.uExteriorFloor
         .value;
@@ -710,8 +659,7 @@ describe('the pilot view at its border', () => {
     for (const [i, want] of [VEIL_FLOOR_RGB.r, VEIL_FLOOR_RGB.g, VEIL_FLOOR_RGB.b].entries()) {
       assert.ok(Math.abs(heard[i]! - want) < 1e-9, `channel ${i}: ${heard[i]} for ${want}`);
     }
-    assert.equal(mesh('apron').color.getHex(), 0xffffff, 'no tint on the apron itself');
-    assert.equal(mesh('overview').color.getHex(), 0xffffff, 'nor on the overview');
+    assert.equal(ring().color.getHex(), 0xffffff, 'no tint on the ring itself');
     view.resetForNewMatch();
     pumpAnimationFrames();
     assert.deepEqual(floor(), [1, 1, 1], 'nobody listening: the field is clear and so is it');
@@ -719,31 +667,5 @@ describe('the pilot view at its border', () => {
     view.setVeilIntensity(0);
     pumpAnimationFrames();
     assert.deepEqual(floor(), [1, 1, 1], 'the veil turned off');
-  });
-
-  it('drains by the fade factor in the shader, after the output transform', () => {
-    const material = new MeshBasicMaterial();
-    installOverviewShading(
-      material,
-      {
-        uBorderRect: { value: [0, 0, 5000, 4000] },
-        uBorderStrength: { value: 1 },
-        uFocusDepthM: { value: 1500 },
-        uExteriorFloor: { value: [0.3, 0.38, 0.62] },
-      },
-      2200
-    );
-    const shader = {
-      uniforms: {} as Record<string, unknown>,
-      vertexShader: ShaderLib.basic.vertexShader,
-      fragmentShader: ShaderLib.basic.fragmentShader,
-    };
-    material.onBeforeCompile(shader as never, undefined as never);
-    const drain = shader.fragmentShader.indexOf(
-      'gl_FragColor.rgb *= mix( uExteriorFloor, vec3( 1.0 ), borderFade );'
-    );
-    assert.ok(drain > shader.fragmentShader.indexOf('#include <colorspace_fragment>'));
-    assert.ok(drain < shader.fragmentShader.indexOf('gl_FragColor.rgb = mix( borderDark'));
-    material.dispose();
   });
 });

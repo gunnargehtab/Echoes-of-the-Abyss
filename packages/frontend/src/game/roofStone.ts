@@ -10,9 +10,10 @@
  * in. Until this a roof was one flat colour over 1.5 km, between ground that
  * had both.
  *
- * It is texture and nothing else, under the ground's rules: every term is one
+ * It is texture and nothing else, under the ground's rules: its mottle is one
  * gain on all three channels, centred on the fill, and lifts it by no more
- * than the bake's share of `TERRAIN_LIFT`. No sim reads it, no route is drawn
+ * than the bake's share of `TERRAIN_LIFT`, and its slope only leans the stone
+ * to the light. No sim reads it, no route is drawn
  * from it, and the mesh stays the rock's (`roofSurfaceDepthM`).
  *
  * In a shader and not a bake, since a roof has sides: a plan-view texture
@@ -21,7 +22,6 @@
  */
 import type { Material } from 'three';
 import { HIGH_GRAPHICS, SEABED_DETAIL, TERRAIN_LIFT } from '@echoes/shared';
-import { KEY_LIGHT, RELIEF_DEPTH, RELIEF_REFERENCE_M } from './palette.ts';
 import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import {
   BLOCK_M,
@@ -44,8 +44,6 @@ export const ROOF_TILT = 'echoesRoofTilt';
 
 /** One bake pixel: the step the ground beside it takes its slopes over. */
 const STEP_M = 7.8;
-/** The bake shades a drop a 250 m cell (palette.ts `reliefTextureGain`). */
-const CELL_M = 250;
 
 const f = (value: number): string => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
@@ -68,16 +66,13 @@ float roofDetail(vec2 p) {
   return vRoofGrain.x * mix(slow, fast, vRoofGrain.y);
 }`;
 
-const lightLength = f(KEY_LIGHT.z);
-
 /**
- * `paint` is Low's end, the bake's hillshade as a gain; `relief` is High's,
- * the slope handed to the light. Both read the drop of the grain over a step,
- * on the plan for a top and an underside, and along and down the wall for a
- * side, where the depth it is laid by is the authored one: a course is as
- * tall against its length as the column is drawn.
+ * The grain's mottle as a gain, and its slope handed to the light. The slope is
+ * the drop of the grain over a step, on the plan for a top and an underside, and
+ * along and down the wall for a side, where the depth it is laid by is the
+ * authored one: a course is as tall against its length as the column is drawn.
  */
-export function roofStoneMain(mode: 'paint' | 'relief'): string {
+export function roofStoneMain(): string {
   // The bake's own steepening (seabed.ts `writeLit`), so a block's edge on a
   // roof turns as far to the glow as the same edge on the ground beside it.
   const steep = HIGH_GRAPHICS.GROUND.RELIEF_GAIN * DEPTH_VISUAL_M_PER_M;
@@ -95,16 +90,9 @@ export function roofStoneMain(mode: 'paint' | 'relief'): string {
   vec4 gSpeck = roofNoise(gAt / ${f(MOTTLE_WAVELENGTH_M)} + 53.0);
   vec4 gFleck = roofNoise(gAt / ${f(MOTTLE_FAST_WAVELENGTH_M)} + 11.0);
   float gGain = 1.0 - ${f(0.5 * ROCK_RELIEF.mottle)} * (1.3 * gSpeck.b + 0.7 * gFleck.a - 1.0);
-${
-  mode === 'paint'
-    ? `  vec2 gTurn = gDrop * ${f(CELL_M / RELIEF_REFERENCE_M)};
-  float gLit = (dot(gTurn, vec2(${f(KEY_LIGHT.x)}, ${f(KEY_LIGHT.y)})) + ${lightLength}) /
-               (length(vec3(gTurn, 1.0)) * ${lightLength});
-  gGain *= 1.0 - ${f(RELIEF_DEPTH)} * (1.0 - max(0.0, gLit));`
-    : `  vec2 gTurn = gDrop * ${f(steep)};
+  vec2 gTurn = gDrop * ${f(steep)};
   ${ROOF_TILT} = gPlan ? vec3(gTurn.x, 0.0, gTurn.y)
-                      : (gAlongZ ? vec3(0.0, -gTurn.y, gTurn.x) : vec3(gTurn.x, -gTurn.y, 0.0));`
-}
+                      : (gAlongZ ? vec3(0.0, -gTurn.y, gTurn.x) : vec3(gTurn.x, -gTurn.y, 0.0));
   diffuseColor.rgb = roofScale(diffuseColor.rgb, min(gGain, ${f(1 + TERRAIN_LIFT.BAKE)}));
 }`;
 }
@@ -123,7 +111,7 @@ vec3 roofScale(vec3 c, float gain) {
  * The geometry must carry `ROOF_GRAIN_ATTRIBUTE` (passages.ts): a missing one
  * reads as no relief.
  */
-export function installRoofStone(material: Material, mode: 'paint' | 'relief'): void {
+export function installRoofStone(material: Material): void {
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
@@ -145,8 +133,8 @@ vRoofWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${ROOF_STONE_PARS}${ROOF_SCALE}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>${roofStoneMain(mode)}`);
+      .replace('#include <color_fragment>', `#include <color_fragment>${roofStoneMain()}`);
   };
-  material.customProgramCacheKey = () => `${key}:roof-stone-1-${mode}`;
+  material.customProgramCacheKey = () => `${key}:roof-stone-2`;
   material.needsUpdate = true;
 }

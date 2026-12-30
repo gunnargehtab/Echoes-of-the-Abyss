@@ -1,5 +1,5 @@
 /**
- * The world's own light sources at the High graphics quality
+ * The world's own light sources
  * (docs/art-direction.md, "Two layers, two laws": what the world layer may do
  * at High, and limits 2 to 4; #1801).
  */

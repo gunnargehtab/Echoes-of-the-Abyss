@@ -5,17 +5,16 @@
  * What a GPU-less runner can hold: the landmark's diffuse ceiling, the
  * frame's roughness, the court bounce laid on the landmark's own stone and
  * nowhere else with its direction and its level, and the distance grade's
- * arithmetic and the shader text it lays after the fog, off the survey ink.
- * That the prologue's props and its surround carry the grade as they ship is
- * held beside them (tutorialLook.test.mjs, worldBorder.test.ts; #2265). How it
- * looks is the run-game evidence in docs/screenshots/issue-1683/.
+ * arithmetic and the shader text it lays after the fog. That the props of the
+ * prologue's chart carry the grade as they ship is held beside them
+ * (tutorialLook.test.mjs; #2265). How it looks is the run-game evidence in
+ * docs/screenshots/issue-1683/.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   Color,
-  DataTexture,
   Group,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -44,7 +43,6 @@ import {
   setDistanceGradeOn,
 } from '../src/game/distanceGrade.ts';
 import { installWaterFog } from '../src/game/water.ts';
-import { installSurveyInk } from '../src/game/surveyInk.ts';
 
 const SPEC = PUBLIC_LANDMARK_SPECS[0]!;
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
@@ -199,32 +197,25 @@ describe('the distance grade (§11)', () => {
     assert.equal(gradeUniforms.uGradeAmount.value, 0);
   });
 
-  it('mixes the rest of the way after the fog, off the survey ink, and on nothing it was not laid on', () => {
+  it('mixes the rest of the way after the fog, and on nothing it was not laid on', () => {
     installWaterFog();
-    const ground = new MeshBasicMaterial();
-    installSurveyInk(
-      ground,
-      { cols: 2, rows: 2, cellM: 100, floor: [0, 0, 0, 0] } as never,
-      new DataTexture()
-    );
-    installDistanceGrade(ground);
-    assert.ok(readsDistanceGrade(ground));
-    const { vertex, fragment } = compiled(ground, 'basic');
+    const prop = new MeshStandardMaterial();
+    installDistanceGrade(prop);
+    assert.ok(readsDistanceGrade(prop));
+    const { vertex, fragment } = compiled(prop, 'standard');
     assert.ok(vertex.includes('vGradeRange = length( mvPosition.xyz );'));
     const fog = fragment.indexOf('#include <fog_fragment>');
     const grade = fragment.indexOf('min( gradeLeft, gradeExtra ) / gradeLeft');
     assert.ok(fog >= 0 && grade > fog, 'after the fog it extends');
-    assert.ok(fragment.includes('gradeInk = ink;'), 'the ink’s weight is kept');
-    assert.ok(fragment.includes('( 1.0 - gradeInk )'), 'and the grade takes only the ground');
     // Nothing else is graded: a hull's material, a lamp's, the landmark's.
     assert.ok(!readsDistanceGrade(new MeshStandardMaterial()));
     // Compiled under its define, so the switch can compile it out (#1683).
     assert.ok(vertex.includes('#ifdef ARCH_GRADE\nvGradeRange'));
     assert.ok(fragment.includes('#if defined( USE_FOG ) && defined( ARCH_GRADE )'));
-    assert.equal(ground.defines?.ARCH_GRADE, '');
+    assert.equal(prop.defines?.ARCH_GRADE, '');
   });
 
-  it('reads no local of the fog chunk that has closed, and only attenuates under High’s sign', () => {
+  it('reads no local of the fog chunk that has closed', () => {
     installWaterFog();
     const ground = new MeshBasicMaterial();
     installDistanceGrade(ground);
@@ -245,7 +236,7 @@ describe('the distance grade (§11)', () => {
     const block = source.slice(start, end);
     const { inScope, everywhere } = mainLocals(source, start, end);
     // The control: the fog's factor is main's own, and the chunk's water
-    // colour is a local of its Low half, which has closed by here.
+    // colour is a local of its own second half, which has closed by here.
     assert.ok(inScope.has('fogFactor'));
     assert.ok(everywhere.has('waterAtFragment') && !inScope.has('waterAtFragment'));
     const own = mainLocals(source, end, end).everywhere;
@@ -255,11 +246,6 @@ describe('the distance grade (§11)', () => {
         own.has(name) && !mainLocals(source, start, start).everywhere.has(name);
       assert.ok(inScope.has(name) || declaredInBlock, `${name} is out of scope at the grade`);
     }
-    // Under High the chunk only takes light away, and so does the grade.
-    const high = block.slice(block.indexOf('fogColor.r < 0.0'), block.indexOf('} else {'));
-    assert.ok(high.includes('gl_FragColor.rgb *= 1.0 - gradeMix;'));
-    assert.ok(high.includes('gl_FragColor.a *= 1.0 - gradeMix;'));
-    assert.ok(!high.includes('mix('), 'no water is mixed in where the composite adds it');
   });
 
   it('compiles out of every graded material with the switch off, and back in', () => {

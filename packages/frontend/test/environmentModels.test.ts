@@ -42,7 +42,7 @@ import {
   wearWorldLight,
   type EnvTemplate,
 } from '../src/game/environmentModels.ts';
-import { LAMP_ORDER } from '../src/game/lampHaloPass.ts';
+import type { WorldLook } from '../src/game/tutorialLook.ts';
 import { PALETTES, setActivePalette } from '../src/game/palette.ts';
 import { keepsGlowOutsideToneMapping, TONED_SURFACE } from '../src/game/modelLighting.ts';
 import { readsPropVeil } from '../src/game/veilShading.ts';
@@ -107,44 +107,53 @@ describe('prop scale', () => {
   });
 });
 
+/** Hand every layer of a match its own copy of a prop, from the committed file, and return it. */
+async function primeLit(slug: string, look: WorldLook = 'standard'): Promise<EnvTemplate> {
+  const spec = ENVIRONMENT_PROPS.find((p) => p.slug === slug)!;
+  const lit = templateLighting(spec);
+  const template = buildTemplate(await parse(slug), spec.footprintM, spec.swayM, look, lit);
+  primeEnvTemplate(slug, template, look, lit);
+  return template;
+}
+
 describe('props and the lamps they stand before (#2321)', () => {
-  it('stands every prop of the registry opaque, and before an own lamp draws', async () => {
+  it('stands every prop of the registry where the world pass draws it, before any lamp', async () => {
     // docs/art-direction.md, "Lamp halo — SPEC", Composite: a rock drawn after the lamp it
-    // hides would keep the lamp's mark and stand dark in the glow. The one prop outside the
-    // registry, Sorrowgate's arch, is held in landmarkLight.test.ts.
+    // hides would keep the lamp's mark and stand dark in the glow. The view hands the world
+    // pass what is opaque or names itself that pass's (`enterWorldLayer`). The one prop outside
+    // the registry, Sorrowgate's arch, is held in landmarkLight.test.ts.
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
-    for (const spec of ENVIRONMENT_PROPS)
-      primeEnvTemplate(
-        spec.slug,
-        buildTemplate(await parse(spec.slug), spec.footprintM, spec.swayM)
-      );
-    const layer = new EnvironmentLayer();
-    try {
-      layer.rebuild(
-        terrain,
-        () => -100,
-        ENVIRONMENT_PROPS.map(({ slug }, i) => ({
+    const standing = ENVIRONMENT_PROPS.filter(({ life }) => !life);
+    for (const look of ['standard', 'free-water'] as const) {
+      for (const { slug } of ENVIRONMENT_PROPS) await primeLit(slug, look);
+      const layer = new EnvironmentLayer(look);
+      try {
+        // The crater's fixture stands its own list, the living bodies among it.
+        const placements = standing.map(({ slug }, i) => ({
           slug,
           xM: 500 + i * 250,
           yM: 500,
           yawRad: 0,
           scale: 1,
           cellIndex: 0,
-        }))
-      );
-      assert.equal(layer.stats().props, ENVIRONMENT_PROPS.length, 'every prop stands');
-      let parts = 0;
-      layer.group.traverse((object) => {
-        if (!(object instanceof Mesh)) return;
-        parts++;
-        const material = object.material as Material;
-        assert.equal(material.transparent, false, `${object.name} ${material.name} blends`);
-        assert.ok(object.renderOrder < LAMP_ORDER, `${object.name} draws among the lamps`);
-      });
-      assert.ok(parts >= ENVIRONMENT_PROPS.length, `positive control: ${parts} parts drawn`);
-    } finally {
-      layer.destroy();
-      resetEnvironmentModels();
+        }));
+        layer.rebuild(terrain, () => -100, look === 'standard' ? placements : undefined);
+        if (look === 'standard') assert.equal(layer.stats().props, standing.length);
+        const drawn = new Set<string>();
+        layer.group.traverse((object) => {
+          if (!(object instanceof Mesh)) return;
+          const { name, transparent } = object.material as Material;
+          drawn.add(name);
+          assert.ok(
+            !transparent || object.userData.worldLayer === true,
+            `${look}: ${name} blends on the canvas`
+          );
+        });
+        assert.ok(look === 'standard' || drawn.has('jelly_bell'), 'positive control: a membrane');
+      } finally {
+        layer.destroy();
+        resetEnvironmentModels();
+      }
     }
   });
 });
@@ -177,7 +186,10 @@ describe('a kelp bed that lies open', () => {
 
   /** Every kelp cluster's height as the layer draws it, a share of its own scale: the bed's, then the rest. */
   const heights = (layer: EnvironmentLayer) => {
-    const placed = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed] });
+    const placed = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], {
+      beds: [bed],
+      match: true,
+    });
     const list = placed.filter((p) => p.slug === 'env-kelp-cluster');
     const mesh = layer.group.children.find(
       (child): child is InstancedMesh => child instanceof InstancedMesh
@@ -195,8 +207,7 @@ describe('a kelp bed that lies open', () => {
   };
 
   async function stood(run: (layer: EnvironmentLayer) => void): Promise<void> {
-    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-cluster')!;
-    primeEnvTemplate(spec.slug, buildTemplate(await parse(spec.slug), spec.footprintM, spec.swayM));
+    await primeLit('env-kelp-cluster');
     const layer = new EnvironmentLayer();
     try {
       layer.setBeds([bed]);
@@ -264,10 +275,9 @@ describe('a kelp bed that lies open', () => {
  */
 describe('a growth on a slope', () => {
   it('leans with the wall it grows on in a reef, and stands plumb anywhere else', async () => {
-    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-coral-growth')!;
-    primeEnvTemplate(spec.slug, buildTemplate(await parse(spec.slug), spec.footprintM, 0));
+    await primeLit('env-coral-growth');
     const layer = new EnvironmentLayer();
-    const at = { slug: spec.slug, xM: 500, yM: 500, yawRad: 1, scale: 2, cellIndex: 0 };
+    const at = { slug: 'env-coral-growth', xM: 500, yM: 500, yawRad: 1, scale: 2, cellIndex: 0 };
     try {
       // A 3-4-5 slope that rises south, so the way up from it is 0.8 up and 0.6 north.
       const groundY = (_: number, yM: number) => 0.75 * yM;
@@ -292,10 +302,9 @@ describe('a growth on a slope', () => {
   });
 
   it('never leans a chimney, whose smoke has to leave its mouth (#2455)', async () => {
-    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-vent-chimney')!;
-    primeEnvTemplate(spec.slug, buildTemplate(await parse(spec.slug), spec.footprintM, 0));
+    await primeLit('env-vent-chimney');
     const layer = new EnvironmentLayer();
-    const at = { slug: spec.slug, xM: 500, yM: 500, yawRad: 1, scale: 2, cellIndex: 0 };
+    const at = { slug: 'env-vent-chimney', xM: 500, yM: 500, yawRad: 1, scale: 2, cellIndex: 0 };
     try {
       const groundY = (_: number, yM: number) => 0.75 * yM;
       layer.rebuild(terrainFor(FREE_WATER_SLICE).serialize(), groundY, [{ ...at, reef: 1.2 }]);
@@ -333,7 +342,6 @@ describe('standing props in an own hull’s beam (#1926)', () => {
       cellIndex: i,
     }));
     try {
-      layer.setWorldPass(true);
       layer.rebuild(terrain, () => 0, placements);
       const beam = {
         hull: 1,
@@ -383,14 +391,14 @@ describe('standing props in an own hull’s beam (#1926)', () => {
     }
   });
 
-  it('casts in the materials it had when the props are laid again, until Low or the layer’s end', async () => {
+  it('casts in the materials it had when the props are laid again, until the layer’s end', async () => {
     // Made anew, their program links inside the cast pass, in the frame of a ground delta (#2440).
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
     const kelp = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-stand')!;
     const still = ENVIRONMENT_PROPS.filter(({ swayM, life }) => swayM === 0 && !life).slice(0, 2);
     const placements: PropPlacement[] = [];
     for (const [i, spec] of [kelp, ...still].entries()) {
-      const lit = templateLighting(spec, true);
+      const lit = templateLighting(spec);
       const template = buildTemplate(
         await parse(spec.slug),
         spec.footprintM,
@@ -413,47 +421,43 @@ describe('standing props in an own hull’s beam (#1926)', () => {
       return worn;
     };
     try {
-      layer.setWorldPass(true);
       const first = laid();
       assert.equal(first.size, 2, 'one for the kelp that sways, one for the two that stand still');
       const again = laid();
       assert.ok(again.size === 2 && [...again].every((material) => first.has(material)));
       assert.equal(gone.size, 0);
-      layer.setWorldPass(false);
-      assert.equal(gone.size, 2, 'Low holds none');
-      assert.equal(laid().size, 0);
-      layer.setWorldPass(true);
-      const back = laid();
-      assert.ok(back.size === 2 && [...back].every((material) => !first.has(material)));
       layer.destroy();
-      assert.equal(gone.size, 4, 'and they go with the layer');
+      assert.equal(gone.size, 2, 'and they go with the layer');
     } finally {
       resetEnvironmentModels();
     }
   });
 
-  it('switches standing batches back to their original materials on both placement paths', async () => {
+  it('stands a match in the beam, on both placement paths, and the chart out of it', async () => {
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
     const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-stand')!;
     const scene = await parse(spec.slug);
-    for (const look of ['standard', 'free-water'] as const) {
-      const low = buildTemplate(scene, spec.footprintM, spec.swayM, look);
-      const high = buildTemplate(scene, spec.footprintM, spec.swayM, look, 'stand');
-      primeEnvTemplate(spec.slug, low, look);
-      primeEnvTemplate(spec.slug, high, look, 'stand');
-      const layer = new EnvironmentLayer(look);
+    // The crater's fixture is no region, so no chart is drawn in its look.
+    for (const [look, chart] of [
+      ['standard', false],
+      ['free-water', false],
+      ['standard', true],
+    ] as const) {
+      const plain = buildTemplate(scene, spec.footprintM, spec.swayM, look);
+      const lit = buildTemplate(scene, spec.footprintM, spec.swayM, look, 'stand');
+      primeEnvTemplate(spec.slug, plain, look);
+      primeEnvTemplate(spec.slug, lit, look, 'stand');
       const placement = { slug: spec.slug, xM: 500, yM: 500, yawRad: 0, scale: 1, cellIndex: 0 };
+      const layer = new EnvironmentLayer(look, { chart });
       try {
-        for (const on of [false, true, false]) {
-          layer.setWorldPass(on);
-          layer.rebuild(terrain, () => -100, look === 'standard' ? [placement] : undefined);
-          const materials = layer.group.children
-            .filter((obj) => obj instanceof InstancedMesh)
-            .map((mesh) => mesh.material);
-          assert.equal(layer.casters.group.children.length > 0, on);
-          for (const part of (on ? high : low).parts) assert.ok(materials.includes(part.material));
-          for (const part of (on ? low : high).parts) assert.ok(!materials.includes(part.material));
-        }
+        layer.rebuild(terrain, () => -100, look === 'standard' ? [placement] : undefined);
+        const materials = layer.group.children
+          .filter((obj) => obj instanceof InstancedMesh)
+          .map((mesh) => mesh.material);
+        assert.equal(layer.casters.group.children.length > 0, !chart);
+        const [worn, not] = chart ? [plain, lit] : [lit, plain];
+        for (const part of worn.parts) assert.ok(materials.includes(part.material));
+        for (const part of not.parts) assert.ok(!materials.includes(part.material));
       } finally {
         layer.destroy();
         resetEnvironmentModels();
@@ -465,7 +469,6 @@ describe('standing props in an own hull’s beam (#1926)', () => {
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
     const layer = new EnvironmentLayer();
     try {
-      layer.setWorldPass(true);
       for (const slug of ['env-vent-chimney', 'env-shoal-fry']) {
         const spec = ENVIRONMENT_PROPS.find((p) => p.slug === slug)!;
         const lighting = spec.life ? true : 'stand';
@@ -622,9 +625,7 @@ describe('a licensed prop wears its palette’s world light (#1854)', () => {
     const placements: PropPlacement[] = [];
     const templates = new Map<string, EnvTemplate>();
     for (const [i, spec] of LICENSED.entries()) {
-      const template = buildTemplate(await parse(spec.slug), spec.footprintM, spec.swayM);
-      templates.set(spec.slug, template);
-      primeEnvTemplate(spec.slug, template);
+      templates.set(spec.slug, await primeLit(spec.slug));
       placements.push({
         slug: spec.slug,
         xM: 500 + i * 250,

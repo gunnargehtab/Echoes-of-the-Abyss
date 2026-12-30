@@ -1,11 +1,10 @@
 /**
- * A vent at work at the High graphics quality (docs/art-direction.md, "The
- * vents at work"; #1837).
+ * A vent at work in a match (docs/art-direction.md, "The vents at work"; #1837).
  *
- * At Low a chimney breathes steam as world light: puffs in the vent's own
- * colour, stepped on the 5 Hz grid, on the canvas (ventPlume.ts). At High the
- * world layer is lit, so what a chimney breathes is drawn as what it is:
- * matter in the water, which shows by the light that falls on it. A column
+ * On the campaign board's chart a chimney breathes steam as world light: puffs
+ * in the vent's own colour, stepped on the 5 Hz grid, on the canvas
+ * (ventPlume.ts). A match's world is lit, so what a chimney breathes there is
+ * drawn as what it is: matter in the water, which shows by the light that falls on it. A column
  * stands amber over its mouth, where the vent's own light is; goes to the
  * faint cold of the Lid's glow as it climbs; and takes the navy's glow where
  * an own hull's searchlight crosses it, shadowed by the ground and by a hull
@@ -133,7 +132,7 @@ export function patchVentSmoke(shader: { vertexShader: string; fragmentShader: s
         '  smokeLit += smokeBeam * echoesSearchShadeCoarse( i, smokeAt );',
         '}',
         // Thin at the mouth, where a puff forms, and thinning again as it
-        // climbs and spreads; then the veil's drain, as the steam takes it.
+        // climbs and spreads; then the veil's drain.
         'float smokeLeft = 1.0 - smokeT;',
         `vSmokeLight = smokeLit * ( ${glsl(SPEC.ALBEDO)} * smoothstep( 0.0, 0.06, smokeT ) * smokeLeft * sqrt( smokeLeft ) * aSmokeVeil );`,
       ].join('\n')
@@ -183,7 +182,7 @@ export class VentSmoke {
       blendSrcAlpha: ZeroFactor,
       blendDstAlpha: OneFactor,
       depthWrite: false,
-      // In the fog chunk, for its High half: the water takes the light a puff
+      // In the fog chunk, for its lit half: the water takes the light a puff
       // sends with distance (water.ts `installWaterFog`).
       fog: true,
     });
@@ -204,7 +203,7 @@ export class VentSmoke {
 
   /**
    * Stand one column on every site, replacing the last build: the sites the
-   * steam stands on at Low (ventPlume.ts `plumeSites`). Written once per
+   * chart's steam stands on (ventPlume.ts `plumeSites`). Written once per
    * terrain rebuild; nothing here runs per frame.
    */
   build(sites: readonly PlumeSite[], shade: ShadeFn | null = null): void {
@@ -242,9 +241,9 @@ export class VentSmoke {
   }
 
   /**
-   * Take the acoustic veil's shade (docs/ui-ux.md §4.5), as the steam does: a
-   * vent nobody is listening to goes as cold as the ground it stands on. On
-   * the veil's cadence, never per frame.
+   * Take the acoustic veil's shade (docs/ui-ux.md §4.5): a vent nobody is
+   * listening to goes as cold as the ground it stands on. On the veil's
+   * cadence, never per frame.
    */
   setShade(shade: ShadeFn | null): void {
     const veils = this.points.geometry.getAttribute('aSmokeVeil') as

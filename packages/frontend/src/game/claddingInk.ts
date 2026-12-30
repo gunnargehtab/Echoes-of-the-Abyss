@@ -26,7 +26,7 @@
  * authored saturation is read too (#2158, "Grey plate wears less of the
  * ink"): the second thing of a model's colour that survives the recolour.
  *
- * The owner accepted all three on 17 December 2026, at both qualities, on the
+ * The owner accepted all three on 17 December 2026, on the
  * named GPU's frames (#2154), so their eight numbers below are SPEC: each
  * section of Block 2b prints its own as a table, and claddingInk.test.ts
  * holds the tables and these constants together. The matte metal's joined them

@@ -69,7 +69,7 @@ hidden gameplay animals. Their deterministic motion reveals no occupancy. Existi
 Lampfry and Tetherjelly tells, fauna contacts and species-shaped stipples are unchanged;
 this limited art abstraction does not introduce silent creatures into the simulation.
 
-**The same eight live on the three skirmish maps**, at the High graphics quality alone
+**The same eight live on the three skirmish maps**
 ([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)). The licence is
 the crater's word for word, and [map-visuals.md](map-visuals.md) §8 is where they stand.
 Beside a real Drift it needs two lines more, both drawn from §4. No school swims in the

@@ -1,6 +1,9 @@
 /**
- * The High graphics quality's frame (docs/art-direction.md, "Two layers, two
- * laws"; docs/graphics-standards.md gate 6; #1801).
+ * The lit frame every match is drawn by (docs/art-direction.md, "Two layers, two
+ * laws"; docs/graphics-standards.md gate 6; #1801). It is the game's one graphics
+ * standard, and its name is High: a player could pick it over a plainer Low until
+ * 30 December 2026. The Rift's chart, behind the campaign board and on the
+ * flights to and from a mission, is not lit and never takes this path.
  *
  * The picture is two layers under two laws, so the frame is two passes of the
  * one scene, told apart by three's layers:
@@ -25,15 +28,14 @@
  *    light: the world's, occluded; the water's own, by what each pixel lost
  *    (waterMedium.ts); the sources' volumes; and the bloom. It grades the
  *    sum, runs the curve, and writes the world's depth, so the pass after it
- *    is hidden by the world as it is at Low. While an own blast lights the
- *    frame it is another program, which adds the blast's light and bends the
- *    world behind its front (blastLight.ts).
+ *    is hidden by the world. While an own blast lights the frame it is
+ *    another program, which adds the blast's light and bends the world behind
+ *    its front (blastLight.ts).
  * 5. **The tactical pass.** Everything else in the scene, drawn to the canvas
- *    exactly as the Low quality draws it: the same materials, the same
- *    per-material tone curve, the same fog. That is the law's "unchanged at
- *    both graphics qualities", kept by construction rather than by matching.
- *    A mark stands bare on the lit world: nothing is held under it (#1801,
- *    D2), so no pass before this one knows where a mark is.
+ *    unlit: its own materials, the per-material tone curve, and the fog that
+ *    mixes toward the water's colour. So the world's light never reaches a mark,
+ *    by construction. A mark stands bare on the lit world: nothing is held under
+ *    it (#1801, D2), so no pass before this one knows where a mark is.
  *
  * The lamp halo and the chromatic split follow on the canvas as they always
  * have (PerspectiveView `renderFrame`).
@@ -71,7 +73,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
-import { Biome, HIGH_GRAPHICS } from '@echoes/shared';
+import { Biome, HIGH_GRAPHICS, type PlanRect } from '@echoes/shared';
 import { BLAST_LIGHT_GLSL, BLAST_UNIFORMS } from './blastLight.ts';
 import type { BlastMatter } from './blastMatter.ts';
 import { BLOOM_THRESHOLD_GLSL, LightChain } from './highChain.ts';
@@ -83,11 +85,8 @@ import { BACKDROP_SPAN_M, HIGH_WORLD_FOG_SIGN, WATER_RAMP_GLSL } from './water.t
 import { WATER_MEDIUM_GLSL } from './waterMedium.ts';
 import { EXTERIOR_FADE_GLSL } from './worldBorder.ts';
 
-/** The layer the world pass draws: every renderable the High quality lights. */
+/** The layer the world pass draws: every renderable the world's light falls on. */
 export const WORLD_LAYER = 1;
-
-/** `on` while the frame is drawn by this path; `unavailable` says why it is not. */
-export type HighFrameState = 'off' | 'on' | `unavailable: ${string}`;
 
 const glsl = (value: number): string => {
   const text = value.toFixed(6);
@@ -130,7 +129,7 @@ const COMPOSITE_VERTEX = [
   'varying vec4 vFarPoint;',
   'void main() {',
   '  vUv = uv;',
-  // Before its perspective divide, as the Low backdrop passes it (water.ts).
+  // Before its perspective divide, as the chart's backdrop passes it (water.ts).
   '  vFarPoint = uInvViewProj * vec4( position.xy, 1.0, 1.0 );',
   '  gl_Position = vec4( position.xy, 0.0, 1.0 );',
   '}',
@@ -191,7 +190,7 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
     ],
   },
   // The water a pixel looks into: where there is ground, the water the ground
-  // stands in, and where there is none, the Low backdrop's reading of the ray
+  // stands in, and where there is none, the backdrop's reading of the ray
   // from the focus (water.ts `WaterBackdrop`). The wall under a map's edge is
   // none, whatever its depth (`openWaterSurface`).
   {
@@ -288,7 +287,7 @@ const compositeFragment = (blasts: boolean): string =>
 
 /** What the composite reads of the frame beside the world pass's target. */
 export interface HighFrameView {
-  /** The focus's depth in metres, as the Low backdrop is anchored (water.ts). */
+  /** The focus's depth in metres, as the chart's backdrop is anchored (water.ts). */
   focusDepthM: number;
   /** How far the water reaches this frame, world units; 0 where it hides nothing. */
   reachM: number;
@@ -311,7 +310,7 @@ function texel(r: number, g: number, b: number): DataTexture {
 }
 
 export class HighFrame {
-  private current: HighFrameState = 'off';
+  private drawing = false;
   private target: WebGLRenderTarget | null = null;
   /** No source, no scattered light; nothing hidden; and open water's hue
    * until a ground names its own. */
@@ -394,12 +393,9 @@ export class HighFrame {
     });
   }
 
-  get state(): HighFrameState {
-    return this.current;
-  }
-
+  /** Whether the frame is drawn by this path: a match's is, and the chart's is not. */
   get on(): boolean {
-    return this.current === 'on';
+    return this.drawing;
   }
 
   /** Bytes the targets hold: the world's samples, resolve and depth, and each later pass's (gate 6). */
@@ -426,13 +422,13 @@ export class HighFrame {
   }
 
   /**
-   * The mission's rectangle and how far its border is in (docs/world-map.md
-   * §7.4): past it the ground gives way to the water behind it. Strength 0 is
-   * a view with no border, which is every match drawn alone.
+   * A placed mission's rectangle (docs/world-map.md §7.4): past it the ground
+   * gives way to the water behind it. A match drawn alone sets none, and has no
+   * border.
    */
-  setBorder(rect: readonly number[], strength: number): void {
-    this.uniforms.uBorderRect.value = [...rect];
-    this.uniforms.uBorderStrength.value = strength;
+  setBorder({ x, y, widthM, heightM }: PlanRect): void {
+    this.uniforms.uBorderRect.value = [x, y, widthM, heightM];
+    this.uniforms.uBorderStrength.value = 1;
   }
 
   /** The world's own sources, as `volumeInstances` lays them out (worldLights.ts). */
@@ -441,22 +437,16 @@ export class HighFrame {
   }
 
   /**
-   * Turn the frame on for this renderer, after its capability check: a
-   * half-float target a display cannot render to leaves the frame on Low,
-   * with the reason in `state`.
+   * Turn the frame on for this renderer, and say whether it is: a display that
+   * cannot draw it (`refusal`) leaves it off.
    */
-  enable(renderer: WebGLRenderer): void {
-    if (this.on) return;
-    const reason = this.refusal(renderer);
-    if (reason !== null) {
-      this.current = `unavailable: ${reason}`;
-      return;
-    }
-    this.current = 'on';
+  enable(renderer: WebGLRenderer): boolean {
+    if (!this.drawing) this.drawing = this.refusal(renderer) === null;
+    return this.drawing;
   }
 
-  /** Back to Low, for any reason: the target goes, and so does a refusal. */
-  disable(reason?: string): void {
+  /** Off, for the chart or a lost context: the targets go. */
+  disable(): void {
     this.target?.depthTexture?.dispose();
     this.target?.dispose();
     this.target = null;
@@ -467,7 +457,7 @@ export class HighFrame {
     this.uniforms.tScatter.value = this.dark;
     this.uniforms.tOcclusion.value = this.open;
     this.uniforms.tBloom.value = this.dark;
-    this.current = reason === undefined ? 'off' : `unavailable: ${reason}`;
+    this.drawing = false;
   }
 
   dispose(): void {
@@ -485,7 +475,11 @@ export class HighFrame {
     this.quad.geometry.dispose();
   }
 
-  /** Why this display cannot draw High, or null where it can: asked before the frame is turned on. */
+  /**
+   * Why this display cannot draw the frame, or null where it can. A view asks
+   * before it mounts, and one that cannot is no view: the player is told so, as
+   * on a display with no WebGL (gate 6).
+   */
   refusal(renderer: WebGLRenderer): string | null {
     if (!renderer.extensions.has('EXT_color_buffer_float')) return 'no EXT_color_buffer_float';
     const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -690,7 +684,7 @@ export class HighFrame {
       renderer.autoClear = false;
       renderer.render(this.scene, this.camera);
 
-      // 5. The tactical layer, over it, as Low draws it.
+      // 5. The tactical layer, over it.
       this.marker?.('high-tactical');
       camera.layers.mask = mask;
       renderer.render(scene, camera);

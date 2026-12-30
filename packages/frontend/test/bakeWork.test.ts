@@ -40,9 +40,7 @@ function functionsMade(rows: number, pxPerCell: number): number {
   const seed = seabedSeed(terrain);
   const range = seabedRange(terrain);
   named = 0;
-  shadeSeabed(terrain, seed, range, { row0: 0, col0: 0, row1: rows - 1, col1: 3 }, [], {
-    pxPerCell,
-  });
+  shadeSeabed(terrain, seed, range, { row0: 0, col0: 0, row1: rows - 1, col1: 3 }, { pxPerCell });
   return named;
 }
 

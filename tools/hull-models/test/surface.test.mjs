@@ -1,6 +1,6 @@
 /**
  * surface.mjs draws a navy material's tiling relief, and the conn view reads
- * it at the High graphics quality (#1811). What a reader of the image relies
+ * it on an own hull (#1811). What a reader of the image relies
  * on: it tiles on both axes, since the client repeats it over a hull; level
  * ground is byte 128 in both slope channels, and a slope reads back as the
  * rise the pattern drew; no navy's table clips a slope; the draw is the same

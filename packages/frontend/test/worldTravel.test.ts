@@ -368,22 +368,6 @@ describe('the world behind the board (§7.6)', () => {
     }
   });
 
-  it('prepares the copies the chosen quality draws (#2378)', async () => {
-    const asked: boolean[] = [];
-    for (const graphicsQuality of ['low', 'high'] as const) {
-      saveSettings({ ...loadSettings(), graphicsQuality });
-      const board = await mountBackdrop({}, true, async (_region, _look, high) => {
-        asked.push(high);
-      });
-      try {
-        await board.update({ target: PILOT });
-      } finally {
-        await board.unmount();
-      }
-    }
-    assert.deepEqual(asked, [false, true]);
-  });
-
   it('cuts under reduced motion, and on a skip', async () => {
     saveSettings({ ...loadSettings(), reducedMotion: true });
     const reduced = await mountBackdrop();
@@ -426,9 +410,8 @@ describe('the world behind the board (§7.6)', () => {
     }
   });
 
-  it('takes a return where the session left it: the fade out, then the travel back (§7.6 step 4)', async () => {
-    // A session on the pilot, its fade all the way in, its camera wherever
-    // the player left it.
+  it('takes a return where the session left it: the ground gives way, then the travel back (§7.6 step 4)', async () => {
+    // A session on the pilot, its camera wherever the player left it.
     const gl = new HeadlessWebGLRenderer();
     const lent = worldView.acquire(
       PROLOGUE_SORROWGATE_HEADER.id,
@@ -449,10 +432,14 @@ describe('the world behind the board (§7.6)', () => {
       ceiling: Array.from(ground.ceiling),
     });
     view.applySnapshot(cannedSnapshot());
-    for (let ms = 0; ms <= 1_000; ms += 100) await frameAt(ms);
-    const left: CameraFrame = { xM: 1_200, yM: 2_600, distanceM: 1_800, yawDeg: 40, pitchDeg: 40 };
-    view.setFrame(left);
+    await frameAt(1_000);
+    view.setFrame(LEFT);
     const terrain = () => (view as unknown as { terrain: unknown }).terrain;
+    // The baseline's build, held until the test ends it. A build that fails gives
+    // way as one that stands does, and at once (worldOverview.test.ts).
+    let fail!: () => void;
+    const held = new Promise<never>((_, reject) => (fail = () => reject(new Error('no detail'))));
+    (view as unknown as { loadRegionDetail: () => Promise<never> }).loadRegionDetail = () => held;
 
     worldView.release(lent.claim, 'return');
     const board = await mountBackdrop();
@@ -460,24 +447,28 @@ describe('the world behind the board (§7.6)', () => {
       assert.equal(worldView.current === view, true, 'the same world, on the board');
       assert.equal(board.host.childNodes.length, 1, 'drawn behind it');
       await frameAt(1_001);
-      await frameAt(1_400);
-      sameFrame(view.frame, left, 1e-6);
-      assert.equal(view.borderSettled, false, 'the fade going out, where the session left it');
-      assert.equal(terrain() !== null, true, "over the session's ground");
-      await frameAt(1_802);
-      await frameAt(1_803);
-      assert.equal(view.borderSettled, true, 'out after 0.8 s');
-      await frameAt(3_050);
+      await frameAt(9_000);
+      sameFrame(view.frame, LEFT, 1e-6);
+      assert.equal(view.leavingGround, true, 'however long the board takes to stand');
+      fail();
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      // The frame the ground goes, then the one the travel's clock starts on.
+      await frameAt(9_001);
+      assert.equal(terrain() === null, true, "the session's ground gave way");
+      sameFrame(view.frame, LEFT, 1e-6);
+      await frameAt(9_002);
+      await frameAt(10_250);
       assert.ok(
-        view.frame.distanceM > left.distanceM && view.frame.distanceM < WORLD.BOARD_DOLLY_M,
+        view.frame.distanceM > LEFT.distanceM && view.frame.distanceM < WORLD.BOARD_DOLLY_M,
         `travelling back: ${view.frame.distanceM} m`
       );
-      await frameAt(4_400);
+      await frameAt(11_600);
       sameFrame(view.frame, boardFrame(SORROWGATE_REGION), 1e-6);
     } finally {
       await board.unmount();
     }
-    assert.equal(terrain() === null, true, 'the board let the ground go with the view');
   });
 
   /** A session on the pilot, left at `LEFT` and handed back for a return. */
@@ -565,7 +556,7 @@ describe('the world behind the board (§7.6)', () => {
     const later = await mountBackdrop();
     try {
       sameFrame(view.frame, boardFrame(SORROWGATE_REGION), 1e-6);
-      assert.equal(view.borderSettled, true, 'and the ramp landed');
+      assert.equal(view.leavingGround, false, 'and nothing left to give way');
     } finally {
       await later.unmount();
     }
@@ -646,6 +637,60 @@ describe('the world behind the board (§7.6)', () => {
     } finally {
       await board.unmount();
     }
+  });
+
+  it('asks a display of its own after one that can no longer draw a match (gate 6)', async () => {
+    const gl = new HeadlessWebGLRenderer();
+    const lent = worldView.acquire(
+      PROLOGUE_SORROWGATE_HEADER.id,
+      createHost(1280, 720) as unknown as HTMLElement,
+      { glRenderer: () => gl.asRenderer(), environment: gl.environment }
+    )!;
+    lent.view.setFrame(LEFT);
+    gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    // A lost context answers null to every parameter it is asked for.
+    gl.context.maxSamples = 0;
+    assert.equal(lent.view.drawsMatches, true, 'a context lost for now has refused nothing');
+    gl.context.maxSamples = 4;
+    gl.extensionNames.delete('EXT_color_buffer_float');
+    gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+    assert.equal(lent.view.drawsMatches, false);
+    // Return to port, which hands a view back as the session left it.
+    worldView.release(lent.claim, 'return');
+    const board = await mountBackdrop();
+    try {
+      assert.notEqual(worldView.current, lent.view, 'the refused view is not handed back');
+      assert.equal(gl.disposed, true, 'and its context is gone before the next is asked');
+      sameFrame(worldView.current!.frame, boardFrame(SORROWGATE_REGION), 1e-6);
+    } finally {
+      await board.unmount();
+    }
+  });
+
+  it('opens a launch where its travel ended, though the display failed under the board (§7.6)', async () => {
+    // The chart needs no lit frame, so the board says nothing of it and the
+    // travel runs. The session is lent a view of its own, whose camera has never
+    // moved, and a travelled one is not framed again.
+    const board = await mountBackdrop({}, true, () => Promise.resolve());
+    const spoilt = worldView.current;
+    board.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    board.gl.extensionNames.delete('EXT_color_buffer_float');
+    board.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+    await board.update({ target: PILOT });
+    await frameAt(1_000);
+    await frameAt(1_000 + WORLD.TRAVEL_S * 1000);
+    sameFrame(spoilt!.frame, HOME, 1e-6);
+
+    const gl = new HeadlessWebGLRenderer();
+    const lent = worldView.acquire(
+      PROLOGUE_SORROWGATE_HEADER.id,
+      createHost(1280, 720) as unknown as HTMLElement,
+      { glRenderer: () => gl.asRenderer(), environment: gl.environment }
+    )!;
+    await board.unmount();
+    assert.notEqual(lent.view, spoilt);
+    sameFrame(lent.view.frame, HOME, 1e-6);
+    worldView.release(lent.claim);
   });
 
   it('arrives at once where the device cannot draw the world', async () => {
@@ -1208,7 +1253,7 @@ describe("the region's preparation (§7.6 step 2)", () => {
     async () => {
       // Under node no model loads, so every prop the baseline ground stands
       // fails: a failure has to count as done, or a launch is held for good.
-      await prepareRegion(SORROWGATE_REGION, 'sorrowgate', true);
+      await prepareRegion(SORROWGATE_REGION, 'sorrowgate');
       await whenEnvTemplatesReady(
         [{ slug: 'env-no-such-prop', footprintM: 10, swayM: 0 }],
         'sorrowgate'

@@ -1,6 +1,6 @@
 /**
- * A navy's surface on a model's cladding, as the High graphics quality puts
- * it there, for inspect.html's lit table (#1811): the conn view's own shader
+ * A navy's surface on a model's cladding, as an own hull wears it in a
+ * match, for inspect.html's lit table (#1811): the conn view's own shader
  * patch and the scales the draw wrote, imported from packages/frontend rather
  * than written a second time.
  *

@@ -2,11 +2,10 @@
  * The path from the server's `Lost` to what the conn view shows (#2259,
  * docs/art-direction.md "UI FX"), on the real view.
  *
- * What it must hold: at High a lost hull or building whose model is drawn becomes one
- * wreck, from where it was, and is gone 2.2 s later; no hit's spray is thrown for it; a
- * flat sprite has nothing to keep and leaves; Low draws nothing for a loss, by the owner's
- * call; only the server's word starts any of it; and a wreck's programs are asked for with
- * its kind's first model, so a loss asks for none.
+ * What it must hold: a lost hull or building whose model is drawn becomes one wreck, from
+ * where it was, and is gone 2.2 s later; no hit's spray is thrown for it; a flat sprite has
+ * nothing to keep and leaves; only the server's word starts any of it; and a wreck's
+ * programs are asked for with its kind's first model, so a loss asks for none.
  *
  * The runner's model manifest is empty, so a committed model is handed to its handle as
  * the loader would hand it (collarAnchor.test.ts). The wreck's shape in time and the batch
@@ -53,7 +52,6 @@ interface Probe {
   hitParticles: number;
   wrecks: number;
   lossAt: { x: number; z: number; depthM: number } | null;
-  graphicsQuality: { drawn: 'low' | 'high' };
 }
 
 interface Handle {
@@ -71,15 +69,16 @@ interface Inside {
   camera: PerspectiveCamera;
 }
 
-async function template(key: RosterModelKey, high: boolean) {
+/** The player's own copy of a committed model. */
+async function template(key: RosterModelKey) {
   const bytes = readFileSync(new URL(`${slugFor(key)}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const raw = (await new GLTFLoader().parseAsync(buffer, '')).scene;
-  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, high);
+  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, true);
 }
 
-async function model(key: RosterModelKey, high: boolean): Promise<RosterModelInstance> {
-  return instantiate(await template(key, high));
+async function model(key: RosterModelKey): Promise<RosterModelInstance> {
+  return instantiate(await template(key));
 }
 
 describe('the conn view on a Lost', () => {
@@ -97,7 +96,7 @@ describe('the conn view on a Lost', () => {
     ).window.__perspectiveProbe();
 
   let gl = new HeadlessWebGLRenderer();
-  const boot = (quality: 'low' | 'high', parallelLinks = false) => {
+  const boot = (parallelLinks = false) => {
     clock = 1000;
     performance.now = () => clock;
     gl = new HeadlessWebGLRenderer();
@@ -109,13 +108,11 @@ describe('the conn view on a Lost', () => {
       () => gl.asRenderer(),
       gl.environment
     );
-    view.setGraphicsQuality(quality);
     view.setTerrain(cannedTerrain());
     view.setIdentity(0, Faction.Bathyarch);
     view.setActive(true);
     view.applySnapshot({ ...cannedSnapshot(300), selfEvents: [] });
     pumpAnimationFrames();
-    assert.equal(probe().graphicsQuality.drawn, quality);
     return view;
   };
 
@@ -162,10 +159,10 @@ describe('the conn view on a Lost', () => {
       (part) => part.visible && (part as Mesh).geometry.hasAttribute(LEFT_ATTRIBUTE)
     ).length;
 
-  it('keeps a lost hull’s model as one wreck at High, from where it was, for 2.2 s', async () => {
-    const view = boot('high');
+  it('keeps a lost hull’s model as one wreck, from where it was, for 2.2 s', async () => {
+    const view = boot();
     const { gone, snapshot } = withoutUnit(301, true);
-    const instance = await model(CAISSON, true);
+    const instance = await model(CAISSON);
     stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, instance);
     assert.equal(wreckParts(view), 0, 'a living hull is no wreck');
     const drawnAt = instance.root.position.clone();
@@ -203,7 +200,7 @@ describe('the conn view on a Lost', () => {
   it('sinks a hull lost at the foot of a worn cliff no lower than the ground drawn there', async () => {
     // The smooth ground a worn cliff is of stands metres off its mesh, which is what is drawn
     // and what a living hull is held over (#2453).
-    const view = boot('high');
+    const view = boot();
     view.setMap('ventfront-divide');
     const floor = cannedTerrain().floor.map((_, i) => (i % COLS < 8 ? 700 : 2600));
     view.setTerrain({
@@ -223,7 +220,7 @@ describe('the conn view on a Lost', () => {
     const alive = { ...canned, structures: [], ordnance: [], contacts: [], units, selfEvents: [] };
     view.applySnapshot(alive);
     const inside = view as unknown as Inside & { terrainGrid: HeightGrid };
-    const kind = await template(CAISSON, true);
+    const kind = await template(CAISSON);
     const instances = units.map(({ id }) => {
       const instance = instantiate(kind);
       stand(view, inside.unitHandles.get(id)!, instance, alive);
@@ -253,7 +250,7 @@ describe('the conn view on a Lost', () => {
   });
 
   it('asks for a wreck’s programs with its kind’s first model, and for none at the loss', async () => {
-    const view = boot('high', true);
+    const view = boot(true);
     gl.finishLinking();
     pumpAnimationFrames();
     const { gone, snapshot } = withoutUnit(301, true);
@@ -261,14 +258,14 @@ describe('the conn view on a Lost', () => {
     const cameraLayers = (view as unknown as Inside).camera.layers.mask;
     // The boot asked once already: a mask left on the world layer would only match itself below.
     assert.equal(cameraLayers, 1, 'the camera’s own layer, after the boot’s ask');
-    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON, true));
+    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON));
     assert.ok(gl.compiles.length > asked, 'the model’s arrival asks');
     // The world pass's own are asked for on the layer it draws: a program is keyed by the
     // lights its camera's layers see, and asked for with the canvas's work lights counted
     // it is one nothing draws, so the wreck's cladding linked in the loss's frame.
     const asks = gl.compileAsks.slice(asked);
     const world = asks.filter((ask) => ask.target);
-    assert.ok(world.length > 0, 'High asks for its target’s programs');
+    assert.ok(world.length > 0, 'the world pass asks for its target’s programs');
     for (const ask of world) assert.equal(ask.layers, 1 << WORLD_LAYER);
     const canvas = asks.filter((ask) => !ask.target);
     assert.ok(canvas.length > 0);
@@ -302,10 +299,10 @@ describe('the conn view on a Lost', () => {
   });
 
   it('keeps a lost building where it stands, and lets it go', async () => {
-    const view = boot('high');
+    const view = boot();
     const before = cannedSnapshot(301);
     const gone = before.structures[0]!;
-    const instance = await model(FOUNDRY, true);
+    const instance = await model(FOUNDRY);
     stand(view, (view as unknown as Inside).structureHandles.get(gone.id)!, instance);
     const stoodAt = instance.root.position.clone();
 
@@ -332,42 +329,8 @@ describe('the conn view on a Lost', () => {
     assert.equal(probe().wrecks, 0);
   });
 
-  it('draws nothing for a loss at Low, model or not, and still says where it was', async () => {
-    const view = boot('low');
-    const { gone, snapshot } = withoutUnit(301, true);
-    const instance = await model(CAISSON, false);
-    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, instance);
-    const drawn = (view as unknown as Inside).models.stats().instances;
-
-    view.applySnapshot(snapshot);
-    clock += 16;
-    pumpAnimationFrames();
-    assert.equal(probe().wrecks, 0, 'no wreck');
-    assert.equal(probe().hits, 0, 'no spray');
-    assert.equal(probe().hitParticles, 0, 'no bubbles');
-    assert.equal((view as unknown as Inside).models.stats().instances, drawn - 1, 'it has left');
-    const at = probe().lossAt;
-    assert.ok(at !== null);
-    assert.ok(Math.hypot(at.x - gone.x, at.z - gone.y) < 60, 'where the hull was');
-  });
-
-  it('lets a wreck go when the quality falls to Low under it', async () => {
-    const view = boot('high');
-    const { gone, snapshot } = withoutUnit(301, true);
-    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON, true));
-    view.applySnapshot(snapshot);
-    clock += 16;
-    pumpAnimationFrames();
-    assert.equal(probe().wrecks, 1);
-    view.setGraphicsQuality('low');
-    pumpAnimationFrames();
-    assert.equal(probe().graphicsQuality.drawn, 'low');
-    assert.equal(probe().wrecks, 0, 'Low draws none, one already going included');
-    assert.equal(wreckParts(view), 0);
-  });
-
-  it('lets a hull still drawn as its flat sprite leave, at High too', () => {
-    const view = boot('high');
+  it('lets a hull still drawn as its flat sprite leave', () => {
+    const view = boot();
     const { gone, snapshot } = withoutUnit(301, true);
     view.applySnapshot(snapshot);
     clock += 16;
@@ -380,9 +343,9 @@ describe('the conn view on a Lost', () => {
   });
 
   it('shows nothing for a hull that leaves the lists with no Lost', async () => {
-    const view = boot('high');
+    const view = boot();
     const { gone, snapshot } = withoutUnit(301, false);
-    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON, true));
+    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON));
     view.applySnapshot(snapshot);
     clock += 16;
     pumpAnimationFrames();
@@ -392,10 +355,10 @@ describe('the conn view on a Lost', () => {
   });
 
   it('does not keep a loss named a tick ago for a hull that leaves later', async () => {
-    const view = boot('high');
+    const view = boot();
     const before = cannedSnapshot(301);
     const named = before.units[0]!;
-    stand(view, (view as unknown as Inside).unitHandles.get(named.id)!, await model(CAISSON, true));
+    stand(view, (view as unknown as Inside).unitHandles.get(named.id)!, await model(CAISSON));
     // The event comes while the hull is still listed: nothing has left yet.
     view.applySnapshot({
       ...before,
@@ -415,9 +378,9 @@ describe('the conn view on a Lost', () => {
   });
 
   it('forgets its wrecks and where the last loss was with the match', async () => {
-    const view = boot('high');
+    const view = boot();
     const { gone, snapshot } = withoutUnit(301, true);
-    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON, true));
+    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON));
     view.applySnapshot(snapshot);
     clock += 16;
     pumpAnimationFrames();

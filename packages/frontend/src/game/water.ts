@@ -53,9 +53,8 @@ import {
   Vector4,
   type Material,
 } from 'three';
-import { DEPTH, HIGH_GRAPHICS, LID, THERMOCLINE } from '@echoes/shared';
+import { DEPTH, HIGH_GRAPHICS, LID, THERMOCLINE, type PlanRect } from '@echoes/shared';
 import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
-import { DREAM_LOOP, dreamSnowNear } from './dreamLoop.ts';
 import { EXTERIOR_FADE_GLSL } from './worldBorder.ts';
 
 // -------------------------------------------------------------- the ramp
@@ -104,7 +103,7 @@ const WATER_RAMP: readonly WaterStop[] = [
 ];
 
 /** The ramp's depths, for a reader that carries its stops somewhere else
- * (waterMedium.ts, the High graphics quality's scene-referred levels). */
+ * (waterMedium.ts, the lit frame's scene-referred levels). */
 export const WATER_RAMP_DEPTHS_M: readonly number[] = WATER_RAMP.map((stop) => stop.depthM);
 
 /** The renderer's working space is linear (`outputColorSpace = SRGBColorSpace`
@@ -292,7 +291,7 @@ export function waterTransmittance(distanceM: number, reachM: number): number {
 }
 
 /**
- * The water over a floor, at the High graphics quality — SPEC since
+ * The water over a floor — SPEC since
  * 17 December 2026 (#2175), development-only (docs/art-direction.md, "The
  * crater from above"; #1891).
  *
@@ -407,7 +406,7 @@ export function installWaterFog(): void {
     // luminance" now governs the air between the camera and the ground as well
     // as the ground itself.
     //
-    // The High graphics quality's world pass asks for the other half
+    // The lit frame's world pass asks for the other half
     // (highFrame.ts): `fogColor`, which the ramp left unused, carries a
     // negative red as its sign. There the fragment only loses light to the
     // swim, and an opaque one writes what survives into alpha, so the pass
@@ -446,7 +445,7 @@ export function installWaterFog(): void {
 
 /**
  * Blend a world-pass draw by its coverage as a constant, so the water still
- * reaches what it covers (#1832). Under High the composite adds the water by
+ * reaches what it covers (#1832). The composite adds the water by
  * what alpha lost (highFrame.ts), and a draw blended the usual way writes its
  * coverage there, never what of it survived the swim: the water took a glass
  * roof's share of the pixel and the composite gave none of it back.
@@ -481,7 +480,7 @@ export function blendSwimByCoverage(material: Material, coverage: number | null)
 /**
  * Let the fog chunk only take light from an *additive* draw. Every fogged
  * material drawn on the canvas with `AdditiveBlending` owes this call, or the
- * opt-out the embers take (`waterTransmittance`). The High world pass owes
+ * opt-out the embers take (`waterTransmittance`). The world pass owes
  * nothing: its half of the chunk only takes light from any draw.
  *
  * Mixed toward the water, an additive fragment adds the water's colour to
@@ -496,7 +495,7 @@ export function swimAsLight(material: Material): void {
 }
 
 /**
- * The sign the High world pass sets on `scene.fog.color` while it draws
+ * The sign the lit world pass sets on `scene.fog.color` while it draws
  * (`installWaterFog`): any negative red. Its green carries the column's
  * density beside it. The pass restores the colour after.
  */
@@ -594,16 +593,6 @@ export class WaterBackdrop {
     // space says nothing about where it lands.
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -1;
-  }
-
-  /**
-   * The focus depth the backdrop is anchored to, as the uniform object itself:
-   * a placed mission's exterior fades to the colour this quad draws behind it
-   * (worldBorder.ts), and sharing the object rather than copying its value is
-   * what keeps the two from ever reading different frames.
-   */
-  get focusDepthUniform(): { value: number } {
-    return this.uniforms.uFocusDepthM;
   }
 
   update(camera: PerspectiveCamera, focusDepthM: number): void {
@@ -787,9 +776,9 @@ export class MarineSnow {
     uSizePx: { value: new Vector2(1, 3.5) },
     uGain: { value: SNOW_GAIN },
     /**
-     * A placed mission's rectangle and how far its border fade has ramped in
+     * A placed mission's rectangle, and whether the view has one
      * (worldBorder.ts): the snow is water, and §7.4 fades exterior water as it
-     * fades exterior ground. Strength 0 — every view but the pilot's — leaves
+     * fades exterior ground. Strength 0, for a view with no border, leaves
      * every mote as it was.
      */
     uBorderRect: { value: new Vector4(0, 0, 0, 0) },
@@ -803,7 +792,6 @@ export class MarineSnow {
 
   constructor(
     count: number = MARINE_SNOW_COUNT,
-    private readonly dreamStudy = DREAM_LOOP,
     private readonly profile: SnowProfile = SNOW_FAR
   ) {
     this.count = count;
@@ -915,13 +903,12 @@ export class MarineSnow {
     this.points.renderOrder = 2;
   }
 
-  /** A placed mission's border, in plan metres, and its fade's ramp (0 is none). */
-  setBorder(
-    rect: { x: number; y: number; widthM: number; heightM: number },
-    strength: number
-  ): void {
-    this.uniforms.uBorderRect.value.set(rect.x, rect.y, rect.widthM, rect.heightM);
-    this.uniforms.uBorderStrength.value = strength;
+  /** A placed mission's border, in plan metres, past which the motes fade; null is none. */
+  setBorder(rect: PlanRect | null): void {
+    this.uniforms.uBorderStrength.value = rect === null ? 0 : 1;
+    if (rect !== null) {
+      this.uniforms.uBorderRect.value.set(rect.x, rect.y, rect.widthM, rect.heightM);
+    }
   }
 
   /** Reduced motion (docs/ui-ux.md §11) stops the sink and keeps the cloud:
@@ -974,18 +961,13 @@ export class MarineSnow {
     // The eye's height above the surface, in metres of column, is how far
     // out of the water the camera has climbed — see `SNOW_FADE_FROM_M`.
     const aboveM = Math.max(0, eye.y) / DEPTH_VISUAL_M_PER_M;
-    const near = this.dreamStudy
-      ? dreamSnowNear(aboveM)
-      : 1 - smoothstepAt(profile.fadeFromM, profile.fadeToM, aboveM);
+    const near = 1 - smoothstepAt(profile.fadeFromM, profile.fadeToM, aboveM);
     this.uniforms.uStrength.value = near * Math.min(1, Math.max(0, strength));
     this.uniforms.uReachM.value = reachM;
-    this.uniforms.uPixelScale.value = (this.dreamStudy ? 4.5 : SNOW_MOTE_M) * projectionScalePx;
+    this.uniforms.uPixelScale.value = SNOW_MOTE_M * projectionScalePx;
     // `gl_PointSize` is device pixels, so the clamp is too — a mote must not
     // shrink to a sub-pixel flicker on a 3× phone screen.
-    this.uniforms.uSizePx.value.set(
-      profile.minPx * pixelRatio,
-      (this.dreamStudy ? 4 : profile.maxPx) * pixelRatio
-    );
+    this.uniforms.uSizePx.value.set(profile.minPx * pixelRatio, profile.maxPx * pixelRatio);
     this.points.visible = strength > 0 && near > 0.002;
   }
 
