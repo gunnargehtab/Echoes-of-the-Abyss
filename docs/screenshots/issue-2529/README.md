@@ -24,8 +24,8 @@ under the pointer.
 
 - **The UI scale changes none of it.** Each row reads the same at 75 % and at 200 %, since the port's
   screens do not take the scale.
-- **A pointer that never moved** moved the board four times in eight frames before, at the worst edge
-  of each window.
+- **A pointer that never moved** moved the board four times or more in eight frames before, at the
+  worst edge of each window.
 - **The body is as tall as it was with *Radicals* lit**, whose line is the longest. That is the
   cost: 41 px more of it at 1,440 × 900, empty while a shorter line is lit.
 - **The board still fits its window** from 1,280 × 720 up ([ui-ux.md](../../ui-ux.md) §12.5):
