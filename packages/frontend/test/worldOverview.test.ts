@@ -592,14 +592,13 @@ describe('programs linked off the frame (#1495)', () => {
       const { view, gl } = await mountPilot(false);
       gl.extensionNames.add('KHR_parallel_shader_compile');
       let frames = gl.ledger.frames;
+      // The view's own scene. The match's first blast has programs asked for too
+      // (ownBlast.test.ts).
+      const asked = () => gl.compiles.filter((scene) => scene === gl.lastScene).length;
       view.setTerrain(sorrowgate());
       // Once for the canvas and once for the world pass's target: a program is
       // keyed by where it draws.
-      assert.equal(gl.compiles.length, 2, 'the ground asks for its programs');
-      assert.ok(
-        gl.compiles.every((scene) => scene === gl.lastScene),
-        "the view's own scene"
-      );
+      assert.equal(asked(), 2, 'the ground asks for its programs');
       assert.equal(linking(view), true);
       clock += 16;
       pumpAnimationFrames(3);
@@ -611,7 +610,7 @@ describe('programs linked off the frame (#1495)', () => {
 
       // The session's force: its handles and hulls are new to the scene too.
       view.applySnapshot(cannedSnapshot());
-      assert.equal(gl.compiles.length, 4, 'the force asks for its own');
+      assert.equal(asked(), 4, 'the force asks for its own');
       frames = gl.ledger.frames;
       pumpAnimationFrames();
       assert.equal(gl.ledger.frames, frames, 'held again');
@@ -624,8 +623,9 @@ describe('programs linked off the frame (#1495)', () => {
       assert.equal(gl.ledger.frames, frames + 1, 'drawn past it, waiting in the draw');
 
       // A snapshot that adds nothing asks for nothing.
+      const all = gl.compiles.length;
       view.applySnapshot(cannedSnapshot());
-      assert.equal(gl.compiles.length, 4);
+      assert.equal(gl.compiles.length, all);
     } finally {
       performance.now = realNow;
     }
@@ -640,10 +640,14 @@ describe('programs linked off the frame (#1495)', () => {
     assert.equal(gl.ledger.frames, frames, 'held');
     // Every material the hold waits on, disposed before its link finished:
     // none has a program left to ask.
-    gl.compiles[0]!.traverse((object) => {
-      const material = (object as { material?: Material | Material[] }).material;
-      for (const m of Array.isArray(material) ? material : material ? [material] : []) m.dispose();
-    });
+    for (const scene of gl.compiles) {
+      scene.traverse((object) => {
+        const material = (object as { material?: Material | Material[] }).material;
+        for (const m of Array.isArray(material) ? material : material ? [material] : []) {
+          m.dispose();
+        }
+      });
+    }
     pumpAnimationFrames();
     assert.equal(gl.ledger.frames, frames + 1, 'drawn: nothing left to wait for');
   });
