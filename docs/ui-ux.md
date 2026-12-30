@@ -805,14 +805,15 @@ on a card, not on `MENU`, not on the space between the cards and not on the scop
 the water behind them is one nobody aimed. The water beside `MENU` is the player's (§2) and
 takes the order. On the scope a click is the left button's, and moves the view: a place there
 has no depth to give a move, and a move reads its depth off the click. The press decides, so one
-that begins on the console gives nothing wherever it ends. A right drag that begins there still
-turns the camera, as one from the water does.
+that begins on the console gives nothing wherever it ends, and holding `Alt` over the console
+previews nothing (§8). A right drag that begins there still turns the camera, as one from the
+water does.
 
-The browser's own menu is held back over the water and the strip, and for a right press that
-began on the water, wherever it ends (#2370). A right drag turns the camera and can end over a
-panel, where Windows asks for that menu as the button comes up. Held back over the whole
-screen, it took with it copying a room code, an order or a log entry (§10) by the mouse; not
-held at all, it would open over the match.
+The browser's own menu is held back over the water, the console and the strip, and for a right
+press that began on the water or the console, wherever it ends (#2370). A right drag turns the camera
+and can end over a panel, where Windows asks for that menu as the button comes up. Held back
+over the whole screen, it took with it copying a room code, an order or a log entry (§10) by the
+mouse; not held at all, it would open over the match.
 
 **Independent rise and dive (#1694).** Keeping depth only on the camera's focus is the
 smaller control scheme, but makes looking and commanding inseparable. The chosen first

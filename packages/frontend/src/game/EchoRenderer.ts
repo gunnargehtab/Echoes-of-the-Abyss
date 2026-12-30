@@ -12931,7 +12931,8 @@ export class EchoRenderer {
    * and never crushes: following the floor stops where the ground falls past a
    * hull's rating (docs/systems-depth.md §2). So over a floor below a selected
    * hull's rating the mark is a depth that hull will not reach, and
-   * `stopsShort` is what says so. Null off the water or before a conn view.
+   * `stopsShort` is what says so. Null off the water, as the console is (§9,
+   * #2375), or before a conn view.
    */
   private clickPreview(selected: readonly OwnUnit[]): {
     depthM: number;
@@ -12945,6 +12946,7 @@ export class EchoRenderer {
   } | null {
     const lead = selected[0];
     const terrain = this.terrain;
+    if (this.overConsole(this.pointerClient.x, this.pointerClient.y)) return null;
     const water = this.screenToWater(this.pointerClient.x, this.pointerClient.y);
     if (lead === undefined || terrain === null || water === null) return null;
     const cell = this.terrainCell(water.x, water.y);

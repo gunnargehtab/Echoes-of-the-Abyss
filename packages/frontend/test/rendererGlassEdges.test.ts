@@ -73,7 +73,8 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     pointerClient: { x: number; y: number };
     pressBarButton(x: number, y: number): boolean;
     cancelGesture(): void;
-    clickPreview(): object | null;
+    clickPreview(selected?: readonly unknown[]): object | null;
+    selectedUnits(): readonly unknown[];
     previewPing: boolean;
     ribbonReadout: Text;
     readoutCapsule: Rect | null;
@@ -356,6 +357,18 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
               const sent = said().slice(before);
               assert.deepEqual(sent, [], `${at}: ${name}, ${JSON.stringify(keys)}`);
             }
+          }
+          // §8's Alt preview prices the click under the cursor, so where there is
+          // no click to give there is nothing to price.
+          const priced = (px: number, py: number) => {
+            send('pointermove', px, py, 0);
+            return chart.clickPreview(chart.selectedUnits());
+          };
+          if (held === 11) {
+            for (const [name, px, py] of points) {
+              assert.equal(priced(px, py), null, `${at}: ${name}, priced`);
+            }
+            assert.notEqual(priced(...water), null, `${at}: the water beside MENU, priced`);
           }
           // The water beside MENU is the player's, and still takes the order.
           click(...water);
