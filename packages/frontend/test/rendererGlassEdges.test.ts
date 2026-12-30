@@ -60,6 +60,10 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     navigating: boolean;
     marquee: object | null;
     barButtons: Button[];
+    fleetButtons: Button[];
+    yardButtons: Button[];
+    minimapRect(): { x: number; y: number; size: number };
+    sectionRect(): { x: number; y: number; size: number } | null;
     barTexts: Text[];
     barCapTexts: Text[];
     barGraphics: Graphics;
@@ -85,8 +89,14 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   const NARROW = 1440;
   const WIDE = 1920;
 
-  async function match(width: number, faction = Faction.Bathyarch, five = false, study = false) {
-    const world = await boot({ width, controlsStudy: study });
+  async function match(
+    width: number,
+    faction = Faction.Bathyarch,
+    five = false,
+    study = false,
+    studySlice = false
+  ) {
+    const world = await boot({ width, controlsStudy: study, studySlice });
     world.chart.setIdentity(0, faction);
     world.chart.applySnapshot(cannedSnapshot(301));
     const chart = chartOf(world);
@@ -254,6 +264,117 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         // The console's own dead space is still the console's.
         assert.ok(press(width / 2, 899), 'the foot under the blocks');
         assert.equal(page(), `units ${StructureKind.Foundry}`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('gives no order for a right click on the console, and one for a click beside it', async () => {
+    // docs/ui-ux.md §9, "A right click on the console gives no order" (#2375):
+    // only the left button asked whose the point was, so a right click on a cell
+    // sent the hull in hand to the water drawn behind the glass.
+    for (const [width, scale, study] of [
+      [WIDE, 1, false],
+      [NARROW, 1, false],
+      [WIDE, 1.5, false],
+      [WIDE, 1, true],
+    ] as const) {
+      const world = await match(width * scale, Faction.Bathyarch, false, study, study);
+      try {
+        world.app.resize(width * scale, 900 * scale);
+        world.chart.setUiScale(scale);
+        world.frame(1);
+        const chart = chartOf(world);
+        const canvas = world.app.canvas;
+        const said = () => world.log.names();
+        const send = (type: string, x: number, y: number, buttons: number, keys: object = {}) =>
+          canvas.dispatch(type, {
+            button: type === 'pointermove' ? -1 : 2,
+            buttons,
+            pointerId: 1,
+            pointerType: 'mouse',
+            clientX: x * scale,
+            clientY: y * scale,
+            shiftKey: false,
+            ctrlKey: false,
+            metaKey: false,
+            ...keys,
+          });
+        const click = (x: number, y: number, keys: object = {}) => {
+          send('pointerdown', x, y, 2, keys);
+          send('pointerup', x, y, 0, keys);
+        };
+        const top = chart.hudHeight() - CONSOLE_HEIGHT;
+        const at = `${width} at ${scale}${study ? ', the study' : ''}`;
+
+        // Every control of the console, on each page of the command card, and
+        // the points no control is on: the scope, its rim and the bare foot.
+        const scope = chart.minimapRect();
+        const points: Array<[string, number, number]> = [
+          ['the scope', scope.x + scope.size / 2, scope.y + scope.size / 2],
+          ['the scope\u2019s corner', scope.x + 1, scope.y + 1],
+          ['the foot', width / 2, 899],
+          ['the console\u2019s top edge', width / 2, top],
+        ];
+        const section = chart.sectionRect();
+        assert.equal(section !== null, study, `${at}: the premise, a section in the study alone`);
+        if (section !== null) {
+          points.push(['the section', section.x + section.size / 2, section.y + section.size / 2]);
+        }
+        for (const tab of ['squad', 'build', 'units']) {
+          chart.activeTab = tab;
+          world.frame(1);
+          for (const list of [chart.barButtons, chart.fleetButtons, chart.yardButtons]) {
+            for (const { label, x, y, w, h } of list) {
+              points.push([`${tab}: ${label}`, x + w / 2, y + h / 2]);
+            }
+          }
+        }
+        assert.ok(
+          points.some(([name]) => name.endsWith('MENU')),
+          `${at}: MENU is among them`
+        );
+        assert.ok(points.length > 20, `${at}: ${points.length} points`);
+
+        const { x, y } = row(world).menu.button;
+        const water = [x - 12, y + 20] as const;
+        // A hull in hand, then a yard: its rally point is a right click too. The
+        // hull's order beside MENU is an attack where a contact is in reach there.
+        for (const [held, order] of [
+          [11, /\bon(Move|Attack)Order\b/],
+          [21, /\bonRallyOrder\b/],
+        ] as const) {
+          chart.selected.clear();
+          chart.selected.add(held);
+          chart.onSelectionChanged();
+          world.frame(1);
+          const before = said().length;
+          for (const [name, px, py] of points) {
+            for (const keys of [{}, { shiftKey: true }, { ctrlKey: true }]) {
+              click(px, py, keys);
+              const sent = said().slice(before);
+              assert.deepEqual(sent, [], `${at}: ${name}, ${JSON.stringify(keys)}`);
+            }
+          }
+          // The water beside MENU is the player's, and still takes the order.
+          click(...water);
+          assert.match(said().slice(before).join(' '), order, `${at}: beside MENU`);
+        }
+
+        // The press decides whose the click is, wherever inside the slop it ends.
+        const given = said().length;
+        send('pointerdown', x + 1, y + 20, 2);
+        send('pointerup', x - 2, y + 20, 0);
+        assert.equal(said().length, given, `${at}: pressed on MENU, let go beside it`);
+        // And a right drag that begins on the console is still the camera's.
+        const yaw = () => world.conn.frame.yawDeg;
+        const from = yaw();
+        send('pointerdown', width / 2, 899, 2);
+        send('pointermove', width / 2 + 60, 899, 2);
+        assert.notEqual(yaw(), from, `${at}: a right drag from the console orbits`);
+        send('pointerup', width / 2 + 60, 899, 0);
+        assert.equal(said().length, given, `${at}: and gives no order`);
       } finally {
         world.teardown();
       }

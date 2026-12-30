@@ -4224,8 +4224,8 @@ export class EchoRenderer {
         beginChord(e);
         return;
       }
-      // The sonar scope and the command bar swallow presses before any world
-      // interpretation happens.
+      // The sonar scope and the command bar swallow a left press before any world
+      // interpretation happens. A right press on them is only a camera drag, below.
       if (e.button === 0 && this.pressMinimap(e.clientX, e.clientY)) {
         minimapDrag = true;
         minimapPress = { x: e.clientX, y: e.clientY };
@@ -4270,6 +4270,10 @@ export class EchoRenderer {
       }
 
       if (e.button === 2) {
+        // On the console the click is not the water's behind the glass, and the
+        // console has no use for it: no order (docs/ui-ux.md §9, #2375). The
+        // press waits all the same, since a drag from there turns the camera.
+        if (this.overConsole(e.clientX, e.clientY)) return;
         // Shift queues the order behind whatever the unit is already doing,
         // and Ctrl makes it the launch. Both are read here, at the press.
         pendingRight = {
