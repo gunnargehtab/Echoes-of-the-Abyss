@@ -176,7 +176,8 @@ const STRUCK_S = 1;
 /**
  * How far ahead of the snapshot a stroke of the bells is placed, seconds. A toll goes on for
  * seconds after the snapshot that told of it, and what is not yet placed can be dropped
- * when the picture stops.
+ * when the picture stops, and moved when the camera does. What is placed is neither, so a
+ * stroke just after the camera moves can still be where it was.
  */
 const TOLL_HORIZON_S = 0.3;
 

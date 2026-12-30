@@ -188,7 +188,7 @@ A plateau's bells are own noise, and own noise is no contact, so in [mission-con
 | **A walk that has returned altered** | One for each row that had turned, in the order they turned, half to three quarters of a second apart. Five rows is five strokes, and how many there are is what it cost |
 | **The act** | Every bell at once, and more than one bell: 3 dB over it, and not seven times it (§5) |
 
-**Every bell is the same bell**, on one note with a minor third over it, and it dies away in about two seconds. The rows are not told apart by pitch: a run of falling notes is the Lid's *dive* and a rising one is owed to *rise*. They stand on their own sides of the picture, each where its row is drawn as it is struck, since the player looks round while a toll goes on (§3), and duller the farther off, never under half of what one is beside the ear. The waits are drawn, since a beat is the Consortium's (§8).
+**Every bell is the same bell**, on one note with a minor third over it, and it dies away in about two seconds. The rows are not told apart by pitch: a run of falling notes is the Lid's *dive* and a rising one is owed to *rise*. They stand on their own sides of the picture, each where its row is drawn as its turn comes, since the player looks round while a toll goes on (§3), and duller the farther off, never under half of what one is beside the ear. The waits are drawn, since a beat is the Consortium's (§8).
 
 **It is told and not worked out.** The log has a row with the count in it and what it was for ([ui-ux.md](ui-ux.md) §5). It says nothing of the hull that stalled the walk.
 
