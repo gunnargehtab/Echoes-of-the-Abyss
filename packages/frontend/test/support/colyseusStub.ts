@@ -137,6 +137,14 @@ export class StubPlayers {
     return player;
   }
 
+  /**
+   * Take a seat out of the roster and announce nothing yet: the decoder has a
+   * whole patch in the state before the first of its callbacks runs.
+   */
+  decodeRemoval(key: string): void {
+    this.items.delete(key);
+  }
+
   remove(key: string): void {
     const player = this.items.get(key);
     if (player === undefined) return;

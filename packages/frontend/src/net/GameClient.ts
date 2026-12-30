@@ -77,6 +77,13 @@ export interface LobbyView {
   mapId: string;
   /** -1 until a match resolves, and after one that left nobody standing. */
   winnerSlot: number;
+  /**
+   * Who held `winnerSlot` when the result came, kept after they leave: a seat
+   * empties the moment its commander goes, and who won does not change with it
+   * (#2442). Null while nobody has won, and for a client that never saw the
+   * winner seated, which is one that reloaded after they had gone.
+   */
+  winner: LobbyPlayerView | null;
   players: LobbyPlayerView[];
 }
 
@@ -388,6 +395,9 @@ export class GameClient {
     room: MatchRoom;
     listener: (state: MatchLobbyState) => void;
   } | null = null;
+  /** `LobbyView.winner`, and the roster of the view before, which `pushLobby` finds it in. */
+  private winner: LobbyPlayerView | null = null;
+  private lastRoster: readonly LobbyPlayerView[] = [];
 
   /**
    * `client` is a seam with exactly one non-default caller: the headless
@@ -814,10 +824,20 @@ export class GameClient {
     });
     players.sort((a, b) => a.slot - b.slot);
 
+    // The roster before this one as well, because a winner who leaves at once
+    // can be gone in the same patch that says they won.
+    const winnerSlot = state.winnerSlot ?? -1;
+    if (this.winner?.slot !== winnerSlot) {
+      const won = (player: LobbyPlayerView): boolean => player.slot === winnerSlot;
+      this.winner = players.find(won) ?? this.lastRoster.find(won) ?? null;
+    }
+    this.lastRoster = players;
+
     this.handlers.onLobby({
       phase: state.phase ?? MatchPhase.Lobby,
       mapId: state.mapId ?? '',
-      winnerSlot: state.winnerSlot ?? -1,
+      winnerSlot,
+      winner: this.winner,
       players,
     });
   }
