@@ -11,7 +11,7 @@ import {
   type StubGainNode,
   type StubStereoPannerNode,
 } from './support/headlessAudio.ts';
-import { playCrossing } from '../src/audio/crossing.ts';
+import { CROSSING_FLOOR_HZ, playCrossing } from '../src/audio/crossing.ts';
 
 const AT = 2;
 
@@ -28,11 +28,13 @@ function whoomp() {
       const noise = node as unknown as StubBufferSourceNode;
       const filter = noise.outputs[0] as unknown as StubBiquadFilterNode;
       const level = filter.outputs[0] as unknown as StubGainNode;
-      const ear = level.outputs[0] as unknown as StubStereoPannerNode;
+      const floor = level.outputs[0] as unknown as StubBiquadFilterNode;
+      const ear = floor.outputs[0] as unknown as StubStereoPannerNode;
       const { writes } = level.gain;
       const peak = Math.max(...writes.map(({ value }) => value));
       return {
         side: ear.pan.value,
+        floor,
         hz: filter.frequency.writes.map(({ value }) => value),
         peak,
         fullS: writes.find(({ value }) => value === peak)!.at - AT,
@@ -48,7 +50,14 @@ describe('the sound of crossing the layer (§9)', () => {
     assert.ok(parts.length > 0, 'the premise');
     for (const { hz } of parts) {
       assert.equal(new Set(hz).size, 1, `a part of it slides: ${hz}`);
-      assert.ok(hz[0]! > 160, `${hz[0]} Hz is in the contacts' band (§10)`);
+    }
+  });
+
+  it('is cut where the contacts’ band ends, and not only centred over it (§10)', () => {
+    assert.ok(CROSSING_FLOOR_HZ > 160, `cut under ${CROSSING_FLOOR_HZ} Hz`);
+    for (const { floor } of whoomp().parts) {
+      assert.equal(floor.type, 'highpass');
+      assert.equal(floor.frequency.value, CROSSING_FLOOR_HZ);
     }
   });
 

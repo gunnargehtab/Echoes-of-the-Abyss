@@ -403,15 +403,15 @@ is deader than the table asks, and is left for whoever listens to those families
 
 The table's last row is a depth and not a place, and what it says of crossing had no sound (#2463). The thermocline stands at 1,200 m, and it decides who can hear a hull at all ([systems-depth.md](systems-depth.md) §1).
 
-**It is a *whoomp***: water closing round the hull, swelling for a seventh of a second and gone in about one. A blow, a loss and a charge strike, and this has no edge to it, which is how it is told from them. It is all round, each ear with noise of its own, because it is the water the hull is in that changed. No part of it is in the contacts' band.
+**It is a *whoomp***: water closing round the hull, swelling for a seventh of a second and gone in about one. A blow, a loss and a charge strike, and this has no edge to it, which is how it is told from them. It is all round, each ear with noise of its own, because it is the water the hull is in that changed. It is cut below 220 Hz, which leaves less than a hundredth of it in the contacts' band.
 
 **It is the same down and up**, and no part of it slides: falling is the Lid's *dive* and rising is owed to *rise* (§4). The depth readout says which it was.
 
 **It is the hull in hand's, and no other's**: the one whose depth the readout gives ([ui-ux.md](ui-ux.md) §8). In nine counted matches (#2463) hulls that are not harvesters crossed 308 times, nearly all of them the Directorate's, and a sound for each would be a noise about depths nobody was reading. So a group that crosses together is one sound, and with nothing in hand there is none. A hull picked up on the far side has not crossed, nor has one that was carried across aboard another. One that crosses while the last is still sounding is the same crossing, for a player going through a group hull by hull.
 
-**A hull that holds the layer is heard once.** It is told as it passes 1,200 m, and not again until it has been out of the duct, 1,100 to 1,300 m. One that turns back inside the duct is told as it leaves by the side it came in on, so the last crossing heard is always the one that put a hull where it is.
+**A hull that holds the layer is heard once.** It is told as it passes 1,200 m, and not again until it has been out of the duct, 1,100 to 1,300 m. One that turns back inside the duct is told as it leaves by the side it came in on, so for a hull that is out of the duct the last crossing heard is the one that put it there.
 
-It is an own cue (§13), and the water standing back for it and coming up again is half of what it says. It stands two decibels under a blow and four over the plant of a dive, which is 72 SIG (§12).
+It is an own cue (§13), and the water standing back for it and coming up again is half of what it says. It stands two decibels under a blow and three over the plant of a dive, which is 72 SIG (§12).
 
 ### The water itself
 
@@ -849,7 +849,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | And with the force running silent | -28 | -24.0, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
 | A creature turning, and eight of them roused with the force running silent | | -21.3, -13.8 |
-| The hull in hand crossing the layer, and over a dive's plant | | -22.1, -21.4 |
+| The hull in hand crossing the layer, a dive's plant, and the two together | | -22.1, -25.1, -21.5 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | A storm gathering on a hull, its first five seconds and its last | -32, -31 | -23, -27 |
@@ -1033,9 +1033,9 @@ directly: `EchoSnapshot.exposure` says how well the player is currently seen, an
 lit, was hit, ran out of work, was lost. All of it is resolved information about the player's own
 units, so it leaks nothing, and the alternative was guessing. A SIG jump could be a broken
 silence, a discharge or a descent; "am I being pinged" cannot be read off own-SIG at all,
-and §5's cue is far too loud to fire on a guess. Three things are worked out by the client all
-the same, the corridor, the vent or storm on a hull and an own charge going off, and what makes them no
-guess is below.
+and §5's cue is far too loud to fire on a guess. Four things are worked out by the client all
+the same, the corridor, the vent or storm on a hull, an own charge going off and the hull in hand crossing
+the layer, and what makes them no guess is below.
 
 **A blow on the hull is audible once per engagement.** The `Damaged` event fires for
 violence only — a gun, ordnance, a creature — never for crush attrition or the shallow

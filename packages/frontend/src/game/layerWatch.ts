@@ -23,8 +23,8 @@ export class LayerWatch {
    * It is counted across at 1,200 m, and not again until it has been out of the duct: a
    * hull holding the layer, or following a floor that lies along it, goes over the line as
    * often as the ground does. One that turned back inside the duct and left by the side it
-   * came in on is counted as it leaves, so that whichever side a hull is on, the last
-   * crossing heard is the one that put it there.
+   * came in on is counted as it leaves, so that whichever side of the duct a hull is out on,
+   * the last crossing heard is the one that put it there.
    */
   read(units: readonly Pick<OwnUnit, 'id' | 'depth'>[], inHand: number | undefined): boolean {
     const sides = new Map<number, Side>();
