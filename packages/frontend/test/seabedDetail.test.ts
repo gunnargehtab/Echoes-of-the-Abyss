@@ -2,8 +2,8 @@
  * Silt detail — docs/art-direction.md "Silt detail and seated stones — SPEC"
  * (#1083) and "Long ridges and cracked basalt" (#2227).
  *
- * What a GPU-less runner can hold: the switch, the table's bound against the
- * hillshade, the doc's table against the constants, the grain's centre against
+ * What a GPU-less runner can hold: the switch, the table's cap, the relief's want
+ * of a heading, the doc's table against the constants, the grain's centre against
  * the mean it promises (#1103), the per-cell texture and its ground-delta
  * locality, and the shader text's order, cap, shapes and fetches. Whether it
  * compiles and how it looks are the run-game frames in
@@ -41,7 +41,7 @@ import {
   seabedDetailEnabled,
   STRENGTH_SCALE,
 } from '../src/game/seabedDetail.ts';
-import { KEY_LIGHT, RELIEF_DEPTH } from '../src/game/palette.ts';
+import { KEY_LIGHT } from '../src/game/palette.ts';
 import { ENVIRONMENT_PROPS } from '../src/game/environment.ts';
 import { installSurveyInk, surveyCellClasses, surveyCellTexture } from '../src/game/surveyInk.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
@@ -78,11 +78,11 @@ describe('the silt detail switch', () => {
 });
 
 describe('the strength table', () => {
-  it('never lets the detail out-shade an authored step', () => {
-    // Every term is signed in [-1, 1], so a pixel loses at most its row's
-    // sum. The darkest it may leave is still lighter than a full-strength
-    // authored face, 1 - RELIEF_DEPTH, in the same encoded units.
-    assert.ok(1 - SEABED_DETAIL.MAX_SUM > 1 - RELIEF_DEPTH, 'MAX_SUM reaches a full face');
+  it('sums every ground to the cap or under it', () => {
+    // "No term exceeds 1, so a pixel loses at most its row's sum. No row may
+    // exceed 0.40." The cap was set in paint, where it kept silt lighter than an
+    // authored face; what it comes to in light is "Long ridges and cracked
+    // basalt"'s to say, and the relief is held to it below.
     for (const row of ROWS) {
       for (const strength of row) {
         assert.ok(strength >= 0, `negative strength in ${row}`);
@@ -90,7 +90,7 @@ describe('the strength table', () => {
       }
       assert.ok(
         sum(row) <= SEABED_DETAIL.MAX_SUM + 1e-9,
-        `${row} darkens by ${sum(row)}, past ${SEABED_DETAIL.MAX_SUM}`
+        `${row} sums to ${sum(row)}, past ${SEABED_DETAIL.MAX_SUM}`
       );
     }
   });
@@ -624,11 +624,28 @@ describe('the silt detail shader, relief on the lit ground (#1801, #2227)', () =
 
   it('stands no light in a quarter: the relief reads no heading', () => {
     // art-direction.md limit 1: "No sun below the Lid". A hillshade turns a face
-    // from the key light; the relief's hollows read no heading at all.
-    const heading = Math.hypot(KEY_LIGHT.x, KEY_LIGHT.y);
-    for (const part of [KEY_LIGHT.x, KEY_LIGHT.y])
-      for (const said of [part, part / heading])
-        assert.ok(!fragment.includes(Math.abs(said).toFixed(3)), `${said} is the key light's`);
+    // from the key light, so it has to have that light's heading. It is handed
+    // none: the silt's uniforms are its cells, its noise and the current's source.
+    assert.deepEqual(
+      Object.keys(shader.uniforms).filter((name) => !name.startsWith('uSurvey')),
+      ['uGroundDetail', 'uGroundNoise', 'uGroundDetailSize', 'uDuneSource', 'uGroundBasalt']
+    );
+    // And it writes none: every vector its text gives in numbers is held against
+    // the key light's, at any length and either way along it.
+    const { x: keyX, y: keyY } = KEY_LIGHT;
+    const alongTheKey = (text: string) =>
+      [...text.matchAll(/\bvec[234]\(\s*([-+.\de]+)\s*,\s*([-+.\de]+)\s*[,)]/g)]
+        .filter(([, x, y]) => {
+          const reach = Math.hypot(Number(x), Number(y)) * Math.hypot(keyX, keyY);
+          return Math.abs(Number(x) * keyX + Number(y) * keyY) > 0.999 * reach && reach > 0;
+        })
+        .map(([vector]) => vector);
+    const heading = Math.hypot(keyX, keyY);
+    const written = `vec2(${glsl(keyX / heading)}, ${glsl(keyY / heading)})`;
+    assert.deepEqual(alongTheKey(`vec2 any = ${written};`), [written], 'one is found if it stands');
+    assert.deepEqual(alongTheKey(fragment), []);
+    // Nor by name: the two the painted hillshade went by.
+    assert.doesNotMatch(fragment, /\bgLight\b|\bgAway\b/);
   });
 
   it('paints the grain alone into the albedo, under the lift’s cap', () => {

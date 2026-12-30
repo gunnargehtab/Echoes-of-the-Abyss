@@ -793,7 +793,7 @@ export const ROCK_FACE = 0x0c1014;
 export const ROCK_SHADOW = 0x06090d;
 
 /** TUNABLE. How much of a cell's colour the deepest shadow may take. */
-export const RELIEF_DEPTH = 0.42;
+const RELIEF_DEPTH = 0.42;
 
 /**
  * Shade a cell by the *shape* of the ground, after `depthShade` has said how

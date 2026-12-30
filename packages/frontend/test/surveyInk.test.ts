@@ -134,15 +134,17 @@ describe('survey ink shader', () => {
       const overlay = compile('overlay');
       assert.equal(overlay.material.customProgramCacheKey(), 'survey-ink-overlay');
       assert.ok(overlay.shader.fragmentShader.includes(STROKE));
-      assert.ok(!overlay.shader.fragmentShader.includes('mix( surveyEncode('), 'no ground to mix');
       assert.ok(overlay.shader.fragmentShader.includes('if ( ink <= 0.0 ) discard;'));
       // The ink's own colour at the stroke's coverage, which the canvas blends
-      // encoded.
-      assert.ok(
-        overlay.shader.fragmentShader.includes(
-          'diffuseColor = vec4( surveyDecode( uSurveyInk ), ink );'
-        )
-      );
+      // encoded. It is all the patch writes, over the material's opening line:
+      // the ground is another pass's, so there is none here to mix into.
+      const writes = [
+        ...overlay.shader.fragmentShader.matchAll(/\bdiffuseColor(?:\.\w+)? [-+*/]?= ([^;]*);/g),
+      ].map(([, value]) => value);
+      assert.deepEqual(writes, [
+        'vec4( diffuse, opacity )',
+        'vec4( surveyDecode( uSurveyInk ), ink )',
+      ]);
       // Mixed toward the water's colour, a far stroke would paint that colour
       // over the lit world's own water: it fades by alpha instead.
       assert.ok(!overlay.shader.fragmentShader.includes('#include <fog_fragment>'));
