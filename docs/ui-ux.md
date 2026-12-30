@@ -2746,6 +2746,15 @@ joins it there — at a reading size, one at a time, beside the water it is on. 
 gives up is being readable as twenty-nine paragraphs at once, which is not something anybody
 does with a picker; what it gains is fitting on the screen it is picked from.
 
+**The caption keeps room for the longest line, so lighting a slot moves nothing.** Every slot's
+reading stands in the caption's one cell and only the lit one is drawn, which makes the caption
+as tall as the tallest of them whichever slot is lit, at every width a window gives it. The board
+stands in the middle of its window, so a caption that grew with a long line moved every key on
+it: under a pointer that was still, the key moved off, the next one lit and the board came back
+([#2529](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2529)). What the room costs
+is an empty band: at 1,440 × 900 the caption stands 238 px for *Radicals*, the tallest, and ends
+41 px below the last row of slots.
+
 #### The three states a slot can be in
 
 | State | When a slot is in it | Treatment |
