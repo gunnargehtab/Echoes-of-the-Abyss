@@ -469,7 +469,7 @@ it. Everything the player earned draws at full strength over it:
 | Own force, its rings, bars, routes and depth cues | Gate 5's Asymmetric Fidelity Law: the own force is never in question |
 | Hazard warnings and their countdowns | A hazard announces itself ([hazards.md](hazards.md)); dread requires seeing it coming |
 | The chart register — tunnel routes, map rim, skirt | Instrument lines drawn *on* the water rather than things standing in it. An instrument does not go quiet because you stopped listening |
-| Survey ink — the coastlines | Drawn in the seabed's own shader, but it is the survey both navies own rather than anything heard ([map-visuals.md](map-visuals.md) §4, rule 5) |
+| Survey ink — the coastlines | Drawn along the seabed, but it is the survey both navies own rather than anything heard ([map-visuals.md](map-visuals.md) §4, rule 5) |
 | Every HUD element, the scope, the log | §3's rule: own loudness is always on screen |
 
 It is a fog of the **present tense**, and this is the load-bearing distinction. A hull that
@@ -1184,9 +1184,10 @@ the tab, which is not an exit so much as an evacuation. The room carries a `MENU
 at the far end of its foot, since the console's stands behind it, out of the pointer's reach.
 Once a room is joined it is the way out of a wait too (§2), whose notice steps aside for it.
 
-Two things outrank it, and both close it. **A lost signal**: the reconnect overlay is
+Three things outrank it, and each closes it. **A lost signal**: the reconnect overlay is
 information the player must see, so the menu steps aside and will not open until the
-signal returns. **A result**: one coming up closes the menu, because an outcome must be seen
+signal returns. **A display that can no longer draw the match**: the notice that says so
+(§14) takes the menu's place. **A result**: one coming up closes the menu, because an outcome must be seen
 the moment it exists: as the match resolves, or, on a seat resumed into a match already over,
 as its wait ends (§2). Opened again over the result, the menu drops
 the arming from Return to port and stops claiming the water is running — a resolved match
@@ -2612,6 +2613,11 @@ player is told the server is not answering and that nothing they did caused it.
 | No WebGL, or a display that cannot draw the lit world ([graphics-standards.md](graphics-standards.md) gate 6) | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
 | The match screen crashed, or did not load outside a board launch | The match stopped | Something went wrong with the match screen, Retry reloads the game and usually clears it, and the error's text. Retry and Back |
 | The match browser got no answer | (in the list) | The server is not answering, so no rooms can be listed. The code field and both doors stay |
+
+**A display can be refused in the middle of a match too**, where it loses its graphics and gets
+them back without what the lit world needs. The match goes on without the player. The HUD stays
+under the notice and hears no key and no click, as under the esc menu (§9.5). A result needs no
+water behind it, so the notice stands aside for one.
 
 ### The listening room
 

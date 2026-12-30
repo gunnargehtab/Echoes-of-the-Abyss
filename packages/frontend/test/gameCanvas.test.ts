@@ -508,6 +508,47 @@ describe('the shell: booting', () => {
       await world.unmount();
     }
   });
+
+  it('hears nothing under that notice, and stands it aside for the result (§9.5, §14)', async () => {
+    // The match goes on without the player, its keys and its buttons still under
+    // the notice. Escape shows whether the keys are heard: the renderer raises it.
+    for (const { what, props, verdict, end } of ENDINGS) {
+      const world = await mount({ props });
+      try {
+        // With its ground, which is what the display has to draw: a mission's
+        // world without one is the chart, and unlit.
+        await joinMatch(world);
+        stateIn(MatchPhase.Playing)(world);
+        await world.settle();
+        dispatchWindow('keydown', { code: 'Escape' });
+        await world.settle();
+        assert.ok(standing(world).menu, 'the premise: the menu is up as the display goes');
+
+        world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+        world.gl.extensionNames.delete('EXT_color_buffer_float');
+        world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+        await world.settle();
+        for (const when of ['as it comes up', 'after a press of Escape']) {
+          const { notice, menu, inert } = standing(world);
+          assert.ok(notice && shows(world.tree, 'No light in the water'), `${what}, ${when}`);
+          assert.equal(menu, false, `no menu stands with it, ${when}`);
+          assert.ok(inert, `and Tab reaches nothing under it, ${when}`);
+          dispatchWindow('keydown', { code: 'Escape' });
+          await world.settle();
+        }
+
+        // An outcome is seen the moment it exists, and it needs no water behind it.
+        end(world);
+        await world.settle();
+        const { notice, menu, result, inert } = standing(world);
+        assert.ok(result && shows(world.tree, verdict), `the result of ${what}`);
+        assert.ok(!notice && !menu, 'with nothing over it');
+        assert.equal(inert, false, 'and buttons that answer');
+      } finally {
+        await world.unmount();
+      }
+    }
+  });
 });
 
 describe('the shell: what it wires to what', () => {

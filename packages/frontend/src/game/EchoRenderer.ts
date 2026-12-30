@@ -8031,8 +8031,9 @@ export class EchoRenderer {
   }
 
   /**
-   * The esc menu opened or closed (docs/ui-ux.md §9.5). While it is open the
-   * water cannot hear the keyboard — see `menuOpen` on the field.
+   * The esc menu opened or closed (docs/ui-ux.md §9.5), or the notice of a
+   * display that cannot draw the match (§14). While one is up the water cannot
+   * hear the keyboard — see `menuOpen` on the field.
    */
   setMenuOpen(open: boolean): void {
     this.menuOpen = open;

@@ -35,6 +35,8 @@ const open = async (init, record) => {
 };
 const LOW = { version: 1, palette: 'deuteranopia', graphicsQuality: 'low', graphicsQualityChosen: true };
 const refusal = (page) => page.getByRole('heading', { name: 'No light in the water' }).waitFor({ timeout: 60_000 });
+/** The canvas the Rift is drawn on behind the campaign board. */
+const rift = (page) => page.locator('.world-backdrop canvas');
 
 try {
   // Settings: no row, and the rest of an old record kept.
@@ -51,8 +53,18 @@ try {
   await page.context().close();
   console.log('Settings names no graphics quality, and a stored one is dropped');
 
+  // That player's board has the Rift behind it, which is what the last check below misses.
+  page = await open(store, LOW);
+  await page.goto(url);
+  await page.getByRole('button', { name: /^Campaign/ }).click();
+  await rift(page).waitFor({ timeout: 60_000 });
+  await page.context().close();
+  console.log('the board stands before the Rift');
+
   // A match for that player is lit, and says so when its display comes back unable to draw it.
   page = await open(store, LOW);
+  let heard = 0;
+  page.on('websocket', (socket) => socket.on('framereceived', () => heard++));
   await page.goto(`${url}?map=ventfront-divide`);
   await page.locator('.lobby-ready').click({ timeout: 45_000 });
   await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked > 0, null, { timeout: 90_000 });
@@ -67,8 +79,19 @@ try {
   });
   await refusal(page);
   await page.screenshot({ path: `${out}/mid-match.png` });
-  await page.context().close();
   console.log('a context that comes back unable to draw it says so');
+  // The match goes on, and nothing under the notice answers: no Tab, no key.
+  const before = heard;
+  await page.waitForTimeout(5000);
+  assert.ok(heard > before, 'the room goes on talking');
+  for (let presses = 0; presses < 12; presses++) {
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.querySelector('.game-under').contains(document.activeElement)), false);
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.esc-menu').count(), 0, 'and Escape opens no menu');
+  await page.context().close();
+  console.log(`the match goes on, ${heard - before} messages in 5 s, and the HUD under the notice hears no key`);
 
   // From the start: the message, and no seat asked for.
   page = await open(cannotDraw);
@@ -85,7 +108,8 @@ try {
   await page.getByRole('button', { name: 'Return to port' }).click();
   await page.getByRole('button', { name: /^Campaign/ }).click();
   await page.locator('.campaign-slot').first().click();
-  assert.equal(await page.locator('.perspective-host canvas').count(), 0, 'no Rift behind the board');
+  await page.waitForTimeout(3000);
+  assert.equal(await rift(page).count(), 0, 'no Rift behind the board');
   await page.getByRole('button', { name: 'Descend' }).click();
   await refusal(page);
   assert.deepEqual(asked, []);

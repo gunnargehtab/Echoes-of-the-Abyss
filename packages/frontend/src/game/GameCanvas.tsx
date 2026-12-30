@@ -1024,28 +1024,6 @@ export function GameCanvas({
   }, []);
 
   const live = status === 'connected';
-  /**
-   * The esc menu is up. Not on the press alone: React draws a key press ahead
-   * of a message still waiting its turn, so `Esc` on the heels of the join drew
-   * the menu under "Listening…" until the join was drawn too.
-   */
-  const menuUp = live && menuOpen;
-
-  /**
-   * While the esc menu is up, the water cannot hear the keyboard (§9.5). The
-   * renderer holds the window-level key listeners, so it is the one that has
-   * to stop listening; pointer input dies on the menu's own glass, and the
-   * renderer additionally ends any drag a pointer capture would have carried
-   * through it. The DOM half goes `inert` so Tab cannot walk under the glass
-   * onto a live button — the property rather than the attribute, because
-   * React 18 has no boolean `inert`. At mount both refs are still null and
-   * both halves start with the flag down, which agrees with `menuUp`'s
-   * initial state.
-   */
-  useEffect(() => {
-    rendererRef.current?.setMenuOpen(menuUp);
-    if (underRef.current !== null) underRef.current.inert = menuUp;
-  }, [menuUp]);
 
   /**
    * The panels again once a new UI scale is on them: they scale by a CSS
@@ -1103,6 +1081,33 @@ export function GameCanvas({
    * a seat resumed into a match already over it comes well after the ending.
    */
   const resultUp = live && !ashore && phase === MatchPhase.Ended;
+  /**
+   * The display cannot draw the match, and the notice says so (§14). A result
+   * needs no water behind it, so the notice stands aside for one.
+   */
+  const unseen = glFailed && !resultUp;
+  /**
+   * The esc menu is up. Not on the press alone: React draws a key press ahead
+   * of a message still waiting its turn, so `Esc` on the heels of the join drew
+   * the menu under "Listening…" until the join was drawn too.
+   */
+  const menuUp = live && menuOpen && !unseen;
+  /**
+   * While the esc menu is up, or that notice, the water cannot hear the
+   * keyboard (§9.5). The renderer holds the window-level key listeners, so it
+   * is the one that has to stop listening; pointer input dies on the menu's own
+   * glass, and the renderer additionally ends any drag a pointer capture would
+   * have carried through it. The DOM half goes `inert` so Tab cannot walk under
+   * the glass onto a live button — the property rather than the attribute,
+   * because React 18 has no boolean `inert`. At mount both refs are still null
+   * and both halves start with the flag down, which agrees with its initial
+   * state.
+   */
+  const covered = menuUp || unseen;
+  useEffect(() => {
+    rendererRef.current?.setMenuOpen(covered);
+    if (underRef.current !== null) underRef.current.inert = covered;
+  }, [covered]);
 
   /**
    * A result outranks chrome: the menu steps aside as one comes up, so the
@@ -1286,9 +1291,10 @@ export function GameCanvas({
           )}
         </div>
       </DressContext.Provider>
-      {/* Above everything it made inert. It never coexists with the notice
+      {/* Above everything it made inert. It never coexists with a notice
           below: a signal that is not 'connected' closes the menu and refuses to
-          open it, and a joined player's wait stands aside for it. */}
+          open it, and so does a display that cannot draw the match, while a
+          joined player's wait stands aside for it. */}
       {menuUp && (
         // The seat's own glass, as the console's round it; the port's in the
         // ready room, where the seat changes with every card a commander
@@ -1308,7 +1314,7 @@ export function GameCanvas({
           />
         </DressContext.Provider>
       )}
-      {glFailed && (
+      {unseen && (
         <div className="game-overlay">
           <GlassBacking shade small />
           <h2>No light in the water</h2>
