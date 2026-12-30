@@ -344,6 +344,7 @@ describe('the match client: getting into a room', () => {
           phase: MatchPhase.Lobby,
           mapId: 'ventfront-divide',
           winnerSlot: -1,
+          winner: null,
           players: [
             {
               sessionId: 'seat-1',
@@ -690,7 +691,7 @@ describe('the match client: what the room says', () => {
     const view = log.argsOf('onLobby').at(-1)?.[0] as LobbyView;
     assert.deepEqual(
       view,
-      { phase: MatchPhase.Lobby, mapId: '', winnerSlot: -1, players: [] },
+      { phase: MatchPhase.Lobby, mapId: '', winnerSlot: -1, winner: null, players: [] },
       'so an undecoded state reads as the standing-by room it is'
     );
   });
@@ -754,6 +755,49 @@ describe('the match client: what the room says', () => {
     assert.equal(log.argsOf('onLobby').length, 5, 'and so is a seat emptying');
     assert.equal((log.argsOf('onLobby').at(-1)?.[0] as LobbyView).players.length, 1);
     assert.equal(marr.watchers, 1, 'the seat still here is still watched');
+  });
+
+  it('keeps the winner as they were once they have left the room (#2442)', async () => {
+    const { room, log } = await connected({});
+    const last = () => log.argsOf('onLobby').at(-1)?.[0] as LobbyView;
+    room.seat('seat-1', { name: 'Marr', slot: 1, faction: Faction.Bathyarch });
+    room.seat('seat-2', { name: 'Tessel', slot: 0, faction: Faction.Hadron });
+    room.changeState({ phase: MatchPhase.Playing });
+    assert.equal(last().winner, null, 'nobody has won a match still being played');
+
+    room.changeState({ phase: MatchPhase.Ended, winnerSlot: 0 });
+    assert.equal(last().winner?.name, 'Tessel');
+    room.unseat('seat-2');
+    assert.deepEqual(
+      last().players.map((player) => player.name),
+      ['Marr'],
+      'the premise: the seat is empty'
+    );
+    assert.deepEqual(
+      [last().winner?.name, last().winner?.faction],
+      ['Tessel', Faction.Hadron],
+      'and who won has not changed'
+    );
+
+    room.changeState({ phase: MatchPhase.Playing, winnerSlot: -1 });
+    assert.equal(last().winner, null, 'a rematch has no winner yet');
+    room.changeState({ phase: MatchPhase.Ended, winnerSlot: 1 });
+    assert.equal(last().winner?.name, 'Marr', 'and then its own');
+  });
+
+  it('knows a winner who left before the room told of the result (#2442)', async () => {
+    // The step that decides a match and the Echo pass that tells of it are up to a
+    // fifth of a second apart, and the roster is patched in between.
+    const { room, log } = await connected({});
+    const last = () => log.argsOf('onLobby').at(-1)?.[0] as LobbyView;
+    room.seat('seat-1', { name: 'Marr', slot: 1 });
+    room.seat('seat-2', { name: 'Tessel', slot: 0, faction: Faction.Hadron });
+    room.changeState({ phase: MatchPhase.Playing });
+
+    room.unseat('seat-2');
+    assert.equal(last().winner, null, 'the premise: gone, with no result yet');
+    room.changeState({ phase: MatchPhase.Ended, winnerSlot: 0 });
+    assert.deepEqual([last().players.length, last().winner?.name], [1, 'Tessel']);
   });
 
   it('takes its listeners with it when a seat empties', async () => {

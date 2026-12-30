@@ -1410,6 +1410,36 @@ describe('the shell: the glass over the water', () => {
     }
   });
 
+  it('still names the winner once they have left the room (#2442)', async () => {
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      const playing = readyRoom(MatchPhase.Playing);
+      const mine = playing.players.get('seat-1')!;
+      playing.players.set('seat-2', {
+        ...mine,
+        sessionId: 'seat-2',
+        name: 'Tessel',
+        slot: 1,
+        faction: Faction.Hadron,
+      });
+      world.room.changeState(playing);
+      await world.settle();
+      const { players } = playing;
+      world.room.changeState({ phase: MatchPhase.Ended, winnerSlot: 1, players });
+      await world.settle();
+      assert.ok(shows(world.tree, 'Contact lost'), 'the premise: slot 1 won, and is here');
+
+      world.room.unseat('seat-2');
+      await world.settle();
+      assert.ok(shows(world.tree, 'Contact lost'), 'lost still');
+      assert.ok(shows(world.tree, 'Tessel'), 'and to the same commander');
+      assert.equal(shows(world.tree, 'No commander was left standing.'), false);
+    } finally {
+      await world.unmount();
+    }
+  });
+
   it('never leaves the water inert behind a menu a lost signal closed', async () => {
     // A signal that is not 'connected' closes the menu, because the reconnect
     // overlay is information the player must see. The flag has to come down

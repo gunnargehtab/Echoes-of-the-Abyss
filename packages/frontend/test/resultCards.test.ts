@@ -87,13 +87,24 @@ interface MatchCalls {
 }
 
 async function matchResult(
-  over: { winnerSlot?: number; players?: LobbyPlayerView[]; sessionId?: string | null } = {}
+  over: {
+    winnerSlot?: number;
+    winner?: LobbyPlayerView | null;
+    players?: LobbyPlayerView[];
+    sessionId?: string | null;
+  } = {}
 ): Promise<{ view: Rendered; calls: MatchCalls }> {
   const calls: MatchCalls = { rematch: [], exits: 0 };
+  const winnerSlot = over.winnerSlot ?? 0;
+  const players = over.players ?? roster();
   const view = await render(
     createElement(MatchResult, {
-      winnerSlot: over.winnerSlot ?? 0,
-      players: over.players ?? roster(),
+      winnerSlot,
+      winner:
+        over.winner === undefined
+          ? (players.find((player) => player.slot === winnerSlot) ?? null)
+          : over.winner,
+      players,
       sessionId: over.sessionId === undefined ? 'seat-1' : over.sessionId,
       onRematch: (ready) => calls.rematch.push(ready),
       onExitToMenu: () => calls.exits++,
@@ -149,13 +160,25 @@ describe('the match result: one fact, and no more than one', () => {
     }
   });
 
-  it('says the match merely ended when no seat holds the winning slot', async () => {
-    // Everyone gone: there is no winner to name, and inventing one from the
-    // slot number would name a commander who is not there.
-    const { view } = await matchResult({ winnerSlot: 9 });
+  it('names a winner who has left the room (#2442)', async () => {
+    const [winner, ...stayed] = roster();
+    const { view } = await matchResult({ winner: winner!, players: stayed });
     try {
-      assert.ok(view.shows('Match ended'));
-      assert.ok(view.shows('No commander was left standing.'));
+      assert.ok(view.shows('Contact lost'));
+      assert.match(view.text().join(' '), /Varr-Kest — .*Bathyarch Consortium/);
+    } finally {
+      await view.unmount();
+    }
+  });
+
+  it('never says nobody won a match somebody did, though it cannot name them (#2442)', async () => {
+    // A page reloaded during the match, and back once the winner had left: the
+    // room says which slot won and seats nobody in it. A name would be a guess.
+    const { view } = await matchResult({ winner: null, players: roster().slice(1) });
+    try {
+      assert.ok(view.shows('Contact lost'));
+      assert.ok(view.shows('The winner has left the room.'));
+      assert.equal(headingInk(view), '#ff6b5b', 'a loss still, in red (docs/ui-ux.md §12.5)');
     } finally {
       await view.unmount();
     }
