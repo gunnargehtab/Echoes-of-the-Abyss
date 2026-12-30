@@ -510,13 +510,15 @@ browser's compositor and a weaker card.
   takes no seat. It drew Low until 30 December 2026.
 - **A stored choice is dropped.** A player who had picked Low plays what everyone plays, and
   keeps everything else they had set.
-- **A change shows what it leaves alone.** Its control is a frame the change should not reach, such
-  as another map or the campaign board's chart, unchanged at the same cameras. Low's frame was
-  that control until 30 December 2026. Gate 4's recolour is one every hull shares, on a model and
+- **A change shows what it leaves alone.** Its non-target control is the campaign board's chart,
+  unchanged: the one view the lit world does not reach. A change for one map shows another map
+  unchanged as well, and one for own hulls a contact's hull. Low's frame was the control until
+  30 December 2026. Gate 4's recolour is one every hull shares, on a model and
   on the overlay's sprites
   ([Block 2b](asset-prompts-3d.md#block-2b--the-derived-palette-and-why-it-is-not-a-palette)), so a
-  change to it moves them all, says so in its pull request and owes no such frame (the owner,
+  change to it moves them all, says so in its pull request and owes no contact's frame (the owner,
   15 December 2026, [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)).
+  A change to a prop's model moves the chart, and says so the same way.
 - **It is production code**, not behind a development URL flag. The arch study stayed behind one
   until the owner shipped it (gate 1), and the free-water study still does, so it has reached no
   player.
@@ -1040,8 +1042,9 @@ entity draws a splat.
   canvas's stencil is a context buffer, not a target: it is reported, not capped, on or off.
 - **GPU time.** The halo's cost is on − off `avgGpuMs`, read unpaced and queued on the
   named GPU, two runs each (`halo-cost.mjs`): **at most 0.40 ms at ratio 1 and 0.75 ms at
-  1.5** at every station, and no station's conn frame over 1.2 ms at ratio 1 or 1.7 ms at
-  1.5. Queued, it read 0.24–0.27 ms at ratio 1 and 0.54–0.59 ms at 1.5, and the conn frame
+  1.5** at every station. It was held on Low's frame, whose own line was no station over
+  1.2 ms at ratio 1 or 1.7 ms at 1.5. That line went with Low: the 8 ms above binds the lit
+  frame. Queued, it read 0.24–0.27 ms at ratio 1 and 0.54–0.59 ms at 1.5, and the conn frame
   where it draws 0.51–0.63 and 0.98–1.29 ms ([issue-1001](screenshots/issue-1001/README.md),
   "Six chain draws"), before the chromatic split; with it, the frame where it draws read 0.58–0.71
   and 1.12–1.43 ms ([issue-1003](screenshots/issue-1003/README.md), "The cost").
@@ -1094,23 +1097,23 @@ on the terrain material the canvas already draws, and stones the prop layer alre
   **at most 0.15 ms at ratio 1 and 0.30 ms at 1.5** at every station. It read 0.06–0.12 and
   0.11–0.26 ms, the close camera the most ([issue-1083](screenshots/issue-1083/README.md)),
   and a first cut that hashed its noise per fragment 0.27–0.49 and 0.46–1.05 ms. With it on,
-  the conn frame read 0.64–0.82 and 1.25–1.67 ms: under the halo's 1.2 and 1.7 ms, by
-  0.03 ms at the close camera at 1.5. Centred and promoted (#1103), it read 0.04–0.13 and
+  the conn frame read 0.64–0.82 and 1.25–1.67 ms: under the 1.2 and 1.7 ms Low's frame was
+  held to, by 0.03 ms at the close camera at 1.5. Centred and promoted (#1103), it read 0.04–0.13 and
   0.11–0.26 ms, and the frame 0.82–1.01 and 1.42–1.84 ms
-  ([issue-1103](screenshots/issue-1103/README.md)). **The close camera at 1.5 is over the
-  1.7 ms line**, at 1.82–1.84 ms: the frame without the layer drifted from 1.41 to 1.58 ms on
+  ([issue-1103](screenshots/issue-1103/README.md)). The close camera at 1.5 was over the
+  1.7 ms line, at 1.82–1.84 ms: the frame without the layer drifted from 1.41 to 1.58 ms on
   main since #1083. The owner promoted the layer over the line, and the drift is
   [#1114](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1114). Its bisect named
   #1079's instanced own models, and their fix brought the close camera at 1.5 from
   1.84–1.90 to 1.76 ms with the layer on ([issue-1114](screenshots/issue-1114/README.md)):
   still over, by 0.06 ms that main gained in smaller steps after `8851d622` or that #1079
-  left, which two runs cannot separate. #1114 stays open for it. Those are readings of the
-  painted layer Low drew. On the lit ground the ridges and cracks that took its place
+  left, which two runs cannot separate. Those are readings of the
+  painted layer Low drew, and that line went with it. On the lit ground the ridges and cracks that took its place
   ([art-direction.md](art-direction.md#long-ridges-and-cracked-basalt)) add 0.01 to 0.07 ms
   at ratio 1 and 0.04 to 0.18 at 1.5 at the home, low and survey cameras, and **0.29 and
-  0.68 ms over a vent field**, which is no station of this line's
+  0.68 ms over a vent field**, which is no station of this layer's
   ([issue-2227](screenshots/issue-2227/README.md#gate-6)). On 23 December 2026 the owner
-  ruled that over a vent field the 8 ms alone binds, and this line does not.
+  ruled that over a vent field the 8 ms alone binds, and the 0.15 and 0.30 ms do not.
 - **CPU time.** `avgConnMs`, on − off, read −0.16 to +0.13 ms: run-to-run spread, since the
   layer adds no per-frame work on the CPU.
 - **Stations.** capture.mjs's four cameras and the fight station of `stations.mjs`, staged
@@ -1181,7 +1184,7 @@ that is what freeing the camera does not touch.
 
 What the freedom adds is a wider judgement: every gate judged "at every zoom the camera
 allows" is now judged at every **angle** it allows too. A fleet legible at 55° may not be
-legible at 12°, and a draw-call budget met looking down may not be met looking along, where
+legible at 12°, and a frame time met looking down may not be met looking along, where
 half the map is in frame.
 
 An **atmosphere pass** (vignette, sway, parallax fog, chromatic split) still may not tilt,

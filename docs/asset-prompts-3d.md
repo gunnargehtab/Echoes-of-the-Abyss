@@ -1935,9 +1935,10 @@ and recorded — a call taken in the open, in #1053's Options — as the measure
 a 22 m craft: the band is the median of a hull whose fittings are a tenth of its plan, and on
 a craft every fitting is.
 
-**What the rule costs.** Since #1027, gate 6 ([graphics-standards.md](graphics-standards.md)
-§6) allows 400 k triangles for forty berths of hulls and a dozen structures. The rule was
-cut against the 250 k it allowed before, for five hulls and a dozen structures, and that
+**What the rule costs.** Gate 6 ([graphics-standards.md](graphics-standards.md) §6) has not
+capped a match's triangles since 30 December 2026: from #1027 until then it allowed 400 k for
+forty berths of hulls and a dozen structures. The rule was
+cut against the 250 k it allowed before that, for five hulls and a dozen structures, and that
 arithmetic is kept below as the record. That gate allowed
 the conn view 250 k triangles on screen, the terrain heightfield and the own roster together,
 and reserved 105 k of them for the environment props, as it still does. The heightfield is a 129 × 129 grid

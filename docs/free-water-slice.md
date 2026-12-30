@@ -1124,11 +1124,12 @@ cut keeps its ruled sides, by the hold above.
 
 ### Kelp (#1751)
 
-The prop reservation rose from 400,000 to 600,000 triangles in #1751; §7 carries the
-figure. The study's frame cap of 720,000 triangles, gate 6's 150 calls, the prop layer's
-30 calls and DPR of at most 1.5 are unchanged. At the per-model ceilings, 600,000 admits at
+The prop reservation rose from 400,000 to 600,000 triangles in #1751. The study's frame cap
+of 720,000 triangles then, gate 6's 150 calls, the prop layer's 30 calls and DPR of at most
+1.5 did not move with it. At the per-model ceilings, 600,000 admitted at
 most 62 stands of 9,000 beside the 16 retained clusters (6,208) and the wildlife (31,680),
-as it stood before #1771.
+as it stood before #1771. That reservation bound the list Low stood, and went with it on
+30 December 2026: every prop is counted against the frame's cap (§7).
 
 More stands fill the garden's flanks to the edges of the clearing, north and south, so the
 clearing reads as a cut through one forest rather than a lane between two strips. The

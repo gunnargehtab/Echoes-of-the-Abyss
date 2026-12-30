@@ -477,7 +477,7 @@ gate 6 counts them whole (§7.5 of that document).
   always that *nothing keeps a second projection*, and that is unchanged.
 - **Every gate judged "at every zoom the camera allows" is now judged at every *angle* it
   allows.** That is a genuine widening of gates 6 and 7, and it is the honest price of the
-  freedom: a fleet legible from 55° may not be legible at 12°, and a draw-call budget met
+  freedom: a fleet legible from 55° may not be legible at 12°, and a frame time met
   looking down may not be met looking along, where the far half of the map is in frame.
 - **The art PR checklist keeps its screenshot rule**, and a camera revision is reviewed by
   looking at it — now at more than one angle.

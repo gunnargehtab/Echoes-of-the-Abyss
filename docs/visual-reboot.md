@@ -151,7 +151,8 @@ selection and movement, the flight's idle/cruise reading, and refusal of active 
 construction; do not bypass the mission locks.
 
 Hold the existing [graphics gates](graphics-standards.md): gate 6's draw calls and
-400,000 triangles for the whole frame, with props inside their existing reservation. Count at least 240
+400,000 triangles for the whole frame, which bound a match until 30 December 2026, with props
+inside their existing reservation. Count at least 240
 rendered frames per measured station, report both canvases' work and name the GPU.
 Check the non-target path, a palette switch, reduced motion, a ground delta and teardown.
 No phone timing is inferred from a desktop result.

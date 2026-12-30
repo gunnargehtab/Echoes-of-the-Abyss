@@ -10,7 +10,7 @@ Nothing here changes the shipped renderer.
 
 *Low went on 30 December 2026 ([graphics-standards.md](graphics-standards.md) gate 6): every match
 is drawn as High. What is read of Low below stands as it was read, and a migration owes Low
-nothing. What draws in its place unlit is the campaign board's chart, on 300 calls and 400 k
+nothing. What is drawn unlit now is the campaign board's chart, on 300 calls and 400 k
 triangles, and the tactical pass over a match's world still ends as Low did.*
 
 **Read against** three **r187**, the client's own copy, at `1b50bed7a`. Every renderer fact
@@ -23,9 +23,11 @@ rest.
 
 Three of High's shaders are younger than that commit, and the counts and tables below leave them
 out: a lost hull thinning away (`hullWreck.ts`, `thinAway`), the arch's falling stones
-(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). One cloud they count is
-gone since: the motes that fall raised at Low, in `landmarkSift.ts`
-([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)). Shaders the tables do list have been edited
+(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). Some of what they count is
+gone since, all of it on 30 December: the motes that fall raised at Low, in `landmarkSift.ts`
+([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)); the Dream Loop study,
+in `dreamLoop.ts` and `dreamLightHalos.ts`, development-only; and `worldBorder.ts`'s two patches, for
+which the chart has one, `installDetailShading`. Shaders the tables do list have been edited
 since too, `litGround.ts` and `groundShadows.ts` among them. This names every file under `game/`
 that holds a shader and has changed since, whether or not the shader is what changed:
 
@@ -112,7 +114,7 @@ paths are under `packages/frontend/src/game/`.
 | `beamMotes.ts`; `ventSmoke.ts` | High: snow in a beam, smoke over a vent | An instanced sprite |
 | `ventPlume.ts`; `fieldHaze.ts`; `landmarkSift.ts`, `makeMaterial`, which two clouds share | Steam, a field's haze, the arch's sift and its collapse | An instanced sprite |
 | **Development-only** | | |
-| `archMask.ts`, two | The mask the arch's capture reads | May be dropped rather than ported |
+| `dreamLoop.ts`, two; `archMask.ts`, two | The Dream Loop study, and the mask the arch's capture reads | May be dropped rather than ported |
 
 ### The same dependency without a hook
 
@@ -122,7 +124,7 @@ paths are under `packages/frontend/src/game/`.
 | `water.ts`, `faunaStipple.ts`, `groundShadows.ts` | The backdrop, the marine snow, the public-life stipple and an own hull's shadow at High, four `ShaderMaterial`s | GLSL source; the snow and the stipple draw sized points |
 | `highFrame.ts`, `highChain.ts`, `lightVolumes.ts`, `searchlightVolumes.ts`, `searchlightCast.ts`, `standCast.ts` | High's own passes, ten | GLSL source |
 | `lampHaloPass.ts`, `chromaticSplit.ts` | The halo's four passes and the split's one | GLSL source |
-| `lampHaloPass.ts`, `gpuQueueLoad.ts` | Development-only: the lamp mask and the timer's load | GLSL source |
+| `lampHaloPass.ts`, `gpuQueueLoad.ts`, `dreamLightHalos.ts` | Development-only: the lamp mask, the timer's load and the Dream Loop's halos | GLSL source |
 | `lampHaloPass.ts`, `chromaticSplit.ts`, `highFrame.ts` | The halo's depth blit, the split's colour blit, and each pass's capability check | Raw WebGL 2 calls, and a target's `__webglFramebuffer` |
 | `hullWake.ts`, `hullHit.ts`, `gunFire.ts`, `siltPlume.ts`, `workLight.ts`, `ordnanceLayer.ts`, `PerspectiveView.ts` | Seven clouds on three's own `PointsMaterial`: wakes, hits, gunfire, silt, sparks, bubbles and embers | Sized points |
 | `PerspectiveView.ts`, `precompile` | Links programs on the driver's threads and holds the canvas until they have (#1495) | `KHR_parallel_shader_compile`, and each material's WebGL program |

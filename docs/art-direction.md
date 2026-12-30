@@ -2398,7 +2398,7 @@ another way.
   reduced motion holds the clock, so each column stands still.
 - **It answers nothing** (limit 4). A column stands where the map stands a chimney, and
   a puff's line, phase and bearing are a hash of that placement. The acoustic veil drains
-  it as it drains the steam.
+  it.
 - **Every chimney a map stands breathes it.** Two readings were written. **Every
   chimney** was taken first, and #1837's critic overturned it: it changes every Thermal
   Vein, no frame showed one, and look work starts from a frame. **The crater's
@@ -2411,7 +2411,7 @@ another way.
   vent in one match. So every chimney a match stands breathes lit smoke, and on the campaign
   board's chart, which has no light to show it by, the steam: one plume a stack, never both. The
   column's numbers are the crater's, unmoved. Over a field no hull listens to, a column
-  reads faint: the acoustic veil drains it, as it drains the steam.
+  reads faint: the acoustic veil drains it.
 - **The crater's stand is between two hulls.** The fixture stands two chimneys and three
   basalt boulders ([free-water-slice.md](free-water-slice.md) §5, "High's own vents").
   Both chimneys lie in one 80 m cell of the `vent` family's lattice, so the stand is one

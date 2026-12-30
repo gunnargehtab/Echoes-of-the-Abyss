@@ -4121,10 +4121,9 @@ export class PerspectiveView {
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
     // The acoustic veil rides the ground as a vertex attribute, so it costs
-    // the frame no draw call and no triangle (gate 6). In display terms,
-    // multiplied after the output transform (veilShading.ts, #1536). White
-    // until a field exists — a chart with nothing shading it is a chart, not a
-    // black tile.
+    // the frame no draw call and no triangle (gate 6). It drains the colour the
+    // light falls on, in display terms (veilShading.ts, #1536). White until a
+    // field exists: ground nothing has shaded yet is ground, not a black tile.
     const shades = new Float32Array(grid.vertsX * grid.vertsZ * 3).fill(1);
     geometry.setAttribute(VEIL_SHADE_ATTRIBUTE, new BufferAttribute(shades, 3));
     // The free-water study's coastlines, on its rounded ground's own edges
@@ -6802,10 +6801,10 @@ export class PerspectiveView {
   /**
    * The rectangle the focus is held in: the mission's, or, in a placed view
    * holding no session's ground, the atlas frame in this view's metres (§7.4
-   * rule 1, "on the campaign overview"). A return's ground is still drawn
-   * while the board travels back (§7.6 step 4), but the session is over, so
-   * the atlas holds the focus then too: the board's frame lies off every map
-   * but the pilot's, and the mission's rectangle would stop the travel at its
+   * rule 1, "on the campaign overview"). A return's ground is still drawn while
+   * its baseline is built (§7.6 step 4), but the session is over, so the atlas
+   * holds the focus then too: a launch skipped in that time stands the camera on
+   * another mission's ground, and the last one's rectangle would stop it at its
    * edge (#1598). Null for a view drawn alone with no ground yet.
    */
   private focusRect(): PlanRect | null {

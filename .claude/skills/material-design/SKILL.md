@@ -32,7 +32,8 @@ example; do not install another rendering stack.
 - Chain shader hooks and cache keys: capture the earlier `onBeforeCompile` and
   `customProgramCacheKey()` and suffix the key, because three's default key is the hook's
   own source text, which a wrapper shares with every material it wraps. Ground cosmetics
-  run before survey ink; fog, vertex-colour veil, instancing and sway must still run.
+  go on before the light, which goes on last; fog, the veil, instancing and sway must
+  still run.
 - Never alter a lamp's approved resting energy, placement, hue or live-SIG curve, on
   screen as well as in the material: ACES faded amber lamps toward cream in #974 with
   every lamp value untouched. The one exception is gate 3's lamp core, which holds a lamp
@@ -47,27 +48,37 @@ example; do not install another rendering stack.
 
 ## Ground detail, after the bake
 
-The terrain is one unlit `MeshBasicMaterial` over a 7.8 m a pixel bake, so finer ground is
-shaded in its own fragment shader: `seabedDetail.ts` (#1083), against art-direction's "Silt
-detail and seated stones — SPEC". Its rules hold for any cosmetic on that material.
+A match's terrain is one `MeshBasicMaterial` over a 7.8 m a pixel bake of its colour and its
+slope, and `installLitGround` (`litGround.ts`) lights it. Finer ground is shaded in its own
+fragment shader: `seabedDetail.ts` (#1083, #2227), against art-direction's "Silt detail and
+seated stones — SPEC" and "Long ridges and cracked basalt". Its rules hold for any cosmetic
+on that material.
 
-- **Ride the survey ink.** Install after `installSurveyInk`, read its `vSurveyXZ`, chain its
-  hook and key. The patch lands after `<color_fragment>`, where the bake and the veil's
-  vertex colour already are, and before the ink and the fog.
+- **Ride the ink's carrier, and leave the light for last.** Install after `installSurveyInk`'s
+  `carrier`, read its `vSurveyXZ`, chain its hook and key. The patch lands after
+  `<color_fragment>`, where the bake's colour already is, and before the light, the veil and
+  the fog. The ink is no part of it: a mesh of its own draws it over the lit ground.
+- **Relief is a hollow, never a hillshade.** There is no sun below the Lid, so no term reads a
+  light's heading. Dunes, ripples, scours and cracks are hollows from 0 to 1, and the program
+  hands the light what they leave of it (`echoesLitSky`), which the lit sum takes off the
+  Lid's glow, the pools and the beams alike. A crest stands at the fill, and nothing lifts.
+- **Paint only what is colour, the grain.** It is signed in [−1, 1] and centred on its own
+  mean, and its lit side is cut at `TERRAIN_LIFT`'s cap (#1103). The bake scales encoded
+  bytes, so the shader scales encoded colour too (the survey ink's
+  `surveyEncode`/`surveyDecode`); a linear multiply by the same number darkens ground near 20
+  of 255 about three quarters as much.
 - **Strength per cell, blended by the sampler.** One RGBA8 texel a cell, linear filtered,
   texel centres on cell centres: the GPU does the bake's bilinear `lerp2` in one fetch, so
   the amount fades across a biome edge while the field stays continuous. A ground delta
   rewrites the touched texels.
-- **Bound it by construction, in the bake's units.** Each term is signed in [−1, 1] and
-  centred on its own mean, times a table strength, so the darkest pixel is the row's sum,
-  a test holds every row against `RELIEF_DEPTH`, and the lit side is cut at
-  `TERRAIN_LIFT`'s cap (#1103). That constant scales encoded bytes, so the shader scales
-  encoded colour too (the survey ink's `surveyEncode`/`surveyDecode`); a linear multiply
-  by the same number darkens ground near 20 of 255 about three quarters as much.
-- **Measure that it shows.** Ground sits near 20 of 255 at the home dolly, where a
-  darken-only term moves a code value or two. Read the frame's pixels on and off
-  (`docs/screenshots/issue-1083/contrast.mjs`) before trusting a strength table: #1083's
-  first table moved one pixel in ten.
+- **Bound it by construction, then read the bound in light.** A row's strengths sum to at most
+  `MAX_SUM`, 0.40, and the program holds its hollows and grain to that where two floors
+  blend. In paint that kept silt lighter than a cliff's face. A hollow of strength s keeps
+  exp(−7 s) of its light (`GROUND.HOLLOW`), so lit silt can stand darker than one.
+- **Measure that it shows, and not as a pattern.** #1083's first table, in paint, moved one
+  pixel in ten, and its dunes, once lit, read as stripes (#2227). Take the frame with the
+  layer and without it (`?seabed-detail=0`), and read the pixels
+  (`docs/screenshots/issue-1083/contrast.mjs`) before trusting a strength table.
 - **Hash nothing per fragment.** `fract(sin(dot(p, k)) * 43758.5453)` keeps few bits at
   map coordinates in single precision and differs between GPUs, and an integer hash
   (pcg2d) cost the named GPU up to 1 ms a frame at ratio 1.5: Pascal runs 32-bit integer

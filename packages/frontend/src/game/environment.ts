@@ -454,8 +454,8 @@ export const ENVIRONMENT_PROPS: readonly PropSpec[] = [
  * 80 k. That figure restored those densities, and the tightest shipped map
  * (Ventfront Divide) dressed at ~101 k of it. Raised to 120 k on #1555, when
  * the resource fields' ore joined the layer: seven fields on Ventfront stand
- * about 14.8 k more, and the whole layer still sits well inside the conn view's
- * 400 k on-screen budget. */
+ * about 14.8 k more, and the whole layer sat well inside the 400 k a frame was
+ * allowed then. */
 export const PROP_INSTANCE_CAP = 600;
 
 /**

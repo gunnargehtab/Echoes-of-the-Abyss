@@ -2,7 +2,7 @@
 
 The prologue is the first match a new player sees, and it drew Low for everyone: its masonry, its arch and the arch's
 lamps were drawn for Low alone ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)). The rules are
-in [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md#12-at-the-high-graphics-quality) §12.
+in [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md#12-in-the-lit-world) §12.
 
 The frames are a software rasteriser's. The owner accepted the look on 27 December 2026 on
 [the GTX 1070's](gpu/README.md), where gate 6 passes at 2.52 ms of 8.

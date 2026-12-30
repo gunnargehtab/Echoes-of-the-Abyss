@@ -1522,9 +1522,10 @@ export interface CoatFinish {
  */
 export const SEABED_DETAIL = {
   /**
-   * SPEC — the most each term may darken a pixel, by biome: dunes, ripples,
-   * scours, grain, as encoded-space gains like the bake's. No row's sum may
-   * exceed `MAX_SUM`.
+   * SPEC — how strong each term is, by biome: dunes, ripples, scours, grain. The
+   * first three are hollows, which lose their light by `HIGH_GRAPHICS.GROUND.HOLLOW`.
+   * The grain is the silt's own colour, an encoded-space gain like the bake's. No
+   * row's sum may exceed `MAX_SUM`.
    */
   STRENGTH: {
     [Biome.OpenWater]: [0.25, 0.07, 0.05, 0.03],
@@ -1537,9 +1538,11 @@ export const SEABED_DETAIL = {
   /** SPEC — rock admits no water, so it has no silt to drift or ripple. */
   ROCK_STRENGTH: [0, 0, 0.12, 0.1] as readonly [number, number, number, number],
   /**
-   * SPEC — the most a row may darken in all. Its darkest pixel, 0.60 of the
-   * fill, stays lighter than a full-strength authored face (1 − the frontend's
-   * `RELIEF_DEPTH`, 0.58), which the frontend's seabed test holds.
+   * SPEC — the most a row may sum to, which the frontend's seabedDetail test
+   * holds. It was set in paint, where the darkest silt, 0.60 of the fill, stayed
+   * lighter than a full-strength authored face, 0.58. In light it does not bound
+   * that: docs/art-direction.md, "Long ridges and cracked basalt", says how dark
+   * a hollow stands.
    */
   MAX_SUM: 0.4,
   /** SPEC — metres per pixel: whole through the first, gone by the second. */

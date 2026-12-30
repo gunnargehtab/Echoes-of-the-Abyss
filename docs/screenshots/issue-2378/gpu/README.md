@@ -48,7 +48,7 @@ No single hold is much longer. The causes of the 2.7 s were not profiled. A laun
 
 ## The arch study's readings
 
-[The study](../../../sorrowgate-arch-study.md#12-at-the-high-graphics-quality)'s §11, by `criteria.mjs` and `first-read.mjs`
+[The study](../../../sorrowgate-arch-study.md#12-in-the-lit-world)'s §11, by `criteria.mjs` and `first-read.mjs`
 on [these readings](readings). The two cards agree within about 2 of 255, and two rules lie so near their line that they
 swap:
 

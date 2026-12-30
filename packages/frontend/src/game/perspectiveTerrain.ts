@@ -60,7 +60,7 @@ export const VERTS_PER_CELL = 4;
  * wide drawn through vertices 62.5 m apart saw-tooths wherever it crosses them
  * at an angle: in its lip most (#1774). A plain map's edges run along the grid
  * lines, which 62.5 m draws whole. On the study's 16 × 16 cells this costs
- * 24,576 triangles, inside its 720,000; on the Kelp Labyrinth's 32 × 32, and the
+ * 24,576 triangles, inside its 950,000; on the Kelp Labyrinth's 32 × 32, and the
  * Ventfront Divide's, it is 98,304 more than the plain grid's 32,768. Finer
  * vertices alone still leave teeth where a lip crosses the
  * grid against the way its squares are split, which a shipped map mends

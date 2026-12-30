@@ -66,7 +66,7 @@ export default async ({ page }) => {
     await page.waitForFunction(
       () => {
         const p = window.__perspectiveProbe?.();
-        return p?.world?.sessionGround === true && p.units > 0 && p.world.borderStrength === 1;
+        return p?.world?.sessionGround === true && p.units > 0;
       },
       null,
       { timeout: 60000 }

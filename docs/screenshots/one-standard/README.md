@@ -32,6 +32,10 @@ node tools/render-stack/framediff.mjs <main>.png <change>.png --floor=<main agai
 
 [cameras.mjs](cameras.mjs) holds the cameras and [board.mjs](board.mjs) walks the board's road.
 
+One of the particles those frames hide has changed: the steam over the board's vents no longer carries the acoustic veil,
+which is a match's. With the steam alone shown, a chimney on the board from 260 m differs in one pixel of 518,400, by one
+level of red, and from 700 m in none ([steam.mjs](steam.mjs)).
+
 ### The fall of Sorrowgate's arch
 
 It moves by itself, so it is held at six seconds of its own clock, from the court and from the west pier, with full motion:
@@ -40,9 +44,9 @@ It moves by itself, so it is held at six seconds of its own clock, from the cour
 | Seconds after the ground change | Court, `main` against itself | Against the change | Pier, `main` against itself | Against the change |
 | ---: | ---: | ---: | ---: | ---: |
 | 0 | 1.42 | 0.37 | 0.62 | 0.18 |
-| 1.5 | 0.68 | 0.26 | 1.06 | 0.20 |
+| 1.5 | 0.68 | 0.26 | 1.06 | 0.19 |
 | 3 | 1.22 | 0.27 | 0.58 | 0.20 |
-| 4 | 0.91 | 0.25 | 0.74 | 0.15 |
+| 4 | 0.90 | 0.24 | 0.74 | 0.15 |
 | 8 | 0.99 | 0.15 | 0.71 | 0.25 |
 | 14 | 1.15 | 0.32 | 0.56 | 0.07 |
 
@@ -60,8 +64,9 @@ The stones, the puffs of dust, the draw calls, the triangles and the passes are 
 - **That player's match is lit.**
 - **A display that cannot draw the lit world is told so**, here a browser with `EXT_color_buffer_float` taken away. It asks
   for no seat. The campaign board opens without the Rift behind it, and a mission from it is refused too.
-- **So is one that loses its graphics context in a match** and gets it back without that extension.
+- **So is one that loses its graphics context in a match** and gets it back without that extension. The match goes on, 66
+  messages in 5 s, and the HUD under the notice hears no key.
 
 ![Settings: the Sight column ends at Lamp halos and Edge scrolling, with no graphics row](settings.jpg)
 
-!["No light in the water", with Return to port: over an empty screen at the start, and over the stopped match and its dimmed HUD](refused.jpg)
+!["No light in the water", with Return to port: over an empty screen at the start, and in a match over its dimmed HUD, with no world drawn](refused.jpg)
