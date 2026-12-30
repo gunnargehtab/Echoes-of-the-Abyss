@@ -110,6 +110,10 @@ export class WorldViewHost {
     // keep the instant camera (docs/free-camera.md §4), and a match's renderer
     // turns it on.
     this.view?.setCameraFeel(false);
+    // A view whose context came back unable to draw a match is not lent again: a
+    // new one asks a context of its own, and on a no there a session takes no
+    // seat (`mount`).
+    if (this.view?.drawsMatches === false) this.dispose();
     if (this.view !== null && !this.dress(this.view, missionId, look, as)) this.dispose();
     if (this.view === null) {
       // Placed in the world, so its border is drawn and faded (#1461).
@@ -140,7 +144,9 @@ export class WorldViewHost {
    * the board travels it back from there.
    */
   showBoard(host: HTMLElement, devices: WorldViewDevices = {}): symbol | null {
-    const returning = this.returning;
+    // A view that can no longer draw a match is not handed back (`lend`), so
+    // there is no frame of it to travel from.
+    const returning = this.returning && this.view?.drawsMatches === true;
     this.returning = false;
     this.letGo = null;
     const lent = this.lend(

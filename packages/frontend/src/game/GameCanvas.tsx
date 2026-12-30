@@ -53,6 +53,7 @@ import { MissionLog } from './MissionLog.tsx';
 import { MissionPanel } from './MissionPanel.tsx';
 import { watchPanels, type PanelWatch } from './panelRects.ts';
 import { MissionResult } from './MissionResult.tsx';
+import { NoLight } from './NoLight.tsx';
 import { SkirmishOrders, harvestRow, sameHarvestRow, type HarvestRow } from './SkirmishOrders.tsx';
 import { StripReadouts } from './StripReadouts.tsx';
 import type { ReadoutBox } from './readouts.ts';
@@ -527,8 +528,12 @@ export function GameCanvas({
           return;
         }
       }
-      // A context lost in the match may come back unable to draw it (gate 6).
-      perspective.onRefused = () => setGlFailed(true);
+      // A context lost from here on may come back unable to draw a match (gate 6).
+      let refused = false;
+      perspective.onRefused = () => {
+        refused = true;
+        setGlFailed(true);
+      };
       perspective.setActive(true);
 
       const activeRenderer = new EchoRenderer(
@@ -614,7 +619,9 @@ export function GameCanvas({
       // other state by seconds on a resume; unknown is not unlocked (#1693).
       if (missionId !== undefined) activeRenderer.awaitMissionView();
       await activeRenderer.init(host, glassHostRef.current ?? undefined);
-      if (cancelled) {
+      // Refused while the HUD was starting, the display takes no seat, as one
+      // refused at the mount takes none.
+      if (cancelled || refused) {
         activeRenderer.destroy();
         return;
       }
@@ -1315,18 +1322,12 @@ export function GameCanvas({
         </DressContext.Provider>
       )}
       {unseen && (
-        <div className="game-overlay">
-          <GlassBacking shade small />
-          <h2>No light in the water</h2>
-          <p>
-            Your browser could not start the 3D view the game draws the water with. Turning on
-            hardware acceleration in the browser&apos;s settings, or opening the game in another
-            browser, usually fixes it.
-          </p>
-          <button type="button" className="game-overlay-back" onClick={exit}>
-            Return to port
-          </button>
-        </div>
+        <NoLight
+          // The room holds the seat through a lost signal, as through a reload.
+          seated={live || status === 'reconnecting'}
+          playing={phase === MatchPhase.Playing}
+          onExit={exit}
+        />
       )}
       {(!live || (waiting && !menuUp)) && !glFailed && (
         // The menu is a player's way out of a wait, so the notice stands aside

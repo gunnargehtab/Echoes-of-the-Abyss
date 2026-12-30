@@ -1157,7 +1157,8 @@ cost, and §1.5 forbids paying it by accident — so the first press arms the en
 the cost, the second press leaves, and arming moves focus to **Stay**, so the `Enter` that
 armed it cannot also be the `Enter` that leaves. The result screen's own "Return to port"
 stays un-armed, because a resolved match has already spent everything the button could
-cost.
+cost. The one on the notice of a display that fails in a match (§14) is armed in the same
+words, because that match has not.
 
 **Resign ends at a result** (#1588). Walking out of a live match already resigns
 ([tech-stack.md](tech-stack.md), "Match lifecycle"), but it gives the seat up in the same
@@ -2611,13 +2612,15 @@ player is told the server is not answering and that nothing they did caused it.
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
 | No WebGL, or a display that cannot draw the lit world ([graphics-standards.md](graphics-standards.md) gate 6) | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
+| A display that loses the lit world in a match | No light in the water | The browser lost that 3D view and could not start it again, the match goes on, and a reload may bring it back with the seat held for 90 s. Reload and Return to port |
 | The match screen crashed, or did not load outside a board launch | The match stopped | Something went wrong with the match screen, Retry reloads the game and usually clears it, and the error's text. Retry and Back |
 | The match browser got no answer | (in the list) | The server is not answering, so no rooms can be listed. The code field and both doors stay |
 
-**A display can be refused in the middle of a match too**, where it loses its graphics and gets
-them back without what the lit world needs. The match goes on without the player. The HUD stays
-under the notice and hears no key and no click, as under the esc menu (§9.5). A result needs no
-water behind it, so the notice stands aside for one.
+**A display that fails in a match costs a seat only if the player gives it up.** It loses its
+graphics there and gets them back without what the lit world needs. A fresh page may have them, so
+**Reload** comes first and has the focus, and the room holds the seat meanwhile ("Resume", below).
+Return to port is armed (§9.5). The HUD stays under the notice and hears no key and no click, as
+under the esc menu. A result needs no water behind it, so the notice stands aside for one.
 
 ### The listening room
 

@@ -2965,9 +2965,10 @@ export class EchoRenderer {
   private bindings: Bindings = { ...DEFAULT_BINDINGS };
 
   /**
-   * True while the esc menu is up (docs/ui-ux.md §9.5). Pointer input dies on
-   * the menu's own glass, but the keyboard listens on `window`, so it is
-   * guarded here — a slider adjusted mid-match must not also ping.
+   * True while the esc menu is up (docs/ui-ux.md §9.5), or the notice of a
+   * display that cannot draw the match (§14). Pointer input dies on the menu's
+   * own glass, but the keyboard listens on `window`, so it is guarded here — a
+   * slider adjusted mid-match must not also ping.
    */
   private menuOpen = false;
 

@@ -33,8 +33,8 @@ node tools/render-stack/framediff.mjs <main>.png <change>.png --floor=<main agai
 [cameras.mjs](cameras.mjs) holds the cameras and [board.mjs](board.mjs) walks the board's road.
 
 One of the particles those frames hide has changed: the steam over the board's vents no longer carries the acoustic veil,
-which is a match's. With the steam alone shown, a chimney on the board from 260 m differs in one pixel of 518,400, by one
-level of red, and from 700 m in none ([steam.mjs](steam.mjs)).
+which is a match's. With the steam and the marine snow shown and the rest hidden, a chimney on the board from 260 m
+differs in one pixel of 518,400, by one level of red, and from 700 m in none ([steam.mjs](steam.mjs)).
 
 ### The fall of Sorrowgate's arch
 
@@ -64,9 +64,10 @@ The stones, the puffs of dust, the draw calls, the triangles and the passes are 
 - **That player's match is lit.**
 - **A display that cannot draw the lit world is told so**, here a browser with `EXT_color_buffer_float` taken away. It asks
   for no seat. The campaign board opens without the Rift behind it, and a mission from it is refused too.
-- **So is one that loses its graphics context in a match** and gets it back without that extension. The match goes on, 66
-  messages in 5 s, and the HUD under the notice hears no key.
+- **So is one that loses its graphics context in a match** and gets it back without that extension. The match goes on, 49
+  messages in 5 s. Three keys that had sent the room two orders send none under the notice.
+- **Reload brings that player back to the same match**, lit. Return to port asks once more before it gives the seat up.
 
 ![Settings: the Sight column ends at Lamp halos and Edge scrolling, with no graphics row](settings.jpg)
 
-!["No light in the water", with Return to port: over an empty screen at the start, and in a match over its dimmed HUD, with no world drawn](refused.jpg)
+!["No light in the water", three times: over an empty screen at the start, with Return to port; in a match over its dimmed HUD, with Reload and Return to port; and there with the exit armed, its cost named over Stay and Abandon the water](refused.jpg)

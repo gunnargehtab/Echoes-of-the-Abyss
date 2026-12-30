@@ -64,34 +64,73 @@ try {
   // A match for that player is lit, and says so when its display comes back unable to draw it.
   page = await open(store, LOW);
   let heard = 0;
-  page.on('websocket', (socket) => socket.on('framereceived', () => heard++));
+  let told = 0;
+  page.on('websocket', (socket) => {
+    socket.on('framereceived', () => heard++);
+    socket.on('framesent', () => told++);
+  });
+  /** How many messages the keys for the whole army, up and down send the room. */
+  const orders = async () => {
+    const before = told;
+    for (const key of ['0', 's', 'x']) await page.keyboard.press(key);
+    await page.waitForTimeout(1000);
+    return told - before;
+  };
+  const lose = async () => {
+    await page.evaluate(cannotDraw);
+    await page.evaluate(async () => {
+      const gl = document.querySelector('.perspective-host canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
+      gl.loseContext();
+      await new Promise((done) => setTimeout(done, 1500));
+      gl.restoreContext();
+    });
+    await refusal(page);
+  };
+  /** The room this tab holds a seat in, or null. */
+  const room = () => page.evaluate(() => sessionStorage.getItem('echoes.reconnection')?.split(':')[0] ?? null);
   await page.goto(`${url}?map=ventfront-divide`);
   await page.locator('.lobby-ready').click({ timeout: 45_000 });
   await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked > 0, null, { timeout: 90_000 });
   assert.equal(await page.evaluate(() => window.__perspectiveProbe().high.on), true);
   console.log('a player with Low stored draws the lit world');
-  await page.evaluate(cannotDraw);
-  await page.evaluate(async () => {
-    const lose = document.querySelector('.perspective-host canvas').getContext('webgl2').getExtension('WEBGL_lose_context');
-    lose.loseContext();
-    await new Promise((done) => setTimeout(done, 1500));
-    lose.restoreContext();
-  });
-  await refusal(page);
+  const given = await orders();
+  assert.ok(given > 0, 'the keys give orders in a match');
+  await lose();
   await page.screenshot({ path: `${out}/mid-match.png` });
   console.log('a context that comes back unable to draw it says so');
   // The match goes on, and nothing under the notice answers: no Tab, no key.
   const before = heard;
   await page.waitForTimeout(5000);
   assert.ok(heard > before, 'the room goes on talking');
+  const messages = heard - before;
+  assert.equal(await orders(), 0, 'no order leaves from under the notice');
   for (let presses = 0; presses < 12; presses++) {
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.querySelector('.game-under').contains(document.activeElement)), false);
   }
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.esc-menu').count(), 0, 'and Escape opens no menu');
+  console.log(`the match goes on, ${messages} messages in 5 s, and three keys that sent ${given} orders send none`);
+
+  // Reload comes back to the same seat, on a page whose graphics are its own.
+  const seat = await room();
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked > 0, null, { timeout: 90_000 });
+  assert.equal(await room(), seat, 'the same room');
+  assert.equal(await page.evaluate(() => window.__perspectiveProbe().high.on), true);
+  console.log('Reload comes back to the same match, lit');
+
+  // Return to port names its cost before it is paid, and then lets the seat go.
+  await lose();
+  await page.getByRole('button', { name: 'Return to port' }).click();
+  assert.equal(await room(), seat, 'one press gives nothing up');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Stay');
+  await page.screenshot({ path: `${out}/armed.png` });
+  await page.getByRole('button', { name: 'Abandon the water' }).click();
+  await page.getByRole('button', { name: /^Campaign/ }).waitFor();
+  assert.equal(await room(), null, 'and the second gives up the seat');
   await page.context().close();
-  console.log(`the match goes on, ${heard - before} messages in 5 s, and the HUD under the notice hears no key`);
+  console.log('Return to port asks once more before it gives the seat up');
 
   // From the start: the message, and no seat asked for.
   page = await open(cannotDraw);

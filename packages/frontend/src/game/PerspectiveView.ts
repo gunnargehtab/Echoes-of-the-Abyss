@@ -1626,6 +1626,16 @@ export class PerspectiveView {
   }
 
   /**
+   * Whether this view's display can draw a match, as `mount` asked of it. A
+   * restored context may answer otherwise than the one it replaced, and one that
+   * is lost for now can be asked nothing.
+   */
+  get drawsMatches(): boolean {
+    if (this.renderer === null) return false;
+    return this.contextLost || this.high.refusal(this.renderer) === null;
+  }
+
+  /**
    * Leave the host this view draws in, keeping the renderer, scene, camera and
    * water environment for the next session to adopt (docs/world-map.md §7.6,
    * #1458). The loop stops and the canvas leaves the page; nothing is

@@ -639,6 +639,31 @@ describe('the world behind the board (§7.6)', () => {
     }
   });
 
+  it('asks a display of its own after one that can no longer draw a match (gate 6)', async () => {
+    const gl = new HeadlessWebGLRenderer();
+    const lent = worldView.acquire(
+      PROLOGUE_SORROWGATE_HEADER.id,
+      createHost(1280, 720) as unknown as HTMLElement,
+      { glRenderer: () => gl.asRenderer(), environment: gl.environment }
+    )!;
+    lent.view.setFrame(LEFT);
+    gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    assert.equal(lent.view.drawsMatches, true, 'a context lost for now has refused nothing');
+    gl.extensionNames.delete('EXT_color_buffer_float');
+    gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+    assert.equal(lent.view.drawsMatches, false);
+    // Return to port, which hands a view back as the session left it.
+    worldView.release(lent.claim, 'return');
+    const board = await mountBackdrop();
+    try {
+      assert.notEqual(worldView.current, lent.view, 'the refused view is not handed back');
+      assert.equal(gl.disposed, true, 'and its context is gone before the next is asked');
+      sameFrame(worldView.current!.frame, boardFrame(SORROWGATE_REGION), 1e-6);
+    } finally {
+      await board.unmount();
+    }
+  });
+
   it('arrives at once where the device cannot draw the world', async () => {
     const board = await mountBackdrop({}, false);
     try {

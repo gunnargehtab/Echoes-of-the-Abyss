@@ -1,9 +1,10 @@
 /**
- * The campaign board's chart close to a vent chimney, with its steam and no other mote drawn.
+ * The campaign board's chart close to a vent chimney, with its steam and the marine snow drawn and
+ * every other mote hidden. The view turns the snow back on each frame.
  *
  *   node docs/screenshots/one-standard/steam.mjs <dir> [<url>]
  *
- * Reduced motion holds the steam's clock, so two takes of one tree are the same picture.
+ * Reduced motion holds both their clocks, so two takes of one tree are the same picture.
  */
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -17,7 +18,7 @@ const browser = await chromium.launch({ args: ['--no-sandbox'] });
 
 try {
   const context = await browser.newContext({ viewport: { width: 960, height: 540 }, reducedMotion: 'reduce' });
-  // three hands every scene it makes to the devtools hook, which is how the steam is told from the snow.
+  // three hands every scene it makes to the devtools hook, which is how the steam is told from the rest.
   await context.addInitScript(() => {
     window.__THREE_DEVTOOLS__ = new EventTarget();
     window.scenes = [];
