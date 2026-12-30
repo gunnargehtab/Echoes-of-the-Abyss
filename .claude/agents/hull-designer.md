@@ -22,8 +22,8 @@ sound; its silhouette is not.
 - `docs/style-neon-noir.md` — rule 3, glow encodes loudness.
 - `docs/units.md` — the neighbouring hulls of the same navy. A new hull must read as
   family with them, not as a fresh idea.
-- `docs/graphics-standards.md` § "Where the GLB comes from" — the build path, the five
-  gates, and why the plan outline is drawn once.
+- `docs/graphics-standards.md` § "Where the GLB comes from" — the build path, the gates a
+  script's output goes through (2–5), and why the plan outline is drawn once.
 - `tools/hull-models/kit.mjs` and `factions/<navy>.mjs` — the primitives and the navy's
   vocabulary you compose from. Read an existing script (`hulls/responsory.mjs`,
   `hulls/sower.mjs`) before writing a new one; the header comments carry the traps.

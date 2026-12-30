@@ -1,7 +1,7 @@
 # Models — Phase 4 of the Script-Built Fleet
 
-> Nineteen hulls and one structure have a stat block, a doctrine, a length, a prompt block
-> and no model. This is the plan for building them: one script each under
+> Nineteen hulls and one structure had a stat block, a doctrine, a length, a prompt block
+> and no model. This was the plan for building them: one script each under
 > `tools/hull-models/`, composing its navy's shape vocabulary, run to produce the GLB, and
 > through `hull-intake` and the gates exactly as every approved model went.
 
@@ -26,7 +26,7 @@ working tree at `19ac7f9`; where it is a stat, [units.md](units.md) and
 
 Phases 1 to 3 of #540 are done: every modelled hull and structure is script-built, 63
 models, and `npm run check:models` holds each script to its committed GLB. What Phase 4
-built is the half [roster-plan.md](roster-plan.md) §5 deliberately let lag — *"a wave does
+built is the half [roster-plan.md](roster-plan.md) §2 deliberately let lag — *"a wave does
 not wait for its models"* — which was nineteen of the 36 unit kinds and one of the eleven
 structure kinds. Each baked through the procedural fallback that
 [graphics-standards.md](graphics-standards.md) gate 1 sanctions, and each therefore rendered
@@ -59,10 +59,10 @@ composing `factions/<navy>.mjs` and `kit.mjs`, run to write
 port on −z (#642), every material citing its palette token through `hex()`. The
 `hull-intake` bake at that length, warning-free, and the kit's `lightAudit` clean. A `UNITS`
 row in `tools/hull-maps/models.mjs` — `slug`, `model`, `lengthM`, `sig` — then
-`node tools/hull-maps/build.mjs <slug>` (no slug bakes every model), which writes the three
-maps into `packages/frontend/src/assets/hulls/maps/` and rewrites
-`hullOutlines.generated.ts`. The three imports and the `MAP_URL` entry in `hullMaps.ts`. The
-kind's entry deleted from `HAND_DRAWN_OUTLINE`, which the type makes a compile error to
+`node tools/hull-maps/build.mjs <slug>` (no slug bakes every model), which writes the hull's
+maps (its `PASSES`) into `packages/frontend/src/assets/hulls/maps/` and rewrites
+`hullOutlines.generated.ts` and the roster sheet. One import a map and the `KIND_MAP_URL`
+entry in `hullMaps.ts`. The kind's entry deleted from `HAND_DRAWN_OUTLINE`, which the type makes a compile error to
 leave. `npm run check:models` green, which now covers the new script.
 
 **Already there.** The design length, the plate class, the roster slug and the block. None
@@ -100,7 +100,7 @@ model.
 The pipeline draws one lighting state. The chart bakes the model as it is and calibrates
 its total emissive energy onto E(SIG) = 0.45 · e^(SIG/14) from the model table's `sig`; the
 conn view then scales every lamp from that resting strength by one factor, E(live) /
-E(rest), in `applyLiveGlow`. A lamp whose resting strength would put its brightest channel
+E(rest), held inside `glow.ts`'s `GLOW_FACTOR_MIN` and `GLOW_FACTOR_MAX`, in `applyLiveGlow`. A lamp whose resting strength would put its brightest channel
 past white rests at white instead, along its faction hue (gate 3's lamp core, #1021). The
 intake calibration searches a gain between ×1/64 and ×64 and stops there — past ×64 the
 light geometry is what is wrong, not its intensity. From this, five consequences, and #775
@@ -124,7 +124,8 @@ is the case that settled them on the Responsory:
 
 The three-band blocks — the siege hulls and the Bower — are therefore drawn at their
 resting band, and the working brightness is the same lamps scaled: the Furnace cutting is
-E(75) / E(40), twelve times its resting light, on the lamps it has at rest. If the working
+E(75) / E(40), twelve times its resting light on the curve and `GLOW_FACTOR_MAX` as drawn, on
+the lamps it has at rest. If the working
 state should be *drawn* — the burner heads, the Tocsin's rail and spine, the Lure's fan
 ribs, the Bower's stalk tips — that is a second emissive channel keyed to posture, a
 pipeline change, and outside this plan and every shape issue. A resting lamp on a part the
@@ -132,7 +133,7 @@ block lights only working is a decision: a sentence in the script header saying 
 block's silence licenses it, and the reviewer's agreement.
 
 The quiet end has its own trap. Thirteen of the nineteen bake under E(15): the Drifter at
-E(4) = 0.60 is the quietest hull in the roster. Few, small lamps, so the bake can dim onto
+E(4) = 0.60 is the quietest of them. Few, small lamps, so the bake can dim onto
 the target without touching its ×1/64 floor. The Caisson, at E(64) = 43.5, has the
 opposite problem and needs its lit upward area large.
 
@@ -187,7 +188,7 @@ mirrored across the keel. The kit's `bothSides` mirrors nothing itself: it calls
 a side, starboard first, and a pair is as equal as what the builder is handed for each. A
 Commune pair with one fin the larger goes through `finPair`, which calls `leafFin` a side
 that way and hands the smaller side the larger's leaf at a ratio of it or, on the Glider,
-the Commune's Chorister and both pairs of the Commune's Lure's fan, the same leaf less a tip
+the Commune's Abyssal Submersible, its Chorister and both pairs of the Commune's Lure's fan, the same leaf less a tip
 drawn out aft (#2028). That Lure's plectrum is no limb: it is one hooked thorn grown on the
 crown abaft the bladder's dome, rooted a metre to port of the keel line and bent across over the
 file, with no partner across the keel and nothing outboard of the shell, where the kind's block
@@ -199,7 +200,7 @@ least 4 m clear of the body" ([factions.md](factions.md)), and a pair that does 
 draws no fin in plan. The Commune's Thurible carries its rack in an unequal
 pair too, two `stalkedPod` calls at one station with the starboard pod a cell and 6 m the
 longer, and its cells at a pitch of their own in each pod; it rings its body five times for the
-block's five plates behind the head shield, and drops the block's rim spines. The Commune's
+block's five plates behind the head shield, and drops the rim spines the block then gave. The Commune's
 Acolyte, which grows the six limbs its block then gave as one pair of pads, goes through `padPair`: the
 same round pad a side, with a drip tip grown out of the larger's round end, so that the
 larger's outline holds the smaller's mirror image (173.4 m² against 161.5 in plan, 0.02 m² of
@@ -244,8 +245,8 @@ with a drive, sized to its berths. None carries a weapon.
 - **Drifter.** `podBody`, `growthRings`, `cargoLobes` as the two swelling bays under
   `bayValves` shut like a bivalve, the membrane showing at their lips (`bayLips`, #2028), one
   muscle-drive fluke, one pair of leaf trim vanes at one station (#2028). Resting lamps: one
-  faint seam a bay, brightening as it opens, and one bow mark. The quietest hull in the
-  roster.
+  faint seam a bay, brightening as it opens, and one bow mark. The quietest of the
+  nineteen.
 - **Verger.** `lappedShell`: a head plate, four bay plates with a waist at each of the three
   joins between them and a stern plate drawn down to the drive, their bellies as deep as their
   crowns are tall at the lip, and the three after bay plates holding part of that depth
@@ -256,11 +257,11 @@ with a drive, sized to its berths. None carries a weapon.
   flanking a heavy `keel`, its fore end raked (`rake`, new with #2270). New with the first
   model: four cohort bays in the belly behind `pressureHatches`, one a bay plate and
   alternating sides, each a collar standing 3 m out of the flank, and one `ductedDrive`.
-  Resting lamps: low and cold at the hatch rims and at a boss on the dome's crown; the bays'
-  glow is a state. Redrawn to the silhouette law in #2027, and in lapped plates in #2270; no
+  Resting lamps: low and cold at the hatch rims and at a boss on the dome's crown, and four
+  photophore marks on the plates; the bays' glow is a state. Redrawn to the silhouette law in #2027, and in lapped plates in #2270; no
   lock when written (§3.4).
 - **Antiphon.** `bladeBody` in the Clarion's family, `wings` swept as guards, `drive` in the
-  spine, `navMarks`. New: a three-bay landing deck across the back, its bays let into it, with `resonatorRing`
+  spine, `navMarkPair`. New: a three-bay landing deck across the back, its bays let into it, with `deckRing`
   around it as the grant made visible. Resting lamps: from the bow back, dark astern; the
   ring is cold at rest as the Responsory's rings are, and flares only when the deck opens.
 
@@ -283,7 +284,7 @@ with a drive, sized to its berths. None carries a weapon.
   amidships, carried high between two bolted cheeks let into the crown — a banded cylinder
   bigger round than the hull, its dished heads 4 m clear of each flank, hoop flanges, a
   dogged inspection hatch, a stub lamp mast over it. Resting lamps: dim amber running
-  lights along the crown's shoulders and a lit hoop round each end of the drum; the ping
+  lights along the crown's shoulders, an orb at the mast's head and a lit hoop round each end of the drum; the ping
   flood is a transient.
 - **Glider.** `podBody` on the centreline; two broad wings swept aft from one station, one off
   each flank on a narrow stalk, the starboard the longer by a tip drawn out aft (`finPair`
@@ -356,8 +357,8 @@ with a drive, sized to its berths. None carries a weapon.
   capsule, the `magazine` pods' idiom, drawn by `spike`) lying in it and its nose in a
   crystal muzzle collar as the bow. The crossguard, two crystal-edged guard blades
   amidships opened to a right angle, leading edges at 45° to the keel (`wings`, re-angled,
-  the edge in the unlit finish through `edge.mat`). The grip, a narrow faceted `spar` aft
-  to a flat transom with the `drive` prism; no `canards`, nothing astern. Built loaded.
+  the edge in the unlit finish through `edge.mat`). The grip, a narrow ground `bladeBody`
+  aft to a flat transom with the `drive` prism; no `canards`, nothing astern. Built loaded.
   Resting lamps: the collar crystal and one stern mark; the guard edges and the rail light
   under way and are clad.
 
@@ -470,13 +471,13 @@ the Blight's, and §3.2 says which one the model lights.
   whose lit upward area has to be large.
 - **Reed.** `stem` with a fine `nose`, `growthRings` at two nodes where the stem swells, one
   narrow leaf blade off each node swept aft — starboard at the forward node, port at the
-  after, through `flank` — and a muscle-drive fluke, narrow and deep on `standingFluke` as
+  after, each through `leafWing` — and a muscle-drive fluke, narrow and deep on `standingFluke` as
   first built (#787) and flat and forked on `driveFluke` since #2067 amended the block. New: the Corvette's two
   hardpoints grown into the stem below the nose as hollow lipped nodes, one a side, the
   seed torpedoes inside. No wing, bulbs, sac or bloom. Resting lamps: navigation marks; the
   node-to-node vein is under way only and clad; the lips flare only for a launch.
 - **Bower.** The Spore Veil's bed with a drive: a broad low `podBody`, an oval and the
-  widest Commune hull, drawn down astern to a short tail stock; its edge
+  broadest hull the Commune has grown as one body, drawn down astern to a short tail stock; its edge
   eleven overlapping `lobe`s alternating a side at a time, no two alike in size or
   spacing and one grown out well past the rest; a blunt grown nose, a broad short fluke.
   Until #2028 rebuilt it to the silhouette law it was a `grownBody` table with nine
@@ -543,18 +544,19 @@ bakes as one connected body.
 
 The odd phase has one cost, and it is worth stating because it is the first thing the next
 reader will ask: three arms are never symmetric fore-and-aft, so the plan's centre sits
-19.4 m off the model's own origin on every navy. Nothing downstream minds — `normalise` in
+15.5 m off the model's own origin on every navy. Nothing downstream minds — `normalise` in
 `rosterModels.ts` centres on the bounding box before scaling, as it does for the Commune's
-Bastion at x +26 — but the drum stands about a fifth of the footprint radius off the centre
+Bastion at x +26 — but the drum stands about a sixth of the footprint radius off the centre
 of its own selection ring. The alternative is a Z-long plan that intake yaws, which is
 worse.
 
 ## 5. After Phase 4
 
 Every unit kind has a generated outline and `HAND_DRAWN_OUTLINE` is empty; every structure
-kind has a model; `npm run check:models` covers 94 scripts. Phase 5 is the fourteen
-environment props under the same kit, and Phase 6 the pristine pass that this whole path
-was built to make cheap: facet counts, panel density, light placement, one edit a navy.
+kind has a model; `npm run check:models` covers every hull, structure and prop script, a
+printed line each. Phase 5 was the fourteen environment props there were then, under the same
+kit (#869), and Phase 6 the pristine pass that this whole path was built to make cheap (#919):
+facet counts, panel density, light placement, one edit a navy. Both are done.
 
 ### The carriers — #840
 
@@ -671,7 +673,7 @@ model of record by the owner's decision on #840.
 Stat blocks, doctrine, `UNIT_STATS`, tests and the balance harness — a hull's SIG is an
 argument about sound and its silhouette is not, and the freeze in `CLAUDE.md` covers the
 numbers regardless. Facet counts and finish, which are Phase 6's. Variants of the four
-lock-free kinds. A per-posture emissive channel, which §3.2 names and this plan does not
+kinds then lock-free (since built, §3.4). A per-posture emissive channel, which §3.2 names and this plan does not
 build.
 
 ## Related
@@ -687,6 +689,5 @@ build.
 - **[systems-echo.md](systems-echo.md)** — the directional term and its 0.45 compass average
 - **[systems-flora.md](systems-flora.md)** — the bio-reactor's radius, rate and SIG
 - **[art-direction.md](art-direction.md)** — silhouette law and the Asymmetric Fidelity Law
-  the generated outline serves
 - **[style-neon-noir.md](style-neon-noir.md)** — rule 3, glow encodes loudness, and the
   palette tokens `hex()` cites

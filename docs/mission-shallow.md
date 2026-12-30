@@ -54,17 +54,18 @@ Commune tender's 18 SIG means 9.9 at home in kelp and 18 on this rock, because t
 Open Water at PF 1.00 and nothing is taken back ([environments.md](environments.md)). That
 argument is now turned on a navy that idles at 16 and cruises at 24. A Chorister under way is
 classified by a Corvette at 1,363 m and by a Cruiser at 1,605; a Chorister under Silent Running
-is a contact at 829 and nothing at all past it. **Every silent figure here is the hull's own, not
+is a contact to a Corvette at 829 and to a Cruiser at 976, and nothing at all past that. **Every silent figure here is the hull's own, not
 the band's ceiling**: `silentRunningSig` places a hull in the 3–8 band by its idle SIG, so a
 Chorister runs silent at **4.3**, a submersible at 4.8, a Cruiser at 7.6 and a Corvette at 5.3,
 and only a hull idling at 60 reaches the eight. The column does not get quieter by being
 Directorate. It gets quieter by being still.
 
 **The thing the column came for sits in kelp north of the corridor, and the only water on this
-map below the four-hundred-metre line is the slope.** The Marr Approach's floor is 280 m and the
-Holdfast Gate's 260; the corridor's is 420 and the slope's 900. Every metre a Directorate hull
-can stand on below the line is either inside a posted closure or six hundred metres south of the
-last water a garden can be heard from. That is the mission, stated as terrain, and §7 does the
+map below the four-hundred-metre line is the corridor, the vent under-run and the slope.** The
+Marr Approach's floor is 280 m and the Holdfast Gate's 260; the corridor's is 420, the
+under-run's 620 and the slope's 900. Every metre a Directorate hull can stand on below the line
+is inside a posted closure, or over the vents where no garden is heard except under the
+corridor's guns, or six hundred metres south of the last water a garden can be heard from. That is the mission, stated as terrain, and §7 does the
 arithmetic.
 
 Nobody on the shoulder says any of this. It is the ground the mission stands on.
@@ -109,8 +110,8 @@ here would be pricing somebody else's manners as the Directorate's law.
 | Hull | Count | Stats | Why |
 | --- | --- | --- | --- |
 | Cruiser hull, in Directorate colours — role `ears` | 1 | **SIG 55 idle / 65 under way / +30 firing · HYD 65 · PR-2 · 1,200 HP · 150 at 900 m every 3.75 s · 45 m/s · 130 m** ([units.md](units.md)) | The column's command ears and the only hull it has that reaches past 650 m. Directorate Cruisers are Adze's precedent, not a new roster row ([mission-standing-wave.md](mission-standing-wave.md) §5). It is also the loudest thing the column owns: 55 while merely sitting, against a SIG budget of 24 |
-| Abyssal Submersible — role `ears` | 2 | **SIG 22 / 28 / +20 · HYD 85 · PR-3 · 520 HP · 80 at 650 m every 2.7 s · 60 m/s · 95 m** | The best mobile ears in the game, and the only hulls on the map that can hold **five** of Marr's six rows at Bearing from one place on the strip — a Chorister standing in the same water holds three (§7). Every row this mission counts is counted by one of these two or by a Chorister standing closer than a Chorister should |
-| Chorister — role `cohort` | 8 | **SIG 16 / 24 / +15 · HYD 75 · PR-2 · 200 HP · 20 at 450 m every 1.0 s · 40 m/s · 50 m** | The cohort hull, fielded for the second mission running and for the first time above the line ([mission-the-dome.md](mission-the-dome.md) §3 fielded six at the Fourth's foot; [mission-intake.md](mission-intake.md) §13 put it in the roster and did not field it). Slowest combat hull in the game before the shallows take a fifth of it |
+| Abyssal Submersible — role `ears` | 2 | **SIG 22 / 28 / +20 · HYD 85 · PR-3 · 520 HP · 80 at 650 m every 2.7 s · 60 m/s · 95 m** | The best armed ears in the game, and the only hulls on the map that can hold **five** of Marr's six rows at Bearing from one place on the strip — a Chorister standing in the same water holds three (§7). Every row this mission counts is counted by one of these two or by a Chorister standing closer than a Chorister should |
+| Chorister — role `cohort` | 8 | **SIG 16 / 24 / +15 · HYD 75 · PR-2 · 200 HP · 20 at 450 m every 1.5 s · 40 m/s · 50 m** | The cohort hull, fielded for the second mission running and for the first time above the line ([mission-the-dome.md](mission-the-dome.md) §3 fielded six at the Fourth's foot; [mission-intake.md](mission-intake.md) §13 put it in the roster and did not field it). Among the slowest combat hulls in the game before the shallows take a fifth of it |
 
 All eleven are armed and seated **already above the line**, on the shoulder at 340 m between the
 frame and the Kell face: Choristers at (3350, 2200) to (3700, 2200) in fifty-metre steps,
@@ -163,7 +164,7 @@ it lands in four movements.
 penalty tests `depthBandFor() === Shelf` rather than a hard 400, so moving the band moves the
 penalty with it (`constants.ts`, `DIRECTORATE_SHALLOW`; `echo.ts`, `inDirectorateShallows`). The
 Shoulder's floor is 340 m, the Marr Approach's 280, the Holdfast Gate's 260. Only the corridor
-at 420 m and the slope at 900 are under it. **A Directorate hull that drops to the posted
+at 420 m, the vent under-run at 620 and the slope at 900 are under it. **A Directorate hull that drops to the posted
 closure's floor is not shallow any more: a Chorister in it walks at forty again, against
 thirty-two on the rock above** — the mission's most uncomfortable single fact, and it belongs to
 the concern. What the corridor gives back is the speed and only the speed, the bleed being
@@ -199,11 +200,12 @@ Twenty seconds after the stalls open, every bar in the panel has a segment that 
 back and the player has given no order. That is the mission's introduction, and it takes no beat
 to deliver.
 
-**4. And the line is also an acoustic fact.** From the Kell Slope, the only ground on this map
-below four hundred metres, the best any of the ten rows at SIG 12 can do — swept over the whole
+**4. And the line is also an acoustic fact.** From the Kell Slope, the ground the
+column is asked back to, the best any of the ten rows at SIG 12 can do — swept over the whole
 withdrawal region, not read off one standing — is **1.03 to a submersible and 0.91 to a
-Chorister**, Contact and nothing against 1.50 for Bearing (§7). The column cannot go down and
-listen. It has to stay up and pay, which is why the withdrawal in §8 is a separate objective from
+Chorister**, Contact and nothing against 1.50 for Bearing (§7). The column cannot go down to
+the slope and listen, and the vent under-run, the other low ground, holds three of Marr's rows at
+most, under the corridor's guns. It has to stay up and pay, which is why the withdrawal in §8 is a separate objective from
 the transcript.
 
 ### The SIG budget
@@ -216,7 +218,7 @@ loudest the column may be is one cohort hull moving. A column that crosses at cr
 breaking a rule; it is standing at Classification in front of a corridor warden with a book, and
 §9 tables the book. The mission is playtested against the player who exceeds it, which here means
 one who walks west at 32 instead of 17.6 because the clock is short. From the seat that hull is
-already Classification to the escort Cruiser, so the second asking is thirty seconds behind the
+already Track to the escort Cruiser, so the second asking is thirty seconds behind the
 first order rather than five minutes behind it.
 
 ---
@@ -236,7 +238,7 @@ first order rather than five minutes behind it.
 
 **The frame is Thin Water's frame, seated where `thinWater.ts` seats it**: `frame-turret-west` at
 (1850, 1500) and `frame-turret-east` at (2150, 1500), both at 380 m over the spur's 420 — SIG 12
-idle and +30 firing, HYD 55, 1,000 HP, 50 damage at 700 m every 1.5 s. A Sentinel Turret
+idle and +30 firing, HYD 55, 1,000 HP, 50 damage at 700 m every 2.25 s. A Sentinel Turret
 *listens*: it holds a cruising Chorister at Bearing out to 1,990 m and a silent one out to 683,
 and guns fire at Tier 2 or better ([systems-combat.md](systems-combat.md) §7), so **seven hundred
 metres either side of the frame is a turret's water.** Nobody has taken them down, because nobody
@@ -311,7 +313,7 @@ than this mission choosing an outcome for somebody else's campaign.
 `missions.test.ts`, the attend bound), so the two loudest things on the map are worth exactly
 nothing to the count. At SIG 70 through the real paths, Kell's bell is Bearing to a Chorister on
 the strip (3,503 m, ratio 1.84) and Track to a submersible over the slope's middle (2,043 m,
-6.81), falling to Classification at the slope's western end (3,482 m, 2.87); Teel's is
+6.81), falling to Classification at x 1,000 (3,482 m, 2.87) and Bearing at the slope's western end; Teel's is
 Classification on the strip (2,622 m, 3.68) and Classification over the slope's middle (2,652 m,
 3.86). **They are heard everywhere and entered nowhere, by design**: a bell is punctuation the
 count does not need, and a transcript that could be filled by standing still under a bell would
@@ -378,7 +380,9 @@ x 757, as far east as the nearer Corvette's 550 m gun reaches, it is outside eve
 holds rows one to five at Bearing — 1.55, 1.75, 1.83, 1.75, 1.55, the outer two at 1,498 m each —
 and from (1225, 1850) it holds rows two to six at the same five figures, the geometry being
 symmetric about whichever row it stands under. Either station is `the-transcript`'s five on its
-own; both, 325 m and eighteen silent seconds apart, are six. A Chorister in the same water holds
+own; both, 325 m and twelve silent seconds apart, are six. A silent submersible is louder
+than the Chorister the table is measured on, 4.8 against 4.3, and is Bearing at both: 1.56 to the
+gate from the first and 1.55 to the western turret from the second. A Chorister in the same water holds
 three, which is the argument for bringing the ears up the slope.
 
 **And the sixth row is the one that costs.** A Chorister directly beneath `marr-row-six`, at
@@ -498,20 +502,21 @@ withdrawal and lost as a fight, and the document says both.
 audible sixty seconds out. Three failures, all audible for minutes:
 
 - **The closure walks east from 14:00.** Two Corvettes at 85 m/s to x 2,500 by 14:26 and x 4,500
-  by 16:54, at Track from the strip long before they are near it (5.20 at 1,322 m). The crossing
+  by 16:54, at Track from the strip long before they are near it (5.28 at 1,310 m). The crossing
   to the slope is 650 m — twenty seconds cruising, thirty-seven silent — against eight for the
   thing chasing.
-- **The Holding's column, if it comes, is four minutes of Cruisers.** Silent at the gate it is a
+- **The Holding's column, if it comes, is fifty-three seconds from the gate to x 2,500.** Silent at the gate it is a
   smudge; un-silenced at 65 a Cruiser is Track to a submersible out to 2,638 m and Bearing out to
   4,869, so it is Track to anything on the strip from the moment it moves and Bearing at the
-  column's own seat, 3,631 m away, at 2.15 through the real path. It arrives at 45 m/s at a
+  column's own seat, 3,524 m away, at 2.15 through the real path. It moves at 45 m/s against a
   column that walks at 32.
 - **The pack comes up the slope's west end at 17:30**, loud, ninety seconds before the turn, onto
   exactly the ground a column coming off the western strip comes down onto. A Draymaw hears a
   Directorate hull at ×0.4 ([bestiary.md](bestiary.md) §2) and commits to a cruising Chorister
-  inside 199 m, a silent one inside 68, a cruising submersible inside 220, a firing Chorister
-  inside 270 — and to a **descending** hull, at the dive's SIG floor of 72, inside **396 m**. The
-  order that gets a hull under the line fastest is the order that calls the animals.
+  inside 199 m, a cruising submersible inside 220, a firing Chorister
+  inside 270 — and to a **descending** hull, at the dive's SIG floor of 72, inside **396 m**. A silent
+  Chorister is never loud enough for that: it is noticed inside 107 m, and committed to after
+  twenty seconds of it. The order that gets a hull under the line fastest is the order that calls the animals.
 
 The close at 19:00 is **not** a conclusion. The tide turns and the count is read; but this
 mission can be lost, and a mission that can be lost is resolved rather than concluded.
@@ -535,7 +540,7 @@ ten has to be inside the corridor.
 | **00:20** | **The stalls**: *"Fifteen in a hundred. It has stopped, and it does not come back."* Every bar in the panel now has a segment that will not heal, and no order has been given |
 | 01:00 | **Mara Tessen, from the shoulder** (§12). **Marr's six outer rows begin** (`fromTick`), at twelve, until 16:00 |
 | 03:00 | The stalls: *"The line is at four hundred. What is above it is not attended and is not asked; it is listened to. The rows are at twelve and north of the corridor, and none of them is heard from the slope."* |
-| **05:00** | **The escort walks its corridor west** — Cruiser to (1200, 1500), Corvettes to (1100, 1450) and (1300, 1550), twenty-seven seconds of transit. It stands over the strip's middle: a silent hull between x 1,000 and x 1,400 is Track under its keel, Classification from x 800, Bearing at x 650 and Contact at either end. Both of §7's five-row stations are inside that, so the escort's western leg is four minutes in which the transcript costs what it is worth |
+| **05:00** | **The escort walks its corridor west** — Cruiser to (1200, 1500), Corvettes to (1100, 1450) and (1300, 1550), twenty-seven seconds of transit. It stands over the strip's middle: a silent hull between x 1,000 and x 1,400 is Track under its keel, Classification from x 800, Bearing at x 650, Contact at the east end and nothing at the west. Both of §7's five-row stations are inside that, so the escort's western leg is four minutes in which the transcript costs what it is worth |
 | 06:00 | **`bell-kell` opens**, until 06:20. The stalls: *"Kell's bell, off-tide. Two hundred of that plateau did not get out in 197 PC and the bell is theirs too. It is not entered; a bell does not need entering."* |
 | 06:30 | **The watch at Kell's edge, for the plateaus** (§12) |
 | **09:00** | The escort returns east to x 2,400. The strip's quiet band is open again, x 659 to x 1,244 |
@@ -544,7 +549,7 @@ ten has to be inside the corridor.
 | **13:00** | The escort walks east to x 2,750 — 924 m from the nearest Chorister's seat, and outside a Cruiser's 900 m gun by twenty-four, Contact to a silent hull still sitting in it and Track to a loud one. **The Holdfast's rows stop** (`untilTick`) |
 | **14:00** | **The closure walks.** `element-one` and `element-two` east along the spur to x 2,500, arriving 14:26 |
 | 16:00 | The escort returns to x 2,400. **Marr's rows stop** (`untilTick`). The transcript is closed whatever it holds |
-| 16:30 | The closure continues east to x 4,500, over the seat the column started in |
+| 16:30 | The closure continues east to x 4,500, past the seat the column started in and 650 m north of it |
 | **17:30** | **The pack.** Two Draymaws from (1000, 2750) and (850, 2800) at 880 m, driven to (1000, 2550) and (900, 2600) until 18:30, `loud: true` — Thin Water's own points, and the telegraph |
 | **18:00** | The stalls: *"The slope is called. The line is at four hundred and the column is asked to be under it."* — **`the-slope` and `the-ears` are revealed at this tick** |
 | **19:00** | **The tide turns.** Korrin reads the count. `resolve`, and not a conclusion (§8) |
@@ -583,7 +588,7 @@ document says they happen. The closure is why; the beats are when.
 
 **The mission runs its length** (`MissionDefinition.runsItsLength`): without the flag a column
 already on the slope at 18:00 with five rows banked would meet all three terminal rows on the
-reveal's own pass and close the tide ninety seconds early, deleting the telegraph
+reveal's own pass and close the tide sixty seconds early, cutting the telegraph to thirty
 ([mission-intake.md](mission-intake.md) §13).
 
 ---
@@ -628,7 +633,7 @@ What this mission deliberately does not teach:
 | Region | Rect (x, y, w, h) | Biome | Floor | What it is |
 | --- | --- | --- | --- | --- |
 | The Shoulder | 0, 0, 5000, 3000 | Open Water | 340 | The bare rise. Painted first; everything else is cut into it. PF 1.00 — the thin water, and now the column's own |
-| The Grid Spur | 0, 1250, 5000, 500 | Open Water | 420 | The posted closure, east to west. **The one Mid-Water ribbon on the map**: a Directorate hull that dives to its floor runs at forty again, and standing in it is the offence |
+| The Grid Spur | 0, 1250, 5000, 500 | Open Water | 420 | The posted closure, east to west. **The one Mid-Water ribbon north of the strip**: a Directorate hull that dives to its floor runs at forty again, and standing in it is the offence |
 | The Kell Slope | 0, 2500, 5000, 500 | Abyssal Trench | 900 | The southern edge falling away. PF 1.60 — the column is heard arriving and heard leaving. **The withdrawal region** |
 | The Vent Under-run | 1750, 1750, 1000, 750 | Thermal Vein | 620 | PF 0.45, the map's one mask, lying below the corridor's middle. The quiet way is the deep way |
 | Kell Face | 3750, 1750, 1250, 750 | Kelp Forest | 300 | The replanted terrace's working face. Kell's bell is rung here |
@@ -655,7 +660,7 @@ only once they are revealed.
 
 | Seated at | Depth | Floor there | Needs | Has |
 | --- | --- | --- | --- | --- |
-| The column, x 3,350–3,700, y 2,200–2,350 | 340 m | 340 (Shoulder) | PR-1 | Chorister 2, Submersible 3, Cruiser 2 |
+| The column, x 3,350–3,700, y 2,200–2,350 | 340 m | 340 (Shoulder) | PR-1 | Chorister 2, Submersible 3, Cruiser 2 in the roster, and 3 on all eleven from the navy's own floor (`effectivePressureRating`) |
 | The frame's two turrets | 380 m | 420 (Spur) | — | Structures do not crush |
 | The corridor escort | 400 m | 420 (Spur) | PR-2 | Corvette 2, Cruiser 2 |
 | The second element | 400 m | 420 (Spur) | PR-2 | Corvette 2 |
@@ -806,7 +811,7 @@ zero, and the same open question, now shipped rather than proposed.
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190), and **transcribed asking it for nothing new** (#394), which is what this row predicted. `attend`, `extract`, `tolerance` and the `say`, `move`, `silent`, `creature` and `resolve` beats carry §8 and §9 entire; `MissionEmitter`'s window and optional `reading`, `choiceGroup` and `runsItsLength` all shipped before it. A thousand lines of literal and not one new field |
 | **The Directorate's shallow-water penalty** | **Built, and this is the mission that fired it** (#394). `inDirectorateShallows` tests the Shelf band rather than a hard 400 m (`echo.ts`); the speed half is `DIRECTORATE_SHALLOW.SPEED_MULTIPLIER` 0.8, composed multiplicatively with Silent Running in `movement.ts` (40 → 32 → 17.6); the hull half is `DIRECTORATE_SHALLOW_BLEED_PER_S`, derived as `(1 − 0.85) / 20` (`pressure.ts`). All eleven hulls are seated inside the penalty at tick zero, so nothing is scripted — run out with no order given, every hull ends at exactly `maxHp × HULL_FLOOR` and not a point lower: 170, 442, 1,020, and 3,264 for the column. [mission-intake.md](mission-intake.md) §13 recorded it as "built and deliberately untouched"; this is where it was touched |
 | **Seating the column already above the line** | **Built as authored** (#394), and still a decision rather than a necessity. The literal seats all eleven at 340 m, which is Shelf, which is the penalty, and the panel shows the bleed by 00:20 whatever the player does. The cost of the decision is unchanged: the column never *chooses* to go shallow, which is a real loss of agency and the reason §4's third movement is a table rather than a sentence |
-| **A beat authored at tick zero lands one Echo pass in** | **A finding about the format, not about this mission.** A `silent` beat at `atTick: 0` fires on the first *mission* pass, which is one Echo interval — twelve ticks, a fifth of a second — into the tide, so the column stands at its idle figures before it goes quiet, and at idle the seat is Track to the escort's Cruiser (§3's 7.17). Measured rather than papered over: it is a fiftieth of the first asking's twenty seconds, so Rell's book never opens on it, and every mission that seats a party silent has the same seam |
+| **A beat authored at tick zero lands one Echo pass in** | **A finding about the format, not about this mission.** A `silent` beat at `atTick: 0` fires on the first *mission* pass, which is one Echo interval — twelve ticks, a fifth of a second — into the tide, so the column stands at its idle figures before it goes quiet, and at idle the seat is Track to the escort's Cruiser (§3's 7.17). Measured rather than papered over: it is a hundredth of the first asking's twenty seconds, so Rell's book never opens on it, and every mission that seats a party silent has the same seam |
 | **Map reuse across campaigns** | **Built, and it is identity rather than transcription** (#394). `ATTENDING_SHALLOW.mapId` is `SEEDING_THIN_WATER.mapId` and `missionMapById` hands both missions the same object, so a repaint for one is a repaint for the other and neither can drift; the test holds the frame's two turrets, the closure's two west-end seats and the pack's two spawn points against `thinWater.ts` itself rather than against figures copied out of §5 and §9. What [campaign.md](campaign.md) §2 rule 5 actually asks for — Drift Health carried from `seeding-thin-water` to `attending-shallow` on the same ground — is **built** (#379, against the [mission-convocation.md](mission-convocation.md) §13 pair) and keyed by map rather than by campaign, so the identity above is exactly what makes it apply here: the same object is the same ground, and this cross-campaign pair is a case the carry already survives without either document asking |
 | Ten attendable emitters in windows, and two that cannot be counted | **Built, and spent** (#394). Twelve emitters on the voices' slot: ten carry a `reading` and are counted by `attend`, two do not and are worth nothing, without a single new field. Both bells are Tier 2 or better from ground the mission sends the player to — which is what makes the withholding cost something — and a run that stood under both all tide banks nothing. `attend.count` is bounded by the ten against §8's five and eight |
 | The three askings, on conditions, in two choice groups | **Built** (#282) and transcribed at §9's own figures (#394): 1,200 ticks at Bearing, 1,800 and 5,400 at Classification, with the first asking's two `extract` forms keyed on `grid-spur` for `cohort` and for `ears`. Driven through the runtime's own choice-group sweep, the two `extract` forms leave the list unfired on the pass the tally form fires, so a column that stands into the closure and one merely heard for twenty seconds are asked once |
@@ -822,20 +827,20 @@ zero, and the same open question, now shipped rather than proposed.
 | **Two roles for one withdrawal count** | **A finding, not a request, and shipped as one.** `MissionUnit.role` is one string (`types.ts`), so a mission cannot both tally eight Choristers under `cohort` and three ears under `ears` and then ask one question about all eleven. This document wants the two counts separately anyway — six of eight and two of three read better than eight of eleven, and the Undermarshalcy does not round up — so the constraint improves the design and the row is recorded rather than filed. A mission that genuinely needed the union would want a `tags` argument on `extract`, as [mission-intake.md](mission-intake.md) §13 named it |
 | **A withdrawal region that is a rectangle and not a depth** | **A finding, shipped unchanged, and still the one place this document is uncomfortable.** No predicate in the union reads a hull's depth: `extract` names a region, and a region is a rectangle on the floor plan. So "under the line" is authored as *standing over the slope*, and a hull that reaches `kell-slope` at 340 m has satisfied a mission about the four-hundred-metre line without going below it. §8 prints the disagreement rather than hiding it. The shape a genuine need would take is a `depthM` ceiling on `extract` — `{ kind: 'extract'; role; region; count; belowDepthM?: number }` — which is the same query over the observer's own force that the union already permits and would cost one comparison. **This document names it and does not ask for it**, and the transcription did not need it either |
 | Unwinnable as a fight | **Not nominated**, and the price is now read off the roster rather than off this table. [campaign.md](campaign.md) §2 rule 4's three missions are *Sorrowgate*'s evacuation, *Thin Water*'s retreat and the Knights' *Conclave*'s refusal. `damageMultiplierFor` puts a Consortium Cruiser at 40 a second and **44.8** in the Klaxon band, which is what §8 now prints rather than the 45 it would round to, against Corvettes at 27.8, turrets at 22.2 and the column's own 206, and a Chorister at 170 dies to one Corvette in 6.1 s instead of 7.2. The fight is a consequence of ninety cumulative seconds of Classification inside a posted closure, and is avoidable by arithmetic the mission has already shown the player |
-| `runsItsLength` | **Built for [mission-intake.md](mission-intake.md), needed here for a different reason, and proved by fixture** (#394). Three terminal rows revealed on one pass and true on it close the mission on that pass without the flag and run to the authored `resolve` with it — which here is the difference between a tide that turns at 19:00 and one that ends ninety seconds early with the pack's whole purpose deleted |
+| `runsItsLength` | **Built for [mission-intake.md](mission-intake.md), needed here for a different reason, and proved by fixture** (#394). Three terminal rows revealed on one pass and true on it close the mission on that pass without the flag and run to the authored `resolve` with it — which here is the difference between a tide that turns at 19:00 and one that ends sixty seconds early with the pack only thirty seconds up |
 | `fauna: false` with two authored creatures | **Built** — the flag is Attendance's, the beats are Thin Water's own points, and the reason is Intake's: the default seeder is a skirmish roster and cannot put animals in named places. The transcription found one trap in it: a driven creature holds its species' `workingDepthM` unless the commitment carries a depth, and a Draymaw's is the slope's own 900 m, so both `spawnAt` and `driveTo` carry §11's authored 880 |
-| "Already seen" briefing variants | **Built** (#378, shipped in #395) **and this mission authors none.** `MissionHeader.briefingVariants` is an ordered list of `{ scene, briefing }`, first match wins, selected client-side off the progression record's seen-scene set, so the room is never told which text was read — which is exactly what [campaign.md](campaign.md) §1 asks for. Only `seeding-thin-water` and `seeding-convocation` author variants, both keyed on `marr-plateau-filed`, the scene *Tend*'s sweep latches when it files Marr's gardens. Shallow has no scene to key on, and the reason is §1's own: the one that exists is a Commune sweep's filing, and what a garden decides about the deep is not sent to those below. Korrin's five paragraphs are arithmetic and no news, and a variant would have to give her news |
-| The region pressure grant, the `ground` beat's, and the held non-tender | **Built** (#391) **and deliberately unspent here.** `MissionRegion.pressureBonus` rates every hull standing in an authored rectangle over its own PR; `pressureBonus` on a `ground` beat turns that grant on, off or up at a tick without repainting the water; `holdsMovement` now honours a held non-tender. This mission spends none of the three, and the map is the reason: the deepest water on it is the slope's 900 m, §11's depth table has no hull standing under its own rating, and there is no freight to hold (`escortRadiusM: 0`). **The Grid Spur is the one Mid-Water ribbon on the map and what it gives back is speed, not pressure** — a hull that dives to its 420 m floor leaves the Shelf band and walks at forty again, which is the penalty ending rather than a grant beginning, and needs no field at all |
-| Progression — the fifteen per cent carried forward | **The record is built; the carry is not** (#371, #374). `packages/frontend/src/progression/store.ts` keeps a per-mission history and the campaign board reads it, so it is no longer true that nothing remembers a mission was played — its `MissionRecord` comment names cross-mission Drift Health and permanent attrition as the systems queued behind it. What is still absent is a hull that arrives at mission 5 carrying what mission 4 took out of it, so §10's sentence about the column reaching *Trench Awakening* at eighty-five per cent is **prose only**, and deliberately not asked for here ([mission-item-nine.md](mission-item-nine.md) §13, the row every campaign leans on and none owns) |
+| "Already seen" briefing variants | **Built** (#378, shipped in #395) **and this mission authors none.** `MissionHeader.briefingVariants` is an ordered list of `{ scene, briefing }`, first match wins, selected client-side off the progression record's seen-scene set, so the room is never told which text was read — which is exactly what [campaign.md](campaign.md) §1 asks for. Four missions author variants: `seeding-thin-water` and `seeding-convocation` on `marr-plateau-filed`, the scene *Tend*'s sweep latches when it files Marr's gardens, and `ledger-baffle` and `attending-the-dome` on each other's hearing of the Fourth's closure. Shallow has no scene to key on, and the reason is §1's own: the one about a garden is a Commune sweep's filing, and what a garden decides about the deep is not sent to those below. Korrin's five paragraphs are arithmetic and no news, and a variant would have to give her news |
+| The region pressure grant, the `ground` beat's, and the held non-tender | **Built** (#391) **and deliberately unspent here.** `MissionRegion.pressureBonus` rates every hull standing in an authored rectangle over its own PR; `pressureBonus` on a `ground` beat turns that grant on, off or up at a tick without repainting the water; `holdsMovement` now honours a held non-tender. This mission spends none of the three, and the map is the reason: the deepest water on it is the slope's 900 m, §11's depth table has no hull standing under its own rating, and there is no freight to hold (`escortRadiusM: 0`). **The Grid Spur is the one Mid-Water ribbon north of the strip and what it gives back is speed, not pressure** — a hull that dives to its 420 m floor leaves the Shelf band and walks at forty again, which is the penalty ending rather than a grant beginning, and needs no field at all |
+| Progression — the fifteen per cent carried forward | **The record is built; the carry is not** (#371, #374). `packages/frontend/src/progression/store.ts` keeps a per-mission history and the campaign board reads it, so it is no longer true that nothing remembers a mission was played — cross-mission Drift Health (#379) and permanent attrition (#380) now stand on it ([campaign.md](campaign.md) §11). What is still absent is a hull that arrives at mission 5 carrying what mission 4 took out of it, so §10's sentence about the column reaching *Trench Awakening* at eighty-five per cent is **prose only**, and deliberately not asked for here ([mission-item-nine.md](mission-item-nine.md) §13, the row every campaign leans on and none owns) |
 | A silence order | **Not authored, and the absence is a claim.** [habitats.md](habitats.md) §8: the Directorate's hush is written, the court's is enforced, and everybody else's is courtesy — "a mission on a plateau or in the Holding should price them as such". The plateaus' hush at the watch-edge is the loudest example of that in the bible and this mission declines to enforce it, which is the difference between attending somebody's ground and policing it. The literal carries `silenceCeilingSig: 100`, `debtCapS: 0` and no `arrayTag`, so the ledger never runs |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line. Ten clocked `say` beats and five conditional ones — three of which are Rell's first asking reached three ways — are authored, asserted in their order, and hailed and read: Rell's and the watch at Kell's edge in the plateaus' breath, the rest in the cohorts' ticks |
-| The mix — a garden heard from a bare rock, and two bells nobody counts | **Not started** ([audio-direction.md](audio-direction.md)). §6's whole argument — that the loudest things on the map are worth nothing and the quietest are worth everything — now exists in prose, in a detection table, in a literal and in forty-one tests, and in no sound |
+| The mix — a garden heard from a bare rock, and two bells nobody counts | **Partial.** The water is quiet over the gardens' kelp and not off it ([audio-direction.md](audio-direction.md) §9, "The regions"); the rows and the two bells are not started. §6's whole argument — that the loudest things on the map are worth nothing and the quietest are worth everything — now exists in prose, in a detection table, in a literal and in forty-one tests, and not yet in the sound of a row or a bell |
 
 ### One question this document does not settle
 
 **Whether a mission may state a depth its predicates cannot read.** §8's `the-slope` says *under
 the line* and counts *over the slope*. The two coincide for every route a player would take, the
-slope being the only ground on this map below four hundred metres — but they are not the same
+vent under-run being the one place under the line that is neither the closure nor the slope — but they are not the same
 sentence, and a later mission on ground where they diverge (a shelf with a deep pocket, a
 corridor that dips) would find the objective saying one thing and scoring another. The two ways
 out are the `belowDepthM` row above and a discipline that a withdrawal region is authored only
@@ -861,7 +866,7 @@ where the two sentences come apart, rather than half-taken here.
 - **[systems-depth.md](systems-depth.md)** — §1, the bands and the line; §2, the fast loud descent and the slow silent climb; §3, the penalty this mission is made of
 - **[systems-echo.md](systems-echo.md)** — §3, PF 1.00 and the layer that is not a lever here; §4, the tier a row is entered at; §5, the button that buys nothing above the line
 - **[systems-combat.md](systems-combat.md)** — §7, the Tier-2 firing solution that makes seven hundred metres of the spur a turret's water
-- **[bestiary.md](bestiary.md)** — §2, the aggro ladder and the ×0.4 a diving hull loses; §4, the Draymaw's band and its pursuit
+- **[bestiary.md](bestiary.md)** — §2, the aggro ladder and the ×0.4 every Directorate hull is heard at; §4, the Draymaw's band and its pursuit
 - **[units.md](units.md)** — the Chorister, the Abyssal Submersible, the Cruiser hull and the Sentinel Turret on the other side of the water
 - **[habitats.md](habitats.md)** — §6, Mara Tessen and the Fourth's freight galleries; §8, the hush that is courtesy and is priced as such
 - **[world-map.md](world-map.md)** — the Kell Shoulder, Kell Plateau's two hundred, and the corridor that runs the air
