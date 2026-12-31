@@ -31,7 +31,7 @@ describe('the held mark', () => {
 
   it('stays inside a Harvester’s own collar at the home view, so it never reads as a neighbour’s', () => {
     // Thin Water's opening frame at 1,440 x 900: a Harvester's 100 m pitch is
-    // 48 px. Its rows open with their collars touching.
+    // 48 px, so a neighbour's collar starts where this one ends.
     const pxPerM = 0.48;
     const radius = HULL_LENGTH_M[UnitKind.Harvester] / 2;
     const [left] = heldBars(radius, 1 / pxPerM);

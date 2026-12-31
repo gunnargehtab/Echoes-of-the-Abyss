@@ -23,9 +23,9 @@ export const HELD_MARK_PX = { bar: 4, height: 12, gap: 3, edge: 1.5 } as const;
 
 /**
  * How far over the hull's centre the mark's own centre stands, as a share of
- * the figure's radius. On the hull rather than over its collar: Thin Water's
- * rows open with their collars touching, and in a low view one row stands
- * behind the other, so a mark any higher sits as near the next hull as its own.
+ * the figure's radius. On the hull rather than over its collar: Thin Water
+ * opens in two close rows, and in a low view one stands behind the other, so a
+ * mark any higher sits as near the next hull as its own.
  */
 export const HELD_MARK_RISE = 0.4;
 

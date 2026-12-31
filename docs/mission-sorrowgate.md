@@ -346,13 +346,14 @@ player's own freight and an authored number, and nothing about anybody else.
 short upright bars, the pause sign, in the ring's magenta with a dark edge (#2476). A tender with
 an escort in range wears none, and neither does one that is not released yet, since no escort
 would free it. So which tender to go to is read off the hulls, without following a ring back to
-its middle, and it is read by shape as well as by colour. The bars hold one size on screen and do not move or
-glow: glow on the chart is noise ([ui-ux.md](ui-ux.md) §3.5).
+its middle, and it is read by shape as well as by colour. The bars hold one size on screen and do
+not move or glow: glow on the chart is noise ([ui-ux.md](ui-ux.md) §3.5).
 
-**The ring of a selected tender is the heavier line**, 2.5 px where the others are 1.5 px, in the
-same cyan or magenta. The others stay, because one escort can cover several tenders and where
-their rings overlap is where it can stand. When every tender is selected the rings are all drawn
-alike: there is none to pick out, and Thin Water's ten would bury the chart.
+**The ring of a selected tender is the heavier line**, 2.5 px at 80 % opacity where the others
+are 1.5 px at 45 %, in the same cyan or magenta. The others stay, because one escort can cover
+several tenders and where their rings overlap is where it can stand. When every tender is
+selected the rings are all drawn alike: there is none to pick out, and Thin Water's ten would
+bury the chart.
 
 The card says *escort in range* rather than counting ore on a loaded, covered tender.
 The hint under the selection teaches the order, not mining. Bring a Light Scout inside the

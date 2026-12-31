@@ -333,7 +333,8 @@ describe("a mission's named markers on the chart (#1611)", () => {
   // which tender is held, and the ring of the one in hand is the heavier line.
   async function column(
     held: (ids: number[]) => MissionView['held'],
-    selected: (ids: number[]) => number[]
+    selected: (ids: number[]) => number[],
+    count = 3
   ) {
     const { world } = await charted(() => view({}));
     const chart = world.chart as unknown as Chart & {
@@ -341,8 +342,8 @@ describe("a mission's named markers on the chart (#1611)", () => {
       drawTenderEars(g: Graphics): void;
       unitSymbols: { acquire(id: number): Graphics };
     };
-    const ids = chart.units.slice(0, 3).map((unit) => unit.id);
-    assert.equal(ids.length, 3, 'the premise: three own hulls to call tenders');
+    const ids = chart.units.slice(0, count).map((unit) => unit.id);
+    assert.equal(ids.length, count, 'the premise: own hulls enough to call tenders');
     const strokes: Array<{ width: number; color: number; alpha: number }> = [];
     const ears = chart.drawTenderEars.bind(chart);
     chart.drawTenderEars = (g) => {
@@ -433,6 +434,25 @@ describe("a mission's named markers on the chart (#1611)", () => {
     } finally {
       world.teardown();
     }
+  });
+
+  it('tells Sorrowgate’s two tenders apart by the one in hand, and draws a pair alike', async () => {
+    const widths: number[][] = [];
+    for (const inHand of [1, 2]) {
+      const { world, strokes } = await column(
+        () => [],
+        (all) => all.slice(0, inHand),
+        2
+      );
+      widths.push(strokes.map((stroke) => stroke.width));
+      world.teardown();
+    }
+    const [one, both] = widths as [number[], number[]];
+    assert.equal(one.length, 2);
+    assert.ok(one[1]! > one[0]!, 'the one in hand is the heavier');
+    assert.equal(both.length, 2);
+    assert.equal(both[0], both[1], 'with both in hand neither is');
+    assert.equal(both[0], one[0], 'and they are drawn as they always were');
   });
 
   it('draws every ring alike with no tender in hand, and with all of them', async () => {
