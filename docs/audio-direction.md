@@ -192,6 +192,25 @@ A plateau's bells are own noise, and own noise is no contact, so in [mission-con
 
 **It is told and not worked out.** The log has a row with the count in it and what it was for ([ui-ux.md](ui-ux.md) §5). It says nothing of the hull that stalled the walk.
 
+### A held tone
+
+A hull taking a sounding holds one tone for twenty seconds, thirty or sixty, and a broken hold starts again from nothing ([mission-aptitude.md](mission-aptitude.md) §4). Seven missions ask for one or forbid it, and the mix played it as plant noise, because all it was told was the SIG (#2465). The server now says which hull is holding, for how long, and how each hold ended.
+
+| State | What the mix does | Why |
+| --- | --- | --- |
+| **Holding** | One tone in place of that hull's plant. It starts with the hold and swells by 4 dB as it goes | State. The swell is the countdown, as the vent's is |
+| **Broken** | It is cut off, on the snapshot the hold breaks on | News. A tone interrupted is a tone not played |
+| **Held** | It rings off over about a second and a half | News, and the opposite of being cut off |
+| **The reply**, where what was sounded is crystal | Nine tenths of a second after, the same notes come back higher and softer, and die away in about three seconds | The crystal answering in its own time, a beat behind |
+
+**It is a fifth**, 220 Hz and 330, with 440, 660 and 880 over them. Those are the notes crystal country already rings on, an octave or two down (§9, "Tuned water"), so a tone played there is in tune with the ground. It does not slide, since falling is the Lid's *dive* and rising is owed to *rise*, and it has no pulse, since a beat is the Consortium's (§8). Its middle is still and a fainter copy at each side wanders by four cents, which keeps it from being an alarm.
+
+**It is as loud as the hold is.** At SIG 80 it ends as loud as the full plant it stands for, and it is 0.15 dB more or less for each SIG either way. The Second Chord's, at SIG 100, is 3 dB over a tuning's, and a sowing's, at 45, is 5 dB under one. It stands back for a strike or a ping as the plant does (§13), and it deafens as any SIG does: only the plant's place is taken, and the table above still sets the water.
+
+**The rest of the fleet keeps its plant.** The bed follows the loudest hull that is not holding, and does not creak under a tone. Several hulls holding are one tone, as loud as the loudest, and it is cut off and comes in again when one of theirs breaks.
+
+**Only crystal answers.** The server looks at the ground the sounding is aimed at. A tuning's formations and a survey's faces stand in Resonance Field, and they reply. The Rest is a trench with names in it ([mission-nineteen.md](mission-nineteen.md)), a furrow is bare rock, and the Second Chord is aimed at the Mouth, whose reply is not shown ([mission-second-chord.md](mission-second-chord.md) §6). After those there is the ringing off, and then the water.
+
 ### An eruption
 
 A vent takes hull from whatever stands over it, and gives twenty-five seconds' warning first ([hazards.md](hazards.md) §1). The warning was to the eye alone: a ring closing on a part of the chart the player may not be looking at (#2234). In three counted matches on the Ventfront Divide, vents took twelve hulls. Of 336 warnings, one for each commander each time, 75 were to a commander with a hull in the ring, and 40 of those still had one there when it went off.
@@ -877,6 +896,8 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A creature turning, and eight of them roused with the force running silent | | -21.3, -13.8 |
 | The hull in hand crossing the layer, a dive's plant, and the two together | | -22.1, -25.1, -21.5 |
 | One own gun | | -24.8 |
+| A held tone: a sowing's, a tuning's as it starts and as it ends, and the Second Chord's | -28, -27, -23, -20 | -27, -26, -22, -18 |
+| The crystal's reply | | -25.6 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | A storm gathering on a hull, its first five seconds and its last | -32, -31 | -23, -27 |
 | The same storm setting in, and standing | -26, -27 | -22, -24 |
@@ -1056,7 +1077,7 @@ sound at once).
 **Nothing about the player's own force is inferred.** The Echo pass reports exposure
 directly: `EchoSnapshot.exposure` says how well the player is currently seen, and
 `EchoSnapshot.selfEvents` carries the discrete moments — transmitted, broke silence, was
-lit, was hit, ran out of work, was lost. All of it is resolved information about the player's own
+lit, was hit, ran out of work, ended a held tone, was lost. All of it is resolved information about the player's own
 units, so it leaks nothing, and the alternative was guessing. A SIG jump could be a broken
 silence, a discharge or a descent; "am I being pinged" cannot be read off own-SIG at all,
 and §5's cue is far too loud to fire on a guess. Four things are worked out by the client all
@@ -1256,7 +1277,9 @@ gaps:
 - **The low-pass across the thermocline** (§9's table, #2527). The simulation models the layer as a
   property of a listening pair's depths rather than of a place, so there is no biome for the voicing
   table to key on, and a contact across it sounds as one on the same side does.
-- **What other documents write as sounds**: the held soundings (#2465).
+- **An interval for each name.** [mission-nineteen.md](mission-nineteen.md) §6 has the Order play the
+  interval a name resolves to, and the same one again where a name repeats. The mix has one tone (§4,
+  "A held tone"), so all nineteen are alike.
 
 ---
 

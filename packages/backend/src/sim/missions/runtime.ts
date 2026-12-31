@@ -38,6 +38,7 @@ import {
   ResolutionTier,
   BellCall,
   SIM,
+  SelfEventKind,
   detectionRatio,
   thermoclineFactor,
   speakerOf,
@@ -53,6 +54,9 @@ import {
   type MissionView,
   type MovementHold,
   type ObjectiveView,
+  type OwnUnit,
+  type SelfEvent,
+  type ToneEnd,
   type UnitKind,
 } from '@echoes/shared';
 import {
@@ -82,7 +86,7 @@ import {
   type SimWorld,
 } from '../world.ts';
 import { postureStopsWork } from '../systems/work.ts';
-import { accrueSounding, soundingHolds } from './sounding.ts';
+import { accrueSounding, soundingAnswers, soundingHolds } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
 import { projectMissionView, type MissionState } from './view.ts';
 import { callsignOf } from './roster.ts';
@@ -342,6 +346,9 @@ export class MissionRuntime {
    * formation that has been read has been read, and the hull may leave.
    */
   private readonly soundedIds = new Set<string>();
+  /** What each hull is holding this pass, and the holds that ended on it — see `tellSoundings`. */
+  private readonly toneOf = new Map<number, NonNullable<OwnUnit['sounding']>>();
+  private readonly tonesEnded: SelfEvent[] = [];
   /**
    * The rows of the walk that have turned, by row id — docs/mission-convocation.md
    * §4.
@@ -1650,9 +1657,14 @@ export class MissionRuntime {
    *
    * On the mission tick's budget, and bounded by authorship: one hypot and one
    * dot product per authored sounding, which is a handful per pass at 5 Hz.
+   *
+   * What each hull is holding, and how each hold ended, are kept for
+   * `tellSoundings` on the way past.
    */
   private applySoundings(world: SimWorld): void {
     world.soundingSig.clear();
+    this.toneOf.clear();
+    this.tonesEnded.length = 0;
     for (const sounding of this.definition.soundings ?? []) {
       if (this.soundedIds.has(sounding.id)) continue;
       const eid = this.eidOf(world, sounding.tag);
@@ -1661,16 +1673,49 @@ export class MissionRuntime {
       // included: that is the ultimate broken hold, and freezing its ledger
       // instead would leave a half-read formation waiting for a hull that is
       // never coming back.
-      const held = accrueSounding(
-        this.soundingProgress.get(sounding.id) ?? 0,
-        holding,
-        ECHO_TICK_INTERVAL
-      );
+      const before = this.soundingProgress.get(sounding.id) ?? 0;
+      const held = accrueSounding(before, holding, ECHO_TICK_INTERVAL);
       this.soundingProgress.set(sounding.id, held);
-      if (!holding) continue;
+      const ofS = sounding.holdTicks / SIM.TICK_HZ;
+      if (!holding) {
+        if (before > 0 && eid !== 0) this.endTone(eid, { heldS: before / SIM.TICK_HZ, ofS });
+        continue;
+      }
       world.soundingSig.set(eid, sounding.sig);
-      if (held >= sounding.holdTicks) this.soundedIds.add(sounding.id);
+      if (held >= sounding.holdTicks) {
+        this.soundedIds.add(sounding.id);
+        const answered = soundingAnswers(world.terrain, sounding);
+        this.endTone(eid, { heldS: ofS, ofS, ...(answered ? { answered } : {}) });
+        continue;
+      }
+      const heldS = held / SIM.TICK_HZ;
+      const other = this.toneOf.get(eid);
+      if (other === undefined || ofS - heldS < other.ofS - other.heldS) {
+        this.toneOf.set(eid, { heldS, ofS, sig: sounding.sig });
+      }
     }
+  }
+
+  private endTone(unitId: number, tone: ToneEnd): void {
+    this.tonesEnded.push({ kind: SelfEventKind.ToneEnded, unitId, tone });
+  }
+
+  /**
+   * The player's own soundings, onto the snapshot of the pass that judged them: which hull
+   * is holding one, and how any that stopped had ended (#2465).
+   *
+   * Here and not with the rest of the hull's fields, which are collected before the mission
+   * runs. A hold that broke would be told as standing for one pass more, and the tone would
+   * go on past the break.
+   */
+  tellSoundings(own: EchoSnapshot): void {
+    if (this.toneOf.size > 0) {
+      for (const unit of own.units) {
+        const held = this.toneOf.get(unit.id);
+        if (held !== undefined) unit.sounding = held;
+      }
+    }
+    own.selfEvents.push(...this.tonesEnded);
   }
 
   /**

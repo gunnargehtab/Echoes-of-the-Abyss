@@ -62,6 +62,7 @@ import { playBang } from './chargeBang.ts';
 import { playCrossing } from './crossing.ts';
 import { StirBed, playEruption, stirMixFor } from './eruption.ts';
 import { StormBed, stormMixFor } from './storm.ts';
+import { ToneBed, playReply } from './tone.ts';
 import { ensureTailNoise } from './tail.ts';
 import { atAudioTime } from './layer.ts';
 import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
@@ -422,6 +423,7 @@ export class AudioEngine {
   private sourBed: SourBed | null = null;
   private stirBed: StirBed | null = null;
   private stormBed: StormBed | null = null;
+  private toneBed: ToneBed | null = null;
   private markBed: MarkBed | null = null;
   private pendingMarks: Map<EchoMarkKind, number> | null = null;
   /** The water itself, by biome (§9). Built and driven beside the tuned bed. */
@@ -688,6 +690,8 @@ export class AudioEngine {
     this.stirBed = stir;
     const storm = new StormBed(context, self);
     this.stormBed = storm;
+    const tone = new ToneBed(context, self);
+    this.toneBed = tone;
     this.selfMixer = new SelfMixer({
       bed: (mix, now) => bed.update(mix, now),
       sour: (mix, now) => sour.update(mix, now),
@@ -724,6 +728,8 @@ export class AudioEngine {
       bang: (at, { pan, near }) => playBang(context, self, at, this.heardPan(pan), near),
       bell: (at, { pan, near }, stroke) =>
         playBell(context, self, at, { pan: this.heardPan(pan), near }, stroke),
+      tone: (gain, stop, now) => tone.update(gain, stop, now),
+      reply: (at) => playReply(context, self, at),
       crossing: (at) => playCrossing(context, self, at),
       // The interface's own voice, the ui bus's first producer. The other is
       // `interfaceCue` below, which answers a click rather than the tick.
@@ -827,7 +833,7 @@ export class AudioEngine {
       selfMixer.update(selfFrame, this.context.currentTime);
       mixer?.setOpen(selfMixer.isOpen(this.context.currentTime));
       // The same two facts the self bed reads, off the same mixer, so the score
-      // and the bed are always in the same band.
+      // and the bed are in the same band, save under a held tone (§4).
       this.score?.update(
         scoreMixFor(selfMixer.heardSig, selfMixer.heardSilent),
         this.context.currentTime
@@ -907,10 +913,10 @@ export class AudioEngine {
     // The bed is on the self bus and is not the self bus: §13 leaves the bus
     // alone so the strike and the ping can ride it, and the bed is what they
     // have to be heard over.
-    this.selfBed?.giveWay(
-      own === 'self-exposure' ? BED_UNDER.EXPOSURE : own !== null ? BED_UNDER.CUE : 1,
-      now
-    );
+    // A held tone is in the plant's place, and has to be heard over for the same reason.
+    const under = own === 'self-exposure' ? BED_UNDER.EXPOSURE : own !== null ? BED_UNDER.CUE : 1;
+    this.selfBed?.giveWay(under, now);
+    this.toneBed?.giveWay(under, now);
     // Two independent claims on the contact bus, and they multiply: what the
     // Precedence Law says should be quiet right now, and how much of the bus
     // the voices currently on it are entitled to between them. Same shape as
@@ -984,6 +990,7 @@ export class AudioEngine {
     this.sourBed?.update({ gain: 0, rateHz: 0, bleeding: false }, context.currentTime);
     this.stirBed?.update(stirMixFor(undefined), 0, false, context.currentTime);
     this.stormBed?.update(stormMixFor(undefined), 0, false, context.currentTime);
+    this.toneBed?.update(0, 'held', context.currentTime);
     this.score?.windDown(context.currentTime, WIND_DOWN_S);
     this.markBed?.update(new Map(), context.currentTime);
     if (this.tunedBed !== null && tuned !== null) {
@@ -1363,6 +1370,8 @@ export class AudioEngine {
     this.stirBed = null;
     this.stormBed?.stop(this.context?.currentTime ?? 0);
     this.stormBed = null;
+    this.toneBed?.stop(this.context?.currentTime ?? 0);
+    this.toneBed = null;
     this.selfMixer?.reset();
     this.selfMixer = null;
     this.pendingSelf = null;

@@ -223,6 +223,18 @@ export function bandDetail(label: string, worldGain: number): string {
 }
 
 /**
+ * The same readout while a hull holds a mission's sounding (docs/ui-ux.md §5, "A held
+ * tone"): the tone is in the plant's place, so the words say the tone.
+ */
+export function toneDetail(leftS: number, worldGain: number): string {
+  return (
+    `a hull of yours is holding a tone: ${leftS} s to go` +
+    ' · if it turns away or leaves, the tone breaks and starts again from 0 s' +
+    (worldGain < 1 ? ' · masking: you are drowning out the water you are listening to' : '')
+  );
+}
+
+/**
  * docs/ui-ux.md §10 — the strip's `TRACKED ×n`.
  *
  * The count is the easiest thing on the strip to read backwards, and the line

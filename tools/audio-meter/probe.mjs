@@ -506,6 +506,39 @@ for (const [name, crosses] of [
   }));
 }
 /**
+ * A held tone (§4), by the fleet of the one hull that holds it: a sowing's, a tuning's as it
+ * starts and as it ends, and the Second Chord's. Then the reply, and a tuning's last three
+ * seconds with its ringing off and the reply, and the same three broken.
+ */
+const holding = (sig, share) => ({ fleetSig: sig, plantSig: 0, tone: { sig, share } });
+const ends = (heldS, over = {}) => ({
+  events: happened(SelfEventKind.ToneEnded, 1, { tone: { heldS, ofS: 20, ...over } }),
+});
+for (const [name, sig, share] of [
+  ['sowing', 45, 1],
+  ['tuning-first', 80, 0],
+  ['tuning', 80, 1],
+  ['second-chord', 100, 1],
+]) {
+  add(`tone:${name}`, { bus: 'self' }, () => ({ self: holding(sig, share) }));
+}
+cue('reply', 'self', ends(20, { answered: true }));
+for (const [name, end] of [
+  ['held', ends(20, { answered: true })],
+  ['broken', ends(19)],
+]) {
+  add(`scene:tone-${name}`, { seconds: 8 }, (_, i) => ({
+    self: i < 15 ? holding(80, (85 + i) / 100) : i === 15 ? { fleetSig: 80, ...end } : {},
+  }));
+}
+/** And a strike under the loudest of them, which has to be the louder (§12). */
+add('scene:strike-under-second-chord', { seconds: CUE_S }, (_, i) => ({
+  self: {
+    ...holding(100, 1),
+    events: i === 10 ? happened(SelfEventKind.Exposed, 1, { bearing: 0.4 }) : [],
+  },
+}));
+/**
  * The Sounder's answering call (§5), which is eight seconds long: alone, and where the
  * world bus is lowest, at full plant with a contact arriving. The two have to read the
  * same, and be over the plant and the contact as they stand while it sounds.
