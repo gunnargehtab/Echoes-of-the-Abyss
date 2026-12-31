@@ -12957,8 +12957,9 @@ export class EchoRenderer {
    * A selected tender's ring is the heavier line, so it can be followed through
    * the nine others Thin Water opens with (#2476). Weight and not hue, which is
    * the answer's, and the rest keep theirs: one Corvette can cover several, and
-   * that is read off where they overlap. With every tender in hand there is no
-   * ring to pick out and ten heavy ones would bury the chart, so none is.
+   * that is read off where they overlap. With two or more tenders and all of them
+   * in hand there is no ring to pick out, and ten heavy ones would bury the
+   * chart, so none is. A lone tender, Baffle's plant, has the heavier ring in hand.
    */
   private drawTenderEars(g: Graphics): void {
     const ears = this.missionEars;

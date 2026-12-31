@@ -351,9 +351,9 @@ not move or glow: glow on the chart is noise ([ui-ux.md](ui-ux.md) §3.5).
 
 **The ring of a selected tender is the heavier line**, 2.5 px at 80 % opacity where the others
 are 1.5 px at 45 %, in the same cyan or magenta. The others stay, because one escort can cover
-several tenders and where their rings overlap is where it can stand. When every tender is
-selected the rings are all drawn alike: there is none to pick out, and Thin Water's ten would
-bury the chart.
+several tenders and where their rings overlap is where it can stand. When there are two or more
+tenders and every one is selected, the rings are all drawn alike: there is none to pick out, and
+Thin Water's ten would bury the chart.
 
 The card says *escort in range* rather than counting ore on a loaded, covered tender.
 The hint under the selection teaches the order, not mining. Bring a Light Scout inside the

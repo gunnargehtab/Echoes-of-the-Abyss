@@ -455,7 +455,18 @@ describe("a mission's named markers on the chart (#1611)", () => {
     assert.equal(both[0], one[0], 'and they are drawn as they always were');
   });
 
-  it('draws every ring alike with no tender in hand, and with all of them', async () => {
+  it('gives a mission’s only tender the heavier ring once it is in hand', async () => {
+    const widths: number[] = [];
+    for (const pick of [() => [], (all: number[]) => all]) {
+      const { world, strokes } = await column(() => [], pick, 1);
+      assert.equal(strokes.length, 1);
+      widths.push(strokes[0]!.width);
+      world.teardown();
+    }
+    assert.ok(widths[1]! > widths[0]!, 'Baffle has one, and it is still the one in hand');
+  });
+
+  it('draws every ring alike with no tender in hand, and with all of several', async () => {
     for (const pick of [() => [], (all: number[]) => all]) {
       const { world, strokes } = await column(() => [], pick);
       try {

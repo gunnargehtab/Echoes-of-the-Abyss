@@ -1,7 +1,9 @@
 /**
  * The held mark's shape (#2476) — docs/mission-sorrowgate.md §8: two upright
- * bars on the hull, inside its collar. Which hulls wear it is the renderer's,
- * and `rendererMarkers.test.ts` holds that on the real chart.
+ * bars on the hull, and inside its collar up to 150 % UI scale: the bars take
+ * the scale and the collar does not, so at 200 % they pass it. Which hulls
+ * wear it is the renderer's, and `rendererMarkers.test.ts` holds that on the
+ * real chart.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -34,9 +36,11 @@ describe('the held mark', () => {
     // 48 px, so a neighbour's collar starts where this one ends.
     const pxPerM = 0.48;
     const radius = HULL_LENGTH_M[UnitKind.Harvester] / 2;
-    const [left] = heldBars(radius, 1 / pxPerM);
-    const edge = HELD_MARK_PX.edge / pxPerM;
-    const corner = Math.hypot(left[0] - edge, left[1] - edge);
-    assert.ok(corner < collarRadius(radius, SELECTION_GAP_M.HULL), `${corner} m from the centre`);
+    for (const scale of [1, 1.5]) {
+      const [left] = heldBars(radius, scale / pxPerM);
+      const edge = (HELD_MARK_PX.edge * scale) / pxPerM;
+      const corner = Math.hypot(left[0] - edge, left[1] - edge);
+      assert.ok(corner < collarRadius(radius, SELECTION_GAP_M.HULL), `${corner} m at ${scale}`);
+    }
   });
 });
