@@ -23,6 +23,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { remaining, stamp } from './clock.ts';
+import { liftGloss } from './recovery.ts';
 import { fitPanel, forgetFoot, tellFoot } from './panelFit.ts';
 import {
   progressWords,
@@ -33,6 +34,7 @@ import {
 } from './objectiveWords.ts';
 import { statusIcon } from './statusIcon.tsx';
 import {
+  LEDGER_ASSET_RECOVERY_HEADER,
   ObjectiveForm,
   ObjectiveStatus,
   ObjectiveWeight,
@@ -71,6 +73,8 @@ const sigDigits = (sig: number) => String(sig).padStart(3, '0');
  * templating of authored prose that the rows below refuse.
  */
 const sigReading = (view: MissionView, boundSig: BoundSig | undefined): string => {
+  if (view.missionId === LEDGER_ASSET_RECOVERY_HEADER.id)
+    return `SIG ${sigDigits(view.sigBudget)} · not a limit`;
   if (boundSig === undefined) return `SIG budget ${sigDigits(view.sigBudget)}`;
   const figure = `SIG ${sigDigits(boundSig.peak)} / ${sigDigits(boundSig.ceiling)}`;
   return boundSig.setName === undefined ? figure : `${boundSig.setName} ${figure}`;
@@ -134,8 +138,7 @@ const withheldCount = (count: number): string =>
  * #2232). Only a met, optional task's, which says how to do a thing that is done,
  * and only while the line is up: every row has to be on screen at once (§2), and a
  * 720 px window had 3 px to spare for one more. A row the result counts keeps its
- * own, because the next may lean on it: Asset Recovery's second lift is loaded
- * "the same way" as its first.
+ * own, because the next may lean on it.
  */
 const glossPutAway = (view: MissionView, objective: ObjectiveView): boolean =>
   view.complaint !== undefined &&
@@ -213,10 +216,12 @@ export function MissionPanel({
     };
   }, []);
 
-  const markerFor = (objective: ObjectiveView) =>
-    objective.markerId === undefined
-      ? undefined
-      : view.markers.find((marker) => marker.id === objective.markerId);
+  const markerFor = (objective: ObjectiveView) => {
+    const phase = objective.lift?.phase;
+    const loading = phase === 'waiting' || phase === 'cutting' || phase === 'paused';
+    const id = loading ? (objective.viaMarkerId ?? objective.markerId) : objective.markerId;
+    return view.markers.find((marker) => marker.id === id);
+  };
 
   return (
     <section ref={panelRef} className="objectives" aria-label="Objectives">
@@ -276,6 +281,9 @@ export function MissionPanel({
         {view.objectives.length === 0 && <p className="objectives-empty">no orders</p>}
         {view.objectives.map((objective) => {
           const marker = markerFor(objective);
+          const gloss = objective.lift
+            ? liftGloss(objective.lift, objective.gloss)
+            : objective.gloss;
           const cls = statusClass(objective);
           const className = `objectives-row ${cls}`;
           const weight = weightWord(objective);
@@ -321,8 +329,8 @@ export function MissionPanel({
                   same rule; secondary in the reading order is this position,
                   after the authored sentence. A player who wants the fiction
                   reads it first and can stop there. */}
-              {objective.gloss !== undefined && !glossPutAway(view, objective) && (
-                <span className="objectives-gloss">{objective.gloss}</span>
+              {gloss !== undefined && !glossPutAway(view, objective) && (
+                <span className="objectives-gloss">{gloss}</span>
               )}
               {progress !== undefined && <span className="objectives-progress">{progress}</span>}
               {/* A hold's countdown, on the status word's line: there it adds

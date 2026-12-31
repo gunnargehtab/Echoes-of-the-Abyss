@@ -10,7 +10,9 @@ import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
+  LEDGER_ASSET_RECOVERY_HEADER,
   MovementHoldReason,
+  ObjectiveStatus,
   priceOf,
   PROLOGUE_SORROWGATE_HEADER,
   StructureKind,
@@ -1182,6 +1184,51 @@ describe('the command card when it is offered more than it holds', () => {
       world.teardown();
     }
   });
+});
+
+it('shows a selected lift’s work instead of mineral cargo, including in a mixed column', async () => {
+  const world = await boot();
+  try {
+    const snapshot = cannedSnapshot();
+    const barge = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
+    barge.callsign = 'Lift Two';
+    world.chart.applySnapshot(snapshot);
+    selectHull(world, barge);
+    const show = (phase: 'waiting' | 'loaded') => {
+      world.chart.setMissionMarkers({
+        missionId: LEDGER_ASSET_RECOVERY_HEADER.id,
+        tick: snapshot.tick,
+        markers: [],
+        objectives: [
+          {
+            id: 'asset-181',
+            text: 'Recover the frame.',
+            status: ObjectiveStatus.Pending,
+            lift: { callsign: 'Lift Two', phase },
+          },
+        ],
+        locks: [],
+        held: [],
+        sigBudget: 65,
+        debtS: 0,
+      });
+      world.frame(1);
+    };
+    show('waiting');
+    assert.ok(textSaying(world.app.stage, 'Working Edge'));
+    assert.equal(textSaying(world.app.stage, 'cargo 220'), null);
+    show('loaded');
+    assert.ok(textSaying(world.app.stage, 'LOADED'));
+    selectHull(
+      world,
+      snapshot.units.find((u) => u.kind === UnitKind.LightScout)!,
+      true
+    );
+    assert.match(textSaying(world.app.stage, 'Rail Head') ?? '', /Lift Two.*Rail Head/);
+    assert.equal(textSaying(world.app.stage, 'node/move'), null);
+  } finally {
+    world.teardown();
+  }
 });
 
 describe('the Sorrowgate rescue on the hint line', () => {

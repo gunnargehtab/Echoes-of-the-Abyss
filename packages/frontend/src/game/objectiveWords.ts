@@ -152,9 +152,14 @@ export function orderWords(order: BriefingOrder): string[] {
   return words;
 }
 
-/** `3 of 4`, or `12 of 30 s` on a budget, which the server counts in seconds. */
+/**
+ * `3 of 4`, or `12 of 30 s` on a budget, which the server counts in seconds.
+ *
+ * Nothing on a named lift. A named receipt is binary: "0 of 1" beside a running
+ * cut reads as no work done.
+ */
 export function progressWords(objective: ObjectiveView): string | undefined {
-  if (objective.progress === undefined) return undefined;
+  if (objective.progress === undefined || objective.lift !== undefined) return undefined;
   const { done, of } = objective.progress;
   const seconds =
     formOf(objective) === ObjectiveForm.Budget || formOf(objective) === ObjectiveForm.Record;

@@ -324,7 +324,7 @@ export class MissionRuntime {
    * argument: accrued at `ECHO_TICK_INTERVAL` granularity from world state
    * alone (tick and position), so a replay accrues the identical ledger.
    */
-  private readonly liftProgress = new Map<string, number>();
+  private readonly liftProgress = new Map<string, { ticks: number; lastTick: number }>();
   /** Lifts whose cut has finished. Monotone: a rigged load stays rigged. */
   private readonly loadedLifts = new Set<string>();
   /**
@@ -1611,7 +1611,8 @@ export class MissionRuntime {
       const region = this.definition.regions.find((candidate) => candidate.id === lift.region);
       if (region === undefined) continue;
       if (!inWater(world, eid) || !inRegion(region, Position.x[eid]!, Position.y[eid]!)) continue;
-      if ((this.liftProgress.get(lift.id) ?? 0) >= lift.cutTicks) {
+      const worked = this.liftProgress.get(lift.id)?.ticks ?? 0;
+      if (worked >= lift.cutTicks) {
         this.loadedLifts.add(lift.id);
         this.loadedIds.add(eid);
         this.loadedByLift.set(lift.id, eid);
@@ -1624,7 +1625,7 @@ export class MissionRuntime {
       // the stillness could not stop the work and going quiet would cost
       // nothing — the trade the button *is*.
       if (postureStopsWork(world, eid)) continue;
-      this.liftProgress.set(lift.id, (this.liftProgress.get(lift.id) ?? 0) + ECHO_TICK_INTERVAL);
+      this.liftProgress.set(lift.id, { ticks: worked + ECHO_TICK_INTERVAL, lastTick: world.tick });
       world.liftCutSig.set(eid, lift.cutSig);
     }
   }
@@ -2457,6 +2458,18 @@ export class MissionRuntime {
       // (docs/mission-intake.md §9). Deriving it early would latch a Met the
       // player could never have read, on a rule they had never been shown.
       if (objective.revealAtTick !== undefined && world.tick < objective.revealAtTick) continue;
+      // A named load cannot transfer to another hull. A delivery already
+      // receipted above stays met even if the barge is lost on a later trip.
+      const predicate = objective.predicate;
+      if (
+        predicate.kind === 'extract' &&
+        typeof predicate.loaded === 'string' &&
+        predicate.callsign !== undefined &&
+        !own.units.some((u) => u.callsign === predicate.callsign)
+      ) {
+        this.statuses.set(objective.id, ObjectiveStatus.Failed);
+        continue;
+      }
       const met = this.meets(objective.predicate, own, this.startedAt.get(objective.id) ?? 0);
       if (met) this.statuses.set(objective.id, ObjectiveStatus.Met);
       else if (standing) this.statuses.set(objective.id, ObjectiveStatus.Pending);
@@ -2609,6 +2622,7 @@ export class MissionRuntime {
       roleIds: this.roleIds,
       loadedIds: this.loadedIds,
       loadedByLift: this.loadedByLift,
+      liftProgress: this.liftProgress,
       attended: this.attendedTags.size,
       exposedByTier: this.exposedByTier,
       sounded: this.soundedIds.size,
