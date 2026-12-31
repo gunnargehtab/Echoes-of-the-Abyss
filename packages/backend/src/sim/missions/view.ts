@@ -281,7 +281,7 @@ function objectiveView(
 }
 
 /**
- * Whether a met row keeps its count, because nothing after can unmeet it.
+ * Whether a row is met for good: nothing after can unmeet it.
  *
  * Reaching the gate happened, whatever the tender does next, so a live recount
  * would put `0 of 1` beside MET. A rule and a row read at the close are judged
