@@ -1541,9 +1541,10 @@ export interface SlicePace {
    * that is more than `SLICED_BAKE_BUDGET_MS`, up to `SLICED_BAKE_MAX_MS`; 0
    * unless given. A yield waits
    * out a frame, so with a share a slow frame is asked for more at once and
-   * the shading does not take a thousand of them.
+   * the shading does not take a thousand of them. Asked for after every yield:
+   * somebody can come to wait on a shading already under way (#2530).
    */
-  frameShare?: number;
+  frameShare?: () => number;
 }
 
 /**
@@ -1557,7 +1558,7 @@ export async function shadeInSlices(
   sliceCells: number,
   yieldTask: () => Promise<void>,
   shade: (rect: CellRect) => void,
-  { now = () => performance.now(), signal, frameShare = 0 }: SlicePace = {}
+  { now = () => performance.now(), signal, frameShare = () => 0 }: SlicePace = {}
 ): Promise<void> {
   signal?.throwIfAborted();
   let budget = SLICED_BAKE_BUDGET_MS;
@@ -1571,7 +1572,7 @@ export async function shadeInSlices(
       await yieldTask();
       signal?.throwIfAborted();
       since = now();
-      const share = Math.min(SLICED_BAKE_MAX_MS, (since - at) * frameShare);
+      const share = Math.min(SLICED_BAKE_MAX_MS, (since - at) * frameShare());
       budget = Math.max(SLICED_BAKE_BUDGET_MS, share);
     }
   }
