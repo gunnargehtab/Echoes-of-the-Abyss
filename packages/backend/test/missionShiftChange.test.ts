@@ -176,6 +176,12 @@ function driveDeliver(
 }
 
 describe('the number — the deliver predicate, §8', () => {
+  it('shows whole deliveries without rounding a short shift up to quota', () => {
+    const short = driveDeliver([3599.9]);
+    assert.equal(short.status, ObjectiveStatus.Pending);
+    assert.deepEqual(short.progress, { done: 3599, of: QUOTA });
+  });
+
   it('counts the stockpile the snapshot already carries, and caps at the quota', () => {
     const short = driveDeliver([0, 1200, 3599]);
     assert.equal(short.status, ObjectiveStatus.Pending);
@@ -224,6 +230,57 @@ describe('the number — the deliver predicate, §8', () => {
 });
 
 describe('the close assembles — objective readings, §8', () => {
+  it('does not file ordinary deliveries as a crossing with all three barges at muster', () => {
+    const mission = LEDGER_SHIFT_CHANGE;
+    const match = new Match(missionMapById(mission.mapId)!, { mission, seed: 1990763110 });
+    const node = defineQuery([ResourceNode])(match.world)[0]!;
+    for (const miner of defineQuery([Harvester, Owner])(match.world)) {
+      if (Owner.slot[miner] !== mission.playerSlot) continue;
+      match.orderHarvest(mission.playerSlot, miner, node);
+      match.setThrottle(mission.playerSlot, miner, HarvestThrottle.Overburden);
+    }
+    for (let i = 0; i < T(16); i++) match.update(STEP_MS);
+    assert.equal(match.missionOver?.outcome, MissionOutcome.Partial);
+    assert.doesNotMatch(match.missionOver!.epilogue, /audit's minute/);
+  });
+
+  for (const crossing of [false, true]) {
+    it(`reads the actual watches at the whistle, ${crossing ? 'referred on the road' : 'already berthed'}`, () => {
+      const mission = LEDGER_SHIFT_CHANGE;
+      const match = new Match(missionMapById(mission.mapId)!, { mission, seed: 41 });
+      const stepTo = (tick: number) => {
+        while (match.world.tick < tick && !match.missionOver) match.update(STEP_MS);
+      };
+      stepTo(T(3, 1));
+      const barges = defineQuery([Owner, Unit])(match.world).filter(
+        (eid) => Owner.slot[eid] === mission.playerSlot && Position.x[eid] === 700
+      );
+      assert.equal(barges.length, 3);
+      const one = barges.find((eid) => Position.y[eid] === 2250)!;
+      const park = (eid: number, y: number) => {
+        Position.x[eid] = 2000;
+        Position.y[eid] = y;
+        Position.depth[eid] = 800;
+      };
+      park(one, crossing ? 700 : 250);
+      stepTo(T(7));
+      park(one, 250);
+      stepTo(T(13, 5));
+      for (const [i, eid] of barges.entries()) park(eid, 150 + i * 100);
+      stepTo(T(14));
+      assert.equal(match.missionView!.objectives[1]!.progress?.done, 3);
+      park(one, 750);
+      stepTo(T(16));
+      const result = match.missionOver!;
+      assert.equal(result.outcome, MissionOutcome.Lost, 'an empty berth is not kept by visiting');
+      assert.match(result.epilogue, /Barge One.*not berthed/);
+      assert.match(result.epilogue, /Barge Two.*twenty-five.*berthed/);
+      assert.equal(result.epilogue.includes("audit's minute"), crossing);
+      assert.equal(result.epilogue.includes('at grade'), !crossing);
+      assert.deepEqual(result.objectives[1]!.progress, { done: 2, of: 3 });
+    });
+  }
+
   it('appends the met and unmet lines in authored order beneath the outcome', () => {
     const fixture: MissionDefinition = {
       ...DELIVER_ONLY,

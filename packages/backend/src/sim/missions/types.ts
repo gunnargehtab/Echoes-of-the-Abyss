@@ -1304,6 +1304,8 @@ export type MissionConditionalBeat = Exclude<MissionBeatEffect, { kind: 'resolve
  * whatever reading the count earned, never a replacement for it.
  */
 export interface MissionSweep {
+  /** Shift Change §6: the audit can file an open crossing, never a berth or a miner. */
+  crossing?: { role: MissionRole; region: string; aboveM: number; clearReading: string };
   /** The listening hulls, by tag. Scripted-party hulls only, never the player's. */
   tags: readonly MissionTag[];
   /** When their hearing counts — the authored passes, in ticks. */
