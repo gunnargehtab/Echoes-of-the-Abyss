@@ -780,6 +780,32 @@ describe('the objectives panel: a hold that ends on its own', () => {
 });
 
 describe('the objectives panel: where a row may send the camera', () => {
+  it('looks at a named lift’s loading place until it can be delivered', async () => {
+    const edge = { ...CONCOURSE, id: 'working-edge', x: 2000, y: 2375 };
+    for (const phase of ['waiting', 'loaded'] as const) {
+      const { rendered, calls } = await panel(
+        missionView({
+          markers: [edge, CONCOURSE],
+          objectives: [
+            objective({
+              markerId: CONCOURSE.id,
+              viaMarkerId: edge.id,
+              lift: { callsign: 'Lift Two', phase },
+            }),
+          ],
+        })
+      );
+      try {
+        const row = rendered.byClass('objectives-row');
+        await rendered.act(() => (row.props as { onClick: () => void }).onClick());
+        const expected = phase === 'waiting' ? edge : CONCOURSE;
+        assert.deepEqual(calls.focused, [[expected.x, expected.y]]);
+      } finally {
+        await rendered.unmount();
+      }
+    }
+  });
+
   it('recentres on the marker the mission named, not on anything detected', async () => {
     const { rendered, calls } = await panel(
       missionView({ objectives: [objective({ markerId: CONCOURSE.id })] })
