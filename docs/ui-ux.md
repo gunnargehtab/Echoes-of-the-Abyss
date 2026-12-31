@@ -1619,8 +1619,11 @@ something new, and a log role would re-announce the whole panel every time a cou
   affordance here, and the rule is stricter than for a button because there is nothing to grey
   out — a hull that declines every order and says nothing does not read as held, it reads as
   broken. An order given to a mixed selection still moves everything the mission is not holding,
-  and the hint bar carries the reason for the rest; nothing is painted for a hull that is not
+  and the hint bar distinguishes the free hulls from the held ones and says why; nothing is painted for a hull that is not
   going anywhere, because §12's order marker may only ever say what was actually asked.
+  In [Shift Change](mission-shift-change.md) the three watches have names and release times,
+  not three identical refusals. The audit schedule is public from muster. A watch reaching
+  the transfer says nothing about whether its crossing was filed until the close.
 
 **The panel may only ever show the player's own force and what they have resolved.** A row
 reading `3 of 5 hostiles remaining` is a maphack in a numeral: it is precisely the map-wide
@@ -2371,6 +2374,8 @@ the other away. A mission's result stands clear of the mission log, whose last l
 that decided the run ([audio-direction.md](audio-direction.md) §13, "captions are the log"): it
 gives the log its room, and stands in the middle of a window that holds both. A window of 900 px
 and under runs the log across it (§2), and there the log is put away with the rest.
+On a mission result keyboard focus starts on the scrollable report, not on a contact
+behind it. Its three exits stand below the scroll, visible even on a long report.
 
 **A verdict is read whole, in its own ink.** The canvas writes a match's across the middle of the
 window, and its card stands clear below, in any window 400 px tall or more: in a short one the

@@ -106,10 +106,9 @@ of what the lever actually moves:
    Standard hums like every shift Face Two has run for two centuries. That is the cover, and it
    is the only cover on the field.
 2. **Trickle is not quiet here — it is loud.** The instinct every tutorial teaches is to
-   throttle down when somebody is listening. On this field the listener is an auditor whose
-   baseline is two hundred years of Standard, and a dying face that goes quiet the tide the
-   audit arrives has announced the closure better than the Board could. The quiet option is
-   the tell. The player who creeps fails the number and files the report both.
+   throttle down when somebody is listening. But a dying face that goes quiet the tide the
+   audit arrives cannot make its number. That costs the shift its production column. It does
+   not by itself put a barge in the audit's minute.
 3. **Overburden spends the field faster** — around thirty per cent faster off the ground
    ([economy.md](economy.md) §3) — and Face Two is dying anyway. Running the last seam at
    Overburden to fatten the hum while the barges cross is legitimate, audible, and exactly the
@@ -178,12 +177,17 @@ working.
 - **What the audit hears is priced by the model, not by a rule.** The pair listens through the
   same propagation the Echo Layer prices everything with: the vein masks, the layer cuts, the
   hum integrates. A barge that crosses between passes crosses free. A barge that crosses
-  during one, high and under way, is a contact in an auditor's log.
+  during one, high and under way, risks a contact in an auditor's log. The irregularity is a
+  crew barge resolved shallower than 1,200 m outside the rail transfer. A hull stopped in the
+  open can still be heard. A berth is not a crossing, even when the pair passes close. This
+  distinction changes what gets filed, not what either side hears. Industrial hum is
+  expected business. An echo mark alone is never evidence that a watch crossed.
 - **A filed movement is not a mission failure.** It is a sentence in the audit's minute, and
   the minute is read at the close, appended to whatever the shift earned — the arrangement
   [mission-tend.md](mission-tend.md) §8 built, reused whole. The transfer grades do not
   survive an audited irregularity; the crews still get out; the arithmetic of what that costs
-  them is left where this campaign always leaves arithmetic, in the player's lap.
+  them is left where this campaign always leaves arithmetic, in the player's lap. One referral
+  covers the transfer list. The minute, not the count of hulls, says which rate applies.
 - **The docked interval is not a window.** Between passes the pair sits at the rail and reads
   the registry, and the registry is not a hydrophone. The rail berths in front of them hold
   whatever is berthed there, dark and unremarked. An auditor reads documents at a dock; the
@@ -243,23 +247,25 @@ who creeps the throttle protects nothing and starves both.
 **The watches.** Three crew barges from the muster, up through the layer, to the Fivewell rail
 transfer — released in watch order across the shift, threaded through the audit's charted
 passes. Each barge that berths at the rail before the announcement is a watch transferred at
-grade. Each one still on the face when the announcement lands reverts to pool rate with the
-closure, and the mission does not soften what that means.
+grade unless the movement was referred. Keep them at the rail: the register counts who is
+there at T+16:00, not who visited it. Everyone missing reverts to pool with the closure.
 
 ### Results
 
 | Result | Condition | The reading |
 | --- | --- | --- |
-| **Shift complete** | The number made and all three watches berthed | "Face Two reports three thousand six hundred, of quota, on schedule. Seventy-one berths transfer at grade under standing works orders. The closure review will find the face orderly, current, and empty. The Board's announcement follows this report by one bell." |
-| **Half the business** | The number or the watches, not both | "The shift closes on half its business. What was made is entered. What was moved is entered. What was neither is entered too, and the review will read all three columns." |
-| **The shift fails** | Neither | "Face Two reports a failed shift in its final tide. The review notes that the face was neither productive nor orderly, and prices the closure accordingly. The berthing lists revert to pool." |
+| **Shift complete** | The number made and all three watches berthed | "Face Two closes on schedule. The Board's announcement follows by one bell." |
+| **Half the business** | The number or the watches, not both | "The shift closes on half its business. Both columns stand." |
+| **The shift fails** | Neither | "Face Two reports a failed shift in its final tide." |
 
 Each result carries the watch-by-watch and quota readings beneath it, assembled from what
 actually happened — the close reads back which columns filled, because the mission authors
 both sentences for each and the run picks ([mission-attendance.md](mission-attendance.md) §13
 asked for an epilogue that assembles; this mission extends the same arrangement to its
 objectives). A filed audit minute is appended to any of the three: filed and unfiled cross
-with the work freely, exactly as Tend's ledger does.
+with the work freely, exactly as Tend's ledger does. The list names each barge, its complement
+and whether it berthed. A clear minute keeps the grade of the berthed crews only. A referral
+overrides grade, never a berth. Neither the heading nor the two columns promise a rate.
 
 There is no keystone. Mission 1 hung its whole count on one asset because the writ did; this
 shift's two halves are priced separately because the register prices them separately, and a
@@ -279,7 +285,7 @@ just not the one Osk was working for.
 | --- | --- |
 | 00:00 | The shift opens. The audit's transit plan is on the board — two road passes, docked between. The pack is over the Downworks, at rest. The hum starts building from the first delivery |
 | 01:00 | Osk, on the channel: the shift briefing that is not in the minutes (§12) |
-| 03:00 | **First watch stands down.** Barge One is released from the muster. The audit is not yet on the road; the first crossing is the free one, and the player learns the climb — slow, silent, and long enough to respect |
+| 03:00 | **First watch stands down.** Barge One is released from the muster. The audit is not yet on the road; the first departure is free, but a long climb can run into the pass |
 | 04:00 | **Pass one.** The pair enters the High Road, listening. Whatever is above the layer and under way is theirs to resolve |
 | 06:30 | The pair docks at the rail. Window closed. Tull reads the registry; the water in front of him is not his instrument (§6) |
 | 08:00 | **Second watch stands down.** Barge Two released — into the docked interval, if the player has kept the schedule in mind, or into pass two if they have not |
@@ -409,8 +415,9 @@ Board, from the one manager who has ever refused it anything.
 
 ### Objective readings, in play
 
-- *Make the number. The face reports what it always reports.*
-- *Stand the watches down in order. Berth them at the rail, at grade.*
+- *Make the number. The face reports what it always reports.* After the first bank,
+  *The face is reporting.* At quota, *The number is entered.*
+- *Stand the watches down. Keep their berths at the rail.*
 
 ### The voices on the channel
 
@@ -422,9 +429,8 @@ Board, from the one manager who has ever refused it anything.
 
 **Underwriter Baen Tull, on the audit channel, docked — 06:30**
 
-> Registry current. Throughput within band of projection. Note for the file: the projection is
-> the terminal one, and the face is meeting it. Meeting a terminal projection is not an
-> anomaly. It is the only compliance this face has left.
+> Registry current. Note for the file: the projection is the terminal one. Meeting a
+> terminal projection is not an anomaly. It is the only compliance this face has left.
 
 **Foreman Corwin Osk, as the third watch stands down — 11:00**
 
@@ -433,8 +439,8 @@ Board, from the one manager who has ever refused it anything.
 
 **Lift Foreman Dessa Vail, loaded — 13:30**
 
-> Berthing lists closed and under way. Twenty souls and their grades aboard, and the grades
-> are the cargo.
+> Third watch, twenty names on my list. The grades are the cargo. Keep the berth open
+> until the whistle.
 
 Each line fails [culture.md](culture.md) §3 for the other three factions, which is that
 document's own test (§6): Osk's briefing states a deception without once lying, in a register
@@ -450,8 +456,18 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-number` | Bank 3,600 nodules: keep your four working Harvesters harvesting all shift. |
-| `the-watches` | Move each of the three barge Harvesters to the rail transfer once it is released, at T+03:00, T+08:00 and T+11:00. |
+| `the-number` | Send the 4 Harvesters right of the barges to the gold seam and use Overburden for larger, louder loads: bank 3,600 nodules by T+16:00. |
+| `the-number` after the first bank | Keep the Harvesters working through T+16:00: the bank counts deliveries, not cargo in transit. |
+| `the-number` met | Quota banked; check the barges before T+16:00. |
+| `the-watches` | Move Barge One (middle) at T+03:00 or later, Two (bottom) from T+08:00 and Three (top) from T+11:00 to the rail transfer by T+16:00. |
+
+Orders gives the filed plan, not a live fix: 04:00–06:30 and 10:00–13:00.
+The watch list replaces the release instructions in play with each barge's name,
+starting position while held, release or berth. A release is permission, not a move.
+The counter says **At close**: even three berthed watches have to stay until the bell.
+Selecting the row looks at the transfer. Only a separate order sends the selected hulls.
+The production counter shows whole nodules banked, capped at quota; the strip keeps counting.
+The refinery accepts deliveries even with a draw shortfall. The shift cannot build a tap.
 
 ---
 

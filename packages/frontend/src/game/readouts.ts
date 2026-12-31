@@ -140,10 +140,12 @@ export function berthsDetail(used: number, granted: number): string {
  * player the wrong thing about it. `satisfaction` is the report's own field and
  * is quoted as the percentage the HUD already inks the bar by.
  */
-export function drawDetail(report: DrawReport): string {
+export function drawDetail(report: DrawReport, shift = false): string {
   const rate =
     `${Math.round(report.capacity)} made against ${Math.round(report.demand)} asked for` +
     ' · a rate, never banked — surplus is simply lost';
+  if (shift)
+    return rate + ' · the shift cannot build a tap; the refinery still banks every delivery';
   if (report.satisfaction >= 1) {
     // Not "every structure asks for its share", which was this line's first
     // draft and is false at both ends: the Bastion makes its own and demands
