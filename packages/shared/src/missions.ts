@@ -1829,22 +1829,22 @@ export const RIM_DEPOSITS_SPENT_GLOSSES = {
     {
       spent: ['first', 'second', 'third'],
       gloss:
-        'Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and the First, Second and Third were all lost in Nineteen.',
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and the First, Second and Third were all lost in Nineteen.',
     },
     {
       spent: ['first', 'second'],
       gloss:
-        'Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and only the Third sails; the First and Second were lost in Nineteen.',
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Third sails; the First and Second were lost in Nineteen.',
     },
     {
       spent: ['first', 'third'],
       gloss:
-        'Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and only the Second sails; the First and Third were lost in Nineteen.',
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Second sails; the First and Third were lost in Nineteen.',
     },
     {
       spent: ['second', 'third'],
       gloss:
-        'Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and only the First sails; the Second and Third were lost in Nineteen.',
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the First sails; the Second and Third were lost in Nineteen.',
     },
     {
       spent: ['first'],

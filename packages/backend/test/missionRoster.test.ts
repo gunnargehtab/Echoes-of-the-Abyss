@@ -492,7 +492,7 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
       const cutters = ['first', 'second', 'third'].filter((id) => !spent.has(id)).length;
       const gloss = chord(spent).gloss!;
-      assert.equal(gloss.startsWith('Cannot be met'), cutters < 2, `${cutters} sail: "${gloss}"`);
+      assert.equal(gloss.startsWith('This mission can only end lost'), cutters < 2, `${cutters} sail: "${gloss}"`);
     }
     // And the claim is the runtime's, not only the sentence's: the mission
     // still launches, runs to its close and reads Lost.

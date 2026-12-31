@@ -795,15 +795,15 @@ does a row whose own hulls all sail.
 Only the plain line moves. The readings, Sull's briefing and every row, count and region stay as
 authored: no replacement sails, and another cutter cannot take a lost one's loads. A lost cutter's
 load rows stay on the panel, open and unmet to the close. With fewer than two cutters left the
-keystone cannot be met. Its gloss says so and says the mission ends lost, and *Descend* still
+keystone cannot be met. Its gloss says the mission can only end lost and why, and *Descend* still
 launches.
 
 | Row | Lost in Nineteen | Gloss |
 | --- | --- | --- |
-| `the-chord` | First, Second and Third | Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and the First, Second and Third were all lost in Nineteen. |
-| `the-chord` | First and Second | Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and only the Third sails; the First and Second were lost in Nineteen. |
-| `the-chord` | First and Third | Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and only the Second sails; the First and Third were lost in Nineteen. |
-| `the-chord` | Second and Third | Cannot be met, so the mission ends lost: it takes 2 loaded cutters above the Staging line, and only the First sails; the Second and Third were lost in Nineteen. |
+| `the-chord` | First, Second and Third | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and the First, Second and Third were all lost in Nineteen. |
+| `the-chord` | First and Second | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Third sails; the First and Second were lost in Nineteen. |
+| `the-chord` | First and Third | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Second sails; the First and Third were lost in Nineteen. |
+| `the-chord` | Second and Third | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the First sails; the Second and Third were lost in Nineteen. |
 | `the-chord` | First | The First was lost in Nineteen: bring both the Second and Third, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load. |
 | `the-chord` | Second | The Second was lost in Nineteen: bring both the First and Third, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load. |
 | `the-chord` | Third | The Third was lost in Nineteen: bring both the First and Second, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load. |

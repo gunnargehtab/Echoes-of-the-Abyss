@@ -1521,7 +1521,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   authored sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3
   cutters afloat beside `KEPT 2 of 2` (#2475), and is the first to author them; the Order's
   other missions do not yet. The reading, the counter and the status word
-  do not change, so a row nothing can now meet stays `OPEN`.
+  keep their own rules: a load nobody can bring stays `OPEN`, and a roll call with nobody left
+  reads `BROKEN`.
   In [Asset Recovery](mission-asset-recovery.md) the opening gloss gives way to that
   lift's live work reading. Its clock is time left to load, not time left to deliver.
   The header calls out that SIG 65 is not a limit: a working lift exceeds it.
