@@ -235,17 +235,46 @@ for a second beside a building, or at once in the notch between two, is sent rou
 whatever way is open within about 1,500 m, to the farthest place on its route it can get to.
 A hull asks for its way once a second at most, and one hull is given one each sixtieth of a
 second, the one that has waited longest. A hull that slides round by itself keeps its
-course. Where no way is found in some five seconds, with no climb or dive left to finish,
-the move ends there. An order into a gap no hull fits ends at the gap at once
+course. Where no way is found in some five seconds, with no climb or dive under way, the move
+ends there. An order into a gap no hull fits ends at the gap at once
 ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that
 lies in a footprint ends at its edge
 ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
 
-**A hull under way gives way to one at rest** (#2545). It slides round a parked hull
-as it does round a building, and looks for a way round if several close the gap. A hull
+**A hull under way gives way to one at rest**
+([#2545](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2545)). It slides round a
+parked hull as it does round a building, and is sent round where several close the gap. A hull
 overtaking another gives way too. On opposing courses each gives up the part of its
 step towards the other, so a Light Scout cannot drive a Cruiser backwards. Hulls already
-overlapping at rest still part, as when two launch at the same point.
+overlapping at rest still part, as when two launch at the same point. One that sets out from
+inside another draws clear at 150 m/s (`SEPARATION.EASE_OUT_MPS`, TUNABLE) and moves nobody.
+
+**Where no way leads round them, the others make room**
+([#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547)). A hull can be shut
+in by its own parked fleet, or shut out by one from a passage, a field or a transport. It
+then presses on along the way it would have without them, and each hull at rest that it meets
+there gives up half of what they overlap, whatever its navy: spacing keeps a formation off
+itself ([bestiary.md](bestiary.md) §4) and is not a wall to hold a passage with. It looks again
+each second, and stops pressing as soon as there is a way. It never presses on the transport it
+is boarding. A gap less than some 30 m wider than the hull may not be seen, and count as none.
+
+**A hull under way is in nobody's way, but for one it has pressed on for some five seconds.**
+It is gone by the time the other is there. But two that meet head-on in a gap each wait for the
+other to clear it, and neither does. So after five searches from one spot a hull goes round
+those that press on it there as it does round hulls at rest.
+
+**Where others lie on its place, a move ends beside them**: at the free water nearest the place
+that the hull can get to, and of what is about as near at the side it came from. It has to come
+to lie there as deep as over the place: on the same ground where it follows the floor, or at the
+depth it was told. On volumetric ground ([free-water-slice.md](free-water-slice.md) §9) a hull
+that is drawn clear over the place or under it does not lie on it.
+
+**A way round shows a player nothing they have not met.** It is made of the hull's own navy's
+buildings and hulls, and of what the hull has run into since its order. A hidden hull ahead
+bent the course, and a player saw their own ship steer round empty water. Nor does it know
+what its player hears: a way that turned aside for a true return and not for a phantom would
+tell the two apart ([systems-echo.md](systems-echo.md) §3). So among another navy's buildings
+a hull can be sent round one into the next, and then round that.
 
 **A fleet arrives together**
 ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends
@@ -255,9 +284,9 @@ pressing brings this one no nearer, and so for a hull that lies on the place wit
 its own. A hull that follows the floor and is not yet wholly on the ground its place is on
 presses on for five seconds before it stops, since at the edge of a terrace it would sink
 back. Both count within the disk the group fills when it lies packed about the point,
-or against a parked hull covering the point itself: two Light Scouts meet 60 m apart,
-just outside their packed disk. Farther out a hull goes on round the others. A fleet that
-has arrived reads its idle SIG, and each hull goes on to its next leg.
+or against one of the group that lies on the point itself: two Light Scouts meet 60 m apart,
+just outside their packed disk. Farther out a hull goes on round the others. A fleet that has
+arrived reads its idle SIG, and each hull goes on to its next leg.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

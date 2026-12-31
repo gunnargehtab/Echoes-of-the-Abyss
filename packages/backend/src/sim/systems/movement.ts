@@ -63,7 +63,7 @@ import {
   inWayAbout,
   inWork,
   liesOnPlace,
-  placeTaken,
+  orderEndsM,
   sharePlace,
   underWay,
 } from './separation.ts';
@@ -187,6 +187,7 @@ function steerPoint(
         throughDepths: false,
         fromX: px,
         fromY: py,
+        fromDepthM: depthM,
         index: 0,
         exhausted: false,
         risesToM,
@@ -200,6 +201,7 @@ function steerPoint(
         held: false,
         heldLeftM: Infinity,
         noWay: 0,
+        tries: 0,
         leans: false,
         met: [],
         spotX: px,
@@ -277,9 +279,6 @@ function steerPoint(
     if (groundMoved) plan.detour.length = 0;
   }
 
-  plan.fromX = px;
-  plan.fromY = py;
-
   // Follow: consume every waypoint already inside reach, then steer at the
   // next one. Past the last, the final leg is straight at the order — the
   // step every leg used to be, slide included.
@@ -310,14 +309,17 @@ function steerPoint(
   if ((plan.held || plan.leans) && world.detour.grants(eid, tick)) {
     goRoundWorks(world, eid, plan, px, py, depthM);
   }
-  steerRound(world, eid, plan, px, py);
+  steerRound(plan, px, py);
+  plan.fromX = px;
+  plan.fromY = py;
+  plan.fromDepthM = depthM;
 }
 
 /**
- * Whether a hull stands because a building put it out, or a craft because its carrier did
- * (#2399): a second in which one did, and the hull got less than half as far as the slowest
- * slide round one takes it (`SEPARATION.OPPOSITE_TIE_RAD`). At once in the notch between two
- * buildings, where there is nothing to slide on (#1361).
+ * Whether a hull stands because a building or another hull put it out, or a craft because its
+ * carrier did (#2399): a second in which one did, and the hull got less than half as far as
+ * the slowest slide round one takes it (`SEPARATION.OPPOSITE_TIE_RAD`). At once in the notch
+ * between two buildings, where there is nothing to slide on (#1361).
  *
  * One on a way round that others hold off it stands as well, and drops that way.
  * `noWay` counts the searches that found none from the one spot.
@@ -337,6 +339,7 @@ function heldByWork(
     plan.spotY = py;
     plan.spotTick = tick;
     plan.noWay = 0;
+    plan.tries = 0;
     if (!putOut || speedMps === 0) plan.leans = false;
   }
   if (plan.wedged) return true;
@@ -373,7 +376,11 @@ function sentAfresh(world: SimWorld, eid: number): boolean {
 }
 
 /**
- * Send a hull that a building holds round by the side that is open (`Detour`).
+ * Send a hull that buildings or other hulls hold round by the side that is open (`Detour`).
+ *
+ * Where hulls at rest leave it no way round, they make room (`PathPlan.leans`). One under way
+ * that presses on it is gone round like those at rest, once a few searches have brought the
+ * hull no farther (docs/systems-depth.md §2, #2547).
  *
  * Where the building stands over the next turn of a route that climbs or dives there, or
  * that ends there, this is as near as the hull gets: it goes on with its climb beside it
@@ -389,11 +396,13 @@ function goRoundWorks(
   depthM: number
 ): void {
   const { terrain } = world;
-  const { held, wedged, waypoints, depths } = plan;
+  const { wedged, waypoints, depths, detour } = plan;
+  // It has come to the free water nearest its place, and asks whether there is a way on now.
+  const besidePlace = atLastTurnBeside(plan, px, py);
   plan.held = false;
   plan.wedged = false;
   plan.leans = false;
-  plan.detour.length = 0;
+  detour.length = 0;
   const legM = plan.routeDepthM;
   // Still on its way to the depth of its leg: it stands for that, and not for the building.
   if (Math.abs(depthM - legM) > DEPTH.ARRIVAL_EPSILON_M) return;
@@ -401,7 +410,10 @@ function goRoundWorks(
   // Every work that reaches into the square the search looks at.
   const squareM = (MOVEMENT.DETOUR_CELLS + 1) * terrain.cellM * Math.SQRT2;
   const aboutM = squareM + MAX_STRUCTURE_RADIUS_M + MAX_UNIT_RADIUS_M;
-  const others = inWayAbout(world, eid, aboutM, works, hulls);
+  plan.tries++;
+  // Two that meet head-on in a gap each wait for the other to clear it, and neither does.
+  const pressed = plan.tries > MOVEMENT.NO_WAY_TRIES;
+  const others = inWayAbout(world, eid, aboutM, pressed, works, hulls);
   if (hasComponent(world, Craft, eid)) {
     const carrier = Craft.carrier[eid]!;
     if (hasComponent(world, Position, carrier)) {
@@ -418,44 +430,60 @@ function goRoundWorks(
   }
   if (i === waypoints.length >> 1) ahead.push(plan.targetX, plan.targetY);
   const leftM = wayLeftM(plan, px, py);
-  if (held) plan.heldLeftM = Math.min(plan.heldLeftM, leftM);
-  const pastM = leftM - plan.heldLeftM + MOVEMENT.DETOUR_FARTHER_M / 2;
-  const follows = hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
-  // One that follows the floor lies on the ground its place is on.
-  const mayEnd = (x: number, y: number): boolean =>
-    !follows || terrain.floorAt(x, y) === terrain.floorAt(plan.targetX, plan.targetY);
+  plan.heldLeftM = Math.min(plan.heldLeftM, leftM);
+  // Beside its place it has to come to lie as deep as over it: on the same ground where it
+  // follows the floor, and else at the depth it was told.
+  const orders = hasComponent(world, DepthOrder, eid);
+  const liesM = (x: number, y: number): number => {
+    if (orders && DepthOrder.follow[eid] === 1) return terrain.floorAt(x, y);
+    return orders && DepthOrder.active[eid] === 1 ? orderEndsM(terrain, eid, x, y) : depthM;
+  };
+  const placeM = liesM(plan.targetX, plan.targetY);
   const way = others
     ? world.detour.find(
         terrain,
         works,
         hulls,
-        px,
-        py,
-        depthM,
-        ahead,
-        pastM,
-        plan.detour,
-        sentAfresh(world, eid) ? null : mayEnd
+        {
+          x: px,
+          y: py,
+          depthM,
+          route: ahead,
+          pastM: leftM - plan.heldLeftM,
+          mayEnd: sentAfresh(world, eid) ? null : (x, y) => liesM(x, y) === placeM,
+        },
+        detour
       )
     : 'none';
   plan.endsBeside = way === 'beside';
+  const settled = isSettled(world, eid, plan);
+  if (way === 'there' || (besidePlace && way !== 'on')) {
+    detour.length = 0;
+    if (settled) endIfWedged(world, eid);
+    return;
+  }
   if (way === 'on' || way === 'beside') {
     plan.noWay = 0;
     return;
   }
-  const settled = !hasComponent(world, DepthOrder, eid) || DepthOrder.active[eid] === 0;
-  if (way === 'there' && settled) {
-    endIfWedged(world, eid);
-    return;
-  }
   if (others && settled) plan.noWay++;
-  plan.leans = way === 'through';
-  if ((wedged && !plan.leans) || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
+  plan.leans = others;
+  if ((wedged && way === 'none') || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
   else if (plan.index < waypoints.length >> 1 && (plan.exhausted || depths.length > 0)) {
     const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
     const [x, y] = [waypoints[2 * plan.index]!, waypoints[2 * plan.index + 1]!];
     if (inWork(world, x, y, ra, depthM)) plan.index++;
   }
+}
+
+/**
+ * Whether a hull has no climb or dive under way that could take it over or under what holds it.
+ * One that the ground or a roof stops keeps its order for the water beyond, and is as deep as
+ * it gets here: a move that waited for the order to be done never ended (#2547).
+ */
+function isSettled(world: SimWorld, eid: number, plan: PathPlan): boolean {
+  if (!hasComponent(world, DepthOrder, eid) || DepthOrder.active[eid] === 0) return true;
+  return Position.depth[eid] === plan.fromDepthM;
 }
 
 /** How far a hull has left to sail to its order, along its route, metres. */
@@ -470,19 +498,27 @@ function wayLeftM(plan: PathPlan, px: number, py: number): number {
   return leftM + Math.hypot(plan.targetX - x, plan.targetY - y);
 }
 
-/** Steer at the next turn of a hull's way round a building, and past the last search its route. */
-function steerRound(world: SimWorld, eid: number, plan: PathPlan, px: number, py: number): void {
+/** Whether a hull is at the end of a way to the free water beside its place. */
+function atLastTurnBeside(plan: PathPlan, px: number, py: number): boolean {
+  const { detour, endsBeside } = plan;
+  if (!endsBeside || detour.length !== 2) return false;
+  return Math.hypot(px - detour[0]!, py - detour[1]!) <= MOVEMENT.DETOUR_TURN_M;
+}
+
+/** Steer at the next turn of a hull's way round what holds it, and past the last search its route. */
+function steerRound(plan: PathPlan, px: number, py: number): void {
   const { detour } = plan;
+  // Beside its place it stays until it is told whether that is as near as it gets.
+  const waits = atLastTurnBeside(plan, px, py);
+  plan.held ||= waits;
   while (detour.length > 0) {
-    if (Math.hypot(px - detour[0]!, py - detour[1]!) > MOVEMENT.DETOUR_TURN_M) {
+    if (waits || Math.hypot(px - detour[0]!, py - detour[1]!) > MOVEMENT.DETOUR_TURN_M) {
       aim.x = detour[0]!;
       aim.y = detour[1]!;
       return;
     }
     detour.splice(0, 2);
-    if (detour.length > 0) continue;
-    plan.revision = -1;
-    if (plan.endsBeside && placeTaken(world, eid)) endIfWedged(world, eid);
+    if (detour.length === 0) plan.revision = -1;
   }
 }
 
@@ -969,9 +1005,11 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
   const { tick, terrain } = world;
   const [x, y] = [Position.x[eid]!, Position.y[eid]!];
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
-  // Out of the crowd for a moment, or with a climb to finish first, it is not pressing yet.
+  // Out of the crowd for a moment, or with a climb to finish first, or a dive past those in its
+  // way, it is not pressing yet.
   const pressed = tick - plan.crowdTick <= MOVEMENT.CROWD_JOSTLE_TICKS;
-  const free = pressed && terrain.segmentAdmits(x, y, toX, toY, Position.depth[eid]!);
+  const passes = world.volumetric && !isSettled(world, eid, plan);
+  const free = pressed && !passes && terrain.segmentAdmits(x, y, toX, toY, Position.depth[eid]!);
   if (!free || distanceM < plan.nearestOrderM - 1) {
     plan.nearestOrderM = distanceM;
     plan.nearestOrderTick = tick;
@@ -1003,19 +1041,22 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
       continue;
     const rb = unitRadiusM(Unit.kind[b] as UnitKind);
     const share = sharePlace(eid, b, ra + rb);
-    const occupied = liesOnPlace(eid, b, ra + rb);
-    if (!share && !occupied) continue;
+    const onPlace = liesOnPlace(eid, b, ra + rb);
+    if (!share && !onPlace) continue;
     area += rb * rb;
-    const gapM = Math.hypot(x - Position.x[b]!, y - Position.y[b]!);
-    // Two equal hulls touch outside their packed disk. If the point itself
-    // is occupied, pressing cannot bring this hull any closer.
     const contactM = ra + rb + MOVEMENT.ARRIVAL_EPSILON_M;
-    const touching = gapM < contactM;
-    if (pressing && occupied && touching && distanceM <= contactM && !underWay(b)) return true;
+    const touches = Math.hypot(x - Position.x[b]!, y - Position.y[b]!) < contactM;
+    if (onPlace && touches && !underWay(b)) {
+      // Two alone touch outside the disk they fill when packed.
+      if (share && pressing && distanceM <= contactM) return true;
+      // Where one it was not sent with lies there, it looks for the water beside at once, and
+      // does not slide round and round that one.
+      if (!share && !plan.leans) plan.held = true;
+    }
     // One that lies farther off its place than this hull is not in its way.
     const nearer = Math.hypot(toX - Position.x[b]!, toY - Position.y[b]!) < distanceM;
     if (!share || !nearer || MoveOrder.active[b]) continue;
-    if (touching) there = true;
+    if (touches) there = true;
   }
   return ((there && level) || pressing) && distanceM <= Math.sqrt(area / MOVEMENT.CROWD_PACKED);
 }

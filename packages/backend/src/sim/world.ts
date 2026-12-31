@@ -463,7 +463,7 @@ export interface SimWorld extends IWorld {
   paths: Map<number, PathPlan>;
   /** One search's worth of scratch, sized to the terrain grid once. */
   pathfinder: Pathfinder;
-  /** The way round buildings for a hull one holds (sim/detour.ts). Scratch, like the pathfinder. */
+  /** The way round what holds a hull (sim/detour.ts). Scratch, like the pathfinder. */
   detour: Detour;
   /**
    * Things that happened to a player's own force this tick, drained into the

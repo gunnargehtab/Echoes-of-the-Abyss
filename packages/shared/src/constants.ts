@@ -4006,9 +4006,10 @@ export const MOVEMENT = {
    */
   ROUTE_STALL_TICKS: 60,
   /**
-   * How many searches in a row, a second apart, find no way round a building that holds a
-   * hull before its move ends there (docs/systems-depth.md §2, "Round buildings, and into a
-   * crowd"; #2399).
+   * How many searches in a row, a second apart, find no way round what holds a hull before its
+   * move ends there (docs/systems-depth.md §2, "Round buildings, and into a crowd"; #2399).
+   * After as many from one spot that each found a way, a hull under way that presses on it
+   * there counts as in that way too (#2547).
    */
   NO_WAY_TRIES: 5,
   /**
@@ -4070,6 +4071,9 @@ export const SEPARATION = {
    * step, since the player can see that state is wrong. This one is not in it
    * yet, and one step threw a hauler rising to its depot up to 173 m sideways.
    * Faster than any hull that takes a depth order, so none presses back in.
+   *
+   * And how fast a hull that sets out from inside one at rest draws clear of it, where one
+   * step sprang it 104 m (#2547).
    */
   EASE_OUT_MPS: 150,
   /**

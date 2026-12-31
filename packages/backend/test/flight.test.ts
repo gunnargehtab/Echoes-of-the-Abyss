@@ -487,6 +487,25 @@ describe('the flight and its carrier', () => {
     }
   });
 
+  it('comes to its station though a hull lies there, and may return fire (#2547)', () => {
+    // Held beside a parked Freighter it was under way for good, and a craft under way does not
+    // answer what is near it (`flightSystem`).
+    const match = water(Faction.Bathyarch);
+    const eid = hull(match, 0, Faction.Bathyarch, UnitKind.Gantry, 6000, 6000);
+    const enemy = hull(match, 1, Faction.Directorate, UnitKind.Harvester, 6700, 6000);
+    Health.hp[enemy] = 1e9;
+    hull(match, 0, Faction.Bathyarch, UnitKind.Freighter, 6260, 6000);
+    advance(match, 20);
+    const flight = flightOf(match, eid);
+    assert.ok(flight.length > 0, 'the premise: it has craft out');
+    const free = new Set<number>();
+    for (let tick = 0; tick < 20 * SIM.TICK_HZ; tick++) {
+      match.update(STEP_MS);
+      for (const craft of flight) if (!MoveOrder.active[craft]) free.add(craft);
+    }
+    assert.equal(free.size, flight.length, 'one was under way all of 20 s');
+  });
+
   it('leaves the same fingerprint twice, flight and all', () => {
     // A launch ring taken from a random bearing would pass every test above
     // and diverge a replay, which is the failure `stateHash` exists to catch.

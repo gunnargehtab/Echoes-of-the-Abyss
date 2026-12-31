@@ -105,9 +105,13 @@ export interface PathPlan {
    * other routes do not (`wayThroughDepths` in systems/movement.ts, #2409).
    */
   throughDepths: boolean;
-  /** Where the hull was before its last step, which tells `separation.ts` what it lay in already. */
+  /**
+   * Where the hull was before its last step, which tells `separation.ts` what it lay in already,
+   * and how deep, which tells whether it climbs or dives (`isSettled` in systems/movement.ts).
+   */
   fromX: number;
   fromY: number;
+  fromDepthM: number;
   /** Pair index of the waypoint being steered at. */
   index: number;
   /**
@@ -135,9 +139,9 @@ export interface PathPlan {
   roundX: number;
   roundY: number;
   /**
-   * What a building, or a craft's carrier, does to the hull (`steerPoint`'s `heldByWork`):
-   * the tick one last put it out, whether two did into the notch between them
-   * (`separation.ts`), how many searches in a row found no way round from the one
+   * What a building, another hull or a craft's carrier does to the hull (`steerPoint`'s
+   * `heldByWork`): the tick one last put it out, whether two buildings did into the notch
+   * between them (`separation.ts`), how many searches in a row found no way round from the one
    * spot it is held at, that spot and since when, and where it was when a second of that was
    * last begun.
    */
@@ -149,9 +153,11 @@ export interface PathPlan {
   heldLeftM: number;
   noWay: number;
   /**
-   * Whether that search left it shut in, or shut out, so that the hulls in its way make room
-   * for it (`separation.ts`, #2547).
+   * How many it has made from that spot in all, whatever they found. Not the seconds it has been
+   * there: in a crowd it can be jostled about one spot for long before it is held.
    */
+  tries: number;
+  /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
   /**
    * What it has run into on this order that is not its own navy's: x, y, how far off each keeps
@@ -178,7 +184,7 @@ export interface PathPlan {
    */
   edgeDepthM: number;
   edgeTicks: number;
-  /** Turns of the way round such a building, x/y interleaved, steered at before the route's. */
+  /** Turns of the way round what holds it, x/y interleaved, steered at before the route's. */
   detour: number[];
   /** Whether that way ends the move, others lying on its place (`Detour`'s 'beside'). */
   endsBeside: boolean;
