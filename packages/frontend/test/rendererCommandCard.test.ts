@@ -10,7 +10,9 @@ import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
+  Faction,
   FOLLOW_FLOOR,
+  HarvestThrottle,
   LEDGER_ASSET_RECOVERY_HEADER,
   LEDGER_BAFFLE_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
@@ -19,10 +21,12 @@ import {
   ObjectiveStatus,
   priceOf,
   PROLOGUE_SORROWGATE_HEADER,
+  ResolutionTier,
   StructureKind,
   structureStatsFor,
-  UnitKind,
   UNIT_STATS,
+  UnitKind,
+  type EchoSnapshot,
   type MissionAbility,
   type MovementHold,
   type ObjectiveView,
@@ -36,7 +40,7 @@ import {
   textContents,
   textSaying,
 } from './support/headless.ts';
-import { cannedNodes, cannedSnapshot } from './support/cannedMatch.ts';
+import { cannedNodes, cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { menuBox } from '../src/game/consoleLayout.ts';
 import { UNIT_SHORT, YIELD, yieldToCells } from '../src/game/EchoRenderer.ts';
 import { NO_DECOY_TEXT } from '../src/game/dredge.ts';
@@ -1378,11 +1382,14 @@ describe('the Sorrowgate rescue on the hint line', () => {
 describe('a right click that dives a silent hull (#2573)', () => {
   const WARNING = /^RMB here is a dive: breaks silent running {2}\u00b7/;
 
-  /** One hull in hand and the pointer on the ground beside it, that far under its station. */
+  /**
+   * One silent scout in hand and the pointer on the ground so far beside it, the hull that much
+   * above the station the ground there asks for. It is rated for all of it unless it says not.
+   */
   async function pointing(
     under: number,
     patch: Partial<OwnUnit>,
-    with_: (world: Booted, id: number) => void = () => {}
+    { aside = 250, with_ = () => {}, at }: Partial<PointingAt> = {}
   ): Promise<string> {
     const world = await boot();
     try {
@@ -1397,17 +1404,19 @@ describe('a right click that dives a silent hull (#2573)', () => {
       show();
       selectHull(world, hull);
       world.conn.setReducedMotion(true);
-      world.chart.focusOn(hull.x + 250, hull.y);
+      world.chart.focusOn(hull.x + aside, hull.y);
       world.frame(2);
-      const at = world.conn.projectPoint(hull.x + 250, hull.y, null);
-      const floorM = world.conn.resolveWater(at.x, at.y).depthM;
+      const ground = world.conn.projectPoint(hull.x + aside, hull.y, null);
+      const floorM = world.conn.resolveWater(ground.x, ground.y).depthM;
       assert.ok(floorM > 1000, 'the premise: the pointer is on the ground');
-      Object.assign(hull, patch, { depth: floorM - FOLLOW_FLOOR.CLEARANCE_M - under });
+      const depth = floorM - FOLLOW_FLOOR.CLEARANCE_M - under;
+      Object.assign(hull, { silentRunning: true, pressureRating: 3, depth }, patch);
+      with_(world, hull, snapshot);
       show();
-      with_(world, hull.id);
+      const point = at === undefined ? ground : at(world, hull);
       world.app.canvas.dispatch('pointermove', {
-        clientX: at.x,
-        clientY: at.y,
+        clientX: point.x,
+        clientY: point.y,
         buttons: 0,
         pointerId: 1,
         pointerType: 'mouse',
@@ -1418,36 +1427,128 @@ describe('a right click that dives a silent hull (#2573)', () => {
       world.teardown();
     }
   }
+  interface PointingAt {
+    aside: number;
+    with_: (world: Booted, hull: OwnUnit, snapshot: EchoSnapshot) => void;
+    at: (world: Booted, hull: OwnUnit) => { x: number; y: number };
+  }
+  /** The pointer on something that lies in the water there, at the hull's own depth. */
+  const level = (world: Booted, hull: OwnUnit) =>
+    world.conn.projectInWater(hull.x + 250, hull.y, hull.depth);
 
   it('is said before the press, ahead of the line it stands on', async () => {
-    const line = await pointing(200, { silentRunning: true });
+    const line = await pointing(200, {});
     assert.match(line, WARNING);
     assert.match(line, /1 selected .*RMB move \(SHIFT queue\)/, 'the line itself is still there');
+    // A new click is newer than the silence, on a hull already on its way down too.
+    assert.match(await pointing(200, { followFloor: true, depthOrder: 3000 }), WARNING);
   });
 
   it('and not where the click dives nobody silent', async () => {
     for (const [why, under, patch] of [
       ['the hull is loud already', 200, { silentRunning: false }],
-      ['the click is level', 0, { silentRunning: true }],
-      ['the click is a climb', -200, { silentRunning: true }],
-      [
-        'it was silenced on that dive already',
-        200,
-        { silentRunning: true, followFloor: true, depthOrder: 3000 },
-      ],
+      ['the click is level', 0, {}],
+      ['the click is a climb', -200, {}],
+      // docs/systems-depth.md §2: following the floor stops at the hull's rating.
+      ['the ground is past its rating all the way', 200, { pressureRating: 1 }],
     ] as const) {
       assert.match(await pointing(under, patch), /^1 selected/, why);
     }
-    // An armed ENGAGE owns the next click, and a held hull goes nowhere.
-    const armed = await pointing(200, { silentRunning: true }, () =>
-      dispatchWindow('keydown', { code: 'KeyW' })
+    // A held hull goes nowhere.
+    const held = await pointing(
+      200,
+      {},
+      {
+        with_: (world, { id: unitId }) =>
+          world.chart.setMissionHolds([{ unitId, reason: MovementHoldReason.Unreleased }]),
+      }
     );
-    dispatchWindow('keyup', { code: 'KeyW' });
-    assert.match(armed, /^ATTACK-MOVE armed/);
-    const held = await pointing(200, { silentRunning: true }, (world, unitId) =>
-      world.chart.setMissionHolds([{ unitId, reason: MovementHoldReason.Unreleased }])
+    assert.match(held, /^1 selected {2}\u00b7 {2}held/);
+  });
+
+  it('is said in the prompt of an armed ENGAGE, whose click is a move there too', async () => {
+    const armed = async (under: number) => {
+      const line = await pointing(
+        under,
+        {},
+        { with_: () => dispatchWindow('keydown', { code: 'KeyW' }) }
+      );
+      dispatchWindow('keyup', { code: 'KeyW' });
+      return line;
+    };
+    const prompt = /^ATTACK-MOVE armed: click the water {2}\u00b7 {2}/;
+    assert.match(
+      await armed(200),
+      new RegExp(`${prompt.source}a dive here: breaks silent running`)
     );
-    assert.match(held, /^1 selected {2}· {2}held/);
+    assert.match(await armed(0), new RegExp(`${prompt.source}SHIFT queues`), 'a level one');
+  });
+
+  it('says so of a place past the rating where the way there dives it all the same', async () => {
+    // It goes down as far as it may: a PR-2 hull at 1,400 m sent over a shelf at 1,600 m.
+    const shelf: Partial<PointingAt> = {
+      aside: 1000,
+      with_: (world, hull) => {
+        const terrain = cannedTerrain();
+        const [col, row] = [hull.x, hull.y].map((v) => Math.floor(v / terrain.cellM));
+        for (let c = col!; c < terrain.cols; c++) {
+          terrain.floor[row! * terrain.cols + c] = c <= col! + 2 ? 1600 : 2400;
+        }
+        world.chart.setTerrain(terrain);
+        world.conn.setTerrain(terrain);
+      },
+    };
+    const patch = { pressureRating: 2, depth: 1400 };
+    assert.match(await pointing(200, patch, shelf), WARNING);
+    assert.match(await pointing(200, { ...patch, depth: 1570 }, shelf), /^1 selected/, 'on it');
+  });
+
+  it('reads the click as the press does: a boarding, an attack and a harvest are no such move', async () => {
+    const beside = (extra: (hull: OwnUnit, snapshot: EchoSnapshot) => void) => ({
+      at: level,
+      with_: (_: Booted, hull: OwnUnit, snapshot: EchoSnapshot) => extra(hull, snapshot),
+    });
+    const carrier = (deeper: number) =>
+      beside((hull, snapshot) =>
+        snapshot.units.push({
+          ...hull,
+          id: 977,
+          kind: UnitKind.Freighter,
+          x: hull.x + 250,
+          silentRunning: false,
+          depth: hull.depth + deeper,
+          hold: { used: 0, berths: 8, unitIds: [] },
+        } as unknown as OwnUnit)
+      );
+    assert.match(await pointing(600, {}, carrier(0)), /^1 selected/, 'a carrier level with it');
+    assert.match(
+      await pointing(
+        600,
+        {},
+        { ...carrier(300), at: (w, h) => w.conn.projectInWater(h.x + 250, h.y, h.depth + 300) }
+      ),
+      WARNING,
+      'one it dives to'
+    );
+    const enemy = beside((hull, snapshot) =>
+      snapshot.contacts.push({
+        id: 978,
+        tier: ResolutionTier.Classification,
+        x: hull.x + 250,
+        y: hull.y,
+        depth: hull.depth,
+        kind: UnitKind.Cruiser,
+        faction: Faction.Directorate,
+        tick: snapshot.tick,
+      } as unknown as EchoSnapshot['contacts'][number])
+    );
+    assert.match(await pointing(600, {}, enemy), /^1 selected/, 'an attack keeps its depth');
+    // The harvest loop's descents leave the posture as it was (`systems/harvest.ts`).
+    const field = (world: Booted, { x, y }: OwnUnit) =>
+      world.chart.setNodes([{ ...cannedNodes()[0]!, id: 979, x: x + 250, y }]);
+    const barge = { throttle: HarvestThrottle.Standard, cargo: 0 };
+    assert.match(await pointing(200, barge), WARNING, 'the premise: a plain move of a barge');
+    assert.match(await pointing(200, barge, { with_: field }), /^harvester \[/, 'a harvest');
   });
 });
 

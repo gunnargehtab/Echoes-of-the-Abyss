@@ -352,7 +352,7 @@ export const LEDGER_EXPOSURE: MissionDefinition = {
         { when: { kind: 'attend', count: 4 }, ...READINGS },
         {
           when: { kind: 'tolerance', ticks: TOLERANCE_TICKS, tier: ResolutionTier.Classification },
-          text: 'The charter is recalled. What is heard is still entered, and four close the interval.',
+          text: 'The charter is recalled. What is heard is still entered.',
           gloss:
             'You can still go back to the worked ground for the rest of the 4 sounds, or wait at the shelf lane: the file closes at T+18:00.',
         },
@@ -401,7 +401,7 @@ export const LEDGER_EXPOSURE: MissionDefinition = {
       reading: {
         met: 'The tolerance was spent and the charter recalled by the book. The Directorate holds a contact it cannot price; the Division holds a file it cannot close. Both are entered.',
         unmet:
-          'The tolerance was not spent. What the trench heard it still calls weather, and no watch was turned to look.',
+          'The tolerance was not spent. Fewer than thirty seconds of Classification are entered against the survey.',
       },
     },
   ],

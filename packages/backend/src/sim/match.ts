@@ -127,7 +127,13 @@ import {
   setDepthTarget,
 } from './systems/depth.ts';
 import { separationSystem } from './systems/separation.ts';
-import { clearQueue, enqueue, orderQueueSystem, queueView } from './systems/orderQueue.ts';
+import {
+  clearQueue,
+  enqueue,
+  keepSilence,
+  orderQueueSystem,
+  queueView,
+} from './systems/orderQueue.ts';
 import {
   canBoard,
   cancelEmbark,
@@ -1441,8 +1447,7 @@ export class Match {
       );
       return;
     }
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     MoveOrder.x[eid] = x;
     MoveOrder.y[eid] = y;
     MoveOrder.active[eid] = 1;
@@ -1457,6 +1462,16 @@ export class Match {
     }
     cancelEmbark(this.world, eid);
     if (depthM !== undefined) orderDepthAt(this.world, eid, x, y, depthM);
+  }
+
+  /**
+   * An unqueued order replaces the whole plan, its route with it. It is newer than the silence
+   * the hull is in too, so its first dive ends that one (docs/systems-depth.md §2, #2573).
+   */
+  private replacePlan(eid: number): void {
+    clearQueue(this.world, eid);
+    this.world.paths.delete(eid);
+    DepthOrder.breaksSilence[eid] = 1;
   }
 
   /**
@@ -1594,8 +1609,7 @@ export class Match {
     MoveOrder.paceY[eid] = y;
 
     // An unqueued order replaces the whole plan, not just its current leg.
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     MoveOrder.x[eid] = x;
     MoveOrder.y[eid] = y;
     MoveOrder.active[eid] = 1;
@@ -1641,8 +1655,7 @@ export class Match {
 
     // Replaces the plan the way a move does: the harvest loop, the chase,
     // the posture and the queue all end, and the closing begins.
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     Posture.engage[eid] = 0;
     Posture.hold[eid] = 0;
     if (hasComponent(this.world, Weapon, eid)) Weapon.orderedTargetEid[eid] = 0;
@@ -1764,8 +1777,7 @@ export class Match {
       enqueue(this.world, eid, { kind: 'attack', x: shown!.x, y: shown!.y, target: target! });
       return;
     }
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     if (phantom !== undefined) orderTarget(eid, 0, phantom.x, phantom.y, false);
     else orderTarget(eid, target!, shown!.x, shown!.y, true);
     cancelEmbark(this.world, eid);
@@ -1986,8 +1998,7 @@ export class Match {
       });
       return;
     }
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     Harvester.nodeEid[eid] = nodeEid;
     Harvester.mode[eid] = HarvestMode.ToNode;
     Harvester.idleReason[eid] = 0;
@@ -2026,9 +2037,11 @@ export class Match {
   private applySilent(slot: number, eid: number, active: boolean): void {
     if (!this.owns(slot, eid) || !hasComponent(this.world, SilentRunning, eid)) return;
     SilentRunning.active[eid] = active ? 1 : 0;
+    if (!active) return;
     // Exclusive postures (docs/systems-echo.md §6): a hull told to run silent
     // is being told to run.
-    if (active) EngineOff.active[eid] = 0;
+    EngineOff.active[eid] = 0;
+    keepSilence(this.world, eid);
   }
 
   /** Cut or restart the drive. docs/systems-echo.md §6, "Engine off". */
@@ -2101,6 +2114,7 @@ export class Match {
     if (!depthInMap(depthM)) return false;
     // A depth alone ends floor-following, as a move into open water does: the
     // newer instruction is the player's current mind (docs/systems-depth.md §2).
+    DepthOrder.breaksSilence[eid] = 1;
     setDepthTarget(this.world, eid, depthM);
     return true;
   }

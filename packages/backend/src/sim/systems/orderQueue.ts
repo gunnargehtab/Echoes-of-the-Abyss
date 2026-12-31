@@ -20,6 +20,7 @@
 import { hasComponent } from 'bitecs';
 import { defineQuery } from '../query.ts';
 import {
+  DepthOrder,
   Harvester,
   HarvestMode,
   Health,
@@ -50,10 +51,15 @@ export type QueuedOrder =
    * slot and the leg under way is still using it. Server-side only: the
    * snapshot copies a queued leg's place and depth and nothing else.
    */
-  | { kind: 'move'; x: number; y: number; depth?: number; pace?: number; fixedDepth?: boolean }
-  | { kind: 'attackMove'; x: number; y: number; depth?: number }
-  | { kind: 'attack'; x: number; y: number; target: number }
-  | { kind: 'harvest'; x: number; y: number; node: number };
+  (
+    | { kind: 'move'; x: number; y: number; depth?: number; pace?: number; fixedDepth?: boolean }
+    | { kind: 'attackMove'; x: number; y: number; depth?: number }
+    | { kind: 'attack'; x: number; y: number; target: number }
+    | { kind: 'harvest'; x: number; y: number; node: number }
+  ) & {
+    /** The hull was told to run silent after this leg was queued (`keepSilence`). */
+    keepsSilence?: true;
+  };
 
 /**
  * Is this hull still working on something?
@@ -92,6 +98,8 @@ function busy(world: SimWorld, eid: number): boolean {
 
 /** Start an order that has reached the front of the queue. */
 function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
+  // An order as an unqueued one is, and as old as its click.
+  DepthOrder.breaksSilence[eid] = order.keepsSilence === true ? 0 : 1;
   switch (order.kind) {
     case 'move':
       if (order.fixedDepth && !fixedDepthFits(world, order.x, order.y, order.depth)) return;
@@ -197,6 +205,15 @@ export function orderQueueSystem(world: SimWorld): void {
 export function queueView(world: SimWorld, eid: number): QueuedOrder[] | undefined {
   const queue = world.orderQueues.get(eid);
   return queue !== undefined && queue.length > 0 ? queue : undefined;
+}
+
+/**
+ * A silence asked for now is newer than the order under way and than every leg behind it, so
+ * no dive of theirs ends it (docs/systems-depth.md §2, #2573).
+ */
+export function keepSilence(world: SimWorld, eid: number): void {
+  DepthOrder.breaksSilence[eid] = 0;
+  for (const order of world.orderQueues.get(eid) ?? []) order.keepsSilence = true;
 }
 
 /** Drop everything pending. Any unqueued order replaces the whole plan. */

@@ -152,16 +152,17 @@ function travelTo(world: SimWorld, eid: number, dt: number, wasAtM: number, toM:
 }
 
 /**
- * The silence a dive breaks as it begins, for the two that nobody ordered as one: the floor's
- * and a route's. Once, as an ordered dive does (`setDepthTarget`), and never again on its way
- * down: silence asked for in the dive buys no quiet, the descent being loud whatever the
- * posture (`acousticsSystem`), and is kept for when it ends (#2573). Read before this tick's
- * `descending` is written.
+ * The silence a dive ends as it begins, whoever chose the dive: an ordered one, the floor's, a
+ * route's, or a carrier's a hull is boarding. An order ends the silence it found, and once: one
+ * click over terraced ground is a dive at every drop, and a silence asked for since the click
+ * is the newer instruction (`DepthOrder.breaksSilence`, #2573). It buys nothing by it, since a
+ * descent is loud whatever the posture (`acousticsSystem`). The harvest loop never asks: its
+ * descents are as loud and leave the posture as it was.
  */
-function breakSilence(world: SimWorld, eid: number): void {
-  if (DepthOrder.descending[eid] !== 1 && hasComponent(world, SilentRunning, eid)) {
-    SilentRunning.active[eid] = 0;
-  }
+export function breakSilence(world: SimWorld, eid: number): void {
+  if (DepthOrder.breaksSilence[eid] !== 1) return;
+  DepthOrder.breaksSilence[eid] = 0;
+  if (hasComponent(world, SilentRunning, eid)) SilentRunning.active[eid] = 0;
 }
 
 /**
@@ -228,15 +229,13 @@ export function fixedDepthFits(world: SimWorld, x: number, y: number, depth?: nu
  * floor-following, because the newer instruction is the player's current mind
  * (docs/systems-depth.md §2). A dive is not something done quietly, for the
  * reason a ping is not — the descent itself is the noise — so ordering one
- * breaks Silent Running; a climb keeps its silence.
+ * breaks Silent Running (`breakSilence`); a climb keeps its silence.
  */
 export function setDepthTarget(world: SimWorld, eid: number, depthM: number): void {
   DepthOrder.targetM[eid] = depthM;
   DepthOrder.active[eid] = 1;
   DepthOrder.follow[eid] = 0;
-  if (depthM > Position.depth[eid]! && hasComponent(world, SilentRunning, eid)) {
-    SilentRunning.active[eid] = 0;
-  }
+  if (depthM > Position.depth[eid]!) breakSilence(world, eid);
 }
 
 /**
@@ -269,9 +268,8 @@ export function leaveFloor(world: SimWorld, eid: number): void {
  *   prevent. The hull holds its depth and the mode switches off; the payload
  *   flag disappearing is how the card says why it stopped.
  * - **A follow descent is a dive.** It breaks Silent Running the way an
- *   ordered dive does, as it begins (`breakSilence`), because the move onto the
- *   ground was the player's commitment and its dives are exactly as loud as
- *   dives are.
+ *   ordered dive does (`breakSilence`), because the move onto the ground was
+ *   the player's commitment and its dives are exactly as loud as dives are.
  *
  * In a roofed passage the clearance may not fit; the hull holds at the
  * ceiling rather than above it, because above it is rock. And it never goes

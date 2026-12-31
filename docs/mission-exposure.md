@@ -264,10 +264,11 @@ epilogue is a page of Tull's model, assembled by play.
 | The tolerance | Its line |
 | --- | --- |
 | Spent, thirty seconds or more | "The tolerance was spent and the charter recalled by the book. The Directorate holds a contact it cannot price; the Division holds a file it cannot close. Both are entered." |
-| Unspent, anything under it | "The tolerance was not spent. What the trench heard it still calls weather, and no watch was turned to look." |
+| Unspent, anything under it | "The tolerance was not spent. Fewer than thirty seconds of Classification are entered against the survey." |
 
-The unspent line is read over any tally under thirty, so it claims no more than that. It opened
-*The survey was never classified* until #2574, beside a log that said *they have you tracked*.
+The unspent line is read over any tally under thirty, over a hull the watch shot dead among them, so
+it claims the tally and no more. It opened *The survey was never classified* until #2574, beside a
+log that said *they have you tracked*.
 
 ### The failure, and the sounds that precede it
 
@@ -413,7 +414,7 @@ audible. The Consortium's register is defined in [culture.md](culture.md) §3.
 ### Objective readings, in play
 
 - *Take the readings. What is heard is entered, and enough closes the interval.*
-  - Recalled with fewer than four: *The charter is recalled. What is heard is still entered, and four close the interval.* (#2574)
+  - Recalled with fewer than four: *The charter is recalled. What is heard is still entered.* (#2574)
   - With nobody left: *There is no survey left to read with.* (#2574)
 - *Return over the layer in duplicate. A reading unreturned is a reading unpriced.*
   - With fewer than two hulls left: *No record returns in duplicate.* (#2574)

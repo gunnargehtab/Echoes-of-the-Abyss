@@ -1192,6 +1192,7 @@ export function spawnUnit(world: SimWorld, opts: SpawnOptions): number {
   DepthOrder.descending[eid] = 0;
   DepthOrder.targetM[eid] = Position.depth[eid]!;
   DepthOrder.follow[eid] = 0;
+  DepthOrder.breaksSilence[eid] = 0;
 
   addComponent(world, Acoustic, eid);
   Acoustic.sig[eid] = stats.sigIdle;

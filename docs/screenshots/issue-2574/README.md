@@ -19,7 +19,7 @@ playtest.
 | --- | --- | --- |
 | `3848484649` | Silent, then one right click on the worked ground. I expected to creep there | SIG 5 to 72. The hint bar had said `RMB move`. Four sounds in 12 s, recalled at 00:37, home and complete at 01:11 |
 | `3861175797` | One Corvette goes, two stay in the lane. I expected them not to count as *back* | [Complete at 00:12](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2575), with the scout still going down. The rule is written (§8). Twelve seconds is not |
-| `3423561865` | Silent before the dive, during it and after it | The press during the dive did nothing. At the end one hull was still landing, and [`SILENT` said `ON`](oneloud.jpg) beside SIG 28. That hull spent the charter |
+| `3423561865` | Silent before the click, and again once the first drop was behind me | The next drop ended it again, and nothing said so. At the end one hull was still landing, and [`SILENT` said `ON`](oneloud.jpg) beside SIG 28. That hull spent the charter |
 | `139535347` | The near corner first. Recalled at 00:46 with three of four | Tull's last word, then his opening line at 01:00. Home at 01:55 as ordered. Nothing said, shown or heard until `PARTIAL RESULT` at 18:00 |
 | `1006430772` | Stay below after the recall. I expected to be shot, and told | All three lost by 01:23. *Bring at least 2 Corvettes back* [stayed `OPEN`](nobodyleft.jpg) |
 
@@ -33,8 +33,9 @@ No SIG, budget, clock, hull or watch order moved.
 ![After: the click says it is a dive, before it is given](warned.jpg)
 
 - A right click that would dive a silent hull says so in the hint bar first. The keys already did.
-- Silence asked for on the way down [is kept](middive.jpg), and the hull is quiet as it lands. An
-  ordered dive did this already. A dive along the floor dropped it on every tick.
+- Silence asked for after the click [is kept](middive.jpg) down every drop on the way, and the hull
+  is quiet as it lands. One click to the worked ground is two to four dives, and each used to end it.
+  The dive is as loud as ever.
 - `SILENT` and `DRIVE OFF` count the selection: [`2 of 3 silent`](partly.jpg). A press brings in the
   rest. They read the first hull alone, so one press could wake the other two.
 - Orders say the dive is loud, and to run silent after it.
@@ -45,9 +46,13 @@ No SIG, budget, clock, hull or watch order moved.
 
 ## Replay
 
+**The same presses**, seed `3423561865` again. The silence held down both drops that were left. Eleven
+of the thirty seconds were spent, where it had been all of them, and it was
+[complete at 01:08](result.jpg). The Record kept it through a reload, and Tolerance's briefing
+opened.
+
 **Careful**, seed `1986805647`, doing what the screen said: silent, down, silent again on the way,
-home. Eight seconds of the thirty were spent, and it was [complete at 00:48](result.jpg). The Record
-kept it through a reload, and Tolerance's briefing opened.
+home at the fourth sound. Three seconds were spent, and it was complete at 00:26.
 
 **Recalled short**, seed `3414893091`: recalled at 00:46 with three. The row said I could go back, so
 I did. The fourth sound came at 01:01, and the survey was home and complete at 01:32.

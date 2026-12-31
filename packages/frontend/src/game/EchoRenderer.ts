@@ -78,6 +78,7 @@ import {
   LossCause,
   HarvestThrottle,
   HazardPhase,
+  HOLD,
   inDirectorateShallows,
   inLid,
   LID,
@@ -7765,9 +7766,7 @@ export class EchoRenderer {
     // order is to board it (docs/systems-echo.md §3, "A hull in a hold").
     // Above the contact test, because the carrier is the player's own and
     // the click is on it — and a transport cannot board a transport.
-    const target = this.nearestOwnEntityAt(clientX, clientY);
-    const carrier =
-      target === null ? undefined : this.units.find((u) => u.id === target && u.hold !== undefined);
+    const carrier = this.carrierAt(clientX, clientY);
     if (carrier !== undefined) {
       const boarding = this.movable(
         selectedUnits.filter((u) => u.id !== carrier.id && u.hold === undefined).map((u) => u.id)
@@ -7882,6 +7881,13 @@ export class EchoRenderer {
       }
     }
     return best;
+  }
+
+  /** The own transport under the pointer, which a right click with other hulls in hand boards. */
+  private carrierAt(clientX: number, clientY: number): OwnUnit | undefined {
+    if (!this.units.some((unit) => unit.hold !== undefined)) return undefined;
+    const target = this.nearestOwnEntityAt(clientX, clientY);
+    return this.units.find((unit) => unit.id === target && unit.hold !== undefined);
   }
 
   /** Nearest own unit or structure id under the pointer, for selection. */
@@ -13232,6 +13238,8 @@ export class EchoRenderer {
    * #2375), or before a conn view.
    */
   private clickPreview(selected: readonly OwnUnit[]): {
+    x: number;
+    y: number;
     depthM: number;
     follows: boolean;
     dives: boolean;
@@ -13246,17 +13254,9 @@ export class EchoRenderer {
     if (this.overConsole(this.pointerClient.x, this.pointerClient.y)) return null;
     const water = this.screenToWater(this.pointerClient.x, this.pointerClient.y);
     if (lead === undefined || terrain === null || water === null) return null;
-    const cell = this.terrainCell(water.x, water.y);
-    const floor = terrain.floor[cell] ?? 0;
+    const floor = terrain.floor[this.terrainCell(water.x, water.y)] ?? 0;
     const follows = onTheGround(floor, water.depthM);
-    // The follow mode's own station (`followTheFloor`): the clearance over the
-    // floor, held under a roof the clearance does not fit beneath.
-    const depthM = follows
-      ? Math.max(
-          terrain.ceiling[cell] ?? 0,
-          Math.min(floor - FOLLOW_FLOOR.CLEARANCE_M, DEPTH.MAX_M)
-        )
-      : water.depthM;
+    const depthM = follows ? this.floorStation(terrain, water.x, water.y) : water.depthM;
     // A depth order inside the arrival epsilon snaps at once and never
     // descends (`depth.ts`), so it is never charged the descent's SIG, either
     // way (§8, #1246). Like `DIVE` and `RISE` it prices the mark against the
@@ -13279,7 +13279,38 @@ export class EchoRenderer {
     const rate =
       (dives ? DEPTH.DESCENT_RATE_MPS : DEPTH.ASCENT_RATE_MPS) * refitSpeedFactor(this.refits);
     const seconds = Math.abs(depthM - lead.depth) / rate;
-    return { depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
+    const { x, y } = water;
+    return { x, y, depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
+  }
+
+  /**
+   * The follow mode's own station over a point (`followTheFloor`): the clearance over the
+   * floor, held under a roof the clearance does not fit beneath.
+   */
+  private floorStation(terrain: TerrainPayload, x: number, y: number): number {
+    const cell = this.terrainCell(x, y);
+    const heldM = Math.min((terrain.floor[cell] ?? 0) - FOLLOW_FLOOR.CLEARANCE_M, DEPTH.MAX_M);
+    return Math.max(terrain.ceiling[cell] ?? 0, heldM);
+  }
+
+  /**
+   * Whether a move to there along the floor dives this hull (`followTheFloor`). It goes toward
+   * the depth its place asks for, and to no ground past its rating: short of a place too deep
+   * for it, it still goes down to what ground it may on the way, read here on a straight line.
+   */
+  private divesAlongTheFloor(unit: OwnUnit, x: number, y: number): boolean {
+    const terrain = this.terrain;
+    if (terrain === null) return false;
+    const endM = this.floorStation(terrain, x, y);
+    if (endM <= unit.depth + DEPTH.ARRIVAL_EPSILON_M) return false;
+    const [dx, dy] = [x - unit.x, y - unit.y];
+    const steps = Math.max(1, Math.ceil((2 * Math.hypot(dx, dy)) / terrain.cellM));
+    for (let i = 0; i <= steps; i++) {
+      const [wayX, wayY] = [unit.x + (dx * i) / steps, unit.y + (dy * i) / steps];
+      const toM = Math.min(endM, this.floorStation(terrain, wayX, wayY));
+      if (toM > unit.depth + DEPTH.ARRIVAL_EPSILON_M && !this.wouldCrush(unit, toM)) return true;
+    }
+    return false;
   }
 
   /** The ladder's tube this frame, or null in a window too short to read one in. */
@@ -15142,8 +15173,12 @@ export class EchoRenderer {
    */
   private attackMovePrompt(): string | null {
     if (!this.pendingAttackMove) return null;
+    // Its click is a move at the depth under the pointer, so it can be a dive as well (#2573).
+    const silent = this.silentAndFree(this.selectedUnits());
+    const dive = this.pointerOverWater && !this.menuOpen && this.pointerDives(silent);
     return [
       'ATTACK-MOVE armed: click the water',
+      ...(dive ? ['a dive here: breaks silent running'] : []),
       'SHIFT queues',
       'ESC cancels',
       `${this.selected.size} selected`,
@@ -15243,26 +15278,52 @@ export class EchoRenderer {
    * docs/ui-ux.md §7: an action that would end it says so before the press. The keys carry the
    * warning on themselves, and the dive a player gives most has no key (#2573). Each hull is
    * read against its own depth, as the server reads it: a move into open water breaks the
-   * silence of any hull it sends deeper (`setDepthTarget`), and one along the floor only past
-   * the arrival epsilon (`followTheFloor`), and not of a hull whose dive along it has begun:
-   * the silence it was asked for on the way down stands (`breakSilence`).
+   * silence of any hull it sends deeper (`setDepthTarget`), and one along the floor that of a
+   * hull it dives (`divesAlongTheFloor`). A new click is newer than the silence a hull is in,
+   * so one already on its way down is read as any other.
+   *
+   * What the click is at all is the press's own reading, in its order (`handleContextOrder`).
+   * A harvest leaves the silence alone, an attack keeps the depth the hull is on, and a boarding
+   * dives to a carrier that lies deeper (`systems/carrying.ts`).
    */
   private clickEndsSilence(crew: readonly OwnUnit[]): boolean {
     if (!this.pointerOverWater || this.menuOpen || this.pendingAttackMove) return false;
+    const silent = this.silentAndFree(crew);
+    if (silent.length === 0) return false;
+    const { x, y } = this.pointerClient;
+    if (crew.some((unit) => unit.throttle !== undefined) && this.nearestNodeAt(x, y) !== null) {
+      return this.pointerDives(silent.filter((unit) => unit.throttle === undefined));
+    }
+    const carrier = this.carrierAt(x, y);
+    if (carrier !== undefined) {
+      const boards = (unit: OwnUnit): boolean => unit.id !== carrier.id && unit.hold === undefined;
+      const boarding = crew.filter(boards).map((unit) => unit.id);
+      if (movableIn(this.missionHolds, boarding).ids.length > 0) {
+        const quayM = carrier.depth - HOLD.BOARD_DEPTH_M;
+        return silent.some((unit) => boards(unit) && unit.depth < quayM);
+      }
+    }
+    if (!this.pointerDives(silent)) return false;
+    return this.missionLock('weapons') !== null || this.nearestContactAt(x, y) === null;
+  }
+
+  /** The hulls in hand that run silent, and that no mission is holding where they are. */
+  private silentAndFree(crew: readonly OwnUnit[]): OwnUnit[] {
+    const silent = crew.filter((unit) => unit.silentRunning);
     const { ids } = movableIn(
       this.missionHolds,
-      crew.filter((unit) => unit.silentRunning).map((unit) => unit.id)
+      silent.map((unit) => unit.id)
     );
-    const silent = crew.filter((unit) => ids.includes(unit.id));
-    const click = silent.length === 0 ? null : this.clickPreview(silent);
+    return silent.filter((unit) => ids.includes(unit.id));
+  }
+
+  /** Whether a move to the water under the pointer dives any of these hulls. */
+  private pointerDives(sent: readonly OwnUnit[]): boolean {
+    const click = this.clickPreview(sent);
     if (click === null) return false;
-    const level = click.follows ? DEPTH.ARRIVAL_EPSILON_M : 0;
-    const begun = (unit: OwnUnit): boolean =>
-      click.follows && unit.followFloor === true && (unit.depthOrder ?? 0) > unit.depth;
-    if (!silent.some((unit) => click.depthM > unit.depth + level && !begun(unit))) return false;
-    // On a contact that may be shot the click is an attack, which asks first (§7).
-    const { x, y } = this.pointerClient;
-    return this.missionLock('weapons') !== null || this.nearestContactAt(x, y) === null;
+    return sent.some((unit) =>
+      click.follows ? this.divesAlongTheFloor(unit, click.x, click.y) : click.depthM > unit.depth
+    );
   }
 
   /** The hint line for hulls in hand: what each of the orders they take is on. */

@@ -149,6 +149,12 @@ export const DepthOrder = defineComponent({
    * so do an attack and a harvest, which keep a depth of their own.
    */
   follow: Types.ui8,
+  /**
+   * 1 while the next dive ends Silent Running (docs/systems-depth.md §2, #2573). An order
+   * sets it as it begins, the first dive it makes spends it, and a silence asked for since
+   * clears it: of the player's instructions the newer one stands.
+   */
+  breaksSilence: Types.ui8,
 });
 
 /** Depth resilience. Below this rating's band, the unit takes crush attrition. */
