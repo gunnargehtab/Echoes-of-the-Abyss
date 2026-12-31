@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { consoleBlocks, menuBox, shareTabs } from '../src/game/consoleLayout.ts';
+import { consoleBlocks, homeKeyBox, menuBox, shareTabs } from '../src/game/consoleLayout.ts';
 import { CONSOLE_GRID, CONSOLE_HEIGHT, heldUiScale } from '../src/game/uiScale.ts';
 
 describe('the console’s height (docs/ui-ux.md §2)', () => {
@@ -40,6 +40,26 @@ describe('the console’s height (docs/ui-ux.md §2)', () => {
     const menu = menuBox(1920, 1080);
     assert.deepEqual(menu, { x: 1772, y: 844, w: 140, h: 44 });
     assert.equal(menu.y + menu.h + 20, consoleBlocks(1920, 1080).y);
+  });
+});
+
+describe('Home’s key beside the scope (docs/ui-ux.md §5, #2477)', () => {
+  it('stands in the corner the disc leaves, off the disc and the next block', () => {
+    for (const width of [560, 1280, 1920]) {
+      const blocks = consoleBlocks(width, 900);
+      const { face, control } = homeKeyBox(blocks);
+      const r = blocks.h / 2;
+      const [dx, dy] = [
+        face.x + face.w / 2 - (blocks.scope.x + blocks.scope.w / 2),
+        face.y + face.h / 2 - (blocks.y + r),
+      ];
+      assert.ok(Math.hypot(dx, dy) > r + face.w / 2 + 4, 'clear of the round glass');
+      const next = (blocks.selection ?? blocks.commands).x;
+      assert.ok(face.x + face.w + 4 < next, 'and of the block beside it');
+      assert.ok(control.x + control.w <= next, 'whose controls it never takes');
+      assert.ok(control.x <= face.x && control.x + control.w >= face.x + face.w);
+      assert.ok(control.y <= face.y && control.y + control.h >= face.y + face.h);
+    }
   });
 });
 

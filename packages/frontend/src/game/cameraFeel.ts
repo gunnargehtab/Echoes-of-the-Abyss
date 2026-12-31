@@ -197,6 +197,11 @@ export class OrbitFeel {
     );
   }
 
+  /** Whether a released orbit still turns the view: `coasting` without the pan. */
+  get turning(): boolean {
+    return this.orbitCoast.x !== 0 || this.orbitCoast.y !== 0;
+  }
+
   /**
    * Rule 5: the goal is where the camera is drawn, with no glide or coast
    * left. What a drag does first when a glide is under way, and what every

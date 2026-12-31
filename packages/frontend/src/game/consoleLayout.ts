@@ -61,6 +61,28 @@ export function menuBox(
   };
 }
 
+/** Home's key: the disc it is drawn as, and the control round it, §11's floor each way. */
+export const HOME_KEY = { size: 26, edge: 5, control: 44, over: 11 } as const;
+
+/**
+ * Where Home's key stands (docs/ui-ux.md §5, #2477): in the corner the round
+ * scope leaves at the head of its block, which is the one place beside it that
+ * holds nothing. `control` is what a press reaches. It ends at the next block
+ * and short of the map's square in the scope, and starts a little over the
+ * console, as a tab's does.
+ */
+export function homeKeyBox(blocks: Pick<ConsoleBlocks, 'y' | 'scope'>): {
+  face: { x: number; y: number; w: number; h: number };
+  control: { x: number; y: number; w: number; h: number };
+} {
+  const right = blocks.scope.x + blocks.scope.w + BLOCK_GAP;
+  const { size, edge, control, over } = HOME_KEY;
+  return {
+    face: { x: right - edge - size, y: blocks.y, w: size, h: size },
+    control: { x: right - control, y: blocks.y - over, w: control, h: control },
+  };
+}
+
 /** A tab's control: §11's 44 px floor each way, and `TAB_GAP` more across. */
 export const TAB_HEIGHT = 44;
 /** What a tab's pill is drawn short of its tab, so that two never touch. */

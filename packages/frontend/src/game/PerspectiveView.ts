@@ -3724,6 +3724,19 @@ export class PerspectiveView {
   }
 
   /**
+   * Whether a drag let go while moving would carry on (rule 2). Not under
+   * reduced motion, and not in flight, which has no momentum.
+   */
+  get releaseCoasts(): boolean {
+    return this.easing() !== null;
+  }
+
+  /** Whether an orbit let go is still turning the view. */
+  get orbitCoasting(): boolean {
+    return this.easing()?.turning ?? false;
+  }
+
+  /**
    * The camera, for the pose recording #1775's evidence takes: the pose drawn
    * this frame, where it is going, and what is carrying it there. Null while
    * the feel is off.

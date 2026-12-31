@@ -169,6 +169,20 @@ describe('the settings screen: §11 commitments', () => {
     }
   });
 
+  it('says Reduced motion stops the camera’s coast, and not only three instruments', async () => {
+    // docs/free-camera.md §4, "Reduced motion"; docs/ui-ux.md §14 (#2477).
+    const view = await settings();
+    try {
+      const notes = view.root.findAll(
+        (node) => node.type === 'span' && node.props.className === 'menu-toggle-note'
+      );
+      const texts = notes.map((note) => note.children.join(''));
+      assert.ok(texts.some((text) => /scope sweep.*camera stops when you let go/.test(text)));
+    } finally {
+      await view.unmount();
+    }
+  });
+
   it('offers no graphics quality: there is one standard', async () => {
     // graphics-standards.md gate 6, "One graphics standard".
     const view = await settings();
