@@ -11,7 +11,8 @@ export default async ({ page, shot }) => {
   const park = () => page.mouse.move(4, 4);
   const read = async (name) => {
     const r = await page.evaluate(() => ({
-      lit: document.querySelector('.campaign-chart-title')?.textContent ?? null,
+      lit:
+        document.querySelector('.campaign-chart-reading-lit .campaign-chart-title')?.textContent ?? null,
       focused: document.activeElement?.classList.contains('campaign-slot')
         ? document.activeElement.querySelector('.campaign-slot-title')?.textContent ??
           document.activeElement.textContent?.slice(0, 40)

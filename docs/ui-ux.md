@@ -1723,6 +1723,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |
 | **Your own mine or depth charge going off** — a crack and two softer thuds, on its side of the picture | **A log row that says which and goes to where it was**, `Mine went off` (§5), the battle site on the chart where a hull hears it, and the blast itself ([art-direction.md](art-direction.md#ui-fx), #2512) |
 | **The player's own bells** — one stroke for each row that rang, or all of them at once | **A log row that counts them and says what for**, `5 bells rang — the walk starts over` (§5), and it goes to the middle of them (#2464) |
+| The hull in hand crossing the thermocline — a soft *whoomp* all round, the same down and up | The depth readout, which gives the hull's depth and says `DUCT` in the layer and `UNDER` below it, and the hull's marker passing the dashed line on the depth ribbon (§8) |
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
@@ -2751,6 +2752,15 @@ chart already follows hover and focus and already reads the lit slot's ground, s
 joins it there — at a reading size, one at a time, beside the water it is on. What the board
 gives up is being readable as twenty-nine paragraphs at once, which is not something anybody
 does with a picker; what it gains is fitting on the screen it is picked from.
+
+**The caption keeps room for the longest line, so lighting a slot moves nothing.** Every slot's
+reading stands in the caption's one cell and only the lit one is drawn, which makes the caption
+as tall as the tallest of them whichever slot is lit, at every width a window gives it. The board
+stands in the middle of its window, so a caption that grew with a long line moved every key on
+it: under a pointer that was still, the key moved off, the next one lit and the board came back
+([#2529](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2529)). What the room costs
+is an empty band: at 1,440 × 900 the caption stands 238 px for *Radicals*, the tallest, and ends
+41 px below the last row of slots.
 
 #### The three states a slot can be in
 

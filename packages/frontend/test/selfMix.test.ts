@@ -54,6 +54,7 @@ import {
 import type { SourMix } from '../src/audio/selfNoise.ts';
 import { TOLL_S, type BellHeard, type BellsHeard } from '../src/audio/bells.ts';
 import { BANG_GAP_S, type BangHeard } from '../src/audio/chargeBang.ts';
+import { CROSSING_S } from '../src/audio/crossing.ts';
 import type { BurstHeard, StirInput } from '../src/audio/eruption.ts';
 import { EXPOSURE_TAIL_S, PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 import { SOUNDER_CALL_S } from '../src/audio/sounderCall.ts';
@@ -87,6 +88,7 @@ function recorder() {
     loss: () => calls.push('loss'),
     bang: (at, bang) => bangs.push({ at, ...bang }),
     bell: (at, bell) => bells.push({ at, ...bell }),
+    crossing: () => calls.push('crossing'),
     sounderCall: () => calls.push('sounderCall'),
     notice: () => calls.push('notice'),
     sour: (mix) => sourMixes.push(mix),
@@ -1558,5 +1560,45 @@ describe('the bells of the player’s own rows (§4, #2464)', () => {
       for (let i = 3; i < 40; i++) hear(mixer, i);
       assert.equal(bells.length, tolled, `${why}, and it went on tolling`);
     }
+  });
+});
+
+describe('the hull in hand crossing the layer (§9, #2463)', () => {
+  const STEP_S = 1 / SIM.ECHO_HZ;
+  const heard = (calls: readonly string[]) => calls.filter((call) => call === 'crossing').length;
+  /** Snapshot `i` of a match, on which the hull in hand crossed or did not. */
+  const hear = (mixer: SelfMixer, i: number, crossed = true) =>
+    mixer.update(frame({ tick: 12 * i, crossed }), i * STEP_S);
+
+  it('sounds on the snapshot it crosses on, and the water stands back for it', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    hear(mixer, 1, false);
+    assert.equal(heard(calls), 0);
+    assert.equal(mixer.rungAt(STEP_S), null);
+    hear(mixer, 2);
+    assert.equal(heard(calls), 1);
+    assert.equal(mixer.firedCounts.Crossing, 1);
+    assert.equal(mixer.rungAt(2 * STEP_S + 0.5), 'self');
+    assert.equal(mixer.rungAt(2 * STEP_S + CROSSING_S + 0.1), null, 'and comes back');
+  });
+
+  it('is one sound for a group taken up hull by hull as it crosses', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    for (let i = 1; i * STEP_S < CROSSING_S; i++) hear(mixer, i);
+    assert.equal(heard(calls), 1);
+    // And one that goes through on its own, later, is another.
+    hear(mixer, 20);
+    assert.equal(heard(calls), 2);
+  });
+
+  it('is not held back in one match by the last one’s', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    hear(mixer, 1);
+    mixer.reset();
+    hear(mixer, 1);
+    assert.equal(heard(calls), 2);
   });
 });

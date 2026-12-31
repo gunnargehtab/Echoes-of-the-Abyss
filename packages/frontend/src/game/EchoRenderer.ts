@@ -319,6 +319,7 @@ import {
   structureTexture,
 } from './structureTextures.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
+import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
 import { VentWatch, type VentBurst } from './ventWatch.ts';
 import {
@@ -3098,6 +3099,8 @@ export class EchoRenderer {
   private readonly goneOff = new GoneOff();
   /** The rows whose bells rang last, for the mix to place a toll that is still going (#2464). */
   private rungRows: BellsRung['rows'] | null = null;
+  /** Which side of the thermocline each own hull is on, for the one in hand to be heard crossing. */
+  private readonly layerWatch = new LayerWatch();
 
   private destroyed = false;
   private detachInput: (() => void) | null = null;
@@ -8293,6 +8296,7 @@ export class EchoRenderer {
     this.ventWatch.reset();
     this.goneOff.reset();
     this.rungRows = null;
+    this.layerWatch.reset();
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
@@ -8785,6 +8789,11 @@ export class EchoRenderer {
       }),
       ...(tolling === null ? {} : { tolling }),
       ...(bells === undefined ? {} : { bells: { call: bells.call, bells: tolling! } }),
+      crossed: this.layerWatch.read(
+        this.units,
+        // The readout's hull (`drawDepthRibbon`), without filling `selectedUnits`' cache early.
+        this.units.find((unit) => this.selected.has(unit.id))?.id
+      ),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };

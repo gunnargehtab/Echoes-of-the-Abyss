@@ -4288,6 +4288,25 @@ export class PerspectiveView {
   private precompile(): void {
     const renderer = this.renderer;
     if (renderer === null || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
+    // What only a lamp draws stands out of the canvas's ask and the world pass's:
+    // `compile` lists every mesh, whatever its layer, and neither draws these
+    // (standCast.ts).
+    const stands = this.environment.casters.group;
+    this.scene.remove(stands);
+    let materials: Set<Material>;
+    try {
+      materials = this.compileDrawn(renderer);
+    } finally {
+      this.scene.add(stands);
+    }
+    if (this.high.on) {
+      for (const material of this.cast.compile(renderer, this.scene)) materials.add(material);
+    }
+    this.linking = { materials, until: performance.now() + PROGRAM_HOLD_MAX_MS };
+  }
+
+  /** `precompile`'s ask for the canvas and, in a lit match, for the world pass. */
+  private compileDrawn(renderer: WebGLRenderer): Set<Material> {
     const materials = renderer.compile(this.scene, this.camera);
     // A program is keyed by where it draws, and a match's world layer draws
     // into a target: those programs link on the driver's threads too.
@@ -4307,7 +4326,7 @@ export class PerspectiveView {
       }
       this.high.compileBlasts(renderer);
     }
-    this.linking = { materials, until: performance.now() + PROGRAM_HOLD_MAX_MS };
+    return materials;
   }
 
   /** Whether a program `precompile` started is still linking, inside the cap. */
@@ -7826,7 +7845,8 @@ export class PerspectiveView {
         worldLights: this.worldLights.length,
         // Own hulls throwing a searchlight this frame (searchlights.ts).
         searchlights: this.high.on ? searchlightCount() : 0,
-        // The casters' target, once a beam was thrown (searchlightCast.ts).
+        // The casters' target, once their programs were asked for or a beam was
+        // thrown (searchlightCast.ts).
         castBytes: this.cast.bytes,
         // The fine snow those beams hand the GPU, a cell a beam (beamMotes.ts).
         beamMotes: this.high.on ? this.beamMotes.motes : 0,

@@ -20,6 +20,7 @@
 import {
   BellCall,
   Biome,
+  DEPTH,
   EchoMarkKind,
   Faction,
   FaunaSpecies,
@@ -492,6 +493,19 @@ add('cue:bells-5', { bus: 'self', seconds: CUE_S }, (_, i) => ({
 cue('bells-7', 'self', bells(BellCall.Every, [0.9, 0.7, 0.6, 0.4, 0.8, 0.7, 0.5]));
 cue('bells-7-near', 'self', bells(BellCall.Every, [1, 1, 1, 1, 1, 1, 1]));
 /**
+ * The hull in hand crossing the layer (§9): alone, and over the plant of the dive that
+ * takes it there, with that plant by itself to read it against.
+ */
+cue('crossing', 'self', { crossed: true });
+for (const [name, crosses] of [
+  ['diving', false],
+  ['crossing-diving', true],
+]) {
+  add(`cue:${name}`, { bus: 'self', seconds: CUE_S }, (_, i) => ({
+    self: { fleetSig: DEPTH.DESCENT_SIG, crossed: crosses && i === 2 * AT },
+  }));
+}
+/**
  * The Sounder's answering call (§5), which is eight seconds long: alone, and where the
  * world bus is lowest, at full plant with a contact arriving. The two have to read the
  * same, and be over the plant and the contact as they stand while it sounds.
@@ -584,6 +598,18 @@ for (const [name, lostOn, minesOn] of [
       bangs: minesOn.includes(i) ? [{ pan: 0.4, near: 0.8 }] : [],
     },
     contacts: SORROWGATE.map((each) => ({ ...each, biome: Biome.OpenWater })),
+    tuned: around(Biome.OpenWater),
+  }));
+}
+/** A hull taken down through the layer with contacts about, and the same dive with no layer. */
+for (const [name, crosses] of [
+  ['dive', false],
+  ['dive-through-the-layer', true],
+]) {
+  // Read once the contacts are no news, whose own arrival is louder than either.
+  add(`scene:${name}`, { seconds: BED_S, from: CUE_S }, (_, i) => ({
+    self: { fleetSig: DEPTH.DESCENT_SIG, crossed: crosses && i === 6 * SIM.ECHO_HZ },
+    contacts: SORROWGATE.slice(0, 3),
     tuned: around(Biome.OpenWater),
   }));
 }

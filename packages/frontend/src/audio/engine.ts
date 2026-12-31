@@ -59,6 +59,7 @@ import {
 import { ContactVoice, playLockTone } from './contactVoice.ts';
 import { playBell } from './bells.ts';
 import { playBang } from './chargeBang.ts';
+import { playCrossing } from './crossing.ts';
 import { StirBed, playEruption, stirMixFor } from './eruption.ts';
 import { StormBed, stormMixFor } from './storm.ts';
 import { ensureTailNoise } from './tail.ts';
@@ -723,6 +724,7 @@ export class AudioEngine {
       bang: (at, { pan, near }) => playBang(context, self, at, this.heardPan(pan), near),
       bell: (at, { pan, near }, stroke) =>
         playBell(context, self, at, { pan: this.heardPan(pan), near }, stroke),
+      crossing: (at) => playCrossing(context, self, at),
       // The interface's own voice, the ui bus's first producer. The other is
       // `interfaceCue` below, which answers a click rather than the tick.
       notice: (at, lift) => playNotice(context, ui, at, lift),

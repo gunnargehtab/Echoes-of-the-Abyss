@@ -28,6 +28,7 @@ import {
 } from '@echoes/shared';
 import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import { HIT_LIFE_MS } from '../src/game/hullHit.ts';
+import { CAST_LAYER } from '../src/game/searchlightCast.ts';
 import { LEFT_ATTRIBUTE, WRECK_LIFE_MS } from '../src/game/hullWreck.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { onTriangles, type HeightGrid } from '../src/game/perspectiveTerrain.ts';
@@ -264,7 +265,8 @@ describe('the conn view on a Lost', () => {
     // lights its camera's layers see, and asked for with the canvas's work lights counted
     // it is one nothing draws, so the wreck's cladding linked in the loss's frame.
     const asks = gl.compileAsks.slice(asked);
-    const world = asks.filter((ask) => ask.target);
+    // A searchlight's pass asks into a target too, on the layer its lamps see (#2456).
+    const world = asks.filter((ask) => ask.target && ask.layers !== 1 << CAST_LAYER);
     assert.ok(world.length > 0, 'the world pass asks for its target’s programs');
     for (const ask of world) assert.equal(ask.layers, 1 << WORLD_LAYER);
     const canvas = asks.filter((ask) => !ask.target);

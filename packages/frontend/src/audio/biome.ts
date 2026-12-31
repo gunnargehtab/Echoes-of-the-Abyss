@@ -40,9 +40,10 @@ export interface BiomeVoicing {
  *
  * The thermocline boundary. The simulation *does* model it now, but as a
  * property of a listening pair's depths rather than of any cell — there is no
- * biome to key a voicing to, and this table is indexed by biome. Voicing it
- * would mean keying off the local hull's own depth instead, which is a real
- * gap rather than an impossibility.
+ * biome to key a voicing to, and this table is indexed by biome. The crossing
+ * has a sound of its own (`crossing.ts`). The low-pass across it would mean
+ * keying off the local hull's own depth instead, which is a real gap rather
+ * than an impossibility (#2527).
  *
  * The Abyssal Trench's *axial* behaviour — the trench is neutral on-axis and
  * loses highs off-axis, which needs PF as a function of bearing. The
