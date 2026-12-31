@@ -66,7 +66,7 @@ import {
   sharePlace,
   underWay,
 } from './separation.ts';
-import type { Seeker } from '../detour.ts';
+import { allWater, type Seeker } from '../detour.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -115,7 +115,8 @@ function steerPoint(
     const shiftX = plan.targetX - tx;
     const shiftY = plan.targetY - ty;
     const shift2 = shiftX * shiftX + shiftY * shiftY;
-    if (shift2 > MOVEMENT.ROUTE_RETARGET_M * MOVEMENT.ROUTE_RETARGET_M) {
+    const toEdge = tx === plan.edgeX && ty === plan.edgeY;
+    if (!toEdge && shift2 > MOVEMENT.ROUTE_RETARGET_M * MOVEMENT.ROUTE_RETARGET_M) {
       // A new order. Keep the object, drop everything it knew, except a depth
       // a route already owes: a retarget here is the hull's own order moving
       // its point (a chase, a queued leg, a harvest loop), and the hull it
@@ -144,6 +145,9 @@ function steerPoint(
       // is still the route to where it is; only the final leg bends.
       plan.targetX = tx;
       plan.targetY = ty;
+      // Moved to the edge of a building it can have gone farther than that. What the hull has
+      // run into since its order it still knows: it went from one to the next for good (#2547).
+      if (toEdge) plan.revision = -1;
     }
   }
 
@@ -178,6 +182,8 @@ function steerPoint(
       plan = {
         targetX: tx,
         targetY: ty,
+        edgeX: NaN,
+        edgeY: NaN,
         revision: 0,
         depthM,
         tick,
@@ -314,7 +320,7 @@ function steerPoint(
   if ((plan.held || plan.leans) && world.detour.grants(eid, tick)) {
     goRoundWorks(world, eid, plan, px, py, depthM);
   }
-  steerRound(plan, px, py);
+  steerRound(terrain, plan, px, py, depthM);
   plan.fromX = px;
   plan.fromY = py;
   plan.fromDepthM = depthM;
@@ -365,9 +371,13 @@ function heldByWork(
   return putOut;
 }
 
-/** Reused across hulls and ticks: the works and the hulls about one, and its route from here. */
+/**
+ * Reused across hulls and ticks: the works and the hulls about one, the works it goes to, and
+ * its route from here.
+ */
 const works: number[] = [];
 const hulls: number[] = [];
+const within: number[] = [];
 const ahead: number[] = [];
 
 /**
@@ -390,7 +400,8 @@ function sentAfresh(world: SimWorld, eid: number): boolean {
  * Where the building stands over the next turn of a route that climbs or dives there, or
  * that ends there, this is as near as the hull gets: it goes on with its climb beside it
  * (#2391). In a notch with no way round the move ends (`endIfWedged`), and so it does
- * anywhere else once a few searches in a row found none, with no climb or dive to finish.
+ * anywhere else once a few searches in a row found none, or two minutes of them about one spot
+ * brought it no farther, with no climb or dive to finish.
  */
 function goRoundWorks(
   world: SimWorld,
@@ -417,7 +428,7 @@ function goRoundWorks(
   const aboutM = squareM + MAX_STRUCTURE_RADIUS_M + MAX_UNIT_RADIUS_M;
   plan.tries++;
   const heldFrom = plan.tries > MOVEMENT.NO_WAY_TRIES ? plan.spotTick : -Infinity;
-  const others = inWayAbout(world, eid, aboutM, heldFrom, works, hulls);
+  const others = inWayAbout(world, eid, aboutM, heldFrom, works, hulls, within);
   if (hasComponent(world, Craft, eid)) {
     const carrier = Craft.carrier[eid]!;
     if (hasComponent(world, Position, carrier)) {
@@ -435,8 +446,8 @@ function goRoundWorks(
   const toPlace = i === waypoints.length >> 1;
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
   const mayEnd = toPlace ? besideSuits(world, eid, plan, depthM) : null;
-  const pastM = pastHeldM(plan, px, py);
-  if (pastM === 0) [plan.heldX, plan.heldY] = [px, py];
+  const heldM = pastHeldM(plan, px, py);
+  if (heldM === 0) [plan.heldX, plan.heldY] = [px, py];
   const way = others
     ? world.detour.find(
         terrain,
@@ -448,15 +459,17 @@ function goRoundWorks(
           depthM,
           route: ahead,
           toPlace,
-          pastM,
+          pastM: heldM === 0 ? 0 : heldM + MOVEMENT.DETOUR_FARTHER_M,
           mayEnd,
+          within,
           packedM: packAtPlace(world, eid),
         },
         detour
       )
     : 'none';
   plan.endsBeside = way === 'beside';
-  if (way === 'there') {
+  const stuck = plan.tries >= MOVEMENT.SPOT_TRIES && isSettled(world, eid, plan);
+  if (way === 'there' || stuck) {
     detour.length = 0;
     if (!mayPass(world, eid, plan)) endIfWedged(world, eid);
     return;
@@ -466,7 +479,7 @@ function goRoundWorks(
     if (way === 'on' && keeps !== null) detour.splice(0, Infinity, ...keeps);
     return;
   }
-  if (others && isSettled(world, eid, plan)) plan.noWay++;
+  if (isSettled(world, eid, plan)) plan.noWay++;
   plan.leans = way === 'through';
   if ((wedged && way === 'none') || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
   else if (plan.index < waypoints.length >> 1 && (plan.exhausted || depths.length > 0)) {
@@ -560,16 +573,30 @@ function atLastTurnBeside(plan: PathPlan, px: number, py: number): boolean {
   return Math.hypot(px - detour[0]!, py - detour[1]!) <= MOVEMENT.DETOUR_TURN_M;
 }
 
-/** Steer at the next turn of a hull's way round what holds it, and past the last search its route. */
-function steerRound(plan: PathPlan, px: number, py: number): void {
+/**
+ * Steer at the next turn of a hull's way round what holds it, and past the last search its route.
+ *
+ * Near a turn it goes on to the one after as soon as there is nothing but water to that. It cut
+ * the corner of the rock that it turned at, and slid back along it to where it had come from.
+ */
+function steerRound(
+  terrain: Terrain,
+  plan: PathPlan,
+  px: number,
+  py: number,
+  depthM: number
+): void {
   const { detour } = plan;
   // Beside its place it stays until it is told whether that is as near as it gets.
   const waits = atLastTurnBeside(plan, px, py);
   plan.held ||= waits;
   while (detour.length > 0) {
-    if (waits || Math.hypot(px - detour[0]!, py - detour[1]!) > MOVEMENT.DETOUR_TURN_M) {
-      aim.x = detour[0]!;
-      aim.y = detour[1]!;
+    const [x, y, nextX, nextY] = detour as [number, number, number?, number?];
+    const near = Math.hypot(px - x, py - y) <= MOVEMENT.DETOUR_TURN_M;
+    const goesOn = nextX === undefined || allWater(terrain, px, py, nextX, nextY!, depthM);
+    if (waits || !near || !goesOn) {
+      aim.x = x;
+      aim.y = y;
       return;
     }
     detour.splice(0, 2);

@@ -28,6 +28,8 @@ const SET_OUT: readonly (readonly [number, number])[] = Array.from({ length: 33 
 }).sort((a, b) => a[0] ** 2 + a[1] ** 2 - (b[0] ** 2 + b[1] ** 2) || a[1] - b[1] || a[0] - b[0]);
 /** How far inside the edge of a work that has it the way out of a notch may lead, metres. */
 const SET_OUT_SLACK_M = 1;
+/** A line that passes a corner of the map's cells this near runs through all that meet there, metres. */
+const HAIR_M = 0.01;
 /** The cell a place is in, and those beside it. */
 const BESIDE = [0, -1, 1].flatMap((y) => [0, -1, 1].map((x) => [x, y] as const));
 
@@ -71,6 +73,8 @@ export interface Seeker {
   pastM: number;
   /** Whether a move to its order may end at a place beside that, or null where none may. */
   mayEnd: ((x: number, y: number) => boolean) | null;
+  /** The buildings its order lies in: it goes to them, and can lie in none. */
+  within: Footprints;
   /** How far from it the fleet sent there lies once it is packed, metres, and 0 for one alone. */
   packedM: number;
 }
@@ -150,8 +154,14 @@ export class Detour {
     let inWay: Footprints = [...works, ...hulls];
     let way: Way = 'on';
     let goal = this.wayOn(terrain, inWay, hull, FREE);
-    if (goal === null) {
-      goal = this.beside(hulls, hull);
+    if (goal === null && this.isTaken(hulls, hull)) {
+      if (hull.within.length > 0) {
+        works = [...works, ...hull.within];
+        inWay = [...works, ...hulls];
+        this.mark(hull.within, SHUT);
+        this.reach(terrain, inWay, hull, FREE);
+      }
+      goal = this.beside(hull);
       way = 'beside';
       const nearM = goal === null ? Infinity : Math.hypot(goal[0] - px, goal[1] - py);
       if (nearM < MOVEMENT.DETOUR_FARTHER_M && hull.mayEnd!(px, py)) return 'there';
@@ -206,8 +216,7 @@ export class Detour {
     hull: Seeker,
     least: number
   ): [number, number] | null {
-    this.flood(this.cost, this.startsAt(terrain, inWay, hull, least), least);
-    this.openPlace(terrain, inWay, hull);
+    this.reach(terrain, inWay, hull, least);
     const { x: px, y: py, route, toPlace } = hull;
     let goal: [number, number] | null = null;
     let before: [number, number] | null = null;
@@ -242,12 +251,16 @@ export class Detour {
   }
 
   /**
-   * Let a hull get to its place, straight from a cell beside it, where the place is open and the
-   * middle of its own cell is not: at a building's edge it was stopped short, or pushed one that
-   * was parked there along (#2547).
+   * What a hull can get to through cells of kind `least` or more open, into `cost` and `parent`.
+   *
+   * To its place straight from a cell beside it, where that is open and the middle of its own
+   * cell is not: at a building's edge it was stopped short, or pushed one that was parked there
+   * along (#2547).
    */
-  private openPlace(terrain: Terrain, inWay: Footprints, { route, depthM }: Seeker): void {
+  private reach(terrain: Terrain, inWay: Footprints, hull: Seeker, least: number): void {
     const { cost, parent } = this;
+    const { route, depthM } = hull;
+    this.flood(cost, this.startsAt(terrain, inWay, hull, least), least);
     const [x, y] = [route.at(-2)!, route.at(-1)!];
     const place = this.at(x, y);
     if (place === -1 || cost[place]! >= 0 || hits(inWay, x, y, x, y)) return;
@@ -263,22 +276,29 @@ export class Detour {
   }
 
   /**
-   * The free water nearest a hull's place, where others lie on that; null where none do, and
-   * where it can get to none about as near. Nearest by water, so that it is not over a wall, and
-   * none of the gaps in the pack: no hull gets into one without shoving the pack apart. Of what is
-   * about as near, the hull's own side, and so of what lies in the disk its fleet fills
-   * (`Seeker.packedM`), where any will do.
+   * Whether others lie on a hull's place, and its move may end beside that: then how far off it
+   * each cell is by water goes into `away`.
    */
-  private beside(hulls: Footprints, hull: Seeker): [number, number] | null {
+  private isTaken(hulls: Footprints, { route, mayEnd }: Seeker): boolean {
+    if (mayEnd === null || route.length === 0) return false;
+    const [x, y] = [route.at(-2)!, route.at(-1)!];
+    const place = this.at(x, y);
+    if (place === -1 || !hits(hulls, x, y, x, y)) return false;
+    this.flood(this.away, [place], LAIN_ON);
+    return true;
+  }
+
+  /**
+   * The free water nearest a hull's place that others lie on, or null where it can get to none
+   * about as near. Nearest by water, so that it is not over a wall, and none of the gaps in the
+   * pack: no hull gets into one without shoving the pack apart. Of what is about as near, the
+   * hull's own side, and so of what lies in the disk its fleet fills (`Seeker.packedM`), where any
+   * will do.
+   */
+  private beside(hull: Seeker): [number, number] | null {
     const { open, cost, away } = this;
-    const { route, mayEnd } = hull;
-    if (mayEnd === null || route.length === 0) return null;
-    const [tx, ty] = [route.at(-2)!, route.at(-1)!];
-    const place = this.at(tx, ty);
-    if (place === -1 || !hits(hulls, tx, ty, tx, ty)) return null;
-    this.flood(away, [place], LAIN_ON);
     const suits = (cell: number) =>
-      open[cell] === FREE && away[cell]! >= 0 && mayEnd(this.xOf(cell), this.yOf(cell));
+      open[cell] === FREE && away[cell]! >= 0 && hull.mayEnd!(this.xOf(cell), this.yOf(cell));
     this.shutGaps();
     let nearest = Infinity;
     for (let cell = 0; cell < open.length; cell++) {
@@ -447,9 +467,9 @@ export class Detour {
   }
 
   /**
-   * Whether a hull can steer straight from one place to another. Rock is asked for every few
-   * metres: a leg of a route may cut a corner of it (`Terrain.segmentAdmits`), since the hull
-   * slides off, but here it can have a building on its other side.
+   * Whether a hull can steer straight from one place to another. No corner of rock is cut: a leg
+   * of a route may (`Terrain.segmentAdmits`), since the hull slides off, but here it can have a
+   * building or a hull on its other side.
    */
   private clear(
     terrain: Terrain,
@@ -460,16 +480,46 @@ export class Detour {
     y1: number,
     depthM: number
   ): boolean {
-    // The terrain answers for a place off the map as for the map's edge.
-    if (x1 < 0 || y1 < 0 || x1 > terrain.widthM || y1 > terrain.heightM) return false;
-    if (hits(works, x0, y0, x1, y1)) return false;
-    const samples = Math.ceil((4 * Math.hypot(x1 - x0, y1 - y0)) / this.fineM);
-    for (let i = 1; i <= samples; i++) {
-      const t = i / samples;
-      if (!terrain.admits(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, depthM)) return false;
-    }
-    return true;
+    return !hits(works, x0, y0, x1, y1) && allWater(terrain, x0, y0, x1, y1, depthM);
   }
+}
+
+/** Whether a line has water for a hull at `depthM` in every cell of the map's that it enters. */
+export function allWater(
+  terrain: Terrain,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  depthM: number
+): boolean {
+  const { cellM } = terrain;
+  return (
+    terrain.hasWater(x1, y1, depthM) &&
+    enters(cellM, x0, y0, x1, y1, (x, y) => terrain.admits(x, y, depthM)) &&
+    enters(cellM, y0, x0, y1, x1, (y, x) => terrain.admits(x, y, depthM))
+  );
+}
+
+/** Whether `admits` has a line in each column of cells along `a` that it enters, where it does. */
+function enters(
+  cellM: number,
+  a0: number,
+  b0: number,
+  a1: number,
+  b1: number,
+  admits: (a: number, b: number) => boolean
+): boolean {
+  const last = Math.floor(a1 / cellM);
+  let col = Math.floor(a0 / cellM);
+  const step = Math.sign(last - col);
+  for (; col !== last; col += step) {
+    const edge = (step > 0 ? col + 1 : col) * cellM;
+    const b = b0 + ((b1 - b0) * (edge - a0)) / (a1 - a0);
+    const a = (col + step + 0.5) * cellM;
+    if (!admits(a, b - HAIR_M) || !admits(a, b + HAIR_M)) return false;
+  }
+  return true;
 }
 
 /** Whether a line comes nearer one of `works` than it lets a hull, and nearer than it begins. */

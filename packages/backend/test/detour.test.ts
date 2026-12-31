@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVEMENT } from '@echoes/shared';
-import { Detour } from '../src/sim/detour.ts';
+import { allWater, Detour, type Seeker } from '../src/sim/detour.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 
 describe('the search round buildings (#2399)', () => {
@@ -33,22 +33,46 @@ describe('the search round buildings (#2399)', () => {
     assert.equal(detour.grants(12, 303), true, 'the one before it no longer asks');
   });
 
-  /** The way found for a hull at 600 m sent past `works`, and what the search calls it. */
-  function sent(ground: Terrain, works: number[], from: number[], to: number[], pastM = 0) {
+  /** The way found for a hull at 600 m sent past `works` and `hulls`, and what the search calls it. */
+  function sent(
+    ground: Terrain,
+    works: number[],
+    from: number[],
+    to: number[],
+    { hulls = [], ...rest }: Partial<Seeker> & { hulls?: number[] } = {}
+  ) {
     const [x, y] = from as [number, number];
     const turns: number[] = [];
-    const order = { route: to, toPlace: true, pastM, mayEnd: null, packedM: 0 };
-    const way = new Detour().find(ground, works, [], { x, y, depthM: 600, ...order }, turns);
-    return { way, turns };
+    const order = { route: to, toPlace: true, pastM: 0, mayEnd: null, within: [], packedM: 0 };
+    const hull = { x, y, depthM: 600, ...order, ...rest };
+    return { way: new Detour().find(ground, works, hulls, hull, turns), turns };
   }
   const open = new Terrain(9000, 9000, 250, { floorM: 1800 });
 
   it('leads as far on as it sees, where the place its hull was held at lies beyond that', () => {
     // A chase can come by such a place again. No way past it was ever found from 3 km off, and
     // the hull stood at the next building for good (#2547).
-    const { way, turns } = sent(open, [3400, 4500, 300], [3000, 4500], [8000, 4500], 3000);
+    const past = { pastM: 3000 };
+    const { way, turns } = sent(open, [3400, 4500, 300], [3000, 4500], [8000, 4500], past);
     assert.equal(way, 'on');
     assert.ok(turns.at(-2)! > 4400, `it leads to x ${turns.at(-2)!.toFixed(0)}`);
+  });
+
+  it('and to its place itself, however near that is to where it was held', () => {
+    const past = { pastM: 660 };
+    const { way, turns } = sent(open, [3300, 4500, 200], [3000, 4500], [3640, 4500], past);
+    assert.equal(way, 'on');
+    assert.deepEqual(turns.slice(-2), [3640, 4500]);
+  });
+
+  it('and beside a place that others lie on in a building, not to water in the building', () => {
+    const [x, y, keepM] = [4500, 4500, 240];
+    const taken = { within: [x, y, keepM], hulls: [x - 250, y, 160], mayEnd: () => true };
+    const { way, turns } = sent(open, [], [x - 440, y], [x - 150, y], taken);
+    assert.equal(way, 'beside');
+    const offM = Math.hypot(turns.at(-2)! - x, turns.at(-1)! - y);
+    assert.ok(offM >= keepM, `it leads to a place ${offM.toFixed(0)} m off its middle`);
+    assert.ok(offM < 1.5 * keepM, `and far from it, ${offM.toFixed(0)} m off`);
   });
 
   // A place can be open where the middle of its cell is not. This cell's is at (3015.6, 3015.6).
@@ -68,5 +92,18 @@ describe('the search round buildings (#2399)', () => {
     ground.fillGround(3000, 3000, 250, 250, { floorM: 1800 });
     const { way, turns } = sent(ground, [3115, 3115, 145], [2500, 2500], [3012, 3002]);
     assert.ok(turns.at(-2) !== 3012, `${way}: it leads there by ${turns}`);
+  });
+
+  it('cuts no corner of rock, by however little', () => {
+    // What a hull is held by stands on the other side of it, and it never got by.
+    const ground = new Terrain(9000, 9000, 250, { floorM: 1800 });
+    ground.fillGround(3000, 3000, 250, 250, { floorM: 100 });
+    const line = (...at: [number, number, number, number]) => allWater(ground, ...at, 600);
+    assert.equal(line(2989, 3010, 3010, 2992), false, 'by less than a metre');
+    assert.equal(line(2900, 3350, 3350, 2900), false, 'right across it');
+    // Corner to corner of the map's cells, which the ways found often run along.
+    assert.equal(line(3484, 3484, 2766, 2766), false, 'in by one corner and out by the other');
+    assert.equal(line(2990, 3010, 3010, 2988), true, 'and past it');
+    assert.equal(line(2999, 2700, 2999, 3500), true, 'and along it');
   });
 });

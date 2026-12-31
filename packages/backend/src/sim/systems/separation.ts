@@ -617,7 +617,9 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
 /**
  * What within `reachM` would put a hull out, as far as its navy knows: buildings into `works`,
  * and hulls at rest into `hulls`, where each is and how far off it keeps the hull's centre.
- * A work the hull's order lies in is left out, since that is where the hull is going.
+ * A work the hull's order lies in goes into `within`, since that is where the hull is going:
+ * but not one that has the edge of another the order was moved to (`PathPlan.edgeX`). Through
+ * each of two such works in turn a way led to the edge of the other (#2547).
  *
  * Its own navy's, and what it has run into of another's (`noteMet`). A hull under way is gone
  * by the time this one is there. But where this one has been about one spot since `heldFrom`,
@@ -632,15 +634,19 @@ export function inWayAbout(
   reachM: number,
   heldFrom: number,
   works: number[],
-  hulls: number[]
+  hulls: number[],
+  within: number[]
 ): boolean {
   works.length = 0;
   hulls.length = 0;
+  within.length = 0;
   const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
   const slot = Owner.slot[eid];
   const x = Position.x[eid]!;
   const y = Position.y[eid]!;
-  const { metWorks = [], metHulls = [] } = world.paths.get(eid) ?? {};
+  const { metWorks = [], metHulls = [], edgeX, edgeY } = world.paths.get(eid) ?? {};
+  const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
+  const toEdge = toX === edgeX && toY === edgeY;
   let there = false;
   const near = world.structureGrid.queryRadius(x, y, reachM, world.separationBuffer);
   for (let i = 0; i < near.length; i++) {
@@ -651,9 +657,9 @@ export function inWayAbout(
     const side = world.volumetric ? sideOfWork(Position.depth[eid]!, ra, s, heightM) : 0;
     if (side !== 0 && orderSide(world.terrain, eid, ra, s, heightM, side) === side) continue;
     const [sx, sy, keepM] = [Position.x[s]!, Position.y[s]!, ra + radiusM];
-    if (Math.hypot(MoveOrder.x[eid]! - sx, MoveOrder.y[eid]! - sy) >= keepM)
-      works.push(sx, sy, keepM);
-    else there ||= Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
+    const goesTo = !toEdge && Math.hypot(toX - sx, toY - sy) < keepM;
+    (goesTo ? within : works).push(sx, sy, keepM);
+    there ||= goesTo && Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
   }
   // Only searched for once the ordinary slide has failed, on the detour's budget.
   const grid = world.unitGrid;
@@ -711,14 +717,15 @@ export function footLineM(ra: number, standsM: number): number {
 
 /** Reused across hulls and ticks: `nearestEdge` writes here rather than allocating. */
 const edge = { x: 0, y: 0 };
+/** How many places round a footprint's edge a hull is taken to, where it cannot lie at the first. */
+const EDGE_PLACES = 64;
 
 /**
  * A hull put out of a footprint that its order point lies inside is sent for
  * the footprint's edge nearest that point, and the move ends on arriving there
  * (#1214). An attack-move's destination is moved the same way, since combat
  * sends a hull back to it and `busy()` holds the queue until it is reached.
- * Not every edge is reachable: one against the map's edge can still hold the
- * hull off its point, and one within a hull's width of a neighbouring
+ * Not every edge is reachable: one within a hull's width of a neighbouring
  * footprint ends the move in the notch between them (`endIfWedged`).
  *
  * On ground that is not volumetric the footprint holds a hull out at every
@@ -753,19 +760,19 @@ function reachFootprintEdge(
   sy: number,
   minD: number
 ): void {
-  const hx = Position.x[eid]!;
-  const hy = Position.y[eid]!;
   if (
     MoveOrder.active[eid] &&
-    nearestEdge(sx, sy, minD, MoveOrder.x[eid]!, MoveOrder.y[eid]!, hx, hy)
+    nearestEdge(world, eid, sx, sy, minD, MoveOrder.x[eid]!, MoveOrder.y[eid]!)
   ) {
     MoveOrder.x[eid] = edge.x;
     MoveOrder.y[eid] = edge.y;
+    const plan = world.paths.get(eid);
+    if (plan !== undefined) [plan.edgeX, plan.edgeY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
   }
   if (
     hasComponent(world, Posture, eid) &&
     Posture.engage[eid] &&
-    nearestEdge(sx, sy, minD, Posture.engageX[eid]!, Posture.engageY[eid]!, hx, hy)
+    nearestEdge(world, eid, sx, sy, minD, Posture.engageX[eid]!, Posture.engageY[eid]!)
   ) {
     Posture.engageX[eid] = edge.x;
     Posture.engageY[eid] = edge.y;
@@ -774,9 +781,7 @@ function reachFootprintEdge(
 
 /**
  * Where on the footprint's edge a hull ordered to (tx, ty) should be taken, in
- * `edge`; false when the point is outside `minD` and needs nothing, and when the
- * hull is there: told to stop where the map's edge pins it (`endIfWedged`), it had
- * its point moved off the map again, and never stopped (#2547).
+ * `edge`; false when the point is outside `minD` and needs nothing.
  *
  * The point sits half the arrival tolerance beyond `minD`, the distance a
  * hull's centre is held at, so a hull held at the edge is within
@@ -789,21 +794,26 @@ function reachFootprintEdge(
  * off opposite, further to the side it already leans and counter-clockwise
  * when it leans neither. Further off than that the push leaves part of the
  * course, and the slide round grows from it.
+ *
+ * Where that is in rock or off the map, it is the nearest round the edge that is
+ * not, and with none the hull stops where it is: sent to such a point, it stood
+ * beside that under way for good (#2547).
  */
 function nearestEdge(
+  world: SimWorld,
+  eid: number,
   sx: number,
   sy: number,
   minD: number,
   tx: number,
-  ty: number,
-  hx: number,
-  hy: number
+  ty: number
 ): boolean {
+  const hx = Position.x[eid]!;
+  const hy = Position.y[eid]!;
   const px = tx - sx;
   const py = ty - sy;
   const p2 = px * px + py * py;
   if (p2 >= minD * minD) return false;
-  if (Math.hypot(tx - hx, ty - hy) <= MOVEMENT.ARRIVAL_EPSILON_M) return false;
 
   // From the centre toward the hull, which `settle` has just put on the edge.
   const hdx = hx - sx;
@@ -827,8 +837,18 @@ function nearestEdge(
     }
   }
   const reach = minD + MOVEMENT.ARRIVAL_EPSILON_M / 2;
-  edge.x = sx + wx * reach;
-  edge.y = sy + wy * reach;
+  const { terrain } = world;
+  for (let i = 0; i < EDGE_PLACES; i++) {
+    // 0, 1, -1, 2, -2 and so on, all the way round.
+    const turn = ((i % 2 === 1 ? i + 1 : -i) * Math.PI) / EDGE_PLACES;
+    const c = Math.cos(turn);
+    const s = Math.sin(turn);
+    edge.x = sx + (wx * c - wy * s) * reach;
+    edge.y = sy + (wx * s + wy * c) * reach;
+    if (terrain.hasWater(edge.x, edge.y, Position.depth[eid]!)) return true;
+  }
+  edge.x = hx;
+  edge.y = hy;
   return true;
 }
 

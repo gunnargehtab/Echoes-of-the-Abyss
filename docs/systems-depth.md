@@ -236,10 +236,10 @@ whatever way is open within about 1,500 m: to the farthest place on its route it
 and past any it has been held at that lies so near. A hull asks for its way once a second at
 most, and one hull is given one each sixtieth of a second, the one that has waited longest. A
 hull that slides round by itself keeps its course. Where no way is found in some five seconds,
-with no climb or dive under way, the move ends there. An order into a gap no hull fits ends at
-the gap at once
+with no climb or dive under way, the move ends there, and so it does after two minutes about one
+spot, whatever is found. An order into a gap no hull fits ends at the gap at once
 ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that
-lies in a footprint ends at its edge
+lies in a footprint ends at its edge, where that is in water
 ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
 
 **A hull under way gives way to one at rest**

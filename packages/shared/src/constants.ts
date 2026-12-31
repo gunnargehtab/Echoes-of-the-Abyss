@@ -4013,6 +4013,12 @@ export const MOVEMENT = {
    */
   NO_WAY_TRIES: 5,
   /**
+   * How many searches about one spot, a second apart, bring a hull no farther before its move
+   * ends there whatever they found (the same section, #2547): two that turned back for each other
+   * by turns never got away. In line at a gap the last of a fleet has waited for 92.
+   */
+  SPOT_TRIES: 120,
+  /**
    * The share of a disk that a fleet of hulls fills once it has settled in it: a move ends
    * short of its place inside the disk its group fills at this, and not outside it (the
    * same section; #2400). Hulls press each other a little closer than they come to lie.
