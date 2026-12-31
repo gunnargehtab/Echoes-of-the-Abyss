@@ -713,6 +713,16 @@ export interface OwnUnit {
    * contact when they gave the order, not to where it is now.
    */
   queuedOrders?: QueuedOrderView[];
+  /**
+   * Present while the hull holds a mission's sounding, and gone on the snapshot the hold
+   * breaks or is finished on (docs/mission-aptitude.md §4). Seconds held, seconds asked
+   * for, and the SIG it is held at.
+   *
+   * Sent because `sig` cannot say it: other work stands at 80 and at 45 too, and nothing
+   * else tells the player that turning now would cost them the whole of it (#2465). Of two
+   * a hull is holding at once it is the one nearer its end.
+   */
+  sounding?: { heldS: number; ofS: number; sig: number };
   /** Holding position (docs/ui-ux.md §9): fires at what comes, chases nothing. */
   holding?: boolean;
   /**
@@ -1016,6 +1026,25 @@ export enum SelfEventKind {
    * is out: that is the end of the match for them, and not thirty losses.
    */
   Lost = 8,
+  /**
+   * A hull of yours has stopped holding a mission's sounding: it held it to the end, or
+   * it broke it — docs/audio-direction.md §4, "A held tone".
+   *
+   * An event because the state cannot say which. `OwnUnit.sounding` goes on the same
+   * snapshot either way, and the last count it carried is short of the whole in both.
+   * Never for a hull that was lost while it held: `Lost` says that.
+   */
+  ToneEnded = 9,
+}
+
+/** How a held tone ended. It was held to the end where `heldS` is `ofS`. */
+export interface ToneEnd {
+  /** Seconds it was held for. */
+  heldS: number;
+  /** Seconds the sounding asks for. */
+  ofS: number;
+  /** Present on one held to the end over crystal, which answers. */
+  answered?: true;
 }
 
 export interface SelfEvent {
@@ -1054,6 +1083,8 @@ export interface SelfEvent {
   idleReason?: HarvestIdleReason;
   /** `Lost` only: what it was, where, and what took it where that may be told. */
   loss?: Loss;
+  /** `ToneEnded` only: how long it was held, of how long, and whether it is answered. */
+  tone?: ToneEnd;
   /**
    * `Ping` only, and only when true: the hull's own set went round on its
    * cadence, with nobody at the button (docs/systems-echo.md §5, "A ping a hull

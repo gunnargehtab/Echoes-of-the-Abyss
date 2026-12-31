@@ -41,13 +41,16 @@ import {
   MissionOutcome,
   ObjectiveStatus,
   SIM,
+  SelfEventKind,
   UnitKind,
   type EchoSnapshot,
   type MissionView,
+  type OwnUnit,
+  type ToneEnd,
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
-import { missionMapById } from '../src/sim/maps/index.ts';
-import { PROLOGUE_SORROWGATE } from '../src/sim/missions/index.ts';
+import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
+import { MISSIONS, PROLOGUE_SORROWGATE, soundingAnswers } from '../src/sim/missions/index.ts';
 import type { MissionDefinition } from '../src/sim/missions/index.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
@@ -169,7 +172,16 @@ interface Sample {
   done: number;
 }
 
+/** What one snapshot told the hull's owner of its tone, where it told them anything. */
+interface Told {
+  tick: number;
+  sounding?: OwnUnit['sounding'];
+  ends: ToneEnd[];
+}
+
 interface Run {
+  /** Every snapshot there was. */
+  told: Told[];
   /** Bow pointed away, inside the radius, held longer than the sounding needs. */
   awayFromIt: Sample;
   /** Bow on it, three seconds into a five-second hold. */
@@ -201,12 +213,20 @@ function run(): Run {
   let last: EchoSnapshot | null = null;
   let view: MissionView | null = null;
   let hull = 0;
+  const told: Told[] = [];
 
   const step = (): void => {
     const own = match.update(STEP_MS)?.get(PLAYER);
     if (own !== undefined) {
       last = own;
       if (hull === 0) hull = own.units[0]?.id ?? 0;
+      told.push({
+        tick: own.tick,
+        sounding: own.units.find((u) => u.id === hull)?.sounding,
+        ends: own.selfEvents.flatMap(({ kind, unitId, tone }) =>
+          kind === SelfEventKind.ToneEnded && unitId === hull ? [tone!] : []
+        ),
+      });
     }
     const next = match.takeMissionView();
     if (next !== null) view = next;
@@ -304,6 +324,7 @@ function run(): Run {
   const finalDone = sample().done;
 
   memo = {
+    told,
     awayFromIt,
     midHold,
     broken,
@@ -387,5 +408,85 @@ describe('silence stops the work', () => {
     assert.equal(run().finalDone, 2, 'the second formation never read');
     assert.equal(run().outcome, MissionOutcome.Complete);
     assert.equal(run().epilogue, SOUNDING_MISSION.epilogue[MissionOutcome.Complete]);
+  });
+});
+
+describe('the owner is told of the tone their hull holds (#2465)', () => {
+  /** The holds, each as the snapshots from its first to the one it ended on. */
+  function holds(): Told[][] {
+    const out: Told[][] = [];
+    let open: Told[] | null = null;
+    for (const each of run().told) {
+      if (each.sounding !== undefined && open === null) out.push((open = []));
+      open?.push(each);
+      if (each.sounding === undefined) open = null;
+    }
+    return out;
+  }
+
+  it('counts up from the first snapshot of a hold, five times a second', () => {
+    const standing = holds()[1]!.slice(0, -1);
+    assert.ok(standing.length > 10, 'the premise: three seconds of it');
+    for (const [i, { sounding }] of standing.entries()) {
+      assert.ok(Math.abs(sounding!.heldS - (i + 1) / SIM.ECHO_HZ) < 1e-9, `${sounding!.heldS} s`);
+      assert.deepEqual([sounding!.ofS, sounding!.sig], [HOLD_S, SOUND_SIG]);
+    }
+  });
+
+  it('ends each on the snapshot it stops, once, and says whether it broke', () => {
+    const ended = holds().map((hold) => {
+      const { sounding, ends } = hold.at(-1)!;
+      assert.equal(sounding, undefined);
+      assert.equal(ends.length, 1);
+      assert.ok(hold.slice(0, -1).every((each) => each.ends.length === 0));
+      return ends[0]!;
+    });
+    // The hull opens with its bow on the first formation and is turned off it. Then the run
+    // above: broken by the turn, finished, broken by silence, and finished.
+    const { heldS: turned } = ended[1]!;
+    assert.ok(turned >= 3 && turned < HOLD_S, `${turned} s`);
+    assert.deepEqual(
+      ended.map(({ heldS }) => heldS === HOLD_S),
+      [false, false, true, false, true]
+    );
+    // And the last count told before a break is the count it broke at.
+    for (const [i, hold] of holds().entries()) {
+      if (ended[i]!.heldS < HOLD_S) {
+        assert.equal(hold.at(-2)!.sounding!.heldS, ended[i]!.heldS);
+      }
+    }
+  });
+
+  it('says nothing between them', () => {
+    const inside = new Set(holds().flat());
+    for (const each of run().told) if (!inside.has(each)) assert.deepEqual(each.ends, []);
+  });
+});
+
+describe('only crystal answers (docs/audio-direction.md §4)', () => {
+  it('answers a tuning and a survey, and nobody else who holds one', () => {
+    const answers = new Map<string, Set<boolean>>();
+    for (const mission of MISSIONS) {
+      const { soundings = [] } = mission;
+      if (soundings.length === 0) continue;
+      const terrain = terrainFor(missionMapById(mission.mapId)!);
+      answers.set(mission.id, new Set(soundings.map((each) => soundingAnswers(terrain, each))));
+    }
+    assert.deepEqual(Object.fromEntries([...answers].map(([id, each]) => [id, [...each]])), {
+      'ledger-prospect': [true],
+      'chord-aptitude': [true],
+      'chord-conclave': [true],
+      // The names in the Rest, the reply that is not shown, and two furrows.
+      'chord-nineteen': [false],
+      'chord-second-chord': [false],
+      'seeding-deep-furrow': [false],
+      'seeding-second-seeding': [false],
+    });
+  });
+
+  it('and the event says so, or leaves it out', () => {
+    // Sorrowgate's gate is no crystal, so neither formation of the run above answers.
+    const ends = run().told.flatMap((each) => each.ends);
+    assert.ok(ends.length > 0 && ends.every((end) => !('answered' in end)));
   });
 });
