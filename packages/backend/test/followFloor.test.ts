@@ -16,6 +16,7 @@ import { Match } from '../src/sim/match.ts';
 import { SOLID, Terrain } from '../src/sim/terrain.ts';
 import { spawnResourceNode, spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import {
+  Acoustic,
   DepthOrder,
   Health,
   MoveOrder,
@@ -188,6 +189,30 @@ describe('floor-following', () => {
     assert.equal(SilentRunning.active[eid], 0, 'a follow dive breaks silence like any dive');
     advance(m, 18);
     assert.ok(Math.abs(Position.depth[eid]! - (1600 - FOLLOW_FLOOR.CLEARANCE_M)) <= EPS);
+  });
+
+  it('keeps a silence asked for on the way down, for when the dive ends (#2573)', () => {
+    // A dive that was ordered breaks the silence once, as it is given. One that followed the
+    // floor broke it on every tick, so asking for it back on the way down did nothing, unsaid.
+    for (const [how, dive] of [
+      ['ordered', (m: Match, eid: number) => m.orderDepth(0, eid, 970)],
+      ['following the floor', (m: Match, eid: number) => onTheGround(m, eid, 1000)],
+    ] as const) {
+      const m = match(1000);
+      const eid = seat(m, 300);
+      m.setSilentRunning(0, eid, true);
+      dive(m, eid);
+      advance(m, 5);
+      assert.equal(SilentRunning.active[eid], 0, `${how}: a dive breaks the silence it finds`);
+      m.setSilentRunning(0, eid, true);
+      advance(m, 5);
+      assert.equal(DepthOrder.descending[eid], 1, `${how}: the premise: still on its way down`);
+      assert.equal(Acoustic.sig[eid], DEPTH.DESCENT_SIG, `${how}: and as loud as any dive`);
+      advance(m, 10);
+      assert.equal(DepthOrder.descending[eid], 0, `${how}: the premise: down`);
+      assert.equal(SilentRunning.active[eid], 1, `${how}: the press was dropped`);
+      assert.ok(Acoustic.sig[eid]! < 10, `${how}: at SIG ${Acoustic.sig[eid]}`);
+    }
   });
 
   it('rides the ground back up, at the ascent rate', () => {

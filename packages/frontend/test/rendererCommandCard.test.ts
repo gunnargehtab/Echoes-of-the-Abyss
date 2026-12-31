@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
+  FOLLOW_FLOOR,
   LEDGER_ASSET_RECOVERY_HEADER,
   LEDGER_BAFFLE_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
@@ -1287,6 +1288,87 @@ describe('the Sorrowgate rescue on the hint line', () => {
     } finally {
       world.teardown();
     }
+  });
+});
+
+/**
+ * docs/ui-ux.md §7: an action that would end the silence says so before the press. The keys
+ * do, and the dive a player gives most has no key: a right click on ground below the hull.
+ * *Exposure*'s silent survey went from SIG 5 to 72 on the line `RMB move` (#2573).
+ */
+describe('a right click that dives a silent hull (#2573)', () => {
+  const WARNING = /^RMB here is a dive: breaks silent running {2}\u00b7/;
+
+  /** One hull in hand and the pointer on the ground beside it, that far under its station. */
+  async function pointing(
+    under: number,
+    patch: Partial<OwnUnit>,
+    with_: (world: Booted, id: number) => void = () => {}
+  ): Promise<string> {
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      snapshot.contacts = [];
+      const hull = snapshot.units.find((unit) => unit.kind === UnitKind.LightScout)!;
+      const show = () => {
+        world.chart.applySnapshot(snapshot);
+        world.conn.applySnapshot(snapshot);
+        world.frame(1);
+      };
+      show();
+      selectHull(world, hull);
+      world.conn.setReducedMotion(true);
+      world.chart.focusOn(hull.x + 250, hull.y);
+      world.frame(2);
+      const at = world.conn.projectPoint(hull.x + 250, hull.y, null);
+      const floorM = world.conn.resolveWater(at.x, at.y).depthM;
+      assert.ok(floorM > 1000, 'the premise: the pointer is on the ground');
+      Object.assign(hull, patch, { depth: floorM - FOLLOW_FLOOR.CLEARANCE_M - under });
+      show();
+      with_(world, hull.id);
+      world.app.canvas.dispatch('pointermove', {
+        clientX: at.x,
+        clientY: at.y,
+        buttons: 0,
+        pointerId: 1,
+        pointerType: 'mouse',
+      });
+      world.frame(1);
+      return (world.chart as unknown as { hintLine(): string }).hintLine();
+    } finally {
+      world.teardown();
+    }
+  }
+
+  it('is said before the press, ahead of the line it stands on', async () => {
+    const line = await pointing(200, { silentRunning: true });
+    assert.match(line, WARNING);
+    assert.match(line, /1 selected .*RMB move \(SHIFT queue\)/, 'the line itself is still there');
+  });
+
+  it('and not where the click dives nobody silent', async () => {
+    for (const [why, under, patch] of [
+      ['the hull is loud already', 200, { silentRunning: false }],
+      ['the click is level', 0, { silentRunning: true }],
+      ['the click is a climb', -200, { silentRunning: true }],
+      [
+        'it was silenced on that dive already',
+        200,
+        { silentRunning: true, followFloor: true, depthOrder: 3000 },
+      ],
+    ] as const) {
+      assert.match(await pointing(under, patch), /^1 selected/, why);
+    }
+    // An armed ENGAGE owns the next click, and a held hull goes nowhere.
+    const armed = await pointing(200, { silentRunning: true }, () =>
+      dispatchWindow('keydown', { code: 'KeyW' })
+    );
+    dispatchWindow('keyup', { code: 'KeyW' });
+    assert.match(armed, /^ATTACK-MOVE armed/);
+    const held = await pointing(200, { silentRunning: true }, (world, unitId) =>
+      world.chart.setMissionHolds([{ unitId, reason: MovementHoldReason.Unreleased }])
+    );
+    assert.match(held, /^1 selected {2}· {2}held/);
   });
 });
 

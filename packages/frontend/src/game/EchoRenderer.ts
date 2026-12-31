@@ -1032,6 +1032,25 @@ const REFUSAL_MS = 4000;
  */
 export const SILENT_WARN = 'silent running';
 
+/** The same warning for the dive no key gives: a right click under a silent hull (§7, #2573). */
+const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
+
+/**
+ * A posture key's light and its line, read over the whole selection (docs/ui-ux.md §7, #2573):
+ * on when every hull is, and a count while only some are.
+ */
+function postureOf(
+  on: number,
+  of: number,
+  word: string,
+  short: string
+): { active: boolean; state: string | undefined } {
+  if (on === 0) return { active: false, state: undefined };
+  return on === of
+    ? { active: true, state: word }
+    : { active: false, state: `${on} of ${of} ${short}` };
+}
+
 /** Digit codes to control-group numbers. docs/ui-ux.md §9. */
 const DIGIT_KEYS: Record<string, number> = {
   Digit1: 1,
@@ -5453,8 +5472,7 @@ export class EchoRenderer {
         label: 'SILENT',
         bound: 'silentRunning',
         enabled: units.length > 0,
-        active: first?.silentRunning ?? false,
-        state: first?.silentRunning === true ? this.silentWord() : undefined,
+        ...postureOf(silent.length, units.length, this.silentWord(), 'silent'),
         does: 'quiet, slower',
         hover: `SILENT: quieter, and ${slower}% slower  \u00b7  a ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
         action: () => this.commandToggleSilent(),
@@ -5470,9 +5488,12 @@ export class EchoRenderer {
         label: 'DRIVE OFF',
         bound: 'engineOff',
         enabled: units.length > 0,
-        active: first?.engineOff ?? false,
-        state:
-          first?.engineOff === true ? `ON \u2014 ${glides ? 'gliding' : 'stopped'}` : undefined,
+        ...postureOf(
+          units.filter((u) => u.engineOff === true).length,
+          units.length,
+          `ON \u2014 ${glides ? 'gliding' : 'stopped'}`,
+          'off'
+        ),
         does: 'cut the drive',
         hover: glides
           ? 'DRIVE OFF: cut the drive  \u00b7  it glides on at a third of its speed  \u00b7  quieter than silent running'
@@ -7360,23 +7381,24 @@ export class EchoRenderer {
   private commandToggleSilent(): void {
     const units = this.selectedUnits();
     if (units.length === 0) return;
-    // Toggle based on the first selected unit's current state.
+    // On unless every hull is already: a press on a squad that is partly quiet brings the
+    // loud ones in (docs/ui-ux.md §7, #2573).
     this.callbacks.onToggleSilent(
       units.map((u) => u.id),
-      !(units[0]?.silentRunning ?? false)
+      !units.every((u) => u.silentRunning)
     );
   }
 
   private commandToggleEngineOff(): void {
     const units = this.selectedUnits();
     if (units.length === 0) return;
-    // The first selected unit's state decides, exactly as it does for silence.
+    // The whole selection decides, exactly as it does for silence.
     // Nothing here clears the other posture: the server owns that rule
     // (`Match.applyEngineOff`), and a client that also enforced it would be
     // the second place it was written down.
     this.callbacks.onToggleEngineOff(
       units.map((u) => u.id),
-      !(units[0]?.engineOff ?? false)
+      !units.every((u) => u.engineOff)
     );
   }
 
@@ -15200,6 +15222,40 @@ export class EchoRenderer {
     // `holdsMovement` nothing, and a bar that hides a working key is as much a
     // silent lie as one that advertises a dead one.
     const crew = this.selectedUnits();
+    const line = this.crewHint(crew);
+    return this.clickEndsSilence(crew) ? `${DIVE_CLICK_WARN}  \u00b7  ${line}` : line;
+  }
+
+  /**
+   * Whether the right click under the pointer is a dive that ends a selected hull's silence.
+   *
+   * docs/ui-ux.md §7: an action that would end it says so before the press. The keys carry the
+   * warning on themselves, and the dive a player gives most has no key (#2573). Each hull is
+   * read against its own depth, as the server reads it: a move into open water breaks the
+   * silence of any hull it sends deeper (`setDepthTarget`), and one along the floor only past
+   * the arrival epsilon (`followTheFloor`), and not of a hull whose dive along it has begun:
+   * the silence it was asked for on the way down stands (`breakSilence`).
+   */
+  private clickEndsSilence(crew: readonly OwnUnit[]): boolean {
+    if (!this.pointerOverWater || this.menuOpen || this.pendingAttackMove) return false;
+    const { ids } = movableIn(
+      this.missionHolds,
+      crew.filter((unit) => unit.silentRunning).map((unit) => unit.id)
+    );
+    const silent = crew.filter((unit) => ids.includes(unit.id));
+    const click = silent.length === 0 ? null : this.clickPreview(silent);
+    if (click === null) return false;
+    const level = click.follows ? DEPTH.ARRIVAL_EPSILON_M : 0;
+    const begun = (unit: OwnUnit): boolean =>
+      click.follows && unit.followFloor === true && (unit.depthOrder ?? 0) > unit.depth;
+    if (!silent.some((unit) => click.depthM > unit.depth + level && !begun(unit))) return false;
+    // On a contact that may be shot the click is an attack, which asks first (§7).
+    const { x, y } = this.pointerClient;
+    return this.missionLock('weapons') !== null || this.nearestContactAt(x, y) === null;
+  }
+
+  /** The hint line for hulls in hand: what each of the orders they take is on. */
+  private crewHint(crew: readonly OwnUnit[]): string {
     const heldAll = this.heldSelection(crew);
     if (this.watches.length && crew.length) {
       return shiftHint(crew, this.watches, this.keyHint('throttle'), this.keyHint('silentRunning'));

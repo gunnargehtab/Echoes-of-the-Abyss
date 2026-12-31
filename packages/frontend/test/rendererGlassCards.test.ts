@@ -1136,13 +1136,15 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
           .barPriceTexts.filter((t) => t.visible)
           .map((t) => t.text)
           // CHARGE's line is where it sets a charge (#1754) and PING's how far
-          // off a ping is heard: distances, not prices; SILENT's is its state;
+          // off a ping is heard: distances, not prices; SILENT's is its state,
+          // a count where only some of the hulls are (#2573);
           // and §7's warning stands in a price's place while a hull the press
           // sends runs silent (#2182). The canned Light Scout, 12, does.
           .filter(
             (text) =>
               !/ m( SHELF| MID| ABYSS)?$/.test(text) &&
               !text.startsWith('ON') &&
+              !/^\d+ of \d+ silent$/.test(text) &&
               text !== 'standard' &&
               text !== SILENT_WARN
           );
@@ -2541,6 +2543,36 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.equal(said(stopped, 'DRIVE OFF')[1], 'ON — stopped');
     } finally {
       stopped.teardown();
+    }
+  });
+
+  it('counts a selection that is only partly quiet, and a press brings the rest in (#2573)', async () => {
+    // docs/ui-ux.md §7. The two posture keys read the first hull alone: a squad with one loud
+    // hull in it said ON, and a press took the silence off the others.
+    for (const [label, code, call, on, line] of [
+      ['SILENT', 'Space', 'onToggleSilent', { silentRunning: true }, '1 of 2 silent'],
+      ['DRIVE OFF', 'KeyQ', 'onToggleEngineOff', { engineOff: true }, '1 of 2 off'],
+    ] as const) {
+      for (const quiet of [[11], [12], [11, 12]]) {
+        const world = await squad([11, 12], WIDE, (unit) =>
+          Object.assign(
+            { ...unit, silentRunning: false, engineOff: false },
+            quiet.includes(unit.id) ? on : {}
+          )
+        );
+        const what = `${label}, with ${quiet.join(' and ')} on`;
+        const all = quiet.length === 2;
+        try {
+          assert.equal(key(world, label).cell.active, all, `${what}: lit when every hull is`);
+          if (all) assert.match(said(world, label)[1]!, /^ON/, what);
+          else assert.equal(said(world, label)[1], line, what);
+          dispatchWindow('keydown', { code, repeat: false });
+          dispatchWindow('keyup', { code });
+          assert.deepEqual(world.log.first(call), [[11, 12], !all], what);
+        } finally {
+          world.teardown();
+        }
+      }
     }
   });
 
