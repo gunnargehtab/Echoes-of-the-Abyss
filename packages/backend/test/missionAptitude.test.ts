@@ -103,9 +103,9 @@ function play(drive: (match: Match, tick: number, byTag: Map<string, number>) =>
   const party = CHORD_APTITUDE.parties.find((p) => p.slot === PLAYER)!;
   const byTag = new Map<string, number>();
   let survivors = 0;
-  // The resolution carries statuses and no counters (`viewObjectives`), so the
-  // count comes off the panel the player was actually looking at. Drained
-  // every tick and kept, because the view is an edge rather than a state.
+  // The count comes off the panel the player was looking at; the close carries
+  // the same rows (`missionCloseRows.test.ts`). Drained every tick and kept,
+  // because the view is an edge rather than a state.
   let lastView: MissionView | null = null;
   const spoken: MissionLine[] = [];
 

@@ -51,7 +51,8 @@ import {
   type SelfAudioFrame,
   type SelfSink,
 } from '../src/audio/selfMixer.ts';
-import type { SourMix } from '../src/audio/selfNoise.ts';
+import type { SelfMix, SourMix } from '../src/audio/selfNoise.ts';
+import { REPLY_LAG_S, type ToneHeard, type ToneStop } from '../src/audio/tone.ts';
 import { TOLL_S, type BellHeard, type BellsHeard } from '../src/audio/bells.ts';
 import { BANG_GAP_S, type BangHeard } from '../src/audio/chargeBang.ts';
 import { CROSSING_S } from '../src/audio/crossing.ts';
@@ -72,8 +73,14 @@ function recorder() {
   const burstLevels: number[] = [];
   const bangs: ({ at: number } & BangHeard)[] = [];
   const bells: ({ at: number } & BellHeard)[] = [];
+  const beds: SelfMix[] = [];
+  const tones: { gain: number; stop: ToneStop }[] = [];
+  const replies: number[] = [];
   const sink: SelfSink = {
-    bed: () => calls.push('bed'),
+    bed: (mix) => {
+      calls.push('bed');
+      beds.push(mix);
+    },
     world: (gain, _now, rampS) => {
       worldGains.push(gain);
       worldRamps.push(rampS);
@@ -88,6 +95,8 @@ function recorder() {
     loss: () => calls.push('loss'),
     bang: (at, bang) => bangs.push({ at, ...bang }),
     bell: (at, bell) => bells.push({ at, ...bell }),
+    tone: (gain, stop) => tones.push({ gain, stop }),
+    reply: (at) => replies.push(at),
     crossing: () => calls.push('crossing'),
     sounderCall: () => calls.push('sounderCall'),
     notice: () => calls.push('notice'),
@@ -114,6 +123,9 @@ function recorder() {
     burstLevels,
     bangs,
     bells,
+    beds,
+    tones,
+    replies,
   };
 }
 
@@ -1329,7 +1341,11 @@ describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', ()
     const everything = (i: number): SelfAudioFrame =>
       frame({
         tick: 12 * i,
-        events: [routine(i), ...kinds.map((kind) => event(kind, i, 0.4))],
+        events: [
+          routine(i),
+          ...kinds.map((kind) => event(kind, i, 0.4)),
+          { ...event(SelfEventKind.ToneEnded, i), tone: { heldS: 20, ofS: 20, answered: true } },
+        ],
         returns: [{ rangeM: 500, pan: 0 }],
         sounderCall: true,
         quieted: true,
@@ -1341,11 +1357,12 @@ describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', ()
       });
     /** What is heard in the ten seconds after two such snapshots and `stop`. */
     const heardAfter = (stop: (mixer: SelfMixer) => void): string[] => {
-      const { sink, calls, guns, bangs, bells, bursts, returns, stirs, storms } = recorder();
+      const { sink, calls, guns, bangs, bells, bursts, returns, stirs, storms, replies } =
+        recorder();
       const mixer = new SelfMixer(sink);
       for (let i = 1; i <= 2; i++) mixer.update(everything(i), i / SIM.ECHO_HZ);
       stop(mixer);
-      for (const each of [calls, guns, bangs, bells, bursts, returns, stirs, storms]) {
+      for (const each of [calls, guns, bangs, bells, bursts, returns, stirs, storms, replies]) {
         each.length = 0;
       }
       // The clock stood still meanwhile, so it goes on from where it was.
@@ -1355,13 +1372,14 @@ describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', ()
         ...guns.map(() => 'a shot'),
         ...bangs.map(() => 'a bang'),
         ...bells.map(() => 'a bell'),
+        ...replies.map(() => 'a reply'),
         ...[...bursts, ...returns].map(() => 'something else'),
         ...[...stirs, ...storms].filter(({ news }) => news).map(() => 'a breath'),
       ];
     };
     assert.deepEqual(
       heardAfter(() => {}),
-      ['a shot', 'a bang', 'a bell', 'a bell'],
+      ['a shot', 'a bang', 'a bell', 'a bell', 'a reply'],
       'the premise: these are what waits'
     );
     assert.deepEqual(
@@ -1600,5 +1618,96 @@ describe('the hull in hand crossing the layer (§9, #2463)', () => {
     mixer.reset();
     hear(mixer, 1);
     assert.equal(heard(calls), 2);
+  });
+});
+
+describe('a held tone in the plant’s place (§4, #2465)', () => {
+  const STEP_S = 1 / SIM.ECHO_HZ;
+  const ended = (heldS: number, ofS = 20, answered = false): SelfEvent => ({
+    ...event(SelfEventKind.ToneEnded),
+    tone: { heldS, ofS, ...(answered ? { answered: true } : {}) },
+  });
+  /** Feeds a mixer one frame a tick, and says what the bed was last given. */
+  function play() {
+    const heard = recorder();
+    const mixer = new SelfMixer(heard.sink);
+    let i = 0;
+    return {
+      ...heard,
+      mixer,
+      send: (over: Partial<SelfAudioFrame>, ticks = 1): SelfMix => {
+        for (let n = 0; n < ticks; n++, i++) {
+          mixer.update(frame({ tick: 12 * i, ...over }), i * STEP_S);
+          mixer.applyChain(null, i * STEP_S);
+        }
+        return heard.beds.at(-1)!;
+      },
+      now: () => (i - 1) * STEP_S,
+    };
+  }
+  const tone = (share: number, sig = 80): ToneHeard => ({ sig, share });
+
+  it('hands the plant to the rest of the fleet, and leaves the water to all of it', () => {
+    const { send, worldGains } = play();
+    send({ fleetSig: 28 }, 20);
+    const under = send({ fleetSig: 80, tone: tone(0.5), plantSig: 12 }, 20);
+    assert.equal(under.selfGain, selfMixFor(12, false).selfGain);
+    assert.equal(under.layers.creaks, false, 'something is running, so nothing creaks');
+    assert.equal(worldGains.at(-1), selfMixFor(80, false).worldGain, 'and it deafens as 80 does');
+  });
+
+  it('goes on with the plant it is told of once the tone has stopped', () => {
+    // The hull's own SIG is the tone's for a snapshot or two more. `tone.test.ts` holds the
+    // chart to leaving it out, and this the mix to going by what the chart says.
+    const { send, beds } = play();
+    send({ fleetSig: 28 }, 20);
+    send({ fleetSig: 80, tone: tone(0.5), plantSig: 22 }, 20);
+    send({ fleetSig: 80, plantSig: 22, events: [ended(20)] });
+    send({ fleetSig: 80, plantSig: 22 });
+    send({ fleetSig: 28 }, 30);
+    const loudest = Math.max(...beds.map(({ selfGain }) => selfGain));
+    assert.equal(loudest, selfMixFor(28, false).selfGain);
+  });
+
+  it('is louder as the hold goes on and as the SIG is higher, and gone when nobody holds', () => {
+    const { send, tones } = play();
+    for (const held of [tone(0), tone(1), tone(1, 100), tone(1, 45)]) {
+      send({ fleetSig: held.sig, tone: held, plantSig: 0 });
+    }
+    send({});
+    const [first, last, second, sowing, none] = tones.map(({ gain }) => gain);
+    const db = (a: number, b: number): number => Math.round(20 * Math.log10(a / b) * 100) / 100;
+    assert.deepEqual([db(last!, first!), db(second!, last!), db(last!, sowing!)], [4, 3, 5.25]);
+    assert.equal(none, 0);
+  });
+
+  it('says on the snapshot itself whether it broke or was held', () => {
+    const { send, tones } = play();
+    send({ tone: tone(0.4), plantSig: 0 });
+    send({ events: [ended(8)] });
+    send({ tone: tone(1), plantSig: 0 });
+    send({ events: [ended(20)] });
+    send({ tone: tone(0.4), plantSig: 0 });
+    send({}); // The hull went down with it, which is no event of the tone's.
+    assert.deepEqual(
+      tones.map(({ stop }) => stop),
+      [null, 'broken', null, 'held', null, null]
+    );
+  });
+
+  it('answers a beat behind a finished one, once, and only where it is told to', () => {
+    for (const [end, times] of [
+      [ended(20, 20, true), 1],
+      [ended(20), 0],
+      [ended(8), 0],
+    ] as const) {
+      const { send, replies, now } = play();
+      send({ tone: tone(0.4), plantSig: 0 });
+      send({ events: [end, end] });
+      const at = now();
+      send({}, 40);
+      assert.equal(replies.length, times);
+      if (times === 1) assert.ok(Math.abs(replies[0]! - at - REPLY_LAG_S) < 1e-9);
+    }
   });
 });

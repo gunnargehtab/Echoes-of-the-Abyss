@@ -45,6 +45,7 @@ import {
 } from '../src/audio/selfVoice.ts';
 import { playSounderCall } from '../src/audio/sounderCall.ts';
 import { CAST, playHail } from '../src/audio/speechVoice.ts';
+import { ToneBed } from '../src/audio/tone.ts';
 import { StormBed, stormMixFor } from '../src/audio/storm.ts';
 import { WaterBed, waterMixFor } from '../src/audio/waterBed.ts';
 
@@ -102,6 +103,7 @@ const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
   bang: (ctx, out) => playBang(ctx, out, 2, 0, 1),
   bell: (ctx, out) => playBell(ctx, out, 2, { pan: 0, near: 1 }, { level: 1, cents: 0 }),
   crossing: (ctx, out) => playCrossing(ctx, out, 2),
+  tone: (ctx, out) => new ToneBed(ctx, out).update(1, null, 0),
   loss: (ctx, out) => playLoss(ctx, out, 3),
   exposure: (ctx, out) => playExposure(ctx, out, 2, 0),
   'breaking silence': (ctx, out) => playBreakSilence(ctx, out, 2),

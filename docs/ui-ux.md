@@ -569,6 +569,15 @@ return is something the server actually sent.
   `5 bells rang — the walk starts over`, `7 bells rang — every row at once`. One row for
   all that ring on one snapshot, with the count, and it goes to the middle of them. They are own
   noise and no contact, so nothing on the chart marks one.
+- **A held tone is shown while it is held, and said when it ends** (#2465). A mission's sounding is
+  twenty seconds or more of holding, and a break starts it again from nothing
+  ([mission-aptitude.md](mission-aptitude.md) §4). While any hull holds one the strip's mix word is
+  `TONE 12 s`, the seconds left of the hold nearest its end, and that hull's card says
+  `TONE — 12 s to go · turning away breaks it` (§12.5). The end has a row:
+  `Corvette held its tone for 20 s — the crystal answers`, or without the answer where nothing
+  answers, or `Corvette broke its tone at 12 s of 20`. One that breaks inside its first second has
+  no row. The seconds are the server's. Its sounds are [audio-direction.md](audio-direction.md) §4's,
+  "A held tone".
 - **A vent waking under a hull is said while there is time to leave** (#2234), and it is the
   hull that is told of: `Harvester over a waking vent — 25 s to clear`, as the ring begins to
   close on it or as it sails in, with whatever time is left. If it is still there when the vent
@@ -599,8 +608,8 @@ return is something the server actually sent.
 Every cue here but the vent's, the storm's and the mine's is a server-sent event, and none is a guess — a falling hp number
 cannot tell a shell from crush attrition. The wedge is the one that needed no new sound: it is the
 exposure strike's own mark moved onto the scope, and that strike has been the loudest thing in the
-game since §11's flash. The six genuinely new facts — a blow landing, a harvester stalling, a hull
-lost, a mine or a charge going off, and a vent waking or a storm gathering on a hull — each shipped with their audio half in the same change, because
+game since §11's flash. The seven genuinely new facts — a blow landing, a harvester stalling, a hull
+lost, a mine or a charge going off, a held tone ending, and a vent waking or a storm gathering on a hull — each shipped with their audio half in the same change, because
 §1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a steady ring, and
 the idle marker stops breathing; each still says what it said. The cross never moved.
 
@@ -1469,6 +1478,20 @@ something new, and a log role would re-announce the whole panel every time a cou
   how Sorrowgate's silence order read *met* twenty-one seconds in, and how thirteen missions
   greeted a spent classification budget with the colour of a success. The server sends the
   kind as a code (`ObjectiveForm`) read off the literal's own shape, and the shell words it.
+- **The result card lists the rows the panel last showed.** Each row stands as it did on the
+  tick that decided the mission: the same reading, status word and counter. So Item Nine's
+  choice reads `RECORD` with its seconds whichever way the chair went, `0 of 2 s` or
+  `2 of 2 s`, and a silence order that held reads `KEPT`. Only a row read at the close
+  changes its word there, because it is judged only then. A named lift shows no counter on either, because
+  a receipt is delivered or it is not. Until #2474 the close sent no kind and no counter, so
+  the card read every row as a task: keeping Item Nine's secret read `OPEN`, telling it read
+  `MET`, and Sorrowgate's kept silence turned from `KEPT` to `MET`.
+- **A row met for good keeps the count that met it.** A tender that reached the gate reads
+  `MET 1 of 1` after it leaves, and a band that was banked stays full after it is spent, on
+  the panel and on the result card. A recount read `MET 0 of 1` (#2474). Where the row's
+  own sentence says what stands now, as Standing Wave's *One voice* does, neither number is
+  right beside it, and the count goes once it falls short. A rule and a row read at the close
+  count what is there now.
 - **A row says whether it decides the result.** A keystone — missed, it loses the mission
   whatever else came home — carries `CRITICAL` at the foot of its reading, and a row the
   result does not count carries `OPTIONAL`. A required row carries nothing, because it is
@@ -1637,6 +1660,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   held on its way keeps its route, and one held before it was sent has none, because a refused
   order is never queued. The hold says which, so the hint can promise the route or ask for the
   order again (#2568).
+  A hull held for want of an escort also wears the held mark in the world view, selected or
+  not: two short upright bars on the hull
+  ([mission-sorrowgate.md](mission-sorrowgate.md) §8, #2476).
   In [Shift Change](mission-shift-change.md) the three watches have names and release times,
   not three identical refusals. The audit schedule is public from muster. A watch reaching
   the transfer says nothing about whether its crossing was filed until the close.
@@ -1754,6 +1780,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Your own mine or depth charge going off** — a crack and two softer thuds, on its side of the picture | **A log row that says which and goes to where it was**, `Mine went off` (§5), the battle site on the chart where a hull hears it, and the blast itself ([art-direction.md](art-direction.md#ui-fx), #2512) |
 | **The player's own bells** — one stroke for each row that rang, or all of them at once | **A log row that counts them and says what for**, `5 bells rang — the walk starts over` (§5), and it goes to the middle of them (#2464) |
 | The hull in hand crossing the thermocline — a soft *whoomp* all round, the same down and up | The depth readout, which gives the hull's depth and says `DUCT` in the layer and `UNDER` below it, and the hull's marker passing the dashed line on the depth ribbon (§8) |
+| **A held tone** — one tone in the plant's place, cut off if the hold breaks, and the crystal's reply after one that is held | **The seconds left**, in the strip's mix word (`TONE 12 s`) and on the hull's card, and a log row for how it ended (§5, #2465) |
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
@@ -1763,7 +1790,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Twelve rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, your own bells, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Thirteen rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, your own bells, a held tone, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 
@@ -2112,6 +2139,7 @@ warn, in amber, or threaten, in threat red:
 | A dive or a rise | `DIVING — to 1,200 m · 4 s · loud` in threat, or `RISING — to 600 m · 12 s` |
 | Under its rating | `CRUSHING — rise or lose the hull`, in threat |
 | In the Lid | `SOUR — 12 s of grace` in amber, then `SOUR — bleeding · dive below 150 m` in threat |
+| Holding a tone | `TONE — 12 s to go · turning away breaks it` (§5) |
 | Held by a mission | its words, as §10.5 has the mission give them |
 | Landed below its rating | `LANDED — +1 PR for 8 s` |
 | A tender | `HOLD 2/4 — empty`, or what is aboard |
@@ -2484,7 +2512,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Box select, control groups, order queue | Implemented |
 | The shell — title, browse, setup, briefing, settings, credits | Implemented (§14) |
 | Mission runtime and the prologue | Implemented (#190) — one mission when it shipped, thirteen now; the campaign entry is a live door onto the board (#374) rather than the disabled placeholder it was |
-| The campaign board | Implemented (#374) — twenty-nine slots in three states, the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every unbuilt slot `aria-disabled` and announced with its teaching target. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots open is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` reads the progression record (#371, [campaign.md](campaign.md) §11) through a lookup the board is handed |
+| The campaign board | Implemented (#374) — twenty-nine slots in four states (locked since #2473), the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every locked or unbuilt slot `aria-disabled` and announced with its reason. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots have a mission is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` and `locked` read the progression record (#371, [campaign.md](campaign.md) §11) through two lookups the board is handed |
 | Objectives panel | Implemented (§10.5) — 288 px wide since #2182, its glass's band within that and from x 96 since the depth ladder's names took 12 px, each row a status icon and its word on a line of their own, with the counter and the countdown beside the word, over the reading and its gloss — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
 | Settings persistence and per-bus volume | Implemented (§14) — `localStorage`, applied at match mount |
 | Match browser, private rooms, join by code | Implemented (#193) — a listing names the water and the seat count and nothing else; solo and missions are private |
@@ -2492,12 +2520,13 @@ What the current client implements against this spec, so nobody re-implements wh
 | The esc menu | Implemented (§9.5, #187) — settings and the rebinder open over a live match, in the seat's glass; leaving is armed |
 | The menus' glass (§12.5) | Implemented — one panel (`MenuPanel.tsx`) for every screen and every face of the esc menu, a pane each for the results, the ready room, the travel's bar and a notice, and `standOver.ts` for what a dialog puts away under it. The port's glass is `hudDress.ts`'s `PORT_DRESS`. Read on the GTX 1070 on 25 December 2026: no menu slows a match ([menu-glass](screenshots/menu-glass/README.md), #2352) |
 | Attention on the scope | Implemented (§5, #206, #209, #2233) — exposure wedge, under-fire pulse, idle marker, loss cross, each with its audio half and its reduced-motion equivalent |
+| The held mark (§10.5) | Implemented (#2476) — `heldMark.ts`, on each own hull the server reports held for want of an escort, in the magenta of the ring that asks |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
 | Navy dress (§12.5) | Implemented (#2182), and accepted by the owner on 23 December 2026 on the GTX 1070's frames — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's console, 246 px as the frames draw it and 172 since its tabs lost their row and its rows came down to 36 px. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Each pane reads the water once, with no fringe of colour, so a match holds the display's 60 frames a second on the GTX 1070, where three reads held it to 20 ([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)). Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tabs and MENU, the depth ladder's marks and the Directorate's legend (§12.5, "What stands on the glass"). `rendererGlassEdges.test.ts` holds the last three ("the tabs and MENU on the glass", "the depth ladder's marks", "the Directorate's legend on the water"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Both legends §12.5 adds are built, the Consortium's in the strip and the Directorate's at the depth ladder and beside its readout (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererGlassCards.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
-| Own-force log rows | Implemented (§10, #206, #209, #623, #2233) — `you were pinged`, `under fire`, `idle — mined out`, `went loud`, `lost`, #2234's `over a waking vent` and `caught in an eruption`, #2262's `in a gathering storm` and `caught in a storm`, #2512's `went off`, #2464's `rang`, and #2231's `something is coming` |
+| Own-force log rows | Implemented (§10, #206, #209, #623, #2233) — `you were pinged`, `under fire`, `idle — mined out`, `went loud`, `lost`, #2234's `over a waking vent` and `caught in an eruption`, #2262's `in a gathering storm` and `caught in a storm`, #2512's `went off`, #2464's `rang`, #2465's `held its tone` and `broke its tone`, and #2231's `something is coming` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |
 | The log's `MARK` row | Implemented (§10, #214) — residue derived by diffing the mark set by id, once per mark per match |
 | The console (§2) | Implemented — the 80 px bar is a 172 px console of five blocks: scope, selection, fleet, a 4 × 3 command card, and production. It was 208 px until the glass (#2182) and 246 with it, until the tabs moved from a row of their own into the command card's head and MENU onto the water, and the rows came down from 44 px to 36 (#2365). Production is no longer behind a tab at all, and what its block says of each yard is the production card's row below. The selection card moved inside its block, which is what ends its collision with the hint line |
@@ -2621,10 +2650,9 @@ a second first mission teaching the same four systems ([campaign.md](campaign.md
 Campaign is no longer one of them either, and this screen now has none. Dimming it was
 always a statement about the build rather than about the game — it waited first on a
 mission runtime and then on the missions themselves — and neither is what a *board* waits
-on. The board exists, so Campaign is a live entry onto it, and the twenty-eight doors that
-do not open say so on their own faces below. That is the same rule doing the same work one
-screen further in, where the reasons are specific instead of one line covering
-twenty-eight. Its note line is [campaign.md](campaign.md)'s own subtitle, `Four wars, one
+on. The board exists, so Campaign is a live entry onto it, and a door there that does not
+open yet is greyed and says why ("The four states a slot can be in", below). That is the same
+rule doing the same work one screen further in. Its note line is [campaign.md](campaign.md)'s own subtitle, `Four wars, one
 question`, because a note that counted what was finished would be a number to maintain in
 two places. The shape of the finished game is still on screen; a menu that hid its missing
 rooms would still misrepresent the build.
@@ -2769,7 +2797,7 @@ appears here. The slots themselves stay the port's keys, or the board becomes fo
 
 **What a slot shows** is its number and its mission title. Each slot also *carries* one
 line, quoted from material that already exists — the teaching target from §4–§7 for a slot
-that cannot be opened, the mission's own premise for one that can — and never written for
+with no mission behind it, the mission's own premise for one that has — and never written for
 the board. Missions introduce themselves in the voice of whoever is speaking
 ([campaign.md](campaign.md) §10, "Briefings are in-register"), so a board that summarised
 twenty-nine of them in one template voice would flatten the thing the briefing exists to
@@ -2792,19 +2820,31 @@ stands in the middle of its window, so a caption that grew with a long line move
 it: under a pointer that was still, the key moved off, the next one lit and the board came back
 ([#2529](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2529)). What the room costs
 is an empty band: at 1,440 × 900 the caption stands 238 px for *Radicals*, the tallest, and ends
-41 px below the last row of slots.
+41 px below the last row of slots. Before the prologue each locked reading also says what
+opens it, and there the same caption stands 256 px and ends 59 px below.
 
-#### The three states a slot can be in
+#### The four states a slot can be in
 
 | State | When a slot is in it | Treatment |
 | --- | --- | --- |
 | **Available** | the mission exists and the runtime can launch it | A live key (§12.5, "The menus' glass"), lifted under the pointer and the focus |
 | **Played** | available, and the record says this mission has been finished | Available's treatment, plus one registration tick in the tells ink. Cyan tells you; a played mission stays playable, so its key stays live |
+| **Locked** | the mission exists, and the prologue has not been finished ([campaign.md](campaign.md) §1) | Unbuilt's greyed key, with what opens it said in the caption and in the slot's name |
 | **Unbuilt** | there is no mission behind the door | A greyed key, its words in the `off` ink, which holds 4.5:1 — a dead console still has phosphor in it — with the reason attached |
 
-**Three states, not four.** A slot with a document of record and no mission definition, and
-a slot that is still a title, a teaching target and a beat, are the same object to a player:
-a door that does not open. (Which of the twenty-eight are which is
+**Locked is the player's to undo, so it says how.** *Locked. Finish the prologue first. Any
+result counts.* The caption draws it for the lit slot, run in ahead of the premise so that it
+costs one line of height at most, and the board still fits its window (§12.5), and
+every locked slot's accessible name carries it in the state's place, so hover, focus and a
+reader each explain the door without a press. It is one sentence for all twenty-eight because
+one thing opens them all. The rest of the slot is unchanged: its title, its premise and its
+ground stay on the board from the first visit. A mission finished before the prologue was, which
+a build that did not ask could leave in a history, is locked like the others, and its tick
+returns with its door.
+
+**Unbuilt is one state, not two.** A slot with a document of record and no mission
+definition, and a slot that is still a title, a teaching target and a beat, are the same
+object to a player: a door with nothing behind it. (Which of the twenty-eight are which is
 [campaign.md](campaign.md) §11's count to keep, not this section's to copy.) The difference
 between them is a fact about this repository, and §13 is where facts about this repository
 go. Putting
@@ -2812,7 +2852,7 @@ the build's filing system on a player's screen would be the confusion this game'
 [CLAUDE.md](../CLAUDE.md) target emotion rules out — dread is partial information you can
 reason about, and *specified but unbuilt* is not something a player can do anything with.
 
-**The reason line has to be true**, which is the same rule the title screen's Campaign entry
+**An unbuilt slot's reason line has to be true**, which is the same rule the title screen's Campaign entry
 already obeys with `Awaits the faction campaigns`. Each is the mission's own teaching target
 rather than one sentence repeated twenty-eight times: a board that said `Not yet built`
 twenty-eight times would read as a loading screen for a game that is not loading. That rule
@@ -2848,30 +2888,31 @@ history: the no-router rule holds, and browser back is still not a door.
 
 #### What the board reads, and what it must not decide
 
-Two of the three states are static. `available` and `unbuilt` are properties of what has
-shipped, and the board can settle both from the mission catalogue the shell already holds.
-`played` is not: it is the only thing on this screen that is a fact about the player, and
-**the record it reads now exists** ([campaign.md](campaign.md) §11).
+Whether a slot is `unbuilt` is a property of what has shipped, and the board settles it from the
+mission catalogue the shell already holds. `played` and `locked` are not: they are the two
+things on this screen that are facts about the player, and **the record they are read from now
+exists** ([campaign.md](campaign.md) §11).
 
 So the board **consumes** a progression record it does not define, and that record was
 designed to the shape specified here rather than the other way round. Where it lives was not
 this screen's ruling and was settled by the progression work: a third `localStorage` key,
 `echoes.progression`, beside the settings the commander name persists in and apart from the
 reconnection token, which stays per-tab because a seat is neither a preference nor a memory.
-The board asks it one question — has this mission ever been finished — and any of the three
-readings answers yes, because all three of them happened.
+The board asks it two questions. The first is whether this mission has ever been finished, and
+any of the three readings answers yes, because all three of them happened.
 
-The record also answers the second question the board has, which is which slots may be
-opened at all: §1's unlock rule is one rung, the prologue, and after it nothing is locked. A
-slot that is `unbuilt` is refused by not having a mission behind it, never by being locked,
-so the two are independent and the board never has to render a fourth state.
+The second is whether a slot may be opened yet: §1's unlock rule is one rung, the prologue, and
+after it nothing is locked. A slot that is `unbuilt` is refused by not having a mission behind
+it, never by being locked. This section once concluded from that that the board had no fourth
+state to render, so it never asked the second question, and a new profile could open every
+finale first ([#2473](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2473)).
 
 The board now renders all twenty-nine slots against a mission that exists. For a while it
 rendered twenty-eight, with the twenty-ninth — *Standing Wave*, the Order's second — against
 nothing, which was the state the `unbuilt` rendering was written for and had never actually
 been asked to show mixed in among live ones. What that proved is the thing worth having: the
 dimming is a property of the slot rather than of the board's emptiness, so a campaign column
-with one hole in the middle of it reads correctly without a fourth state — and when the hole
+with one hole in the middle of it reads correctly — and when the hole
 closed (#382) the slot lit itself off the catalogue, with nothing on this screen touched.
 
 #### Keyboard

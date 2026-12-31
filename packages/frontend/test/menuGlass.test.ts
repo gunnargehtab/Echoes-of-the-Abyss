@@ -131,6 +131,7 @@ const PORT: ReadonlyArray<readonly [string, () => ReactElement]> = [
     () =>
       createElement(CampaignScreen, {
         hasPlayed: () => false,
+        isUnlocked: () => true,
         onSelect: nothing,
         onRecord: nothing,
         onBack: nothing,

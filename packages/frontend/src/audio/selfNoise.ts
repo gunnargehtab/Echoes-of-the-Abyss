@@ -222,6 +222,15 @@ export function selfMixFor(sig: number, silentRunning: boolean): SelfMix {
   };
 }
 
+/**
+ * The plant of a fleet with a hull holding a tone in it — §4, "A held tone". It does not
+ * creak, since something is running, and it goes by a name of its own so that the bed
+ * crosses over when the tone starts and again when it stops.
+ */
+export function underTone(mix: SelfMix): SelfMix {
+  return { ...mix, layers: { ...mix.layers, creaks: false }, label: `${mix.label}, under a tone` };
+}
+
 /** How much of the cavitation and the rattle is there at full plant's lower edge. TUNABLE. */
 const ROAR_AT_FIRST = 0.25;
 

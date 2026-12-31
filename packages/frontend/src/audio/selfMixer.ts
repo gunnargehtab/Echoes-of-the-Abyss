@@ -47,12 +47,14 @@ import {
   isQuiet,
   selfMixFor,
   sourMixFor,
+  underTone,
   type SelfMix,
   type SourMix,
 } from './selfNoise.ts';
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
 import { SOUNDER_CALL_S } from './sounderCall.ts';
 import { STORM_NEWS_S, stormMixFor, type StormMix } from './storm.ts';
+import { REPLY_LAG_S, REPLY_S, toneGainFor, type ToneHeard, type ToneStop } from './tone.ts';
 import { screenBearing, type ScreenRight } from './screenPan.ts';
 
 /**
@@ -219,6 +221,13 @@ export interface SelfAudioFrame {
    * inversion — inaudible.
    */
   fleetSig: number;
+  /** The tone a hull of the player's is holding, the loudest of several — §4, "A held tone". */
+  tone?: ToneHeard;
+  /**
+   * The loudest SIG of the hulls whose SIG is no tone's, for the plant to be heard at, where
+   * that is not `fleetSig`. That is every hull's, and what the water and the score go by.
+   */
+  plantSig?: number;
   /**
    * True when the player's whole mobile force is running silent, or has its
    * drives cut.
@@ -325,10 +334,33 @@ export interface SelfSink {
   bang(at: number, bang: BangHeard): void;
   /** One stroke of one bell of the player's own — §4. */
   bell(at: number, bell: BellHeard, stroke: Pick<Stroke, 'level' | 'cents'>): void;
+  /** The tone a hull is holding at this linear gain, and how one stopped — §4, "A held tone". */
+  tone(gain: number, stop: ToneStop, now: number): void;
+  /** The crystal answering one that was held to its end — §4. */
+  reply(at: number): void;
   /** The hull in hand going through the thermocline — §9. The same either way. */
   crossing(at: number): void;
   /** A vent going off, struck as hard as `level`. */
   eruption(at: number, burst: BurstHeard, level: number): void;
+}
+
+/**
+ * A SIG as the mix follows it: up at once, held a while in a band it has dropped out of,
+ * and settling inside one (`BAND_HOLD_S`, `SETTLES_SIG_S`).
+ */
+class FollowedSig {
+  sig = 0;
+  private at = 0;
+
+  follow(sig: number, now: number): number {
+    const { maxSig } = bandFor(sig);
+    if (maxSig >= bandFor(this.sig).maxSig || now >= this.at + BAND_HOLD_S) {
+      const settling = this.sig - SETTLES_SIG_S * (now - this.at);
+      this.sig = Math.max(sig, Math.min(maxSig, settling));
+      this.at = now;
+    }
+    return this.sig;
+  }
 }
 
 export class SelfMixer {
@@ -349,9 +381,12 @@ export class SelfMixer {
   private readonly underFireTick = new Map<number, number>();
   /** The tick each kind of cue last sounded on — see `once`. */
   private readonly soundedOn = new Map<Cue, number>();
-  /** The SIG the mix is following, which lags the fleet's on the way down, and since when. */
-  private held = 0;
-  private heldAt = 0;
+  /** The SIG the mix is following, which lags the fleet's on the way down. */
+  private readonly fleet = new FollowedSig();
+  /** The same for the plant, which parts from it only while a hull holds a tone (§4). */
+  private readonly plantOf = new FollowedSig();
+  /** When the crystal answers, while it is still to be placed. */
+  private replyAt: number | null = null;
   /** Whether the force is being mixed as silent, and when it may next be. */
   private silent = false;
   private loudUntil = 0;
@@ -424,9 +459,9 @@ export class SelfMixer {
     return now < this.claims.world ? 'world' : null;
   }
 
-  /** The SIG the plant is heard at (`BAND_HOLD_S`), for the score to follow the same one. */
+  /** The SIG the fleet is heard at (`BAND_HOLD_S`), for the score to follow the same one. */
   get heardSig(): number {
-    return this.held;
+    return this.fleet.sig;
   }
 
   /** Whether the plant is heard as silent (`isQuiet`), and the score with it. */
@@ -440,12 +475,7 @@ export class SelfMixer {
   }
 
   update(frame: SelfAudioFrame, now: number): void {
-    const { maxSig } = bandFor(frame.fleetSig);
-    if (maxSig >= bandFor(this.held).maxSig || now >= this.heldAt + BAND_HOLD_S) {
-      const settling = this.held - SETTLES_SIG_S * (now - this.heldAt);
-      this.held = Math.max(frame.fleetSig, Math.min(maxSig, settling));
-      this.heldAt = now;
-    }
+    this.fleet.follow(frame.fleetSig, now);
     if (frame.quieted === true) this.hushUntil = now + HUSH_S;
     const quiet = isQuiet(frame.silentRunning, frame.fleetSig);
     if (frame.silentRunning && !quiet) this.loudUntil = now + LULL_S;
@@ -454,8 +484,13 @@ export class SelfMixer {
     // the sea opened, shut and opened again.
     else if (now < this.hushUntil) this.loudUntil = now;
     this.silent = quiet && now >= this.loudUntil;
-    const mix = selfMixFor(this.held, this.silent);
-    this.sink.bed(mix, now);
+    const mix = selfMixFor(this.fleet.sig, this.silent);
+    const plant = selfMixFor(
+      this.plantOf.follow(frame.plantSig ?? frame.fleetSig, now),
+      this.silent
+    );
+    this.sink.bed(frame.tone === undefined ? plant : underTone(plant), now);
+    this.tone(frame, now);
     this.sink.sour(sourMixFor(frame.sourS), now);
 
     this.tickHasBearing = frame.events.some(
@@ -639,6 +674,23 @@ export class SelfMixer {
   }
 
   /**
+   * The tone, and what answers it. It claims nothing while it is held, for the stir's
+   * reason, and the reply does. That is placed once it is nearly due, so that what the tone
+   * rings off into is not pushed down for it, and so that it can still be let go.
+   */
+  private tone({ tone, events }: SelfAudioFrame, now: number): void {
+    const ends = events.flatMap((event) => (event.tone === undefined ? [] : [event.tone]));
+    const broke = ends.some(({ heldS, ofS }) => heldS < ofS);
+    this.sink.tone(toneGainFor(tone), broke ? 'broken' : ends.length > 0 ? 'held' : null, now);
+    if (ends.some(({ answered }) => answered === true)) this.replyAt = now + REPLY_LAG_S;
+    if (this.replyAt === null || this.replyAt >= now + TOLL_HORIZON_S) return;
+    this.sink.reply(Math.max(now, this.replyAt));
+    this.count('Reply');
+    this.raise('self', now, REPLY_S);
+    this.replyAt = null;
+  }
+
+  /**
    * Own mines and charges going off. Those of one tick are one bang, the nearest's, and
    * so are any inside `BANG_GAP_S` of the last, which are in the next: struck once for
    * each, a minefield under a column was a roll of drums. The first of them is with the
@@ -783,6 +835,9 @@ export class SelfMixer {
         // whether it ever earns a sound of its own is a mix decision and is
         // not one this change makes.
         return false;
+      case SelfEventKind.ToneEnded:
+        // Voiced by `tone`, with the state it is the end of.
+        return true;
       case SelfEventKind.Fired:
         // Counted here and sounded once `update` has read the whole tick, so a
         // broadside is one heavy sound and not twelve light ones. No rung: a gun
@@ -834,19 +889,27 @@ export class SelfMixer {
   /**
    * The fleet is no longer being described: nothing of its own is sounding, and
    * its noise is no longer in the player's ears (§3, "A picture that stops").
+   *
+   * `deciding` is the snapshot that decided a mission. Nothing of it is voiced but the reply
+   * to a tone finished on it. That is placed at once and claims nothing, because no tick
+   * follows to place it nearer the time or to give the claim back.
    */
-  letGo(): void {
-    this.held = 0;
+  letGo(deciding: SelfAudioFrame | null = null, now = 0): void {
+    this.fleet.sig = 0;
+    this.plantOf.sig = 0;
     this.silent = false;
     this.unclaim();
     this.worldGain = 1;
     this.hushUntil = 0;
     this.dropWaiting();
+    if (deciding?.events.some(({ tone }) => tone?.answered === true) !== true) return;
+    this.sink.reply(now + REPLY_LAG_S);
+    this.count('Reply');
   }
 
   /**
-   * Let go of what was waiting its turn: a shot or a bang inside the gap after the last, or
-   * the rest of a toll. Whoever was to hear it has stopped listening, and it would sound on
+   * Let go of what was waiting its turn: a shot or a bang inside the gap after the last, the
+   * rest of a toll, or a reply. Whoever was to hear it has stopped listening, and it would sound on
    * its own when they came back. One list, because `miss` and `letGo` each kept one, and
    * `miss`'s forgot the shots (#2523).
    */
@@ -854,6 +917,7 @@ export class SelfMixer {
     this.shots = 0;
     this.owed = null;
     this.tolls = [];
+    this.replyAt = null;
   }
 
   reset(): void {
@@ -862,7 +926,8 @@ export class SelfMixer {
     this.underFireTick.clear();
     this.soundedOn.clear();
     this.litBy.clear();
-    this.held = 0;
+    this.fleet.sig = 0;
+    this.plantOf.sig = 0;
     this.silent = false;
     this.loudUntil = 0;
     this.bareStrikeTick = -1;

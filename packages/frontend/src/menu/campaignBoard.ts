@@ -8,7 +8,7 @@
  *
  * **The twenty-nine slots are transcribed from docs/campaign.md §1 and §4–§7,
  * and only the titles and the teaching targets are transcribed.** Whether a
- * slot can be opened is never written down here — it is read off
+ * slot has a mission is never written down here — it is read off
  * `MISSION_HEADERS`, which is what has actually shipped — so a mission that
  * lands in the catalogue lights its own slot up without this table being
  * touched. That is the whole reason the board is joined to the catalogue by
@@ -25,14 +25,23 @@
 import { Faction, MISSION_HEADERS, type CampaignId, type MissionHeader } from '@echoes/shared';
 
 /**
- * Three states, not four — docs/ui-ux.md §14.
+ * Four states — docs/ui-ux.md §14, "The four states a slot can be in".
+ *
+ * `locked` has a mission behind it and waits for the prologue
+ * (docs/campaign.md §1), so it says what opens it. `unbuilt` has none.
  *
  * A mission with a document of record and no literal, and a mission that is
  * still a title and a teaching target, are the same door to a player: one that
  * does not open. Which of the twenty-eight are which is a fact about this
  * repository, and docs/campaign.md §11 is where those go.
  */
-export type SlotState = 'available' | 'played' | 'unbuilt';
+export type SlotState = 'available' | 'played' | 'locked' | 'unbuilt';
+
+/**
+ * What a locked slot says, in its name and in the chart's caption. One sentence
+ * for all of them, because one thing opens them all (docs/ui-ux.md §14).
+ */
+export const LOCKED_REASON = 'Locked. Finish the prologue first. Any result counts.';
 
 export interface BoardSlot {
   /** Stable across renders, and the key the roving tabindex is held by. */
@@ -42,12 +51,12 @@ export interface BoardSlot {
   ordinal: number;
   title: string;
   /**
-   * The one line under the title: the mission's own premise when the door
-   * opens, its teaching target when it does not. Never a sentence written here.
+   * The one line under the title: the mission's own premise when there is a
+   * mission, its teaching target when there is not. Never a sentence written here.
    */
   line: string;
   state: SlotState;
-  /** Present exactly when the slot can be opened. */
+  /** Present exactly when there is a mission behind the slot, open or locked. */
   missionId?: string;
   /**
    * The water the mission is played on, present with `missionId`. Public
@@ -195,12 +204,19 @@ const COLUMN_SOURCES: readonly ColumnSource[] = [
 /**
  * What the board is allowed to ask about the player.
  *
- * One question, and the record answers it: has this mission ever been finished
+ * The first question, and the record answers it: has this mission ever been finished
  * (docs/ui-ux.md §14). Taken as a function rather than as the record itself so
  * the board consumes a progression it does not define — and so a test can hand
  * it a history without touching `localStorage`.
  */
 export type PlayedLookup = (missionId: string) => boolean;
+
+/**
+ * The second question, and the record's to answer too: may this mission be
+ * opened yet (docs/campaign.md §1). The rule is `isMissionUnlocked`'s, in the
+ * store, and the board only draws the answer.
+ */
+export type UnlockedLookup = (missionId: string) => boolean;
 
 function headerFor(campaign: CampaignId, ordinal: number): MissionHeader | undefined {
   return MISSION_HEADERS.find(
@@ -208,7 +224,12 @@ function headerFor(campaign: CampaignId, ordinal: number): MissionHeader | undef
   );
 }
 
-function slotFor(campaign: CampaignId, source: SlotSource, hasPlayed: PlayedLookup): BoardSlot {
+function slotFor(
+  campaign: CampaignId,
+  source: SlotSource,
+  hasPlayed: PlayedLookup,
+  isUnlocked: UnlockedLookup
+): BoardSlot {
   const key = `${campaign}-${source.ordinal}`;
   const header = headerFor(campaign, source.ordinal);
   if (header === undefined) {
@@ -227,7 +248,7 @@ function slotFor(campaign: CampaignId, source: SlotSource, hasPlayed: PlayedLook
     ordinal: source.ordinal,
     title: source.title,
     line: header.premise,
-    state: hasPlayed(header.id) ? 'played' : 'available',
+    state: !isUnlocked(header.id) ? 'locked' : hasPlayed(header.id) ? 'played' : 'available',
     missionId: header.id,
     mapId: header.mapId,
   };
@@ -235,18 +256,18 @@ function slotFor(campaign: CampaignId, source: SlotSource, hasPlayed: PlayedLook
 
 /** Whether activating this slot opens anything. `played` is `available` plus a tick. */
 export function isOpenable(slot: BoardSlot): boolean {
-  return slot.state !== 'unbuilt';
+  return slot.state === 'available' || slot.state === 'played';
 }
 
-export function buildBoard(hasPlayed: PlayedLookup): CampaignBoard {
+export function buildBoard(hasPlayed: PlayedLookup, isUnlocked: UnlockedLookup): CampaignBoard {
   return {
-    prologue: slotFor('prologue', PROLOGUE_SOURCE, hasPlayed),
+    prologue: slotFor('prologue', PROLOGUE_SOURCE, hasPlayed, isUnlocked),
     columns: COLUMN_SOURCES.map((source) => ({
       campaign: source.campaign,
       title: source.title,
       faction: source.faction,
       commander: source.commander,
-      slots: source.slots.map((slot) => slotFor(source.campaign, slot, hasPlayed)),
+      slots: source.slots.map((slot) => slotFor(source.campaign, slot, hasPlayed, isUnlocked)),
     })),
   };
 }

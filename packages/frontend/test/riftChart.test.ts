@@ -143,14 +143,14 @@ describe('the depth rail', () => {
 });
 
 describe('the marks', () => {
-  const board = buildBoard(nothingPlayed);
+  const board = buildBoard(nothingPlayed, () => true);
   const marks = chartMarks(board);
 
-  it('draws every slot that opens, and nothing that does not', () => {
-    const openable = [board.prologue, ...board.columns.flatMap((c) => c.slots)].filter(
+  it('draws every slot with a mission behind it, and no other', () => {
+    const withMission = [board.prologue, ...board.columns.flatMap((c) => c.slots)].filter(
       (slot) => slot.missionId !== undefined
     );
-    assert.equal(marks.length, openable.length);
+    assert.equal(marks.length, withMission.length);
     assert.equal(marks.length, 29);
   });
 
