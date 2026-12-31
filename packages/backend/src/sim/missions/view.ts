@@ -227,6 +227,11 @@ function objectiveView(
     return done >= of;
   });
   if (gloss !== undefined) view.gloss = gloss;
+  if (view.status === ObjectiveStatus.Failed && objective.requiresAlive) {
+    view.text = objective.requiresAlive.text;
+    view.gloss = objective.requiresAlive.gloss;
+    return view;
+  }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
   if (objective.viaMarkerId !== undefined) view.viaMarkerId = objective.viaMarkerId;
   // The walk sends the camera to wherever the question currently is, which is
