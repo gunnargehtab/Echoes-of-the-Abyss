@@ -1198,17 +1198,18 @@ export class HeadlessWebGLRenderer {
    */
   readonly compiles: Scene[] = [];
   /**
-   * Each ask's camera layers and whether it was made into a target. three counts the
-   * lights those layers see into a program's key, so an ask on the wrong layers is for
-   * programs nothing draws.
+   * Each ask's camera layers, whether it was made into a target, and the scene it was
+   * made for. three counts the lights those layers see, and that scene's fog, into a
+   * program's key, so an ask on the wrong ones is for programs nothing draws.
    */
-  readonly compileAsks: { layers: number; target: boolean }[] = [];
+  readonly compileAsks: { layers: number; target: boolean; scene: Scene }[] = [];
   private linked = new WeakSet<object>();
-  compile(scene: Scene, camera?: Camera): Set<Material> {
+  compile(scene: Scene, camera?: Camera, targetScene: Scene = scene): Set<Material> {
     this.compiles.push(scene);
     this.compileAsks.push({
       layers: camera?.layers.mask ?? 0,
       target: this.renderTarget !== null,
+      scene: targetScene,
     });
     const materials = new Set<Material>();
     scene.traverse((object) => {
