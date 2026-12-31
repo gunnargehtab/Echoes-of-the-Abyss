@@ -17,7 +17,8 @@
  *   Order named the ground for;
  * - the **third**, which arrives where the formation rises around the
  *   listener — a chapter-house is cut into the crystal that stands proudest of
- *   its slope, so the Third's own water is the one that sounds like a chord;
+ *   its slope, so the Third's own water is the one that sounds like a chord —
+ *   or in the rooms of a house its map names, as the First's does (#2466);
  * - the **corridor**, a second fifth placed over the canyon's own, panned
  *   between the two nodes holding it, which is a Standing Wave heard as the
  *   thing the ground was already ringing at, made louder and given a bearing
@@ -323,6 +324,11 @@ export interface TunedInputs {
   crystal: number;
   /** Metres the ground at the ear stands above the deepest crystal on the map. */
   riseM: number;
+  /**
+   * Whether the ear is in the chapter-house its map names (`houseOnMap`), and then the rise is
+   * not asked. Absent where the map names none, which is nearly all of them.
+   */
+  inHouse?: boolean | undefined;
   /** The corridor the bed is voicing, or null when none is resolvable. */
   corridor: CorridorReading | null;
   /**
@@ -395,7 +401,10 @@ export function tunedMixFor(
 ): TunedMix {
   const crystal = clamp01(inputs.crystal);
   const bed = TUNED.CEILING * crystal;
-  const chord = clamp01(inputs.riseM / TUNED.CHORD_FULL_RISE_M);
+  const chord =
+    inputs.inHouse === undefined
+      ? clamp01(inputs.riseM / TUNED.CHORD_FULL_RISE_M)
+      : Number(inputs.inHouse);
 
   const corridor = inputs.corridor;
   let corridorLevel = 0;

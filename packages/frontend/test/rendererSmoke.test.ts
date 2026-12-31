@@ -52,6 +52,8 @@ import {
   type EchoSnapshot,
   ORDNANCE,
   OrdnanceKind,
+  PLACED_GROUND,
+  paintGround,
 } from '@echoes/shared';
 import { FOCUS_DRAG_M_PER_PX } from '../src/game/PerspectiveView.ts';
 import { HIT_PARTICLES_MIN } from '../src/game/hullHit.ts';
@@ -75,7 +77,7 @@ import { BANG_FAR_M } from '../src/audio/chargeBang.ts';
 import { LOCK_GAP_S, type ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import { NOBODYS } from '../src/audio/region.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
-import type { TunedInputs } from '../src/audio/tunedBed.ts';
+import { TUNED, tunedMixFor, type TunedInputs } from '../src/audio/tunedBed.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import {
   CONSOLE_HEIGHT,
@@ -2276,6 +2278,48 @@ describe('what the mix is told', () => {
       world.chart.setMap({ ...cannedMap(), id: 'attending-galleries' });
       const [axis, near, city] = [from(2500, 3600), from(2500, 1800), from(2500, 700)];
       assert.ok(axis.hush < 0.1 && near.hush > axis.hush && city.hush === 1, `${near.hush}`);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('hears the First’s chord in its rooms, and the Third’s where its ground rises', async () => {
+    // docs/audio-direction.md §9: the third is heard as a share of the root it stands on.
+    const world = await boot();
+    try {
+      const water = telling<TunedInputs>(world, 'onTunedAudio');
+      const third = (x: number, y: number): number => {
+        world.conn.aimFrame({ xM: x, yM: y, distanceM: 400, yawDeg: 0, pitchDeg: 55 }, null);
+        world.frame();
+        const mix = tunedMixFor(water({}));
+        assert.ok(mix.root > 0, `no crystal is in earshot of (${x}, ${y})`);
+        return mix.third / mix.root / TUNED.THIRD_LEVEL;
+      };
+      const on = (id: string): void => {
+        world.chart.setMap({ ...cannedMap(), id });
+        const { cols, rows, cellM, biomes, floor, ceiling } = paintGround(PLACED_GROUND[id]!);
+        world.chart.setTerrain({
+          cols,
+          rows,
+          cellM,
+          biomes: [...biomes],
+          floor: [...floor],
+          ceiling: [...ceiling],
+        });
+      };
+      on('the-first');
+      for (const [room, x] of [
+        ['the hospice', 1250],
+        ['the Chord', 2000],
+        ['the sealed room', 2750],
+      ] as const) {
+        assert.ok(Math.abs(third(x, 2250) - 1) < 1e-9, `${room} has no chord`);
+      }
+      assert.equal(third(2000, 400), 0, 'the Foot is open crystal');
+      assert.equal(third(2000, 1400), 0, 'the Approach is the way in');
+      on('outer-formations');
+      assert.ok(Math.abs(third(4400, 500) - 1) < 1e-9, 'the Third’s Approach lost its chord');
+      assert.equal(third(1500, 1500), 0, 'the Fields around it are a dyad');
     } finally {
       world.teardown();
     }
