@@ -182,7 +182,13 @@ describe('the mission catalogue', () => {
       }
       const opening = mission.objectives
         .filter((objective) => objective.revealAtTick === undefined || objective.revealAtTick <= 0)
-        .map((objective) => ({ gloss: objective.gloss, ...objectiveCodes(objective) }));
+        .map((objective) => ({
+          gloss: objective.gloss,
+          ...objectiveCodes(objective),
+          // What the row says once the campaign has lost its hulls (#2475), so
+          // the briefing and the panel cannot tell a short raid two things.
+          ...(objective.spentGlosses === undefined ? {} : { spentGlosses: objective.spentGlosses }),
+        }));
       assert.ok(opening.length > 0, `${mission.id}: opens with no row to list`);
       assert.deepEqual(header.orders, opening, `${mission.id}: the briefing's orders drifted`);
     }
@@ -945,6 +951,7 @@ describe('the objectives', () => {
           objective.stallGloss,
           objective.requiresAlive?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
+          ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);
         for (const gloss of glosses) {
           const swept = places.reduce((text, place) => text.replace(place, ' '), gloss);
@@ -1962,6 +1969,7 @@ const AUTHORING_KEYS = new Set([
   'speakerId',
   'voice',
   'cadre',
+  'spent',
   'account',
   'ability',
   'objectiveId',
@@ -2047,6 +2055,7 @@ describe('the words a player reads', () => {
           objective.debtGloss,
           objective.stallGloss,
           ...(objective.states ?? []).map((state) => state.gloss),
+          ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);
         for (const gloss of glosses) {
           assert.ok(doc.includes(gloss), `${where}: "${gloss}" is not in ${mission.doc}`);
@@ -2071,16 +2080,18 @@ describe('the words a player reads', () => {
     //
     // Matched without a leading article and ignoring case, because a gloss
     // writes *the Concourse* mid-sentence and *the West Overhang and East
-    // Overhang* in a pair. The row's own `gloss` is held, and so is each other
-    // reading that names a way of its own, since the chart rings that place while
-    // it is in force. Any other reading may move on, as Standing Wave's held line
-    // sends the six north.
+    // Overhang* in a pair. The row's own `gloss` is held, and so are its
+    // `spentGlosses`, which explain the same reading, and each other reading that
+    // names a way of its own, since the chart rings that place while it is in
+    // force. Any other reading may move on, as Standing Wave's held line sends
+    // the six north.
     for (const mission of MISSIONS) {
       const markers = new Map(mission.markers.map((marker) => [marker.id, marker]));
       for (const objective of mission.objectives) {
-        // The row's own reading, and each of its others that names a way of its own.
         const readings = [
-          { gloss: objective.gloss, ids: [objective.markerId, objective.viaMarkerId] },
+          ...[objective.gloss, ...(objective.spentGlosses ?? []).map((row) => row.gloss)].map(
+            (gloss) => ({ gloss, ids: [objective.markerId, objective.viaMarkerId] })
+          ),
           ...(objective.states ?? [])
             .filter((state) => state.viaMarkerId !== undefined)
             .map((state) => ({
@@ -2098,7 +2109,7 @@ describe('the words a player reads', () => {
             assert.match(
               gloss ?? '',
               said,
-              `${mission.id}: "${objective.id}" points at "${name}" and its gloss never names it`
+              `${mission.id}: "${objective.id}" points at "${name}" and a gloss never names it`
             );
           }
         }

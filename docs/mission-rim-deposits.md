@@ -784,6 +784,49 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 `the-count` is authored `record` (#1883): met by 00:30 by design, "not a rule, a recall or a threshold but a reading" (§8), so the panel counts its seconds under
 *RECORD* and grades nothing, where a budget would read *SPENT* in amber.
 
+### Plain lines when Nineteen has kept a hull
+
+A hull lost in [Nineteen](mission-nineteen.md) is not seated here (§13), so a gloss that sends it
+for a load is an order to a missing ship. The rows below take the gloss for what that player's
+campaign has lost, in the briefing's orders and in the panel alike (#2475). Each gloss names the
+lost hull, so the loss is read before the descent. A row not listed keeps the gloss above, and so
+does a row whose own hulls all sail.
+
+Only the plain line moves. The readings, Sull's briefing and every row, count and region stay as
+authored: no replacement sails, and another cutter cannot take a lost one's loads. A lost cutter's
+load rows stay on the panel, open and unmet to the close. With fewer than two cutters left the
+keystone cannot be met. Its gloss says the mission can only end lost and why, and *Descend* still
+launches.
+
+| Row | Lost in Nineteen | Gloss |
+| --- | --- | --- |
+| `the-chord` | First, Second and Third | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and the First, Second and Third were all lost in Nineteen. |
+| `the-chord` | First and Second | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Third sails; the First and Second were lost in Nineteen. |
+| `the-chord` | First and Third | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Second sails; the First and Third were lost in Nineteen. |
+| `the-chord` | Second and Third | This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the First sails; the Second and Third were lost in Nineteen. |
+| `the-chord` | First | The First was lost in Nineteen: bring both the Second and Third, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load. |
+| `the-chord` | Second | The Second was lost in Nineteen: bring both the First and Third, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load. |
+| `the-chord` | Third | The Third was lost in Nineteen: bring both the First and Second, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load. |
+| `load-one-home` | First | No first load from the western face of the faces reaches the Staging line: the First was lost in Nineteen. |
+| `load-two-home` | First | No second load from the western face: the First was lost in Nineteen. |
+| `load-three-home` | Second | No first load from the middle face: the Second was lost in Nineteen. |
+| `load-four-home` | Second | No second load from the middle face: the Second was lost in Nineteen. |
+| `load-five-home` | Third | No load from the eastern face: the Third was lost in Nineteen. |
+| `the-cutters` | First, Second and Third | No cutter sails: the First, Second and Third were lost in Nineteen. |
+| `the-cutters` | First and Second | Keep the Third afloat; the First and Second were lost in Nineteen. |
+| `the-cutters` | First and Third | Keep the Second afloat; the First and Third were lost in Nineteen. |
+| `the-cutters` | Second and Third | Keep the First afloat; the Second and Third were lost in Nineteen. |
+| `the-cutters` | First | Keep the Second and Third afloat; the First was lost in Nineteen. |
+| `the-cutters` | Second | Keep the First and Third afloat; the Second was lost in Nineteen. |
+| `the-cutters` | Third | Keep the First and Second afloat; the Third was lost in Nineteen. |
+| `the-escort` | Voice, Fourth and Fifth | No escort sails: the Voice, the Fourth and the Fifth were lost in Nineteen. |
+| `the-escort` | Voice and Fourth | Keep the Fifth, your one escort Corvette, afloat; the Voice and the Fourth were lost in Nineteen. |
+| `the-escort` | Voice and Fifth | Keep the Fourth, your one escort Corvette, afloat; the Voice and the Fifth were lost in Nineteen. |
+| `the-escort` | Fourth and Fifth | Keep the Voice, your Cruiser, afloat; the Fourth and Fifth were lost in Nineteen. |
+| `the-escort` | Voice | Keep the Fourth and Fifth, your escort Corvettes, afloat; the Voice was lost in Nineteen. |
+| `the-escort` | Fourth | Keep the Voice, your Cruiser, and the Fifth, your escort Corvette, afloat; the Fourth was lost in Nineteen. |
+| `the-escort` | Fifth | Keep the Voice, your Cruiser, and the Fourth, your escort Corvette, afloat; the Fifth was lost in Nineteen. |
+
 ---
 
 ## 13. Scaffold Status
@@ -832,7 +875,7 @@ player raise the node.
 | Briefing variants off a witnessed scene | **Built** (#378, shipped in #395) **and this mission authors none.** `MissionHeader.briefingVariants` is an ordered list of `{ scene, briefing }`, first match wins, chosen client-side against the progression record's seen-scene set, so the room is never told which text was read — [campaign.md](campaign.md) §1's requirement exactly. A variant needs a scene one mission latches and another may or may not have witnessed, and the bible has exactly one such scene, which is the Commune's. Everything Sull's authorisation leans on — the nineteen entered, the window shorter than the one she wrote to the houses — happened in the two Knight missions immediately before this one, which every player of this one has played, so there is nothing here for a variant to be conditional on and no scene id to name without inventing one |
 | `pressureRating` on scripted hulls | **A test finding, carried.** `missions.test.ts` reads `statsFor(kind).pressureRating` and not `effectivePressureRating`, so the Directorate's PR-3 baseline does not rescue a PR-2 Chorister authored at 3,000 m and every one of the twelve carries `pressureRating: 3` in the literal, as do the plateaus' two Light Scouts at 2,100 m. First recorded by [mission-the-dome.md](mission-the-dome.md) §13 and repeated by [mission-first-arrival.md](mission-first-arrival.md) §13; repeated again here because this is the fifth mission to field the hull. The literal now exists and carries all fourteen figures, and the test reads them back off §11's own seats |
 | **1,800 m is the Abyssal band's first metre, not Mid-Water's last** | **A finding against three documents' prose, corrected here.** `depthBandFor` returns Abyssal at exactly 1,800 (`DEPTH_BANDS[MidWater].max` is exclusive), so `requiredPressureRating(1800)` is 3 and a PR-2 hull bleeds *at* 1,800 m. The free depth is 1,799, and this document authors 1,750 m — as [mission-nineteen.md](mission-nineteen.md) §11 and [mission-first-arrival.md](mission-first-arrival.md) §5 do — rather than write a figure that is one metre wrong. §4's "800 m of climb, 53.3 seconds" is the distance to the band edge; the honest orderable figure is 850 m and 56.7 seconds. The test reads `requiredPressureRating(1800)` as 3 and 1,750 as 2, and checks the climb at the honest 850 m and 56.7 s rather than at §4's 800 |
-| **Permanent roster attrition, and a roster carried between missions** | **Built** (#380), and [mission-nineteen.md](mission-nineteen.md) §13's row carries the mechanism. All six hulls of the raid carry Nineteen's cadre ids: the Voice as `voice`; the three cutters as `first`, `second` and `third`, in the order §6 lists their faces; the escort pair as `fourth` and `fifth`. A hull entered at the Rest is not seated here, and `survive cutter 3`, `survive escort 3` and the keystone's `extract cutter 2 loaded` clamp to what was fielded — two cutters seated make a keystone that asks two home and a `survive` that asks two — with a row over a role none of which came removed outright. The loads authored on a spent cutter stay authored and rig nobody, which is `applyLifts` reading a missing tag as entity 0: the face that hull would have cut is not cut, and its `load-…-home` row reads unmet at the close, which is true. This mission spends nothing further and authors no `attrition`; its two `survive` rows are still the only place a loss on *this* tide is real |
+| **Permanent roster attrition, and a roster carried between missions** | **Built** (#380), and [mission-nineteen.md](mission-nineteen.md) §13's row carries the mechanism. All six hulls of the raid carry Nineteen's cadre ids: the Voice as `voice`; the three cutters as `first`, `second` and `third`, in the order §6 lists their faces; the escort pair as `fourth` and `fifth`. A hull entered at the Rest is not seated here, and no row is removed for it ([campaign.md](campaign.md) §11, #612). `survive cutter 3` and `survive escort 3` are roll calls, so each counts what was fielded: two cutters seated make a row that asks two. A role with nobody left keeps its three and reads unmet. The keystone's `extract cutter 2 loaded` never moves: the Chord takes two loaded carriers, so a raid with one cutter cannot make it. The loads authored on a spent cutter stay authored and rig nobody, which is `applyLifts` reading a missing tag as entity 0: the face that hull would have cut is not cut, and its `load-…-home` row reads unmet at the close, which is true. The plain glosses follow the party that sailed (#2475): §12's second table is chosen by the same spent set, on the briefing and in the panel, and nothing Sull says changes. This mission spends nothing further and authors no `attrition`; its two `survive` rows are still the only place a loss on *this* tide is real |
 | **Cross-mission Drift Health** | **Built** ([campaign.md](campaign.md) §11, #379), and keyed by map, so this mission gets it without asking. This is the fourth mission on `mouth-rim` inside one authored week — *Prospect* and *The Second Seeding* on D, *First Arrival* on D+1 — and the second loud one: the rim carries its own damage, so it arrives at [mission-second-chord.md](mission-second-chord.md) quieter, deader and more legible, which is [campaign.md](campaign.md) §2 rule 5's whole promise. The document does not depend on it and says what the fourth tide finds. It is the one fact that week's four literals now do carry out of their own tides; everything else about them still does not |
 | `sigBudget` as metadata | **Built** — shipped to the HUD under a label as a budget, never as a ceiling and never a live threshold, which is why 80 can be the figure the mission *is* without becoming a rule the player is failed against |
 | Souls, read out | **Not built, and it is documentation.** The runtime reads `MissionUnit.souls` only for a mission that authors a `headcount`, and this one does not (#2471). The thirty-seven is carried by hand in §3, and the epilogue reads hulls rather than people, which is the one place this register and the format's gap agree |

@@ -100,6 +100,7 @@ import {
   FaunaSpecies,
   MissionOutcome,
   ObjectiveStatus,
+  RIM_DEPOSITS_SPENT_GLOSSES,
   ResolutionTier,
   SIM,
   StructureKind,
@@ -305,7 +306,7 @@ const attendant = (
  * own ring was the faces, r 1,200 m and wholly outside the staging.
  */
 const loadHome = (
-  id: string,
+  id: keyof typeof RIM_DEPOSITS_SPENT_GLOSSES,
   lift: string,
   text: string,
   gloss: string,
@@ -316,6 +317,7 @@ const loadHome = (
   id,
   text,
   gloss,
+  spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES[id],
   initial: ObjectiveStatus.Pending,
   terminal: true,
   ...(viaMarkerId === undefined ? {} : { markerId: 'the-line', viaMarkerId }),
@@ -777,6 +779,7 @@ export const CHORD_RIM_DEPOSITS: MissionDefinition = {
       text: 'Two cutters above the line with the rim aboard are the Second Chord. Below that there is no Chord and no reason for the week.',
       gloss:
         'Bring at least 2 of your 3 cutter Corvettes, the First, Second and Third, back loaded above the Staging line; each cuts its own face, 240 s a load.',
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['the-chord'],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       keystone: true,
@@ -833,6 +836,7 @@ export const CHORD_RIM_DEPOSITS: MissionDefinition = {
       id: 'load-five-home',
       text: 'The cut of the sixth face is above the line.',
       gloss: "The Third's one load from the eastern face, above the Staging line.",
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['load-five-home'],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       predicate: {
@@ -851,6 +855,7 @@ export const CHORD_RIM_DEPOSITS: MissionDefinition = {
       id: 'the-cutters',
       text: 'Three cutters. Three is the number of hulls the Order can put under two nodes.',
       gloss: 'Keep all 3 cutter Corvettes, the First, Second and Third, afloat.',
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['the-cutters'],
       initial: ObjectiveStatus.Pending,
       // §8 — standing, and re-derived every tick (`isStanding`), so a cutter
       // lost at 09:00 reads *entered* at 16:00 rather than *home*. That is the
@@ -866,6 +871,7 @@ export const CHORD_RIM_DEPOSITS: MissionDefinition = {
       text: 'Three of the escort. The Order counts hulls at the close and the number is the argument.',
       gloss:
         'Keep the Voice, your Cruiser, and the Fourth and Fifth, your escort Corvettes, afloat.',
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['the-escort'],
       initial: ObjectiveStatus.Pending,
       predicate: { kind: 'survive', role: 'escort', count: 3 },
       reading: {

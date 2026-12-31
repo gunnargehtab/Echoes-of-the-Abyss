@@ -31,6 +31,7 @@ import {
   recordMissionResult,
   seenScenes,
   spentCadre,
+  spentForMission,
   witnessedConclusions,
 } from '../src/progression/store.ts';
 
@@ -601,6 +602,11 @@ describe('the spent roster (#380)', () => {
   it('keeps the hulls a spending conclusion names, under the mission’s campaign', () => {
     recordMissionResult(spending(NINETEEN, MissionOutcome.Partial, ['third']));
     assert.deepEqual([...spentCadre('chord')], ['third']);
+    // And by mission, as the briefing asks (#2475): every mission of the
+    // campaign, nobody else's, and nothing for an id no build has.
+    assert.deepEqual([...spentForMission('chord-rim-deposits')], ['third']);
+    assert.equal(spentForMission('ledger-prospect').size, 0);
+    assert.equal(spentForMission('no-such-mission').size, 0);
     // Keyed by campaign: the Order's Third is nobody else's.
     assert.equal(spentCadre('ledger').size, 0);
     assert.equal(spentCadre('prologue').size, 0);

@@ -34,6 +34,7 @@ import type {
   MissionVoice,
   ObjectiveStatus,
   ResolutionTier,
+  SpentGloss,
   StructureKind,
   UnitKind,
 } from '@echoes/shared';
@@ -858,6 +859,12 @@ export interface MissionObjective {
    */
   gloss?: string;
   /**
+   * What stands in for `gloss` when the campaign has already lost hulls this
+   * row is about — docs/ui-ux.md §10.5, #2475. The reading in `text` does not
+   * change, and neither does the predicate beyond `roster.ts`'s roll call.
+   */
+  spentGlosses?: readonly SpentGloss[];
+  /**
    * The gloss for `debtText`, when the debt reading wants its own.
    *
    * `debtText`'s arrangement, one field over, and paired for its reason:
@@ -1440,6 +1447,12 @@ export interface MissionDefinition extends MissionHeader {
    * a hull lost here is lost for this tide and no further.
    */
   attrition?: true;
+  /**
+   * The cadre ids this fielding was made without. Written by
+   * `fieldDefinition` and by no literal: it is the player's record, not the
+   * mission's, and the panel reads it to pick a row's `spentGlosses`.
+   */
+  spent?: ReadonlySet<string>;
   /**
    * Nodules the player opens with. Omitted is none.
    *

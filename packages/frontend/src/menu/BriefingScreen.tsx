@@ -22,6 +22,7 @@ import {
   missionHeaderById,
   registerName,
   registerOf,
+  spentGloss,
   type MissionVoice,
 } from '@echoes/shared';
 import { FACTION_PALETTE } from '../game/palette.ts';
@@ -41,6 +42,12 @@ export interface BriefingScreenProps {
    * record can give, and it selects the authored briefing.
    */
   seenScenes: ReadonlySet<string>;
+  /**
+   * The hulls this campaign has lost, as the join will present them to the
+   * room (`GameCanvas`) — so the orders here are the ones the panel opens
+   * with, and a loss is read before the descent (docs/ui-ux.md §14).
+   */
+  spent: ReadonlySet<string>;
   /** Commit: join the room and play it. */
   onDescend(): void;
   onBack(): void;
@@ -73,7 +80,13 @@ function navyOf(voice: MissionVoice): Faction | null {
 
 const hex = (value: number): string => `#${value.toString(16).padStart(6, '0')}`;
 
-export function BriefingScreen({ missionId, seenScenes, onDescend, onBack }: BriefingScreenProps) {
+export function BriefingScreen({
+  missionId,
+  seenScenes,
+  spent,
+  onDescend,
+  onBack,
+}: BriefingScreenProps) {
   const mission = missionHeaderById(missionId);
 
   // A mission id that resolves to nothing is a broken link, not a mission with
@@ -141,7 +154,9 @@ export function BriefingScreen({ missionId, seenScenes, onDescend, onBack }: Bri
                     // Authored order, and two rows may share a sentence in
                     // principle, so the index is the key.
                     <li className="briefing-order" key={index}>
-                      <span className="briefing-order-gloss">{order.gloss}</span>
+                      <span className="briefing-order-gloss">
+                        {spentGloss(order.spentGlosses, spent) ?? order.gloss}
+                      </span>
                       {words.map((word) => (
                         <span key={word} className={`objectives-weight ${word}`}>
                           {' '}
