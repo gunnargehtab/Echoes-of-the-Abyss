@@ -207,7 +207,10 @@ describe('the briefing: the orders it gives (docs/ui-ux.md §14, "The orders")',
       assert.match(said[2]!, /^No second load from the western face: the First was lost/);
       assert.ok(said.includes(header.orders![3]!.gloss), 'the Second’s loads are asked as ever');
 
-      assert.match(orders(alone.view)[0]!, /^This mission can only end lost.*takes 2 .*only the Third sails/);
+      assert.match(
+        orders(alone.view)[0]!,
+        /^This mission can only end lost.*takes 2 .*only the Third sails/
+      );
       await click(alone.view, 'Descend');
       assert.equal(alone.doors.descents, 1, 'the launch is never blocked');
     } finally {
