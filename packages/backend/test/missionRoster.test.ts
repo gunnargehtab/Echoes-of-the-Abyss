@@ -25,7 +25,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MissionOutcome, SIM, type EchoSnapshot } from '@echoes/shared';
+import {
+  MissionOutcome,
+  ObjectiveStatus,
+  SIM,
+  spentGloss,
+  type EchoSnapshot,
+  type SpentGloss,
+} from '@echoes/shared';
 import { Health } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
@@ -41,6 +48,7 @@ import {
   type MissionDefinition,
   type MissionUnit,
 } from '../src/sim/missions/index.ts';
+import { CADRE_CALLSIGNS } from '../src/sim/missions/roster.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 
@@ -368,6 +376,168 @@ describe('fieldDefinition — the mission as it is fielded once the record has s
       fieldDefinition(mission, new Set(cadreOf(mission)));
       assert.equal(JSON.stringify(mission), before, `${mission.id} was mutated`);
     }
+  });
+});
+
+/** Every set of a mission's own cadre the campaign could have lost, the empty one included. */
+function everySpend(mission: MissionDefinition): ReadonlySet<string>[] {
+  const cadres = [...new Set(cadreOf(mission))];
+  return Array.from(
+    { length: 1 << cadres.length },
+    (_, mask) => new Set(cadres.filter((_, i) => (mask >> i) & 1))
+  );
+}
+
+/** The mission view on the first Echo pass: what the panel opens with. */
+function openingView(mission: MissionDefinition, spent: ReadonlySet<string>) {
+  const match = new Match(missionMapById(mission.mapId)!, {
+    mission,
+    fauna: false,
+    seed: 4,
+    spent,
+  });
+  for (let tick = 0; tick < SIM.TICK_HZ / SIM.ECHO_HZ; tick++) match.update(STEP_MS);
+  const view = match.takeMissionView();
+  assert.ok(view, `${mission.id}: the first Echo pass carries the orders`);
+  return view;
+}
+
+describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5, #2475', () => {
+  const glossed = MISSIONS.filter((m) => m.objectives.some((o) => o.spentGlosses !== undefined));
+
+  it('authors a gloss for exactly each set of a row’s hulls that can be missing', () => {
+    // First match wins, so a heavier loss listed under a lighter one would
+    // never show, and a set nobody wrote would fall through to a sentence
+    // that forgets a hull. Walked whole rather than sampled: the entry a row
+    // picks names precisely the lost hulls the row is about.
+    assert.ok(glossed.length > 0, 'some mission authors one');
+    for (const mission of glossed) {
+      const fielded = new Set(cadreOf(mission));
+      for (const objective of mission.objectives) {
+        const rows = objective.spentGlosses;
+        if (rows === undefined) continue;
+        const about = new Set(rows.flatMap((row) => row.spent));
+        for (const id of about) assert.ok(fielded.has(id), `${objective.id}: no hull is "${id}"`);
+        for (const spent of everySpend(mission)) {
+          const lost = [...about].filter((id) => spent.has(id)).sort();
+          const where = `${mission.id} ${objective.id} [${lost.join(',') || 'nothing lost'}]`;
+          const picked = spentGloss(rows, spent);
+          if (lost.length === 0) {
+            assert.equal(picked, undefined, `${where}: a whole party reads the authored gloss`);
+            continue;
+          }
+          const row: SpentGloss | undefined = rows.find((r) => r.gloss === picked);
+          assert.deepEqual([...(row?.spent ?? [])].sort(), lost, where);
+        }
+      }
+    }
+  });
+
+  it('never sends a lost hull, whatever Nineteen kept', () => {
+    // The issue's own fault, over all sixty-four rosters: *Keep all 3 cutter
+    // Corvettes* beside `KEPT 2 of 2`, and two loads ordered of a hull that
+    // is not there. Read off the panel's first view, so it is the running
+    // room that is held and not the table.
+    for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
+      const where = `[${[...spent].join(',') || 'nothing spent'}]`;
+      const view = openingView(CHORD_RIM_DEPOSITS, spent);
+      const said = view.objectives.map((row) => row.gloss ?? '');
+      for (const [id, callsign] of Object.entries(CADRE_CALLSIGNS)) {
+        const name = callsign.replace(/^The /, '');
+        const lines = said.filter((gloss) => new RegExp(`\\b${name}\\b`).test(gloss));
+        assert.ok(lines.length > 0, `${where}: no order mentions ${callsign}`);
+        for (const line of lines) {
+          if (!spent.has(id)) {
+            const roll = /[^:;]*\blost in Nineteen/.exec(line)?.[0] ?? '';
+            assert.doesNotMatch(roll, new RegExp(`\\b${name}\\b`), `${where}: "${line}"`);
+            continue;
+          }
+          // Outside the clause that says who is lost, a lost hull is named
+          // nowhere in the line.
+          const asked = line.replace(/[^:;,]*(?:, [^:;,]*)*\blost in Nineteen/, '');
+          assert.match(line, /lost in Nineteen/, `${where}: "${line}"`);
+          assert.doesNotMatch(asked, new RegExp(`\\b${name}\\b`), `${where}: "${line}"`);
+        }
+      }
+    }
+  });
+
+  it('opens the panel with the sentences the briefing read, and moves nothing else', () => {
+    // The briefing reads the client's record and the panel the set the room
+    // was given, so the two are compared rather than trusted.
+    const whole = openingView(CHORD_RIM_DEPOSITS, new Set());
+    for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
+      const view = openingView(CHORD_RIM_DEPOSITS, spent);
+      const where = `[${[...spent].join(',')}]`;
+      assert.deepEqual(
+        view.objectives.map((row) => row.gloss),
+        CHORD_RIM_DEPOSITS.orders!.map((o) => spentGloss(o.spentGlosses, spent) ?? o.gloss),
+        where
+      );
+      const rest = (rows: typeof view.objectives) =>
+        rows.map(({ id, text, form, weight, markerId, viaMarkerId }) => ({
+          id,
+          text,
+          form,
+          weight,
+          markerId,
+          viaMarkerId,
+        }));
+      assert.deepEqual(rest(view.objectives), rest(whole.objectives), `${where}: a row moved`);
+    }
+  });
+
+  it('says the mission can only end lost exactly when fewer than two cutters sail', () => {
+    const chord = (spent: ReadonlySet<string>) =>
+      openingView(CHORD_RIM_DEPOSITS, spent).objectives.find((row) => row.id === 'the-chord')!;
+    for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
+      const cutters = ['first', 'second', 'third'].filter((id) => !spent.has(id)).length;
+      const gloss = chord(spent).gloss!;
+      assert.equal(
+        gloss.startsWith('This mission can only end lost'),
+        cutters < 2,
+        `${cutters} sail: "${gloss}"`
+      );
+    }
+  });
+
+  it('closes Lost on one cutter that did everything it could', () => {
+    // The sentence above is the runtime's too. A raid given no orders is Lost
+    // with a whole party, so the First is sent: it cuts the fourth face at the
+    // Staging's own depth, off the node's grant and so off the crush, and
+    // brings both loads home.
+    const match = new Match(missionMapById(CHORD_RIM_DEPOSITS.mapId)!, {
+      mission: CHORD_RIM_DEPOSITS,
+      fauna: false,
+      seed: 4,
+      spent: new Set(['second', 'third']),
+    });
+    const slot = CHORD_RIM_DEPOSITS.playerSlot;
+    const seat = playerUnits(CHORD_RIM_DEPOSITS).find((u) => u.cadre === 'first')!;
+    const face = CHORD_RIM_DEPOSITS.regions.find((r) => r.id === 'face-four')!;
+    let first = 0;
+    let sent: 'out' | 'home' | null = null;
+    const met = new Set<string>();
+    const cap = (CHORD_RIM_DEPOSITS.lengthBandS[1] + 120) * SIM.TICK_HZ;
+    for (let tick = 0; tick < cap && match.missionOver === null; tick++) {
+      const own = match.update(STEP_MS)?.get(slot) as EchoSnapshot | undefined;
+      for (const row of match.takeMissionView()?.objectives ?? []) {
+        if (row.status === ObjectiveStatus.Met) met.add(row.id);
+      }
+      if (own === undefined) continue;
+      if (sent === null) {
+        assert.equal(own.units.length, 4, 'the raid still sails, with what is left');
+        first = own.units.find((u) => Math.hypot(u.x - seat.x, u.y - seat.y) < 1)!.id;
+        match.orderMove(slot, first, face.x + face.widthM / 2, face.y + face.heightM / 2);
+        sent = 'out';
+      } else if (sent === 'out' && tick > 6 * 60 * SIM.TICK_HZ) {
+        match.orderMove(slot, first, seat.x, seat.y);
+        sent = 'home';
+      }
+    }
+    assert.ok(met.has('load-one-home') && met.has('load-two-home'), 'both its loads came home');
+    assert.ok(!met.has('the-chord'), 'one carrier is not two');
+    assert.equal(match.missionOver?.outcome, MissionOutcome.Lost);
   });
 });
 

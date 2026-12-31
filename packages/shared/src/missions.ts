@@ -347,6 +347,38 @@ export interface BriefingOrder {
   gloss: string;
   form?: ObjectiveForm;
   weight?: ObjectiveWeight;
+  /** The row's glosses for a party the campaign has already cost a hull. */
+  spentGlosses?: readonly SpentGloss[];
+}
+
+/**
+ * A row's plain gloss for a party that sails short — docs/ui-ux.md §10.5,
+ * #2475. The Rim Deposits seats no hull Nineteen kept, and its orders still
+ * sent that hull for two loads.
+ *
+ * Authored whole for each set of the row's own hulls that can be missing, and
+ * never assembled from their names, so docs/invariants.md row 24 keeps
+ * holding: a gloss on the panel is a sentence the mission wrote.
+ */
+export interface SpentGloss {
+  /** The cadre ids that are all gone for this one to apply. */
+  spent: readonly string[];
+  gloss: string;
+}
+
+/**
+ * The gloss a row carries for the hulls this campaign has lost.
+ *
+ * One function for the briefing, which reads the client's own record, and the
+ * panel, which reads the set the room was given, so the two cannot word one
+ * row two ways. First match wins, as for `MissionBriefingVariant`, so a row
+ * lists its heavier losses first.
+ */
+export function spentGloss(
+  rows: readonly SpentGloss[] | undefined,
+  spent: ReadonlySet<string>
+): string | undefined {
+  return rows?.find((row) => row.spent.every((id) => spent.has(id)))?.gloss;
 }
 
 export interface MissionHeader {
@@ -1797,6 +1829,147 @@ export const CHORD_THE_THREE_HEADER: MissionHeader = {
   ],
 };
 
+/**
+ * docs/mission-rim-deposits.md §12, "Plain lines when Nineteen has kept a
+ * hull", by row id. Shared by the header's orders and the backend's literal,
+ * so there is one copy of each sentence.
+ */
+export const RIM_DEPOSITS_SPENT_GLOSSES = {
+  'the-chord': [
+    {
+      spent: ['first', 'second', 'third'],
+      gloss:
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and the First, Second and Third were all lost in Nineteen.',
+    },
+    {
+      spent: ['first', 'second'],
+      gloss:
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Third sails; the First and Second were lost in Nineteen.',
+    },
+    {
+      spent: ['first', 'third'],
+      gloss:
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the Second sails; the First and Third were lost in Nineteen.',
+    },
+    {
+      spent: ['second', 'third'],
+      gloss:
+        'This mission can only end lost: it takes 2 loaded cutters above the Staging line, and only the First sails; the Second and Third were lost in Nineteen.',
+    },
+    {
+      spent: ['first'],
+      gloss:
+        'The First was lost in Nineteen: bring both the Second and Third, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load.',
+    },
+    {
+      spent: ['second'],
+      gloss:
+        'The Second was lost in Nineteen: bring both the First and Third, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load.',
+    },
+    {
+      spent: ['third'],
+      gloss:
+        'The Third was lost in Nineteen: bring both the First and Second, your cutter Corvettes, loaded above the Staging line; each cuts its own face, 240 s a load.',
+    },
+  ],
+  'load-one-home': [
+    {
+      spent: ['first'],
+      gloss:
+        'No first load from the western face of the faces reaches the Staging line: the First was lost in Nineteen.',
+    },
+  ],
+  'load-two-home': [
+    {
+      spent: ['first'],
+      gloss: 'No second load from the western face: the First was lost in Nineteen.',
+    },
+  ],
+  'load-three-home': [
+    {
+      spent: ['second'],
+      gloss: 'No first load from the middle face: the Second was lost in Nineteen.',
+    },
+  ],
+  'load-four-home': [
+    {
+      spent: ['second'],
+      gloss: 'No second load from the middle face: the Second was lost in Nineteen.',
+    },
+  ],
+  'load-five-home': [
+    {
+      spent: ['third'],
+      gloss: 'No load from the eastern face: the Third was lost in Nineteen.',
+    },
+  ],
+  'the-cutters': [
+    {
+      spent: ['first', 'second', 'third'],
+      gloss: 'No cutter sails: the First, Second and Third were lost in Nineteen.',
+    },
+    {
+      spent: ['first', 'second'],
+      gloss: 'Keep the Third afloat; the First and Second were lost in Nineteen.',
+    },
+    {
+      spent: ['first', 'third'],
+      gloss: 'Keep the Second afloat; the First and Third were lost in Nineteen.',
+    },
+    {
+      spent: ['second', 'third'],
+      gloss: 'Keep the First afloat; the Second and Third were lost in Nineteen.',
+    },
+    {
+      spent: ['first'],
+      gloss: 'Keep the Second and Third afloat; the First was lost in Nineteen.',
+    },
+    {
+      spent: ['second'],
+      gloss: 'Keep the First and Third afloat; the Second was lost in Nineteen.',
+    },
+    {
+      spent: ['third'],
+      gloss: 'Keep the First and Second afloat; the Third was lost in Nineteen.',
+    },
+  ],
+  'the-escort': [
+    {
+      spent: ['voice', 'fourth', 'fifth'],
+      gloss: 'No escort sails: the Voice, the Fourth and the Fifth were lost in Nineteen.',
+    },
+    {
+      spent: ['voice', 'fourth'],
+      gloss:
+        'Keep the Fifth, your one escort Corvette, afloat; the Voice and the Fourth were lost in Nineteen.',
+    },
+    {
+      spent: ['voice', 'fifth'],
+      gloss:
+        'Keep the Fourth, your one escort Corvette, afloat; the Voice and the Fifth were lost in Nineteen.',
+    },
+    {
+      spent: ['fourth', 'fifth'],
+      gloss: 'Keep the Voice, your Cruiser, afloat; the Fourth and Fifth were lost in Nineteen.',
+    },
+    {
+      spent: ['voice'],
+      gloss:
+        'Keep the Fourth and Fifth, your escort Corvettes, afloat; the Voice was lost in Nineteen.',
+    },
+    {
+      spent: ['fourth'],
+      gloss:
+        'Keep the Voice, your Cruiser, and the Fifth, your escort Corvette, afloat; the Fourth was lost in Nineteen.',
+    },
+    {
+      spent: ['fifth'],
+      gloss:
+        'Keep the Voice, your Cruiser, and the Fourth, your escort Corvette, afloat; the Fifth was lost in Nineteen.',
+    },
+  ],
+} as const satisfies Record<string, readonly SpentGloss[]>;
+
 export const CHORD_RIM_DEPOSITS_HEADER: MissionHeader = {
   id: 'chord-rim-deposits',
   campaign: 'chord',
@@ -1816,21 +1989,39 @@ export const CHORD_RIM_DEPOSITS_HEADER: MissionHeader = {
     {
       gloss:
         'Bring at least 2 of your 3 cutter Corvettes, the First, Second and Third, back loaded above the Staging line; each cuts its own face, 240 s a load.',
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['the-chord'],
       weight: ObjectiveWeight.Critical,
     },
-    { gloss: "The First's first load from the western face of the faces, above the Staging line." },
-    { gloss: "The First's second load from the western face, above the Staging line." },
-    { gloss: "The Second's first load from the middle face, above the Staging line." },
-    { gloss: "The Second's second load from the middle face, above the Staging line." },
-    { gloss: "The Third's one load from the eastern face, above the Staging line." },
+    {
+      gloss: "The First's first load from the western face of the faces, above the Staging line.",
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['load-one-home'],
+    },
+    {
+      gloss: "The First's second load from the western face, above the Staging line.",
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['load-two-home'],
+    },
+    {
+      gloss: "The Second's first load from the middle face, above the Staging line.",
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['load-three-home'],
+    },
+    {
+      gloss: "The Second's second load from the middle face, above the Staging line.",
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['load-four-home'],
+    },
+    {
+      gloss: "The Third's one load from the eastern face, above the Staging line.",
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['load-five-home'],
+    },
     {
       gloss: 'Keep all 3 cutter Corvettes, the First, Second and Third, afloat.',
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['the-cutters'],
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },
     {
       gloss:
         'Keep the Voice, your Cruiser, and the Fourth and Fifth, your escort Corvettes, afloat.',
+      spentGlosses: RIM_DEPOSITS_SPENT_GLOSSES['the-escort'],
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },

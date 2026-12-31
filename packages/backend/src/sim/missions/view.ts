@@ -11,7 +11,7 @@
  * Widening it is how this stops being true, so it is the line to defend.
  */
 
-import { ObjectiveForm, ObjectiveStatus, ObjectiveWeight, SIM } from '@echoes/shared';
+import { ObjectiveForm, ObjectiveStatus, ObjectiveWeight, SIM, spentGloss } from '@echoes/shared';
 import type {
   AbilityLock,
   CommanderAbilityView,
@@ -244,7 +244,7 @@ function objectiveView(
   // half of `ObjectiveView.gloss`'s anti-reveal rule the match can break; the
   // half an *author* can break is prose, and `missions.test.ts` is what holds
   // it.
-  const gloss = glossFor(objective, state, (predicate) => {
+  const gloss = glossFor(objective, state, definition.spent, (predicate) => {
     const { done, of } = judge(predicate);
     return done >= of;
   });
@@ -458,11 +458,16 @@ export function objectiveCodes(objective: MissionObjective): {
  * authors its own gloss (`debtGloss`, `stallGloss`, a state's `gloss`), and
  * `missions.test.ts` refuses an objective that authors one without the other
  * (#1883).
+ *
+ * The row's own reading has one more choice under it: the gloss for the hulls
+ * the campaign has lost (`spentGlosses`, #2475). `spent` is fixed when the
+ * mission is fielded, so the line never moves during a match.
  */
 
 function glossFor(
   objective: MissionObjective,
   state: MissionState,
+  spent: ReadonlySet<string> | undefined,
   holds: (predicate: MissionPredicate) => boolean
 ): string | undefined {
   // The same order `textFor` picks its reading in, so the two halves of a row
@@ -474,7 +479,8 @@ function glossFor(
   for (const reading of objective.states ?? []) {
     if (holds(reading.when)) return reading.gloss;
   }
-  return objective.gloss;
+  // The row's own reading is live, so the only question left is who sailed.
+  return (spent && spentGloss(objective.spentGlosses, spent)) ?? objective.gloss;
 }
 
 /**

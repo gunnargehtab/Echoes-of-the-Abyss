@@ -1536,6 +1536,16 @@ something new, and a log role would re-announce the whole panel every time a cou
   the document's sentence, that a silence row names its `SIG n`, that a hold says when it
   ends and that a row's gloss names each marker the row points at (#1922); whether a gloss
   is *true* of the runtime is review, as the anti-reveal rule is.
+  **A gloss never gives an order to a hull the player has already lost for the campaign.**
+  Where a hull lost in one mission is not seated in a later one, a row that asks something of
+  it authors a gloss for each set of its hulls that can be missing (`spentGlosses`), in the
+  same §12. Each names the lost hull and either asks for the hulls that sailed or says the row
+  cannot be met. The choice is made once, when the mission is fielded, and still among
+  authored sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3
+  cutters afloat beside `KEPT 2 of 2` (#2475), and is the first to author them; the Order's
+  other missions do not yet. The reading, the counter and the status word
+  keep their own rules: a load nobody can bring stays `OPEN`, and a roll call with nobody left
+  reads `BROKEN`.
   In [Asset Recovery](mission-asset-recovery.md) the opening gloss gives way to that
   lift's live work reading. Its clock is time left to load, not time left to deliver.
   The header calls out that SIG 65 is not a limit: a working lift exceeds it.
@@ -3041,7 +3051,10 @@ The orders are a copy on the public header, `MissionHeader.orders`, because the 
 read before a room exists and the mission's literal is never sent. A copy drifts, so the
 backend's mission suite holds every header's list to its literal's opening rows: each gloss and
 its two codes. A briefing variant changes the prose and never the orders
-([campaign.md](campaign.md) §1).
+([campaign.md](campaign.md) §1). The campaign's lost hulls do the reverse: they
+change the glosses and never the prose. The briefing reads the same record the join presents
+to the room, so a loss is on the screen before *Descend*, in the sentence the panel then
+opens with (§10.5, `spentGlosses`). *Descend* is never withheld for it.
 
 ### The record
 
