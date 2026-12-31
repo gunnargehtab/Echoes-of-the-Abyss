@@ -105,7 +105,10 @@ export function progressOf(
           : loadedIds(typeof predicate.loaded === 'string' ? predicate.loaded : undefined);
       const inside = own.units.filter(
         (u) =>
-          ids.has(u.id) && (loaded === undefined || loaded.has(u.id)) && inRegion(region, u.x, u.y)
+          ids.has(u.id) &&
+          (predicate.callsign === undefined || u.callsign === predicate.callsign) &&
+          (loaded === undefined || loaded.has(u.id)) &&
+          inRegion(region, u.x, u.y)
       );
       // Capped, so a third hull arriving cannot render "2 of 1". The count
       // is what the court reads out, and a court does not over-count.

@@ -306,9 +306,17 @@ export type MissionPredicate =
    * then carries the gift, and "the gift reached the landing" is a fact about
    * the load, not about the hull being loaded at all. Own-force information
    * either way: a lift id is authored mission data naming an authored load on
-   * a player-party hull, never an identity the wall protects.
+   * a player-party hull, never an identity the wall protects. `callsign`
+   * narrows a role to the named hull on the player's own selection card.
    */
-  | { kind: 'extract'; role: MissionRole; region: string; count: number; loaded?: true | string }
+  | {
+      kind: 'extract';
+      role: MissionRole;
+      region: string;
+      count: number;
+      loaded?: true | string;
+      callsign?: string;
+    }
   | { kind: 'survive'; role: MissionRole; count: number }
   /**
    * How many authored emitters this observer has resolved at Tier 2 or

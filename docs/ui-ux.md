@@ -1296,6 +1296,10 @@ moment one of the player's own hulls crossed §3's red stop and made itself find
 ([audio-direction.md](audio-direction.md) §5), written for the player the call is sent to. It is
 no detection, so it sits under `---`, and it reads `bearing unknown` because there is something
 out there and the player has not been told where. It cannot be focused (#2231).
+At Sorrowgate, while the arch order is open, it reads `something is coming — hold at
+the arch`. The return keeps `get clear`. The first watch also explains that a quiet hull
+can be tracked. A scout's `went loud` row records the dive: the court has removed every
+other way that hull can cross the red stop ([mission-sorrowgate.md](mission-sorrowgate.md) §4).
 
 Three things the exposure rows may not do, and the reasons are the same three this section already
 gives. They carry **no bearing, no range and no focus**: the report is a tier and a count,
@@ -1729,7 +1733,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
 | **A storm on a hull** — dry arcs that gather, then one unbroken sheet that stands until the hull is clear | The closing ring round the storm and the fill once it stands, and a log row for each: the seconds the hull has, and then how long the storm lasts |
 | **Ground groaning before it comes down** — a mission's dome or mine face, a register up as it gets worse | The orders panel's own line for it (§10.5), which changes with it, inside one Echo tick, and says when it goes |
-| **The Sounder's answering call** — two long low notes from nowhere: the player's noise has turned it on them, or a mission has sent one | A log row, `something is coming — get clear`, reading `bearing unknown`. The call says nothing of where, how far or what, so neither does the row, and nothing is marked on the chart or the scope (#2231) |
+| **The Sounder's answering call** — two long low notes from nowhere: the player's noise has turned it on them, or a mission has sent one | A log row, `something is coming — get clear` (`hold at the arch` during Sorrowgate's watch), reading `bearing unknown`. The call says nothing of where, how far or what, so neither does the row, and nothing is marked on the chart or the scope (#2231) |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
