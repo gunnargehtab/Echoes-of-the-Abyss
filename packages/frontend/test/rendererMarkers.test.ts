@@ -329,6 +329,124 @@ describe("a mission's named markers on the chart (#1611)", () => {
     }
   });
 
+  // #2476: Thin Water opens with ten rings overlapping, so the hull itself says
+  // which tender is held, and the ring of the one in hand is the heavier line.
+  async function column(
+    held: (ids: number[]) => MissionView['held'],
+    selected: (ids: number[]) => number[]
+  ) {
+    const { world } = await charted(() => view({}));
+    const chart = world.chart as unknown as Chart & {
+      selected: Set<number>;
+      drawTenderEars(g: Graphics): void;
+      unitSymbols: { acquire(id: number): Graphics };
+    };
+    const ids = chart.units.slice(0, 3).map((unit) => unit.id);
+    assert.equal(ids.length, 3, 'the premise: three own hulls to call tenders');
+    const strokes: Array<{ width: number; color: number; alpha: number }> = [];
+    const ears = chart.drawTenderEars.bind(chart);
+    chart.drawTenderEars = (g) => {
+      strokes.length = 0;
+      const stroke = g.stroke.bind(g);
+      g.stroke = ((style: (typeof strokes)[number]) => {
+        strokes.push(style);
+        return stroke(style);
+      }) as typeof g.stroke;
+      try {
+        ears(g);
+      } finally {
+        g.stroke = stroke;
+      }
+    };
+    chart.selected.clear();
+    for (const id of selected(ids)) chart.selected.add(id);
+    world.chart.setMissionMarkers(view({ ears: { radiusM: 450, unitIds: ids }, held: held(ids) }));
+    // Every hull whose own symbol took a magenta fill this pass. Nothing else
+    // about a hull is filled in it.
+    const marked = new Set<number>();
+    const acquire = chart.unitSymbols.acquire.bind(chart.unitSymbols);
+    chart.unitSymbols.acquire = (id) => {
+      const g = acquire(id);
+      const fill = Object.getPrototypeOf(g).fill as Graphics['fill'];
+      g.fill = function (this: Graphics, ...args: Parameters<Graphics['fill']>) {
+        if ((args[0] as { color?: number }).color === UI.glassStroke) marked.add(id);
+        return fill.apply(this, args);
+      } as Graphics['fill'];
+      return g;
+    };
+    world.frame(2);
+    return { world, ids, strokes, marked: [...marked] };
+  }
+  const unescorted = (unitId: number) => ({ unitId, reason: MovementHoldReason.Unescorted });
+
+  it('marks each tender held for want of an escort, on its hull, and no covered one', async () => {
+    const { world, ids, marked } = await column(
+      (all) => [unescorted(all[0]!), unescorted(all[2]!)],
+      () => []
+    );
+    try {
+      assert.deepEqual(marked.sort(), [ids[0], ids[2]].sort());
+      // The mark is the hold's and goes with it.
+      const drawn = await column(
+        () => [],
+        () => []
+      );
+      drawn.world.teardown();
+      assert.deepEqual(drawn.marked, [], 'an escort in range takes the mark off');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('leaves a hull held by the clock unmarked, since no escort would free it', async () => {
+    const { world, marked } = await column(
+      (all) => [{ unitId: all[0]!, reason: MovementHoldReason.Unreleased }],
+      () => []
+    );
+    try {
+      assert.deepEqual(marked, []);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('draws the ring of the tender in hand heavier, last, and in the same ink', async () => {
+    const { world, strokes } = await column(
+      (all) => [unescorted(all[0]!), unescorted(all[1]!)],
+      (all) => [all[0]!]
+    );
+    try {
+      assert.equal(strokes.length, 3, 'every tender keeps its ring');
+      const [a, b, last] = strokes as [
+        (typeof strokes)[0],
+        (typeof strokes)[0],
+        (typeof strokes)[0],
+      ];
+      assert.ok(last.width > a.width && last.width > b.width, 'told by weight, without hue');
+      assert.ok(last.alpha > a.alpha && last.alpha > b.alpha);
+      assert.equal(last.color, UI.glassStroke, 'a held tender in hand still asks in magenta');
+      assert.deepEqual(
+        new Set([a.color, b.color]),
+        new Set([UI.accent, UI.glassStroke]),
+        'and the others keep their own answers'
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('draws every ring alike with no tender in hand, and with all of them', async () => {
+    for (const pick of [() => [], (all: number[]) => all]) {
+      const { world, strokes } = await column(() => [], pick);
+      try {
+        assert.equal(strokes.length, 3);
+        assert.equal(new Set(strokes.map((s) => `${s.width} ${s.alpha}`)).size, 1);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
   it('takes the way off with the row', async () => {
     const { world, traced, names } = await charted((at) =>
       view({ objectives: [tender(ObjectiveStatus.Met)], markers: [ARCH(at), LOCK(at)] })

@@ -152,8 +152,10 @@ stopping.
 ([mission-sorrowgate.md](mission-sorrowgate.md) §8, #1594). A hull ordered in one move with a
 tender travels at its speed while that order stands, and each tender past its release
 carries its 450 m ring on the chart: cyan while an escort is inside it, magenta while it is
-held for want of one. So the column holds together when it is sent as one, and the rings say which tenders the escorts
-have left behind when they turn to face the corridor.
+held for want of one. Ten of those rings overlap, so a held tender also wears two short bars on
+its hull, and the ring of a selected tender is the heavier line (#2476). So the column holds
+together when it is sent as one, and the hulls say which tenders the escorts have left behind
+when they turn to face the corridor.
 
 That single rule produces the mission's four decisions, none of which is scripted:
 

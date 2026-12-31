@@ -202,6 +202,7 @@ import {
 } from './ladder.ts';
 import { fieldRadiusM } from './environment.ts';
 import { roofedPassages } from './passages.ts';
+import { drawHeldMark } from './heldMark.ts';
 import { drawRankChevrons, rankChevronReachPx } from './rankChevrons.ts';
 import { drawHackles, hacklesReachM, hasTurned, ROUSED_ROW } from './roused.ts';
 import {
@@ -2904,7 +2905,7 @@ export class EchoRenderer {
   private atBaffle = false;
   private liftRows: MissionView['objectives'] = [];
   private watches: readonly WatchView[] = [];
-  /** The tenders among them the hold keeps for want of an escort: the ring that asks. */
+  /** The tenders among them the hold keeps for want of an escort: the ring that asks, the mark on the hull. */
   private missionEarsAsking: ReadonlySet<number> = new Set();
   /** What `missionMarks` and `missionEars` were built from, so an unchanged view repaints nothing. */
   private missionMarksKey = '';
@@ -11201,6 +11202,18 @@ export class EchoRenderer {
         UI.friendly,
         INSTRUMENT_OUTLINE_ALPHA.readingBar
       );
+      // Held for want of an escort, said on the hull (#2476): where to send
+      // one should not take tracing a ring back to its middle. The server's
+      // word alone, as the ring's ink is; no distance is measured here.
+      if (this.missionEarsAsking.has(unit.id)) {
+        drawHeldMark(
+          g,
+          radius,
+          this.uiScale * inverseScale,
+          UI.glassStroke,
+          INSTRUMENT_OUTLINE_ALPHA.heldMark
+        );
+      }
     }
 
     for (const shot of this.ordnance) {
@@ -12940,21 +12953,33 @@ export class EchoRenderer {
    * authored number. A course on the chart floor round the tender's own place,
    * so it glides with it, cut at the rim like every ground ring. It measures the
    * water, so it stays there where a wall sets the tender's hull aside (#2453).
+   *
+   * A selected tender's ring is the heavier line, so it can be followed through
+   * the nine others Thin Water opens with (#2476). Weight and not hue, which is
+   * the answer's, and the rest keep theirs: one Corvette can cover several, and
+   * that is read off where they overlap. With every tender in hand there is no
+   * ring to pick out and ten heavy ones would bury the chart, so none is.
    */
   private drawTenderEars(g: Graphics): void {
     const ears = this.missionEars;
     if (ears === null) return;
-    for (const id of ears.unitIds) {
-      const unit = this.units.find((own) => own.id === id);
-      if (unit === undefined) continue;
-      const at = this.drawnPosition(unit);
-      const asking = this.missionEarsAsking.has(id);
-      if (this.traceCircle(g, at.x, at.y, ears.radiusM, null)) {
-        g.stroke({
-          width: 1.5,
-          color: asking ? UI.glassStroke : UI.accent,
-          alpha: INSTRUMENT_OUTLINE_ALPHA.tenderEars,
-        });
+    const tenders = this.units.filter((own) => ears.unitIds.includes(own.id));
+    const all = tenders.length > 1 && tenders.every((own) => this.selected.has(own.id));
+    const heavy = (own: OwnUnit) => !all && this.selected.has(own.id);
+    // The heavy ones last, so no lighter ring is drawn across them.
+    for (const pass of [false, true]) {
+      for (const unit of tenders) {
+        if (heavy(unit) !== pass) continue;
+        const at = this.drawnPosition(unit);
+        if (this.traceCircle(g, at.x, at.y, ears.radiusM, null)) {
+          g.stroke({
+            width: pass ? 2.5 : 1.5,
+            color: this.missionEarsAsking.has(unit.id) ? UI.glassStroke : UI.accent,
+            alpha: pass
+              ? INSTRUMENT_OUTLINE_ALPHA.tenderEarsSelected
+              : INSTRUMENT_OUTLINE_ALPHA.tenderEars,
+          });
+        }
       }
     }
   }
