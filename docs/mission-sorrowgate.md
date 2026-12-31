@@ -301,6 +301,10 @@ twice. The prologue is the once.
 Tender One carries nine, Tender Two carries five. Both are Harvester hulls with the dredge gear
 stripped, PR-2, HYD 30, slow — a poor court's freight, which is what Halloran has.
 
+The selection card names each tender. Its row in Orders counts **that hull alone**, not the
+first or second arrival. If Tender Two reaches the Concourse first, Tender One is still open.
+The result keeps those same names even though the court does not read a number for a partial.
+
 **A tender moves only while a hull of the flight is within 400 m of it.** The tenders are deaf
 (HYD 30 is below the floor for reading even a battle's residue,
 [systems-echo.md](systems-echo.md) §7), the route out is Coral Ruins with hard acoustic shadows,
@@ -332,6 +336,14 @@ interface's magenta while the tender is held for want of one, because that ring 
 escort. The rule is a distance, and a distance is easier to see than to read; the glosses (§12)
 still say it. The ring is an instrument ([map-visuals.md](map-visuals.md) §5, rung 6): the
 player's own freight and an authored number, and nothing about anybody else.
+
+The card says *escort in range* rather than counting ore on a loaded, covered tender.
+The hint under the selection teaches the order, not mining. Bring a Light Scout inside the
+ring, select the tender, then Shift-click the scout. A cyan ring alone is not a pair: the
+scout giving cover might not be selected. Only when every selected tender can go and has a
+selected scout in range does the hint offer one right-click to move together. The tender's
+row in Orders centres the Concourse; it does not send the hulls. A hold still says why, and
+the throttle key still works. There is no automatic escort.
 
 **Four escorts, two tenders, one colossus, and you cannot be in both places.** Split the flight
 and both tenders crawl with two hulls of cover each; commit all four to one and the other sits
@@ -397,7 +409,7 @@ mission.
 | 01:00 | **Halloran — the count.** Six, against a ceiling of twenty. Read aloud and left sitting |
 | 01:50 | **Halloran — what moving costs.** Six standing, twelve under way. The difference is the whole of the first lesson |
 | 02:40 | **Halloran — what the ceiling costs.** The court does not enforce it. The array does, and it is withdrawn from all four hulls for as long again |
-| 04:00 | The delegations take station — Consortium east, Commune west. The Directorate observer was already here and does not move |
+| 04:00 | The delegations take station — Consortium east, Commune west. The Directorate observer was already here and does not move. Halloran asks what the flight can sign for on a bearing alone |
 | 06:20 | Kalliso arrives from the north-west, states her position, and holds — quiet, at an interval, and inaudible from the arch. She does not climb |
 | 06:20–09:00 | The exchange runs. The flight's job is to hold and listen. Kalliso flickers — nothing, then Tier 2 for a few seconds as she turns, then nothing again. She never climbs past Tier 2, so the flight never learns whose she is |
 | **09:00** | **Drenn pings.** SIG 95. Three seconds in which everything is exact, and the player is lit for the first time in the game |
@@ -552,7 +564,7 @@ mission is decided on.
 | Order | Teach | Where it lands | Load-bearing by |
 | --- | --- | --- | --- |
 | 1 | **SIG** | 00:00–04:00. A ceiling, a meter, and a flight that has to move under a number — and, since #726, the court's four lines saying so, because a meter nobody has been told is theirs teaches nothing (§9) | Every minute after 10:40 |
-| 2 | **Listening (HYD)** | 04:00–06:20. The court's array. While you are quiet you hear the whole basin; the moment you are not, you hear yourself | The tender runs, where being deaf is being lost |
+| 2 | **Listening (HYD)** | 04:00–06:20. Halloran's question turns the flight to the contact log. Compare a bearing with a track. The court promises no particular contact: what the flight can hear depends on where it is and whether it still has the array | The tender runs, where being deaf is being lost |
 | 3 | **Resolution tiers** | 06:20–09:00. Kalliso holds the interval quiet and is simply not there; twice she turns, and for a few seconds she is a Tier 2 that names nobody. The player learns what a tier is by watching a contact refuse to become one | 09:00, when someone else raises it for everyone at once |
 | 4 | **What hearing is worth** | 10:40–20:00. The colossus is a SIG-100 emitter in a PF-1.6 basin, so it is a Tier-4 track from the moment it turns and it stays one through the climb — exact position, exact heading, all the way out. The lesson is the inverse of the first three: the player has finally been given perfect information, and there is nothing whatever they can do with it | The last three minutes, entirely |
 
@@ -793,6 +805,17 @@ twenty is §4's ceiling. A line that stated a number this simulation does not pr
 the court getting a fact about its own room wrong, in the one register whose entire authority
 is that everybody afterwards agrees what was said.
 
+### The delegations take station
+
+**04:00 — what the flight can sign for**
+
+> The court has asked for a name. If the contact log gives only a bearing, whose name can
+> the flight sign for?
+
+The four opening lines are over. This is the first question of the exchange, not another
+order. A bearing can go unnamed even when other hulls are tracked. The flight has the same
+question to answer as Drenn, without the means to answer it for her.
+
 ### Plain lines in the panel
 
 The glosses described above, verbatim, so that the literal transcribes them from here as it
@@ -846,6 +869,7 @@ not.
 
 ## Related
 
+- [Tutorial walkthrough](screenshots/issue-2480/README.md) — the listening gap, the escort order and the count
 - **[campaign.md](campaign.md)** — §3, which this specifies, and §10, whose exception this is
 - **[culture.md](culture.md)** — §3, the court's register, and the silence-debt this mission is built on
 - **[characters.md](characters.md)** — Halloran, Teel, Kalliso

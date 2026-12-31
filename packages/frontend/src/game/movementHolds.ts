@@ -14,7 +14,13 @@
  * sentence the hint bar gets — is testable without one.
  */
 
-import { MovementHoldReason, type MovementHold } from '@echoes/shared';
+import {
+  MovementHoldReason,
+  UnitKind,
+  type EscortEars,
+  type MovementHold,
+  type OwnUnit,
+} from '@echoes/shared';
 
 /**
  * The shell's words for each hold, in the `disabled — silent running` form
@@ -35,6 +41,41 @@ const HOLD_TEXT: Record<MovementHoldReason, string> = {
 export function holdReasonFor(holds: readonly MovementHold[], unitId: number): string | null {
   const hold = holds.find((entry) => entry.unitId === unitId);
   return hold === undefined ? null : HOLD_TEXT[hold.reason];
+}
+
+/** In the court only, every Harvester is a tender and every Light Scout an escort. */
+export function rescueHint(
+  selection: readonly OwnUnit[],
+  holds: readonly MovementHold[],
+  ears: EscortEars | null
+): string {
+  const tenders = selection.filter((unit) => unit.kind === UnitKind.Harvester);
+  const held = tenders.find((unit) => holdReasonFor(holds, unit.id) !== null);
+  if (held !== undefined) {
+    const help = ears?.unitIds.includes(held.id)
+      ? `  ·  bring a Light Scout within ${ears.radiusM} m`
+      : '';
+    const move = selection.some((unit) => holdReasonFor(holds, unit.id) === null)
+      ? '  ·  RMB moves free hulls'
+      : '';
+    return `${held.callsign ?? 'Tender'} ${holdReasonFor(holds, held.id)}${help}${move}`;
+  }
+
+  const name = tenders.length === 1 ? (tenders[0]!.callsign ?? 'Tender') : 'Both tenders';
+  if (ears === null || !tenders.every((tender) => ears.unitIds.includes(tender.id))) return name;
+  // A cyan ring can be supplied by a scout the order would leave behind.
+  const unpaired = tenders.find(
+    (tender) =>
+      !selection.some(
+        (unit) =>
+          unit.kind === UnitKind.LightScout &&
+          Math.hypot(unit.x - tender.x, unit.y - tender.y) <= ears.radiusM
+      )
+  );
+  if (unpaired !== undefined) {
+    return `${unpaired.callsign ?? name}  ·  Shift-click a Light Scout within ${ears.radiusM} m`;
+  }
+  return `${name} + escort  ·  Click tender in Orders  ·  RMB Concourse to move together`;
 }
 
 /**

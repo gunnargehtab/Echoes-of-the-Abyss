@@ -73,6 +73,8 @@ const GATE = { x: 2550, y: 2750 };
 /** Where it is when the ping reaches it, and where it turns. */
 const BASIN_EAST = { x: 3250, y: 3700 };
 const BASIN_WEST = { x: 1900, y: 3700 };
+const TENDER_ONE = 'Tender One';
+const TENDER_TWO = 'Tender Two';
 
 export const PROLOGUE_SORROWGATE: MissionDefinition = {
   ...PROLOGUE_SORROWGATE_HEADER,
@@ -286,6 +288,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
         // on the map and that is exactly why they need ears (§4, §8).
         {
           tag: 'tender-1',
+          callsign: TENDER_ONE,
           kind: UnitKind.Harvester,
           x: 2420,
           y: 2900,
@@ -297,6 +300,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
         },
         {
           tag: 'tender-2',
+          callsign: TENDER_TWO,
           kind: UnitKind.Harvester,
           x: 2680,
           y: 2900,
@@ -598,13 +602,15 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       revealAtTick: T(11, 20),
       markerId: 'concourse',
       viaMarkerId: 'service-lock',
-      // Terminal, like the objective below it, because §8's table is a count
-      // and the runtime reads the count off the terminal objectives: one of the
-      // two met is "nine are out", both is "fourteen out", neither is a closed
-      // gate. A partial is a result the court reads aloud, not a soft failure
-      // and not a mission the player is asked to replay.
+      // §8 counts met rows, not arrivals in order. Either tender can get out first.
       terminal: true,
-      predicate: { kind: 'extract', role: 'tender', region: 'concourse', count: 1 },
+      predicate: {
+        kind: 'extract',
+        role: 'tender',
+        callsign: TENDER_ONE,
+        region: 'concourse',
+        count: 1,
+      },
     },
     {
       id: 'tender-two',
@@ -619,7 +625,13 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       // fourteen out, and the mission closes the moment it is — the court does
       // not keep sitting once everybody is out.
       terminal: true,
-      predicate: { kind: 'extract', role: 'tender', region: 'concourse', count: 2 },
+      predicate: {
+        kind: 'extract',
+        role: 'tender',
+        callsign: TENDER_TWO,
+        region: 'concourse',
+        count: 1,
+      },
     },
   ],
 
@@ -759,6 +771,14 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
     },
     { atTick: T(4), kind: 'move', tag: 'commune-2', x: 2220, y: 2840, note: '' },
     { atTick: T(4), kind: 'move', tag: 'commune-3', x: 2220, y: 2420, note: '' },
+    {
+      atTick: T(4),
+      kind: 'say',
+      speaker: 'Arbiter Mosk Halloran',
+      voice: 'court',
+      text: 'The court has asked for a name. If the contact log gives only a bearing, whose name can the flight sign for?',
+      note: 'Ask what a bearing proves without promising the flight has heard one.',
+    },
 
     // 06:20 — Kalliso arrives from the north-west, states her position, holds.
     //

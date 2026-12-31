@@ -132,6 +132,7 @@ interface DriveOptions {
   ticks: number;
   /** Order the tenders north, and the flight onto station around them. */
   escort: boolean;
+  onlyTender?: 0 | 1;
   /** Order the ascent as well. False plays §9's run north without the climb. */
   climb: boolean;
   /** Seconds at which to keep a copy of the player's own snapshot. */
@@ -173,6 +174,7 @@ function drive(options: DriveOptions): Run {
     if (options.escort && last !== null && tick % REISSUE_TICKS === 0) {
       const escorts = escortsIn(last);
       for (const [index, tender] of tendersIn(last).entries()) {
+        if (options.onlyTender !== undefined && index !== options.onlyTender) continue;
         // Advance along the route as each waypoint is reached, exactly as a
         // player clicking their way through the lock would.
         let at = leg.get(tender.id) ?? 0;
@@ -275,6 +277,31 @@ describe('the court adjourns, and reads the count it was left with', () => {
       'neither tender was moved, so neither reading is met'
     );
   });
+
+  for (const onlyTender of [1, 0] as const) {
+    const rescued = onlyTender === 0 ? 'Tender One' : 'Tender Two';
+    it(`credits only ${rescued} in Orders and at the close when it alone gets out`, () => {
+      const run = drive({ ticks: SIM.TICK_HZ * 21 * 60, escort: true, climb: true, onlyTender });
+      const over = run.match.missionOver;
+      assert.ok(over);
+      assert.equal(over.outcome, MissionOutcome.Partial);
+      assert.match(over.epilogue, /^One tender is through\./);
+      const arrivals = run.views.filter((view) =>
+        view.objectives.some(
+          (row) => row.id.startsWith('tender') && row.status === ObjectiveStatus.Met
+        )
+      );
+      assert.ok(arrivals.length > 0);
+      for (const { objectives } of [...arrivals, over]) {
+        const met = objectives.filter(
+          (row) => row.id.startsWith('tender') && row.status === ObjectiveStatus.Met
+        );
+        assert.equal(met.length, 1);
+        assert.ok(met[0]!.text.startsWith(rescued), met[0]!.text);
+      }
+      assert.equal(tendersIn(run.last)[onlyTender]?.callsign, rescued);
+    });
+  }
 
   it('reads fourteen out when the flight escorts both loads up the climb', () => {
     // §8's first row, and the mission's single decision made the easy way: four
@@ -794,8 +821,8 @@ describe('the four voices in the water', () => {
   });
 });
 
-describe('the court, in the opening window', () => {
-  it('reads four lines into the record between 00:20 and 02:40', () => {
+describe('the court, in the opening window and at the change of watch', () => {
+  it('keeps the four opening lines and asks what a bearing proves at 04:00', () => {
     // §9's guidance beats and §12's authored text for them. The window is
     // §10's first lesson — a ceiling, a meter and a flight — and #720 is the
     // report that a player handed a meter does not work out that it is theirs.
@@ -823,7 +850,10 @@ describe('the court, in the opening window', () => {
       { atS: 60, ...halloran },
       { atS: 110, ...halloran },
       { atS: 160, ...halloran },
+      { atS: 240, ...halloran },
     ]);
+    const question = run.lines.find((line) => Math.round(line.tick / SIM.TICK_HZ) === 240);
+    assert.match(question!.text, /bearing.*\?/i);
   });
 
   it('binds every figure the window says aloud to the constant it comes from', () => {
@@ -1026,9 +1056,9 @@ describe('the court, in the opening window', () => {
     // exactly how doc-first quietly inverts, and no gate would say a word.
     //
     // Reading the doc from a test is an idiom this suite already has
-    // (`missionSafety.test.ts` does it with `readFileSync`). The four block
+    // (`missionSafety.test.ts` does it with `readFileSync`). The block
     // quotes under §12's "The court, in the opening window" are pulled in
-    // order and held to the four court beats' `text`, character for character.
+    // order and held to the court beats' `text`, character for character.
     const doc = readFileSync(
       new URL('../../../docs/mission-sorrowgate.md', import.meta.url),
       'utf8'
@@ -1047,8 +1077,8 @@ describe('the court, in the opening window', () => {
     const authored = PROLOGUE_SORROWGATE.beats
       .filter((beat) => beat.kind === 'say' && beat.voice === 'court')
       .map((beat) => (beat as { text: string }).text);
-    assert.equal(authored.length, 4, 'the literal no longer carries four court lines');
-    // No slice: a fifth line authored in §12 with no beat behind it is the
+    assert.equal(authored.length, 5, 'the four opening lines and the listening question');
+    // No slice: an extra line authored in §12 with no beat behind it is the
     // drift the doc-first rule makes *likely*, and slicing to the literal's
     // length is precisely the blindness that would hide it.
     assert.deepEqual(
@@ -1058,7 +1088,7 @@ describe('the court, in the opening window', () => {
     );
   });
 
-  it('is not a gate — stripping all four changes nothing but the log', () => {
+  it('is not a gate — stripping the guidance changes nothing but the log', () => {
     // §9: "Guidance that can be failed is a tutorial, and this is not one",
     // and the issue's seventh criterion. Asserting that the beats are `say`
     // would only restate the literal; this drives the mission twice, once
@@ -1069,7 +1099,7 @@ describe('the court, in the opening window', () => {
     // has no simulation effect. The other half of the criterion — that a
     // player who ignores every line can still **finish** — is held by "reads
     // fourteen out when the flight escorts both loads up the climb" above,
-    // which completes with all four lines present and obeys none of them. If any objective, the outcome, the minute it
+    // which completes with all lines present and obeys none of them. If any objective, the outcome, the minute it
     // closed on or the epilogue moved, guidance would be load-bearing.
     const stripped = {
       ...PROLOGUE_SORROWGATE,
@@ -1079,8 +1109,8 @@ describe('the court, in the opening window', () => {
     };
     assert.equal(
       PROLOGUE_SORROWGATE.beats.length - stripped.beats.length,
-      4,
-      'the derivative did not remove the four lines it exists to remove'
+      5,
+      'the derivative did not remove all the guidance'
     );
     const map = missionMapById(PROLOGUE_SORROWGATE.mapId)!;
     const match = new Match(map, { mission: stripped, fauna: false, seed: SEED });
