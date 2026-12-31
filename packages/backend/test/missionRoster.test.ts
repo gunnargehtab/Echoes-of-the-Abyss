@@ -25,7 +25,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { MissionOutcome, SIM, spentGloss, type EchoSnapshot } from '@echoes/shared';
+import {
+  MissionOutcome,
+  SIM,
+  spentGloss,
+  type EchoSnapshot,
+  type SpentGloss,
+} from '@echoes/shared';
 import { Health } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
@@ -419,7 +425,7 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
             assert.equal(picked, undefined, `${where}: a whole party reads the authored gloss`);
             continue;
           }
-          const row = rows.find((r) => r.gloss === picked);
+          const row: SpentGloss | undefined = rows.find((r) => r.gloss === picked);
           assert.deepEqual([...(row?.spent ?? [])].sort(), lost, where);
         }
       }
