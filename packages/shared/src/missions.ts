@@ -445,12 +445,11 @@ export const PROLOGUE_SORROWGATE_HEADER: MissionHeader = {
   lengthBandS: [1080, 1260],
   orders: [
     {
-      gloss: 'Hold under the arch until it falls, then go to the two Harvester hulls: the tenders.',
+      gloss: 'Select one of your 4 Light Scouts and listen under the arch until it falls.',
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss:
-        'Keep every escort under SIG 20 — the reading in the orders panel’s header. Diving goes over.',
+      gloss: 'Keep scouts under SIG 20 in Orders (dives go over); the top bar includes tenders.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },

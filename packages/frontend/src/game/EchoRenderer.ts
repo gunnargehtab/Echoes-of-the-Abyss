@@ -8632,7 +8632,7 @@ export class EchoRenderer {
             event.idleReason === HarvestIdleReason.NoDepot ? 'idle — no yard' : 'idle — mined out'
           );
           break;
-        case SelfEventKind.WentLoud:
+        case SelfEventKind.WentLoud: {
           // The other half of §3's sentence, which the meter's flash had been
           // carrying alone: "the meter flashes once and the contact log
           // records it". The flash says *something* crossed; the row says
@@ -8644,8 +8644,17 @@ export class EchoRenderer {
           // under a louder one never moves it, and a client-side edge detector
           // would have written one row for the fleet instead of one per hull —
           // and named whichever hull happened to be the maximum.
-          this.emitOwnForceEvent(snapshot.tick, event.unitId, 'went loud');
+          // The court's stripped scouts can only cross the red stop by diving.
+          const scoutDive =
+            this.atSorrowgate &&
+            this.units.some((u) => u.id === event.unitId && u.kind === UnitKind.LightScout);
+          this.emitOwnForceEvent(
+            snapshot.tick,
+            event.unitId,
+            scoutDive ? 'went loud — diving' : 'went loud'
+          );
           break;
+        }
         case SelfEventKind.Lost: {
           const { loss } = event;
           if (loss === undefined) break;
@@ -8672,12 +8681,16 @@ export class EchoRenderer {
     // §11's half of the Sounder's call, and as bare as the call is: no bearing, so the
     // detail column says there is none to be had, no focus, and no name for it.
     if (snapshot.sounderCall === true) {
+      // Follow the open order, not a client timer or a count of calls heard before a reconnect.
+      const holding = this.atSorrowgate && this.missionMarks.some((mark) => mark.id === 'arch');
       this.callbacks.onContactEvent({
         id: `own:${this.ownRowSeq++}`,
         tick: snapshot.tick,
         tier: ResolutionTier.Silent,
         fresh: true,
-        label: 'something is coming — get clear',
+        label: holding
+          ? 'something is coming — hold at the arch'
+          : 'something is coming — get clear',
       });
     }
 
@@ -9217,7 +9230,10 @@ export class EchoRenderer {
       tick,
       tier: ResolutionTier.Silent,
       fresh: true,
-      label: exposureRow(tier),
+      label:
+        this.atSorrowgate && tier === ResolutionTier.Track
+          ? 'they have you tracked — even quiet hulls can be heard'
+          : exposureRow(tier),
       exposure: true,
     });
   }
@@ -15113,6 +15129,7 @@ export class EchoRenderer {
       `${this.selected.size} selected  ·  ` +
         this.unlockedHints([
           'RMB move (SHIFT queue)',
+          ...(this.atSorrowgate ? ['Following the floor down is a loud dive'] : []),
           'L+R drag depth',
           // The `W` handler refuses on `weapons`, so the bar asks the same.
           ['weapons', `${this.keyHint('attackMove')} attack-move`],

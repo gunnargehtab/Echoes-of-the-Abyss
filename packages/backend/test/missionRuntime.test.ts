@@ -43,6 +43,7 @@ import {
   MissionOutcome,
   ObjectiveStatus,
   ResolutionTier,
+  SelfEventKind,
   SIM,
   UNIT_STATS,
   UnitKind,
@@ -118,6 +119,7 @@ interface Run {
   last: EchoSnapshot;
   /** Every line the room would have sent, in the order the beats spoke them. */
   lines: MissionLine[];
+  firstExposureTick?: number;
   /** Snapshots at the sampled ticks, keyed by the second they landed on. */
   sampled: Map<number, EchoSnapshot>;
   /** The loudest a tender and the loudest an escort ever were, over the run. */
@@ -152,6 +154,7 @@ function drive(options: DriveOptions): Run {
   const match = missionMatch();
   const views: MissionView[] = [];
   const lines: MissionLine[] = [];
+  let firstExposureTick: number | undefined;
   const sampled = new Map<number, EchoSnapshot>();
   const wanted = new Set(options.sampleAtS ?? []);
   let last: EchoSnapshot | null = null;
@@ -165,6 +168,12 @@ function drive(options: DriveOptions): Run {
     const own = match.update(STEP_MS)?.get(PLAYER);
     if (own !== undefined) {
       last = own;
+      if (
+        firstExposureTick === undefined &&
+        own.selfEvents.some((event) => event.kind === SelfEventKind.Exposed)
+      ) {
+        firstExposureTick = own.tick;
+      }
       for (const tender of tendersIn(own)) peakTenderSig = Math.max(peakTenderSig, tender.sig);
       for (const escort of escortsIn(own)) peakEscortSig = Math.max(peakEscortSig, escort.sig);
       const second = Math.round(own.tick / SIM.TICK_HZ);
@@ -223,7 +232,17 @@ function drive(options: DriveOptions): Run {
   }
 
   assert.ok(last !== null, 'the mission produced no snapshot at all');
-  return { match, views, last, lines, sampled, peakTenderSig, peakEscortSig, refusedWhileHeld };
+  return {
+    match,
+    views,
+    last,
+    lines,
+    firstExposureTick,
+    sampled,
+    peakTenderSig,
+    peakEscortSig,
+    refusedWhileHeld,
+  };
 }
 
 /** The authored load time for the nth tender, in ticks. */
@@ -784,6 +803,16 @@ describe('a mission is not a fight somebody wins', () => {
 });
 
 describe('the four voices in the water', () => {
+  it('gives Drenn a second before the first exposure without moving the ping', () => {
+    const { lines, firstExposureTick } = passiveRun();
+    const drenn = lines.find((line) => line.voice === 'concern');
+    assert.ok(drenn && firstExposureTick !== undefined);
+    assert.equal(Math.floor(firstExposureTick / SIM.TICK_HZ), 9 * 60);
+    // The room sends the line after its snapshot, so the next Echo tick plays its hail.
+    const hail = drenn.tick + SIM.TICK_HZ / SIM.ECHO_HZ;
+    assert.equal(firstExposureTick - hail, SIM.TICK_HZ);
+  });
+
   it('arrive at the minutes §12 gives, each in its own register', () => {
     // docs/culture.md §6's register test, made mechanical: "take any line and
     // ask which faction could not have said it" — §12 answers that each of
@@ -813,7 +842,12 @@ describe('the four voices in the water', () => {
     // are the grid and those below, which is the register's plain hail.
     assert.deepEqual(inWater, [
       { atS: 6 * 60 + 20, speaker: 'Voice Ren Kalliso', voice: 'order', speakerId: 'kalliso' },
-      { atS: 9 * 60, speaker: 'Underwriter Sela Drenn', voice: 'concern', speakerId: 'the-grid' },
+      {
+        atS: 8 * 60 + 59,
+        speaker: 'Underwriter Sela Drenn',
+        voice: 'concern',
+        speakerId: 'the-grid',
+      },
       { atS: 9 * 60 + 20, speaker: 'Sende', voice: 'cohorts', speakerId: 'those-below' },
       { atS: 10 * 60 + 40, speaker: 'Warden Juno Teel', voice: 'plateaus', speakerId: 'teel' },
     ]);
@@ -1135,6 +1169,24 @@ describe('the court, in the opening window and at the change of watch', () => {
 });
 
 describe('the mission view is sent on change', () => {
+  it('hands the flight from listening to staging to the first load without an early destination', () => {
+    const { views } = passiveRun();
+    const at = (seconds: number) => views.filter((v) => v.tick <= seconds * SIM.TICK_HZ).at(-1)!;
+    const station = (seconds: number) =>
+      at(seconds).objectives.find((row) => row.id === 'station')!;
+    assert.match(station(639).gloss!, /Light Scout.*arch/);
+    const staging = station(641);
+    assert.equal(staging.status, ObjectiveStatus.Met);
+    assert.match(staging.gloss!, /Light Scout.*400 m.*Harvester.*T\+11:20/);
+    assert.equal(at(679).ears, undefined);
+    assert.equal(
+      at(679).markers.some((marker) => marker.id === 'concourse'),
+      false
+    );
+    assert.doesNotMatch(station(681).gloss!, /loads at/);
+    assert.equal(at(681).ears?.unitIds.length, 1);
+  });
+
   it('says nothing for twenty minutes rather than six thousand times', () => {
     // The view is rebuilt on every Echo tick and handed on only when it
     // differs from the last one drained. A twenty-minute mission resolves the

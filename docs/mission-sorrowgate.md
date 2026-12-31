@@ -252,6 +252,11 @@ be signed for, and there is exactly one instrument in the Rift that grades a con
 it is fired. She uses it. In her register that is not panic; it is diligence, and the record will
 show she logged it.
 
+She takes responsibility at 08:59 and transmits at 09:00. The second belongs to the
+decision: her name appears in the mission log and the concern's 600 ms hail finishes
+before the exposure strike. Nothing is heard early on the contact channel. A passive
+track from the opening is not this alarm, nor proof that the flight broke silence.
+
 [systems-echo.md](systems-echo.md) §5 delivers the verdict without anybody in the chamber being
 stupid: *bad players ping when they're nervous, which is how the Rift eats them.* Drenn was
 nervous, and being nervous is what diligence feels like from inside.
@@ -412,8 +417,9 @@ mission.
 | 04:00 | The delegations take station — Consortium east, Commune west. The Directorate observer was already here and does not move. Halloran asks what the flight can sign for on a bearing alone |
 | 06:20 | Kalliso arrives from the north-west, states her position, and holds — quiet, at an interval, and inaudible from the arch. She does not climb |
 | 06:20–09:00 | The exchange runs. The flight's job is to hold and listen. Kalliso flickers — nothing, then Tier 2 for a few seconds as she turns, then nothing again. She never climbs past Tier 2, so the flight never learns whose she is |
-| **09:00** | **Drenn pings.** SIG 95. Three seconds in which everything is exact, and the player is lit for the first time in the game |
-| 09:20 | **The calling voice** |
+| 08:59 | Drenn puts the emission on her own authority |
+| **09:00** | **Drenn pings.** SIG 95. Three seconds in which everything is exact, and the flight's first active exposure |
+| 09:20 | **The calling voice.** The flight still holds at the arch. The order to get clear belongs to the return at 14:30 |
 | **10:40** | **The transit.** The arch goes, and the court's array goes with it. The dome holds. The delegations scatter; not one of them engages, because nothing can. The service lock is now the only way out, and the flight is on its own ears from here |
 | 11:20 | Tender One is loaded |
 | 13:40 | Tender Two is loaded |
@@ -675,6 +681,7 @@ this: the Commune cannot command, the Consortium would price it, the Directorate
 the passive, and the Knights would be courteous about it.
 
 - *The flight holds at the arch. The flight stays under twenty.*
+- *The arch has fallen.* — the station once the watch ends
 - *The flight owes the court a silence.* — while in debt
 - *Tender One is loaded. Tender One does not move without ears.*
 - *Tender Two is loaded. The gate is open, and it will not be open twice.*
@@ -682,11 +689,12 @@ the passive, and the Knights would be courteous about it.
 
 They work as instructions inside the fiction, but none of them names a hull, an order or a
 place on the chart that a newcomer could find. So the objectives panel puts a plain gloss of one
-sentence beside each objective ([ui-ux.md](ui-ux.md) §10.5), and three of the glosses carry the
-escort (#1585). The station's says to hold under the arch until it falls, and that the two
-Harvester hulls are the tenders the flight goes to then: that covers the forty seconds between
-the transit and the first load. Each tender's says to order the tender and an escort within
-400 m to the Concourse together, which is the one order that keeps them together (§8). A held
+sentence beside each objective ([ui-ux.md](ui-ux.md) §10.5). The station names the four
+Light Scouts the player can move. At the fall, the same row records the end of the watch
+and tells the player what the forty seconds before the first load are for: move the scouts,
+not the Harvesters. Once Tender One loads, its own row takes over. Each tender's row says
+to order the tender and an escort within 400 m to the Concourse together, which is the one
+order that keeps them together (§8). A held
 tender refuses an order, and once its hold lifts it still waits for one. The tender rows are the
 panel's route to the Concourse: each sends the camera there.
 
@@ -712,7 +720,7 @@ since the arch fell.* The station row also counts down to the transit
 > take no part. If the court would rather I were elsewhere, the court has only to say so, and I
 > am elsewhere within the tide.
 
-**Underwriter Sela Drenn, at 09:00**
+**Underwriter Sela Drenn, at 08:59**
 
 > There is an unquantified contact on my approach and I am being asked to sign for fourteen
 > people. I do not sign for an exposure I cannot grade. One emission. Log it as taken on my
@@ -823,8 +831,10 @@ does the readings (#1883):
 
 | Row | Gloss |
 | --- | --- |
-| `station` | Hold under the arch until it falls, then go to the two Harvester hulls: the tenders. |
-| `silence` | Keep every escort under SIG 20 — the reading in the orders panel’s header. Diving goes over. |
+| `station` | Select one of your 4 Light Scouts and listen under the arch until it falls. |
+| `station`, from the fall | Move a Light Scout within 400 m of each Harvester; Tender One loads at T+11:20. |
+| `station`, from the first load | The service lock is the only way north. |
+| `silence` | Keep scouts under SIG 20 in Orders (dives go over); the top bar includes tenders. |
 | `silence`, while the debt runs | An escort dived — following the floor down is a dive. The debt pays itself off. |
 | `tender-one` | Order Tender One and an escort within 400 m to the Concourse together, through the service lock. |
 | `tender-two` | The same for Tender Two: order it and an escort within 400 m to the Concourse together, through the service lock. |
@@ -859,7 +869,7 @@ not.
 | The arch and the Concourse named on the chart, and the station's countdown | Implemented (#1611) — two named markers, drawn while a row that names them is open, and the station row counting down to 10:40 ([ui-ux.md](ui-ux.md) §10.5) |
 | The way north: the flight keeping the freight's pace, a tender's ears on the chart, the service lock named | Implemented (#1594) — a hull sent in one move with a tender takes the tender's speed while that order stands; each tender's 400 m ring is drawn from its load, cyan while escorted and magenta while held; the lock is a named marker each tender row names as its way |
 | The court's four lines in the opening window | **Built** (#726) — four `say` beats at 00:20, 01:00, 01:50 and 02:40, authored in §12 and transcribed by the literal, in the court's register and signed by Halloran, who until now spoke only in the briefing. They name no control, for the two reasons §9 gives, and they are `say` beats and nothing else, so no objective and no conditional beat keys on one. `missionRuntime.test.ts` plays the mission and asserts all four arrive at their minute, that the four in the water still arrive at theirs, and that a run which ignores every one of them still resolves on §8's terms |
-| The four voices in the water | **Built** (#381) — the `say` beat carries speaker and line to the mission log beside the orders panel at the times §12 gives, and the mix now hails each on the speech bus [audio-direction.md](audio-direction.md) §13 owns: 600 ms of signature in the speaker's register's material, then a murmur bed for the reading. The four are four registers by construction — Kalliso in the Order's note at 06:20, Drenn in the concern's beat at 09:00, Sende in the cohorts' ticks at 09:20, Teel in the plateaus' breath at 10:40 — and `missionRuntime.test.ts` plays the mission and asserts they arrive as four different voices. Under the silence order the hail whispers (−6 dB, the top octave gone, the bed half as long) and never mutes; the log stays the caption, so a player with their eyes on the water now hears that somebody spoke and which of the four it was. Under the cast (#403) Kalliso and Teel are signed — the Order's own note at a soldier's pace, and the warden's breath — and Drenn and Sende, who have no entry in [characters.md](characters.md), speak as the grid and as those below: still four registers, and now four speakers |
+| The four voices in the water | **Built** (#381) — the `say` beat carries speaker and line to the mission log beside the orders panel at the times §12 gives, and the mix now hails each on the speech bus [audio-direction.md](audio-direction.md) §13 owns: 600 ms of signature in the speaker's register's material, then a murmur bed for the reading. The four are four registers by construction — Kalliso in the Order's note at 06:20, Drenn in the concern's beat at 08:59, Sende in the cohorts' ticks at 09:20, Teel in the plateaus' breath at 10:40 — and `missionRuntime.test.ts` plays the mission and asserts they arrive as four different voices. Under the silence order the hail whispers (−6 dB, the top octave gone, the bed half as long) and never mutes; the log stays the caption, so a player with their eyes on the water now hears that somebody spoke and which of the four it was. Under the cast (#403) Kalliso and Teel are signed — the Order's own note at a soldier's pace, and the warden's breath — and Drenn and Sende, who have no entry in [characters.md](characters.md), speak as the grid and as those below: still four registers, and now four speakers |
 | Ghost markers as a taught system | **Not taught here, and [campaign.md](campaign.md) §3 now says so.** §10's fourth beat was written for a fading twenty-second trail; measured, the colossus holds Tier 4 from 09:00 to the adjournment in every drive — passive, escorted, and escorted-with-the-climb — because SIG 100 through PF 1.6 stays four times over threshold even across the thermocline. §10 row 4 has been rewritten to what the phase does teach. Whether the lesson moves to another mission or the colossus is made quieter is a campaign-level decision, not this document's |
 | The wounded dome's complaint, 19:00 to the close | **Built** (#2232) — three `complaint` beats twenty seconds apart, voiced by the mix and printed in the orders panel. `missionRuntime.test.ts` plays the mission and asserts each at its time and none after the close |
 | Mid-match Coral Ruins state change | Built, and spent by three other missions; not relied on here ([environments.md](environments.md)) |
