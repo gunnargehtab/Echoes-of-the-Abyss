@@ -1,6 +1,6 @@
 /**
  * The sound of a place Orders sends the player to — docs/ui-ux.md §10.5, "A place that
- * sounds is no target" (#2567), through the real renderer.
+ * sounds is no target" (#2567), and audio-direction.md §3's lock, through the real renderer.
  *
  * Baffle's yard is heard by its failing plant, an authored sound with no name of its own.
  * It was drawn as a hostile track with a hull bar on the middle of the ring the player is
@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Container, Graphics } from 'pixi.js';
 import { ResolutionTier, UnitKind, type Contact } from '@echoes/shared';
+import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { ContactLogEntry } from '../src/game/EchoRenderer.ts';
 import { TIER_STYLE, UI } from '../src/game/palette.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
@@ -144,5 +145,23 @@ describe('a place that sounds is no target (#2567)', () => {
       const [named, control] = onScope;
       assert.equal(control! - named!, 2, 'the disc and its rim leave the tier ink on the scope');
     }
+  });
+
+  it('is never acquired, by the tone any more than by the brackets', async () => {
+    const locked = async (over: Partial<Contact>): Promise<boolean> => {
+      const { world } = await heard(over);
+      try {
+        const told = world.log.calls
+          .filter((call) => call.name === 'onContactAudio')
+          .flatMap((call) => (call.args[0] as ContactAudioFrame).entries)
+          .filter((entry) => entry.id === ID);
+        assert.ok(told.length > 0, 'the premise: the mix is told of it');
+        return told.some((entry) => entry.lockInS !== undefined);
+      } finally {
+        world.teardown();
+      }
+    };
+    assert.equal(await locked({ place: YARD }), false);
+    assert.equal(await locked({}), true, 'the control: the same track with no name is');
   });
 });

@@ -310,7 +310,9 @@ the Works Yard's 500 m depth holds, so every point of it is water the pour runs 
 Two of the three are heard as well as marked: the breach alarm is *Sector Vayle's frame*, and the
 complaint up the throat is *The root aperture*. Each marker names its sound, so once it is
 classified the contact reads as the place, and an order given there is a move and never a shot
-([ui-ux.md](ui-ux.md) §10.5, #2567).
+([ui-ux.md](ui-ux.md) §10.5, #2567). The complaint comes from the throat, 50 m north of the ground
+the seal counts on, so its mark stands just outside the root's ring. The ring is where the casting
+seals, and the mark is only what is heard.
 
 ---
 

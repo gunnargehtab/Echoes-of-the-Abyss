@@ -8466,7 +8466,8 @@ export class EchoRenderer {
       // it is known which of them a ping found.
       const held = previous?.trackTick ?? null;
       const tracked = contact.tier >= ResolutionTier.Track;
-      // Brackets and a tone say a hull can be shot at exactly, and a place cannot (#2567).
+      // Brackets and a tone say a hull can be shot at exactly, and a place cannot
+      // (docs/audio-direction.md §3, #2567).
       const lockable = tracked && contact.place === undefined;
       if (lockable && (held === null || snapshot.tick - held > REACQUIRE_S * SIM.TICK_HZ)) {
         acquired.push(contact.id);

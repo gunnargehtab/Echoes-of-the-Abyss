@@ -82,10 +82,13 @@ export function rescueHint(
  * Baffle's convoy, where the one Harvester is the plant and every Cruiser and
  * Corvette an escort (docs/mission-baffle.md §8, #2568).
  *
- * A hull on a plain move does not fire back (docs/ui-ux.md §9), and the line
- * used to offer the convoy nothing else, so it says which order does what
- * before either is given. `engage` is the key the attack-move is on, and
- * `standing` the clauses that send nobody anywhere.
+ * A hull on a plain move does not fire back (docs/systems-combat.md §4), and the
+ * line used to offer the convoy nothing else, so it says which order does what
+ * before either is given. With the plant in hand the attack-move comes first and
+ * says who it is for: the bar is trimmed from its end on a narrow screen, and an
+ * attack-move given to all four sends the plant into the fight with them.
+ * `engage` is the key the attack-move is on, and `standing` the clauses that
+ * send nobody anywhere.
  */
 export function convoyHint(
   selection: readonly OwnUnit[],
@@ -115,7 +118,7 @@ export function convoyHint(
     (unit) => escort(unit) && Math.hypot(unit.x - plant.x, unit.y - plant.y) <= ears.radiusM
   );
   if (!covered) return `Plant  ·  Shift-click a Cruiser or Corvette ${near}`;
-  return `Plant + escort  ·  RMB moves them together, guns quiet  ·  Escorts first: ${engage}, then click, to advance and fight`;
+  return `Plant + escort  ·  Escorts first: select them alone, ${engage}, then click  ·  RMB moves all together, no return fire`;
 }
 
 /**

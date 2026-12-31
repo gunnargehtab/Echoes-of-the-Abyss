@@ -6,7 +6,8 @@ on it.
 
 ![Before: the click on the yard is an attack, drawn as a hostile with a hull bar](shotyard.jpg)
 
-Scripted Chromium, 1280 × 720, master 0 %, 31 December 2026. Base `e9337b7a7`. Fresh storage:
+Scripted Chromium, 1280 × 720, master 0 %, 31 December 2026. The frames before are `main` at
+`e9337b7a7`. The frames after are this fix with `main` at `44eb58ee0` merged in. Fresh storage:
 the prologue, Asset Recovery and Shift Change were earned again from Title, to the state
 [Shift Change](../issue-2553/README.md) left. No debug camera, save edits or privileged
 orders. A session-only clock held the server between decisions and ran waits faster. Every
@@ -28,8 +29,9 @@ This is an automated playthrough, not a human playtest.
 | 14:50 | The plant in, two escorts 1 km behind | [Complete, at cost](straggler.jpg), with nobody lost. The order never said the count would not wait |
 
 `packages/backend` agrees on seeds 7, 41 and 755187885. A plain move into the first lay-by loses
-the Cruiser, a Corvette and the plant; ENGAGE loses nobody. A hull under way does not fire back.
-That is the [rule](../../ui-ux.md#9-selection-orders-controls), and nothing in the mission said so.
+the Cruiser and the plant, and at some clicks a Corvette too. ENGAGE there loses nobody. A hull
+under way does not fire back. No document said that; it is
+[a rule](../../systems-combat.md#4-guns--the-floor) now, and the mission says it.
 
 ## What changed
 
@@ -40,8 +42,8 @@ Words, the chart, and what one click means. No hull, gun, clock, beat or detecti
 - Orders and the hint bar send the escorts first, on ENGAGE. The plant follows.
 - The chart names the next station and rings its 400 m of quiet water. At the
   [south station](southstation.jpg) that ring crosses the plant's own 450 m one, in the same ink.
-- The yard's sound is *The Deep Yard* once classified. A click there is
-  [a move for every hull](yardafter.jpg), and it is not drawn as a target.
+- The yard's sound is *The Deep Yard* once classified, in the ring's cyan where the watch is red.
+  [A click there](yardafter.jpg) moved all four hulls, and nobody fired at it.
 - A held plant says whether its [route goes on](heldroute.jpg) or the
   [order must be given again](heldnoroute.jpg).
 - The column's order says the plant's arrival ends the mission.
@@ -50,13 +52,19 @@ Tolerance had the same trap on two markers. They are named too. That mission is 
 
 ## Replay
 
-Seed `3999453060`, doing only what Orders, the hint and the chart said. First watch down by 00:20,
-second by 02:46, no hull lost. Two slips, both from ordering the plant before an escort was within
-450 m; the hint said so each time. [All four berthed at 06:28](result.jpg), three of three. The
-Record kept the reading through a reload, and Exposure's briefing opened.
+**By the order**, seed `354026128`. First watch down by 00:30, second by 02:46, no hull lost. The
+plant then waited alone at the north station until 06:03, held, because my click had missed its
+escort. [All four berthed at 10:07](result.jpg), three of three. The Record kept the reading
+through a reload, and Exposure's briefing opened.
 
-An earlier joint move put the plant over the line with its escorts 70 to 215 m behind, and the
-column was entered at cost. The order warns of it now. The count itself is unchanged.
+**Against it**, seed `1400773091`: all four on one plain move from the south station, with the
+second watch alive. I stopped them after 3 s. The plant and a Corvette were gone 6 s later. The
+hint had said *no return fire*.
+
+Two things still take care. A hurt Corvette outruns the Cruiser on ENGAGE and can die alone at the
+second watch (seed `1809166703`). And a plant sent in beside its last escort can cross the line
+first, by 77 m on seed `3893332225`: the column is then entered at cost with nobody lost. The order
+warns of that one now. Neither the count nor the fight was changed.
 
 ## What still needs ears
 

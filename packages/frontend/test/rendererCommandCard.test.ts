@@ -1293,7 +1293,7 @@ describe('the Sorrowgate rescue on the hint line', () => {
 /**
  * Baffle's convoy (docs/mission-baffle.md §8, #2568). The line used to say only "RMB to
  * move together", and a hull on a plain move does not fire back: that order into the first
- * watch loses the flagship, a Corvette and the plant.
+ * watch loses the flagship and the plant.
  */
 describe('Baffle’s convoy on the hint line (#2568)', () => {
   async function convoy() {
@@ -1350,8 +1350,12 @@ describe('Baffle’s convoy on the hint line (#2568)', () => {
       selectHull(world, plant);
       assert.match(hint(), /Shift-click a Cruiser or Corvette within 450 m/);
       selectHull(world, gun, true);
-      assert.match(hint(), /RMB moves them together, guns quiet/);
-      assert.match(hint(), /Escorts first: W, then click/);
+      // In this order: a narrow bar is trimmed from its end, and what is left must not be
+      // the move that loses the plant. The attack-move is for the escorts by themselves.
+      assert.match(
+        hint(),
+        /Escorts first: select them alone, W, then click {2}· {2}RMB moves all together, no return fire$/
+      );
     } finally {
       world.teardown();
     }

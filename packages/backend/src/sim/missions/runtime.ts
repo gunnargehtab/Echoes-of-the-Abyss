@@ -633,7 +633,8 @@ export class MissionRuntime {
         const place = this.definition.markers.find((marker) => marker.sound === emitter.tag)?.name;
         // Seated on the party's slot so the Echo Layer resolves it per
         // observer like everything audible; classification names nothing
-        // because there is nothing there to name (see `MissionEmitter`).
+        // because there is nothing there to name (see `MissionEmitter`), but
+        // for the place whose marker calls this sound its own.
         const eid = spawnEmitter(world, {
           slot: party.slot,
           faction: party.faction,

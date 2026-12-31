@@ -124,13 +124,13 @@ const words = (name: string): string[] =>
 const atWordBoundary = (name: string): RegExp =>
   new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
 
-/** Every tag a mission places in the water, unit and structure alike. */
 /** Every place on the way a row may name, in any of its readings (docs/ui-ux.md §10.5). */
 const waysOf = (objective: MissionObjective): string[] =>
   [objective.viaMarkerId, ...(objective.states ?? []).map((state) => state.viaMarkerId)].filter(
     (id): id is string => id !== undefined
   );
 
+/** Every tag a mission places in the water, unit and structure alike. */
 function authoredTags(mission: MissionDefinition): Set<string> {
   const tags = new Set<string>();
   for (const party of mission.parties) {
@@ -1075,8 +1075,8 @@ describe('the objectives', () => {
     // and "move here" opened fire on the people the writ was for.
     //
     // The rule: a sound of the player's own navy, in reach of a click inside a ring that a
-    // mission sends armed hulls to, is named by that ring's marker. A mission that locks
-    // weapons is exempt, since its right click is a move already.
+    // mission sends armed hulls to, is named by a marker of that mission's. A mission that
+    // locks weapons is exempt, since its right click is a move already.
     const CLICK_REACH_M = 160;
     let named = 0;
     for (const mission of MISSIONS) {
@@ -1096,6 +1096,14 @@ describe('the objectives', () => {
           voice.faction,
           mission.playerFaction,
           `${mission.id}: "${marker.id}" would name another navy's sound a friend`
+        );
+        // The contact is named the moment it is classified, whatever the panel shows by then,
+        // so a place still to be revealed would be given away by its own noise.
+        assert.ok(
+          mission.objectives.some(
+            (objective) => objective.markerId === marker.id && objective.revealAtTick === undefined
+          ),
+          `${mission.id}: "${marker.id}" could be named by its sound before any order names it`
         );
       }
       if (!armed || mission.locks.some((lock) => lock.ability === 'weapons')) continue;
@@ -2063,8 +2071,10 @@ describe('the words a player reads', () => {
     //
     // Matched without a leading article and ignoring case, because a gloss
     // writes *the Concourse* mid-sentence and *the West Overhang and East
-    // Overhang* in a pair. Only the row's own `gloss` is held: an alternate
-    // reading may move on, as Standing Wave's held line sends the six north.
+    // Overhang* in a pair. The row's own `gloss` is held, and so is each other
+    // reading that names a way of its own, since the chart rings that place while
+    // it is in force. Any other reading may move on, as Standing Wave's held line
+    // sends the six north.
     for (const mission of MISSIONS) {
       const markers = new Map(mission.markers.map((marker) => [marker.id, marker]));
       for (const objective of mission.objectives) {

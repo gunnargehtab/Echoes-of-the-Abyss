@@ -721,7 +721,8 @@ export const Laying = defineComponent({
  * observer exactly like anything audible, and its Tier-3 classification names
  * *nothing*: no kind, no structure, no species, no faction. Audible, locatable,
  * and not a unit, as a property of the component signature rather than of any
- * new payload rule.
+ * new payload rule. The one thing it may give is the name of the `place` it is
+ * the voice of (docs/ui-ux.md §10.5, #2567).
  *
  * Acoustics derives its SIG from this pattern the way it derives every SIG
  * from what the thing is doing: `sig` through each on-window, zero between

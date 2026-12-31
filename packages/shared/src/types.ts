@@ -393,8 +393,9 @@ export interface Contact {
    * An authored sound is no hull, structure or creature, so classifying one
    * names nothing. The exception is a sound the mission says is the voice of a
    * place it sends the player to, such as Baffle's yard by its failing plant:
-   * that place is public, its name is on the chart already, and the player's
-   * own navy stands on it. It carries no `hp`, because it is nobody to shoot.
+   * the orders name that place from the first tick, and the player's own navy
+   * stands on it (`missions.test.ts` holds both). It carries no `hp`, because it
+   * is nobody to shoot.
    */
   place?: string;
   /** Only known at Tier 4 (track). */

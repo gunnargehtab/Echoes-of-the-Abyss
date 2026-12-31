@@ -285,14 +285,7 @@ describe('the escort hold pauses a route rather than cancelling it', () => {
   });
 });
 
-/**
- * docs/mission-sorrowgate.md §8, *the flight keeps the freight's pace when it is
- * sent with it* (#1594). A Light Scout runs at three times a Harvester's speed,
- * so a newcomer who selected the tender with its escort and sent both north
- * watched the escort leave the 400 m radius inside seconds and the tender stop
- * where it stood. Driven through `orderMoves`, the room's one call for one
- * click, and read from the player's own snapshot.
- */
+/** docs/ui-ux.md §10.5: the hold says which, so the hint can say what to do about it. */
 describe('a held tender says whether a route is waiting for its ears (#2568)', () => {
   // The two looked the same: a tender paused on its way and one whose order was refused
   // both read "existing route resumes", and only one of them had a route.
@@ -324,6 +317,14 @@ describe('a held tender says whether a route is waiting for its ears (#2568)', (
   });
 });
 
+/**
+ * docs/mission-sorrowgate.md §8, *the flight keeps the freight's pace when it is
+ * sent with it* (#1594). A Light Scout runs at three times a Harvester's speed,
+ * so a newcomer who selected the tender with its escort and sent both north
+ * watched the escort leave the 400 m radius inside seconds and the tender stop
+ * where it stood. Driven through `orderMoves`, the room's one call for one
+ * click, and read from the player's own snapshot.
+ */
 describe('a hull sent with a tender keeps its pace (#1594)', () => {
   /** North of the tender's seat and short of the arch, 600 m off. */
   const OUT = { x: 2420, y: 2300 };

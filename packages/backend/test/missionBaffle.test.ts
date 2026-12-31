@@ -29,6 +29,7 @@ import assert from 'node:assert/strict';
 
 import {
   Biome,
+  Faction,
   FaunaSpecies,
   FOURTH_CLOSURE_CONVOY,
   MissionOutcome,
@@ -268,22 +269,30 @@ describe('the Deep Yard is where the writ goes, and nobody to shoot (#2567)', ()
   });
 
   it('is an unnamed return below Classification, like anybody else', () => {
-    // Without the stations nothing of the convoy's is near enough to classify the beat.
-    const deaf: MissionDefinition = {
+    // The plant's beat is the one sound left: no picket in the road, no station to hear it with.
+    const alone: MissionDefinition = {
       ...LEDGER_BAFFLE,
-      parties: LEDGER_BAFFLE.parties.map((party) => ({ ...party, structures: [] })),
-      beats: LEDGER_BAFFLE.beats.filter((beat) => beat.kind !== 'lose'),
+      parties: LEDGER_BAFFLE.parties
+        .filter(({ faction }) => faction !== Faction.Directorate)
+        .map((party) => ({ ...party, structures: [] })),
+      beats: [],
     };
-    const { run } = convoy(deaf);
-    let heard = 0;
-    for (let s = 0; s < 20; s++) {
-      for (const contact of run(1).contacts) {
-        assert.ok(contact.tier < ResolutionTier.Classification, 'the premise: too far to classify');
-        assert.equal(contact.place, undefined, `named at tier ${contact.tier}`);
-        heard++;
-      }
+    for (const [y, tier] of [
+      [2600, ResolutionTier.Contact],
+      [3000, ResolutionTier.Bearing],
+    ] as const) {
+      const { run, escorts, plant } = convoy(alone);
+      for (const id of [...escorts, plant]) Position.y[id] = y;
+      run(1);
+      // Two whole periods of the beat, 2 s in 8.
+      const heard = Array.from({ length: 80 }, () => run(0.2).contacts).flat();
+      assert.deepEqual(
+        [...new Set(heard.map((contact) => contact.tier))],
+        [tier],
+        `the premise: from y ${y} the beat is heard at tier ${tier}, and nothing else is`
+      );
+      for (const { place } of heard) assert.equal(place, undefined, `named at tier ${tier}`);
     }
-    assert.ok(heard > 0, 'the control: something was heard');
   });
 });
 

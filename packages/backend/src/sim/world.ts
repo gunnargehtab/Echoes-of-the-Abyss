@@ -851,9 +851,10 @@ export interface SpawnEmitterOptions {
  * The ordnance shape, for the ordnance reason: Position, Acoustic, Owner and
  * Health and nothing else a hull would have, so movement, combat stats,
  * production and separation never see it — and the Echo Layer's contact
- * assembly, unchanged, classifies it as *nothing*. A Tier-3 resolution carries
- * position and depth and no kind, structure, species or faction: the water
- * says only that something in it is striking iron.
+ * assembly classifies it as *nothing*. A Tier-3 resolution carries position and
+ * depth and no kind, structure, species or faction: the water says only that
+ * something in it is striking iron. One with a `place` is told by that name
+ * there, and by nothing else (docs/ui-ux.md §10.5, #2567).
  *
  * `Acoustic.hyd` stays zero for `spawnOrdnance`'s reason — an emitter never
  * adds a contact to anybody's picture. `Acoustic.sig` starts at zero and is

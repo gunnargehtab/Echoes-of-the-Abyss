@@ -210,6 +210,7 @@ export interface MissionStructure {
  * holds the literal to that). Its classification names nothing: a Tier-3
  * contact on the taps carries position and depth, no kind and no faction,
  * because the entity behind it is none of the things classification can name.
+ * One that a marker calls its own (`AuthoredMarker.sound`) reads as that place.
  *
  * The pattern is ticks, like every beat time: `sig` for `onTicks` at the top
  * of every `periodTicks`, forever — until silenced, or until the authored hp

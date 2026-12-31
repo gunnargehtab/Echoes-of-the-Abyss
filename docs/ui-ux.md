@@ -694,7 +694,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Left click | Select nearest own unit; `Shift` adds, `Ctrl` subtracts |
 | Left drag | Box select own units; `Shift` adds, `Ctrl` subtracts |
 | Double click | Select every visible unit of that class (`Alt`-click does the same). It also glides to the hull clicked and follows it, until a pan or a focus step lets go ([free-camera.md](free-camera.md) §4, "The camera's feel") |
-| Right click | Context order — move, attack a contact, or work a field — given on release. None on the console, the scope included (below). A move lands at a depth as well as a place (below). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
+| Right click | Context order — move, attack a contact, or work a field — given on release. None on the console, the scope included (below). A move lands at a depth as well as a place (below), and a hull on one does not stop to fight or fire back ([systems-combat.md](systems-combat.md) §4). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
 | `Shift` + right click | Queue the order behind the unit's current plan |
 | Right drag | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #2370**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above |
 | `W`, then click | Attack-move: go there, and stop to fight whatever is met on the way, then carry on. The one order that advances a force into water it cannot hear — which is most of it. `Esc` disarms; `Shift` + click queues it |
@@ -1437,11 +1437,13 @@ something new, and a log role would re-announce the whole panel every time a cou
   ([systems-echo.md](systems-echo.md) §4), and it was drawn as a hostile track with a hull bar on
   the middle of the ring. A right click within 160 m of it was an attack, so *go there* shot the
   people the writ was for. Now the marker names the sound that is its own. From Classification,
-  and no sooner, the log and the mark give the place's name, in the ring's cyan and with no hull
-  to read, and a click on it is a click on the water: every hull in hand moves there, and no
-  torpedo is launched at it. Only a sound of the player's own navy may be named so;
-  `missions.test.ts` holds that every such sound in reach of a ring that armed hulls are sent to
-  is. Any other authored sound stays the unnamed contact it was.
+  and no sooner, the log gives the place's name. Its mark, in the world and on the scope, is in the
+  ring's cyan with no hull to read, and no brackets ever close on it (§11). The log's tier word
+  keeps the tier's ink, since a place is heard no better or worse than anything else. A click on it
+  is a click on the water: every hull in hand moves there, and no torpedo is launched at it. Only a
+  sound of the player's own navy may be named so, by a marker the orders name from the start;
+  `missions.test.ts` holds both, and that every such sound in reach of a ring that armed hulls are
+  sent to is named. Any other authored sound stays the unnamed contact it was.
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
@@ -1754,7 +1756,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | Tier-2 wash, panned at partial authority | Blurred blob at the reported position; log row carries bearing and approximate range |
 | Tier-3 voice half out from behind the water, and with §14's toggle on its faction drive signature | Faction-coloured mark with its glyph; log row names the faction and unit class |
 | Tier-4 voice with nothing in front of it | Resolved silhouette with heading; log row in threat colour |
-| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo, and a contact the water has lost by then gets neither (#2229). A hull that only the ping was hearing leaves the world view when the ping's three seconds are up, so one found past about 700 m takes the end of its brackets with it (§4, #1993) |
+| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo, and a contact the water has lost by then gets neither (#2229). A place's own sound gets neither at any range (§10.5, #2567). A hull that only the ping was hearing leaves the world view when the ping's three seconds are up, so one found past about 700 m takes the end of its brackets with it (§4, #1993) |
 | A first thump struck harder than the rest — a contact that has just arrived | The mark fading in and the log row for the detection; for one heard again after ten seconds, its marker back at full (below) |
 | That voice standing back once the contact is no longer news, and all of them coming forward when a hull goes quiet | The log row scrolling down under what came after it; that hull dimming, and `SILENT RUNNING – open` when it is all of them |
 | **A classified creature's voice quickening** — it has turned on something it heard | **Its hackles**: eight short strokes standing out round its dots for as long as it is after something ([map-visuals.md](map-visuals.md) §8), and a log row for the turn, `Draymaw roused — after a noise` (§10, #2235) |

@@ -118,9 +118,14 @@ carries one. This is the class the prototype already implements, and its rules s
   party: it loses the mark, and both sides fight as any two slots do. A corridor's bite, a
   creature's and the water's are not fire and wake nothing. Shooting a spared party is a
   decision the player makes, the way breaking silence is.
-- **A place's own sound is never offered as a target.** No gun acquires an authored sound (§11.5).
-  Where a mission names one as the voice of a place it sends the player to, the shell gives no
-  order to shoot it either: the click there is a move ([ui-ux.md](ui-ux.md) §10.5, #2567).
+- **A hull on a plain move holds its fire too.** It has somewhere to be, so it does not stop to
+  fight and does not fire back until it arrives. Its gun answers one thing on the way, a torpedo
+  coming in (§5). The order that fights on the way is the attack-move ([ui-ux.md](ui-ux.md) §9).
+- **A place's own sound is not offered as a target once it is classified.** No gun acquires an
+  authored sound (§11.5). Where a mission names one as the voice of a place it sends the player to,
+  the shell gives no order to shoot it from Tier 3 up: the click there is a move
+  ([ui-ux.md](ui-ux.md) §10.5, #2567). Below that it is a return like any other, and nothing says
+  whose it is.
 - **Every discharge is loud** (+25 kinetic / +10 energy) and lays battle-site residue at
   the target ([systems-echo.md](systems-echo.md) §7).
 
@@ -865,7 +870,7 @@ what exists or assumes what does not. The combat loop lives in
 
 | Doc concept | Prototype today | Implementation note |
 | --- | --- | --- |
-| Guns (§4) | **Implemented** | Hitscan with cooldown; chase on ordered targets, to the point the slot was shown (§7, #1247), auto-return-fire, silent hulls hold fire; every discharge spikes SIG and lays battle residue |
+| Guns (§4) | **Implemented** | Hitscan with cooldown; chase on ordered targets, to the point the slot was shown (§7, #1247), auto-return-fire but on a plain move, silent hulls hold fire; every discharge spikes SIG and lays battle residue |
 | Ordnance acoustics (§3) | **Implemented** | The `ORDNANCE` group in `packages/shared/src/constants.ts` carries the §3 table |
 | Torpedoes (§5) | **Implemented** | `Ordnance` entities with their own SIG; seekers run the standard propagation model in `sim/systems/ordnance.ts` |
 | Countermeasures (§5) | **Implemented** | Noisemaker decoys, and point defence as a target priority inside the terminal range in `sim/systems/combat.ts`; a mine astern falls out of §6's trigger set |
