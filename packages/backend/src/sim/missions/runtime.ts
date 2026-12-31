@@ -1220,6 +1220,8 @@ export class MissionRuntime {
         this.complaint = { level: beat.level, text: beat.text };
         return;
       case 'say': {
+        // A line the player has already made untrue is not spoken (types.ts, `unlessMet`).
+        if (beat.unlessMet !== undefined && this.isMetForNow(beat.unlessMet)) return;
         const voice = beat.voice ?? voiceOf(this.definition.playerFaction);
         this.lines.push({
           tick: world.tick,
@@ -2285,6 +2287,11 @@ export class MissionRuntime {
     }
   }
 
+  /** Whether that objective reads Met as of the last pass — for a sound and a line keyed on one. */
+  private isMetForNow(objectiveId: string): boolean {
+    return this.statuses.get(objectiveId) === ObjectiveStatus.Met;
+  }
+
   /**
    * Whether an authored emitter is sounding at all this tick — its window is
    * open and nothing diegetic has silenced it. The *pattern* inside that is
@@ -2292,6 +2299,12 @@ export class MissionRuntime {
    */
   private sounding(world: SimWorld, emitter: MissionEmitter): boolean {
     if (emitter.silencedByLift !== undefined && this.loadedLifts.has(emitter.silencedByLift)) {
+      return false;
+    }
+    if (
+      emitter.silencedByObjective !== undefined &&
+      this.isMetForNow(emitter.silencedByObjective)
+    ) {
       return false;
     }
     if (emitter.fromTick !== undefined && world.tick < emitter.fromTick) return false;

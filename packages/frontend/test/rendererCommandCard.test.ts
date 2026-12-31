@@ -14,6 +14,7 @@ import {
   LEDGER_ASSET_RECOVERY_HEADER,
   LEDGER_BAFFLE_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
+  LEDGER_TOLERANCE_HEADER,
   MovementHoldReason,
   ObjectiveStatus,
   priceOf,
@@ -24,6 +25,7 @@ import {
   UNIT_STATS,
   type MissionAbility,
   type MovementHold,
+  type ObjectiveView,
   type OwnUnit,
 } from '@echoes/shared';
 import { priceWords } from '../src/game/price.ts';
@@ -41,6 +43,8 @@ import { NO_DECOY_TEXT } from '../src/game/dredge.ts';
 import { DRESS } from '../src/game/hudDress.ts';
 import { kitFor } from '../src/game/hudDressKit.ts';
 import { barLabel, barNames, type Booted, boot, selectHull } from './support/rendererSmoke.ts';
+
+type Lift = NonNullable<ObjectiveView['lift']>;
 
 /** Is a command-card cell drawn grey, as a cell that is not enabled is? */
 function barGrey(app: HeadlessApplication, label: string): boolean {
@@ -1233,6 +1237,81 @@ it('shows a selected lift’s work instead of mineral cargo, including in a mixe
   } finally {
     world.teardown();
   }
+});
+
+describe('the casting on the hint line and the card (#2576)', () => {
+  it('says how the pour stands, then where the casting goes, and never what a miner carries', async () => {
+    // docs/mission-tolerance.md §3. The barge read `harvester [standard] 0 cargo · RMB
+    // node/move` through the pour and with the casting aboard.
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      const barge = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
+      barge.callsign = 'Casting';
+      const hint = () => (world.chart as unknown as { hintLine(): string }).hintLine();
+      const state = () => {
+        const card = world.chart as unknown as { cardStateWords: Text; cardStateGloss: Text };
+        return `${card.cardStateWords.text} ${card.cardStateGloss.text}`;
+      };
+      const show = (lift: Partial<Lift>, set = ObjectiveStatus.Pending) => {
+        world.chart.applySnapshot(snapshot);
+        world.chart.setMissionMarkers({
+          missionId: LEDGER_TOLERANCE_HEADER.id,
+          tick: snapshot.tick,
+          markers: [],
+          objectives: [
+            {
+              id: 'the-casting',
+              text: 'Pour the casting.',
+              status: lift.phase === 'delivered' ? ObjectiveStatus.Met : ObjectiveStatus.Pending,
+              lift: { callsign: 'Casting', phase: 'waiting', ...lift } as Lift,
+            },
+            { id: 'the-root', text: 'The root is the habitat.', status: set },
+          ],
+          locks: [],
+          held: [],
+          sigBudget: 70,
+          debtS: 0,
+        });
+        world.frame(1);
+        assert.doesNotMatch(`${hint()} ${state()}`, /node|cargo|throttle|Working Edge|Rail Head/i);
+      };
+      world.chart.applySnapshot(snapshot);
+      selectHull(world, barge);
+      for (const [lift, set, said, card] of [
+        [{ phase: 'waiting' }, false, /RMB inside the casting yard to pour/, /^NOT POURED /],
+        [
+          { phase: 'cutting', sig: 70 },
+          false,
+          /pouring .*Keep it in the casting yard/,
+          /^POURING /,
+        ],
+        [
+          { phase: 'paused', remainingS: 45 },
+          false,
+          /45 s left.*casting yard/,
+          /^PAUSED .*45 s left/,
+        ],
+        [
+          { phase: 'delivered' },
+          false,
+          /aboard .*RMB the root aperture or Sector Vayle's frame/,
+          /^ABOARD /,
+        ],
+        [{ phase: 'delivered' }, true, /set .*Nothing left to carry/, /^SET /],
+      ] as const) {
+        show(lift, set ? ObjectiveStatus.Met : ObjectiveStatus.Pending);
+        assert.match(hint(), said);
+        assert.match(state(), card);
+      }
+      // The pour stops for a silent barge or a cut drive, and the line says which to undo.
+      barge.silentRunning = true;
+      show({ phase: 'paused', remainingS: 45 });
+      assert.match(hint(), /drive on and Silent Running off/);
+    } finally {
+      world.teardown();
+    }
+  });
 });
 
 describe('the Sorrowgate rescue on the hint line', () => {

@@ -237,6 +237,11 @@ export interface MissionEmitter {
    */
   silencedByLift?: string;
   /**
+   * The objective whose being met stops this emitter, by id — a sealed aperture goes
+   * quiet, and the one written down does not (docs/mission-tolerance.md §5, #2576).
+   */
+  silencedByObjective?: string;
+  /**
    * The window this emitter sounds in, in ticks. Absent at either end is
    * unbounded, which is the taps: periodic from tick zero forever.
    *
@@ -1231,6 +1236,13 @@ export type MissionBeatEffect =
       speakerId?: MissionSpeaker;
       /** Earned only when this line fires; carried at the close, never on arrival. */
       scene?: string;
+      /**
+       * The objective this line stops being true of once it is met, by id: *the last alarm
+       * the section carries*, over a section the player has sealed (docs/mission-tolerance.md
+       * §9, #2576). The line is dropped, not kept for later. The one condition a line may
+       * carry, and it is on an order's own status, so the beat table stays a clock.
+       */
+      unlessMet?: string;
       note: string;
     }
   /**

@@ -18,6 +18,8 @@
  * - **An idle writ signs nothing** — the seventeen-minute run closes Lost,
  *   with both apertures written down beneath the register's longest entry
  *   since Kell.
+ * - **The writ says how it stands** (#2576) — the pour's clock, the advice as
+ *   it ends, the sealed aperture's silence, and the orders a loss closes.
  */
 
 import { describe, it } from 'node:test';
@@ -32,6 +34,8 @@ import {
   crushAttritionPerSecond,
   type EchoSnapshot,
 } from '@echoes/shared';
+import { defineQuery } from 'bitecs';
+import { Health, Position, StaticEmitter } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import { LEDGER_TOLERANCE, PROLOGUE_SORROWGATE } from '../src/sim/missions/index.ts';
@@ -40,6 +44,7 @@ import { Terrain, shapeContains } from '../src/sim/terrain.ts';
 import { createSimWorld } from '../src/sim/world.ts';
 import type { MissionDefinition, MissionLine } from '../src/sim/missions/index.ts';
 
+const placed = defineQuery([StaticEmitter, Position]);
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const ECHO_TICK_INTERVAL = Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -468,5 +473,133 @@ describe('the writ, run out — docs/mission-tolerance.md §8', () => {
     assert.match(result.epilogue, /longest entry since Kell/);
     assert.match(result.epilogue, /The root is written down/);
     assert.match(result.epilogue, /The section is written down/);
+  });
+});
+
+describe('what the writ tells the player as it runs (#2576)', () => {
+  const YARD = [2000, 1000] as const;
+  const FRAME = [875, 500] as const;
+  /** A click inside the root's ring lands on the overhang, and orders the depth of its underside. */
+  const ROOT = [2000, 1875, 1900] as const;
+
+  /** The writ under way, driven a stretch at a time and read off the player's own panel. */
+  function writ() {
+    const map = missionMapById(LEDGER_TOLERANCE.mapId)!;
+    const match = new Match(map, { mission: LEDGER_TOLERANCE, fauna: false, seed: 53 });
+    const player = LEDGER_TOLERANCE.playerSlot;
+    const lines: MissionLine[] = [];
+    let own: EchoSnapshot | undefined;
+    const run = (seconds: number, until: () => boolean = () => false): void => {
+      for (let i = 0; i < seconds * SIM.TICK_HZ && match.missionOver === null && !until(); i++) {
+        own = match.update(STEP_MS)?.get(player) ?? own;
+        lines.push(...match.takeMissionLines());
+      }
+    };
+    const to = (seconds: number): void => run(seconds - match.world.tick / SIM.TICK_HZ);
+    run(1);
+    const barge = own!.units.find((unit) => unit.callsign === 'Casting' || unit.hp === 300)!.id;
+    /** One click on the ground there, with the barge in hand. */
+    const send = ([x, y, depthM]: readonly [number, number, number?]): void =>
+      match.orderMoves(player, [barge], x, y, false, depthM ?? match.world.terrain.floorAt(x, y));
+    const row = (id: string) => match.missionView!.objectives.find((o) => o.id === id)!;
+    const said = (start: string) => lines.find((line) => line.text.startsWith(start));
+    /** Whether that aperture's own sound is still going, on its own pattern. */
+    const sounds = (tag: string): boolean => {
+      const { x, y } = LEDGER_TOLERANCE.parties
+        .flatMap((party) => party.emitters ?? [])
+        .find((emitter) => emitter.tag === tag)!;
+      let heard = false;
+      for (const eid of placed(match.world)) {
+        if (Position.x[eid] !== x || Position.y[eid] !== y) continue;
+        heard = StaticEmitter.active[eid] === 1;
+      }
+      return heard;
+    };
+    return { match, run, to, barge, send, row, said, sounds, own: () => own! };
+  }
+
+  it('runs a clock on the pour, stops it with the barge, and says when it is aboard', () => {
+    const { run, to, send, row, own, barge } = writ();
+    assert.equal(own().units.find((unit) => unit.id === barge)!.callsign, 'Casting');
+    assert.deepEqual(row('the-casting').lift, { callsign: 'Casting', phase: 'cutting', sig: 70 });
+    // The lift is credited a pass at a time, so its end is a pass either side of the minute.
+    assert.ok(Math.abs(row('the-casting').endsAtTick! - T(1, 30)) <= 2 * ECHO_TICK_INTERVAL);
+    to(45);
+    send([2000, 1350]);
+    run(12);
+    const paused = row('the-casting').lift!;
+    assert.equal(paused.phase, 'paused');
+    assert.ok(paused.remainingS! >= 40 && paused.remainingS! <= 45, `${paused.remainingS} s left`);
+    send(YARD);
+    run(80, () => row('the-casting').status === ObjectiveStatus.Met);
+    run(0.2);
+    assert.equal(row('the-casting').lift!.phase, 'delivered', 'aboard');
+  });
+
+  it('gives the advice as the casting comes aboard, and never after the choice', () => {
+    const { to, run, send, said, row } = writ();
+    to(91);
+    const advice = said('Below the line your hulls spend');
+    assert.ok(advice !== undefined, 'Ohlen spoke as the pour ended');
+    send(FRAME);
+    run(60, () => row('the-section').status === ObjectiveStatus.Met);
+    run(0.2);
+    const entered = said('Entered.');
+    assert.ok(entered !== undefined, 'the premise: a direct run has set the casting');
+    assert.ok(entered.tick < T(2, 30), 'the premise: before the clock would have spoken');
+    assert.ok(advice.tick < entered.tick);
+  });
+
+  it('quiets a sealed aperture, and speaks no stage two over a sealed frame', () => {
+    const { to, run, send, said, row, sounds } = writ();
+    to(91);
+    assert.ok(sounds('breach-alarm') && sounds('root-complaint'), 'the premise: both sound');
+    send(FRAME);
+    run(60, () => row('the-section').status === ObjectiveStatus.Met);
+    run(0.4);
+    assert.ok(!sounds('breach-alarm'), 'the alarm stops with the frame sealed');
+    assert.ok(sounds('root-complaint'), 'and the aperture that was written down sounds on');
+    to(11 * 60 + 1);
+    assert.equal(said('Stage two is in the frame'), undefined);
+  });
+
+  it('quiets the root instead when the root is sealed, and stage two still comes', () => {
+    const { to, run, send, said, row, sounds } = writ();
+    to(91);
+    send(ROOT);
+    run(60, () => row('the-root').status === ObjectiveStatus.Met);
+    run(0.4);
+    assert.ok(!sounds('root-complaint'));
+    assert.ok(sounds('breach-alarm'), 'the section goes on sounding');
+    assert.equal(row('the-section').status, ObjectiveStatus.Failed);
+    assert.equal(row('the-section').text, 'The section is written down.');
+    to(11 * 60 + 1);
+    assert.ok(said('Stage two is in the frame') !== undefined);
+  });
+
+  it('orders no delivery of a casting that is lost, and leaves the close on the clock', () => {
+    const { match, to, run, barge, row } = writ();
+    to(95);
+    Health.hp[barge] = 0;
+    run(0.4);
+    for (const [id, text] of [
+      ['the-root', 'The root is written down.'],
+      ['the-section', 'The section is written down.'],
+    ] as const) {
+      assert.equal(row(id).status, ObjectiveStatus.Failed, id);
+      assert.equal(row(id).text, text);
+      assert.match(row(id).gloss!, /^No casting is left .*T\+17:00/);
+    }
+    assert.equal(row('the-casting').status, ObjectiveStatus.Met, 'it was poured');
+    assert.equal(match.missionOver, null);
+  });
+
+  it('says it is lost when the barge goes before the pour is done', () => {
+    const { run, barge, row } = writ();
+    Health.hp[barge] = 0;
+    run(0.4);
+    assert.equal(row('the-casting').status, ObjectiveStatus.Failed);
+    assert.equal(row('the-casting').lift!.phase, 'lost');
+    assert.equal(row('the-root').status, ObjectiveStatus.Failed);
   });
 });

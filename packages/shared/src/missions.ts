@@ -702,11 +702,11 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Carry the casting to the root aperture; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture.',
     },
     {
       gloss:
-        "Or carry it to Sector Vayle's frame instead: there is one casting, so only one of the two can be sealed.",
+        "Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
     },
   ],
   /**

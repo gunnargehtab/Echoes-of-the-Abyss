@@ -94,6 +94,7 @@ import {
   productionPage,
   PROLOGUE_SORROWGATE_HEADER,
   LEDGER_BAFFLE_HEADER,
+  LEDGER_TOLERANCE_HEADER,
   REFIT_KINDS,
   REFIT_STATS,
   refitTermsFor,
@@ -251,6 +252,7 @@ import {
   gunRefusal,
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
+import { castingCard, castingFate, castingHint, type CastingFate } from './casting.ts';
 import { convoyHint, heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
 import { liftCard, liftHint } from './recovery.ts';
 import { shiftHint, watchLine } from './shiftWatch.ts';
@@ -2940,6 +2942,9 @@ export class EchoRenderer {
   private missionEars: EscortEars | null = null;
   private atSorrowgate = false;
   private atBaffle = false;
+  /** The mission of the one casting, and what became of it (casting.ts). */
+  private atUnderworks = false;
+  private castingFate: CastingFate = 'carried';
   private liftRows: MissionView['objectives'] = [];
   private watches: readonly WatchView[] = [];
   /** The tenders among them the hold keeps for want of an escort: the ring that asks, the mark on the hull. */
@@ -8195,6 +8200,8 @@ export class EchoRenderer {
   setMissionMarkers(view: MissionView): void {
     this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
     this.atBaffle = view.missionId === LEDGER_BAFFLE_HEADER.id;
+    this.atUnderworks = view.missionId === LEDGER_TOLERANCE_HEADER.id;
+    this.castingFate = this.atUnderworks ? castingFate(view.objectives) : 'carried';
     // A cut can stop or finish without changing a single marker.
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
@@ -8338,6 +8345,8 @@ export class EchoRenderer {
     this.missionHolds = [];
     this.atSorrowgate = false;
     this.atBaffle = false;
+    this.atUnderworks = false;
+    this.castingFate = 'carried';
     this.liftRows = [];
     this.watches = [];
     this.missionStruck = [];
@@ -14864,7 +14873,9 @@ export class EchoRenderer {
       } else if (dredgeStruck(unit)) {
         words = DREDGE_STRUCK_TEXT.toUpperCase();
       } else if (row?.lift) {
-        [words, gloss] = liftCard(row.lift);
+        [words, gloss] = this.atUnderworks
+          ? castingCard(row.lift, this.castingFate)
+          : liftCard(row.lift);
       } else if (unit.followFloor === true && unit.throttle === undefined) {
         words = 'FOLLOWING FLOOR';
       } else if (unit.throttle !== undefined) {
@@ -15286,6 +15297,8 @@ export class EchoRenderer {
         const selected = this.liftRows.flatMap(({ lift }) =>
           lift && crew.some((u) => u.callsign === lift.callsign) ? [lift] : []
         );
+        if (selected.length > 0 && this.atUnderworks)
+          return castingHint(selected[0]!, this.castingFate, harvester);
         if (selected.length > 0)
           return liftHint(
             crew,

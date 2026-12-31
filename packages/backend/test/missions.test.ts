@@ -1499,6 +1499,13 @@ describe('the objectives', () => {
                 `"${emitter.silencedByLift}", which is not authored`
             );
           }
+          if (emitter.silencedByObjective !== undefined) {
+            assert.ok(
+              mission.objectives.some((row) => row.id === emitter.silencedByObjective),
+              `${mission.id}: emitter "${emitter.tag}" is silenced by objective ` +
+                `"${emitter.silencedByObjective}", which is not authored`
+            );
+          }
         }
       }
     }
@@ -1978,6 +1985,8 @@ const AUTHORING_KEYS = new Set([
   'loaded',
   'choiceGroup',
   'silencedByLift',
+  'silencedByObjective',
+  'unlessMet',
   'species',
   'pattern',
   'faction',
