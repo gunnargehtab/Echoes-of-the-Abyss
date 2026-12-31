@@ -4008,8 +4008,8 @@ export const MOVEMENT = {
   /**
    * How many searches in a row, a second apart, find no way round what holds a hull before its
    * move ends there (docs/systems-depth.md §2, "Round buildings, and into a crowd"; #2399).
-   * After as many from one spot that each found a way, a hull under way that presses on it
-   * there counts as in that way too (#2547).
+   * After as many from one spot, a hull under way that touches it there and has stood for as
+   * long counts as in its way too (#2547).
    */
   NO_WAY_TRIES: 5,
   /**
@@ -4072,8 +4072,8 @@ export const SEPARATION = {
    * yet, and one step threw a hauler rising to its depot up to 173 m sideways.
    * Faster than any hull that takes a depth order, so none presses back in.
    *
-   * And how fast a hull that sets out from inside one at rest draws clear of it, where one
-   * step sprang it 104 m (#2547).
+   * And how fast a hull that sets out from inside one at rest draws clear of it, or the two part
+   * where that one makes room for it. One step sprang it 104 m (#2547).
    */
   EASE_OUT_MPS: 150,
   /**

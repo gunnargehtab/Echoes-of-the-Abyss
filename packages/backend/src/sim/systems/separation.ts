@@ -46,7 +46,7 @@ import {
   Velocity,
 } from '../components.ts';
 import { localIdOf, type SimWorld } from '../world.ts';
-import type { PathPlan } from '../pathfinding.ts';
+import type { MetHull, PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 
 const movable = defineQuery([Position, Unit]);
@@ -256,7 +256,9 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
           if (overlap <= 0) continue;
         }
       }
-      const push = overlap * SEPARATION.STIFFNESS * 0.5;
+      // Where one lay deep in the other as it began to lean, they part at that ease as well.
+      const mostM = movingA === movingB ? Infinity : SEPARATION.EASE_OUT_MPS * world.dt;
+      const push = Math.min(overlap * SEPARATION.STIFFNESS * 0.5, mostM);
       settle(terrain, a, Position.x[a]! - nx * push, Position.y[a]! - ny * push);
       settle(terrain, b, Position.x[b]! + nx * push, Position.y[b]! + ny * push);
     }
@@ -264,13 +266,13 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
 }
 
 /**
- * How far off each other in the plan two hulls are kept at the depths they are at: their radii,
- * and less on volumetric ground where they lie apart in depth, down to 0 for two drawn clear.
+ * How far off in the plan a hull is kept from another: their radii, and less on volumetric
+ * ground where the two lie apart in depth, down to 0 where they are drawn clear.
  */
-function keptApartM(world: SimWorld, a: number, b: number): number {
-  const minD = unitRadiusM(Unit.kind[a] as UnitKind) + unitRadiusM(Unit.kind[b] as UnitKind);
+function keptOffM(world: SimWorld, eid: number, other: Omit<MetHull, 'x' | 'y'>): number {
+  const minD = unitRadiusM(Unit.kind[eid] as UnitKind) + other.radiusM;
   if (!world.volumetric) return minD;
-  const dz = (Position.depth[b]! - Position.depth[a]!) * DEPTH_VISUAL_M_PER_M;
+  const dz = (other.depthM - Position.depth[eid]!) * DEPTH_VISUAL_M_PER_M;
   return Math.sqrt(Math.max(0, minD * minD - dz * dz));
 }
 
@@ -299,7 +301,7 @@ function noteHull(world: SimWorld, eid: number, other: number, keepM: number): v
   if (plan === undefined) return;
   plan.putOutTick = world.tick;
   if (underWay(other)) return;
-  noteMet(plan, eid, other, keepM, true);
+  noteMet(plan, eid, other);
   const { detour } = plan;
   if (detour.length === 0 || plan.leans) return;
   const offM = Math.hypot(detour[0]! - Position.x[other]!, detour[1]! - Position.y[other]!);
@@ -307,24 +309,19 @@ function noteHull(world: SimWorld, eid: number, other: number, keepM: number): v
 }
 
 /**
- * Remember something of another navy's that a hull has run into on this order, where it lay
- * (`PathPlan.met`). Its player may not have heard what lies farther on, and a way round it
+ * Remember a hull of another navy's that this one has run into on its order, where it lay
+ * (`PathPlan.metHulls`). Its player may not have heard what lies farther on, and a way round it
  * would show them (#2547). Kept to the end of the order: of two that hold a hull by turns, a
  * search that had forgotten the first led back to it.
  */
-function noteMet(plan: PathPlan, eid: number, other: number, keepM: number, isHull: boolean): void {
+function noteMet({ metHulls }: PathPlan, eid: number, other: number): void {
   if (Owner.slot[eid] === Owner.slot[other]) return;
-  const { met } = plan;
   const x = Position.x[other]!;
   const y = Position.y[other]!;
-  let at = 0;
-  while (at < met.length && Math.hypot(met[at]! - x, met[at + 1]! - y) > MOVEMENT.HELD_SPOT_M) {
-    at += 4;
-  }
-  met[at] = x;
-  met[at + 1] = y;
-  met[at + 2] = keepM;
-  met[at + 3] = isHull ? 1 : 0;
+  let at = metHulls.findIndex((it) => Math.hypot(it.x - x, it.y - y) <= MOVEMENT.HELD_SPOT_M);
+  if (at === -1) at = metHulls.push({ x, y, depthM: 0, radiusM: 0 }) - 1;
+  const radiusM = unitRadiusM(Unit.kind[other] as UnitKind);
+  Object.assign(metHulls[at]!, { x, y, depthM: Position.depth[other]!, radiusM });
 }
 
 /**
@@ -431,8 +428,10 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       // rises. The depth system holds it clear until it is out (`holdOffWorks`).
       const side = volumetric ? sideOfWork(Position.depth[a]!, ra, s, stats.heightM) : 0;
       if (side !== 0 && orderSide(terrain, a, ra, s, stats.heightM, side) === side) continue;
-      const plan = MoveOrder.active[a] ? world.paths.get(a) : undefined;
-      if (plan !== undefined) noteMet(plan, a, s, minD, false);
+      if (Owner.slot[s] !== Owner.slot[a]) {
+        const met = MoveOrder.active[a] ? world.paths.get(a)?.metWorks : undefined;
+        if (met !== undefined && !met.includes(s)) met.push(s);
+      }
       const d = Math.sqrt(d2);
       const outM = side === 0 ? minD : Math.min(minD, d + SEPARATION.EASE_OUT_MPS * world.dt);
 
@@ -620,8 +619,9 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * A work the hull's order lies in is left out, since that is where the hull is going.
  *
  * Its own navy's, and what it has run into of another's (`noteMet`). A hull under way is gone
- * by the time this one is there, but not where the two have `pressed` on each other for a
- * while: whichever touches it then is in its way too.
+ * by the time this one is there. But where this one has been about one spot since `heldFrom`,
+ * one that touches it and has been about its own for as long is in its way too: two that meet
+ * head-on in a gap each wait for the other to clear it. One of a stream that passes is not.
  *
  * False where the hull is at such a work already: it is as near its order as it gets.
  */
@@ -629,7 +629,7 @@ export function inWayAbout(
   world: SimWorld,
   eid: number,
   reachM: number,
-  pressed: boolean,
+  heldFrom: number,
   works: number[],
   hulls: number[]
 ): boolean {
@@ -639,23 +639,20 @@ export function inWayAbout(
   const slot = Owner.slot[eid];
   const x = Position.x[eid]!;
   const y = Position.y[eid]!;
+  const { metWorks = [], metHulls = [] } = world.paths.get(eid) ?? {};
   let there = false;
-  const addWork = (sx: number, sy: number, keepM: number): void => {
-    if (Math.hypot(MoveOrder.x[eid]! - sx, MoveOrder.y[eid]! - sy) >= keepM)
-      works.push(sx, sy, keepM);
-    else there ||= Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
-  };
   const near = world.structureGrid.queryRadius(x, y, reachM, world.separationBuffer);
   for (let i = 0; i < near.length; i++) {
     const s = near[i]!;
-    if (!hasComponent(world, Structure, s) || Owner.slot[s] !== slot) continue;
-    const stats = structureStatsFor(Structure.kind[s] as StructureKind);
-    if (world.volumetric) {
-      const side = sideOfWork(Position.depth[eid]!, ra, s, stats.heightM);
-      if (side !== 0 && orderSide(world.terrain, eid, ra, s, stats.heightM, side) === side)
-        continue;
-    }
-    addWork(Position.x[s]!, Position.y[s]!, ra + stats.radiusM);
+    if (!hasComponent(world, Structure, s)) continue;
+    if (Owner.slot[s] !== slot && !metWorks.includes(s)) continue;
+    const { radiusM, heightM } = structureStatsFor(Structure.kind[s] as StructureKind);
+    const side = world.volumetric ? sideOfWork(Position.depth[eid]!, ra, s, heightM) : 0;
+    if (side !== 0 && orderSide(world.terrain, eid, ra, s, heightM, side) === side) continue;
+    const [sx, sy, keepM] = [Position.x[s]!, Position.y[s]!, ra + radiusM];
+    if (Math.hypot(MoveOrder.x[eid]! - sx, MoveOrder.y[eid]! - sy) >= keepM)
+      works.push(sx, sy, keepM);
+    else there ||= Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
   }
   // Only searched for once the ordinary slide has failed, on the detour's budget.
   const grid = world.unitGrid;
@@ -667,17 +664,18 @@ export function inWayAbout(
     // Aboard a transport since the grid was made, it is out of the water.
     if (b === eid || !hasComponent(world, Unit, b) || !hasComponent(world, Position, b)) continue;
     const known = Owner.slot[b] === slot && !underWay(b);
-    if (!known && !pressed) continue;
+    const stands = underWay(b) && (world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom;
+    if (!known && !stands) continue;
     world.stepWork.separationPairs++;
-    const keepM = keptApartM(world, eid, b);
+    const radiusM = unitRadiusM(Unit.kind[b] as UnitKind);
+    const keepM = keptOffM(world, eid, { depthM: Position.depth[b]!, radiusM });
     const [bx, by] = [Position.x[b]!, Position.y[b]!];
     const touches = Math.hypot(x - bx, y - by) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
     if (keepM > 0 && (known || touches)) hulls.push(bx, by, keepM);
   }
-  const met = world.paths.get(eid)?.met ?? [];
-  for (let i = 0; i < met.length; i += 4) {
-    if (met[i + 3] === 1) hulls.push(met[i]!, met[i + 1]!, met[i + 2]!);
-    else addWork(met[i]!, met[i + 1]!, met[i + 2]!);
+  for (const it of metHulls) {
+    const keepM = keptOffM(world, eid, it);
+    if (keepM > 0) hulls.push(it.x, it.y, keepM);
   }
   return !there;
 }

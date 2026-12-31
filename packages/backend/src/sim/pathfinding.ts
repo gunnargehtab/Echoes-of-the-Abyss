@@ -149,8 +149,9 @@ export interface PathPlan {
   wedged: boolean;
   /** Whether it is held so, and waits for its search (`Detour.grants`). */
   held: boolean;
-  /** The least way it has had left to its order where it was held so, metres. */
-  heldLeftM: number;
+  /** The place it has been held at farthest along its way, or NaN (`pastHeldM`). */
+  heldX: number;
+  heldY: number;
   noWay: number;
   /**
    * How many it has made from that spot in all, whatever they found. Not the seconds it has been
@@ -159,11 +160,9 @@ export interface PathPlan {
   tries: number;
   /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
-  /**
-   * What it has run into on this order that is not its own navy's: x, y, how far off each keeps
-   * its centre, and 1 for a hull or 0 for a building. All a search may know of theirs.
-   */
-  met: number[];
+  /** What it has run into on this order of other navies': all a search may know of theirs. */
+  metWorks: number[];
+  metHulls: MetHull[];
   spotX: number;
   spotY: number;
   spotTick: number;
@@ -188,6 +187,14 @@ export interface PathPlan {
   detour: number[];
   /** Whether that way ends the move, others lying on its place (`Detour`'s 'beside'). */
   endsBeside: boolean;
+}
+
+/** A hull that another ran into: where it lay then, how deep, and its radius. */
+export interface MetHull {
+  x: number;
+  y: number;
+  depthM: number;
+  radiusM: number;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */

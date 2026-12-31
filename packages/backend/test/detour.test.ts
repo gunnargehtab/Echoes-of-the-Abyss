@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { MOVEMENT } from '@echoes/shared';
 import { Detour } from '../src/sim/detour.ts';
+import { Terrain } from '../src/sim/terrain.ts';
 
 describe('the search round buildings (#2399)', () => {
   it('gives each hull its turn: the longest wait first, and one a second each', () => {
@@ -30,5 +31,16 @@ describe('the search round buildings (#2399)', () => {
     assert.equal(detour.grants(10, 301), true);
     assert.equal(detour.grants(11, 301), false);
     assert.equal(detour.grants(12, 303), true, 'the one before it no longer asks');
+  });
+
+  it('leads as far on as it sees, where the place its hull was held at lies beyond that', () => {
+    // A chase can come by such a place again. No way past it was ever found from 3 km off, and
+    // the hull stood at the next building for good (#2547).
+    const open = new Terrain(9000, 9000, 250, { floorM: 1800 });
+    const hull = { x: 3000, y: 4500, depthM: 600, route: [8000, 4500], mayEnd: null, packedM: 0 };
+    const turns: number[] = [];
+    const way = new Detour().find(open, [3400, 4500, 300], [], { ...hull, pastM: 3000 }, turns);
+    assert.equal(way, 'on');
+    assert.ok(turns.at(-2)! > 4400, `it leads to x ${turns.at(-2)!.toFixed(0)}`);
   });
 });

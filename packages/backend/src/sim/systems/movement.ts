@@ -61,7 +61,6 @@ import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
 import {
   endIfWedged,
   inWayAbout,
-  inWork,
   liesOnPlace,
   orderEndsM,
   sharePlace,
@@ -129,9 +128,11 @@ function steerPoint(
       plan.detour.length = 0;
       plan.noWay = 0;
       plan.leans = false;
-      plan.met.length = 0;
+      plan.metWorks.length = 0;
+      plan.metHulls.length = 0;
       plan.held = false;
-      plan.heldLeftM = Infinity;
+      plan.heldX = NaN;
+      plan.heldY = NaN;
       plan.nearestOrderM = Infinity;
       plan.edgeDepthM = NaN;
       plan.edgeTicks = 0;
@@ -200,11 +201,13 @@ function steerPoint(
         putOutTick: -Infinity,
         wedged: false,
         held: false,
-        heldLeftM: Infinity,
+        heldX: NaN,
+        heldY: NaN,
         noWay: 0,
         tries: 0,
         leans: false,
-        met: [],
+        metWorks: [],
+        metHulls: [],
         spotX: px,
         spotY: py,
         spotTick: tick,
@@ -379,9 +382,9 @@ function sentAfresh(world: SimWorld, eid: number): boolean {
 /**
  * Send a hull that buildings or other hulls hold round by the side that is open (`Detour`).
  *
- * Where hulls at rest leave it no way round, they make room (`PathPlan.leans`). One under way
- * that presses on it is gone round like those at rest, once a few searches have brought the
- * hull no farther (docs/systems-depth.md §2, #2547).
+ * Where hulls at rest leave it no way round, they make room (`PathPlan.leans`). Once a few
+ * searches have brought it no farther, one under way that touches it and has stood for as long
+ * is gone round like those at rest (docs/systems-depth.md §2, #2547).
  *
  * Where the building stands over the next turn of a route that climbs or dives there, or
  * that ends there, this is as near as the hull gets: it goes on with its climb beside it
@@ -414,9 +417,8 @@ function goRoundWorks(
   const squareM = (MOVEMENT.DETOUR_CELLS + 1) * terrain.cellM * Math.SQRT2;
   const aboutM = squareM + MAX_STRUCTURE_RADIUS_M + MAX_UNIT_RADIUS_M;
   plan.tries++;
-  // Two that meet head-on in a gap each wait for the other to clear it, and neither does.
-  const pressed = plan.tries > MOVEMENT.NO_WAY_TRIES;
-  const others = inWayAbout(world, eid, aboutM, pressed, works, hulls);
+  const heldFrom = plan.tries > MOVEMENT.NO_WAY_TRIES ? plan.spotTick : -Infinity;
+  const others = inWayAbout(world, eid, aboutM, heldFrom, works, hulls);
   if (hasComponent(world, Craft, eid)) {
     const carrier = Craft.carrier[eid]!;
     if (hasComponent(world, Position, carrier)) {
@@ -434,8 +436,8 @@ function goRoundWorks(
   const toPlace = i === waypoints.length >> 1;
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
   const mayEnd = toPlace ? besideSuits(world, eid, plan, depthM) : null;
-  const leftM = wayLeftM(plan, px, py);
-  plan.heldLeftM = Math.min(plan.heldLeftM, leftM);
+  const pastM = pastHeldM(plan, px, py, terrain.cellM);
+  if (pastM === 0) [plan.heldX, plan.heldY] = [px, py];
   const way = others
     ? world.detour.find(
         terrain,
@@ -446,7 +448,7 @@ function goRoundWorks(
           y: py,
           depthM,
           route: ahead,
-          pastM: leftM - plan.heldLeftM,
+          pastM,
           mayEnd,
           packedM: packAtPlace(world, eid),
         },
@@ -465,13 +467,21 @@ function goRoundWorks(
     return;
   }
   if (others && isSettled(world, eid, plan)) plan.noWay++;
-  plan.leans = others;
+  plan.leans = way === 'through';
   if ((wedged && way === 'none') || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
   else if (plan.index < waypoints.length >> 1 && (plan.exhausted || depths.length > 0)) {
-    const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
-    const [x, y] = [waypoints[2 * plan.index]!, waypoints[2 * plan.index + 1]!];
-    if (inWork(world, x, y, ra, depthM)) plan.index++;
+    if (heldOff(px, py, waypoints[2 * plan.index]!, waypoints[2 * plan.index + 1]!)) plan.index++;
   }
+}
+
+/** Whether one of the `works` a hull knows of holds it, and stands over the turn at (x, y). */
+function heldOff(px: number, py: number, x: number, y: number): boolean {
+  for (let i = 0; i < works.length; i += 3) {
+    const [wx, wy, keepM] = [works[i]!, works[i + 1]!, works[i + 2]!];
+    const holdsM = keepM + MOVEMENT.ARRIVAL_EPSILON_M;
+    if (Math.hypot(px - wx, py - wy) < holdsM && Math.hypot(x - wx, y - wy) < keepM) return true;
+  }
+  return false;
 }
 
 /**
@@ -521,16 +531,27 @@ function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
   return world.volumetric && !isSettled(world, eid, plan);
 }
 
-/** How far a hull has left to sail to its order, along its route, metres. */
-function wayLeftM(plan: PathPlan, px: number, py: number): number {
-  const { waypoints } = plan;
-  let leftM = 0;
-  let [x, y] = [px, py];
-  for (let i = 2 * plan.index; i < waypoints.length; i += 2) {
-    leftM += Math.hypot(waypoints[i]! - x, waypoints[i + 1]! - y);
-    [x, y] = [waypoints[i]!, waypoints[i + 1]!];
+/**
+ * How far along the way `ahead` a hull comes by the place it has been held at, metres: 0 where
+ * that way does not lead there again, `nearM` or less off it. Asked of the place, since the way
+ * left to it was no measure: a chase or a new route made it longer, and then no way led far
+ * enough on (#2547).
+ */
+function pastHeldM(plan: PathPlan, px: number, py: number, nearM: number): number {
+  const { heldX, heldY } = plan;
+  let [x, y, alongM, pastM, leastM] = [px, py, 0, 0, nearM];
+  for (let i = 0; i < ahead.length; i += 2) {
+    const [dx, dy] = [ahead[i]! - x, ahead[i + 1]! - y];
+    const legM = Math.hypot(dx, dy);
+    const alongLeg = legM === 0 ? 0 : ((heldX - x) * dx + (heldY - y) * dy) / legM;
+    const atM = Math.min(legM, Math.max(0, alongLeg));
+    const part = legM === 0 ? 0 : atM / legM;
+    const offM = Math.hypot(heldX - x - dx * part, heldY - y - dy * part);
+    if (offM < leastM) [leastM, pastM] = [offM, alongM + atM];
+    alongM += legM;
+    [x, y] = [ahead[i]!, ahead[i + 1]!];
   }
-  return leftM + Math.hypot(plan.targetX - x, plan.targetY - y);
+  return pastM;
 }
 
 /** Whether a hull is at the end of a way to the free water beside its place. */

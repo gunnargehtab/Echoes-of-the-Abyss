@@ -43,6 +43,8 @@ const LAIN_ON = 1;
 const FREE = 2;
 /** Fewer free cells joined together than one of the terrain's holds are a gap, and no water. */
 const OPEN_WATER = FINE * FINE;
+/** From a cell to those that share a side with it. */
+const STEPS = [-SIDE, -1, 1, SIDE];
 /** How much farther off its place than the nearest free water a hull may come to lie, in cost. */
 const AS_NEAR = 2 * STRAIGHT;
 
@@ -61,8 +63,8 @@ export interface Seeker {
   /** The turns still ahead of it, x and y in turn, the order last. */
   route: readonly number[];
   /**
-   * How far along that route a place on it has to lie to be a way on: past where the hull has
-   * been held before, or it is sent back into the dead end it came out of.
+   * How far along that route a place on it has to lie to be a way on: past where it leads by a
+   * place the hull has been held at, or that is sent back into the dead end it came out of.
    */
   pastM: number;
   /** Whether a move to its order may end at a place beside that, or null where none may. */
@@ -82,8 +84,8 @@ export class Detour {
   private readonly parent = new Int32Array(SIDE * SIDE);
   /** How far each cell is from the place the hull is bound for, by water, whoever lies in it. */
   private readonly away = new Int32Array(SIDE * SIDE);
-  /** How far each is from a free cell the hull cannot get to (`opensOut`). */
-  private readonly within = new Int32Array(SIDE * SIDE);
+  /** The free cells `shutGaps` has been over. */
+  private readonly seen = new Uint8Array(SIDE * SIDE);
   /** Fine cells by the cost they were reached at, in buckets a step apart. */
   private readonly buckets: number[][] = Array.from({ length: DIAGONAL + 1 }, () => []);
   /** The place each cell the search begins in is set out for by. */
@@ -94,7 +96,7 @@ export class Detour {
 
   /**
    * Whether hull `eid` may search on this tick. A search takes one or two milliseconds of a
-   * 60 Hz step, and up to four where it looks through the hulls that shut a way as well. A
+   * 60 Hz step, and up to five where it looks through the hulls that shut a way as well. A
    * whole fleet can be held at once, so there is one a tick, and one a hull in
    * `MOVEMENT.ROUTE_STALL_TICKS`. The hull that has waited longest goes first: with neither
    * rule a hauler in a notch, sent afresh every tick, had every search on the map (#2399).
@@ -193,7 +195,8 @@ export class Detour {
 
   /**
    * The farthest place along its route that a hull can get to through cells of kind `least` or
-   * more open, or null where it can get to none that is far enough on (`Seeker.pastM`).
+   * more open, or null where it can get to none that is far enough on (`Seeker.pastM`). Where that
+   * is out of the search's sight, one before it will do: no way there could ever be found.
    */
   private wayOn(
     terrain: Terrain,
@@ -202,8 +205,11 @@ export class Detour {
     least: number
   ): [number, number] | null {
     this.flood(this.cost, this.startsAt(terrain, inWay, hull, least), least);
+    this.openPlace(terrain, inWay, hull);
     const { x: px, y: py, route } = hull;
     let goal: [number, number] | null = null;
+    let before: [number, number] | null = null;
+    let inSight = false;
     let fromX = px;
     let fromY = py;
     let alongM = 0;
@@ -217,25 +223,48 @@ export class Detour {
         const y = fromY + ((toY - fromY) * k) / samples;
         const cell = this.at(x, y);
         if (cell === -1) break;
-        if (alongM + (legM * k) / samples < hull.pastM) continue;
+        const past = alongM + (legM * k) / samples >= hull.pastM;
+        inSight ||= past;
         if (this.cost[cell]! < 0 || hits(inWay, x, y, x, y)) continue;
         if (Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
-        goal = [x, y];
+        if (past) goal = [x, y];
+        else before = [x, y];
       }
       if (this.at(toX, toY) === -1) break;
       alongM += legM;
       fromX = toX;
       fromY = toY;
     }
-    return goal;
+    return inSight ? goal : before;
   }
 
   /**
-   * The free water nearest a hull's place, where others lie on that and it can get to the
-   * water; null where none do, and where it is shut off from it. Nearest by water, so that it
-   * is not over a wall, and none of the gaps in the pack: no hull gets into one without shoving
-   * the pack apart. Of what is about as near, the hull's own side, and so of what lies in the
-   * disk its fleet fills (`Seeker.packedM`), where any will do.
+   * Let a hull get to its place, straight from a cell beside it, where the place is open and the
+   * middle of its own cell is not: at a building's edge it was stopped short, or pushed one that
+   * was parked there along (#2547).
+   */
+  private openPlace(terrain: Terrain, inWay: Footprints, { route, depthM }: Seeker): void {
+    const { cost, parent } = this;
+    const [x, y] = [route.at(-2)!, route.at(-1)!];
+    const place = this.at(x, y);
+    if (place === -1 || cost[place]! >= 0 || hits(inWay, x, y, x, y)) return;
+    for (const [ex, ey] of BESIDE) {
+      const from = this.at(x + ex * this.fineM, y + ey * this.fineM);
+      if (from === -1 || from === place || cost[from]! < 0) continue;
+      const c = cost[from]! + DIAGONAL;
+      if (cost[place]! >= 0 && cost[place]! <= c) continue;
+      if (!this.clear(terrain, inWay, this.xOf(from), this.yOf(from), x, y, depthM)) continue;
+      cost[place] = c;
+      parent[place] = from;
+    }
+  }
+
+  /**
+   * The free water nearest a hull's place, where others lie on that; null where none do, and
+   * where it can get to none about as near. Nearest by water, so that it is not over a wall, and
+   * none of the gaps in the pack: no hull gets into one without shoving the pack apart. Of what is
+   * about as near, the hull's own side, and so of what lies in the disk its fleet fills
+   * (`Seeker.packedM`), where any will do.
    */
   private beside(hulls: Footprints, hull: Seeker): [number, number] | null {
     const { open, cost, away } = this;
@@ -243,38 +272,46 @@ export class Detour {
     if (mayEnd === null || route.length === 0) return null;
     const [tx, ty] = [route.at(-2)!, route.at(-1)!];
     const place = this.at(tx, ty);
-    if (place === -1 || open[place] === SHUT || !hits(hulls, tx, ty, tx, ty)) return null;
+    if (place === -1 || !hits(hulls, tx, ty, tx, ty)) return null;
     this.flood(away, [place], LAIN_ON);
     const suits = (cell: number) =>
       open[cell] === FREE && away[cell]! >= 0 && mayEnd(this.xOf(cell), this.yOf(cell));
-    for (;;) {
-      let near = -1;
-      for (let cell = 0; cell < open.length; cell++) {
-        if (near !== -1 && away[cell]! >= away[near]!) continue;
-        if (suits(cell)) near = cell;
-      }
-      if (near === -1) return null;
-      if (cost[near]! < 0) {
-        if (this.opensOut(near)) return null;
-        continue;
-      }
-      const packed = (hull.packedM / this.fineM) * STRAIGHT;
-      const farthest = away[near]! <= packed ? packed : away[near]! + AS_NEAR;
-      for (let cell = 0; cell < open.length; cell++) {
-        if (cost[cell]! < 0 || cost[cell]! >= cost[near]! || away[cell]! > farthest) continue;
-        if (suits(cell)) near = cell;
-      }
-      return [this.xOf(near), this.yOf(near)];
+    this.shutGaps();
+    let nearest = Infinity;
+    for (let cell = 0; cell < open.length; cell++) {
+      if (away[cell]! < nearest && suits(cell)) nearest = away[cell]!;
     }
+    const packed = (hull.packedM / this.fineM) * STRAIGHT;
+    const farthest = nearest <= packed ? packed : nearest + AS_NEAR;
+    let best = -1;
+    for (let cell = 0; cell < open.length; cell++) {
+      if (cost[cell]! < 0 || away[cell]! > farthest || !suits(cell)) continue;
+      const closer = best === -1 ? -1 : cost[cell]! - cost[best]! || away[cell]! - away[best]!;
+      if (closer < 0) best = cell;
+    }
+    return best === -1 ? null : [this.xOf(best), this.yOf(best)];
   }
 
-  /** Whether a free cell is in open water, and not in a gap between hulls, which it then marks. */
-  private opensOut(cell: number): boolean {
-    const { open, within } = this;
-    this.flood(within, [cell], FREE);
-    if (within.reduce((cells, cost) => cells + Number(cost >= 0), 0) >= OPEN_WATER) return true;
-    for (let n = 0; n < open.length; n++) if (within[n]! >= 0) open[n] = LAIN_ON;
-    return false;
+  /** Take every gap between hulls that the hull cannot get to for lain on, and not for water. */
+  private shutGaps(): void {
+    const { open, cost, seen } = this;
+    seen.fill(0);
+    for (let first = 0; first < open.length; first++) {
+      if (open[first] !== FREE || cost[first]! >= 0 || seen[first] === 1) continue;
+      const gap = [first];
+      seen[first] = 1;
+      for (let i = 0; i < gap.length; i++) {
+        const column = gap[i]! % SIDE;
+        for (const step of STEPS) {
+          const next = gap[i]! + step;
+          if (next < 0 || next >= open.length || Math.abs((next % SIDE) - column) > 1) continue;
+          if (open[next] !== FREE || seen[next] === 1) continue;
+          seen[next] = 1;
+          gap.push(next);
+        }
+      }
+      if (gap.length < OPEN_WATER) for (const cell of gap) open[cell] = LAIN_ON;
+    }
   }
 
   /** The fine cell a place is in, or -1 outside the water searched. */
