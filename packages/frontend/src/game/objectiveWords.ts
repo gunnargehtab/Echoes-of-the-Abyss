@@ -68,6 +68,7 @@ export function statusWord(objective: ObjectiveView, closed = false): string {
       return 'record';
     // Its hulls may start in the region, so it claims nothing until the close.
     case ObjectiveForm.Close:
+      if (objective.watches && !closed) return 'at close';
       return closed ? TASK[objective.status] : 'open';
     case ObjectiveForm.Task:
       return TASK[objective.status];

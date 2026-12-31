@@ -31,8 +31,10 @@ import {
   LEDGER_SHIFT_CHANGE_HEADER,
   MissionOutcome,
   ObjectiveStatus,
+  SHIFT_PASSES,
   SIM,
   StructureKind,
+  THERMOCLINE,
   UnitKind,
   faunaStatsFor,
 } from '@echoes/shared';
@@ -68,6 +70,7 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
   doc: 'docs/mission-shift-change.md',
   playerSlot: PLAYER,
   playerFaction: Faction.Bathyarch,
+  runsItsLength: true,
   courtSlot: COURT,
   /** §7 — the pack is authored; ambient seeding would add weather the document did not place. */
   fauna: false,
@@ -89,7 +92,7 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
       y: 0,
       widthM: 1000,
       heightM: 500,
-      note: 'The Fivewell rail transfer — berths, registry office, where a watch transfers at grade',
+      note: 'The Fivewell rail transfer — berths and registry office',
     },
   ],
 
@@ -149,6 +152,7 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
         // and with the dredge struck, so they carry and never mine (#1283).
         {
           tag: 'barge-one',
+          callsign: 'Barge One',
           kind: UnitKind.Harvester,
           x: 700,
           y: 2250,
@@ -161,6 +165,7 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
         },
         {
           tag: 'barge-two',
+          callsign: 'Barge Two',
           kind: UnitKind.Harvester,
           x: 700,
           y: 2350,
@@ -173,6 +178,7 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
         },
         {
           tag: 'barge-three',
+          callsign: 'Barge Three',
           kind: UnitKind.Harvester,
           x: 700,
           y: 2150,
@@ -230,12 +236,15 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
    */
   sweep: {
     tags: ['audit-a', 'audit-b'],
-    windows: [
-      { fromTick: T(4), untilTick: T(6, 30) },
-      { fromTick: T(10), untilTick: T(13) },
-    ],
+    windows: SHIFT_PASSES,
+    crossing: {
+      role: 'crew',
+      region: 'railhead',
+      aboveM: THERMOCLINE.DEPTH_M,
+      clearReading: 'Only berthed watches transfer at grade. All others revert to pool.',
+    },
     filedReading:
-      "The audit's minute is appended. A hull was resolved on the road during a filed pass and did not reconcile against the transit plan; the irregularity is referred upward. Grades named in a referred minute transfer at pool rate until the referral closes, and the Division notes that no referral of this class has closed in under a year.",
+      "The audit's minute records a barge heard on the crossing. Berths stand. The transfer list goes to pool rate pending review.",
     note: 'Two passes on the High Road, docked at the rail between — the plan is on the board at muster',
   },
 
@@ -267,29 +276,42 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
     {
       id: 'the-number',
       text: 'Make the number. The face reports what it always reports.',
-      gloss: 'Bank 3,600 nodules: keep your four working Harvesters harvesting all shift.',
+      gloss:
+        'Send the 4 Harvesters right of the barges to the gold seam and use Overburden for larger, louder loads: bank 3,600 nodules by T+16:00.',
       initial: ObjectiveStatus.Pending,
       terminal: true,
       predicate: { kind: 'deliver', account: 'nodules', amount: QUOTA },
+      states: [
+        {
+          when: { kind: 'deliver', account: 'nodules', amount: QUOTA },
+          text: 'The number is entered.',
+          gloss: 'Quota banked; check the barges before T+16:00.',
+        },
+        {
+          when: { kind: 'deliver', account: 'nodules', amount: 1 },
+          text: 'The face is reporting.',
+          gloss:
+            'Keep the Harvesters working through T+16:00: the bank counts deliveries, not cargo in transit.',
+        },
+      ],
       reading: {
-        met: 'The number is entered. Three thousand six hundred, of quota. Nothing in the column invites a second reading.',
-        unmet:
-          'The shortfall is entered. Shortfalls on a face under review are read twice, and the second reading is not about the face.',
+        met: 'The number is entered. Quota met.',
+        unmet: 'The shortfall is entered. The second reading is not about the face.',
       },
     },
     {
       id: 'the-watches',
-      text: 'Stand the watches down in order. Berth them at the rail, at grade.',
+      text: 'Stand the watches down. Keep their berths at the rail.',
       gloss:
-        'Move each of the three barge Harvesters to the rail transfer once it is released, at T+03:00, T+08:00 and T+11:00.',
+        'Move Barge One (middle) at T+03:00 or later, Two (bottom) from T+08:00 and Three (top) from T+11:00 to the rail transfer by T+16:00.',
       initial: ObjectiveStatus.Pending,
       markerId: 'railhead',
+      standing: true,
       terminal: true,
       predicate: { kind: 'extract', role: 'crew', region: 'railhead', count: 3 },
       reading: {
-        met: 'Three barges berthed. Seventy-one names transfer at grade under standing works orders, and the orders were, throughout, correct.',
-        unmet:
-          'The berthing lists are short. What berthed transferred at grade; what did not reverts to pool with the closure, and the register does not call that a tragedy either.',
+        met: 'Three barges berthed. Seventy-one names.',
+        unmet: 'The berthing lists are short.',
       },
     },
   ],
@@ -379,7 +401,7 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
       atTick: T(6, 30),
       kind: 'say',
       speaker: 'Underwriter Baen Tull',
-      text: 'Registry current. Throughput within band of projection. Note for the file: the projection is the terminal one, and the face is meeting it. Meeting a terminal projection is not an anomaly. It is the only compliance this face has left.',
+      text: 'Registry current. Note for the file: the projection is the terminal one. Meeting a terminal projection is not an anomaly. It is the only compliance this face has left.',
       note: 'The audit channel, docked',
     },
 
@@ -419,7 +441,7 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
       atTick: T(13, 30),
       kind: 'say',
       speaker: 'Lift Foreman Dessa Vail',
-      text: 'Berthing lists closed and under way. Twenty souls and their grades aboard, and the grades are the cargo.',
+      text: 'Third watch, twenty names on my list. The grades are the cargo. Keep the berth open until the whistle.',
       note: '',
     },
 
@@ -441,10 +463,8 @@ export const LEDGER_SHIFT_CHANGE: MissionDefinition = {
    */
   epilogue: {
     [MissionOutcome.Complete]:
-      "Face Two reports three thousand six hundred, of quota, on schedule. Seventy-one berths transfer at grade under standing works orders. The closure review will find the face orderly, current, and empty. The Board's announcement follows this report by one bell.",
-    [MissionOutcome.Partial]:
-      'The shift closes on half its business. What was made is entered. What was moved is entered. What was neither is entered too, and the review will read all three columns.',
-    [MissionOutcome.Lost]:
-      'Face Two reports a failed shift in its final tide. The review notes that the face was neither productive nor orderly, and prices the closure accordingly. The berthing lists revert to pool.',
+      "Face Two closes on schedule. The Board's announcement follows by one bell.",
+    [MissionOutcome.Partial]: 'The shift closes on half its business. Both columns stand.',
+    [MissionOutcome.Lost]: 'Face Two reports a failed shift in its final tide.',
   },
 };
