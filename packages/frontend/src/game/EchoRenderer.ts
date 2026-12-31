@@ -11446,7 +11446,7 @@ export class EchoRenderer {
   /**
    * The slots `sigRowWidth` holds and the count at its widest, measured again
    * only when their face changes or its file lands (`faceEpoch`): the mix's
-   * word has five forms, and measuring each every frame would buy the same
+   * word has six forms, and measuring each every frame would buy the same
    * numbers sixty times a second.
    */
   private measureSlots(): void {

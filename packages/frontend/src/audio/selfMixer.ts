@@ -186,8 +186,8 @@ const TOLL_HORIZON_S = 0.3;
 
 /**
  * How long the plant of a hull that has stopped holding a tone is kept out of the bed,
- * seconds. Its SIG is told as the tone's for two snapshots past a hold that was finished
- * and one past a hold that broke, and the bed would take it for full plant (§4). TUNABLE.
+ * seconds. Its SIG is still the tone's on the snapshot a hold ends on, and on the next as
+ * well where it was finished, and the bed would take it for full plant (§4). TUNABLE.
  */
 const TONE_LEAVES_S = 0.7;
 

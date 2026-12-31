@@ -608,8 +608,8 @@ return is something the server actually sent.
 Every cue here but the vent's, the storm's and the mine's is a server-sent event, and none is a guess — a falling hp number
 cannot tell a shell from crush attrition. The wedge is the one that needed no new sound: it is the
 exposure strike's own mark moved onto the scope, and that strike has been the loudest thing in the
-game since §11's flash. The six genuinely new facts — a blow landing, a harvester stalling, a hull
-lost, a mine or a charge going off, and a vent waking or a storm gathering on a hull — each shipped with their audio half in the same change, because
+game since §11's flash. The seven genuinely new facts — a blow landing, a harvester stalling, a hull
+lost, a mine or a charge going off, a held tone ending, and a vent waking or a storm gathering on a hull — each shipped with their audio half in the same change, because
 §1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a steady ring, and
 the idle marker stops breathing; each still says what it said. The cross never moved.
 
