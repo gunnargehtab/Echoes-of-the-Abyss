@@ -88,6 +88,7 @@ import { projectMissionView, type MissionState } from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
+import { headcountLine } from './headcount.ts';
 import { exposedAtLeast, inRegion, isMet, isStanding, peakSigOf } from './predicates.ts';
 import { pairedNodesOf } from '../systems/standingWave.ts';
 import { spare } from '../systems/spared.ts';
@@ -275,6 +276,8 @@ export class MissionRuntime {
    */
   private readonly struckTags = new Set<MissionTag>();
   private readonly struckIds = new Set<number>();
+  /** Who is at the gate on this pass (see `applyHeadcount`). */
+  private heads = { hulls: 0, people: 0 };
   /**
    * The player's own hulls the mission names, by tag (`callsignOf`), and the
    * same names by live id for the snapshot that carries them — docs/ui-ux.md
@@ -843,6 +846,7 @@ export class MissionRuntime {
     this.applyMovementHolds(world, own);
     this.applySilenceLedger(world, own);
     this.fireConditionalBeats(world, sink, own);
+    this.applyHeadcount(world, own);
     this.deriveObjectives(world, own);
     if (this.resolveRequested) this.resolve();
     this.rebuildView(own);
@@ -2326,6 +2330,49 @@ export class MissionRuntime {
   }
 
   /**
+   * Who is at the gate, in hulls and in people (docs/mission-thin-water.md §8).
+   *
+   * Taken off the snapshot and the roles the `extract` rows are derived from on this same
+   * pass, so the sentence and the result cannot count different hulls: a struck one is out
+   * of its role, and a lost one is out of the snapshot.
+   *
+   * This pass's count and never an older one. An `extract` row latches, so a run can close
+   * on *some of the column* with the gate empty again, and then no number is said: the
+   * tender that was there may since have been struck, or lost with everybody aboard.
+   */
+  private applyHeadcount(world: SimWorld, own: EchoSnapshot): void {
+    const { headcount } = this.definition;
+    if (headcount === undefined) return;
+    const region = this.definition.regions.find((candidate) => candidate.id === headcount.region);
+    if (region === undefined) return;
+    const ids = this.idsFor(headcount.role);
+    const there = new Set<number>();
+    for (const { id, x, y } of own.units) {
+      if (ids.has(id) && inRegion(region, x, y)) there.add(id);
+    }
+    let people = 0;
+    for (const party of this.definition.parties) {
+      for (const { tag, souls } of party.units) {
+        if (souls !== undefined && there.has(this.eidOf(world, tag))) people += souls;
+      }
+    }
+    this.heads = { hulls: there.size, people };
+  }
+
+  /** The outcome's own reading, with the number said after it where the mission asks for one. */
+  private closeReading(outcome: MissionOutcome): string {
+    const { epilogue, headcount } = this.definition;
+    const { hulls, people } = this.heads;
+    if (headcount === undefined || hulls === 0) return epilogue[outcome];
+    const { exactly } = headcount;
+    const reading =
+      outcome === MissionOutcome.Complete && exactly?.hulls === hulls
+        ? exactly.reading
+        : epilogue[outcome];
+    return `${reading} ${headcountLine(headcount, hulls, people)}`;
+  }
+
+  /**
    * The silence ledger — docs/mission-sorrowgate.md §4.
    *
    * Over the ceiling and the flight owes the court a silence; under it, the
@@ -2477,7 +2524,7 @@ export class MissionRuntime {
     }
     this.resolution = {
       outcome,
-      epilogue: this.definition.epilogue[outcome] + filedReading + transcript,
+      epilogue: this.closeReading(outcome) + filedReading + transcript,
       objectives,
       // Every stamp accompanies a line actually given, on the channel or at
       // the close. Neither arrival nor the outcome is a witness condition.

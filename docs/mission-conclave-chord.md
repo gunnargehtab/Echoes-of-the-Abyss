@@ -110,8 +110,8 @@ roster's** — [units.md](units.md) carries the Clarion (#401), unchanged from
 [mission-aptitude.md](mission-aptitude.md) §3 and restated because §4's arithmetic is quoted off it;
 a louder roster moves every distance below outward together without changing which side of the trade
 wins. Souls: **37**, twelve on the Voice and five on each Corvette
-([Nineteen](mission-nineteen.md)'s figures); nothing in the runtime reads the field, and the readings
-carry the count by hand.
+([Nineteen](mission-nineteen.md)'s figures); the runtime reads the field only for a mission
+that authors a `headcount` (#2471), and here the readings carry the count by hand.
 
 **The lattice.** Six `StructureKind.SoundingSpire`, prebuilt on the player's party at the six voice
 points, at 1,700 m: `descant`, `tenor`, `treble`, `alto`, `bass`, `the-drone`. Roster figures,

@@ -65,6 +65,7 @@ import { ATTENDING_TRENCH_AWAKENING } from '../src/sim/missions/trenchAwakening.
 import { Match } from '../src/sim/match.ts';
 import { dueConditionalBeats } from '../src/sim/missions/conditional.ts';
 import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
+import { headcountLine } from '../src/sim/missions/headcount.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
 import type {
   MissionConditionalBeat,
@@ -1611,6 +1612,32 @@ describe('the objectives', () => {
         assert.ok(reading.trim().length > 0, `${mission.id}: an outcome has no reading`);
       }
     }
+  });
+
+  it('says a headcount of the hulls its terminal rows count, in numbers it has words for', () => {
+    // A headcount taken of another role or region would contradict the result above it.
+    let checked = 0;
+    for (const { id, headcount, objectives, parties, playerSlot } of MISSIONS) {
+      if (headcount === undefined) continue;
+      checked += 1;
+      const { role, region } = headcount;
+      for (const { terminal, predicate } of objectives) {
+        if (terminal !== true) continue;
+        assert.ok(predicate.kind === 'extract', `${id}: a terminal row counts no hulls`);
+        assert.deepEqual([predicate.role, predicate.region], [role, region], id);
+        assert.equal(predicate.loaded, undefined, `${id}: the headcount asks for no load`);
+      }
+      const crewed = parties
+        .filter((party) => party.slot === playerSlot)
+        .flatMap((party) => party.units.filter((unit) => unit.role === role));
+      assert.ok(
+        crewed.every((unit) => unit.souls !== undefined),
+        `${id}: a hull with nobody aboard`
+      );
+      const everybody = crewed.reduce((sum, unit) => sum + unit.souls!, 0);
+      assert.doesNotThrow(() => headcountLine(headcount, crewed.length, everybody), id);
+    }
+    assert.ok(checked > 0, 'no mission authors a headcount, so this holds nothing');
   });
 });
 

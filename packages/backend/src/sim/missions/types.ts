@@ -150,7 +150,11 @@ export interface MissionUnit {
   dredgeStruck?: true;
   /** Held by the runtime until this tick, whatever the player orders. */
   releaseTick?: number;
-  /** Authored, and read out at the close. "Nine are out." */
+  /**
+   * How many people are aboard, read out at the close. "Nine are out." The runtime reads
+   * it where the mission authors a `headcount`; everywhere else the mission's own words
+   * carry the number.
+   */
   souls?: number;
   /**
    * The hull's name in the campaign's roster, stable across the missions that
@@ -1510,4 +1514,33 @@ export interface MissionDefinition extends MissionHeader {
   conditionalBeats?: readonly MissionConditionalBeat[];
   /** The mission's reading of each result. Authored, in-register, not a score. */
   epilogue: Record<MissionOutcome, string>;
+  /** The people the close says out loud. Omitted is none. See `MissionHeadcount`. */
+  headcount?: MissionHeadcount;
+}
+
+/**
+ * The count of a mission's own people, said at the close:
+ * docs/mission-thin-water.md §8, "the count is hulls, the reading is people" (#2471).
+ *
+ * The one place a number goes into a sentence, where the transcript refuses it
+ * (`MissionEmitter.reading`). A transcript has nine entries and can author both
+ * readings of each. Ten hulls of uneven crews come home in hundreds of ways, and the
+ * number is what tells two of them apart. So the sentence is one mission's own, in the
+ * voice that reads its close, and never a shared one: only the two numbers are filled in,
+ * in words. It ranks nothing.
+ *
+ * Own-force state twice over: the role names the player's own hulls, and the region is
+ * authored map data.
+ */
+export interface MissionHeadcount {
+  /** Whose people, and where they are counted: the same as the `extract` rows they answer. */
+  role: MissionRole;
+  region: string;
+  /** What follows the number of hulls when it is one, and when it is more. */
+  oneHull: string;
+  manyHulls: string;
+  /** What follows the number of people. Ends the sentence. */
+  people: string;
+  /** Read in place of the Complete reading when exactly this many hulls were counted. */
+  exactly?: { hulls: number; reading: string };
 }

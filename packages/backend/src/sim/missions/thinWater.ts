@@ -30,7 +30,7 @@
  * - **The count is hulls and the reading is people.** Ten `souls` figures,
  *   authored unevenly, against a terminal count that does not look at them
  *   (§8). Six hulls out is thirty-one people or fifty, and the count is the
- *   same in both runs.
+ *   same in both runs. Marr says which, in the `headcount` (#2471).
  *
  * Three authoring decisions this file made that the document leaves open, all
  * of them stated here so a reviewer can overrule them rather than discover
@@ -948,8 +948,9 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
   ],
 
   /**
-   * §8's Results, verbatim — Marr's three readings, with the two objective
-   * readings above printing beneath whichever row the run earned.
+   * §8's Results, verbatim — Marr's reading of each, with the two objective
+   * readings above printing beneath whichever row the run earned. Complete here
+   * is more than six; exactly six is `headcount.exactly` below.
    *
    * `Partial` is a rung and not a soft failure: "This is a result. We're not
    * going to let anybody call it a failure and we're not going to let anybody
@@ -962,5 +963,23 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       "Fewer than we agreed. We agreed the number in daylight so that nobody had to be the one who said it out here, and it still fell to somebody, and we're sorry it was you. This is a result. We're not going to let anybody call it a failure and we're not going to let anybody call it enough.",
     [MissionOutcome.Lost]:
       "The count is nobody. We're not turning that tonight. We'd like somebody to sit with the names until morning and then we'll begin.",
+  },
+
+  /**
+   * §8's number, said after the reading: "Six tenders at the gate and thirty-one people
+   * aboard, and we don't round it." The count is `column`'s own role and region, and the
+   * reading for exactly six is the table's first row.
+   */
+  headcount: {
+    role: 'tender',
+    region: 'holdfast-gate',
+    oneHull: 'tender at the gate and',
+    manyHulls: 'tenders at the gate and',
+    people: "people aboard, and we don't round it.",
+    exactly: {
+      hulls: 6,
+      reading:
+        "Six was the number and six is what you brought us. We're going to say the count out loud tonight, all of it, the ones who came back and the ones who didn't, because a plateau that only reads the good half of a count has started owning things.",
+    },
   },
 };

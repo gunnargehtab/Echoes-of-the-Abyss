@@ -295,7 +295,7 @@ describe('the escort, as docs/mission-the-three.md §3 fields it', () => {
     assert.equal(
       player.units.reduce((total, unit) => total + (unit.souls ?? 0), 0),
       31,
-      '§3: thirty-one souls, carried by hand because nothing in the runtime reads the field'
+      '§3: thirty-one souls, carried by hand because this mission authors no headcount'
     );
     for (const unit of player.units) {
       assert.equal(unit.pressureRating, 3, '§3: PR-3 by refit, on all four or the mission fails');

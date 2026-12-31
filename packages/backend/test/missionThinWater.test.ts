@@ -11,6 +11,7 @@
  * - **The count is hulls and the reading is people** (§8). The souls are
  *   authored per hull and the terminal predicate does not look at them, so six
  *   home is thirty-one people or fifty and the count is the same in both runs.
+ *   The close says which, off the hulls the count was taken from (#2471).
  * - **The countdown is made of sounds stopping** (§7). Seven housings, ends
  *   thirty seconds apart from the east, and the last one sixty seconds before
  *   the closure — campaign.md §10 paid by subtraction rather than by an alarm,
@@ -26,6 +27,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   Biome,
@@ -181,12 +183,12 @@ function sendAll(
  * far waypoint separates them inside twenty seconds and the hold strands the
  * freight — which is the previous test, and is also why a drive that wants to
  * reach the gate has to re-order the escorts onto the column every pass.
- * `carry` is which tenders are going; the rest are left where the mission
- * seated them.
+ * `carry` is which tenders are going, by load-out order from zero; the rest
+ * are left where the mission seated them.
  */
 function shepherd(
   route: readonly { x: number; y: number }[],
-  carry = 10
+  carry: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 ): (own: EchoSnapshot, match: Match) => void {
   let leg = 0;
   // The carried hulls are chosen once, by id. Re-picking "the first three
@@ -199,7 +201,7 @@ function shepherd(
       carried = new Set(
         own.units
           .filter((unit) => unit.kind === UnitKind.Harvester)
-          .slice(0, carry)
+          .filter((_, index) => carry.includes(index))
           .map((unit) => unit.id)
       );
     }
@@ -744,11 +746,32 @@ describe('withdrawal under contact, run out — docs/mission-thin-water.md §4, 
     // middle row: a result, and the mission says so out loud.
     const going = tenderTags().slice(0, 5);
     assert.equal(going.length, 5, 'five of ten go, and §4 is what strands the rest');
-    const run = runOut(thinWaterMatch(), shepherd([...THE_SOUTH_ROAD, THE_GATE], 5));
+    const run = runOut(thinWaterMatch(), shepherd([...THE_SOUTH_ROAD, THE_GATE], [0, 1, 2, 3, 4]));
     assert.equal(run.outcome, MissionOutcome.Partial, '§8: one to five is some of the column');
     assert.match(run.epilogue, /This is a result/);
+    assert.match(
+      run.epilogue,
+      /call it enough\. Five tenders at the gate and thirty-one people aboard, and we don't round it\.\n/
+    );
     assert.equal(run.resolvedAtTick, T(14), '§9: the count is read at 14:00');
   });
+
+  // The two evenings of §8, sailed. Both saved six and both read alike until #2471.
+  for (const { carry, people } of [
+    { carry: [0, 1, 3, 4, 5, 7], people: 'thirty-one' },
+    { carry: [1, 2, 4, 6, 8, 9], people: 'fifty' },
+  ]) {
+    it(`says six tenders home were ${people} people`, () => {
+      const run = runOut(thinWaterMatch(), shepherd([...THE_SOUTH_ROAD, THE_GATE], carry));
+      assert.equal(run.outcome, MissionOutcome.Complete);
+      const { reading } = SEEDING_THIN_WATER.headcount!.exactly!;
+      const line = `Six tenders at the gate and ${people} people aboard, and we don't round it.`;
+      assert.ok(run.epilogue.startsWith(`${reading} ${line}\n`), run.epilogue);
+      const doc = readFileSync(new URL('../../../docs/mission-thin-water.md', import.meta.url));
+      assert.ok(doc.includes(line), '§8 has the sentence');
+      assert.ok(doc.includes(reading), '§8 has the reading');
+    });
+  }
 
   it('reads a column that never left as nobody, and still reads it aloud', () => {
     const run = runOut(thinWaterMatch());
@@ -839,6 +862,7 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
       '§8: their share of the count fails on the beat'
     );
     assert.equal(run.resolvedAtTick, T(14), '§9: the count is still read at 14:00');
+    assert.doesNotMatch(run.epilogue, /people aboard/, 'and nobody is what it reads');
   });
 
   it('leaves a tender already across the corridor in the count', () => {
@@ -865,5 +889,64 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
     assert.equal(struck.length, 0, 'nothing is struck before 13:00');
     assert.equal(run.outcome, MissionOutcome.Complete);
     assert.ok(run.resolvedAtTick < T(13));
+    assert.match(run.epilogue, /^Six was the number and you brought us more than the number\./);
+    assert.match(run.epilogue, /Ten tenders at the gate and sixty-eight people aboard/);
   });
+
+  /** Where a case puts a tender: 600 m south of the gate is across the corridor, never struck. */
+  const PLACES = { home: THE_GATE.y, aside: THE_GATE.y + 600, behind: 2000 } as const;
+
+  /** Puts tenders where a case says on the ticks it names, or sinks them. */
+  function placing(
+    steps: readonly { at: number; tender: number; to: keyof typeof PLACES | 'lost' }[]
+  ): Run {
+    let tenders: number[] | null = null;
+    let next = 0;
+    return runOut(thinWaterMatch(), (own) => {
+      tenders ??= own.units.filter((u) => u.kind === UnitKind.Harvester).map((u) => u.id);
+      for (; next < steps.length && own.tick >= steps[next]!.at; next++) {
+        const { tender, to } = steps[next]!;
+        const id = tenders[tender]!;
+        if (to === 'lost') Health.hp[id] = 0;
+        else {
+          Position.x[id] = THE_GATE.x;
+          Position.y[id] = PLACES[to];
+        }
+      }
+    });
+  }
+
+  it('leaves a struck tender’s people out of the number', () => {
+    // The third, with 9 aboard, is home in time. The seventh, with 11, is struck first.
+    const run = placing([
+      { at: T(12, 50), tender: 2, to: 'home' },
+      { at: T(13, 5), tender: 6, to: 'home' },
+    ]);
+    assert.equal(run.outcome, MissionOutcome.Partial);
+    assert.match(run.epilogue, /One tender at the gate and nine people aboard, and we don't/);
+  });
+
+  // Each came to the gate, so the crossing row stays met whatever became of it after.
+  for (const { what, to } of [
+    { what: 'left', to: 'aside' },
+    { what: 'went back and was struck', to: 'behind' },
+    { what: 'was lost', to: 'lost' },
+  ] as const) {
+    it(`says nobody aboard a tender that came to the gate and ${what}`, () => {
+      const alone = placing([
+        { at: T(12, 40), tender: 2, to: 'home' },
+        { at: T(12, 50), tender: 2, to },
+      ]);
+      assert.equal(alone.outcome, MissionOutcome.Partial);
+      assert.match(alone.epilogue, /^Fewer than we agreed/);
+      assert.doesNotMatch(alone.epilogue, /people aboard/, 'an empty gate has no number');
+
+      const withAnother = placing([
+        { at: T(12, 40), tender: 2, to: 'home' },
+        { at: T(12, 40), tender: 0, to: 'home' },
+        { at: T(12, 50), tender: 2, to },
+      ]);
+      assert.match(withAnother.epilogue, /One tender at the gate and four people aboard/);
+    });
+  }
 });
