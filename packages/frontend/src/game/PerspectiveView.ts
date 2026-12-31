@@ -4288,7 +4288,8 @@ export class PerspectiveView {
     const renderer = this.renderer;
     if (renderer === null || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
     // What only a lamp draws stands out of the canvas's ask and the world pass's:
-    // `compile` reads no layer, and neither draws it (standCast.ts).
+    // `compile` lists every mesh, whatever its layer, and neither draws these
+    // (standCast.ts).
     const stands = this.environment.casters.group;
     this.scene.remove(stands);
     let materials: Set<Material>;

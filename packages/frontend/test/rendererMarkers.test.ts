@@ -892,6 +892,12 @@ describe("where a marker's name stands (#1662)", () => {
       assert.equal(asked.size, before, 'and the next ask adds none');
       assert.ok(askedOfStands.length > 0);
       assert.deepEqual([...new Set(askedOfStands)], [1 << CAST_LAYER]);
+      const lamps = gl.compileAsks.filter((ask) => ask.layers === 1 << CAST_LAYER);
+      assert.ok(lamps.length > 0);
+      for (const { scene, target } of lamps) {
+        assert.equal(scene, gl.lastScene, 'for the scene a lamp draws, by its fog');
+        assert.ok(target, 'and into a target, as it draws');
+      }
     } finally {
       world.teardown();
       resetEnvironmentModels();
