@@ -27,6 +27,7 @@ import assert from 'node:assert/strict';
 
 import {
   MissionOutcome,
+  ObjectiveStatus,
   SIM,
   spentGloss,
   type EchoSnapshot,
@@ -486,7 +487,7 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     }
   });
 
-  it('says the raid cannot be won only when fewer than two cutters sail, and it cannot', () => {
+  it('says the mission can only end lost exactly when fewer than two cutters sail', () => {
     const chord = (spent: ReadonlySet<string>) =>
       openingView(CHORD_RIM_DEPOSITS, spent).objectives.find((row) => row.id === 'the-chord')!;
     for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
@@ -498,11 +499,45 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
         `${cutters} sail: "${gloss}"`
       );
     }
-    // And the claim is the runtime's, not only the sentence's: the mission
-    // still launches, runs to its close and reads Lost.
-    const run = play(CHORD_RIM_DEPOSITS, null, new Set(['first', 'second']));
-    assert.equal(run.seated, 4, 'the raid sails with what is left');
-    assert.equal(run.outcome, MissionOutcome.Lost);
+  });
+
+  it('closes Lost on one cutter that did everything it could', () => {
+    // The sentence above is the runtime's too. A raid given no orders is Lost
+    // with a whole party, so the First is sent: it cuts the fourth face at the
+    // Staging's own depth, off the node's grant and so off the crush, and
+    // brings both loads home.
+    const match = new Match(missionMapById(CHORD_RIM_DEPOSITS.mapId)!, {
+      mission: CHORD_RIM_DEPOSITS,
+      fauna: false,
+      seed: 4,
+      spent: new Set(['second', 'third']),
+    });
+    const slot = CHORD_RIM_DEPOSITS.playerSlot;
+    const seat = playerUnits(CHORD_RIM_DEPOSITS).find((u) => u.cadre === 'first')!;
+    const face = CHORD_RIM_DEPOSITS.regions.find((r) => r.id === 'face-four')!;
+    let first = 0;
+    let sent: 'out' | 'home' | null = null;
+    const met = new Set<string>();
+    const cap = (CHORD_RIM_DEPOSITS.lengthBandS[1] + 120) * SIM.TICK_HZ;
+    for (let tick = 0; tick < cap && match.missionOver === null; tick++) {
+      const own = match.update(STEP_MS)?.get(slot) as EchoSnapshot | undefined;
+      for (const row of match.takeMissionView()?.objectives ?? []) {
+        if (row.status === ObjectiveStatus.Met) met.add(row.id);
+      }
+      if (own === undefined) continue;
+      if (sent === null) {
+        assert.equal(own.units.length, 4, 'the raid still sails, with what is left');
+        first = own.units.find((u) => Math.hypot(u.x - seat.x, u.y - seat.y) < 1)!.id;
+        match.orderMove(slot, first, face.x + face.widthM / 2, face.y + face.heightM / 2);
+        sent = 'out';
+      } else if (sent === 'out' && tick > 6 * 60 * SIM.TICK_HZ) {
+        match.orderMove(slot, first, seat.x, seat.y);
+        sent = 'home';
+      }
+    }
+    assert.ok(met.has('load-one-home') && met.has('load-two-home'), 'both its loads came home');
+    assert.ok(!met.has('the-chord'), 'one carrier is not two');
+    assert.equal(match.missionOver?.outcome, MissionOutcome.Lost);
   });
 });
 
