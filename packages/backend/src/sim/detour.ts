@@ -62,6 +62,8 @@ export interface Seeker {
   depthM: number;
   /** The turns still ahead of it, x and y in turn, the order last. */
   route: readonly number[];
+  /** Whether it is the order that is last, to which a way may lead however near that is. */
+  toPlace: boolean;
   /**
    * How far along that route a place on it has to lie to be a way on: past where it leads by a
    * place the hull has been held at, or that is sent back into the dead end it came out of.
@@ -206,7 +208,7 @@ export class Detour {
   ): [number, number] | null {
     this.flood(this.cost, this.startsAt(terrain, inWay, hull, least), least);
     this.openPlace(terrain, inWay, hull);
-    const { x: px, y: py, route } = hull;
+    const { x: px, y: py, route, toPlace } = hull;
     let goal: [number, number] | null = null;
     let before: [number, number] | null = null;
     let inSight = false;
@@ -226,7 +228,8 @@ export class Detour {
         const past = alongM + (legM * k) / samples >= hull.pastM;
         inSight ||= past;
         if (this.cost[cell]! < 0 || hits(inWay, x, y, x, y)) continue;
-        if (Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
+        const place = toPlace && i + 2 === route.length && k === samples;
+        if (!place && Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
         if (past) goal = [x, y];
         else before = [x, y];
       }
@@ -385,8 +388,6 @@ export class Detour {
     for (const [dx, dy] of SET_OUT) {
       const x = px + dx;
       const y = py + dy;
-      // The terrain answers for a place off the map as for the map's edge.
-      if (x < 0 || y < 0 || x > terrain.widthM || y > terrain.heightM) continue;
       if (this.at(x, y) === -1 || !this.clear(terrain, asNear, px, py, x, y, depthM)) continue;
       for (const [ex, ey] of BESIDE) {
         const cell = this.at(x + ex * this.fineM, y + ey * this.fineM);
@@ -459,6 +460,8 @@ export class Detour {
     y1: number,
     depthM: number
   ): boolean {
+    // The terrain answers for a place off the map as for the map's edge.
+    if (x1 < 0 || y1 < 0 || x1 > terrain.widthM || y1 > terrain.heightM) return false;
     if (hits(works, x0, y0, x1, y1)) return false;
     const samples = Math.ceil((4 * Math.hypot(x1 - x0, y1 - y0)) / this.fineM);
     for (let i = 1; i <= samples; i++) {

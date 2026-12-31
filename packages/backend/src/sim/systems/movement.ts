@@ -234,16 +234,17 @@ function steerPoint(
     plan.risesToM = risesToM;
     plan.nearestM = Infinity;
     plan.throughDepths &&= follows;
+    // A depth the player gave is what is owed at the end, and stays owed once reached: only a
+    // move with none returns the hull to its start. Noted on a straight way as well, since going
+    // round a hull can leave rock in it once the climb is done (#2547).
+    if (volumetric && (DepthOrder.active[eid] || DepthOrder.follow[eid])) {
+      plan.holdDepthM = DepthOrder.targetM[eid]!;
+    }
     if (!plan.throughDepths && terrain.segmentAdmits(px, py, tx, ty, depthM)) {
       plan.waypoints.length = 0;
       plan.depths.length = 0;
       plan.exhausted = false;
     } else if (volumetric) {
-      // A depth the player gave is what is owed at the end, and stays owed
-      // once reached: only a move with none returns the hull to its start.
-      if (DepthOrder.active[eid] || DepthOrder.follow[eid]) {
-        plan.holdDepthM = DepthOrder.targetM[eid]!;
-      }
       plan.exhausted = !world.pathfinder.findPath3d(
         terrain,
         px,
@@ -401,8 +402,6 @@ function goRoundWorks(
 ): void {
   const { terrain } = world;
   const { wedged, waypoints, depths, detour } = plan;
-  // It has come to the free water nearest its place, and asks whether there is a way on now.
-  const besidePlace = atLastTurnBeside(plan, px, py);
   // One that is held by nothing now, and has been given room so far, keeps the way it is on.
   const keeps = plan.held ? null : [...detour];
   plan.held = false;
@@ -436,7 +435,7 @@ function goRoundWorks(
   const toPlace = i === waypoints.length >> 1;
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
   const mayEnd = toPlace ? besideSuits(world, eid, plan, depthM) : null;
-  const pastM = pastHeldM(plan, px, py, terrain.cellM);
+  const pastM = pastHeldM(plan, px, py);
   if (pastM === 0) [plan.heldX, plan.heldY] = [px, py];
   const way = others
     ? world.detour.find(
@@ -448,6 +447,7 @@ function goRoundWorks(
           y: py,
           depthM,
           route: ahead,
+          toPlace,
           pastM,
           mayEnd,
           packedM: packAtPlace(world, eid),
@@ -456,7 +456,7 @@ function goRoundWorks(
       )
     : 'none';
   plan.endsBeside = way === 'beside';
-  if (way === 'there' || (besidePlace && way !== 'on')) {
+  if (way === 'there') {
     detour.length = 0;
     if (!mayPass(world, eid, plan)) endIfWedged(world, eid);
     return;
@@ -532,14 +532,13 @@ function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
 }
 
 /**
- * How far along the way `ahead` a hull comes by the place it has been held at, metres: 0 where
- * that way does not lead there again, `nearM` or less off it. Asked of the place, since the way
- * left to it was no measure: a chase or a new route made it longer, and then no way led far
- * enough on (#2547).
+ * How far along the way `ahead` a hull comes nearest the place it has been held at, metres: 0
+ * where it leaves that behind. Asked of the place, since the way left there was no measure: a
+ * chase or a new route made it longer, and then no way led far enough on (#2547).
  */
-function pastHeldM(plan: PathPlan, px: number, py: number, nearM: number): number {
+function pastHeldM(plan: PathPlan, px: number, py: number): number {
   const { heldX, heldY } = plan;
-  let [x, y, alongM, pastM, leastM] = [px, py, 0, 0, nearM];
+  let [x, y, alongM, pastM, leastM] = [px, py, 0, 0, Infinity];
   for (let i = 0; i < ahead.length; i += 2) {
     const [dx, dy] = [ahead[i]! - x, ahead[i + 1]! - y];
     const legM = Math.hypot(dx, dy);

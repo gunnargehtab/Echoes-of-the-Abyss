@@ -4032,7 +4032,10 @@ export const MOVEMENT = {
    * round, each way: 1,500 m on a 250 m grid (sim/detour.ts; the same section, #2399).
    */
   DETOUR_CELLS: 6,
-  /** How far from the hull a place on its route has to be for a way round to lead there, metres. */
+  /**
+   * How far from the hull a place on its route, short of its order, has to be for a way round
+   * to lead there, metres.
+   */
   DETOUR_FARTHER_M: 60,
   /** A turn of such a way is passed inside this, metres: a third of what it is searched at. */
   DETOUR_TURN_M: 10,

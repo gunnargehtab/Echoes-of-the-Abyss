@@ -33,14 +33,40 @@ describe('the search round buildings (#2399)', () => {
     assert.equal(detour.grants(12, 303), true, 'the one before it no longer asks');
   });
 
+  /** The way found for a hull at 600 m sent past `works`, and what the search calls it. */
+  function sent(ground: Terrain, works: number[], from: number[], to: number[], pastM = 0) {
+    const [x, y] = from as [number, number];
+    const turns: number[] = [];
+    const order = { route: to, toPlace: true, pastM, mayEnd: null, packedM: 0 };
+    const way = new Detour().find(ground, works, [], { x, y, depthM: 600, ...order }, turns);
+    return { way, turns };
+  }
+  const open = new Terrain(9000, 9000, 250, { floorM: 1800 });
+
   it('leads as far on as it sees, where the place its hull was held at lies beyond that', () => {
     // A chase can come by such a place again. No way past it was ever found from 3 km off, and
     // the hull stood at the next building for good (#2547).
-    const open = new Terrain(9000, 9000, 250, { floorM: 1800 });
-    const hull = { x: 3000, y: 4500, depthM: 600, route: [8000, 4500], mayEnd: null, packedM: 0 };
-    const turns: number[] = [];
-    const way = new Detour().find(open, [3400, 4500, 300], [], { ...hull, pastM: 3000 }, turns);
+    const { way, turns } = sent(open, [3400, 4500, 300], [3000, 4500], [8000, 4500], 3000);
     assert.equal(way, 'on');
     assert.ok(turns.at(-2)! > 4400, `it leads to x ${turns.at(-2)!.toFixed(0)}`);
+  });
+
+  // A place can be open where the middle of its cell is not. This cell's is at (3015.6, 3015.6).
+  it('gets to such a place from the near side of it, and not all round what shuts its cell', () => {
+    const [x, y] = [3015, 3021];
+    const slit = [x, y - 204, 200, x, y + 204, 200];
+    const { way, turns } = sent(open, slit, [2500, 2850], [x, y]);
+    assert.equal(way, 'on');
+    assert.deepEqual(turns.slice(-2), [x, y]);
+    const farX = Math.max(...turns.filter((_, i) => i % 2 === 0));
+    assert.ok(farX <= x, `it leads by ${turns}`);
+  });
+
+  it('and to none across a corner of rock, whose cell lies beside one it can get to', () => {
+    const ground = new Terrain(9000, 9000, 250, { floorM: 100 });
+    ground.fillGround(0, 0, 3000, 3000, { floorM: 1800 });
+    ground.fillGround(3000, 3000, 250, 250, { floorM: 1800 });
+    const { way, turns } = sent(ground, [3115, 3115, 145], [2500, 2500], [3012, 3002]);
+    assert.ok(turns.at(-2) !== 3012, `${way}: it leads there by ${turns}`);
   });
 });

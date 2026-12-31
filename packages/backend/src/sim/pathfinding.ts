@@ -160,7 +160,10 @@ export interface PathPlan {
   tries: number;
   /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
-  /** What it has run into on this order of other navies': all a search may know of theirs. */
+  /**
+   * What it has run into on this order of other navies': all a search may know of theirs. A
+   * building by its match-local id, since its entity's is given out again once it is gone.
+   */
   metWorks: number[];
   metHulls: MetHull[];
   spotX: number;

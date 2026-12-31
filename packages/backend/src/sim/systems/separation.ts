@@ -430,7 +430,8 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       if (side !== 0 && orderSide(terrain, a, ra, s, stats.heightM, side) === side) continue;
       if (Owner.slot[s] !== Owner.slot[a]) {
         const met = MoveOrder.active[a] ? world.paths.get(a)?.metWorks : undefined;
-        if (met !== undefined && !met.includes(s)) met.push(s);
+        const id = localIdOf(world, s)!;
+        if (met !== undefined && !met.includes(id)) met.push(id);
       }
       const d = Math.sqrt(d2);
       const outM = side === 0 ? minD : Math.min(minD, d + SEPARATION.EASE_OUT_MPS * world.dt);
@@ -645,7 +646,7 @@ export function inWayAbout(
   for (let i = 0; i < near.length; i++) {
     const s = near[i]!;
     if (!hasComponent(world, Structure, s)) continue;
-    if (Owner.slot[s] !== slot && !metWorks.includes(s)) continue;
+    if (Owner.slot[s] !== slot && !metWorks.includes(localIdOf(world, s)!)) continue;
     const { radiusM, heightM } = structureStatsFor(Structure.kind[s] as StructureKind);
     const side = world.volumetric ? sideOfWork(Position.depth[eid]!, ra, s, heightM) : 0;
     if (side !== 0 && orderSide(world.terrain, eid, ra, s, heightM, side) === side) continue;
@@ -773,7 +774,9 @@ function reachFootprintEdge(
 
 /**
  * Where on the footprint's edge a hull ordered to (tx, ty) should be taken, in
- * `edge`; false when the point is outside `minD` and needs nothing.
+ * `edge`; false when the point is outside `minD` and needs nothing, and when the
+ * hull is there: told to stop where the map's edge pins it (`endIfWedged`), it had
+ * its point moved off the map again, and never stopped (#2547).
  *
  * The point sits half the arrival tolerance beyond `minD`, the distance a
  * hull's centre is held at, so a hull held at the edge is within
@@ -800,6 +803,7 @@ function nearestEdge(
   const py = ty - sy;
   const p2 = px * px + py * py;
   if (p2 >= minD * minD) return false;
+  if (Math.hypot(tx - hx, ty - hy) <= MOVEMENT.ARRIVAL_EPSILON_M) return false;
 
   // From the centre toward the hull, which `settle` has just put on the edge.
   const hdx = hx - sx;

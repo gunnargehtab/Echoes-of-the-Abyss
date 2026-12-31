@@ -579,7 +579,8 @@ function followed(
       counted = true;
     }
   }
-  return { arrived: MoveOrder.active[eid] === 0, dives, highestM };
+  const offM = Math.hypot(Position.x[eid]! - to[0], Position.y[eid]! - to[1]);
+  return { arrived: MoveOrder.active[eid] === 0, dives, highestM, offM };
 }
 
 describe('a climb is kept, and so is the way it opens (#2391)', () => {
@@ -638,6 +639,7 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
     it(`climbs where a building holds it off: ${where}`, () => {
       const trip = sent(mapId, kind, from, to, { building: [...building] });
       assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+      assert.ok(trip.offM < 10, `it ended ${trip.offM.toFixed(0)} m short`);
     });
   }
 
