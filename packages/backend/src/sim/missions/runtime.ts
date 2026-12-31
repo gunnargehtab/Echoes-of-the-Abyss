@@ -276,7 +276,7 @@ export class MissionRuntime {
    */
   private readonly struckTags = new Set<MissionTag>();
   private readonly struckIds = new Set<number>();
-  /** The last headcount that found anybody (see `applyHeadcount`). */
+  /** Who is at the gate on this pass (see `applyHeadcount`). */
   private heads = { hulls: 0, people: 0 };
   /**
    * The player's own hulls the mission names, by tag (`callsignOf`), and the
@@ -2336,9 +2336,9 @@ export class MissionRuntime {
    * pass, so the sentence and the result cannot count different hulls: a struck one is out
    * of its role, and a lost one is out of the snapshot.
    *
-   * An empty gate keeps the count before it. An `extract` row latches, so a run can close
-   * on *some of the column* after the last tender there has gone, and "nobody" would then
-   * deny the reading above it.
+   * This pass's count and never an older one. An `extract` row latches, so a run can close
+   * on *some of the column* with the gate empty again, and then no number is said: the
+   * tender that was there may since have been struck, or lost with everybody aboard.
    */
   private applyHeadcount(world: SimWorld, own: EchoSnapshot): void {
     const { headcount } = this.definition;
@@ -2350,7 +2350,6 @@ export class MissionRuntime {
     for (const { id, x, y } of own.units) {
       if (ids.has(id) && inRegion(region, x, y)) there.add(id);
     }
-    if (there.size === 0) return;
     let people = 0;
     for (const party of this.definition.parties) {
       for (const { tag, souls } of party.units) {

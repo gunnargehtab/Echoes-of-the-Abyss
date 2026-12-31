@@ -134,8 +134,8 @@ fauna are seeded and none is authored.
 | Cruiser hull, Knight-rigged — *the Voice* | 1 | the same figures · HYD 65 · **PR-3 by refit** · unarmed · 12 souls | Kalliso's hull and the party's ears. `'escort'` |
 | Corvette hull, Knight-rigged | 2 | SIG **28 cruise** in the cone · 9.8 flank · 2.8 wake · HYD 50 · **PR-3 by refit** · unarmed · 5 souls each | The working ears. `'escort'` |
 
-**Thirty-one souls**, authored per hull and carried by hand into the close, because nothing in the
-runtime reads the field (§13). **These are generic hulls flying Knight colours, and the reason is now
+**Thirty-one souls**, authored per hull and carried by hand into the close, because this
+mission authors no `headcount` (§13). **These are generic hulls flying Knight colours, and the reason is now
 mission 1's rather than the roster's:** [units.md](units.md) carries the Clarion (#401), and this
 mission fields what [mission-aptitude.md](mission-aptitude.md) §3 fielded and applies the same
 doctrine to it. Every distance in §7 is quoted from the shipped model; a louder party moves them

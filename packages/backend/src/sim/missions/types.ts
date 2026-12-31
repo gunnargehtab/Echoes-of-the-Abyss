@@ -151,8 +151,9 @@ export interface MissionUnit {
   /** Held by the runtime until this tick, whatever the player orders. */
   releaseTick?: number;
   /**
-   * How many people are aboard. The close reads it where the mission authors a
-   * `headcount`; everywhere else the mission's own words carry the number.
+   * How many people are aboard, read out at the close. "Nine are out." The runtime reads
+   * it where the mission authors a `headcount`; everywhere else the mission's own words
+   * carry the number.
    */
   souls?: number;
   /**

@@ -365,7 +365,8 @@ already the number.
 **The tenders that counted are the ones at the gate when the count is read.** A struck tender is
 not among them, and neither is one that came to the gate and left it or was lost. `crossing` stays
 met once a tender has reached the gate, so a run can close on *some of the column* with the gate
-empty again: Marr then reads the last tenders that stood there.
+empty again. Marr then says no number: her reading stands alone, and claims nobody who may not be
+there.
 
 Two further readings hang off their own objectives and print beneath whichever row the run
 earned, in the arrangement [mission-shift-change.md](mission-shift-change.md) §8 built:

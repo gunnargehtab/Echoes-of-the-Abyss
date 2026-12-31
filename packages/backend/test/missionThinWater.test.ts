@@ -893,17 +893,25 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
     assert.match(run.epilogue, /Ten tenders at the gate and sixty-eight people aboard/);
   });
 
-  /** Puts tenders at the gate or takes them off it, on the ticks a case names. */
-  function placing(steps: readonly { at: number; tender: number; home: boolean }[]): Run {
+  /** Where a case puts a tender: 600 m south of the gate is across the corridor, never struck. */
+  const PLACES = { home: THE_GATE.y, aside: THE_GATE.y + 600, behind: 2000 } as const;
+
+  /** Puts tenders where a case says on the ticks it names, or sinks them. */
+  function placing(
+    steps: readonly { at: number; tender: number; to: keyof typeof PLACES | 'lost' }[]
+  ): Run {
     let tenders: number[] | null = null;
     let next = 0;
     return runOut(thinWaterMatch(), (own) => {
       tenders ??= own.units.filter((u) => u.kind === UnitKind.Harvester).map((u) => u.id);
       for (; next < steps.length && own.tick >= steps[next]!.at; next++) {
-        const { tender, home } = steps[next]!;
-        Position.x[tenders[tender]!] = THE_GATE.x;
-        // Off the gate is 600 m south of it, across the corridor and so never struck.
-        Position.y[tenders[tender]!] = home ? THE_GATE.y : THE_GATE.y + 600;
+        const { tender, to } = steps[next]!;
+        const id = tenders[tender]!;
+        if (to === 'lost') Health.hp[id] = 0;
+        else {
+          Position.x[id] = THE_GATE.x;
+          Position.y[id] = PLACES[to];
+        }
       }
     });
   }
@@ -911,26 +919,34 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
   it('leaves a struck tender’s people out of the number', () => {
     // The third, with 9 aboard, is home in time. The seventh, with 11, is struck first.
     const run = placing([
-      { at: T(12, 50), tender: 2, home: true },
-      { at: T(13, 5), tender: 6, home: true },
+      { at: T(12, 50), tender: 2, to: 'home' },
+      { at: T(13, 5), tender: 6, to: 'home' },
     ]);
     assert.equal(run.outcome, MissionOutcome.Partial);
     assert.match(run.epilogue, /One tender at the gate and nine people aboard, and we don't/);
   });
 
-  it('counts who is at the gate at the close, and the last who were once it is empty', () => {
-    const left = placing([
-      { at: T(12, 40), tender: 2, home: true },
-      { at: T(12, 40), tender: 0, home: true },
-      { at: T(12, 50), tender: 2, home: false },
-    ]);
-    assert.match(left.epilogue, /One tender at the gate and four people aboard/);
+  // Each came to the gate, so the crossing row stays met whatever became of it after.
+  for (const { what, to } of [
+    { what: 'left', to: 'aside' },
+    { what: 'went back and was struck', to: 'behind' },
+    { what: 'was lost', to: 'lost' },
+  ] as const) {
+    it(`says nobody aboard a tender that came to the gate and ${what}`, () => {
+      const alone = placing([
+        { at: T(12, 40), tender: 2, to: 'home' },
+        { at: T(12, 50), tender: 2, to },
+      ]);
+      assert.equal(alone.outcome, MissionOutcome.Partial);
+      assert.match(alone.epilogue, /^Fewer than we agreed/);
+      assert.doesNotMatch(alone.epilogue, /people aboard/, 'an empty gate has no number');
 
-    const empty = placing([
-      { at: T(12, 40), tender: 2, home: true },
-      { at: T(12, 50), tender: 2, home: false },
-    ]);
-    assert.equal(empty.outcome, MissionOutcome.Partial, 'the crossing row stays met');
-    assert.match(empty.epilogue, /One tender at the gate and nine people aboard/);
-  });
+      const withAnother = placing([
+        { at: T(12, 40), tender: 2, to: 'home' },
+        { at: T(12, 40), tender: 0, to: 'home' },
+        { at: T(12, 50), tender: 2, to },
+      ]);
+      assert.match(withAnother.epilogue, /One tender at the gate and four people aboard/);
+    });
+  }
 });
