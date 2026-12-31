@@ -32,6 +32,7 @@ import {
   FaunaSpecies,
   FOURTH_CLOSURE_CONVOY,
   MissionOutcome,
+  ObjectiveStatus,
   SIM,
   THERMOCLINE,
   faunaStatsFor,
@@ -151,6 +152,32 @@ function run(): Run {
 }
 
 describe('the writ, run out — docs/mission-baffle.md §7, §8, §9', () => {
+  it('distinguishes a recoverable hold from losing the last escort before the whistle', () => {
+    const match = new Match(missionMapById(LEDGER_BAFFLE.mapId)!, {
+      mission: LEDGER_BAFFLE,
+      fauna: false,
+      seed: 31,
+    });
+    const escorts = hulls(match.world).filter(
+      (id) => Owner.slot[id] === LEDGER_BAFFLE.playerSlot && hasComponent(match.world, Weapon, id)
+    );
+    const pass = () => {
+      for (let i = 0; i < SIM.TICK_HZ; i++) match.update(STEP_MS);
+      return match.missionView!;
+    };
+    for (const id of escorts) Position.y[id] = 980;
+    Health.hp[escorts[0]!] = 0;
+    const away = pass();
+    assert.equal(away.held.length, 1);
+    assert.equal(away.objectives[0]!.status, ObjectiveStatus.Pending);
+    assert.equal(away.objectives[1]!.status, ObjectiveStatus.Failed);
+    for (const id of escorts.slice(1)) Health.hp[id] = 0;
+    const stranded = pass();
+    assert.equal(stranded.objectives[0]!.status, ObjectiveStatus.Failed);
+    assert.match(stranded.objectives[0]!.gloss!, /relief cannot/);
+    assert.equal(match.missionOver, null);
+  });
+
   it('hands the ping over: the first campaign mission that does not lock it', () => {
     assert.ok(
       LEDGER_BAFFLE.locks.every((lock) => lock.ability !== 'activeSonar'),

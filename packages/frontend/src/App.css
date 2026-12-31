@@ -3436,6 +3436,7 @@ button.objectives-row .objectives-text {
    `disabled`: the slot keeps its place in the tab order and keeps announcing
    its reason, which is the whole argument of §14's "dimmed is not
    unreachable", and its focus ring is as bright as any other's. */
+.campaign-slot-locked,
 .campaign-slot-unbuilt {
   border-color: color-mix(in srgb, var(--dress-rim) 8%, transparent);
   background: rgb(255 255 255 / 2%);
@@ -3444,6 +3445,7 @@ button.objectives-row .objectives-text {
   cursor: default;
 }
 
+.campaign-slot-locked .campaign-slot-ordinal,
 .campaign-slot-unbuilt .campaign-slot-ordinal {
   color: var(--glass-off);
 }
@@ -3717,13 +3719,21 @@ button.objectives-row .objectives-text {
   color: var(--glass-tells);
 }
 
-/* The lit slot's line, at a reading size — this is the one place it is drawn
-   for a slot the board has stopped drawing it on (§14). */
-.campaign-chart-line {
+/* The lit slot's words, at a reading size: its line, which this is the one place
+   to draw for a slot the board has stopped drawing it on (§14), and before it on
+   a locked slot what opens it. The two run together, so the reason takes the end
+   of a line before it takes a new one. */
+.campaign-chart-words {
   margin-top: 0.2rem;
   font-size: 0.82rem;
   line-height: 1.4;
   color: var(--glass-label);
+}
+
+/* The one thing in the caption the player can act on, so in the reading ink. */
+.campaign-chart-lock {
+  font-weight: 600;
+  color: var(--glass-text);
 }
 
 /* Below the width the chart and four readable columns need, the chart goes

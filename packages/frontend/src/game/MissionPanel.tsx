@@ -292,8 +292,7 @@ export function MissionPanel({
           const cls = statusClass(objective);
           const className = `objectives-row ${cls}`;
           const weight = weightWord(objective);
-          // A named receipt is binary. "0 of 1" beside a running cut reads as no work done.
-          const progress = objective.lift ? undefined : progressWords(objective);
+          const progress = progressWords(objective);
           const body = (
             <>
               {/* Status is carried as a word as well as a colour, a weight

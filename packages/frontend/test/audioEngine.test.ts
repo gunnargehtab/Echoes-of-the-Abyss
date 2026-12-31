@@ -1359,6 +1359,43 @@ describe('the audio engine: ground that is coming down (§9, #2232)', () => {
   });
 });
 
+describe('the audio engine: the tone that decides a mission (§3, §4, #2465)', () => {
+  it('is answered over the result card, and nothing else of that snapshot is heard', () => {
+    // The last of a tuning's six. The room announces the result, and then sends the snapshot
+    // that says how the hold ended; the client lets the picture go on each (#1326).
+    for (const [end, replies] of [
+      [{ heldS: 20, ofS: 20, answered: true as const }, 1],
+      [{ heldS: 20, ofS: 20 }, 0],
+      [{ heldS: 12, ofS: 20 }, 0],
+    ] as const) {
+      const { engine, context } = boot();
+      try {
+        engine.applySelf(selfFrame({ fleetSig: 80, plantSig: 0, tone: { sig: 80, share: 0.99 } }));
+        engine.onEchoTick();
+        context.advance(1 / SIM.ECHO_HZ);
+        engine.releasePicture();
+        const from = context.nodes.length;
+        const events = [
+          { kind: SelfEventKind.ToneEnded, unitId: 1, tone: end },
+          { kind: SelfEventKind.Lost, unitId: 2 },
+        ];
+        engine.applySelf(selfFrame({ fleetSig: 80, events }));
+        engine.releasePicture();
+        engine.onEchoTick();
+        const { self, music } = engine.graph as unknown as Record<'self' | 'music', StubGainNode>;
+        const struck = context.nodes
+          .slice(from)
+          .filter((node) => node.kind === 'OscillatorNode' && node.reaches(self));
+        assert.equal(struck.length, 2 * replies, 'a side each');
+        assert.equal(music.gain.target, 1, 'and nothing is left held down for it');
+      } finally {
+        void engine.destroy();
+        uninstallHeadlessAudio();
+      }
+    }
+  });
+});
+
 describe('the audio engine: the works of the West Wall (§9, #2239)', () => {
   it('runs none where the ground is failing, nor under the result, till it is told it holds', () => {
     // "A sector that goes quiet is a sector that has been sealed" (docs/habitats.md §3), and

@@ -57,7 +57,13 @@ import {
   type TravelState,
 } from './menu/launch.ts';
 import { storedMissionId } from './net/GameClient.ts';
-import { hasPlayed, seenScenes, witnessedConclusions } from './progression/store.ts';
+import {
+  hasPlayed,
+  isMissionUnlocked,
+  seenScenes,
+  spentForMission,
+  witnessedConclusions,
+} from './progression/store.ts';
 import { loadSettings, subscribeSettings } from './settings/store.ts';
 import { FREE_WATER_DUEL, FREE_WATER_DUEL_ROOM } from './game/freeWaterControls.ts';
 import { GlassBacking } from './game/GlassBacking.tsx';
@@ -392,10 +398,11 @@ function App() {
       )}
       {screen.kind === 'campaign' && (
         <CampaignScreen
-          // The record answers one question and the board asks no other
+          // The record answers two questions and the board asks no other
           // (docs/ui-ux.md §14). Passed in rather than imported inside the
           // screen so what it reads is visible from the shell.
           hasPlayed={hasPlayed}
+          isUnlocked={isMissionUnlocked}
           onSelect={(missionId) => setScreen({ kind: 'briefing', missionId, from: 'campaign' })}
           onRecord={toRecord}
           onBack={toTitle}
@@ -417,6 +424,9 @@ function App() {
           // opened after a mission finished in this same session already
           // knows what that mission witnessed (docs/campaign.md §1).
           seenScenes={seenScenes()}
+          // The same set the join presents to the room, so the orders read
+          // here are the ones the panel opens with (docs/ui-ux.md §14).
+          spent={spentForMission(screen.missionId)}
           onDescend={() => {
             const missionId = screen.missionId;
             // A placed mission launched from the board travels first (§7.6),

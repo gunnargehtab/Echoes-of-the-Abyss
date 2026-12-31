@@ -131,6 +131,7 @@ const PORT: ReadonlyArray<readonly [string, () => ReactElement]> = [
     () =>
       createElement(CampaignScreen, {
         hasPlayed: () => false,
+        isUnlocked: () => true,
         onSelect: nothing,
         onRecord: nothing,
         onBack: nothing,
@@ -142,6 +143,7 @@ const PORT: ReadonlyArray<readonly [string, () => ReactElement]> = [
       createElement(BriefingScreen, {
         missionId: PROLOGUE_SORROWGATE_HEADER.id,
         seenScenes: new Set<string>(),
+        spent: new Set<string>(),
         onDescend: nothing,
         onBack: nothing,
       }),

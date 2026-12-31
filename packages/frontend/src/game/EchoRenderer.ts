@@ -93,6 +93,7 @@ import {
   PRODUCIBLE,
   productionPage,
   PROLOGUE_SORROWGATE_HEADER,
+  LEDGER_BAFFLE_HEADER,
   REFIT_KINDS,
   REFIT_STATS,
   refitTermsFor,
@@ -201,6 +202,7 @@ import {
 } from './ladder.ts';
 import { fieldRadiusM } from './environment.ts';
 import { roofedPassages } from './passages.ts';
+import { drawHeldMark } from './heldMark.ts';
 import { drawRankChevrons, rankChevronReachPx } from './rankChevrons.ts';
 import { drawHackles, hacklesReachM, hasTurned, ROUSED_ROW } from './roused.ts';
 import {
@@ -277,6 +279,7 @@ import { ROUSED_WAIT } from '../audio/contactVoice.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
 import { bellsFrom } from '../audio/bells.ts';
 import { BANG_FAR_M } from '../audio/chargeBang.ts';
+import { toneGainFor, type ToneHeard } from '../audio/tone.ts';
 import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
 import {
@@ -299,6 +302,7 @@ import {
 import { SELF_BANDS, isQuiet, selfMixFor } from '../audio/selfNoise.ts';
 import {
   bandDetail,
+  toneDetail,
   berthsDetail,
   biomassDetail,
   clockDetail,
@@ -1531,6 +1535,11 @@ const SIG_METER = {
   FLASH_MS: 320,
 } as const;
 
+/** Seconds left of a hold, as the strip and the card both say them: never 0 while it stands. */
+function toneLeft({ heldS, ofS }: NonNullable<OwnUnit['sounding']>): number {
+  return Math.ceil(ofS - heldS);
+}
+
 /** Between `/ 100` and §3's tube, and between the tube and its second line. */
 const SIG_ROW_GAP = 20;
 /** The second line at its widest common form, the slot `sigRowWidth` holds. */
@@ -1543,11 +1552,13 @@ const SIG_COUNT_WIDEST = ['88 UNITS \u00b7 88 LOUD', 'ALL 88 UNITS \u00b7 88 LOU
 
 /**
  * The mix's word as §3's second line prints it: the band's name, and what
- * the plant is doing to your hearing.
+ * the plant is doing to your hearing. While a hull holds a tone it is the tone and the
+ * seconds left of it, `toneS`, since the tone is in the plant's place (§5, #2465).
  */
-function mixWord(mix: { label: string; worldGain: number }): string {
+function mixWord(mix: { label: string; worldGain: number }, toneS: number | null = null): string {
   const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
-  return `${mix.label.toUpperCase()}${deaf}`;
+  const word = toneS === null ? mix.label.toUpperCase() : `TONE ${toneS} s`;
+  return `${word}${deaf}`;
 }
 
 /**
@@ -1556,7 +1567,10 @@ function mixWord(mix: { label: string; worldGain: number }): string {
  * cell after it. Read off the bands themselves, so a renamed one cannot leave
  * the slot short.
  */
-const SIG_BAND_SLOTS = [...SELF_BANDS, selfMixFor(0, true)].map(mixWord);
+const SIG_BAND_SLOTS = [
+  ...[...SELF_BANDS, selfMixFor(0, true)].map((mix) => mixWord(mix)),
+  mixWord(selfMixFor(100, false), 88),
+];
 
 /**
  * The strip's cells — docs/ui-ux.md §12.5, "What stands on the glass" (#2182).
@@ -2705,6 +2719,12 @@ export class EchoRenderer {
    */
   private boundSig: BoundSig | null = null;
   private fleetSilent = false;
+  /**
+   * The last tick on which a hull's SIG may still be that of a tone it has stopped holding.
+   * It is on the snapshot the hold ends on, and on the next as well where it was finished,
+   * and the bed would take it for full plant (docs/audio-direction.md §4).
+   */
+  private readonly toneSigUntil = new Map<number, number>();
   /** What the rest of the map currently holds on the player, server-sent. */
   private exposure: ExposureReport = { tier: ResolutionTier.Silent, trackedCount: 0 };
   /**
@@ -2900,9 +2920,10 @@ export class EchoRenderer {
    */
   private missionEars: EscortEars | null = null;
   private atSorrowgate = false;
+  private atBaffle = false;
   private liftRows: MissionView['objectives'] = [];
   private watches: readonly WatchView[] = [];
-  /** The tenders among them the hold keeps for want of an escort: the ring that asks. */
+  /** The tenders among them the hold keeps for want of an escort: the ring that asks, the mark on the hull. */
   private missionEarsAsking: ReadonlySet<number> = new Set();
   /** What `missionMarks` and `missionEars` were built from, so an unchanged view repaints nothing. */
   private missionMarksKey = '';
@@ -8148,6 +8169,7 @@ export class EchoRenderer {
    */
   setMissionMarkers(view: MissionView): void {
     this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
+    this.atBaffle = view.missionId === LEDGER_BAFFLE_HEADER.id;
     // A cut can stop or finish without changing a single marker.
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
@@ -8290,6 +8312,7 @@ export class EchoRenderer {
     this.missionLocks = [];
     this.missionHolds = [];
     this.atSorrowgate = false;
+    this.atBaffle = false;
     this.liftRows = [];
     this.watches = [];
     this.missionStruck = [];
@@ -8335,6 +8358,7 @@ export class EchoRenderer {
     this.jellies = [];
     this.peakSig = 0;
     this.boundSig = null;
+    this.toneSigUntil.clear();
     this.fleetSilent = false;
     this.exposure = { tier: ResolutionTier.Silent, trackedCount: 0 };
     this.loggedTier = ResolutionTier.Silent;
@@ -8669,6 +8693,21 @@ export class EchoRenderer {
           );
           break;
         }
+        case SelfEventKind.ToneEnded: {
+          const { tone } = event;
+          this.toneSigUntil.set(event.unitId, snapshot.tick + SIM.TICK_HZ / SIM.ECHO_HZ);
+          // One that breaks as it begins is a hull passing a mark, and no news.
+          if (tone === undefined || tone.heldS < 1) break;
+          const { ofS } = tone;
+          this.emitOwnForceEvent(
+            snapshot.tick,
+            event.unitId,
+            tone.heldS < ofS
+              ? `broke its tone at ${Math.floor(tone.heldS)} s of ${ofS}`
+              : `held its tone for ${ofS} s${tone.answered === true ? ' \u2014 the crystal answers' : ''}`
+          );
+          break;
+        }
         case SelfEventKind.Lost: {
           const { loss } = event;
           if (loss === undefined) break;
@@ -8773,8 +8812,19 @@ export class EchoRenderer {
     // number back each tick is what lets the texture fall with it.
     let worstSour = 0;
     let quieted = false;
+    let tone: ToneHeard | undefined;
+    let plantSig = 0;
     for (const unit of this.units) {
       if (unit.sig > fleetSig) fleetSig = unit.sig;
+      if (unit.sounding === undefined) {
+        if ((this.toneSigUntil.get(unit.id) ?? -1) < snapshot.tick) {
+          plantSig = Math.max(plantSig, unit.sig);
+        }
+      } else {
+        const { heldS, ofS, sig } = unit.sounding;
+        const held = { sig, share: heldS / ofS };
+        if (toneGainFor(held) > toneGainFor(tone)) tone = held;
+      }
       // A hull with its drive cut is quieter than one running silent, and the
       // order that cuts it ends the silent running, so a fleet that went a step
       // further used to hear the ocean close again (#2229).
@@ -8803,6 +8853,8 @@ export class EchoRenderer {
       tick: snapshot.tick,
       fleetSig,
       silentRunning: allSilent,
+      plantSig,
+      ...(tone === undefined ? {} : { tone }),
       quieted,
       sourS: worstSour,
       events: snapshot.selfEvents.map((event) => {
@@ -11197,6 +11249,18 @@ export class EchoRenderer {
         UI.friendly,
         INSTRUMENT_OUTLINE_ALPHA.readingBar
       );
+      // Held for want of an escort, said on the hull (#2476): where to send
+      // one should not take tracing a ring back to its middle. The server's
+      // word alone, as the ring's ink is; no distance is measured here.
+      if (this.missionEarsAsking.has(unit.id)) {
+        drawHeldMark(
+          g,
+          radius,
+          this.uiScale * inverseScale,
+          UI.glassStroke,
+          INSTRUMENT_OUTLINE_ALPHA.heldMark
+        );
+      }
     }
 
     for (const shot of this.ordnance) {
@@ -11364,8 +11428,16 @@ export class EchoRenderer {
 
     // What your own noise is doing to your hearing, in words, after the count.
     // The bed makes this audible; §11 requires it also be readable.
-    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent));
+    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent), this.toneLeftS());
     this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
+  }
+
+  /** Seconds left of the tone nearest its end, or null where no hull is holding one (§5). */
+  private toneLeftS(): number | null {
+    const left = this.units.flatMap(({ sounding }) =>
+      sounding === undefined ? [] : [toneLeft(sounding)]
+    );
+    return left.length === 0 ? null : Math.min(...left);
   }
 
   /** Whether the Consortium's legend is this strip's to carry (§12.5, "Two legends"). */
@@ -11417,7 +11489,7 @@ export class EchoRenderer {
   /**
    * The slots `sigRowWidth` holds and the count at its widest, measured again
    * only when their face changes or its file lands (`faceEpoch`): the mix's
-   * word has five forms, and measuring each every frame would buy the same
+   * word has six forms, and measuring each every frame would buy the same
    * numbers sixty times a second.
    */
   private measureSlots(): void {
@@ -12112,6 +12184,12 @@ export class EchoRenderer {
     return boxes;
   }
 
+  /** What the mix's word means: the plant's band, or the tone in its place. */
+  private wordDetail(band: string, worldGain: number): string {
+    const toneS = this.toneLeftS();
+    return toneS === null ? bandDetail(band, worldGain) : toneDetail(toneS, worldGain);
+  }
+
   /** One readout's line, in §7's register. */
   private readoutDetail(key: ReadoutKey, band: string, worldGain: number, loud: number): string {
     switch (key) {
@@ -12123,10 +12201,10 @@ export class EchoRenderer {
         // meter and the mix's word, and only the word says what it does to
         // your hearing.
         const legend = this.hasKlaxon() ? ` \u00b7 ${this.klaxonLegend.text}` : '';
-        return `${line} \u00b7 ${bandDetail(band, worldGain)}${legend}`;
+        return `${line} \u00b7 ${this.wordDetail(band, worldGain)}${legend}`;
       }
       case 'band':
-        return bandDetail(band, worldGain);
+        return this.wordDetail(band, worldGain);
       case 'tracked':
         return trackedDetail(this.exposure.trackedCount);
       case 'nodules':
@@ -12936,21 +13014,34 @@ export class EchoRenderer {
    * authored number. A course on the chart floor round the tender's own place,
    * so it glides with it, cut at the rim like every ground ring. It measures the
    * water, so it stays there where a wall sets the tender's hull aside (#2453).
+   *
+   * A selected tender's ring is the heavier line, so it can be followed through
+   * the nine others Thin Water opens with (#2476). Weight and not hue, which is
+   * the answer's, and the rest keep theirs: one Corvette can cover several, and
+   * that is read off where they overlap. With two or more tenders and all of them
+   * in hand there is no ring to pick out, and ten heavy ones would bury the
+   * chart, so none is. A lone tender, Baffle's plant, has the heavier ring in hand.
    */
   private drawTenderEars(g: Graphics): void {
     const ears = this.missionEars;
     if (ears === null) return;
-    for (const id of ears.unitIds) {
-      const unit = this.units.find((own) => own.id === id);
-      if (unit === undefined) continue;
-      const at = this.drawnPosition(unit);
-      const asking = this.missionEarsAsking.has(id);
-      if (this.traceCircle(g, at.x, at.y, ears.radiusM, null)) {
-        g.stroke({
-          width: 1.5,
-          color: asking ? UI.glassStroke : UI.accent,
-          alpha: INSTRUMENT_OUTLINE_ALPHA.tenderEars,
-        });
+    const tenders = this.units.filter((own) => ears.unitIds.includes(own.id));
+    const all = tenders.length > 1 && tenders.every((own) => this.selected.has(own.id));
+    const heavy = (own: OwnUnit) => !all && this.selected.has(own.id);
+    // The heavy ones last, so no lighter ring is drawn across them.
+    for (const pass of [false, true]) {
+      for (const unit of tenders) {
+        if (heavy(unit) !== pass) continue;
+        const at = this.drawnPosition(unit);
+        if (this.traceCircle(g, at.x, at.y, ears.radiusM, null)) {
+          g.stroke({
+            width: pass ? 2.5 : 1.5,
+            color: this.missionEarsAsking.has(unit.id) ? UI.glassStroke : UI.accent,
+            alpha: pass
+              ? INSTRUMENT_OUTLINE_ALPHA.tenderEarsSelected
+              : INSTRUMENT_OUTLINE_ALPHA.tenderEars,
+          });
+        }
       }
     }
   }
@@ -14715,9 +14806,15 @@ export class EchoRenderer {
         words = 'SOUR';
         gloss = `${Math.max(0, LID.GRACE_S - (unit.sourS ?? 0)).toFixed(0)} s of grace`;
         warns = true;
+      } else if (unit.sounding !== undefined) {
+        words = 'TONE';
+        gloss = `${toneLeft(unit.sounding)} s to go \u00b7 turning away breaks it`;
       } else if (watch) {
         words = watchLine(watch).toUpperCase();
         gloss = `${watch.souls} crew`;
+      } else if (this.atBaffle && unit.kind === UnitKind.Harvester) {
+        words = 'PLANT';
+        gloss = hold === null ? 'escort in range' : 'held outside cover';
       } else if (hold !== null) {
         // The mission's own words (§10.5): what leads a dash names the hold.
         const cut = hold.indexOf(' \u2014 ');
@@ -15105,6 +15202,19 @@ export class EchoRenderer {
     const harvester = this.units.find((u) => this.selected.has(u.id) && u.throttle !== undefined);
     if (harvester !== undefined) {
       const throttleKey = `${this.keyHint('throttle')} throttle`;
+      if (this.atBaffle && this.missionEars) {
+        const escort = (u: OwnUnit) => u.kind === UnitKind.Cruiser || u.kind === UnitKind.Corvette;
+        if (!this.units.some(escort))
+          return 'Plant stranded  ·  No escorts left  ·  Writ closes at T+20:00';
+        const radius = this.missionEars.radiusM;
+        if (this.movementHold(harvester.id))
+          return `Plant held  ·  Bring an escort within ${radius} m  ·  Existing route resumes; new moves refused`;
+        if (
+          !crew.some((u) => escort(u) && Math.hypot(u.x - harvester.x, u.y - harvester.y) <= radius)
+        )
+          return `Plant  ·  Shift-click a Cruiser or Corvette within ${radius} m`;
+        return 'Plant + escort  ·  Orders shows Deep Yard  ·  RMB to move together';
+      }
       if (this.atSorrowgate) {
         return `${rescueHint(crew, this.missionHolds, this.missionEars)}  ·  ${throttleKey}`;
       }

@@ -22,6 +22,7 @@ import {
 import {
   driftCarryForMap,
   emptyProgression,
+  forgetUnsaved,
   hasPlayed,
   isMissionUnlocked,
   loadProgression,
@@ -30,6 +31,7 @@ import {
   recordMissionResult,
   seenScenes,
   spentCadre,
+  spentForMission,
   witnessedConclusions,
 } from '../src/progression/store.ts';
 
@@ -311,6 +313,79 @@ describe('the progression record', () => {
     };
     // The result still stands on screen; only the memory of it is lost.
     assert.doesNotThrow(() => recordMissionResult(result('ledger-baffle', MissionOutcome.Lost)));
+    forgetUnsaved();
+  });
+});
+
+/**
+ * docs/campaign.md §11: a browser that refuses storage keeps the record for the
+ * session. Without that, a finished prologue would leave all twenty-eight doors
+ * shut and nothing the player did could open them (#2473).
+ */
+describe('a record storage will not keep', () => {
+  afterEach(() => {
+    forgetUnsaved();
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+
+  const refusals: readonly [string, () => void][] = [
+    ['has no storage at all', () => delete (globalThis as { localStorage?: unknown }).localStorage],
+    [
+      'throws on every touch',
+      () => {
+        const refuse = () => {
+          throw new Error('denied');
+        };
+        (globalThis as { localStorage?: unknown }).localStorage = {
+          getItem: refuse,
+          setItem: refuse,
+          removeItem: refuse,
+        };
+      },
+    ],
+    [
+      'reads and will not write',
+      () => {
+        installStorage();
+        (globalThis.localStorage as { setItem: unknown }).setItem = () => {
+          throw new Error('quota');
+        };
+      },
+    ],
+  ];
+
+  for (const [name, refuse] of refusals) {
+    it(`opens the campaigns for the session in a browser that ${name}`, () => {
+      refuse();
+      assert.equal(isMissionUnlocked('ledger-baffle'), false);
+      recordMissionResult(result(PROLOGUE_MISSION_ID, MissionOutcome.Lost));
+      assert.equal(isMissionUnlocked('ledger-baffle'), true);
+      // And a second result joins the first rather than replacing it.
+      recordMissionResult(result('ledger-baffle', MissionOutcome.Partial));
+      assert.ok(hasPlayed(PROLOGUE_MISSION_ID) && hasPlayed('ledger-baffle'));
+    });
+  }
+
+  it('writes what it held as soon as storage takes a write, over what is there', () => {
+    const backing = installStorage();
+    const storage = globalThis.localStorage as { setItem: unknown };
+    const write = storage.setItem;
+    storage.setItem = () => {
+      throw new Error('quota');
+    };
+    recordMissionResult(result(PROLOGUE_MISSION_ID, MissionOutcome.Partial));
+    // Another tab finishes a mission meanwhile, and must not lose it.
+    const other = { version: 1, missions: { 'seeding-tend': { outcome: 0 } } };
+    backing.set(STORAGE_KEY, JSON.stringify(other));
+
+    storage.setItem = write;
+    recordMissionResult(result('ledger-baffle', MissionOutcome.Partial));
+    const kept = JSON.parse(backing.get(STORAGE_KEY)!) as { missions: object };
+    assert.deepEqual(Object.keys(kept.missions).sort(), [
+      'ledger-baffle',
+      PROLOGUE_MISSION_ID,
+      'seeding-tend',
+    ]);
   });
 });
 
@@ -527,6 +602,11 @@ describe('the spent roster (#380)', () => {
   it('keeps the hulls a spending conclusion names, under the mission’s campaign', () => {
     recordMissionResult(spending(NINETEEN, MissionOutcome.Partial, ['third']));
     assert.deepEqual([...spentCadre('chord')], ['third']);
+    // And by mission, as the briefing asks (#2475): every mission of the
+    // campaign, nobody else's, and nothing for an id no build has.
+    assert.deepEqual([...spentForMission('chord-rim-deposits')], ['third']);
+    assert.equal(spentForMission('ledger-prospect').size, 0);
+    assert.equal(spentForMission('no-such-mission').size, 0);
     // Keyed by campaign: the Order's Third is nobody else's.
     assert.equal(spentCadre('ledger').size, 0);
     assert.equal(spentCadre('prologue').size, 0);

@@ -148,6 +148,9 @@ function fielded(
  * hulls whose `cadre` is spent, and the authored ladder otherwise intact —
  * every objective and every conditional beat still there, with only a
  * `survive` count re-read against the party that sailed (see `fielded`).
+ * The spent set rides along as `spent`, which only the panel's choice of plain
+ * gloss reads (`view.ts`, `glossFor`). No row's words are rewritten here, so
+ * what a row *says* cannot be mistaken for what it *asks*.
  *
  * **Everything else stays authored, and the runtime already does the right
  * thing with it.** A `move` beat, a lift or a sounding that names a spent
@@ -192,6 +195,7 @@ export function fieldDefinition(
 
   return {
     ...definition,
+    spent,
     parties: definition.parties.map((p) => (p === party ? { ...party, units } : p)),
     objectives,
     ...(conditionalBeats === undefined ? {} : { conditionalBeats }),
