@@ -67,6 +67,7 @@ import {
   sharePlace,
   underWay,
 } from './separation.ts';
+import type { Seeker } from '../detour.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -399,6 +400,8 @@ function goRoundWorks(
   const { wedged, waypoints, depths, detour } = plan;
   // It has come to the free water nearest its place, and asks whether there is a way on now.
   const besidePlace = atLastTurnBeside(plan, px, py);
+  // One that is held by nothing now, and has been given room so far, keeps the way it is on.
+  const keeps = plan.held ? null : [...detour];
   plan.held = false;
   plan.wedged = false;
   plan.leans = false;
@@ -428,17 +431,11 @@ function goRoundWorks(
   for (; i < waypoints.length >> 1 && (depths.length === 0 || depths[i] === legM); i++) {
     ahead.push(waypoints[2 * i]!, waypoints[2 * i + 1]!);
   }
-  if (i === waypoints.length >> 1) ahead.push(plan.targetX, plan.targetY);
+  const toPlace = i === waypoints.length >> 1;
+  if (toPlace) ahead.push(plan.targetX, plan.targetY);
+  const mayEnd = toPlace ? besideSuits(world, eid, plan, depthM) : null;
   const leftM = wayLeftM(plan, px, py);
   plan.heldLeftM = Math.min(plan.heldLeftM, leftM);
-  // Beside its place it has to come to lie as deep as over it: on the same ground where it
-  // follows the floor, and else at the depth it was told.
-  const orders = hasComponent(world, DepthOrder, eid);
-  const liesM = (x: number, y: number): number => {
-    if (orders && DepthOrder.follow[eid] === 1) return terrain.floorAt(x, y);
-    return orders && DepthOrder.active[eid] === 1 ? orderEndsM(terrain, eid, x, y) : depthM;
-  };
-  const placeM = liesM(plan.targetX, plan.targetY);
   const way = others
     ? world.detour.find(
         terrain,
@@ -450,7 +447,8 @@ function goRoundWorks(
           depthM,
           route: ahead,
           pastM: leftM - plan.heldLeftM,
-          mayEnd: sentAfresh(world, eid) ? null : (x, y) => liesM(x, y) === placeM,
+          mayEnd,
+          packedM: packAtPlace(world, eid),
         },
         detour
       )
@@ -463,6 +461,7 @@ function goRoundWorks(
   }
   if (way === 'on' || way === 'beside') {
     plan.noWay = 0;
+    if (way === 'on' && keeps !== null) detour.splice(0, Infinity, ...keeps);
     return;
   }
   if (others && isSettled(world, eid, plan)) plan.noWay++;
@@ -473,6 +472,35 @@ function goRoundWorks(
     const [x, y] = [waypoints[2 * plan.index]!, waypoints[2 * plan.index + 1]!];
     if (inWork(world, x, y, ra, depthM)) plan.index++;
   }
+}
+
+/**
+ * Where a hull may end its move beside its place, others lying on that; null where it may not:
+ * one that is sent afresh, or whose route has a climb or a dive to make still, which can take it
+ * clear of them.
+ *
+ * Beside its place it has to come to lie as deep as over it: on the same ground where it follows
+ * the floor, and else at the depth it was told.
+ */
+function besideSuits(
+  world: SimWorld,
+  eid: number,
+  plan: PathPlan,
+  depthM: number
+): Seeker['mayEnd'] {
+  const { terrain } = world;
+  // Off a route's own depths that is NaN, and nothing is still to come.
+  const toGoM = Math.abs(plan.routeDepthM - owedDepthM(eid, plan.holdDepthM));
+  if (sentAfresh(world, eid) || (world.volumetricRoutes && toGoM > DEPTH.ARRIVAL_EPSILON_M)) {
+    return null;
+  }
+  const orders = hasComponent(world, DepthOrder, eid);
+  const liesM = (x: number, y: number): number => {
+    if (orders && DepthOrder.follow[eid] === 1) return terrain.floorAt(x, y);
+    return orders && DepthOrder.active[eid] === 1 ? orderEndsM(terrain, eid, x, y) : depthM;
+  };
+  const placeM = liesM(plan.targetX, plan.targetY);
+  return (x, y) => liesM(x, y) === placeM;
 }
 
 /**
@@ -1034,23 +1062,13 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     });
   const stalls = level ? 1 : MOVEMENT.CROWD_EDGE_STALLS;
   const pressing = tick - plan.nearestOrderTick >= stalls * MOVEMENT.ROUTE_STALL_TICKS;
-  const near = world.unitGrid.queryRadius(
-    toX,
-    toY,
-    distanceM + 2 * MAX_UNIT_RADIUS_M,
-    world.separationBuffer
-  );
+  const packedM = packAtPlace(world, eid);
   let there = false;
-  let area = ra * ra;
-  for (let i = 0; i < near.length; i++) {
-    const b = near[i]!;
-    if (b === eid || !hasComponent(world, MoveOrder, b) || !hasComponent(world, Position, b))
-      continue;
+  for (let i = 0; i < atPlace.length; i++) {
+    const b = atPlace[i]!;
     const rb = unitRadiusM(Unit.kind[b] as UnitKind);
     const share = sharePlace(eid, b, ra + rb);
     const onPlace = liesOnPlace(eid, b, ra + rb);
-    if (!share && !onPlace) continue;
-    area += rb * rb;
     const contactM = ra + rb + MOVEMENT.ARRIVAL_EPSILON_M;
     const touches = Math.hypot(x - Position.x[b]!, y - Position.y[b]!) < contactM;
     if (onPlace && touches && !underWay(b)) {
@@ -1065,7 +1083,40 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     if (!share || !nearer || MoveOrder.active[b]) continue;
     if (touches) there = true;
   }
-  return ((there && level) || pressing) && distanceM <= Math.sqrt(area / MOVEMENT.CROWD_PACKED);
+  return ((there && level) || pressing) && distanceM <= packedM;
+}
+
+/** Reused across hulls and ticks: who a hull shares its place with, and who else lies on it. */
+const atPlace: number[] = [];
+
+/**
+ * How far from its place a hull's fleet lies once it is packed about it, with those of its navy
+ * that lie there already (`MOVEMENT.CROWD_PACKED`), metres; 0 for a hull sent alone, which has
+ * no fleet to lie among. Leaves those no farther off than it is in `atPlace`.
+ *
+ * Another navy's are in `atPlace` and not in the disk: a hull that stopped farther off for a
+ * hidden one on its place would show its player that one (#2547).
+ */
+function packAtPlace(world: SimWorld, eid: number): number {
+  const [x, y] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
+  const reachM = Math.hypot(x - Position.x[eid]!, y - Position.y[eid]!) + 2 * MAX_UNIT_RADIUS_M;
+  const near = world.unitGrid.queryRadius(x, y, reachM, world.separationBuffer);
+  const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  let area = ra * ra;
+  let alone = true;
+  atPlace.length = 0;
+  for (let i = 0; i < near.length; i++) {
+    const b = near[i]!;
+    if (b === eid || !hasComponent(world, MoveOrder, b) || !hasComponent(world, Position, b))
+      continue;
+    const rb = unitRadiusM(Unit.kind[b] as UnitKind);
+    const share = sharePlace(eid, b, ra + rb);
+    if (!share && !liesOnPlace(eid, b, ra + rb)) continue;
+    atPlace.push(b);
+    alone &&= !share;
+    if (Owner.slot[b] === Owner.slot[eid]) area += rb * rb;
+  }
+  return alone ? 0 : Math.sqrt(area / MOVEMENT.CROWD_PACKED);
 }
 
 /**

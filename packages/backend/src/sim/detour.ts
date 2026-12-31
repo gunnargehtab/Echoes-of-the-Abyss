@@ -6,9 +6,10 @@
  * going round takes. Where rock, the map's edge, the next building or a craft's own carrier
  * shuts that side it stood there for good, though the other side was open.
  *
- * So once a hull stands, and only then, the water about it is searched in finer cells, with
- * every footprint in it that its navy knows of (`inWayAbout`), for a way to the farthest place
- * on its route that is within reach. What slides round by itself is not touched.
+ * So once a hull stands, or one it was not sent with lies on its place, the water about it is
+ * searched in finer cells, with every footprint in it that its navy knows of (`inWayAbout`), for
+ * a way to the farthest place on its route that is within reach. What slides round by itself is
+ * not touched.
  *
  * Costs and ties are integers, as `Pathfinder`'s are, so a replay takes the same way.
  */
@@ -40,7 +41,7 @@ export type Footprints = readonly number[];
 const SHUT = 0;
 const LAIN_ON = 1;
 const FREE = 2;
-/** Fewer free cells in a row than one of the terrain's holds are a gap between hulls, and no water. */
+/** Fewer free cells joined together than one of the terrain's holds are a gap, and no water. */
 const OPEN_WATER = FINE * FINE;
 /** How much farther off its place than the nearest free water a hull may come to lie, in cost. */
 const AS_NEAR = 2 * STRAIGHT;
@@ -66,6 +67,8 @@ export interface Seeker {
   pastM: number;
   /** Whether a move to its order may end at a place beside that, or null where none may. */
   mayEnd: ((x: number, y: number) => boolean) | null;
+  /** How far from it the fleet sent there lies once it is packed, metres, and 0 for one alone. */
+  packedM: number;
 }
 
 export class Detour {
@@ -231,7 +234,8 @@ export class Detour {
    * The free water nearest a hull's place, where others lie on that and it can get to the
    * water; null where none do, and where it is shut off from it. Nearest by water, so that it
    * is not over a wall, and none of the gaps in the pack: no hull gets into one without shoving
-   * the pack apart. Of what is about as near, the hull's own side.
+   * the pack apart. Of what is about as near, the hull's own side, and so of what lies in the
+   * disk its fleet fills (`Seeker.packedM`), where any will do.
    */
   private beside(hulls: Footprints, hull: Seeker): [number, number] | null {
     const { open, cost, away } = this;
@@ -254,7 +258,8 @@ export class Detour {
         if (this.opensOut(near)) return null;
         continue;
       }
-      const farthest = away[near]! + AS_NEAR;
+      const packed = (hull.packedM / this.fineM) * STRAIGHT;
+      const farthest = away[near]! <= packed ? packed : away[near]! + AS_NEAR;
       for (let cell = 0; cell < open.length; cell++) {
         if (cost[cell]! < 0 || cost[cell]! >= cost[near]! || away[cell]! > farthest) continue;
         if (suits(cell)) near = cell;

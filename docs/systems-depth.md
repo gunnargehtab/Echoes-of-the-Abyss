@@ -255,8 +255,9 @@ in by its own parked fleet, or shut out by one from a passage, a field or a tran
 then presses on along the way it would have without them, and each hull at rest that it meets
 there gives up half of what they overlap, whatever its navy: spacing keeps a formation off
 itself ([bestiary.md](bestiary.md) §4) and is not a wall to hold a passage with. It looks again
-each second, and stops pressing as soon as there is a way. It never presses on the transport it
-is boarding. A gap less than some 30 m wider than the hull may not be seen, and count as none.
+each second, and stops pressing as soon as there is a way. It sails on along the one it is on
+then, and takes the new one only once something holds it again. It never presses on the transport
+it is boarding. A gap less than some 30 m wider than the hull may not be seen, and count as none.
 
 **A hull under way is in nobody's way, but for one it has pressed on for some five seconds.**
 It is gone by the time the other is there. But two that meet head-on in a gap each wait for the
@@ -264,10 +265,13 @@ other to clear it, and neither does. So after five searches from one spot a hull
 those that press on it there as it does round hulls at rest.
 
 **Where others lie on its place, a move ends beside them**: at the free water nearest the place
-that the hull can get to, and of what is about as near at the side it came from. It has to come
-to lie there as deep as over the place: on the same ground where it follows the floor, or at the
-depth it was told. On volumetric ground ([free-water-slice.md](free-water-slice.md) §9) a hull
-that is drawn clear over the place or under it does not lie on it.
+that the hull can get to, and of what is about as near at the side it came from. For one of a
+fleet, all water in the disk the fleet fills when packed (below) is as near. It has to come to lie
+there as deep as over the place: on the same ground where it follows the floor, or at the depth
+it was told. On volumetric ground ([free-water-slice.md](free-water-slice.md) §9) a hull that is
+drawn clear over the place or under it does not lie on it. No move ends so at a turn of its route,
+or with a climb or a dive of the route still to come, which can take it clear of them. There the
+others make room.
 
 **A way round shows a player nothing they have not met.** It is made of the hull's own navy's
 buildings and hulls, and of what the hull has run into since its order. A hidden hull ahead

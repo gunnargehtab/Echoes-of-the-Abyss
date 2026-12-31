@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { hasComponent } from 'bitecs';
 import {
   Faction,
+  MOVEMENT,
   SEPARATION,
   SIM,
   StructureKind,
@@ -22,15 +23,17 @@ import {
 import { FREE_WATER_SLICE } from '../src/sim/maps/freeWaterSlice.ts';
 import { mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
-import { Terrain } from '../src/sim/terrain.ts';
+import { SOLID, Terrain } from '../src/sim/terrain.ts';
 import { spawnResourceNode, spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import {
   Carried,
   DepthOrder,
   Harvester,
   HarvestMode,
+  Heading,
   MoveOrder,
   Position,
+  Unit,
 } from '../src/sim/components.ts';
 
 type Place = readonly [number, number];
@@ -160,6 +163,22 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     const out = trip(water(), lie, OWN, [UnitKind.Tender, 2997, 3016], [4367, 3482]);
     assert.ok(out.shortM < 10, `${out.shortM.toFixed(0)} m short`);
     assert.ok(out.movedM < 40, `it took one along ${out.movedM.toFixed(0)} m`);
+  });
+
+  it('and sails on along the way it is on, and not back for the way round there is then', () => {
+    // In the Second Chord the bow that had to stay on the node swung off it, and the tone was lost.
+    const match = water();
+    for (const at of ring([3000, 3000], 134, 6)) hull(match, OWN, [UnitKind.Cruiser, ...at]);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 3000, 3000]);
+    match.orderMove(0, eid, 5000, 3000);
+    let swungRad = 0;
+    while (offM(eid, [5000, 3000]) > 60 && match.world.tick < 90 * SIM.TICK_HZ) {
+      step(match);
+      swungRad = Math.max(swungRad, Math.abs(Heading.rad[eid]!));
+    }
+    assert.ok(offM(eid, [5000, 3000]) <= 60, 'it never got there');
+    const swungDeg = (swungRad * 180) / Math.PI;
+    assert.ok(swungDeg < 30, `its bow swung ${swungDeg.toFixed(0)}° off its course`);
   });
 
   for (const [whose, them] of [
@@ -308,6 +327,39 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
     });
   }
 
+  it('and it stops no sooner beside its place for one of an enemy’s that lies there', () => {
+    // Its own lie on the place too. Theirs is on the far side, and one of the two runs into it.
+    const lastS = 60;
+    const lies: Place = [2622, 3460];
+    function comeIn(theirs: boolean): Place[][] {
+      const match = water();
+      hull(match, OWN, [UnitKind.Harvester, 2781, 3452]);
+      hull(match, OWN, [UnitKind.Corvette, 2808, 3356]);
+      if (theirs) hull(match, THEIRS, [UnitKind.Freighter, ...lies]);
+      const sent = [
+        hull(match, OWN, [UnitKind.Corvette, 3970, 3393]),
+        hull(match, OWN, [UnitKind.Freighter, 3831, 3374]),
+      ];
+      match.orderMoves(0, sent, 2764, 3414);
+      const at: Place[][] = [];
+      for (let tick = 0; tick < lastS * SIM.TICK_HZ; tick++) {
+        step(match);
+        const met = sent.some((eid) => {
+          const keepM = unitRadiusM(Unit.kind[eid] as UnitKind) + unitRadiusM(UnitKind.Freighter);
+          return offM(eid, lies) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
+        });
+        if (theirs && met) break;
+        at.push(sent.map(placeOf));
+      }
+      return at;
+    }
+    const clear = comeIn(false);
+    const until = comeIn(true);
+    const bent = until.findIndex((at, i) => at.some((it, j) => `${it}` !== `${clear[i]![j]}`));
+    assert.equal(bent, -1, `they did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
+    assert.ok(until.length < lastS * SIM.TICK_HZ, 'the premise: they run into that one');
+  });
+
   it('but it goes round what it runs into: a building of an enemy’s', () => {
     const match = water();
     refineries(match, THEIRS, 40);
@@ -393,6 +445,46 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     });
   }
 
+  it('and without sliding all round the one that lies there first', () => {
+    const lie: Hull[] = [[UnitKind.Cruiser, 3000, 3000]];
+    const past = trip(water(), lie, OWN, [UnitKind.Cruiser, 2000, 3000], [3020, 3020]);
+    assert.ok(past.ended && past.shortM < 200, `it ended ${past.shortM.toFixed(0)} m off`);
+    assert.ok(past.seconds < 30, `it took ${past.seconds.toFixed(0)} s`);
+  });
+
+  it('and not at the far side of them for the last few metres', () => {
+    // It went round the two of them to lie 4 m nearer its place, 18 s later.
+    const lie: Hull[] = [
+      [UnitKind.Tender, 4501, 6070],
+      [UnitKind.Tender, 4554, 6180],
+    ];
+    const past = trip(water(), lie, OWN, [UnitKind.Bulwark, 2240, 6331], [4534, 6132]);
+    assert.ok(past.ended && past.shortM < 130, `it ended ${past.shortM.toFixed(0)} m off`);
+    assert.ok(past.seconds < 80, `it took ${past.seconds.toFixed(0)} s`);
+  });
+
+  it('and in a fleet no farther off than its fleet lies packed, while there is room there', () => {
+    // The last tender of the Radicals' column stopped behind the pair before it, 157 m off.
+    const match = water();
+    const column = (
+      [
+        [UnitKind.Cruiser, 2499, 3646],
+        [UnitKind.Harvester, 2605, 3594],
+        [UnitKind.Harvester, 2542, 3553],
+        [UnitKind.Harvester, 2469, 3537],
+      ] as const
+    ).map((it) => hull(match, OWN, it));
+    match.orderMoves(0, column, 2500, 3900);
+    assert.ok(untilEnded(match, column, 60) < 60, 'one is still under way after 60 s');
+    const areaM2 = unitRadiusM(UnitKind.Cruiser) ** 2 + 3 * unitRadiusM(UnitKind.Harvester) ** 2;
+    const packedM = Math.sqrt(areaM2 / MOVEMENT.CROWD_PACKED);
+    const farM = Math.max(...column.map((eid) => offM(eid, [2500, 3900])));
+    assert.ok(
+      farM <= packedM,
+      `${farM.toFixed(0)} m off, and packed it is ${packedM.toFixed(0)} m`
+    );
+  });
+
   for (const [mapId, lie, mover, to] of [
     // At the edge of a shelf at 700 m, from another across 1,100 m of deeper water.
     [null, [[UnitKind.Bulwark, 3050, 3010]], [UnitKind.Cruiser, 1200, 3000], [3040, 3000]],
@@ -454,6 +546,44 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     assert.equal(MoveOrder.active[eid], 0);
     assert.equal(Position.depth[eid], 1200);
     assert.ok(offM(eid, [1790, 1507]) < 10, `${offM(eid, [1790, 1507]).toFixed(0)} m short`);
+  });
+
+  it('and so for the first of a fleet that dives', () => {
+    const match = new Match(FREE_WATER_SLICE, { fauna: false, seed: 3 });
+    hull(match, OWN, [UnitKind.Cruiser, 1790, 1507]);
+    const sent = [2300, 2470].map((x) => hull(match, OWN, [UnitKind.Tender, x, 1000]));
+    match.orderMoves(0, sent, 1790, 1507, false, 1200);
+    advance(match, 60);
+    const nearM = Math.min(...sent.map((eid) => offM(eid, [1790, 1507])));
+    assert.ok(nearM < 10, `the nearest is ${nearM.toFixed(0)} m short`);
+    assert.ok(sent.every((eid) => !MoveOrder.active[eid] && Position.depth[eid] === 1200));
+  });
+
+  it('or with a climb still to come that takes it over them', () => {
+    const match = new Match(FREE_WATER_SLICE, { fauna: false, seed: 3 });
+    for (const it of [
+      [UnitKind.Harvester, 3204, 1275],
+      [UnitKind.Freighter, 3182, 1555],
+      [UnitKind.Harvester, 2998, 1538],
+    ] as const) {
+      hull(match, OWN, it, 1500);
+    }
+    const eid = hull(match, OWN, [UnitKind.Tender, 2194, 2135], 1500);
+    match.orderMove(0, eid, 3144, 1262, false, 900);
+    assert.ok(untilEnded(match, [eid], 100) < 100, 'still under way after 100 s');
+    assert.ok(offM(eid, [3144, 1262]) < 10, `${offM(eid, [3144, 1262]).toFixed(0)} m short`);
+  });
+
+  it('and not at a turn of its route that one lies on, where it has a sill to climb', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(3000, 0, 500, 9000, SOLID);
+      terrain.fillGround(3000, 3000, 500, 250, { floorM: 900 });
+    });
+    hull(match, OWN, [UnitKind.Freighter, 2895, 3125], 1770);
+    const eid = hull(match, OWN, [UnitKind.Freighter, 2000, 3125], 1770);
+    match.orderMove(0, eid, 5000, 3125, false, 1800);
+    assert.ok(untilEnded(match, [eid], 260) < 260, 'still under way after 260 s');
+    assert.ok(offM(eid, [5000, 3125]) < 10, `${offM(eid, [5000, 3125]).toFixed(0)} m short`);
   });
 
   for (const [way, lie, mover, to] of [
