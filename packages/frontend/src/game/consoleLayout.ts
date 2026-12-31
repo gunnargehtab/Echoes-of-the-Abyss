@@ -45,9 +45,9 @@ export const BLOCK_W = {
 
 /**
  * MENU's capsule on a HUD `width` by `height` px (docs/ui-ux.md §12.5, "The tabs
- * and MENU"): on the water over the console's far end. The console's one control
- * that is off its glass, so what draws or presses near it asks here, and not
- * where the console's top is.
+ * and MENU"): on the water over the console's far end. It is off the
+ * console's glass, as Home's key below is, so what draws or presses near it asks
+ * here, and not where the console's top is.
  */
 export function menuBox(
   width: number,

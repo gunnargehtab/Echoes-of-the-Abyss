@@ -724,7 +724,7 @@ coasts on, by just over half a turn at most, and a player who meant to stop ther
 screen saying that a pause first prevents it. So while an orbit is held, and while the view it let
 go still turns, the hint line reads `Pause before releasing to stop · Home restores north and floor` in place of what the
 selection can do. A refusal and an armed order's prompt still come first (§2), since each is about
-an order. The line stays through the coast because a flick is over before it can be read. Under
+an order, and once the drag is let go so do the words of a control the pointer rests on. The line stays through the coast because a flick is over before it can be read. Under
 reduced motion, and in the study's flight, nothing coasts, and it opens `Stops when you let go`.
 It stands bare on its row and takes no capsule: nothing was refused, and no click is waited on.
 The coast itself is as it was: its length is the camera's weight, and the words are tried first.

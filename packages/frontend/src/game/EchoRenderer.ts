@@ -2425,7 +2425,7 @@ export class EchoRenderer {
    * True while a drag is orbiting rather than panning: a middle drag's is
    * decided at press, because a modifier picked up mid-drag would swap the
    * gesture under the player's hand. A field, and not `attachInput`'s own as
-   * the other gestures are, since the hint line says how to stop it (#2477).
+   * the pan and the chord are, since the hint line says how to stop it (#2477).
    */
   private orbiting = false;
   /** Last frame's button layout, hit-tested by pressBarButton. */

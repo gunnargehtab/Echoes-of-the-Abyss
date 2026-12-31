@@ -1461,6 +1461,7 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
       selectionLabel: { text: string };
       hintCapsule: object | null;
       pendingAttackMove: boolean;
+      pendingBuild: StructureKind | null;
       refuse(reason: string): void;
       refusal: object | null;
       scopeButtons: Array<{ x: number; y: number; w: number; h: number }>;
@@ -1515,12 +1516,24 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
         assert.match(chart.selectionLabel.text, /^ATTACK-MOVE armed/, 'and an armed order');
         assert.notEqual(chart.hintCapsule, null);
         chart.pendingAttackMove = false;
+        chart.pendingBuild = StructureKind.Refinery;
+        world.frame();
+        assert.match(chart.selectionLabel.text, /^placing /, 'a structure to place too');
+        chart.pendingBuild = null;
         // Let go moving: the line outlives the drag by as long as the view turns.
         drag('pointerup', 660, 0);
         const released = world.conn.frame.yawDeg;
         frames(1);
         assert.notEqual(world.conn.frame.yawDeg, released, 'the premise: it coasts');
         assert.equal(chart.selectionLabel.text, PAUSE);
+        chart.pendingAttackMove = true;
+        world.frame();
+        assert.match(chart.selectionLabel.text, /^ATTACK-MOVE armed/, 'first through the coast');
+        chart.pendingAttackMove = false;
+        chart.pendingBuild = StructureKind.Refinery;
+        world.frame();
+        assert.match(chart.selectionLabel.text, /^placing /);
+        chart.pendingBuild = null;
         frames(200);
         assert.equal(chart.selectionLabel.text, before, 'and the selection has its line back');
         // Held still first, the turn ends with the drag, and so does the line.
