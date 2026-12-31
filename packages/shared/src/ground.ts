@@ -2102,8 +2102,8 @@ export const THE_FIRST_GROUND: MapGround = {
   floorM: 2700,
   // One row per row of §11's table, in the document's order. Later regions
   // overwrite earlier ones, which is what lets the Fields be painted whole and
-  // the house cut into them as four roofed rooms — every one of which is a
-  // ceiling laid over water that was open a line earlier. The Axis is painted
+  // the way in and the house's three rooms cut into them — every one of the four
+  // a ceiling laid over water that was open a line earlier. The Axis is painted
   // last and clears the foot's south edge; it does not reach the rooms, which
   // stop at y = 2500. Every number a shape states is a whole 250 m cell, and a
   // cell is its region's when the shape holds its centre (#1158). Every
