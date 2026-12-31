@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { Container, Graphics, Text } from 'pixi.js';
+import type { Camera, InstancedMesh, Material, Mesh, Object3D, Scene } from 'three';
 import {
   HIGH_GRAPHICS,
   ACTIVE_SONAR,
@@ -24,8 +25,17 @@ import {
   type OwnUnit,
 } from '@echoes/shared';
 import { dispatchWindow } from './support/headless.ts';
-import { cannedSnapshot } from './support/cannedMatch.ts';
+import { cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { collarRadius, SELECTION_GAP_M } from '../src/game/EchoRenderer.ts';
+import { ENVIRONMENT_PROPS } from '../src/game/environment.ts';
+import type { EnvironmentLayer } from '../src/game/environmentLayer.ts';
+import {
+  buildTemplate as buildPropTemplate,
+  primeEnvTemplate,
+  resetEnvironmentModels,
+  templateLighting,
+} from '../src/game/environmentModels.ts';
+import { CAST_LAYER } from '../src/game/searchlightCast.ts';
 import { searchlightCount } from '../src/game/searchlights.ts';
 import { menuBox } from '../src/game/consoleLayout.ts';
 import {
@@ -758,6 +768,139 @@ describe("where a marker's name stands (#1662)", () => {
       assert.notEqual(beamAt(400), beamAt(6000), 'the premise: the dolly redraws the hull larger');
     } finally {
       world.teardown();
+    }
+  });
+
+  it('asks ahead for every program a beam draws a hull and a prop with, and for no other (#2456)', async () => {
+    // A program first asked for in the draw links there, and holds the page.
+    const template = buildTemplate(
+      await parsedModel('corvette-pelagia'),
+      { unit: UnitKind.Corvette, faction: Faction.Pelagia },
+      'standard',
+      undefined,
+      true
+    );
+    // One prop that sways and one that does not: they cast in two materials.
+    const slugs = ['env-kelp-stand', 'env-open-boulder'];
+    for (const slug of slugs) {
+      const { footprintM, swayM, ...spec } = ENVIRONMENT_PROPS.find((p) => p.slug === slug)!;
+      const lit = templateLighting(spec);
+      const prop = buildPropTemplate(await parsedModel(slug), footprintM, swayM, 'standard', lit);
+      primeEnvTemplate(slug, prop, 'standard', lit);
+    }
+    const world = await boot();
+    try {
+      const { gl, conn } = world;
+      const { unitHandles, models, environment } = conn as unknown as {
+        unitHandles: Map<number, { model: unknown; modelKey: string }>;
+        models: RosterBatches;
+        environment: EnvironmentLayer;
+      };
+      /**
+       * What three keys a program by, of all that differs between the passes: the
+       * material, the mesh it is on, the scene's fog, the lights the camera's
+       * layers see, and whether it draws into a target.
+       */
+      const keys = (
+        objects: readonly Object3D[],
+        scene: Scene,
+        camera: Camera,
+        worn: (material: Material) => Material = (material) => material
+      ): string[] =>
+        objects.flatMap((object) => {
+          const { material, geometry } = object as Mesh;
+          const { instanceColor, isInstancedMesh = false } = object as InstancedMesh;
+          return [material].flat().map((own) => {
+            const { uuid, name, type } = worn(own);
+            const normals = geometry.hasAttribute('normal');
+            const target = gl.getRenderTarget() !== null;
+            const mesh = `${isInstancedMesh} ${(instanceColor ?? null) !== null} ${normals}`;
+            return `${name || type} ${uuid} ${mesh} ${scene.uuid} ${camera.layers.mask} ${target}`;
+          });
+        });
+      const asked = new Set<string>();
+      const askedOfStands: number[] = [];
+      const drawn = new Set<string>();
+      const compile = gl.compile.bind(gl);
+      gl.compile = (scene, camera, targetScene) => {
+        const meshes: Object3D[] = [];
+        scene.traverse((object) => void ((object as Mesh).material && meshes.push(object)));
+        for (const key of keys(meshes, targetScene ?? scene, camera!)) asked.add(key);
+        const { children } = environment.casters.group;
+        if (meshes.some((mesh) => children.includes(mesh))) askedOfStands.push(camera!.layers.mask);
+        return compile(scene, camera, targetScene);
+      };
+      const render = gl.render.bind(gl);
+      gl.render = (scene, camera) => {
+        render(scene, camera);
+        if (camera.layers.mask !== 1 << CAST_LAYER) return;
+        const { overrideMaterial } = scene;
+        const worn = (own: Material) =>
+          own.allowOverride && overrideMaterial !== null ? overrideMaterial : own;
+        for (const key of keys(gl.frameDraws.at(-1)!, scene, camera, worn)) drawn.add(key);
+      };
+      gl.extensionNames.add('KHR_parallel_shader_compile');
+
+      const model = instantiate(template);
+      Object.assign(unitHandles.get(11)!, { model, modelKey: 'test' });
+      models.attach(model);
+      const apply = (sig: number) => {
+        const snapshot = cannedSnapshot();
+        Object.assign(snapshot.units[0]!, { sig, silentRunning: false });
+        conn.applySnapshot(snapshot);
+        gl.finishLinking();
+        world.frame(3);
+      };
+      // Props all round the hull, near and far, so its beam lies on some wherever it looks.
+      const { x, y } = cannedSnapshot().units[0]!;
+      const placements = slugs.flatMap((slug, s) =>
+        Array.from({ length: 96 }, (_, i) => {
+          const angle = ((i + s / 2) / 24) * 2 * Math.PI;
+          const off = 120 * (1 + Math.floor(i / 24));
+          const at = { xM: x + off * Math.cos(angle), yM: y + off * Math.sin(angle) };
+          return { slug, ...at, yawRad: 0, scale: 2, cellIndex: i };
+        })
+      );
+      const rebuild = environment.rebuild.bind(environment);
+      environment.rebuild = (terrain, groundY) => rebuild(terrain, groundY, placements);
+      // The ground standing is kept, so one cell far from the hull is another depth.
+      const terrain = cannedTerrain();
+      terrain.floor[terrain.floor.length - 1]! += 1;
+      conn.setTerrain(terrain);
+      // Quiet first, so everything is asked for with no beam on anything.
+      apply(5);
+      assert.equal(searchlightCount(), 0, 'the premise: no beam yet');
+      assert.equal(drawn.size, 0);
+      const before = asked.size;
+
+      apply(48);
+      assert.equal(searchlightCount(), 1, 'the premise: a beam');
+      const casters = environment.casters.group.children as InstancedMesh[];
+      const lit = new Set(casters.filter((mesh) => mesh.visible).map((mesh) => mesh.material));
+      assert.equal(lit.size, 2, 'the premise: it lies on both kinds of prop');
+      assert.ok(drawn.size >= 3, 'the premise: and on its own hull');
+      assert.deepEqual(
+        [...drawn].filter((key) => !asked.has(key)),
+        [],
+        'drawn, and never asked for'
+      );
+      assert.equal(asked.size, before, 'and the beam asks for nothing');
+
+      // Nor is a caster asked for where no pass draws it: only a lamp sees one. The
+      // next contact's ask is the same, though a beam has lain on them.
+      (conn as unknown as { precompile(): void }).precompile();
+      assert.equal(asked.size, before, 'and the next ask adds none');
+      assert.ok(askedOfStands.length > 0);
+      assert.deepEqual([...new Set(askedOfStands)], [1 << CAST_LAYER]);
+      const lamps = gl.compileAsks.filter((ask) => ask.layers === 1 << CAST_LAYER);
+      assert.ok(lamps.length > 0);
+      for (const { scene, target } of lamps) {
+        assert.equal(scene, gl.lastScene, 'for the scene a lamp draws, by its fog');
+        assert.ok(target, 'and into a target, as it draws');
+      }
+    } finally {
+      world.teardown();
+      resetEnvironmentModels();
     }
   });
 

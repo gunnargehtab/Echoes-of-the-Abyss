@@ -60,6 +60,10 @@ export class StandCasters {
       shell.setAttribute(CASTER_ATTRIBUTE, ids);
       mesh.geometry = shell;
       const caster = new InstancedMesh(source, material, mesh.count);
+      // `aim` writes the ids here. three keys a program by whether a mesh has the
+      // buffer, so one that came with the first beam linked another program in that
+      // beam's draw (#2456).
+      caster.instanceColor = new InstancedBufferAttribute(new Float32Array(mesh.count * 3), 3);
       caster.layers.set(CAST_LAYER);
       caster.frustumCulled = false;
       caster.count = 0;
