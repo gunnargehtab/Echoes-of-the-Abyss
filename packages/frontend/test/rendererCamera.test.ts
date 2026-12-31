@@ -1598,7 +1598,7 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
       // Resting on it says what it does.
       world.app.canvas.dispatch('pointermove', { button: -1, buttons: 0, clientX: x, clientY: y });
       frames(1);
-      assert.match(hints(world).selectionLabel.text, /^HOME  \u00b7  Home key/);
+      assert.ok(hints(world).selectionLabel.text.startsWith('HOME  \u00b7  Home key'));
       // A right click there is no order either (#2375).
       press(world, 'pointerdown', 2, x, y);
       press(world, 'pointerup', 2, x, y);
@@ -1618,6 +1618,32 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
       assert.ok(selection(world).length > 0, 'the selection stands');
     } finally {
       clock.mock.restore();
+      world.teardown();
+    }
+  });
+
+  it('keeps what the player still holds through a press on the key, as the Home key does', async () => {
+    // docs/ui-ux.md §5: "a press does what `Home` does", and in a match that lets go of nothing.
+    const world = await boot({ cameraFeel: true });
+    const held = world.chart as unknown as { previewPing: boolean; arrowsDown: Set<string> };
+    try {
+      dispatchWindow('keydown', { code: 'Digit0' });
+      world.frame();
+      dispatchWindow('keydown', { code: 'AltLeft' });
+      dispatchWindow('keydown', { code: 'ArrowLeft' });
+      const [key] = hints(world).scopeButtons;
+      assert.ok(key !== undefined);
+      const [x, y] = [key.x + key.w / 2, key.y + key.h / 2];
+      for (const way of ['the Home key', 'the needle']) {
+        if (way === 'the Home key') dispatchWindow('keydown', { code: 'Home' });
+        else {
+          press(world, 'pointerdown', 0, x, y);
+          press(world, 'pointerup', 0, x, y);
+        }
+        assert.equal(held.previewPing, true, `${way}: the ping preview`);
+        assert.deepEqual([...held.arrowsDown], ['ArrowLeft'], `${way}: the arrow`);
+      }
+    } finally {
       world.teardown();
     }
   });

@@ -3668,6 +3668,16 @@ export class EchoRenderer {
     this.publishFlight();
   }
 
+  /**
+   * What a press of `Home` does, by its key or by the needle beside the scope
+   * (docs/ui-ux.md §5). Only the controls study has a mode to leave first, and
+   * leaving it lets go of every held key, which a match's press must not.
+   */
+  private pressHome(): void {
+    if (this.controlsStudy) this.homeCamera();
+    else this.conn?.home();
+  }
+
   setFlightSpeed(speed: number): void {
     this.flightSpeed = speed;
   }
@@ -4631,7 +4641,7 @@ export class EchoRenderer {
       if (this.controlsStudy) {
         if (e.code === 'Home') {
           e.preventDefault();
-          if (!e.repeat) this.homeCamera();
+          if (!e.repeat) this.pressHome();
           return;
         }
       }
@@ -4713,7 +4723,7 @@ export class EchoRenderer {
       if (e.code === 'Home') {
         e.preventDefault();
         if (e.repeat) return;
-        this.conn?.home();
+        this.pressHome();
         return;
       }
 
@@ -13941,7 +13951,7 @@ export class EchoRenderer {
         hover: HOME_KEY_HINT,
         enabled: true,
         active: false,
-        action: () => this.homeCamera(),
+        action: () => this.pressHome(),
       },
     ];
     const cx = face.x + face.w / 2;
