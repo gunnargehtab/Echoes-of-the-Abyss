@@ -433,6 +433,17 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     assert.equal(Position.depth[eid], 1050);
   });
 
+  it('and at once, with its climb still to finish', () => {
+    const match = water();
+    hull(match, OWN, [UnitKind.Cruiser, 3000, 3000]);
+    const eid = hull(match, OWN, [UnitKind.Corvette, 2000, 3000], 1700);
+    match.orderMove(0, eid, 3000, 3000, false, 300);
+    assert.ok(untilEnded(match, [eid], 30) < 30, 'still under way after 30 s');
+    assert.ok(Position.depth[eid]! > 1000, 'the premise: it climbs still');
+    advance(match, 90);
+    assert.equal(Position.depth[eid], 300);
+  });
+
   // On volumetric ground two hulls far enough apart in depth are not in each other's way.
   it('but on the place itself, once its dive has taken it under the one that lies there', () => {
     const match = new Match(FREE_WATER_SLICE, { fauna: false, seed: 3 });

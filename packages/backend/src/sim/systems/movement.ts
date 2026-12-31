@@ -456,17 +456,16 @@ function goRoundWorks(
       )
     : 'none';
   plan.endsBeside = way === 'beside';
-  const settled = isSettled(world, eid, plan);
   if (way === 'there' || (besidePlace && way !== 'on')) {
     detour.length = 0;
-    if (settled) endIfWedged(world, eid);
+    if (!mayPass(world, eid, plan)) endIfWedged(world, eid);
     return;
   }
   if (way === 'on' || way === 'beside') {
     plan.noWay = 0;
     return;
   }
-  if (others && settled) plan.noWay++;
+  if (others && isSettled(world, eid, plan)) plan.noWay++;
   plan.leans = others;
   if ((wedged && way === 'none') || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
   else if (plan.index < waypoints.length >> 1 && (plan.exhausted || depths.length > 0)) {
@@ -477,13 +476,21 @@ function goRoundWorks(
 }
 
 /**
- * Whether a hull has no climb or dive under way that could take it over or under what holds it.
- * One that the ground or a roof stops keeps its order for the water beyond, and is as deep as
- * it gets here: a move that waited for the order to be done never ended (#2547).
+ * Whether a hull has no climb or dive under way. One that the ground or a roof stops keeps its
+ * order for the water beyond, and is as deep as it gets here: a move that waited for the order
+ * to be done never ended (#2547).
  */
 function isSettled(world: SimWorld, eid: number, plan: PathPlan): boolean {
   if (!hasComponent(world, DepthOrder, eid) || DepthOrder.active[eid] === 0) return true;
   return Position.depth[eid] === plan.fromDepthM;
+}
+
+/**
+ * Whether the climb or dive a hull is on can yet take it over or under those in its way: on
+ * volumetric ground alone, since elsewhere hulls keep each other off at every depth.
+ */
+function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
+  return world.volumetric && !isSettled(world, eid, plan);
 }
 
 /** How far a hull has left to sail to its order, along its route, metres. */
@@ -1008,7 +1015,7 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
   // Out of the crowd for a moment, or with a climb to finish first, or a dive past those in its
   // way, it is not pressing yet.
   const pressed = tick - plan.crowdTick <= MOVEMENT.CROWD_JOSTLE_TICKS;
-  const passes = world.volumetric && !isSettled(world, eid, plan);
+  const passes = mayPass(world, eid, plan);
   const free = pressed && !passes && terrain.segmentAdmits(x, y, toX, toY, Position.depth[eid]!);
   if (!free || distanceM < plan.nearestOrderM - 1) {
     plan.nearestOrderM = distanceM;
