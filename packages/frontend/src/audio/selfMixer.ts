@@ -6,7 +6,8 @@
  * same reason — the decisions are pure, so they are testable, and the Web
  * Audio calls are injected.
  *
- * Every discrete cue here comes from a server-sent `SelfEvent`, but for the
+ * Every discrete cue here comes from a server-sent `SelfEvent` or, for the Sounder's call
+ * and the player's own bells, a field of the snapshot's own, but for the
  * vent's, the storm's, an own bang and the layer, and none is a guess. §5 makes exposure "the
  * loudest event in the game", and the cost of firing that on a guess is a player who
  * learns to distrust the loudest thing they hear — which would undo the mix as an
@@ -24,6 +25,7 @@ import {
   UNIT_STATS,
   type SelfEvent,
 } from '@echoes/shared';
+import { BELL_S, strokesFor, type BellHeard, type BellsHeard, type Stroke } from './bells.ts';
 import { BANG_GAP_S, BANG_S, type BangHeard } from './chargeBang.ts';
 import { CROSSING_S } from './crossing.ts';
 import {
@@ -172,6 +174,14 @@ const SAME_EVENT_S: Partial<Record<Cue, number>> = {
  */
 const STRUCK_S = 1;
 
+/**
+ * How far ahead of the snapshot a stroke of the bells is placed, seconds. A toll goes on for
+ * seconds after the snapshot that told of it, and what is not yet placed can be dropped
+ * when the picture stops, and moved when the camera does. What is placed is neither, so a
+ * stroke just after the camera moves can still be where it was.
+ */
+const TOLL_HORIZON_S = 0.3;
+
 /** An enemy who goes on pinging: how soon the next is no news, and how hard it strikes — §5. TUNABLE. */
 const STILL_PINGING = { WITHIN_S: 45, LEVEL: 0.5 } as const;
 
@@ -250,6 +260,13 @@ export interface SelfAudioFrame {
   bursts?: BurstHeard[];
   /** Own mines and depth charges that went off on it — §4, "Your own charge going off". */
   bangs?: BangHeard[];
+  /** The bells of the player's own rows that rang on it — §4, "The bells of a convocation". */
+  bells?: BellsHeard;
+  /**
+   * Where the bells that rang last are heard now, in the same order. A toll goes on for
+   * seconds, and the player looks round while it does (§3). Never a ring of itself.
+   */
+  tolling?: BellHeard[];
   /** The hull in hand crossed the thermocline on it — §9, "Crossing the layer". */
   crossed?: boolean;
   /** Server-sent events about the player's own force, this tick. */
@@ -306,6 +323,8 @@ export interface SelfSink {
   storm(mix: StormMix, pan: number, news: boolean, now: number): void;
   /** A mine or a depth charge of the player's going off — §4. */
   bang(at: number, bang: BangHeard): void;
+  /** One stroke of one bell of the player's own — §4. */
+  bell(at: number, bell: BellHeard, stroke: Pick<Stroke, 'level' | 'cents'>): void;
   /** The hull in hand going through the thermocline — §9. The same either way. */
   crossing(at: number): void;
   /** A vent going off, struck as hard as `level`. */
@@ -356,6 +375,9 @@ export class SelfMixer {
   private lastBangAt = Number.NEGATIVE_INFINITY;
   /** The nearest bang that has gone off since the last one sounded. */
   private owed: BangHeard | null = null;
+  /** The strokes of the bells still to be placed, in order, and the tick they rang on. */
+  private tolls: (Stroke & { at: number; bell: BellHeard; row: number })[] = [];
+  private rangOn = -1;
   private lastCrossingAt = Number.NEGATIVE_INFINITY;
   private readonly stray = lcg(1511);
   /** The camera's turn on the frame being voiced: `SelfAudioFrame.yawRad`. */
@@ -484,6 +506,7 @@ export class SelfMixer {
     this.vents(frame, now);
     this.storm(frame, now);
     this.bangs(frame, now);
+    this.bells(frame, now);
     this.crossing(frame, now);
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
@@ -630,6 +653,35 @@ export class SelfMixer {
     this.raise('self', at, BANG_S);
     this.lastBangAt = at;
     this.owed = null;
+  }
+
+  /**
+   * The bells: every stroke there is, and no two of a walk's together, since how many there
+   * are is what a restart says. Late ones wait and are not bunched, for the same reason.
+   * Each is struck where its row is drawn by then, and not where it was when they rang (§3).
+   * What rings now ends what was still tolling.
+   */
+  private bells({ bells, tolling, tick }: SelfAudioFrame, now: number): void {
+    if (bells !== undefined && tick !== this.rangOn) {
+      this.rangOn = tick;
+      this.tolls = strokesFor(bells.call, bells.bells.length, this.stray).map((stroke, i) => ({
+        ...stroke,
+        at: now + stroke.lagS,
+        bell: bells.bells[i]!,
+        row: i,
+      }));
+      this.count('Bells');
+    }
+    const lateS = Math.max(0, now - (this.tolls[0]?.at ?? now));
+    for (const toll of this.tolls) {
+      toll.at += lateS;
+      toll.bell = tolling?.[toll.row] ?? toll.bell;
+    }
+    while (this.tolls.length > 0 && this.tolls[0]!.at < now + TOLL_HORIZON_S) {
+      const { at, bell, level, cents } = this.tolls.shift()!;
+      this.sink.bell(at, bell, { level, cents });
+      this.raise('self', now, at - now + BELL_S);
+    }
   }
 
   /**
@@ -793,14 +845,15 @@ export class SelfMixer {
   }
 
   /**
-   * Let go of what was waiting its turn, a shot or a bang inside the gap after the last.
-   * Whoever was to hear it has stopped listening, and it would sound on its own when they
-   * came back. One list, because `miss` and `letGo` each kept one, and `miss`'s forgot the
-   * shots (#2523).
+   * Let go of what was waiting its turn: a shot or a bang inside the gap after the last, or
+   * the rest of a toll. Whoever was to hear it has stopped listening, and it would sound on
+   * its own when they came back. One list, because `miss` and `letGo` each kept one, and
+   * `miss`'s forgot the shots (#2523).
    */
   private dropWaiting(): void {
     this.shots = 0;
     this.owed = null;
+    this.tolls = [];
   }
 
   reset(): void {
@@ -817,6 +870,7 @@ export class SelfMixer {
     this.dropWaiting();
     this.lastGunsAt = Number.NEGATIVE_INFINITY;
     this.lastBangAt = Number.NEGATIVE_INFINITY;
+    this.rangOn = -1;
     this.lastCrossingAt = Number.NEGATIVE_INFINITY;
     this.unclaim();
   }

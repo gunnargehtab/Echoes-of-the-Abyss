@@ -1215,6 +1215,28 @@ export interface BoundSig {
   setName?: string;
 }
 
+/** Why a plateau's bells rang — docs/mission-convocation.md §7. */
+export enum BellCall {
+  /** One, off-tide: the plateau has convened, and stops work. */
+  Convened = 0,
+  /** One for each row that had turned: the walk has returned altered and starts over. */
+  Altered = 1,
+  /** Every one at once: the commander's act. */
+  Every = 2,
+}
+
+/**
+ * Which of the player's own rows rang, and for what.
+ *
+ * It says nothing about anybody else. The rows are the player's own ground, and the
+ * hulls that stalled a walk are no part of why it is sent.
+ */
+export interface BellsRung {
+  call: BellCall;
+  /** Where each hangs, metres, in the order the walk goes. Never empty. */
+  rows: { x: number; y: number; depth: number }[];
+}
+
 export interface EchoSnapshot {
   tick: number;
   units: OwnUnit[];
@@ -1269,6 +1291,15 @@ export interface EchoSnapshot {
    * made (#2231).
    */
   sounderCall?: true;
+  /**
+   * The bells of the player's own convocation, on the one snapshot they are struck on
+   * (docs/mission-convocation.md §7, #2464). Absent is nothing rang.
+   *
+   * Not a contact, because a bell is the player's own and own noise is none: nothing is
+   * plotted or tracked. And not a `SelfEvent`, because every one of those names a hull or
+   * a building, and a bell is neither.
+   */
+  bells?: BellsRung;
   /** Thermal Draw, as a rate. Never accumulates — see DrawReport. */
   draw: DrawReport;
   /**

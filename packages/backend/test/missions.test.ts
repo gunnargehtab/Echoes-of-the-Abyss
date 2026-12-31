@@ -569,9 +569,15 @@ describe('the beat schedule', () => {
           );
           continue;
         }
-        // `bell` names nothing either: a bell belongs to a row, and the walk
-        // states where the rows are (types.ts, `bell`).
-        if (beat.kind === 'resolve' || beat.kind === 'say' || beat.kind === 'bell') continue;
+        if (beat.kind === 'bell') {
+          // A bell belongs to a row, and one named wrong would ring nothing.
+          assert.ok(
+            mission.walk?.rows.some((row) => row.id === beat.row),
+            `${mission.id}: a bell beat names row "${beat.row}", which its walk has not got`
+          );
+          continue;
+        }
+        if (beat.kind === 'resolve' || beat.kind === 'say') continue;
         // And the ground is nobody: it complains from nowhere (types.ts, `complaint`).
         if (beat.kind === 'complaint') continue;
         assert.ok(

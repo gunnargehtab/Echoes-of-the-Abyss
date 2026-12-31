@@ -55,6 +55,7 @@ import {
   ACTIVE_SONAR,
   affords,
   BERTHS,
+  BellCall,
   Biome,
   damageMultiplierFor,
   DEPTH,
@@ -123,6 +124,7 @@ import {
   YARDS,
   type AbilityLock,
   type BerthReport,
+  type BellsRung,
   type BoundSig,
   type Contact,
   type DrawReport,
@@ -269,6 +271,7 @@ import {
 } from '../audio/contactMixer.ts';
 import { ROUSED_WAIT } from '../audio/contactVoice.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
+import { bellsFrom } from '../audio/bells.ts';
 import { BANG_FAR_M } from '../audio/chargeBang.ts';
 import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
@@ -750,6 +753,13 @@ const LOSS_CAUSE_WORDS: Record<LossCause, string> = {
   [LossCause.Eruption]: 'eruption',
   [LossCause.Storm]: 'storm',
   [LossCause.Aboard]: 'still aboard',
+};
+
+/** What the plateau's bells rang for, as their log row ends (docs/ui-ux.md §5). */
+const BELL_CALL_WORDS: Record<BellCall, string> = {
+  [BellCall.Convened]: 'work stops',
+  [BellCall.Altered]: 'the walk starts over',
+  [BellCall.Every]: 'every row at once',
 };
 
 /** Something of the player's own, as a log row speaks of it. */
@@ -3087,6 +3097,8 @@ export class EchoRenderer {
   private readonly ventWatch = new VentWatch();
   /** Own mines and charges as the mix hears them go off (ownBlast.ts, #2512). */
   private readonly goneOff = new GoneOff();
+  /** The rows whose bells rang last, for the mix to place a toll that is still going (#2464). */
+  private rungRows: BellsRung['rows'] | null = null;
   /** Which side of the thermocline each own hull is on, for the one in hand to be heard crossing. */
   private readonly layerWatch = new LayerWatch();
 
@@ -8283,6 +8295,7 @@ export class EchoRenderer {
     this.losses.length = 0;
     this.ventWatch.reset();
     this.goneOff.reset();
+    this.rungRows = null;
     this.layerWatch.reset();
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
@@ -8681,6 +8694,23 @@ export class EchoRenderer {
       );
     }
 
+    // And one for the plateau's bells, however many rang: they are own noise and no contact,
+    // so it is all that stays on the screen of them. The count is what a restart says.
+    const { bells } = snapshot;
+    if (bells !== undefined) {
+      const { call, rows: rang } = bells;
+      this.rungRows = rang;
+      this.writeOwnRow(
+        snapshot.tick,
+        {
+          x: rang.reduce((sum, { x }) => sum + x, 0) / rang.length,
+          y: rang.reduce((sum, { y }) => sum + y, 0) / rang.length,
+          name: rang.length === 1 ? 'Bell' : `${rang.length} bells`,
+        },
+        `rang — ${BELL_CALL_WORDS[call]}`
+      );
+    }
+
     const { under, storm, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
     for (const { x, y, hulls, what } of rows) {
       // One row however many are over it, as it is one sound: it is one vent or one
@@ -8736,6 +8766,8 @@ export class EchoRenderer {
     // it is quiet as well. A stopped fleet that is firing or diving is not.
     this.fleetSilent = isQuiet(allSilent, fleetSig);
 
+    const tolling = this.rungRows && bellsFrom(this.rungRows, (row) => this.fromEar(row));
+
     return {
       tick: snapshot.tick,
       fleetSig,
@@ -8755,6 +8787,8 @@ export class EchoRenderer {
         const { rangeM, pan } = this.fromEar(piece);
         return { pan, near: Math.max(0, 1 - rangeM / BANG_FAR_M) };
       }),
+      ...(tolling === null ? {} : { tolling }),
+      ...(bells === undefined ? {} : { bells: { call: bells.call, bells: tolling! } }),
       crossed: this.layerWatch.read(
         this.units,
         // The readout's hull (`drawDepthRibbon`), without filling `selectedUnits`' cache early.

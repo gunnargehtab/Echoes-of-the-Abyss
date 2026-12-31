@@ -37,6 +37,7 @@ import assert from 'node:assert/strict';
 
 import { defineQuery, hasComponent } from 'bitecs';
 import {
+  BellCall,
   COMMANDER_ABILITY,
   Faction,
   MISSION,
@@ -48,6 +49,7 @@ import {
   DRIFT,
   FaunaSpecies,
   PROPAGATION_FACTOR,
+  type BellsRung,
   type EchoSnapshot,
   type MissionView,
 } from '@echoes/shared';
@@ -527,6 +529,104 @@ describe('the walk, as docs/mission-convocation.md §4 states it', () => {
     h.settle(1);
     assert.ok(h.match.world.tick > tick, 'the mission must keep running after the aside');
     assert.deepEqual(h.match.takeMissionLines(), [], 'the aside must not repeat next tick');
+  });
+});
+
+describe('the bells, told to the plateau that rang them (§7, #2464)', () => {
+  /** Every telling in `seconds` of a match, with the tick it was told on. */
+  const toldIn = (h: Harness, seconds: number): (BellsRung & { tick: number })[] => {
+    const told: (BellsRung & { tick: number })[] = [];
+    let seen = h.own();
+    for (let tick = 0; tick < SIM.TICK_HZ * seconds; tick++) {
+      h.step();
+      const own = h.own();
+      if (own === seen) continue;
+      seen = own;
+      if (own?.bells !== undefined) told.push({ tick: own.tick, ...own.bells });
+    }
+    return told;
+  };
+
+  it('tells the opening bell on the first snapshot of the match, and it is one bell', () => {
+    const h = harness(SEEDING_CONVOCATION);
+    const told = toldIn(h, 5);
+    assert.equal(told.length, 1, `told ${told.length} times`);
+    assert.equal(told[0]!.tick, SIM.TICK_HZ / SIM.ECHO_HZ, 'late for the tick it rang on');
+    const home = SEEDING_CONVOCATION.walk!.rows.find((row) => row.id === 'row-six')!;
+    assert.equal(told[0]!.call, BellCall.Convened);
+    assert.deepEqual(told[0]!.rows, [{ x: home.x, y: home.y, depth: PLATEAU_DEPTH_M }]);
+    // And the water hears the one the player does. All seven at once is the act's, and
+    // §4 says nobody has rung it.
+    for (const row of SEEDING_CONVOCATION.walk!.rows) {
+      const heard = h.bellSigAt(row.x, row.y);
+      assert.equal(heard > 0, row.id === 'row-six', `${row.id} stands at SIG ${heard}`);
+    }
+  });
+
+  it('tells a restart one bell for each row that had turned, in the order they turned', () => {
+    const [first, second] = STALL_MISSION.walk!.rows;
+    // Five rows on the tender's own ground and the sixth with somebody else on it, so the
+    // walk stands at five when it comes back.
+    const rows = [
+      ...[0, 40, 80, 120, 160].map((dx) => ({ ...first!, id: `turned-${dx}`, x: ROW_A.x + dx })),
+      second!,
+    ];
+    const h = harness({
+      ...STALL_MISSION,
+      walk: { ...STALL_MISSION.walk!, rows },
+      objectives: [
+        { ...STALL_MISSION.objectives[0]!, predicate: { kind: 'walk', count: rows.length } },
+      ],
+    });
+    let before = 0;
+    let told: BellsRung | undefined;
+    let after = -1;
+    for (let tick = 0; tick < SIM.TICK_HZ * 60 && told === undefined; tick++) {
+      before = h.progress('walk');
+      h.step();
+      told = h.own()?.bells;
+      after = h.progress('walk');
+    }
+    assert.equal(before, 5, 'the premise: five had turned');
+    assert.equal(after, 0, 'told before the walk went back, or after');
+    assert.equal(told?.call, BellCall.Altered);
+    assert.deepEqual(
+      told?.rows,
+      rows.slice(0, 5).map(({ x, y }) => ({ x, y, depth: PLATEAU_DEPTH_M }))
+    );
+    // Its SIG is written by the acoustics pass, on the step after it is struck.
+    h.step();
+    assert.ok(
+      told!.rows.every(({ x, y }) => h.bellSigAt(x, y) > 0),
+      'the player was told of a bell nobody else could hear'
+    );
+  });
+
+  it('says nothing of a walk that comes back with no row turned', () => {
+    // Somebody on the first row from the start: ninety seconds, and nothing to ring.
+    const onFirst = STALL_MISSION.parties.map((party) => ({
+      ...party,
+      units: party.units.map((unit) => (party.slot === PLAYER ? unit : { ...unit, ...ROW_A })),
+    }));
+    const h = harness({ ...STALL_MISSION, parties: onFirst });
+    assert.deepEqual(toldIn(h, 2 * STALL_S + 2), []);
+    assert.equal(h.progress('walk'), 0, 'the premise: no row turned');
+  });
+
+  it('tells the act on the next snapshot, every row at once, and tells it once', () => {
+    const h = harness(WALK_MISSION);
+    h.settle(HOLD_S + 1);
+    const rungAt = h.match.world.tick;
+    assert.equal(h.match.commanderAbility(PLAYER), true);
+    h.match.commanderAbility(PLAYER);
+    const told = toldIn(h, ACT_S + 2);
+    assert.equal(told.length, 1, `told ${told.length} times`);
+    assert.ok(told[0]!.tick - rungAt <= SIM.TICK_HZ / SIM.ECHO_HZ, 'a snapshot late');
+    assert.equal(told[0]!.call, BellCall.Every);
+    assert.deepEqual(
+      told[0]!.rows,
+      [ROW_A, ROW_B].map((row) => ({ ...row, depth: PLATEAU_DEPTH_M }))
+    );
   });
 });
 

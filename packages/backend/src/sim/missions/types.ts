@@ -1129,7 +1129,7 @@ export type MissionBeatEffect =
       note: string;
     }
   /**
-   * Every row of the walk rings — docs/mission-convocation.md §9's 00:00 beat,
+   * One row of the walk rings — docs/mission-convocation.md §9's 00:00 beat,
    * "the bell, once, rung by Marr", and habitats.md §2's *Convening*: "the
    * loudest deliberate act on a plateau and very nearly the only one… a plateau
    * that convenes has announced to the water that it has stopped working."
@@ -1141,11 +1141,15 @@ export type MissionBeatEffect =
    * have the mission's opening event be the only bell on the terrace nobody
    * outside the plateau can hear.
    *
-   * No tag and no figure: a bell belongs to a row, and the walk states how
+   * One and not all of them. Every row's bell at once is the commander's act,
+   * and what that act is worth is that nobody has ever rung it (§4.4); this beat
+   * rang all seven until #2464, so the mission opened on it.
+   *
+   * A row and no figure: a bell belongs to a row, and the walk states how
    * loud one is and how long it sounds. A mission with no walk has no bells,
    * and this beat does nothing there.
    */
-  | { kind: 'bell'; note: string }
+  | { kind: 'bell'; row: string; note: string }
   /**
    * The ground complains, at this level until a later beat says otherwise —
    * the wounded dome of docs/mission-sorrowgate.md §8 and the fall of
