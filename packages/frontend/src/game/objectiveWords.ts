@@ -66,10 +66,11 @@ export function statusWord(objective: ObjectiveView, closed = false): string {
     // A count the document grades in neither direction: named, never judged.
     case ObjectiveForm.Record:
       return 'record';
-    // Its hulls may start in the region, so it claims nothing until the close.
+    // Its hulls may start in the region, so it claims nothing until the close,
+    // but for a loss that no close can undo.
     case ObjectiveForm.Close:
-      if (objective.watches && !closed) return 'at close';
-      return closed ? TASK[objective.status] : 'open';
+      if (closed || objective.status === ObjectiveStatus.Failed) return TASK[objective.status];
+      return objective.watches ? 'at close' : 'open';
     case ObjectiveForm.Task:
       return TASK[objective.status];
   }
@@ -88,7 +89,9 @@ export function statusClass(objective: ObjectiveView, closed = false): StatusCla
   if (form === ObjectiveForm.Budget) {
     return objective.status === ObjectiveStatus.Pending ? 'budget' : 'spent';
   }
-  if (form === ObjectiveForm.Close && !closed) return 'pending';
+  if (form === ObjectiveForm.Close && !closed && objective.status !== ObjectiveStatus.Failed) {
+    return 'pending';
+  }
   if (form === ObjectiveForm.Rule) {
     return objective.status === ObjectiveStatus.Met ? 'kept' : 'failed';
   }

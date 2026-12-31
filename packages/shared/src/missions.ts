@@ -651,7 +651,7 @@ export const LEDGER_EXPOSURE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Take your Corvettes near the worked ground until 4 of its 6 sounds show in your contact log with a bearing.',
+        'Dive your Corvettes near the worked ground (a dive is loud), then run them silent until 4 of its 6 sounds show in your contact log with a bearing.',
     },
     {
       gloss:

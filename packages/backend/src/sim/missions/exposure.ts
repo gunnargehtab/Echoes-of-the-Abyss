@@ -102,6 +102,13 @@ const watchBeat = (
   return legs;
 };
 
+/** §12's first row, which it reads again once four points are entered, recalled or not. */
+const READINGS = {
+  text: 'Take the readings. What is heard is entered, and enough closes the interval.',
+  gloss:
+    'Dive your Corvettes near the worked ground (a dive is loud), then run them silent until 4 of its 6 sounds show in your contact log with a bearing.',
+};
+
 export const LEDGER_EXPOSURE: MissionDefinition = {
   ...LEDGER_EXPOSURE_HEADER,
   doc: 'docs/mission-exposure.md',
@@ -338,9 +345,23 @@ export const LEDGER_EXPOSURE: MissionDefinition = {
   objectives: [
     {
       id: 'the-readings',
-      text: 'Take the readings. What is heard is entered, and enough closes the interval.',
-      gloss:
-        'Take your Corvettes near the worked ground until 4 of its 6 sounds show in your contact log with a bearing.',
+      ...READINGS,
+      // §8 — recalled short. The recall's last word is *home*, and a survey that obeyed it
+      // stood on the lane for sixteen minutes with nothing said (#2574).
+      states: [
+        { when: { kind: 'attend', count: 4 }, ...READINGS },
+        {
+          when: { kind: 'tolerance', ticks: TOLERANCE_TICKS, tier: ResolutionTier.Classification },
+          text: 'The charter is recalled. What is heard is still entered, and four close the interval.',
+          gloss:
+            'You can still go back to the worked ground for the rest of the 4 sounds, or wait at the shelf lane: the file closes at T+18:00.',
+        },
+      ],
+      requiresAlive: {
+        minimums: [{ role: 'survey', count: 1 }],
+        text: 'There is no survey left to read with.',
+        gloss: 'No Corvette is left to hear another sound; the file closes at T+18:00.',
+      },
       initial: ObjectiveStatus.Pending,
       markerId: 'worked-ground',
       terminal: true,
@@ -351,6 +372,12 @@ export const LEDGER_EXPOSURE: MissionDefinition = {
       text: 'Return over the layer in duplicate. A reading unreturned is a reading unpriced.',
       gloss:
         'After the readings, bring at least 2 Corvettes back to the shelf lane, above the layer.',
+      requiresAlive: {
+        minimums: [{ role: 'survey', count: 2 }],
+        text: 'No record returns in duplicate.',
+        gloss:
+          'Fewer than 2 Corvettes are left, so no record can reach the shelf lane; the file closes at T+18:00.',
+      },
       initial: ObjectiveStatus.Pending,
       markerId: 'return-line',
       terminal: true,
@@ -374,7 +401,7 @@ export const LEDGER_EXPOSURE: MissionDefinition = {
       reading: {
         met: 'The tolerance was spent and the charter recalled by the book. The Directorate holds a contact it cannot price; the Division holds a file it cannot close. Both are entered.',
         unmet:
-          'The survey was never classified. What the trench heard, it heard as weather, and the record crosses the layer unaccompanied by any record of its taking.',
+          'The tolerance was not spent. What the trench heard it still calls weather, and no watch was turned to look.',
       },
     },
   ],
@@ -417,9 +444,9 @@ export const LEDGER_EXPOSURE: MissionDefinition = {
       note: '',
     },
 
-    // 01:00 — Tull, on the charter (§12).
+    // 00:00 — Tull, on the charter (§12), and never after the recall that ends it (#2574).
     {
-      atTick: T(1),
+      atTick: 0,
       kind: 'say',
       speaker: 'Underwriter Baen Tull',
       text: 'The Board prices three navies and a hole. I am not down here because I like the water. I am down here because a model with a hole in it is a comfort, and the concern can no longer afford comfort at Board rates.',

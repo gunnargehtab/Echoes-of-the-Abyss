@@ -1474,6 +1474,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   `BROKEN`. A row **read at the close** — authored `standing` on any other predicate, such as
   a column that must be home when the mission ends — reads `OPEN` until the close, because its
   hulls may start in the region and `KEPT` at 00:00 claimed something the player had not done.
+  Once the hulls it needs are lost it reads `FAILED` there and then, since no close can undo that
+  (#2574).
   A **budget** — the seconds of classification a mission tolerates — reads `BUDGET`, counts in
   seconds (`12 of 30 s`), and reads `SPENT` in amber once it is gone. A **record** is a
   tolerance the mission's document reads as a fact rather than a budget — Item Nine's choice,
