@@ -171,10 +171,11 @@ export function progressOf(
     case 'deliver':
       // The observer's own stockpile, read off the snapshot the player is
       // being sent this very tick: the named account is the figure their own
-      // HUD carries, so the counter and the readout cannot disagree by a
-      // delivery. The snapshot carries all three accounts already, which is
-      // why Biomass needed a query and not a wire change. Capped, like every
-      // counter — the register does not over-count.
+      // HUD carries, so an open row's counter and the readout cannot disagree by
+      // a delivery; a met row keeps its count (view.ts, `metForGood`). The
+      // snapshot carries all three accounts already, which is why Biomass
+      // needed a query and not a wire change. Capped, like every counter — the
+      // register does not over-count.
       return { done: Math.min(own[predicate.account], predicate.amount), of: predicate.amount };
     case 'build': {
       // The observer's own structures, off the snapshot their own HUD draws

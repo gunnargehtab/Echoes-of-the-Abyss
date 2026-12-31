@@ -85,18 +85,21 @@ export function MissionResult({
           <p className="mission-result-line">{result.epilogue}</p>
 
           <ul className="mission-result-objectives">
-            {result.objectives.map((objective) => (
-              <li
-                key={objective.id}
-                className={`mission-result-objective ${statusClass(objective, true)}`}
-              >
-                <span className="mission-result-status">{statusWord(objective, true)}</span>
-                <span className="mission-result-text">{objective.text}</span>
-                {objective.progress !== undefined && (
-                  <span className="mission-result-progress">{progressWords(objective)}</span>
-                )}
-              </li>
-            ))}
+            {result.objectives.map((objective) => {
+              const progress = progressWords(objective);
+              return (
+                <li
+                  key={objective.id}
+                  className={`mission-result-objective ${statusClass(objective, true)}`}
+                >
+                  <span className="mission-result-status">{statusWord(objective, true)}</span>
+                  <span className="mission-result-text">{objective.text}</span>
+                  {progress !== undefined && (
+                    <span className="mission-result-progress">{progress}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
         <div className="mission-result-actions">

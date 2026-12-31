@@ -25,6 +25,7 @@ import {
   AiDifficulty,
   Faction,
   MissionOutcome,
+  ObjectiveForm,
   ObjectiveStatus,
   type LobbyPlayerView,
   type MissionResultPayload,
@@ -381,6 +382,54 @@ describe('the mission result: a partial run is a result', () => {
       );
     } finally {
       await view.unmount();
+    }
+  });
+
+  it('counts nothing on a named lift, which the orders panel does not count either', async () => {
+    // docs/ui-ux.md §10.5: a receipt is delivered or it is not (#2551).
+    const receipt = {
+      id: 'asset-114',
+      text: 'Recover Asset 9-06-114. Log exceptions.',
+      status: ObjectiveStatus.Met,
+      progress: { done: 1, of: 1 },
+      lift: { callsign: 'Lift One', phase: 'delivered' as const },
+    };
+    const { view } = await missionResult(payload({ objectives: [receipt] }));
+    try {
+      assert.equal(String(view.byClass('mission-result-status').props.children), 'met');
+      assert.equal(view.allByClass('mission-result-progress').length, 0);
+    } finally {
+      await view.unmount();
+    }
+  });
+
+  it('grades an ungraded choice in neither direction, whichever way it went (#2474)', async () => {
+    // docs/mission-item-nine.md §8: one outcome, two records. A word that said
+    // met for one ending and open for the other would rank them.
+    for (const [status, done] of [
+      [ObjectiveStatus.Pending, 0],
+      [ObjectiveStatus.Met, 2],
+    ] as const) {
+      const choice = {
+        id: 'the-record',
+        text: "What the chair does with it is the chair's.",
+        status,
+        form: ObjectiveForm.Record,
+        progress: { done, of: 2 },
+      };
+      const { view } = await missionResult(payload({ objectives: [choice] }));
+      try {
+        const said = (cls: string) => String(view.byClass(cls).props.children);
+        assert.equal(said('mission-result-status'), 'record');
+        assert.equal(said('mission-result-progress'), `${done} of 2 s`);
+        assert.equal(
+          view.byClass('mission-result-objective').props.className,
+          'mission-result-objective record',
+          'and one ink for both'
+        );
+      } finally {
+        await view.unmount();
+      }
     }
   });
 });

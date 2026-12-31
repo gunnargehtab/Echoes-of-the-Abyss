@@ -385,6 +385,20 @@ describe('the interval, sour', () => {
       '§8: told by hearing it go flat, not by a bar'
     );
     assert.equal(sour?.status, ObjectiveStatus.Met, 'sour is still held');
+    assert.deepEqual(sour?.progress, { done: 2, of: 2 }, 'and still counted');
+
+    // One of the two is lost and nothing is paired. The row stays met and its
+    // sentence says what stands, so no count is right: `0 of 2` contradicts the
+    // one and `2 of 2` the other (docs/ui-ux.md §10.5, #2474).
+    Health.hp[node.id] = 0;
+    for (let i = 0; i < SIM.TICK_HZ; i++) {
+      match.update(STEP_MS);
+      view = match.takeMissionView() ?? view;
+    }
+    const alone = view?.objectives.find((o) => o.id === 'the-interval');
+    assert.equal(alone?.text, 'One voice. A voice is not an interval.');
+    assert.equal(alone?.status, ObjectiveStatus.Met);
+    assert.equal(alone?.progress, undefined);
   });
 });
 

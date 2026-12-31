@@ -84,7 +84,7 @@ import {
 import { postureStopsWork } from '../systems/work.ts';
 import { accrueSounding, soundingHolds } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
-import { projectMissionView, type MissionState } from './view.ts';
+import { objectiveViews, projectMissionView, type MissionState } from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
@@ -2517,11 +2517,12 @@ export class MissionRuntime {
   private resolve(own: EchoSnapshot): void {
     if (this.resolution !== null) return;
     const { sweep } = this.definition;
-    // The whistle freezes the same berths and quota shown in Orders, including
-    // a last-pass arrival. The previous view can be one delivery behind.
-    const objectives = sweep?.crossing
-      ? projectMissionView(this.definition, this.state(), own).objectives
-      : this.viewObjectives(own.tick);
+    // The panel's own rows, off the snapshot this pass's view is built from, so a
+    // last-pass arrival is in them: the previous view can be one delivery behind.
+    // The close wrote rows of its own until #2474, with no kind and no counter on
+    // them, and the card reads a row with no kind as a task: Item Nine's
+    // ungraded choice came out OPEN or MET.
+    const objectives = objectiveViews(this.definition, this.state(), own);
     const counted = this.definition.objectives.filter((o) => o.terminal === true);
     const met = counted.filter((o) => this.statuses.get(o.id) === ObjectiveStatus.Met).length;
     // An unmet keystone reads the whole count as Lost, whatever else came
@@ -2670,21 +2671,6 @@ export class MissionRuntime {
     const ability = this.abilityView();
     if (ability !== undefined) state.ability = ability;
     return state;
-  }
-
-  private viewObjectives(tick: number): ObjectiveView[] {
-    // An early close must not introduce a later order as unfinished work.
-    return this.definition.objectives
-      .filter((objective) => (objective.revealAtTick ?? 0) <= tick)
-      .map((objective) => ({
-        id: objective.id,
-        text:
-          this.statuses.get(objective.id) === ObjectiveStatus.Failed
-            ? (objective.requiresAlive?.text ?? objective.text)
-            : objective.text,
-        status: this.statuses.get(objective.id) ?? objective.initial,
-        ...(objective.markerId === undefined ? {} : { markerId: objective.markerId }),
-      }));
   }
 
   // --- Entity bookkeeping --------------------------------------------------

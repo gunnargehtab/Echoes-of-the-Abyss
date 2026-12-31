@@ -373,8 +373,8 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-minutes` | The 9 items sound one after another; each counts once your contact log shows it with a bearing. |
 | `the-record` | Your choice: if your hulls are classified for 2 s in all, by pinging or by moving loudly, Item Nine is read into the open record. |
 
-`the-record` is authored `record` (#1883): the chair's choice, which §8 grades in neither direction, so the panel counts its seconds under
-*RECORD* and grades nothing, where a budget would read *SPENT* in amber.
+`the-record` is authored `record` (#1883): the chair's choice, which §8 grades in neither direction, so the panel and the result card count its seconds under
+*RECORD* and grade nothing, where a budget would read *SPENT* in amber.
 
 ---
 
