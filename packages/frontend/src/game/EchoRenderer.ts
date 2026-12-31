@@ -150,6 +150,7 @@ import {
   type SelfEvent,
   type ShoalTell,
   type Stockpile,
+  type WatchView,
 } from '@echoes/shared';
 import {
   ACTIVE_PALETTE,
@@ -250,6 +251,7 @@ import {
 import { cardTitleParts } from './cardTitle.ts';
 import { heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
 import { liftCard, liftHint } from './recovery.ts';
+import { shiftHint, watchLine } from './shiftWatch.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
 import {
   drawScopeEchoMarks,
@@ -2899,6 +2901,7 @@ export class EchoRenderer {
   private missionEars: EscortEars | null = null;
   private atSorrowgate = false;
   private liftRows: MissionView['objectives'] = [];
+  private watches: readonly WatchView[] = [];
   /** The tenders among them the hold keeps for want of an escort: the ring that asks. */
   private missionEarsAsking: ReadonlySet<number> = new Set();
   /** What `missionMarks` and `missionEars` were built from, so an unchanged view repaints nothing. */
@@ -8147,6 +8150,7 @@ export class EchoRenderer {
     this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
     // A cut can stop or finish without changing a single marker.
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
+    this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
     const open = new Set(
       view.objectives
         .filter((row) => row.status === ObjectiveStatus.Pending)
@@ -8213,7 +8217,11 @@ export class EchoRenderer {
    */
   private movable(ids: readonly number[]): number[] {
     const { ids: free, refused } = movableIn(this.missionHolds, ids);
-    if (refused !== null) this.refuse(refused);
+    if (refused !== null) {
+      this.refuse(
+        free.length ? `${free.length} free · ${ids.length - free.length} ${refused}` : refused
+      );
+    }
     return free;
   }
 
@@ -8283,6 +8291,7 @@ export class EchoRenderer {
     this.missionHolds = [];
     this.atSorrowgate = false;
     this.liftRows = [];
+    this.watches = [];
     this.missionStruck = [];
     this.refusal = null;
     this.units = [];
@@ -12121,7 +12130,7 @@ export class EchoRenderer {
       case 'tracked':
         return trackedDetail(this.exposure.trackedCount);
       case 'nodules':
-        return nodulesDetail(this.nodules);
+        return nodulesDetail(this.watches.length ? Math.floor(this.nodules) : this.nodules);
       case 'crystal':
         return crystalDetail(this.crystal);
       case 'biomass':
@@ -12129,7 +12138,7 @@ export class EchoRenderer {
       case 'berths':
         return berthsDetail(this.berths.used, this.berths.granted);
       case 'draw':
-        return drawDetail(this.drawReport);
+        return drawDetail(this.drawReport, this.watches.length > 0);
       case 'map':
         return mapDetail(this.mapLabel.text);
       case 'clock':
@@ -12182,7 +12191,9 @@ export class EchoRenderer {
       heard &&
       (economy || this.nodules > 0 || this.nodes.some((n) => n.kind === ResourceKind.Nodule));
     if (this.resourceLabel.visible) {
-      this.resourceLabel.text = this.nodules.toFixed(0);
+      this.resourceLabel.text = this.watches.length
+        ? String(Math.floor(this.nodules))
+        : this.nodules.toFixed(0);
       this.spoken.nodules = `${words.nodules.text} ${this.resourceLabel.text}`;
     }
 
@@ -14680,6 +14691,7 @@ export class EchoRenderer {
       const unit = hull!;
       const hold = this.movementHold(unit.id);
       const row = this.liftRows.find((entry) => entry.lift?.callsign === unit.callsign);
+      const watch = this.watches.find((entry) => entry.callsign === unit.callsign);
       if (unit.depthOrder !== undefined) {
         // Ascent is the leg players underestimate, so both get a clock (§8).
         const descending = unit.depthOrder > unit.depth;
@@ -14703,6 +14715,9 @@ export class EchoRenderer {
         words = 'SOUR';
         gloss = `${Math.max(0, LID.GRACE_S - (unit.sourS ?? 0)).toFixed(0)} s of grace`;
         warns = true;
+      } else if (watch) {
+        words = watchLine(watch).toUpperCase();
+        gloss = `${watch.souls} crew`;
       } else if (hold !== null) {
         // The mission's own words (§10.5): what leads a dash names the hold.
         const cut = hold.indexOf(' \u2014 ');
@@ -15077,6 +15092,9 @@ export class EchoRenderer {
     // silent lie as one that advertises a dead one.
     const crew = this.selectedUnits();
     const heldAll = this.heldSelection(crew);
+    if (this.watches.length && crew.length) {
+      return shiftHint(crew, this.watches, this.keyHint('throttle'), this.keyHint('silentRunning'));
+    }
     const transport = this.units.find((u) => this.selected.has(u.id) && u.hold !== undefined);
     if (transport !== undefined && this.selected.size === 1) {
       const state = `transport [HOLD ${transport.hold!.used}/${transport.hold!.berths}]`;

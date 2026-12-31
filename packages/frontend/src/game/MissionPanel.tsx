@@ -24,6 +24,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { remaining, stamp } from './clock.ts';
 import { liftGloss } from './recovery.ts';
+import { auditPlan, watchOrder } from './shiftWatch.ts';
 import { fitPanel, forgetFoot, tellFoot } from './panelFit.ts';
 import {
   progressWords,
@@ -35,6 +36,7 @@ import {
 import { statusIcon } from './statusIcon.tsx';
 import {
   LEDGER_ASSET_RECOVERY_HEADER,
+  LEDGER_SHIFT_CHANGE_HEADER,
   ObjectiveForm,
   ObjectiveStatus,
   ObjectiveWeight,
@@ -73,7 +75,10 @@ const sigDigits = (sig: number) => String(sig).padStart(3, '0');
  * templating of authored prose that the rows below refuse.
  */
 const sigReading = (view: MissionView, boundSig: BoundSig | undefined): string => {
-  if (view.missionId === LEDGER_ASSET_RECOVERY_HEADER.id)
+  if (
+    view.missionId === LEDGER_SHIFT_CHANGE_HEADER.id ||
+    view.missionId === LEDGER_ASSET_RECOVERY_HEADER.id
+  )
     return `SIG ${sigDigits(view.sigBudget)} · not a limit`;
   if (boundSig === undefined) return `SIG budget ${sigDigits(view.sigBudget)}`;
   const figure = `SIG ${sigDigits(boundSig.peak)} / ${sigDigits(boundSig.ceiling)}`;
@@ -329,8 +334,21 @@ export function MissionPanel({
                   same rule; secondary in the reading order is this position,
                   after the authored sentence. A player who wants the fiction
                   reads it first and can stop there. */}
-              {gloss !== undefined && !glossPutAway(view, objective) && (
-                <span className="objectives-gloss">{gloss}</span>
+              {objective.watches ? (
+                <span className="objectives-gloss">
+                  Keep the barges at the rail transfer until T+16:00.
+                  {objective.watches.map((watch) => (
+                    <span key={watch.callsign}>
+                      <br />
+                      {watchOrder(watch)}
+                    </span>
+                  ))}
+                  <br />
+                  {auditPlan(tick ?? view.tick)}
+                </span>
+              ) : (
+                gloss !== undefined &&
+                !glossPutAway(view, objective) && <span className="objectives-gloss">{gloss}</span>
               )}
               {progress !== undefined && <span className="objectives-progress">{progress}</span>}
               {/* A hold's countdown, on the status word's line: there it adds

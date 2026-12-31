@@ -740,7 +740,7 @@ describe('the mission result: an epilogue cannot carry itself out of the card', 
   ];
 
   it('breaks a word an epilogue authors too long for the card, and nothing templated', async () => {
-    // Every direct child of the panel is *classified* rather than filtered,
+    // Every direct child of the report and its footer is classified,
     // for the reason the row's own tests give: a child added later that this
     // does not recognise fails here instead of being skipped in silence. It is
     // also what stops the declaration being written on `.mission-result-panel
@@ -769,12 +769,19 @@ describe('the mission result: an epilogue cannot carry itself out of the card', 
       const { view } = await missionResult(payload({ outcome }));
       try {
         const panel = view.byClass('mission-result-panel');
-        for (const child of panel.children) {
+        const footer = [
+          view.byClass('mission-result-actions'),
+          view.byClass('mission-result-hint'),
+        ];
+        for (const child of [...panel.children, ...footer]) {
           if (typeof child === 'string') continue;
           const classes = String((child.props as { className?: string }).className ?? '')
             .split(/\s+/)
             .filter(Boolean);
-          const element: Element = { tag: String(child.type), classes, ancestors: PANEL };
+          const ancestors = footer.includes(child)
+            ? [...PANEL.slice(0, -1), { tag: 'div', classes: ['mission-result-card'] }]
+            : PANEL;
+          const element: Element = { tag: String(child.type), classes, ancestors };
 
           if (classes.includes('mission-result-line')) {
             assert.equal(
@@ -842,6 +849,18 @@ describe('the mission result: an epilogue cannot carry itself out of the card', 
 });
 
 describe('the mission result: the three doors out of it', () => {
+  it('starts on the report and keeps its exits outside the scroll', async () => {
+    const { view } = await missionResult(payload());
+    try {
+      const report = view.byClass('mission-result-panel');
+      assert.equal(view.focused()?.name, 'mission-result-panel');
+      assert.equal(report.props.tabIndex, 0);
+      assert.equal(view.byClass('mission-result-actions').parent, report.parent);
+    } finally {
+      await view.unmount();
+    }
+  });
+
   it('opens the record, which is what sits between two missions', async () => {
     // docs/ui-ux.md §14, "The record" — the same leaving as Return to port
     // with a different screen at the end of it.

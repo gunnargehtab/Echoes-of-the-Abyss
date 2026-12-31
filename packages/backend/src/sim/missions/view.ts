@@ -272,6 +272,10 @@ function objectiveView(
     const progress = judge(objective.predicate);
     const short = metForGood(objective, view.status) && progress.done < progress.of;
     if (short) progress.done = progress.of;
+    // A depleted seam can pay a fractional last load. A short shift must
+    // never show a full quota, even one fraction below the last nodule.
+    if (objective.predicate.kind === 'deliver' && objective.predicate.account === 'nodules')
+      progress.done = Math.floor(progress.done);
     // A row with readings keyed on the player's force (`states`) says how things
     // stand now, so once met it can say neither number: Standing Wave's *One
     // voice* is wrong beside `2 of 2`, and MET is wrong beside `0 of 2`.
@@ -280,6 +284,29 @@ function objectiveView(
     }
   }
   const predicate = objective.predicate;
+  const crossing = definition.sweep?.crossing;
+  if (
+    predicate.kind === 'extract' &&
+    crossing &&
+    predicate.role === crossing.role &&
+    predicate.region === crossing.region
+  ) {
+    const party = definition.parties.find((candidate) => candidate.slot === definition.playerSlot);
+    view.watches = [];
+    for (const { callsign, role, souls, releaseTick } of party?.units ?? []) {
+      if (role !== crossing.role || !callsign || souls === undefined || releaseTick === undefined)
+        continue;
+      const hull = own.units.find((unit) => unit.callsign === callsign);
+      const phase = !hull
+        ? 'lost'
+        : state.held.some((hold) => hold.unitId === hull.id)
+          ? 'held'
+          : judge({ ...predicate, callsign, count: 1 }).done
+            ? 'berthed'
+            : 'ready';
+      view.watches.push({ callsign, releaseTick, souls, phase });
+    }
+  }
   if (
     predicate.kind === 'extract' &&
     predicate.callsign !== undefined &&

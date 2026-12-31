@@ -20,6 +20,7 @@
  * of the other five parties, and not a score.
  */
 
+import { useEffect, useRef } from 'react';
 import { MissionOutcome, type MissionResultPayload } from '@echoes/shared';
 import { GlassBacking } from './GlassBacking.tsx';
 import { progressWords, statusClass, statusWord } from './objectiveWords.ts';
@@ -63,11 +64,22 @@ export function MissionResult({
   onExitToMenu,
   onRecord,
 }: MissionResultProps) {
+  const report = useRef<HTMLDivElement>(null);
+  // Start at the verdict, not a live log row or a button Enter could restart.
+  useEffect(() => {
+    report.current?.focus();
+  }, []);
   return (
     <div className="mission-result" role="dialog" aria-label="Mission result">
       <div className="mission-result-card">
         <GlassBacking dialog />
-        <div className="mission-result-panel">
+        <div
+          className="mission-result-panel"
+          ref={report}
+          tabIndex={0}
+          role="region"
+          aria-label="Mission report"
+        >
           <h2 className={OUTCOME_CLASS[result.outcome]}>{OUTCOME_HEADING[result.outcome]}</h2>
           {/* The authored reading, verbatim. It is the whole report. */}
           <p className="mission-result-line">{result.epilogue}</p>
@@ -89,20 +101,19 @@ export function MissionResult({
               );
             })}
           </ul>
-
-          <div className="mission-result-actions">
-            <button type="button" className="mission-result-again" onClick={() => onAgain(!ready)}>
-              {ready ? 'Waiting…' : 'Again'}
-            </button>
-            <button type="button" className="mission-result-exit" onClick={onRecord}>
-              The record
-            </button>
-            <button type="button" className="mission-result-exit" onClick={onExitToMenu}>
-              Return to port
-            </button>
-          </div>
-          <p className="mission-result-hint">Again restarts this mission from the beginning.</p>
         </div>
+        <div className="mission-result-actions">
+          <button type="button" className="mission-result-again" onClick={() => onAgain(!ready)}>
+            {ready ? 'Waiting…' : 'Again'}
+          </button>
+          <button type="button" className="mission-result-exit" onClick={onRecord}>
+            The record
+          </button>
+          <button type="button" className="mission-result-exit" onClick={onExitToMenu}>
+            Return to port
+          </button>
+        </div>
+        <p className="mission-result-hint">Again restarts this mission from the beginning.</p>
       </div>
     </div>
   );

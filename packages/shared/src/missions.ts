@@ -13,7 +13,7 @@
  * a decision somebody argued for rather than one that drifted in.
  */
 
-import { DRIFT } from './constants.js';
+import { DRIFT, SIM } from './constants.js';
 import { Faction } from './types.js';
 
 /**
@@ -507,6 +507,12 @@ export const LEDGER_ASSET_RECOVERY_HEADER: MissionHeader = {
   ],
 };
 
+/** SPEC — the filed plan, not the auditors' actual positions (mission-shift-change.md §9). */
+export const SHIFT_PASSES = [
+  { fromTick: 240 * SIM.TICK_HZ, untilTick: 390 * SIM.TICK_HZ },
+  { fromTick: 600 * SIM.TICK_HZ, untilTick: 780 * SIM.TICK_HZ },
+] as const;
+
 export const LEDGER_SHIFT_CHANGE_HEADER: MissionHeader = {
   id: 'ledger-shift-change',
   campaign: 'ledger',
@@ -520,10 +526,14 @@ export const LEDGER_SHIFT_CHANGE_HEADER: MissionHeader = {
   // The whistle at 16:00 (docs/mission-shift-change.md §9), inside §10's 12-25.
   lengthBandS: [900, 1020],
   orders: [
-    { gloss: 'Bank 3,600 nodules: keep your four working Harvesters harvesting all shift.' },
     {
       gloss:
-        'Move each of the three barge Harvesters to the rail transfer once it is released, at T+03:00, T+08:00 and T+11:00.',
+        'Send the 4 Harvesters right of the barges to the gold seam and use Overburden for larger, louder loads: bank 3,600 nodules by T+16:00.',
+    },
+    {
+      gloss:
+        'Move Barge One (middle) at T+03:00 or later, Two (bottom) from T+08:00 and Three (top) from T+11:00 to the rail transfer by T+16:00.',
+      form: ObjectiveForm.Close,
     },
   ],
   /**
@@ -2108,7 +2118,16 @@ export interface MissionMarker {
   radiusM: number;
 }
 
+/** The player's own muster. No audit verdict crosses with the watch. */
+export interface WatchView {
+  callsign: string;
+  souls: number;
+  releaseTick: number;
+  phase: 'held' | 'ready' | 'berthed' | 'lost';
+}
+
 export interface ObjectiveView {
+  watches?: WatchView[];
   /** A named load on one of the player's own hulls, never its mineral cargo. */
   lift?: { callsign: string } & (
     | { phase: 'waiting' | 'loaded' | 'delivered' | 'lost' }

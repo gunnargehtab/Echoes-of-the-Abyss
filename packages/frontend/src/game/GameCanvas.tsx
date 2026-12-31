@@ -269,8 +269,8 @@ export function GameCanvas({
   /** The canvas HUD has drawn in that navy's glass, and may be seen (`onDressed`). */
   const [dressed, setDressed] = useState(false);
   /**
-   * The match clock for a hold's countdown (docs/ui-ux.md §10.5, #1611), set
-   * on the whole second and only while the mission has a hold to count down —
+   * The match clock for a hold's countdown or a filed transit plan, set
+   * on the whole second and only while the mission has a clock to show —
    * `boundSig`'s reasoning: the shell re-renders when this moves, and a 5 Hz
    * tick nobody reads would re-render it five times a second in every match.
    */
@@ -758,7 +758,9 @@ export function GameCanvas({
           onMission: (view) => {
             underSilenceOrder = view.debtS > 0;
             complaint = view.complaint?.level ?? null;
-            missionCounts = view.objectives.some((row) => row.endsAtTick !== undefined);
+            missionCounts = view.objectives.some(
+              (row) => row.endsAtTick !== undefined || row.watches !== undefined
+            );
             setMission(view);
             // The renderer needs the locks, not the objectives: they decide
             // which keys still do anything and what the hint bar says when one
