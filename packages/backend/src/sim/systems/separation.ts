@@ -35,6 +35,7 @@ import {
 import {
   Craft,
   DepthOrder,
+  Embarking,
   MoveOrder,
   Owner,
   Position,
@@ -42,8 +43,10 @@ import {
   Structure,
   Unit,
   Velocity,
+  Weapon,
 } from '../components.ts';
 import { localIdOf, type SimWorld } from '../world.ts';
+import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 
 const movable = defineQuery([Position, Unit]);
@@ -212,21 +215,33 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       const share = sharePlace(a, b, minD);
       if (share || liesOnPlace(a, b, minD)) noteCrowd(world, a);
       if (share || liesOnPlace(b, a, minD)) noteCrowd(world, b);
+      noteHull(world, a, b, clearD);
+      noteHull(world, b, a, clearD);
+      // One that no search found a way for is given room by whoever is in its way, at rest or
+      // not: shut in by its own parked fleet, a hull could not leave it (#2547).
+      const leansA = leansOn(world, a, b);
+      const leansB = leansOn(world, b, a);
+      const leans = leansA || leansB;
 
       // Splitting the correction to a step carries a parked hull along for
       // the whole voyage. Leave the step to the hull that took it. Two at
       // rest still have to unstack after a launch or a change of depth.
-      if (!movingA && movingB) {
-        settle(terrain, b, ax + nx * clearD, ay + ny * clearD);
+      if (!movingA && movingB && !leans) {
+        // What it has entered since its last tick is taken back whole. What it lay in before
+        // that it leaves at its ease: put clear at once, a hull launched on another sprang
+        // 104 m in a tick (#2547).
+        const { fromX, fromY } = world.paths.get(b) ?? { fromX: bx, fromY: by };
+        const layInM = clearD - Math.hypot(fromX - ax, fromY - ay);
+        const outM = overlap - Math.max(0, layInM - SEPARATION.EASE_OUT_MPS * world.dt);
+        if (outM > 0) settle(terrain, b, bx + nx * outM, by + ny * outM);
         if (orderBeyond(b, ax, ay, clearD)) slideOffAxis(world, b, ax, ay);
-        notePutOut(world, b, false);
         continue;
       }
 
       // On separate courses each gives up only the part of its step into
       // the other. An overtaken hull contributes nothing; head-on, the two
       // slides break the tie on opposite sides of the line of centres.
-      if (movingA && !share) {
+      if (movingA && !share && !leans) {
         const intoA = Math.max(0, Velocity.x[a]! * nx + Velocity.y[a]! * ny);
         const intoB = Math.max(0, -Velocity.x[b]! * nx - Velocity.y[b]! * ny);
         const closing = intoA + intoB;
@@ -247,6 +262,13 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       const push = overlap * SEPARATION.STIFFNESS * 0.5;
       settle(terrain, a, Position.x[a]! - nx * push, Position.y[a]! - ny * push);
       settle(terrain, b, Position.x[b]! + nx * push, Position.y[b]! + ny * push);
+      // And goes round them as they make it, or it would take the first along on its course.
+      if (leansA && orderBeyond(a, Position.x[b]!, Position.y[b]!, clearD)) {
+        slideOffAxis(world, a, Position.x[b]!, Position.y[b]!);
+      }
+      if (leansB && orderBeyond(b, Position.x[a]!, Position.y[a]!, clearD)) {
+        slideOffAxis(world, b, Position.x[a]!, Position.y[a]!);
+      }
     }
   }
 }
@@ -254,6 +276,65 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
 /** An order with the engine cut is not a step. */
 export function underWay(eid: number): boolean {
   return Velocity.x[eid] !== 0 || Velocity.y[eid] !== 0;
+}
+
+/**
+ * Whether a hull is in the way for now: at rest, or under way and held at one spot by others
+ * for a second (`PathPlan.spotTick`). A jam of hulls that all press on is one no search sees
+ * a way out of only if it sees the jam (#2547).
+ */
+function stands(world: SimWorld, eid: number): boolean {
+  if (!underWay(eid)) return true;
+  const plan = world.paths.get(eid);
+  return plan !== undefined && world.tick - plan.spotTick >= MOVEMENT.ROUTE_STALL_TICKS;
+}
+
+/**
+ * Whether hull `eid` leans on `other` for room (`PathPlan.leans`). Never on the hull it was
+ * sent to, which it is there to come alongside: a transport it boards, a target.
+ */
+function leansOn(world: SimWorld, eid: number, other: number): boolean {
+  if (!MoveOrder.active[eid] || world.paths.get(eid)?.leans !== true) return false;
+  if (hasComponent(world, Embarking, eid) && Embarking.carrier[eid] === other) return false;
+  return !hasComponent(world, Weapon, eid) || Weapon.orderedTargetEid[eid] !== other;
+}
+
+/**
+ * Tell a hull's route that another put it out this tick. Where that one has come to lie on the
+ * next turn of its way round, it looks for another: sent on to a turn under a hull it goes
+ * round and round that hull, at the slowest slide there is (#2547).
+ */
+function noteHull(world: SimWorld, eid: number, other: number, keepM: number): void {
+  const plan = MoveOrder.active[eid] ? world.paths.get(eid) : undefined;
+  if (plan === undefined) return;
+  plan.putOutTick = world.tick;
+  if (!stands(world, other)) return;
+  noteMet(plan, eid, other, keepM, true);
+  const { detour } = plan;
+  if (detour.length === 0) return;
+  const offM = Math.hypot(detour[0]! - Position.x[other]!, detour[1]! - Position.y[other]!);
+  if (offM < keepM) plan.held = true;
+}
+
+/**
+ * Remember something of another navy's that a hull has run into on this order, where it lay
+ * (`PathPlan.met`). Its player may not have heard what lies farther on, and a way round it
+ * would show them (#2547). Kept to the end of the order: of two that hold a hull by turns, a
+ * search that had forgotten the first led back to it.
+ */
+function noteMet(plan: PathPlan, eid: number, other: number, keepM: number, isHull: boolean): void {
+  if (Owner.slot[eid] === Owner.slot[other]) return;
+  const { met } = plan;
+  const x = Position.x[other]!;
+  const y = Position.y[other]!;
+  let at = 0;
+  while (at < met.length && Math.hypot(met[at]! - x, met[at + 1]! - y) > MOVEMENT.HELD_SPOT_M) {
+    at += 4;
+  }
+  met[at] = x;
+  met[at + 1] = y;
+  met[at + 2] = keepM;
+  met[at + 3] = isHull ? 1 : 0;
 }
 
 /**
@@ -276,6 +357,22 @@ export function liesOnPlace(a: number, b: number, minD: number): boolean {
   const dx = MoveOrder.x[a]! - Position.x[b]!;
   const dy = MoveOrder.y[a]! - Position.y[b]!;
   return dx * dx + dy * dy < minD * minD;
+}
+
+/** Whether a hull that stands lies where `eid` was sent. */
+export function placeTaken(world: SimWorld, eid: number): boolean {
+  const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  const near = world.unitGrid.queryRadius(
+    MoveOrder.x[eid]!,
+    MoveOrder.y[eid]!,
+    ra + MAX_UNIT_RADIUS_M,
+    world.separationBuffer
+  );
+  return near.some((b) => {
+    if (b === eid || !hasComponent(world, Unit, b) || !hasComponent(world, Position, b))
+      return false;
+    return stands(world, b) && liesOnPlace(eid, b, ra + unitRadiusM(Unit.kind[b] as UnitKind));
+  });
 }
 
 /** Tell a hull's route that one in the way of its place pressed on it this tick (`crowdedOut`). */
@@ -351,6 +448,8 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       const d2 = dx * dx + dy * dy;
       world.stepWork.separationPairs++;
       if (d2 >= minD * minD) continue;
+      const plan = MoveOrder.active[a] ? world.paths.get(a) : undefined;
+      if (plan !== undefined) noteMet(plan, a, s, minD, false);
       // On volumetric ground a structure is as tall as its model is drawn, not
       // a column to the surface (docs/free-water-slice.md §9): a hull drawn
       // clear of the roof passes over the footprint, and one drawn clear of its
@@ -542,52 +641,69 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
 }
 
 /**
- * The works and parked hulls within `reachM` that would put a hull out: where each stands
- * and how far off it keeps the hull's centre. A work the hull's order lies in is left out,
- * since that is where the hull is going.
+ * What within `reachM` would put a hull out, as far as its navy knows: buildings into `works`,
+ * and hulls that stand into `hulls`, where each is and how far off it keeps the hull's centre.
+ * A work the hull's order lies in is left out, since that is where the hull is going.
+ *
+ * Its own navy's, and what it has run into of another's (`noteMet`).
  *
  * False where the hull is at such a work already: it is as near its order as it gets.
  */
-export function worksAbout(world: SimWorld, eid: number, reachM: number, out: number[]): boolean {
-  out.length = 0;
+export function inWayAbout(
+  world: SimWorld,
+  eid: number,
+  reachM: number,
+  works: number[],
+  hulls: number[]
+): boolean {
+  works.length = 0;
+  hulls.length = 0;
   const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  const slot = Owner.slot[eid];
   const x = Position.x[eid]!;
   const y = Position.y[eid]!;
+  let there = false;
+  const addWork = (sx: number, sy: number, keepM: number): void => {
+    if (Math.hypot(MoveOrder.x[eid]! - sx, MoveOrder.y[eid]! - sy) >= keepM)
+      works.push(sx, sy, keepM);
+    else there ||= Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
+  };
   const near = world.structureGrid.queryRadius(x, y, reachM, world.separationBuffer);
   for (let i = 0; i < near.length; i++) {
     const s = near[i]!;
-    if (!hasComponent(world, Structure, s)) continue;
+    if (!hasComponent(world, Structure, s) || Owner.slot[s] !== slot) continue;
     const stats = structureStatsFor(Structure.kind[s] as StructureKind);
-    const sx = Position.x[s]!;
-    const sy = Position.y[s]!;
-    const keepM = ra + stats.radiusM;
     if (world.volumetric) {
       const side = sideOfWork(Position.depth[eid]!, ra, s, stats.heightM);
       if (side !== 0 && orderSide(world.terrain, eid, ra, s, stats.heightM, side) === side)
         continue;
     }
-    if (Math.hypot(MoveOrder.x[eid]! - sx, MoveOrder.y[eid]! - sy) >= keepM)
-      out.push(sx, sy, keepM);
-    else if (Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M) return false;
+    addWork(Position.x[s]!, Position.y[s]!, ra + stats.radiusM);
   }
-  // A pair of parked hulls can close a gap just as two buildings can. Only
-  // search for them once the ordinary slide has failed, on the detour budget.
+  // Only searched for once the ordinary slide has failed, on the detour's budget.
   const grid = world.unitGrid;
   const probed = grid.cellsVisited;
-  const hulls = grid.queryRadius(x, y, reachM, world.separationBuffer);
+  const others = grid.queryRadius(x, y, reachM, world.separationBuffer);
   world.stepWork.separationCells += grid.cellsVisited - probed;
-  for (let i = 0; i < hulls.length; i++) {
-    const b = hulls[i]!;
-    if (b === eid || !hasComponent(world, Unit, b) || underWay(b)) continue;
+  for (let i = 0; i < others.length; i++) {
+    const b = others[i]!;
+    // Aboard a transport since the grid was made, it is out of the water.
+    if (b === eid || Owner.slot[b] !== slot || !hasComponent(world, Position, b)) continue;
+    if (!hasComponent(world, Unit, b) || !stands(world, b)) continue;
     world.stepWork.separationPairs++;
     const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
     const dz = world.volumetric
       ? (Position.depth[b]! - Position.depth[eid]!) * DEPTH_VISUAL_M_PER_M
       : 0;
     if (Math.abs(dz) >= minD) continue;
-    out.push(Position.x[b]!, Position.y[b]!, dz === 0 ? minD : Math.sqrt(minD * minD - dz * dz));
+    hulls.push(Position.x[b]!, Position.y[b]!, dz === 0 ? minD : Math.sqrt(minD * minD - dz * dz));
   }
-  return true;
+  const met = world.paths.get(eid)?.met ?? [];
+  for (let i = 0; i < met.length; i += 4) {
+    if (met[i + 3] === 1) hulls.push(met[i]!, met[i + 1]!, met[i + 2]!);
+    else addWork(met[i]!, met[i + 1]!, met[i + 2]!);
+  }
+  return !there;
 }
 
 /**

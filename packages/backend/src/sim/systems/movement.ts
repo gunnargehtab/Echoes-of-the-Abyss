@@ -60,11 +60,12 @@ import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
 import {
   endIfWedged,
+  inWayAbout,
   inWork,
   liesOnPlace,
+  placeTaken,
   sharePlace,
   underWay,
-  worksAbout,
 } from './separation.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
@@ -126,7 +127,10 @@ function steerPoint(
       plan.throughDepths = false;
       plan.detour.length = 0;
       plan.noWay = 0;
+      plan.leans = false;
+      plan.met.length = 0;
       plan.held = false;
+      plan.heldLeftM = Infinity;
       plan.nearestOrderM = Infinity;
       plan.edgeDepthM = NaN;
       plan.edgeTicks = 0;
@@ -181,6 +185,8 @@ function steerPoint(
         holdDepthM: depthM,
         owesHold: false,
         throughDepths: false,
+        fromX: px,
+        fromY: py,
         index: 0,
         exhausted: false,
         risesToM,
@@ -192,7 +198,10 @@ function steerPoint(
         putOutTick: -Infinity,
         wedged: false,
         held: false,
+        heldLeftM: Infinity,
         noWay: 0,
+        leans: false,
+        met: [],
         spotX: px,
         spotY: py,
         spotTick: tick,
@@ -206,6 +215,7 @@ function steerPoint(
         edgeDepthM: Math.hypot(tx - px, ty - py) <= MOVEMENT.ARRIVAL_EPSILON_M ? depthM : NaN,
         edgeTicks: 0,
         detour: [],
+        endsBeside: false,
       };
       world.paths.set(eid, plan);
     }
@@ -267,6 +277,9 @@ function steerPoint(
     if (groundMoved) plan.detour.length = 0;
   }
 
+  plan.fromX = px;
+  plan.fromY = py;
+
   // Follow: consume every waypoint already inside reach, then steer at the
   // next one. Past the last, the final leg is straight at the order — the
   // step every leg used to be, slide included.
@@ -293,8 +306,11 @@ function steerPoint(
     handBack(world, eid, plan, depthM);
   }
   plan.held ||= heldByWork(plan, px, py, tick, speedMps);
-  if (plan.held && world.detour.grants(eid, tick)) goRoundWorks(world, eid, plan, px, py, depthM);
-  steerRound(plan, px, py);
+  // One that is given room looks each second whether it needs it still.
+  if ((plan.held || plan.leans) && world.detour.grants(eid, tick)) {
+    goRoundWorks(world, eid, plan, px, py, depthM);
+  }
+  steerRound(world, eid, plan, px, py);
 }
 
 /**
@@ -321,6 +337,7 @@ function heldByWork(
     plan.spotY = py;
     plan.spotTick = tick;
     plan.noWay = 0;
+    if (!putOut || speedMps === 0) plan.leans = false;
   }
   if (plan.wedged) return true;
   if (speedMps > 0 && (putOut || plan.detour.length > 0) && tick - plan.standsTick < second) {
@@ -340,9 +357,20 @@ function heldByWork(
   return putOut;
 }
 
-/** Reused across hulls and ticks: the works about a hull, and its route from here. */
+/** Reused across hulls and ticks: the works and the hulls about one, and its route from here. */
 const works: number[] = [];
+const hulls: number[] = [];
 const ahead: number[] = [];
+
+/**
+ * Whether a hull is sent afresh each tick by what it is doing, and not by an order that can
+ * end: a craft, a hull boarding, a hauler at work and one on an ordered target.
+ */
+function sentAfresh(world: SimWorld, eid: number): boolean {
+  if (hasComponent(world, Craft, eid) || hasComponent(world, Embarking, eid)) return true;
+  if (hasComponent(world, Harvester, eid) && Harvester.mode[eid] !== HarvestMode.Idle) return true;
+  return hasComponent(world, Weapon, eid) && Weapon.orderedTargetEid[eid] !== 0;
+}
 
 /**
  * Send a hull that a building holds round by the side that is open (`Detour`).
@@ -361,9 +389,10 @@ function goRoundWorks(
   depthM: number
 ): void {
   const { terrain } = world;
-  const { wedged, waypoints, depths } = plan;
+  const { held, wedged, waypoints, depths } = plan;
   plan.held = false;
   plan.wedged = false;
+  plan.leans = false;
   plan.detour.length = 0;
   const legM = plan.routeDepthM;
   // Still on its way to the depth of its leg: it stands for that, and not for the building.
@@ -372,7 +401,7 @@ function goRoundWorks(
   // Every work that reaches into the square the search looks at.
   const squareM = (MOVEMENT.DETOUR_CELLS + 1) * terrain.cellM * Math.SQRT2;
   const aboutM = squareM + MAX_STRUCTURE_RADIUS_M + MAX_UNIT_RADIUS_M;
-  const others = worksAbout(world, eid, aboutM, works);
+  const others = inWayAbout(world, eid, aboutM, works, hulls);
   if (hasComponent(world, Craft, eid)) {
     const carrier = Craft.carrier[eid]!;
     if (hasComponent(world, Position, carrier)) {
@@ -388,17 +417,40 @@ function goRoundWorks(
     ahead.push(waypoints[2 * i]!, waypoints[2 * i + 1]!);
   }
   if (i === waypoints.length >> 1) ahead.push(plan.targetX, plan.targetY);
-  const followFloor = hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
-  if (
-    others &&
-    world.detour.find(terrain, works, px, py, depthM, ahead, plan.detour, followFloor)
-  ) {
+  const leftM = wayLeftM(plan, px, py);
+  if (held) plan.heldLeftM = Math.min(plan.heldLeftM, leftM);
+  const pastM = leftM - plan.heldLeftM + MOVEMENT.DETOUR_FARTHER_M / 2;
+  const follows = hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
+  // One that follows the floor lies on the ground its place is on.
+  const mayEnd = (x: number, y: number): boolean =>
+    !follows || terrain.floorAt(x, y) === terrain.floorAt(plan.targetX, plan.targetY);
+  const way = others
+    ? world.detour.find(
+        terrain,
+        works,
+        hulls,
+        px,
+        py,
+        depthM,
+        ahead,
+        pastM,
+        plan.detour,
+        sentAfresh(world, eid) ? null : mayEnd
+      )
+    : 'none';
+  plan.endsBeside = way === 'beside';
+  if (way === 'on' || way === 'beside') {
     plan.noWay = 0;
     return;
   }
   const settled = !hasComponent(world, DepthOrder, eid) || DepthOrder.active[eid] === 0;
+  if (way === 'there' && settled) {
+    endIfWedged(world, eid);
+    return;
+  }
   if (others && settled) plan.noWay++;
-  if (wedged || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
+  plan.leans = way === 'through';
+  if ((wedged && !plan.leans) || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
   else if (plan.index < waypoints.length >> 1 && (plan.exhausted || depths.length > 0)) {
     const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
     const [x, y] = [waypoints[2 * plan.index]!, waypoints[2 * plan.index + 1]!];
@@ -406,8 +458,20 @@ function goRoundWorks(
   }
 }
 
+/** How far a hull has left to sail to its order, along its route, metres. */
+function wayLeftM(plan: PathPlan, px: number, py: number): number {
+  const { waypoints } = plan;
+  let leftM = 0;
+  let [x, y] = [px, py];
+  for (let i = 2 * plan.index; i < waypoints.length; i += 2) {
+    leftM += Math.hypot(waypoints[i]! - x, waypoints[i + 1]! - y);
+    [x, y] = [waypoints[i]!, waypoints[i + 1]!];
+  }
+  return leftM + Math.hypot(plan.targetX - x, plan.targetY - y);
+}
+
 /** Steer at the next turn of a hull's way round a building, and past the last search its route. */
-function steerRound(plan: PathPlan, px: number, py: number): void {
+function steerRound(world: SimWorld, eid: number, plan: PathPlan, px: number, py: number): void {
   const { detour } = plan;
   while (detour.length > 0) {
     if (Math.hypot(px - detour[0]!, py - detour[1]!) > MOVEMENT.DETOUR_TURN_M) {
@@ -416,7 +480,9 @@ function steerRound(plan: PathPlan, px: number, py: number): void {
       return;
     }
     detour.splice(0, 2);
-    if (detour.length === 0) plan.revision = -1;
+    if (detour.length > 0) continue;
+    plan.revision = -1;
+    if (plan.endsBeside && placeTaken(world, eid)) endIfWedged(world, eid);
   }
 }
 
@@ -910,10 +976,7 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     plan.nearestOrderM = distanceM;
     plan.nearestOrderTick = tick;
   }
-  if (!free || plan.detour.length > 0) return false;
-  if (hasComponent(world, Craft, eid) || hasComponent(world, Embarking, eid)) return false;
-  if (hasComponent(world, Harvester, eid) && Harvester.mode[eid] !== HarvestMode.Idle) return false;
-  if (hasComponent(world, Weapon, eid) && Weapon.orderedTargetEid[eid] !== 0) return false;
+  if (!free || plan.detour.length > 0 || sentAfresh(world, eid)) return false;
 
   const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
   // One that follows the floor would sink back from the edge of the ground its place is on,

@@ -105,6 +105,9 @@ export interface PathPlan {
    * other routes do not (`wayThroughDepths` in systems/movement.ts, #2409).
    */
   throughDepths: boolean;
+  /** Where the hull was before its last step, which tells `separation.ts` what it lay in already. */
+  fromX: number;
+  fromY: number;
   /** Pair index of the waypoint being steered at. */
   index: number;
   /**
@@ -142,7 +145,19 @@ export interface PathPlan {
   wedged: boolean;
   /** Whether it is held so, and waits for its search (`Detour.grants`). */
   held: boolean;
+  /** The least way it has had left to its order where it was held so, metres. */
+  heldLeftM: number;
   noWay: number;
+  /**
+   * Whether that search left it shut in, or shut out, so that the hulls in its way make room
+   * for it (`separation.ts`, #2547).
+   */
+  leans: boolean;
+  /**
+   * What it has run into on this order that is not its own navy's: x, y, how far off each keeps
+   * its centre, and 1 for a hull or 0 for a building. All a search may know of theirs.
+   */
+  met: number[];
   spotX: number;
   spotY: number;
   spotTick: number;
@@ -165,6 +180,8 @@ export interface PathPlan {
   edgeTicks: number;
   /** Turns of the way round such a building, x/y interleaved, steered at before the route's. */
   detour: number[];
+  /** Whether that way ends the move, others lying on its place (`Detour`'s 'beside'). */
+  endsBeside: boolean;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */
