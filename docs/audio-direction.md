@@ -178,6 +178,20 @@ A mine or a depth charge of the player's goes off at SIG 90 or 85, where a ping 
 
 **A field is one sound for each moment of it.** Those that go off on one tick are one bang, the nearest's, and another is not begun inside 0.3 s of the last: the ones between are in the next. The first is with the picture. One that begins within 1.1 s of the last strays from its snapshot by up to 0.15 s, as the player's guns do (§5), or a field going off was an exact beat too. Struck once for each, twelve charges on one tick came to 10 dB over the one, and over the exposure strike, which nothing may be (§12).
 
+### The bells of a convocation
+
+A plateau's bells are own noise, and own noise is no contact, so in [mission-convocation.md](mission-convocation.md) the player who rang them heard none (#2464). The server says which of the player's rows rang and what for, and one bell is struck for each.
+
+| What rang | What the mix does |
+| --- | --- |
+| **The opening**, off-tide | One stroke |
+| **A walk that has returned altered** | One for each row that had turned, in the order they turned, half to three quarters of a second apart. Five rows is five strokes, and how many there are is what it cost |
+| **The act** | Every bell at once, and more than one bell: 3 dB over it, and not seven times it (§5) |
+
+**Every bell is the same bell**, on one note with a minor third over it, and it dies away in about two seconds. The rows are not told apart by pitch: a run of falling notes is the Lid's *dive* and a rising one is owed to *rise*. They stand on their own sides of the picture, each where its row is drawn as its turn comes, since the player looks round while a toll goes on (§3), and duller the farther off, never under half of what one is beside the ear. The waits are drawn, since a beat is the Consortium's (§8).
+
+**It is told and not worked out.** The log has a row with the count in it and what it was for ([ui-ux.md](ui-ux.md) §5). It says nothing of the hull that stalled the walk.
+
 ### An eruption
 
 A vent takes hull from whatever stands over it, and gives twenty-five seconds' warning first ([hazards.md](hazards.md) §1). The warning was to the eye alone: a ring closing on a part of the chart the player may not be looking at (#2234). In three counted matches on the Ventfront Divide, vents took twelve hulls. Of 336 warnings, one for each commander each time, 75 were to a commander with a hull in the ring, and 40 of those still had one there when it went off.
@@ -852,6 +866,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | Breaking silence | | -17.3 |
 | A hull or a building lost | | -18.4 |
 | An own mine or charge going off, beside the ear and 2.4 km from it | | -18.5, -22.9 |
+| A convocation's bell beside the ear and 3 km from it, five in turn, and all seven at once | | -20.4, -23.2, -19.3, -17.2 |
 | A vent going off under a hull, and beside the ear | | -19.0, -25.1 |
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
@@ -1241,8 +1256,7 @@ gaps:
 - **The low-pass across the thermocline** (§9's table, #2527). The simulation models the layer as a
   property of a listening pair's depths rather than of a place, so there is no biome for the voicing
   table to key on, and a contact across it sounds as one on the same side does.
-- **What other documents write as sounds**: Convocation's bells (#2464) and the held soundings
-  (#2465).
+- **What other documents write as sounds**: the held soundings (#2465).
 
 ---
 
@@ -1287,7 +1301,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
 | A contact arriving, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
-| An own cue — the ping, a broken silence, a blow, a loss, the bite, an own charge going off, the hull in hand crossing the layer, a vent waking or going off under a hull, a storm gathering or setting in on one | — | — | 0.55 | 0.3 |
+| An own cue — the ping, a broken silence, a blow, a loss, the bite, an own charge going off, a bell of the player's own, the hull in hand crossing the layer, a vent waking or going off under a hull, a storm gathering or setting in on one | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
 **The last row is the Sounder's call and nothing else's** (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.

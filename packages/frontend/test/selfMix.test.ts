@@ -14,6 +14,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ACTIVE_SONAR,
+  BellCall,
   Faction,
   LID,
   PERSISTENCE,
@@ -51,6 +52,7 @@ import {
   type SelfSink,
 } from '../src/audio/selfMixer.ts';
 import type { SourMix } from '../src/audio/selfNoise.ts';
+import { TOLL_S, type BellHeard, type BellsHeard } from '../src/audio/bells.ts';
 import { BANG_GAP_S, type BangHeard } from '../src/audio/chargeBang.ts';
 import { CROSSING_S } from '../src/audio/crossing.ts';
 import type { BurstHeard, StirInput } from '../src/audio/eruption.ts';
@@ -69,6 +71,7 @@ function recorder() {
   const bursts: BurstHeard[] = [];
   const burstLevels: number[] = [];
   const bangs: ({ at: number } & BangHeard)[] = [];
+  const bells: ({ at: number } & BellHeard)[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
     world: (gain, _now, rampS) => {
@@ -84,6 +87,7 @@ function recorder() {
     underFire: () => calls.push('underFire'),
     loss: () => calls.push('loss'),
     bang: (at, bang) => bangs.push({ at, ...bang }),
+    bell: (at, bell) => bells.push({ at, ...bell }),
     crossing: () => calls.push('crossing'),
     sounderCall: () => calls.push('sounderCall'),
     notice: () => calls.push('notice'),
@@ -109,6 +113,7 @@ function recorder() {
     bursts,
     burstLevels,
     bangs,
+    bells,
   };
 }
 
@@ -1318,7 +1323,7 @@ describe("the Sounder's answering call (§5, #2231)", () => {
 
 describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', () => {
   it('leaves nothing waiting to be heard when it comes back', () => {
-    // A shot and a bang wait out the one before them. Every one-shot a frame can ask for
+    // A shot and a bang wait out the one before them, and a toll goes on. Every one-shot a frame can ask for
     // is in here, so whatever is made to wait next is held to it too (#2523).
     const kinds = Object.values(SelfEventKind).filter((kind) => typeof kind === 'number');
     const everything = (i: number): SelfAudioFrame =>
@@ -1332,27 +1337,31 @@ describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', ()
         storm: { phase: HazardPhase.Warning, progress: 0, pan: 0, news: true },
         bursts: [{ pan: 0, near: 1, caught: true }],
         bangs: [{ pan: 0, near: 1 }],
+        bells: { call: BellCall.Altered, bells: [0, 1, 0].map((near) => ({ pan: 0, near })) },
       });
     /** What is heard in the ten seconds after two such snapshots and `stop`. */
     const heardAfter = (stop: (mixer: SelfMixer) => void): string[] => {
-      const { sink, calls, guns, bangs, bursts, returns, stirs, storms } = recorder();
+      const { sink, calls, guns, bangs, bells, bursts, returns, stirs, storms } = recorder();
       const mixer = new SelfMixer(sink);
       for (let i = 1; i <= 2; i++) mixer.update(everything(i), i / SIM.ECHO_HZ);
       stop(mixer);
-      for (const each of [calls, guns, bangs, bursts, returns, stirs, storms]) each.length = 0;
+      for (const each of [calls, guns, bangs, bells, bursts, returns, stirs, storms]) {
+        each.length = 0;
+      }
       // The clock stood still meanwhile, so it goes on from where it was.
       for (let i = 3; i < 50; i++) mixer.update(frame({ tick: 9000 + 12 * i }), i / SIM.ECHO_HZ);
       return [
         ...calls.filter((call) => call !== 'bed'),
         ...guns.map(() => 'a shot'),
         ...bangs.map(() => 'a bang'),
+        ...bells.map(() => 'a bell'),
         ...[...bursts, ...returns].map(() => 'something else'),
         ...[...stirs, ...storms].filter(({ news }) => news).map(() => 'a breath'),
       ];
     };
     assert.deepEqual(
       heardAfter(() => {}),
-      ['a shot', 'a bang'],
+      ['a shot', 'a bang', 'a bell', 'a bell'],
       'the premise: these are what waits'
     );
     assert.deepEqual(
@@ -1448,6 +1457,109 @@ describe('the player’s own mines and charges going off (§4, #2512)', () => {
     // And its first is not held back for the last match's.
     hear(mixer, 3, [at(1)]);
     assert.equal(bangs.length, 2);
+  });
+});
+
+describe('the bells of the player’s own rows (§4, #2464)', () => {
+  const STEP_S = 1 / SIM.ECHO_HZ;
+  const rang = (call: BellCall, count: number): BellsHeard => ({
+    call,
+    bells: Array.from({ length: count }, (_, i) => ({ pan: 0, near: i / 10 })),
+  });
+  const hear = (mixer: SelfMixer, i: number, bells?: BellsHeard) =>
+    mixer.update(frame({ tick: 12 * i, ...(bells === undefined ? {} : { bells }) }), i * STEP_S);
+
+  it('strikes the first on the snapshot that tells of it', () => {
+    for (const call of [BellCall.Convened, BellCall.Altered, BellCall.Every]) {
+      const { sink, bells } = recorder();
+      const mixer = new SelfMixer(sink);
+      hear(mixer, 1, rang(call, 1));
+      assert.deepEqual(bells, [{ at: STEP_S, pan: 0, near: 0 }]);
+      assert.equal(mixer.rungAt(STEP_S + 0.5), 'self', 'the rest of the mix stood where it was');
+    }
+  });
+
+  it('counts five for five rows, in the order they turned, whatever the snapshots do', () => {
+    // On the tick, and then with the network gone for a second in the middle of it.
+    for (const late of [0, 5]) {
+      const { sink, bells } = recorder();
+      const mixer = new SelfMixer(sink);
+      hear(mixer, 1, rang(BellCall.Altered, 5));
+      hear(mixer, 2);
+      for (let i = 3 + late; i < 40; i++) hear(mixer, i);
+      assert.deepEqual(
+        bells.map(({ near }) => near),
+        [0, 0.1, 0.2, 0.3, 0.4]
+      );
+      const gaps = bells.slice(1).map(({ at }, i) => at - bells[i]!.at);
+      assert.ok(Math.min(...gaps) >= TOLL_S.GAP - 1e-9, `two ran together: ${gaps}`);
+      assert.equal(mixer.firedCounts.Bells, 1);
+    }
+  });
+
+  it('strikes each where its row is drawn by then, and not where it was when they rang', () => {
+    // The player clicks the log's new row and the camera goes there, while it tolls.
+    const { sink, bells } = recorder();
+    const mixer = new SelfMixer(sink);
+    const from = (pan: number) => Array.from({ length: 5 }, (_, i) => ({ pan, near: i / 10 }));
+    hear(mixer, 1, { call: BellCall.Altered, bells: from(0.8) });
+    const struck = bells.length;
+    assert.ok(struck < 5, 'the premise: some of them are waiting');
+    for (let i = 2; i < 40; i++) {
+      mixer.update(frame({ tick: 12 * i, tolling: from(-0.8) }), i * STEP_S);
+    }
+    assert.deepEqual(
+      bells.map(({ pan, near }) => [pan, near]),
+      [0, 1, 2, 3, 4].map((i) => [i < struck ? 0.8 : -0.8, i / 10])
+    );
+  });
+
+  it('strikes nothing for where the bells are, when none has rung', () => {
+    // An engine opened late in a match is told where they hang and never heard them ring.
+    const { sink, bells } = recorder();
+    const mixer = new SelfMixer(sink);
+    for (let i = 1; i < 20; i++) {
+      mixer.update(frame({ tick: 12 * i, tolling: [{ pan: 0, near: 1 }] }), i * STEP_S);
+    }
+    assert.deepEqual(bells, []);
+  });
+
+  it('strikes all seven at once when the player rings them, over a toll still going', () => {
+    const { sink, bells } = recorder();
+    const mixer = new SelfMixer(sink);
+    hear(mixer, 1, rang(BellCall.Altered, 5));
+    const tolled = bells.length;
+    hear(mixer, 2, rang(BellCall.Every, 7));
+    assert.equal(bells.length, tolled + 7);
+    assert.ok(bells.at(-1)!.at - bells.at(-7)!.at < 0.15);
+    for (let i = 3; i < 40; i++) hear(mixer, i);
+    assert.equal(bells.length, tolled + 7, 'the toll went on under it');
+  });
+
+  it('strikes a snapshot sent again once', () => {
+    const { sink, bells } = recorder();
+    const mixer = new SelfMixer(sink);
+    hear(mixer, 1, rang(BellCall.Every, 7));
+    hear(mixer, 1, rang(BellCall.Every, 7));
+    assert.equal(bells.length, 7);
+  });
+
+  it('tolls no further for a picture that stopped, a tab that was hidden or the next match', () => {
+    const stops: Record<string, (mixer: SelfMixer) => void> = {
+      'the signal dropped': (mixer) => mixer.letGo(),
+      'the tab was hidden': (mixer) => mixer.miss(frame({ tick: 24 })),
+      'the match was over': (mixer) => mixer.reset(),
+    };
+    for (const [why, stop] of Object.entries(stops)) {
+      const { sink, bells } = recorder();
+      const mixer = new SelfMixer(sink);
+      hear(mixer, 1, rang(BellCall.Altered, 5));
+      const tolled = bells.length;
+      assert.ok(tolled < 5, 'the premise: some of them are waiting');
+      stop(mixer);
+      for (let i = 3; i < 40; i++) hear(mixer, i);
+      assert.equal(bells.length, tolled, `${why}, and it went on tolling`);
+    }
   });
 });
 

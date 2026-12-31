@@ -25,6 +25,7 @@ import {
 } from './support/headlessAudio.ts';
 import { ComplaintBed } from '../src/audio/complaintBed.ts';
 import { ContactVoice } from '../src/audio/contactVoice.ts';
+import { playBell } from '../src/audio/bells.ts';
 import { playBang } from '../src/audio/chargeBang.ts';
 import { playCrossing } from '../src/audio/crossing.ts';
 import { StirBed, burstLevelFor, playEruption, stirMixFor } from '../src/audio/eruption.ts';
@@ -99,6 +100,7 @@ const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
   eruption: (ctx, out) =>
     playEruption(ctx, out, 2, 0, 1, burstLevelFor({ pan: 0, near: 1, caught: true }, 1)),
   bang: (ctx, out) => playBang(ctx, out, 2, 0, 1),
+  bell: (ctx, out) => playBell(ctx, out, 2, { pan: 0, near: 1 }, { level: 1, cents: 0 }),
   crossing: (ctx, out) => playCrossing(ctx, out, 2),
   loss: (ctx, out) => playLoss(ctx, out, 3),
   exposure: (ctx, out) => playExposure(ctx, out, 2, 0),

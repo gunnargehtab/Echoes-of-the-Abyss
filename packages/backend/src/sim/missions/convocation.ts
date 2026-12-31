@@ -587,11 +587,13 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
    * mission's one real failure is a hold rather than a clock.
    */
   beats: [
-    // 00:00 — the bell, once, rung by Marr. Every row at SIG 70, and every
-    // neighbour hears it. The plateau has announced that it has stopped.
+    // 00:00 — the bell, once, rung by Marr from the Holdfast: home's own row, at
+    // SIG 70, and every neighbour hears it. The plateau has announced that it has
+    // stopped.
     {
       atTick: 0,
       kind: 'bell',
+      row: 'row-six',
       note: 'A plateau that convenes says so, out loud, and stops working while it does',
     },
     {

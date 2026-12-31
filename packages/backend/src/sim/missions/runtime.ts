@@ -36,12 +36,14 @@ import {
   MovementHoldReason,
   ObjectiveStatus,
   ResolutionTier,
+  BellCall,
   SIM,
   detectionRatio,
   thermoclineFactor,
   speakerOf,
   statsFor,
   voiceOf,
+  type BellsRung,
   type BoundSig,
   type CommanderAbilityView,
   type EchoSnapshot,
@@ -371,6 +373,11 @@ export class MissionRuntime {
   private walkCollapsed = false;
   /** Ticks each row's bell rings until, by row id. Absent is silent. */
   private readonly bellUntil = new Map<string, number>();
+  /**
+   * What has rung since the player was last told — see `takeBells`. One and not a list:
+   * the act ends the restarts, and no document rings two on one pass.
+   */
+  private rung: BellsRung | null = null;
   /** Ticks of *continuous* foreign presence accrued against each hold, by id. */
   private readonly holdProgress = new Map<string, number>();
   /** Holds that have completed. A plateau that has been held has been held. */
@@ -649,9 +656,9 @@ export class MissionRuntime {
    * **On the player's own slot**, which is the opposite of the rule
    * `MissionEmitter` states and right for the opposite reason. An authored
    * emitter is never on the player's party because the player has to be able to
-   * *hear* it; a bell is not something the plateau listens for, it is something
-   * the plateau does — and the whole price of ringing one is that everybody
-   * else hears it. Ownership here is the fiction: the plateau identifies
+   * *hear* it; a bell is something the plateau does, and the whole price of
+   * ringing one is that everybody else hears it. So the emitter is for everybody
+   * else, and the plateau is told of its own bells by `takeBells` (#2464). Ownership here is the fiction: the plateau identifies
    * itself, and it identifies itself.
    *
    * A period of one tick with one tick on means "loud whenever active", so the
@@ -918,6 +925,19 @@ export class MissionRuntime {
     return this.lines.splice(0, this.lines.length);
   }
 
+  /**
+   * The bells struck since the last drain, for the snapshot of the pass they rang on.
+   *
+   * The emitters are what everybody else hears. They are the player's own, and own noise
+   * is no contact, so without this the plateau that rang was the one party in the water
+   * that could not hear it (#2464).
+   */
+  takeBells(): BellsRung | null {
+    const { rung } = this;
+    this.rung = null;
+    return rung;
+  }
+
   get worstMsCost(): number {
     return this.worstMs;
   }
@@ -1173,9 +1193,14 @@ export class MissionRuntime {
         this.statuses.set(beat.id, beat.status);
         return;
       case 'bell':
-        // Every row, at the walk's own figure and for its own length. A
-        // convening is not a partial act (habitats.md §2).
-        this.ring(world, () => true, this.definition.walk?.bell.ticks ?? 0);
+        // One, at the walk's own figure and for its own length. Every row's at
+        // once is the commander's act, and it has never been rung (§4.4).
+        this.ring(
+          world,
+          BellCall.Convened,
+          (row) => row.id === beat.row,
+          this.definition.walk?.bell.ticks ?? 0
+        );
         return;
       case 'complaint':
         this.complaint = { level: beat.level, text: beat.text };
@@ -1770,7 +1795,7 @@ export class MissionRuntime {
    * are for what was walked, not for what is about to be.
    */
   private returnAltered(world: SimWorld, ticks: number): void {
-    this.ring(world, (row) => this.turnedRows.has(row.id), ticks);
+    this.ring(world, BellCall.Altered, (row) => this.turnedRows.has(row.id), ticks);
     this.turnedRows.clear();
     this.rowHeld.clear();
     this.walkStalled = 0;
@@ -1782,11 +1807,24 @@ export class MissionRuntime {
    * Loud on the tick it is rung rather than on the next mission pass, which is
    * the difference between a bell and a status light: the restart's five bells
    * *are* the telegraph (§4.2), and a telegraph that arrived a fifth of a
-   * second after the thing it announces would be announcing the past.
+   * second after the thing it announces would be announcing the past. The
+   * player's own half is `takeBells`. A walk that comes back with no row turned
+   * rings nothing, and says nothing.
    */
-  private ring(world: SimWorld, pick: (row: { id: string }) => boolean, ticks: number): void {
-    for (const row of this.definition.walk?.rows ?? []) {
-      if (!pick(row)) continue;
+  private ring(
+    world: SimWorld,
+    call: BellCall,
+    pick: (row: { id: string }) => boolean,
+    ticks: number
+  ): void {
+    const { walk } = this.definition;
+    if (walk === undefined) return;
+    const rows = walk.rows.filter(pick);
+    if (rows.length > 0) {
+      const depth = walk.bell.depthM;
+      this.rung = { call, rows: rows.map(({ x, y }) => ({ x, y, depth })) };
+    }
+    for (const row of rows) {
       this.bellUntil.set(row.id, world.tick + ticks);
       const eid = this.eidOf(world, bellTag(row.id));
       if (eid !== 0) StaticEmitter.active[eid] = 1;
@@ -1913,7 +1951,7 @@ export class MissionRuntime {
       // "Every row's bell rung at once" (§4) — every row, not every row still
       // unwalked. The act is the plateau announcing itself, and a plateau does
       // not announce half of itself.
-      this.ring(this.lastWorld, () => true, ability.durationTicks);
+      this.ring(this.lastWorld, BellCall.Every, () => true, ability.durationTicks);
     }
     for (const line of ability.lines ?? []) {
       const voice = line.voice ?? voiceOf(this.definition.playerFaction);

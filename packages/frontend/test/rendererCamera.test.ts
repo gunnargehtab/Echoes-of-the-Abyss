@@ -12,6 +12,7 @@ import { Graphics, type GraphicsPath } from 'pixi.js';
 import {
   CAMERA_FEEL,
   DEPTH,
+  BellCall,
   FOLLOW_FLOOR,
   FREE_WATER_OPENING,
   HazardPhase,
@@ -1692,6 +1693,10 @@ describe('the ear turns with the camera (#1324)', () => {
                 { ...hazard, id: id + 1, kind: 'resonance-storm', phase },
               ],
               ordnance: [{ ...charge, x, y, depth, sig: ring }],
+              // Rung on the first and tolling on through the others.
+              ...(phase === HazardPhase.Dormant
+                ? { bells: { call: BellCall.Altered, rows: [{ x, y, depth }] } }
+                : {}),
               selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull!.id }],
             });
             const told = <T>(name: string): T =>
@@ -1719,6 +1724,8 @@ describe('the ear turns with the camera (#1324)', () => {
               ['echo off the floor', echo(FLOOR)?.pan, contact],
               ['echo above it', echo(WATER)?.pan, panOf(WATER)],
               ['charge', self.bangs?.[0]?.pan, panOf(WATER)],
+              ['bell', self.bells?.bells[0]?.pan, panOf(WATER)],
+              ['bell still tolling', self.tolling?.[0]?.pan, panOf(WATER)],
               ['vent', self.vent?.pan, contact],
               ['storm', self.storm?.pan, contact],
               ['burst', self.bursts?.[0]?.pan, contact],
@@ -1731,7 +1738,7 @@ describe('the ear turns with the camera (#1324)', () => {
               assert.ok(off < 1e-6, `the ${name} at ${pan}, and a contact there at ${there}`);
             }
           }
-          assert.equal(heard.size, 7, `the premise: only ${[...heard].join(', ')} was heard`);
+          assert.equal(heard.size, 9, `the premise: only ${[...heard].join(', ')} was heard`);
           return contact;
         };
         const anywhere = () => pansAt(between(700, 3300), between(700, 3300));
