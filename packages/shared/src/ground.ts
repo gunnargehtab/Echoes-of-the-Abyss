@@ -80,6 +80,7 @@ export interface RegionGround {
    * A room of a chapter-house, for the mix's chord (docs/audio-direction.md §9). A map that
    * names one has the chord there and nowhere else. One that names none leaves it to how far
    * the ground rises, which is enough for a house that stands proud of its slope (#2466).
+   * Read on a map in `PLACED_GROUND` alone, since the client holds no other map's regions.
    */
   chapterHouse?: true;
   /** Why this region exists, in the doc's terms. Kept with the data. */
