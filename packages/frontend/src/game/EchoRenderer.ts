@@ -280,7 +280,7 @@ import {
   type TunedInputs,
   type TunedNode,
 } from '../audio/tunedBed.ts';
-import { NOBODYS, regionOnMap } from '../audio/region.ts';
+import { NOBODYS, houseOnMap, regionOnMap } from '../audio/region.ts';
 import { EAR_HEIGHT_SHARE, screenBearing, screenPan } from '../audio/screenPan.ts';
 import {
   PRECEDENCE_MS,
@@ -9076,7 +9076,8 @@ export class EchoRenderer {
     const corridor = worthHearing(mine, theirs);
 
     const region = regionOnMap(this.map?.id, ear, terrain);
-    return { shares, crystal, riseM, corridor, ownCorridor: mine, region };
+    const inHouse = houseOnMap(this.map?.id, ear);
+    return { shares, crystal, riseM, inHouse, corridor, ownCorridor: mine, region };
   }
 
   /**

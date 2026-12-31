@@ -647,6 +647,11 @@ means the other axes have to be given nothing to say.
 | The Sealed Room | rect 2500, 2000, 500, 500 | Coral Ruins | 2,900 / **roof 2,800** | The cut dry room. The deepest ceiling on the map, so it is the last dive. A box because it is cut, and §6 and the mission's `sealed-room`, where the room is counted, are this same rectangle |
 | The Axis | polygon (0, 2750) (1000, 2500) (3000, 2500) (4000, 2750) (4000, 3000) (0, 3000) | Abyssal Trench | 3,100 | The trench the Chord is aimed down, PF 1.60. What is heard on it is heard from the south. Widest under the house: its north edge runs straight along the rooms' south side and runs out on a slant to the map's west and east edges |
 
+**The Chord, the Hospice and the Sealed Room are marked as the house's own rooms**, and the mark is
+for the ear alone: the chapter-house's chord sounds in the three of them and nowhere else on the map
+([audio-direction.md](audio-direction.md) §9, "Tuned water"). The Approach is not marked, because
+§1's house is three rooms and the Approach is the way in to them.
+
 **One spawn, at the foot: 2000, 375**, foundry offsets 0, 0. No resources — *the First is finished* —
 no hazard sites, no blooms, and `fauna: false` with no `creature` beat authored, because below
 2,700 m there is nothing to author ([bestiary.md](bestiary.md) §4).

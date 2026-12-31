@@ -76,6 +76,12 @@ export interface RegionGround {
    * solid ground and admits nothing at any depth (docs/systems-depth.md §1).
    */
   ceilingM?: number;
+  /**
+   * A room of a chapter-house, for the mix's chord (docs/audio-direction.md §9). A map that
+   * names one has the chord there and nowhere else. One that names none leaves it to how far
+   * the ground rises, which is enough for a house that stands proud of its slope (#2466).
+   */
+  chapterHouse?: true;
   /** Why this region exists, in the doc's terms. Kept with the data. */
   note?: string;
 }
@@ -2136,6 +2142,7 @@ export const THE_FIRST_GROUND: MapGround = {
       biome: Biome.CoralRuins,
       floorM: 2900,
       ceilingM: 2700,
+      chapterHouse: true,
       note: "The Chord — the hall at the formation's heart. Cut structure is Coral Ruins (docs/habitats.md §8), PF 0.80 occluded. The First Chord stands here, and so does the hush",
     },
     {
@@ -2146,6 +2153,7 @@ export const THE_FIRST_GROUND: MapGround = {
       biome: Biome.CoralRuins,
       floorM: 2900,
       ceilingM: 2750,
+      chapterHouse: true,
       note: 'The Hospice — three cells off the chord. The Three. Heard from the hall for twelve minutes and never entered',
     },
     {
@@ -2156,6 +2164,7 @@ export const THE_FIRST_GROUND: MapGround = {
       biome: Biome.CoralRuins,
       floorM: 2900,
       ceilingM: 2800,
+      chapterHouse: true,
       note: 'The Sealed Room — the cut dry room, off the east end of the chord. The deepest ceiling on the map, so it is the last dive',
     },
     // The one shape on the map: a trench rather than a room, drawn widest

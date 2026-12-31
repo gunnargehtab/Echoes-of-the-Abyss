@@ -343,6 +343,8 @@ A map may also name a **public landmark** ([#1637](https://github.com/gunnargeht
 
 A map may be named a **garden** ([#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381)), in a shared list beside the landmarks'. That is dressing as well, and the simulation never reads it. The client stands a garden's kelp in lines instead of scattering it ([art-direction.md](art-direction.md), "Environmental Shapes"), and leaves no wreck in one. The Furrow and the Kell Shoulder are the two. Marr Plateau names its gardens as bloom nodes, which grow as marked beds.
 
+A region may be marked as a **room of a chapter-house** ([#2466](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2466)). It is for the ear alone and the simulation never reads it: the house's chord is heard in the marked rooms and nowhere else on that map ([audio-direction.md](audio-direction.md) §9, "Tuned water"). A house that stands 250 m proud of its slope needs no mark, because the mix finds it by the rise. The First, which stands as deep as the deepest crystal on its map, is the one that has it.
+
 The ruleset does not care how deep a map goes. The depth bands mean the same thing on every map ([systems-depth.md](systems-depth.md) §1), and the maximum-floor constant is only a sanity ceiling on what a map may author, so a mistyped floor of 300,000 m fails a map test rather than producing a match.
 
 A map's **spawn list is its player count**, which is why the Abyssal Rift Corridor has two and the others four. The old spawn logic computed corners from the map's width and height, which quietly assumed every map is a square — false the moment a corridor map exists.
