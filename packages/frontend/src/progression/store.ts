@@ -429,3 +429,9 @@ export function seenScenes(): ReadonlySet<string> {
 export function spentCadre(campaign: CampaignId): ReadonlySet<string> {
   return new Set(Object.keys(loadProgression().spent[campaign] ?? {}));
 }
+
+/** The set above for the campaign a mission belongs to; empty for an id no build has. */
+export function spentForMission(missionId: string): ReadonlySet<string> {
+  const campaign = missionHeaderById(missionId)?.campaign;
+  return campaign === undefined ? new Set() : spentCadre(campaign);
+}

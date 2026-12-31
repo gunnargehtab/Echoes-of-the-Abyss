@@ -32,6 +32,7 @@ import {
   PROLOGUE_SORROWGATE_HEADER,
   missionBriefing,
   missionHeaderById,
+  spentGloss,
 } from '@echoes/shared';
 import './support/headless.ts';
 import { click, render, type Rendered } from './support/screen.ts';
@@ -48,13 +49,15 @@ interface Doors {
 
 async function briefing(
   missionId: string,
-  seenScenes: ReadonlySet<string> = new Set()
+  seenScenes: ReadonlySet<string> = new Set(),
+  spent: ReadonlySet<string> = new Set()
 ): Promise<{ view: Rendered; doors: Doors }> {
   const doors: Doors = { descents: 0, backs: 0 };
   const view = await render(
     createElement(BriefingScreen, {
       missionId,
       seenScenes,
+      spent,
       onDescend: () => doors.descents++,
       onBack: () => doors.backs++,
     })
@@ -179,6 +182,38 @@ describe('the briefing: the orders it gives (docs/ui-ux.md §14, "The orders")',
       } finally {
         await view.unmount();
       }
+    }
+  });
+
+  it('names a cutter lost in Nineteen before the descent, and still descends', async () => {
+    // §14, "The orders" (#2475): the First was lost for good and the briefing
+    // still sent it for two loads. The prose is Sull's and does not move.
+    const header = missionHeaderById('chord-rim-deposits')!;
+    const whole = await briefing(header.id);
+    const short = await briefing(header.id, new Set(), new Set(['first']));
+    const alone = await briefing(header.id, new Set(), new Set(['first', 'second']));
+    try {
+      const prose = (view: Rendered) =>
+        view.allByClass('briefing-line').map((p) => String(p.props.children));
+      assert.deepEqual(prose(short.view), prose(whole.view), 'Sull says what she said');
+
+      const said = orders(short.view);
+      assert.deepEqual(
+        said,
+        header.orders!.map((o) => spentGloss(o.spentGlosses, new Set(['first'])) ?? o.gloss)
+      );
+      assert.match(said[0]!, /^The First was lost in Nineteen: bring both the Second and Third/);
+      assert.match(said[1]!, /^No first load from the western face .*the First was lost/);
+      assert.match(said[2]!, /^No second load from the western face: the First was lost/);
+      assert.ok(said.includes(header.orders![3]!.gloss), 'the Second’s loads are asked as ever');
+
+      assert.match(orders(alone.view)[0]!, /^Cannot be met.*takes 2 .*only the Third sails/);
+      await click(alone.view, 'Descend');
+      assert.equal(alone.doors.descents, 1, 'the launch is never blocked');
+    } finally {
+      await whole.view.unmount();
+      await short.view.unmount();
+      await alone.view.unmount();
     }
   });
 
