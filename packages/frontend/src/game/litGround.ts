@@ -183,7 +183,7 @@ export const LIT_GROUND_GLSL = litGroundGlsl(false);
 export const LIT_GROUND_RIBBED_GLSL = litGroundGlsl(true);
 
 const LIT_GROUND_KEY = ':lit-ground-10';
-const LIT_GROUND_RIBBED_KEY = ':lit-ground-ribbed-1';
+const LIT_GROUND_RIBBED_KEY = ':lit-ground-ribbed-2';
 
 /**
  * How much of the baked wall shade the lit ground takes this frame

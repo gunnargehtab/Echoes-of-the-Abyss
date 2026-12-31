@@ -908,6 +908,9 @@ and no row below is open.
 | The First’s chapter-house with no chord, and open crystal before it with one | [#2466](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2466) |
 | The second of two waking vents logging a row with no sound | [#2491](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2491) |
 | Intake’s Sounder calling with its transit, not a minute before it | [#2503](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2503) |
+| A shot fired as the tab is hidden, heard when the player comes back | [#2523](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2523) |
+| A vent or storm almost straight below heard hard in one ear in free flight | [#2524](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2524) |
+| A contact heard across the thermocline no duller than one on the near side | [#2527](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2527) |
 
 **Defects the loop finds**
 
@@ -1050,6 +1053,14 @@ and no row below is open.
 | A carrier’s craft taking a selection and lit keys, and no orders | [#2495](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2495) |
 | A Bulwark pushing a Freighter across the map, never getting aboard | [#2498](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2498) |
 | The combat doc disagreeing with itself on guns firing at an unheard hull | [#2505](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2505) |
+| The orders panel saying no enemy was seated once the opponent leaves | [#2518](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2518) |
+| The campaign board jumping under a still pointer where a lit mission’s line is long | [#2529](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2529) |
+| The way back from a mission holding its last frame for long on a slow display | [#2530](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2530) |
+| A match left while its signal is lost taking the player back in | [#2531](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2531) |
+| The contact log ceasing to follow its newest row with nobody scrolling | [#2536](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2536) |
+| A page reload after a lost and found signal joining another room | [#2537](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2537) |
+| The client giving up a seat after about a minute that the server holds for 90 s | [#2538](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2538) |
+| The title offering Resume match after a player leaves on purpose | [#2539](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2539) |
 
 **How the project runs**
 
@@ -1123,6 +1134,7 @@ and no row below is open.
 | Sorrowgate’s arch coming apart over seconds, not in one frame | [#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435) |
 | The Ventfront Divide’s cliffs given the Labyrinth’s worn, ribbed walls | [#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449) |
 | Vents and coral lighting the foot of the Ventfront Divide’s cliffs | [#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455) |
+| A blast and a bang for the player’s own mines and depth charges | [#2512](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2512) |
 
 **Store art**
 
@@ -1172,6 +1184,7 @@ is tagged from a green `main`.
 | Drenn’s decision at Sorrowgate given a beat before the exposure alarm | [#2478](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2478) |
 | A reason to listen during the wait at Sorrowgate | [#2479](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2479) |
 | Sorrowgate’s hint bar showing a mining hint for a loaded rescue tender | [#2480](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2480) |
+| Whether solo play may run from a static page, with no server | [#2515](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2515) |
 
 ---
 
@@ -1256,6 +1269,8 @@ A development-only slice ([free-water-slice.md](free-water-slice.md)), not a shi
 | Work lights and floodlights on the player's own structures | [#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929) |
 | A hull lit from the vent beside it, with a soft ground shadow in its own shape | [#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216) |
 | A cheaper cut for the ribs on the Kelp Labyrinth’s walls | [#2447](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2447) |
+| Open water fading in flat bands with hard edges | [#2513](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2513) |
+| A fading light in the water behind a player’s own moving hull | [#2514](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2514) |
 
 Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) at High. Most wait on a target frame or an owner call.
 
