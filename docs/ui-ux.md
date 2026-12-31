@@ -2761,7 +2761,7 @@ it: under a pointer that was still, the key moved off, the next one lit and the 
 ([#2529](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2529)). What the room costs
 is an empty band: at 1,440 × 900 the caption stands 238 px for *Radicals*, the tallest, and ends
 41 px below the last row of slots. Before the prologue each locked reading also says what
-opens it, and there the same caption stands 298 px and ends 101 px below.
+opens it, and there the same caption stands 256 px and ends 59 px below.
 
 #### The four states a slot can be in
 
@@ -2772,8 +2772,9 @@ opens it, and there the same caption stands 298 px and ends 101 px below.
 | **Locked** | the mission exists, and the prologue has not been finished ([campaign.md](campaign.md) §1) | Unbuilt's greyed key, with what opens it said in the caption and in the slot's name |
 | **Unbuilt** | there is no mission behind the door | A greyed key, its words in the `off` ink, which holds 4.5:1 — a dead console still has phosphor in it — with the reason attached |
 
-**Locked is the player's to undo, so it says how.** *Locked. Finish the prologue, Sorrowgate,
-to open it. Any result counts.* The caption draws it for the lit slot, above the premise, and
+**Locked is the player's to undo, so it says how.** *Locked. Finish the prologue first. Any
+result counts.* The caption draws it for the lit slot, run in ahead of the premise so that it
+costs one line of height at most, and the board still fits its window (§12.5), and
 every locked slot's accessible name carries it in the state's place, so hover, focus and a
 reader each explain the door without a press. It is one sentence for all twenty-eight because
 one thing opens them all. The rest of the slot is unchanged: its title, its premise and its

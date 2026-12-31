@@ -249,17 +249,23 @@ export function CampaignScreen({
                   <span className="campaign-chart-facts">
                     {mark.ground.depthM.toLocaleString('en-GB')} m · {mark.ground.whose}
                   </span>
-                  {mark.slot.state === 'locked' && (
-                    <span className="campaign-chart-lock">{LOCKED_REASON}</span>
-                  )}
-                  {/* The slot's own line, which the board stopped drawing
-                      (§14). Here it is read at a reading size, one at a time,
-                      beside the ground it is on. Rendered for every state
-                      rather than only the undrawn ones: the caption says the
-                      same thing about whichever slot is lit, and a caption
-                      that changed shape between slots would read as two
-                      different captions. */}
-                  <span className="campaign-chart-line">{mark.slot.line}</span>
+                  <span className="campaign-chart-words">
+                    {/* Run into the slot's line rather than over it: a line of
+                        its own scrolled the board at 1,280 × 720. */}
+                    {mark.slot.state === 'locked' && (
+                      <>
+                        <span className="campaign-chart-lock">{LOCKED_REASON}</span>{' '}
+                      </>
+                    )}
+                    {/* The slot's own line, which the board stopped drawing
+                        (§14). Here it is read at a reading size, one at a time,
+                        beside the ground it is on. Rendered for every state
+                        rather than only the undrawn ones: the caption says the
+                        same thing about whichever slot is lit, and a caption
+                        that changed shape between slots would read as two
+                        different captions. */}
+                    <span className="campaign-chart-line">{mark.slot.line}</span>
+                  </span>
                 </p>
               ))}
             </div>

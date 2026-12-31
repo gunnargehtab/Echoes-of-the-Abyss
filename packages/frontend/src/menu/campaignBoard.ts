@@ -41,8 +41,7 @@ export type SlotState = 'available' | 'played' | 'locked' | 'unbuilt';
  * What a locked slot says, in its name and in the chart's caption. One sentence
  * for all of them, because one thing opens them all (docs/ui-ux.md §14).
  */
-export const LOCKED_REASON =
-  'Locked. Finish the prologue, Sorrowgate, to open it. Any result counts.';
+export const LOCKED_REASON = 'Locked. Finish the prologue first. Any result counts.';
 
 export interface BoardSlot {
   /** Stable across renders, and the key the roving tabindex is held by. */

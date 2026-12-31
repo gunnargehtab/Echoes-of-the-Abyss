@@ -214,7 +214,7 @@ describe('the campaign board: dimmed is not unreachable', () => {
     // board and says what it waits for. Nothing it says may need a click.
     const { view, doors } = await board([], prologueOnly);
     try {
-      const reason = 'Locked. Finish the prologue, Sorrowgate, to open it. Any result counts.';
+      const reason = 'Locked. Finish the prologue first. Any result counts.';
       const locks = () => drawn(view).findAllByProps({ className: 'campaign-chart-lock' });
       assert.equal(locks().length, 0, 'the prologue waits for nothing');
 
