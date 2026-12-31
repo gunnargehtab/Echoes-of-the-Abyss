@@ -103,12 +103,20 @@ export const LEDGER_BAFFLE: MissionDefinition = {
     // §11 — the trench by where the plant is on it, so the chart can point at the next
     // station rather than at both. Read by the plant row's `states`; nothing is counted here.
     {
-      id: 'between-the-stations',
+      id: 'from-the-north-station',
       x: 1000,
-      y: 2000,
+      y: 1750,
       widthM: 1000,
       heightM: 1250,
-      note: 'South of Lay-by One to the foot of Lay-by Two, the second pocket and its mouth in it',
+      note: 'Lay-by One, and the trench from there to the north edge of Lay-by Two',
+    },
+    {
+      id: 'at-the-south-station',
+      x: 1250,
+      y: 3000,
+      widthM: 750,
+      heightM: 250,
+      note: 'Lay-by Two and its mouth',
     },
     {
       id: 'past-the-stations',
@@ -323,8 +331,16 @@ export const LEDGER_BAFFLE: MissionDefinition = {
           gloss:
             'Behind your escorts, bring the plant Harvester to the Deep Yard by T+20:00, with one of them within 450 m.',
         },
+        // The last quiet water stays on the chart while the plant is in it.
         {
-          when: { kind: 'extract', role: 'tender', region: 'between-the-stations', count: 1 },
+          when: { kind: 'extract', role: 'tender', region: 'at-the-south-station', count: 1 },
+          text: DELIVER,
+          gloss:
+            'From the south station, bring the plant Harvester behind your escorts to the Deep Yard by T+20:00, with one of them within 450 m.',
+          viaMarkerId: 'south-station',
+        },
+        {
+          when: { kind: 'extract', role: 'tender', region: 'from-the-north-station', count: 1 },
           text: DELIVER,
           gloss: TO_THE_SOUTH_STATION,
           viaMarkerId: 'south-station',

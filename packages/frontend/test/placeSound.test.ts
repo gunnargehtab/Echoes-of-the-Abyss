@@ -13,7 +13,7 @@ import { ResolutionTier, UnitKind, type Contact } from '@echoes/shared';
 import type { ContactLogEntry } from '../src/game/EchoRenderer.ts';
 import { TIER_STYLE, UI } from '../src/game/palette.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
-import { boot, selectHull } from './support/rendererSmoke.ts';
+import { boot, type Booted, selectHull } from './support/rendererSmoke.ts';
 
 const ID = 960;
 const YARD = 'The Deep Yard';
@@ -78,6 +78,17 @@ async function ordered(over: Partial<Contact>, ctrlKey = false) {
   }
 }
 
+/** How often the scope's own pass drew in this ink, once its marks have faded in. */
+function scopeUses(world: Booted, color: number): number {
+  world.frame(60);
+  const { minimapOverlayG } = world.chart as unknown as { minimapOverlayG: Graphics };
+  return minimapOverlayG.context.instructions.filter(
+    (instruction) =>
+      (instruction.action === 'fill' || instruction.action === 'stroke') &&
+      instruction.data.style.color === color
+  ).length;
+}
+
 describe('a place that sounds is no target (#2567)', () => {
   it('takes a right click on it as a move for every hull in hand, its freight included', async () => {
     const { both, moved, attacked } = await ordered({ place: YARD });
@@ -96,6 +107,8 @@ describe('a place that sounds is no target (#2567)', () => {
 
   it('is told by name in the log, and marked in the ink of its ring', async () => {
     for (const tier of [ResolutionTier.Classification, ResolutionTier.Track] as const) {
+      // The scope's rings wear a tier's red too, so its return is told by the difference.
+      const onScope: number[] = [];
       const { world } = await heard({ tier, place: YARD });
       try {
         const rows = world.log.calls
@@ -118,9 +131,18 @@ describe('a place that sounds is no target (#2567)', () => {
         assert.ok(inks.includes(UI.accent), 'in the ink its ring is drawn in');
         assert.ok(!inks.includes(TIER_STYLE[tier].color), `and not in tier ${tier}'s own`);
         assert.ok(!inks.includes(UI.threat), 'nor bracketed as a lock');
+        onScope.push(scopeUses(world, TIER_STYLE[tier].color));
       } finally {
         world.teardown();
       }
+      const { world: unnamed } = await heard({ tier });
+      try {
+        onScope.push(scopeUses(unnamed, TIER_STYLE[tier].color));
+      } finally {
+        unnamed.teardown();
+      }
+      const [named, control] = onScope;
+      assert.equal(control! - named!, 2, 'the disc and its rim leave the tier ink on the scope');
     }
   });
 });

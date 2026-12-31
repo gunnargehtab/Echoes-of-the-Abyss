@@ -13742,14 +13742,16 @@ export class EchoRenderer {
       if (arrival <= 0) continue;
       // Soft at low tiers: a haze is drawn as a haze, and its size is the
       // uncertainty rather than the contact.
+      // The tier's own ink here, and no navy's (§5); a place keeps its ring's (#2567).
+      const color = contact.place === undefined ? style.color : UI.accent;
       og.circle(contact.x * k, contact.y * k, smear).fill({
-        color: style.color,
+        color,
         alpha: (contact.tier >= ResolutionTier.Classification ? 0.85 : 0.22) * arrival,
       });
       if (contact.tier >= ResolutionTier.Classification) {
         og.circle(contact.x * k, contact.y * k, smear).stroke({
           width: 1,
-          color: style.color,
+          color,
           alpha: 0.9 * arrival,
         });
       }

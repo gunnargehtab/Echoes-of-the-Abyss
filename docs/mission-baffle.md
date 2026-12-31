@@ -358,9 +358,8 @@ sounds from the middle of that ring, so the marker names the sound as its own: c
 
 *The north station* and *The south station* are the way there, one at a time (#2568). Each ring is
 its Baffle station's own 400 m bubble (§4), so it shows how far the quiet water reaches. The north
-station is named until the plant is south of Lay-by One, or until 13:00 takes the station off the
-chart (§7). Then it is the south station, until the plant is past Lay-by Two and only the yard is
-left. The briefing orders the convoy *station to station*, and until then nothing on screen said
+station is named until the plant reaches it, or until 13:00 takes the station off the chart (§7).
+Then it is the south station, until the plant has left it and only the yard is ahead. The briefing orders the convoy *station to station*, and until then nothing on screen said
 which of the player's own structures those were.
 
 ---
@@ -450,8 +449,9 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-plant` | Behind your escorts, bring the plant Harvester to the north station with one of them within 450 m, then on to the Deep Yard by T+20:00. |
-| `the-plant` south of Lay-by One, or from 13:00 | Behind your escorts, bring the plant Harvester to the south station with one of them within 450 m, then on to the Deep Yard by T+20:00. |
-| `the-plant` south of Lay-by Two | Behind your escorts, bring the plant Harvester to the Deep Yard by T+20:00, with one of them within 450 m. |
+| `the-plant` from the north station on, or from 13:00 | Behind your escorts, bring the plant Harvester to the south station with one of them within 450 m, then on to the Deep Yard by T+20:00. |
+| `the-plant` at the south station | From the south station, bring the plant Harvester behind your escorts to the Deep Yard by T+20:00, with one of them within 450 m. |
+| `the-plant` past the south station | Behind your escorts, bring the plant Harvester to the Deep Yard by T+20:00, with one of them within 450 m. |
 | `the-plant` failed | The plant or its last escort is lost; relief cannot reach the Deep Yard before the writ closes at T+20:00. |
 | `the-column` failed | The whole escort cannot reach the Deep Yard: at least 1 of the 3 hulls is lost. |
 | `the-column` | Send your Cruiser and both Corvettes ahead with ENGAGE (a plain move never fires back); have all 3 in the Deep Yard before the plant, which ends the mission. |

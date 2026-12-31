@@ -25,6 +25,7 @@ import type {
 
 import { exposedAtLeast, isStanding, progressOf, type PairedIds } from './predicates.ts';
 import type {
+  AuthoredMarker,
   MissionDefinition,
   MissionObjective,
   MissionPredicate,
@@ -155,8 +156,12 @@ export function projectMissionView(
     // aliased the literal would let one bad consumer edit the mission.
     markers: definition.markers
       .filter((marker) => named.has(marker.id))
-      // `sound` is a tag of the literal's, and stays with it.
-      .map(({ sound: _sound, ...marker }): MissionMarker => marker),
+      .map((marker): MissionMarker => {
+        const shown: AuthoredMarker = { ...marker };
+        // A tag of the literal's, which stays with it.
+        delete shown.sound;
+        return shown;
+      }),
     locks: definition.locks.map((lock): AbilityLock => ({ ...lock })),
     // Copied for `markers`' reason: the runtime rebuilds this list in place
     // every pass, and a payload that aliased it would change under a client

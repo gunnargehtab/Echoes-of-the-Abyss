@@ -307,13 +307,16 @@ describe('the convoy is told how to get through (#2568)', () => {
       if (Owner.slot[id] !== LEDGER_BAFFLE.playerSlot) Health.hp[id] = 0;
     }
     assert.equal(at(420), 'north-station');
-    assert.equal(at(1900), 'north-station', 'still the place to fight from');
-    assert.equal(at(2300), 'south-station');
+    assert.equal(at(1700), 'north-station');
+    assert.equal(at(1800), 'south-station', 'there, so the next one');
+    assert.equal(at(2900), 'south-station');
+    assert.equal(at(3100), 'south-station', 'the last quiet water, while it is in it');
+    assert.match(plantRow(match).gloss!, /^From the south station.*to the Deep Yard/);
     assert.equal(at(3500), undefined, 'past both, the yard is the only place left');
-    assert.equal(at(1900), 'north-station', 'and back again');
+    assert.equal(at(1700), 'north-station', 'and back again');
     // §7: at 13:00 the northern mooring is corrected. Nothing sends the convoy to it after.
     match.world.tick = T(13, 1);
-    assert.equal(at(1900), 'south-station');
+    assert.equal(at(1700), 'south-station');
     assert.ok(
       match.missionView!.markers.every((marker) => marker.id !== 'north-station'),
       'its ring leaves the chart with it'
