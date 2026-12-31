@@ -1406,7 +1406,11 @@ something new, and a log role would re-announce the whole panel every time a cou
   second marker: the place on its way, Sorrowgate's service lock for its tenders (#1594) or
   the Working Edge for Asset Recovery's lifts, or the other of two places the row sends the
   player to, Trench Awakening's east wall (#1886). The chart draws it beside the row's own, and
-  focusing the row still goes to the row's own.
+  focusing the row goes to the row's own unless the mission reports a named lift still to
+  load. Then it goes to the loading place until the load is aboard. The cut clock counts down
+  only while working and stays out of live announcements, like a hold's clock.
+  A result lists only orders revealed by the deciding tick: an early finish must not
+  introduce a later order as unfinished work.
   The row that names it going met or failed takes it off the chart, so the chart says where
   the mission is sending the player now, never where it once did. The ring is an instrument
   ([map-visuals.md](map-visuals.md) §5, rung 6): it is the player's own orders drawn on the
@@ -1518,6 +1522,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   the document's sentence, that a silence row names its `SIG n`, that a hold says when it
   ends and that a row's gloss names each marker the row points at (#1922); whether a gloss
   is *true* of the runtime is review, as the anti-reveal rule is.
+  In [Asset Recovery](mission-asset-recovery.md) the opening gloss gives way to that
+  lift's live work reading. Its clock is time left to load, not time left to deliver.
+  The header calls out that SIG 65 is not a limit: a working lift exceeds it.
 - **A gloss is one sentence, and the panel fits without one being cut.** §2's no-scroll rule
   binds here hardest, because this panel is the one that grows: a mission reveals objectives
   as it runs, a silence order adds a debt row, and every locked ability adds another. A gloss

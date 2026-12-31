@@ -25,9 +25,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { Biome, HazardPhase, MissionOutcome, SIM, type MissionView } from '@echoes/shared';
+import {
+  Biome,
+  HazardPhase,
+  MissionOutcome,
+  ObjectiveStatus,
+  SIM,
+  type MissionView,
+} from '@echoes/shared';
 import { defineQuery, hasComponent } from 'bitecs';
-import { Owner, Unit, Weapon } from '../src/sim/components.ts';
+import { Health, Owner, Position, Unit, Weapon } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import { LEDGER_ASSET_RECOVERY } from '../src/sim/missions/index.ts';
@@ -137,6 +144,69 @@ function run(): Run {
 }
 
 describe('the writ, run out — docs/mission-asset-recovery.md §8, §9', () => {
+  it('does not add the 12:30 escort order to an early receipt', () => {
+    const mission = {
+      ...LEDGER_ASSET_RECOVERY,
+      beats: [],
+      lifts: LEDGER_ASSET_RECOVERY.lifts!.map((lift) => ({
+        ...lift,
+        region: 'railhead',
+        cutTicks: 0,
+      })),
+    };
+    const match = new Match(missionMapById(mission.mapId)!, { mission, seed: 23 });
+    for (let tick = 0; tick < SIM.TICK_HZ; tick++) match.update(STEP_MS);
+    assert.equal(match.missionOver?.outcome, MissionOutcome.Complete);
+    assert.deepEqual(
+      match.missionOver?.objectives.map((row) => row.id),
+      match.missionView?.objectives.map((row) => row.id)
+    );
+  });
+
+  it('keeps the frame’s clock and receipt with Lift Two when the cutter is lost', () => {
+    // Isolate the manifest from the packs: only the loss under test, not a second one.
+    const mission = {
+      ...LEDGER_ASSET_RECOVERY,
+      beats: LEDGER_ASSET_RECOVERY.beats.filter((beat) => beat.kind !== 'creature'),
+    };
+    const match = new Match(missionMapById(mission.mapId)!, { mission, seed: 23 });
+    const advance = (seconds: number) => {
+      for (let i = 0; i < seconds * SIM.TICK_HZ; i++) match.update(STEP_MS);
+    };
+    const row = (id: string) => match.missionView!.objectives.find((o) => o.id === id)!;
+    const barge = (x: number) =>
+      hulls(match.world).find(
+        (eid) => Owner.slot[eid] === PLAYER && Position.x[eid] === x && Position.y[eid] === 380
+      )!;
+    const one = barge(1900);
+    const two = barge(2100);
+    Health.hp[one] = 0;
+    Position.y[two] = 2375;
+    advance(10);
+    const frame = () => row('asset-181');
+    assert.equal(frame().lift?.callsign, 'Lift Two');
+    assert.equal(frame().lift?.phase, 'cutting');
+    const end = frame().endsAtTick!;
+    advance(1);
+    assert.equal(frame().endsAtTick, end, 'a steady cut does not resend a moving clock');
+    match.setSilentRunning(PLAYER, two, true);
+    advance(5);
+    assert.equal(frame().lift?.phase, 'paused');
+    assert.equal(frame().endsAtTick, undefined);
+    match.setSilentRunning(PLAYER, two, false);
+    advance(110);
+    assert.equal(frame().lift?.phase, 'loaded');
+    Position.y[two] = 250;
+    advance(1);
+    assert.equal(frame().status, ObjectiveStatus.Met);
+    assert.equal(row('asset-114').status, ObjectiveStatus.Failed);
+    assert.equal(row('asset-200').status, ObjectiveStatus.Pending);
+    Position.y[two] = 900;
+    advance(1);
+    assert.equal(frame().lift?.phase, 'delivered');
+    assert.deepEqual(frame().progress, { done: 1, of: 1 });
+  });
+
   it('closes at eighteen minutes on the reading the player earned', () => {
     assert.equal(
       run().outcome,

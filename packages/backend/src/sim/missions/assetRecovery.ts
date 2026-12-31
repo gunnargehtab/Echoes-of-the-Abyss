@@ -57,6 +57,9 @@ const CHAMBER = 2;
 /** The lift figure: two minutes at the throttle table's loudest row (§8). */
 const CUT_TICKS = T(2);
 const CUT_SIG = 68;
+const CUTTER = 'Lift One';
+const FRAME = 'Lift Two';
+const REFUGE = 'Lift Three';
 
 export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
   ...LEDGER_ASSET_RECOVERY_HEADER,
@@ -225,6 +228,7 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
         // is not a gun — and unheld: the escort rule is off for this column.
         {
           tag: 'lift-one',
+          callsign: CUTTER,
           kind: UnitKind.Harvester,
           x: 1900,
           y: 380,
@@ -234,6 +238,7 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
         },
         {
           tag: 'lift-two',
+          callsign: FRAME,
           kind: UnitKind.Harvester,
           x: 2100,
           y: 380,
@@ -246,6 +251,7 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
         // Board reads whenever it does not come out, machinery notwithstanding.
         {
           tag: 'lift-three',
+          callsign: REFUGE,
           kind: UnitKind.Harvester,
           x: 2000,
           y: 430,
@@ -312,33 +318,44 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       id: 'asset-114',
       text: 'Recover Asset 9-06-114. Log exceptions.',
       gloss:
-        'Hold your Harvesters on the Working Edge of the collapsed face, 2 km south of the Rail Head, for 120 s each to load, then bring them to the Rail Head.',
+        'Hold Lift One (Harvester) on the Working Edge, 2 km south, for 120 s, then bring the cutter to the Rail Head.',
       initial: ObjectiveStatus.Pending,
       markerId: 'railhead',
       viaMarkerId: 'working-edge',
-      // A count ladder over the two machinery barges, the Sorrowgate tender
-      // arrangement: either may be the first one home, and the court reads
-      // counts rather than identities. Terminal, because §8's table is read
-      // off the terminal count.
+      // The manifest prices each load separately, even when the frame arrives first.
       terminal: true,
-      predicate: { kind: 'extract', role: 'tender', region: 'railhead', count: 1, loaded: true },
+      predicate: {
+        kind: 'extract',
+        role: 'tender',
+        region: 'railhead',
+        count: 1,
+        loaded: 'asset-114',
+        callsign: CUTTER,
+      },
     },
     {
       id: 'asset-181',
       text: 'Recover Asset 9-06-181. The frame held; bring it home in the condition it earned.',
       gloss:
-        'Load a second Harvester on the Working Edge the same way; it is met when two loaded Harvesters reach the Rail Head.',
+        'Hold Lift Two (Harvester) on the Working Edge for 120 s, then bring the frame to the Rail Head.',
       initial: ObjectiveStatus.Pending,
       markerId: 'railhead',
       viaMarkerId: 'working-edge',
       terminal: true,
-      predicate: { kind: 'extract', role: 'tender', region: 'railhead', count: 2, loaded: true },
+      predicate: {
+        kind: 'extract',
+        role: 'tender',
+        region: 'railhead',
+        count: 1,
+        loaded: 'asset-181',
+        callsign: FRAME,
+      },
     },
     {
       id: 'asset-200',
-      text: 'The chamber transmits. Treat the interval as schedule.',
+      text: 'Recover Asset 9-06-200. Contents: seventeen.',
       gloss:
-        'The chamber rides on one of your three Harvesters, so load all three on the Working Edge and bring every one to the Rail Head.',
+        'Hold Lift Three (Harvester) on the Working Edge for 120 s, then bring the chamber to the Rail Head.',
       initial: ObjectiveStatus.Pending,
       markerId: 'railhead',
       viaMarkerId: 'working-edge',
@@ -346,7 +363,14 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       // The keystone: unmet, the Board reads "The number stays" whatever else
       // came home (§8) — the registry keeps the number, and the count is Lost.
       keystone: true,
-      predicate: { kind: 'extract', role: 'charge', region: 'railhead', count: 1, loaded: true },
+      predicate: {
+        kind: 'extract',
+        role: 'charge',
+        region: 'railhead',
+        count: 1,
+        loaded: 'asset-200',
+        callsign: REFUGE,
+      },
     },
     {
       id: 'column',
@@ -589,12 +613,12 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       note: 'The complaint climbs a register and stays there',
     },
 
-    // 12:30 — loaded and under way (§12).
+    // 12:30 is the return watch, not proof that a lift is under way (§12).
     {
       atTick: T(12, 30),
       kind: 'say',
       speaker: 'Lift Foreman Dessa Vail',
-      text: "Loaded and under way. We are the loudest thing on this field, and I'd thank the escort to go on being louder.",
+      text: "The Board pays for an escort until the writ closes. If there's a lift still on the road, I'd thank the escort to be louder than it is.",
       note: '',
     },
 
