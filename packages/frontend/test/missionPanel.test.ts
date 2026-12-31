@@ -780,6 +780,37 @@ describe('the objectives panel: a hold that ends on its own', () => {
 });
 
 describe('the objectives panel: where a row may send the camera', () => {
+  it('keeps the filed plan visible and marks the pass without a new mission view', async () => {
+    const view = missionView({
+      objectives: [
+        objective({
+          form: ObjectiveForm.Close,
+          watches: [
+            { callsign: 'Barge Three', releaseTick: 660 * SIM.TICK_HZ, phase: 'held', souls: 20 },
+          ],
+        }),
+      ],
+    });
+    for (const [minute, active] of [
+      [0, false],
+      [5, true],
+      [8, false],
+      [11, true],
+      [14, false],
+    ] as const) {
+      const { rendered } = await panel(view, undefined, minute * 60 * SIM.TICK_HZ);
+      try {
+        assert.ok(rendered.shows('04:00–06:30'));
+        assert.ok(rendered.shows('10:00–13:00'));
+        assert.equal(rendered.shows('NOW'), active);
+        assert.ok(rendered.shows('T+11:00'));
+        assert.ok(rendered.shows('at close'));
+      } finally {
+        await rendered.unmount();
+      }
+    }
+  });
+
   it('looks at a named lift’s loading place until it can be delivered', async () => {
     const edge = { ...CONCOURSE, id: 'working-edge', x: 2000, y: 2375 };
     for (const phase of ['waiting', 'loaded'] as const) {

@@ -92,7 +92,7 @@ import { projectMissionView, type MissionState } from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
-import { headcountLine } from './headcount.ts';
+import { headcountLine, inWords } from './headcount.ts';
 import { exposedAtLeast, inRegion, isMet, isStanding, peakSigOf } from './predicates.ts';
 import { pairedNodesOf } from '../systems/standingWave.ts';
 import { spare } from '../systems/spared.ts';
@@ -855,7 +855,7 @@ export class MissionRuntime {
     this.fireConditionalBeats(world, sink, own);
     this.applyHeadcount(world, own);
     this.deriveObjectives(world, own);
-    if (this.resolveRequested) this.resolve(own.tick);
+    if (this.resolveRequested) this.resolve(own);
     this.rebuildView(own);
 
     const cost = performance.now() - started;
@@ -2153,6 +2153,9 @@ export class MissionRuntime {
     // Filed is monotone and each window bends at most once, so a pass that
     // has already heard and turned has nothing left to compute.
     if (this.filed && this.bentWindows.has(windowIndex)) return;
+    const crossing = sweep.crossing;
+    const berth =
+      crossing && this.definition.regions.find((region) => region.id === crossing.region);
 
     for (const tag of sweep.tags) {
       const listener = this.eidOf(world, tag);
@@ -2168,6 +2171,15 @@ export class MissionRuntime {
         for (const unit of party.units) {
           const hull = this.eidOf(world, unit.tag);
           if (hull === 0 || !inWater(world, hull)) continue;
+          // A hydrophone can hear a docked watch. That is not evidence of a
+          // crossing. Only the audit's filing rule changes, never detection.
+          if (
+            crossing &&
+            (unit.role !== crossing.role ||
+              Position.depth[hull]! >= crossing.aboveM ||
+              (berth && inRegion(berth, Position.x[hull]!, Position.y[hull]!)))
+          )
+            continue;
           // The bow, on the same argument as the Drift's hearing
           // (docs/systems-echo.md §8): the sweep is a listener resolving a
           // player hull, which is the one question this term answers.
@@ -2185,6 +2197,8 @@ export class MissionRuntime {
         }
       }
 
+      // The shift expects deliveries. Residue alone cannot place a barge on the road.
+      if (crossing) continue;
       // "…and enough to read yesterday's hum off the seabed if the stillness
       // starts late" (§6): fresh residue is heard exactly as the Echo Layer
       // hears it, through the layer's own audibility test.
@@ -2530,7 +2544,7 @@ export class MissionRuntime {
       terminal.length > 0 &&
       terminal.every((o) => this.statuses.get(o.id) === ObjectiveStatus.Met)
     ) {
-      this.resolve(own.tick);
+      this.resolve(own);
     }
   }
 
@@ -2541,9 +2555,14 @@ export class MissionRuntime {
    * (docs/mission-sorrowgate.md §8) — it is not a soft failure and the player
    * is not asked to replay it.
    */
-  private resolve(tick: number): void {
+  private resolve(own: EchoSnapshot): void {
     if (this.resolution !== null) return;
-    const objectives = this.viewObjectives(tick);
+    const { sweep } = this.definition;
+    // The whistle freezes the same berths and quota shown in Orders, including
+    // a last-pass arrival. The previous view can be one delivery behind.
+    const objectives = sweep?.crossing
+      ? projectMissionView(this.definition, this.state(), own).objectives
+      : this.viewObjectives(own.tick);
     const counted = this.definition.objectives.filter((o) => o.terminal === true);
     const met = counted.filter((o) => this.statuses.get(o.id) === ObjectiveStatus.Met).length;
     // An unmet keystone reads the whole count as Lost, whatever else came
@@ -2564,10 +2583,7 @@ export class MissionRuntime {
     // §8: "a filed day with the share in is read with both sentences" — the
     // filed reading is appended to whatever the count earned, never a
     // replacement for it. The Commune closes nothing.
-    const filedReading =
-      this.filed && this.definition.sweep !== undefined
-        ? ` ${this.definition.sweep.filedReading}`
-        : '';
+    const minute = this.filed ? sweep?.filedReading : sweep?.crossing?.clearReading;
     // The transcript, if the mission authored one, on its own lines under the
     // reading: nine entries are a document rather than a sentence, and the
     // close reads them back the way the stalls read a record
@@ -2575,6 +2591,13 @@ export class MissionRuntime {
     // authored order — the columns of the shift's report before the record of
     // what was heard (docs/mission-shift-change.md §8; types.ts, `reading`).
     const lines = [...this.objectiveReadings(), ...this.transcript()];
+    for (const row of objectives) {
+      for (const watch of row.watches ?? []) {
+        lines.push(
+          `${watch.callsign}, ${inWords(watch.souls)}: ${watch.phase === 'berthed' ? 'berthed' : 'not berthed'}.`
+        );
+      }
+    }
     const transcript = lines.length === 0 ? '' : `\n\n${lines.join('\n')}`;
     const scenes = new Set(this.heardScenes);
     if (this.filed && this.definition.sweep?.scene !== undefined) {
@@ -2582,7 +2605,7 @@ export class MissionRuntime {
     }
     this.resolution = {
       outcome,
-      epilogue: this.closeReading(outcome) + filedReading + transcript,
+      epilogue: this.closeReading(outcome) + (minute ? ` ${minute}` : '') + transcript,
       objectives,
       // Every stamp accompanies a line actually given, on the channel or at
       // the close. Neither arrival nor the outcome is a witness condition.
