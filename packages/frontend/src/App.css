@@ -3662,15 +3662,31 @@ button.objectives-row .objectives-text {
   opacity: 1;
 }
 
+/* One cell, and every slot's reading in it, so the caption is as tall as the
+   tallest of them whichever is lit. The pane is centred, so a caption that grew
+   with a long line moved the whole board, and under a still pointer the next
+   slot lit (#2529). No height written here can do it: the type decides how tall
+   the tallest is, and in the tight layout below so does the window's width. The
+   last one, 9rem, was 94 px short beside the chart. */
 .campaign-chart-caption {
+  display: grid;
+  padding: 0 0.2rem;
+}
+
+/* Hidden and never `display: none`: a reading that is not drawn keeps its room.
+   Lighting one sets `visibility` and nothing with a size, or it would stand
+   taller than the room kept for it (campaignScreen.test.ts holds both). */
+.campaign-chart-reading {
+  grid-area: 1 / 1;
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  /* Tall enough for the longest line the board can light, so the chart above
-     does not walk up and down the screen as the focus moves between slots. */
-  min-height: 9rem;
-  padding: 0 0.2rem;
+  visibility: hidden;
+}
+
+.campaign-chart-reading-lit {
+  visibility: visible;
 }
 
 .campaign-chart-title {
@@ -3692,9 +3708,7 @@ button.objectives-row .objectives-text {
 }
 
 /* The lit slot's line, at a reading size — this is the one place it is drawn
-   for a slot the board has stopped drawing it on (§14). `min-height` on the
-   caption above holds the column steady so the chart does not shift as the
-   line changes length under the focus. */
+   for a slot the board has stopped drawing it on (§14). */
 .campaign-chart-line {
   margin-top: 0.2rem;
   font-size: 0.82rem;
@@ -3723,10 +3737,6 @@ button.objectives-row .objectives-text {
 
   .menu-panel.tight .rift-chart {
     display: none;
-  }
-
-  .menu-panel.tight .campaign-chart-caption {
-    min-height: 0;
   }
 }
 

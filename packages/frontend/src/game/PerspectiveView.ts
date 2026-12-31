@@ -207,6 +207,7 @@ import {
   bakeSessionSkins,
   disposeSkins,
   sameTerms,
+  SKIN_FRAME_SHARE,
   type SessionSkins,
   type SkinTerms,
 } from './sessionSkins.ts';
@@ -4287,6 +4288,25 @@ export class PerspectiveView {
   private precompile(): void {
     const renderer = this.renderer;
     if (renderer === null || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
+    // What only a lamp draws stands out of the canvas's ask and the world pass's:
+    // `compile` lists every mesh, whatever its layer, and neither draws these
+    // (standCast.ts).
+    const stands = this.environment.casters.group;
+    this.scene.remove(stands);
+    let materials: Set<Material>;
+    try {
+      materials = this.compileDrawn(renderer);
+    } finally {
+      this.scene.add(stands);
+    }
+    if (this.high.on) {
+      for (const material of this.cast.compile(renderer, this.scene)) materials.add(material);
+    }
+    this.linking = { materials, until: performance.now() + PROGRAM_HOLD_MAX_MS };
+  }
+
+  /** `precompile`'s ask for the canvas and, in a lit match, for the world pass. */
+  private compileDrawn(renderer: WebGLRenderer): Set<Material> {
     const materials = renderer.compile(this.scene, this.camera);
     // A program is keyed by where it draws, and a match's world layer draws
     // into a target: those programs link on the driver's threads too.
@@ -4306,7 +4326,7 @@ export class PerspectiveView {
       }
       this.high.compileBlasts(renderer);
     }
-    this.linking = { materials, until: performance.now() + PROGRAM_HOLD_MAX_MS };
+    return materials;
   }
 
   /** Whether a program `precompile` started is still linking, inside the cap. */
@@ -5548,6 +5568,12 @@ export class PerspectiveView {
     const range = seabedRange(mission);
     const atlas = detailRect(region);
     const yieldTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+    // A return holds the mission's last frame until its own region is baked, so
+    // that bake takes a launch's share of a slow frame. Nobody waits on any
+    // other, and a longer run shows under the board as a stutter (§7.6 step 4,
+    // #2530).
+    const frameShare = () =>
+      this.leavingGround && this.worldRegion?.id === id ? SKIN_FRAME_SHARE : 0;
     const grid = buildHeightGrid(terrain, seed, rockTopM);
     pasteMissionGrid(grid, buildHeightGrid(mission, seed, rockTopM), pads, terrain.cellM);
     await yieldTask();
@@ -5559,11 +5585,12 @@ export class PerspectiveView {
       {},
       DETAIL_SLICE_CELLS,
       yieldTask,
-      { signal }
+      { signal, frameShare }
     );
     // No stone is seated here, so the mission's skin bakes no scour.
     await bakeSeabedInSlices(mission, seed, range, {}, DETAIL_SLICE_CELLS, yieldTask, {
       signal,
+      frameShare,
       into: { canvas, col: pads.west, row: pads.north },
     });
     if (this.renderer === null) throw new Error('the view has no renderer to draw it with');
@@ -7818,7 +7845,8 @@ export class PerspectiveView {
         worldLights: this.worldLights.length,
         // Own hulls throwing a searchlight this frame (searchlights.ts).
         searchlights: this.high.on ? searchlightCount() : 0,
-        // The casters' target, once a beam was thrown (searchlightCast.ts).
+        // The casters' target, once their programs were asked for or a beam was
+        // thrown (searchlightCast.ts).
         castBytes: this.cast.bytes,
         // The fine snow those beams hand the GPU, a cell a beam (beamMotes.ts).
         beamMotes: this.high.on ? this.beamMotes.motes : 0,

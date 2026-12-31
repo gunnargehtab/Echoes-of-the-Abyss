@@ -49,11 +49,13 @@ const cellOf = (pixel: number): number =>
   Math.floor(Math.floor(pixel / width) / SEABED_PX_PER_CELL) * terrain.cols;
 
 /**
- * The ribs' shader in JS: `echoesWallHash`, `echoesWallNoise` and
- * `echoesWallCut`. No shader runs in a test, so what this file measures is
- * this copy, and "are the shader this file measures a copy of" holds the two
- * together a line at a time.
+ * The ribs' shader in JS: `echoesWallHash`, `echoesWallNoise`, `echoesWallCut`
+ * and the steps `echoesWallRibs` carries the noise. No shader runs in a test, so
+ * what this file measures is this copy, and "are the shader this file measures a
+ * copy of" holds the two together a line at a time.
  */
+type Vec3 = [number, number, number];
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const fract = (v: number) => v - Math.floor(v);
 function hash(x: number, y: number, z: number): number {
   let [a, b, c] = [fract(x * 0.1031), fract(y * 0.103), fract(z * 0.0973)];
@@ -61,32 +63,69 @@ function hash(x: number, y: number, z: number): number {
   [a, b, c] = [a + d, b + d, c + d];
   return fract((a + b) * c);
 }
-function noise(x: number, y: number, z: number): number {
+/** The noise at a point, and how fast it climbs along each axis. */
+function noise(x: number, y: number, z: number): { value: number; slope: Vec3 } {
   const [i, j, k] = [Math.floor(x), Math.floor(y), Math.floor(z)];
   const ease = (t: number) => t * t * (3 - 2 * t);
   const [u, v, w] = [ease(x - i), ease(y - j), ease(z - k)];
+  const climb = (t: number) => 12 * t * (1 - t);
   let sum = 0;
+  const slope: Vec3 = [0, 0, 0];
   for (let n = 0; n < 8; n++) {
     const [p, q, r] = [n & 1, (n >> 1) & 1, n >> 2];
-    sum += (p ? u : 1 - u) * (q ? v : 1 - v) * (r ? w : 1 - w) * hash(i + p, j + q, k + r);
+    const at = hash(i + p, j + q, k + r);
+    const [a, b, c] = [p ? u : 1 - u, q ? v : 1 - v, r ? w : 1 - w];
+    sum += a * b * c * at;
+    slope[0] += (p ? 1 : -1) * b * c * at;
+    slope[1] += (q ? 1 : -1) * a * c * at;
+    slope[2] += (r ? 1 : -1) * a * b * at;
   }
-  return sum * 2 - 1;
+  slope[0] *= climb(x - i);
+  slope[1] *= climb(y - j);
+  slope[2] *= climb(z - k);
+  return { value: sum * 2 - 1, slope };
 }
-/** What the crack and the seam take at a point of a face, 0 to 1 each, and how deep it is cut. */
-function cutAt(x: number, y: number, z: number, cracks = 1, seams = 1) {
+/** What the crack and the seam take where their noises read so, 0 to 1 each, and how deep it is cut. */
+function cutOf(crackAt: number, seamAt: number, cracks = 1, seams = 1) {
   const r = WALL_RIBS;
-  const lean = (salt: number) =>
-    r.LEAN * noise(x / r.LEAN_M + salt, y / r.LEAN_M + salt, z / r.LEAN_M + salt);
-  const [a, b, c] = [x / r.WIDTH_M + lean(31), y / r.CLIMB / r.WIDTH_M, z / r.WIDTH_M + lean(57)];
-  const [along, down] = r.SEAM_FINER;
   const taken = (sharp: number, v: number) => 1 - Math.sqrt(Math.min(1, sharp * Math.abs(v)));
-  const crack = taken(r.CRACK_SHARP, noise(a + 7, b + 7, c + 7));
-  const seam = taken(r.SEAM_SHARP, noise(a * along + 19, b * down + 19, c * along + 19));
+  const [crack, seam] = [taken(r.CRACK_SHARP, crackAt), taken(r.SEAM_SHARP, seamAt)];
   const mix = (mean: number, value: number, near: number) => mean + (value - mean) * near;
   const cut =
     r.CRACK * mix(WALL_RIBS_MEAN.CRACK, crack, cracks) +
     r.SEAM * mix(WALL_RIBS_MEAN.SEAM, seam, seams);
   return { crack, seam, cut };
+}
+/** The cut at a point of a face, and what a step off it reads, carried on the noises' slopes. */
+function cutAt(x: number, y: number, z: number, cracks = 1, seams = 1) {
+  const r = WALL_RIBS;
+  const lean = (salt: number) =>
+    noise(x / r.LEAN_M + salt, y / r.LEAN_M + salt, z / r.LEAN_M + salt);
+  const [leanX, leanZ] = [lean(31), lean(57)];
+  const [a, b, c] = [
+    x / r.WIDTH_M + r.LEAN * leanX.value,
+    y / r.CLIMB / r.WIDTH_M,
+    z / r.WIDTH_M + r.LEAN * leanZ.value,
+  ];
+  const [along, down] = r.SEAM_FINER;
+  const crack = noise(a + 7, b + 7, c + 7);
+  const seam = noise(a * along + 19, b * down + 19, c * along + 19);
+  const cutAfter = (step: Vec3): number => {
+    const turn = r.LEAN / r.LEAN_M;
+    const q: Vec3 = [
+      step[0] / r.WIDTH_M + turn * dot(leanX.slope, step),
+      step[1] / r.CLIMB / r.WIDTH_M,
+      step[2] / r.WIDTH_M + turn * dot(leanZ.slope, step),
+    ];
+    const finer: Vec3 = [q[0] * along, q[1] * down, q[2] * along];
+    return cutOf(
+      crack.value + dot(crack.slope, q),
+      seam.value + dot(seam.slope, finer),
+      cracks,
+      seams
+    ).cut;
+  };
+  return { ...cutOf(crack.value, seam.value, cracks, seams), cutAfter };
 }
 /** The share of its light a wall keeps there: the last line of `echoesWallRibs`. */
 const share = (cut: number): number => Math.max(WALL_RIBS.LEAST, 1 - WALL_RIBS.SHADE * cut);
@@ -94,7 +133,7 @@ const share = (cut: number): number => Math.max(WALL_RIBS.LEAST, 1 - WALL_RIBS.S
 /** The lines of one of the shader's functions, its signature first and its comments aside. */
 function lines(name: string): string[] {
   const glsl = wallRibsGlsl();
-  const from = glsl.indexOf(`float ${name}(`);
+  const from = glsl.search(new RegExp(`^(float|vec4) ${name}\\(`, 'm'));
   assert.ok(from >= 0, `wallRibs.ts lost ${name}`);
   return glsl
     .slice(from, glsl.indexOf('\n}', from))
@@ -174,9 +213,10 @@ describe('ribs on a worn wall (#2424)', () => {
       'return fract( ( p.x + p.y ) * p.z );',
     ]);
     assert.deepEqual(lines('echoesWallNoise'), [
-      'float echoesWallNoise( vec3 p ) {',
+      'vec4 echoesWallNoise( vec3 p ) {',
       'vec3 i = floor( p );',
       'vec3 t = fract( p );',
+      'vec3 slope = 12.0 * t * ( 1.0 - t );',
       't = t * t * ( 3.0 - 2.0 * t );',
       'vec4 near = vec4( echoesWallHash( i ), echoesWallHash( i + vec3( 1, 0, 0 ) ),',
       'echoesWallHash( i + vec3( 0, 1, 0 ) ), echoesWallHash( i + vec3( 1, 1, 0 ) ) );',
@@ -184,14 +224,16 @@ describe('ribs on a worn wall (#2424)', () => {
       'echoesWallHash( i + vec3( 0, 1, 1 ) ), echoesWallHash( i + vec3( 1, 1, 1 ) ) );',
       'vec4 a = mix( near, far, t.z );',
       'vec2 b = mix( a.xy, a.zw, t.y );',
-      'return mix( b.x, b.y, t.x ) * 2.0 - 1.0;',
+      'vec2 c = a.zw - a.xy;',
+      'vec4 d = far - near;',
+      'vec2 e = mix( d.xy, d.zw, t.y );',
+      'return vec4( slope * vec3( b.y - b.x, mix( c.x, c.y, t.x ), mix( e.x, e.y, t.x ) ),',
+      'mix( b.x, b.y, t.x ) * 2.0 - 1.0 );',
     ]);
     assert.deepEqual(lines('echoesWallCut'), [
-      'float echoesWallCut( vec3 at, float cracks, float seams ) {',
-      `vec3 q = vec3( at.x, at.y / ${num(r.CLIMB)}, at.z ) / ${num(r.WIDTH_M)};`,
-      `q.xz += ${num(r.LEAN)} * vec2( echoesWallNoise( at / ${num(r.LEAN_M)} + 31.0 ), echoesWallNoise( at / ${num(r.LEAN_M)} + 57.0 ) );`,
-      `float crack = 1.0 - sqrt( min( 1.0, ${num(r.CRACK_SHARP)} * abs( echoesWallNoise( q + 7.0 ) ) ) );`,
-      `float seam = 1.0 - sqrt( min( 1.0, ${num(r.SEAM_SHARP)} * abs( echoesWallNoise( q * vec3( ${num(along)}, ${num(down)}, ${num(along)} ) + 19.0 ) ) ) );`,
+      'float echoesWallCut( vec2 at, float cracks, float seams ) {',
+      `float crack = 1.0 - sqrt( min( 1.0, ${num(r.CRACK_SHARP)} * abs( at.x ) ) );`,
+      `float seam = 1.0 - sqrt( min( 1.0, ${num(r.SEAM_SHARP)} * abs( at.y ) ) );`,
       `return ${num(r.CRACK)} * mix( ${num(WALL_RIBS_MEAN.CRACK)}, crack, cracks ) + ${num(r.SEAM)} * mix( ${num(WALL_RIBS_MEAN.SEAM)}, seam, seams );`,
     ]);
     // How near the eye is, 0 to 1 of each; the cut; the normal a beam reads;
@@ -202,12 +244,26 @@ describe('ribs on a worn wall (#2424)', () => {
       'if ( wall <= 0.0 ) return 1.0;',
       `float cracks = 1.0 - smoothstep( ${r.CRACK_FADE_M.map(num).join(', ')}, mpp );`,
       `float seams = 1.0 - smoothstep( ${r.SEAM_FADE_M.map(num).join(', ')}, mpp );`,
+      `vec3 finer = vec3( ${num(along)}, ${num(down)}, ${num(along)} );`,
+      `vec4 leanX = echoesWallNoise( at / ${num(r.LEAN_M)} + 31.0 );`,
+      `vec4 leanZ = echoesWallNoise( at / ${num(r.LEAN_M)} + 57.0 );`,
+      `vec3 q = vec3( at.x, at.y / ${num(r.CLIMB)}, at.z ) / ${num(r.WIDTH_M)};`,
+      `q.xz += ${num(r.LEAN)} * vec2( leanX.w, leanZ.w );`,
+      'vec4 crack = echoesWallNoise( q + 7.0 );',
+      'vec4 seam = echoesWallNoise( q * finer + 19.0 );',
+      'vec2 here = vec2( crack.w, seam.w );',
+      'float cut = echoesWallCut( here, cracks, seams );',
       'float reach = max( 1.5, mpp );',
       'vec3 along = normalize( vec3( normal.z, 0.0, - normal.x ) + vec3( 1e-5, 0.0, 0.0 ) );',
       'vec3 down = cross( normal, along );',
-      'float cut = echoesWallCut( at, cracks, seams );',
-      'float cutAlong = echoesWallCut( at + along * reach, cracks, seams ) - cut;',
-      'float cutDown = echoesWallCut( at + down * reach, cracks, seams ) - cut;',
+      `vec3 qAlong = vec3( along.x, along.y / ${num(r.CLIMB)}, along.z ) / ${num(r.WIDTH_M)};`,
+      `vec3 qDown = vec3( down.x, down.y / ${num(r.CLIMB)}, down.z ) / ${num(r.WIDTH_M)};`,
+      `qAlong.xz += ${num(r.LEAN)} / ${num(r.LEAN_M)} * vec2( dot( leanX.xyz, along ), dot( leanZ.xyz, along ) );`,
+      `qDown.xz += ${num(r.LEAN)} / ${num(r.LEAN_M)} * vec2( dot( leanX.xyz, down ), dot( leanZ.xyz, down ) );`,
+      'vec2 toAlong = reach * vec2( dot( crack.xyz, qAlong ), dot( seam.xyz, qAlong * finer ) );',
+      'vec2 toDown = reach * vec2( dot( crack.xyz, qDown ), dot( seam.xyz, qDown * finer ) );',
+      'float cutAlong = echoesWallCut( here + toAlong, cracks, seams ) - cut;',
+      'float cutDown = echoesWallCut( here + toDown, cracks, seams ) - cut;',
       `normal = normalize( normal + wall * ${num(r.STANDS_M)} / reach * ( along * cutAlong + down * cutDown ) );`,
       `return mix( 1.0, max( ${num(r.LEAST)}, 1.0 - ${num(r.SHADE)} * cut ), wall );`,
     ]);
@@ -265,15 +321,53 @@ describe('ribs on a worn wall (#2424)', () => {
     for (let x = 500; x < 8000; x += 750) {
       for (let z = 0; z < 2000; z += 23.7) {
         for (let y = -500; y < -100; y += 61.3) {
-          const { cut } = cutAt(x, y, z);
-          const along = cutAt(x, y, z - REACH_M).cut - cut;
-          const down = cutAt(x, y + REACH_M, z).cut - cut;
+          const { cut, cutAfter } = cutAt(x, y, z);
+          const along = cutAfter([0, 0, -REACH_M]) - cut;
+          const down = cutAfter([0, REACH_M, 0]) - cut;
           back += share(cut) / Math.hypot(1, stands * along, stands * down);
           n++;
         }
       }
     }
     assert.ok(Math.abs(back / n - 0.75) < 0.03, `a beam gets ${back / n} of it back`);
+  });
+
+  it('turn a beam by four reads of the noise, as reading it again a step away would', () => {
+    // #2447: the noise is carried a step on its own slope, not read there.
+    const reads =
+      lines('echoesWallRibs')
+        .join('\n')
+        .match(/echoesWallNoise\(/g) ?? [];
+    assert.equal(reads.length, 4, 'and every one of them is paid by each pixel of a wall');
+    assert.ok(!lines('echoesWallCut').join('\n').includes('echoesWallNoise('));
+    // The plumb wall of the test above: at the least step, which any near view
+    // takes, and where the seams start to fade. A longer step bends more.
+    for (const [reach, share] of [
+      [1.5, 0.1],
+      [WALL_RIBS.SEAM_FADE_M[0], 0.3],
+    ] as const) {
+      const stands = WALL_RIBS.STANDS_M / reach;
+      let [off, turned] = [0, 0];
+      for (let x = 500; x < 8000; x += 750) {
+        for (let z = 0; z < 2000; z += 23.7) {
+          for (let y = -500; y < -100; y += 61.3) {
+            const { cut, cutAfter } = cutAt(x, y, z);
+            const side = (along: number, down: number): Vec3 => {
+              const [a, d] = [stands * (along - cut), stands * (down - cut)];
+              const long = Math.hypot(1, a, d);
+              return [1 / long, a / long, d / long];
+            };
+            const carried = side(cutAfter([0, 0, -reach]), cutAfter([0, reach, 0]));
+            const again = side(cutAt(x, y, z - reach).cut, cutAt(x, y + reach, z).cut);
+            const degrees = (a: Vec3, b: Vec3) =>
+              (Math.acos(Math.min(1, dot(a, b))) * 180) / Math.PI;
+            off += degrees(carried, again);
+            turned += degrees([1, 0, 0], again);
+          }
+        }
+      }
+      assert.ok(off < share * turned, `${off / turned} of the ribs' turn is lost at ${reach} m`);
+    }
   });
 
   it('change the lit sum in four lines, which lay no silt on a wall and lift nothing', () => {

@@ -2498,6 +2498,38 @@ describe('what the mix is told', () => {
     }
   });
 
+  it('says when the hull the depth readout names crosses the layer, and the readout does', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const [first, second] = cannedSnapshot().units;
+      selectHull(world, first!);
+      /** The two hulls at these depths: whether the mix is told, and what the readout says. */
+      const at = (one: number, two: number) => {
+        const { crossed } = own({
+          units: [
+            { ...first!, depth: one },
+            { ...second!, depth: two },
+          ],
+        });
+        world.frame();
+        // The card gives the bare depth as well, so the readout is the longest that begins with it.
+        const metres = `${one.toLocaleString('en-US')} m`;
+        const said = textContents(world.app.stage).filter((text) => text.startsWith(metres));
+        return [crossed, said.sort((a, b) => b.length - a.length)[0]];
+      };
+      own({ units: [first!, second!] });
+      at(1050, 1050);
+      assert.deepEqual(at(1060, 1350), [false, '1,060 m'], 'the other hull is in nobody’s hand');
+      assert.deepEqual(at(1190, 1350), [false, '1,190 m · DUCT']);
+      assert.deepEqual(at(1210, 1350), [true, '1,210 m · DUCT']);
+      assert.deepEqual(at(1310, 1350), [false, '1,310 m · UNDER']);
+      assert.deepEqual(at(1190, 1350), [true, '1,190 m · DUCT'], 'and on the way up');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('says when a hull goes quiet, on the snapshot it does', async () => {
     const world = await boot();
     try {

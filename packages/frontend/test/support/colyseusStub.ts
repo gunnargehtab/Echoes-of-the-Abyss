@@ -232,6 +232,8 @@ export class StubRoom {
    * its retries: that is what lets a client let go of a link that is stalled.
    */
   readonly connection = {
+    /** A drop takes the socket down, and a retry that lands has a new one up. */
+    isOpen: true,
     close: (code?: number): void => {
       this.closes.push(code);
       if (code === CloseCode.MAY_TRY_RECONNECT) this.drop();
@@ -291,7 +293,12 @@ export class StubRoom {
     this.sent.push({ type, payload });
   }
 
-  leave(): void {
+  /**
+   * One message, and the SDK keeps no note of having sent it. With no socket up
+   * it reaches nobody, and rejects as the SDK's does while a retry is dialling.
+   */
+  async leave(): Promise<void> {
+    if (!this.connection.isOpen) throw new Error('Still in CONNECTING state.');
     this.left = true;
   }
 
@@ -415,11 +422,13 @@ export class StubRoom {
 
   /** Drop the connection, the way a lost socket would. */
   drop(): void {
+    this.connection.isOpen = false;
     for (const handler of [...this.dropHandlers]) handler(1006);
   }
 
   /** Restore a dropped room, as the SDK's automatic retry does. */
   reconnect(): void {
+    this.connection.isOpen = true;
     for (const handler of [...this.reconnectHandlers]) handler();
   }
 

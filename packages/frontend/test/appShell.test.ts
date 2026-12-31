@@ -366,7 +366,10 @@ describe('the shell: the world behind the board', () => {
   it('reopens the board on the slot left from, with focus, by every way back', async () => {
     // docs/ui-ux.md §14, "Keyboard": an entry lands on the first slot that
     // opens and takes no focus; a return lands on its slot, lit, and takes it.
-    const lit = () => view.byClass('campaign-chart-title').props.children as string;
+    const litOn = (shown: Rendered) =>
+      shown.byClass('campaign-chart-reading-lit').findByProps({ className: 'campaign-chart-title' })
+        .props.children as string;
+    const lit = () => litOn(view);
     const focused = () => view.focused()?.name ?? '';
     // The first Ledger slot, which the board titles without its campaign's name.
     const ledger = { id: 'ledger-asset-recovery', name: 'Asset Recovery' };
@@ -414,7 +417,7 @@ describe('the shell: the world behind the board', () => {
       reloadForRetry(ledger.id);
       const reopened = await shell();
       try {
-        assert.equal(reopened.byClass('campaign-chart-title').props.children, ledger.name);
+        assert.equal(litOn(reopened), ledger.name);
         assert.ok((reopened.focused()?.name ?? '').includes(ledger.name));
       } finally {
         await reopened.unmount();

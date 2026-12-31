@@ -963,6 +963,71 @@ describe('the match client: a link that stalls', () => {
   });
 });
 
+/**
+ * A seat left while the line could not say so (#2531, docs/tech-stack.md
+ * "Reconnection").
+ *
+ * The SDK forgets a leave as soon as it is sent, so its retry brings back a room
+ * the player has left like any other that dropped.
+ */
+describe('the match client: a seat left on a lost signal', () => {
+  /** Every way to have left a room that never heard it, its line down since. */
+  const LOST: Array<[string, () => Promise<{ room: StubRoom; log: HandlerLog }>]> = [
+    [
+      'while the SDK was retrying',
+      async () => {
+        const { client, room, log } = await connected({});
+        room.drop();
+        client.disconnect();
+        return { room, log };
+      },
+    ],
+    [
+      'down a line nobody had seen die',
+      async () => {
+        const { client, room, log } = await connected({});
+        client.disconnect();
+        room.left = false; // what was sent down the dead line reached nobody
+        room.drop();
+        return { room, log };
+      },
+    ],
+    [
+      'before the join was answered',
+      async () => {
+        const room = new StubRoom();
+        const net = new StubClient(room);
+        net.hang('joinOrCreate');
+        const { handlers, log } = recordingHandlers();
+        const client = clientOver(handlers, net);
+        const joining = client.connect({});
+        client.disconnect();
+        net.answerHung();
+        await joining;
+        room.left = false;
+        room.drop();
+        return { room, log };
+      },
+    ],
+  ];
+
+  it('leaves again each time the room comes back, however the leave was lost', async () => {
+    for (const [how, leave] of LOST) {
+      const { room, log } = await leave();
+      const told = log.calls.length;
+      for (const time of ['once', 'and again']) {
+        assert.equal(room.left, false, `the premise, ${how}: the room never heard it`);
+        room.reconnect();
+        assert.equal(room.left, true, `${how}, ${time}`);
+        room.left = false;
+        room.drop();
+      }
+      assert.equal(log.calls.length, told, 'a shell that has gone is not told of it');
+      assert.equal(hasStoredSession(), false, 'nor offered the seat to resume');
+    }
+  });
+});
+
 describe('the match client: what the player asks for', () => {
   it('sends each intent under the name and shape the room reads', async () => {
     for (const [name, act, expected] of ORDERS) {

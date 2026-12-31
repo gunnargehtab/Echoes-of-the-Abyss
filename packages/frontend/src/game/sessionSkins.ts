@@ -28,7 +28,9 @@ import { apronFrame, missionCells } from './worldBorder.ts';
  * TUNABLE — how much of the last frame a slice may take when frames are slow:
  * a quarter of it, between `SLICED_BAKE_BUDGET_MS` and `SLICED_BAKE_MAX_MS`.
  * A launch waits for these skins, and at 8 ms a frame a machine drawing two
- * frames a second would wait a minute for a second's work.
+ * frames a second would wait a minute for a second's work. A return waits for
+ * its region's ground the same way, and gives it the same share
+ * (`PerspectiveView.loadRegionDetail`, #2530).
  */
 export const SKIN_FRAME_SHARE = 0.25;
 
@@ -87,7 +89,7 @@ export async function bakeSessionSkins(
     SEABED_DETAIL_ON && look === 'standard'
       ? stoneSeats(mission, duneSource(region.mapId, mission))
       : [];
-  const pace = { signal, frameShare: SKIN_FRAME_SHARE };
+  const pace = { signal, frameShare: () => SKIN_FRAME_SHARE };
   const lit = litGroundSurface(mission, anisotropy);
   await shadeInSlices(
     mission,

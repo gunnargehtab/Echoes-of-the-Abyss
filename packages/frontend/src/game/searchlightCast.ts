@@ -43,12 +43,15 @@
 import {
   Color,
   DoubleSide,
+  Group,
   HalfFloatType,
+  Mesh,
   NearestFilter,
   PerspectiveCamera,
   RGFormat,
   ShaderMaterial,
   WebGLRenderTarget,
+  type Material,
   type Scene,
   type WebGLRenderer,
 } from 'three';
@@ -203,9 +206,43 @@ export class SearchlightCast {
   });
   private readonly kept = new Color();
 
-  /** Bytes the target holds, colour and depth, or 0 before a beam was thrown. */
+  /** Bytes the target holds, colour and depth, or 0 before a beam or an ask (`compile`). */
   get bytes(): number {
     return this.target === null ? 0 : this.target.width * this.target.height * 8;
+  }
+
+  /**
+   * Ask for the programs `render` draws the scene's casters with, so the driver
+   * links them off the frame (PerspectiveView `precompile`): else a match's
+   * first beam linked its own in the draw, and so did the first to lie on a prop
+   * (#2456). Into this pass's own target, through a lamp's own layers and for
+   * the scene drawn, since three keys a program by all three (highFrame.ts
+   * `compile`). three asks for the material a mesh wears and does not read a
+   * scene's override, so a model wears the pass's own for the ask.
+   */
+  compile(renderer: WebGLRenderer, scene: Scene): Set<Material> {
+    const worn = new Map<Mesh, Material | Material[]>();
+    scene.traverse((object) => {
+      if (object instanceof Mesh && object.layers.test(this.camera.layers)) {
+        worn.set(object, object.material as Material | Material[]);
+      }
+    });
+    if (worn.size === 0) return new Set();
+    // The casters alone: the scene's other materials are no lamp's to draw. They
+    // are listed under a root of the ask's own and keep their parents.
+    const casters = new Group();
+    casters.children = [...worn.keys()];
+    const drawn = (own: Material) => (own.allowOverride ? this.material : own);
+    const before = renderer.getRenderTarget();
+    renderer.setRenderTarget((this.target ??= castTarget()));
+    try {
+      for (const [mesh, own] of worn)
+        mesh.material = Array.isArray(own) ? own.map(drawn) : drawn(own);
+      return renderer.compile(casters, this.camera, scene);
+    } finally {
+      for (const [mesh, own] of worn) mesh.material = own;
+      renderer.setRenderTarget(before);
+    }
   }
 
   /**
@@ -286,7 +323,7 @@ export class SearchlightCast {
 
   /**
    * Hand the readers no shadow and let the target go: the campaign board's
-   * chart holds nothing of it, and the next match's first beam builds it again.
+   * chart holds nothing of it, and the next match's ask or first beam builds it again.
    */
   free(): void {
     this.release();
