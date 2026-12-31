@@ -76,6 +76,13 @@ export interface RegionGround {
    * solid ground and admits nothing at any depth (docs/systems-depth.md §1).
    */
   ceilingM?: number;
+  /**
+   * A room of a chapter-house, for the mix's chord (docs/audio-direction.md §9). A map that
+   * names one has the chord there and nowhere else. One that names none leaves it to how far
+   * the ground rises, which is enough for a house that stands proud of its slope (#2466).
+   * Read on a map in `PLACED_GROUND` alone, since the client holds no other map's regions.
+   */
+  chapterHouse?: true;
   /** Why this region exists, in the doc's terms. Kept with the data. */
   note?: string;
 }
@@ -2096,8 +2103,8 @@ export const THE_FIRST_GROUND: MapGround = {
   floorM: 2700,
   // One row per row of §11's table, in the document's order. Later regions
   // overwrite earlier ones, which is what lets the Fields be painted whole and
-  // the house cut into them as four roofed rooms — every one of which is a
-  // ceiling laid over water that was open a line earlier. The Axis is painted
+  // the way in and the house's three rooms cut into them — every one of the four
+  // a ceiling laid over water that was open a line earlier. The Axis is painted
   // last and clears the foot's south edge; it does not reach the rooms, which
   // stop at y = 2500. Every number a shape states is a whole 250 m cell, and a
   // cell is its region's when the shape holds its centre (#1158). Every
@@ -2136,6 +2143,7 @@ export const THE_FIRST_GROUND: MapGround = {
       biome: Biome.CoralRuins,
       floorM: 2900,
       ceilingM: 2700,
+      chapterHouse: true,
       note: "The Chord — the hall at the formation's heart. Cut structure is Coral Ruins (docs/habitats.md §8), PF 0.80 occluded. The First Chord stands here, and so does the hush",
     },
     {
@@ -2146,6 +2154,7 @@ export const THE_FIRST_GROUND: MapGround = {
       biome: Biome.CoralRuins,
       floorM: 2900,
       ceilingM: 2750,
+      chapterHouse: true,
       note: 'The Hospice — three cells off the chord. The Three. Heard from the hall for twelve minutes and never entered',
     },
     {
@@ -2156,6 +2165,7 @@ export const THE_FIRST_GROUND: MapGround = {
       biome: Biome.CoralRuins,
       floorM: 2900,
       ceilingM: 2800,
+      chapterHouse: true,
       note: 'The Sealed Room — the cut dry room, off the east end of the chord. The deepest ceiling on the map, so it is the last dive',
     },
     // The one shape on the map: a trench rather than a room, drawn widest

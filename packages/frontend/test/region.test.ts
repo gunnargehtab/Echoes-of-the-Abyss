@@ -28,7 +28,13 @@ import {
   type StubGainNode,
 } from './support/headlessAudio.ts';
 import { ROUSED_WAIT } from '../src/audio/contactVoice.ts';
-import { NOBODYS, PLACE_SOUNDS, regionOnMap, type RegionMix } from '../src/audio/region.ts';
+import {
+  NOBODYS,
+  PLACE_SOUNDS,
+  houseOnMap,
+  regionOnMap,
+  type RegionMix,
+} from '../src/audio/region.ts';
 import { INDRAUGHT, SHADOW, WORKS, earWidthHz } from '../src/audio/regionBed.ts';
 import { ALL_TIMBRES } from '../src/audio/timbre.ts';
 import { HUSH_DB, WATER_LEVEL, WaterBed, waterMixFor } from '../src/audio/waterBed.ts';
@@ -142,6 +148,25 @@ describe('a place is its sound (§9, world-map.md §3)', () => {
     assert.ok(staging > 0.2 && staging < terraces && terraces < lip, `${[staging, terraces, lip]}`);
     // The galleries are eleven kilometres off, and nothing is rendered there for nobody (§12).
     for (const { indraught } of across('attending-galleries')) assert.equal(indraught, 0);
+  });
+
+  it('knows the First’s three rooms cell by cell, and asks no other map for a house', () => {
+    // docs/mission-the-three.md §1: "The house is three rooms". §6 has their rectangles, side
+    // by side from the hospice's west wall to the sealed room's east.
+    const { cols, rows, cellM } = paintGround(PLACED_GROUND['the-first']!);
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        // Near a corner of the cell and not its middle, since an ear is anywhere in one.
+        const at = { x: col * cellM + 1, y: row * cellM + 1 };
+        const room = at.x > 1000 && at.x < 3000 && at.y > 2000 && at.y < 2500;
+        assert.equal(houseOnMap('the-first', at), room, `(${at.x}, ${at.y})`);
+      }
+    }
+    const others = [...MAP_HEADERS.map(({ id }) => id), ...MISSION_HEADERS.map((m) => m.mapId)];
+    assert.ok(others.includes('outer-formations') && others.includes('the-fifth'));
+    for (const id of [undefined, ...others.filter((id) => id !== 'the-first')]) {
+      assert.equal(houseOnMap(id, { x: 2000, y: 2250 }), undefined, `${id} names a house`);
+    }
   });
 
   it('is nobody’s where the atlas places no map', () => {

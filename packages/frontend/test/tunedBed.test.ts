@@ -87,6 +87,15 @@ describe('the Fields ring at a fifth', () => {
     // Rise on ground with no crystal in it is a slope, not a chapter-house.
     assert.equal(tunedMixFor({ crystal: 0, riseM: 400, corridor: null }).third, 0);
   });
+
+  it('asks the house and not the rise, where the map names one', () => {
+    // #2466: the First's rooms do not rise at all, and the open crystal before them does.
+    const room = tunedMixFor({ crystal: 1, riseM: 0, inHouse: true, corridor: null });
+    assert.equal(room.third, TUNED.CEILING * TUNED.THIRD_LEVEL);
+    const foot = tunedMixFor({ crystal: 1, riseM: 200, inHouse: false, corridor: null });
+    assert.equal(foot.third, 0);
+    assert.equal(foot.fifth, room.fifth, 'the canyon’s own two notes are as they were');
+  });
 });
 
 describe('a corridor written over it', () => {

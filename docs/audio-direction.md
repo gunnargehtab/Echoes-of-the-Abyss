@@ -579,7 +579,7 @@ is also what gives *goes flat* a number to be measured against.
 | --- | --- | --- | --- |
 | **Root** | 880 Hz | Bed ceiling × crystal share | Wherever crystal is within earshot |
 | **Fifth** | 1,320 Hz — 3:2 | 0.70 of the root | With it, always. This is the canyon |
-| **Third** | 1,100 Hz — 5:4 | 0.55 of the root, × rise | Where the formation stands proud of its slope |
+| **Third** | 1,100 Hz — 5:4 | 0.55 of the root, × rise | Where the formation stands proud of its slope, or in the rooms of a house the map names |
 | **Corridor** | 1,320 Hz, panned | Corridor ceiling × range | While a Standing Wave stands (§4 below) |
 
 **Register, and why it is up there.** §6 confines residue to 120–800 Hz and §10 gives 40–160 Hz to
@@ -610,6 +610,15 @@ that — the Third's Approach stands 250 m over the Fields around it, and the No
 asked. Crystal that rises by less has a part of it, and flat crystal has none. The one settlement in the game whose ambient signature is a chord
 ([mission-aptitude.md](mission-aptitude.md) §7) is therefore a fact about the ground rather than an
 authored point, which is the same choice the formations themselves were given.
+
+**A map may name its house instead, and the First does** (#2466). The Order founded deep, and the
+First does not stand proud of anything: its three rooms lie at 2,900 m, as deep as the deepest
+crystal on its map, and the open crystal before it stands 200 m higher. By the rise the house had no
+third and the Foot had most of one. So a map's regions may say which of them are a chapter-house's
+rooms, and on that map the rise is not asked. The third is whole in those rooms and silent
+everywhere else. The First's are the three [mission-the-three.md](mission-the-three.md) §1 counts:
+the Chord, the hospice and the sealed room. The Approach is the way in, and has the canyon's two
+notes and no third, so the chord comes in at the hall's own door.
 
 ### A corridor written over it, and an interval that goes flat
 
@@ -1207,7 +1216,7 @@ the size budget and loading story in [tech-stack.md](tech-stack.md), "Audio asse
 
 **Tuned water is built** (§9, "Tuned water"). The Fields have a bed with notes in it — a just
 dyad at 880 and 1,320 Hz over the world bus, a third at 1,100 where the ground rises into
-chapter-house country, and a fourth voice that is a Standing Wave's own interval placed over the
+chapter-house country or the map names a house, and a fourth voice that is a Standing Wave's own interval placed over the
 canyon's and panned to the line. It is built with the graph rather than on first crystal, so the
 whole of its cost is outside the tick. The crystal share is a 9×9 sweep of the public terrain grid
 around the ear, the same sweep the water is mixed from, and the chord's datum — the deepest crystal cell on the map — is swept once and cached until
@@ -1247,8 +1256,6 @@ gaps:
 - **The low-pass across the thermocline** (§9's table, #2527). The simulation models the layer as a
   property of a listening pair's depths rather than of a place, so there is no biome for the voicing
   table to key on, and a contact across it sounds as one on the same side does.
-- **The First's chord** (§9, #2466). A chapter-house is found by how far its ground rises, and the
-  First's does not: it stands as deep as the deepest crystal on its map.
 - **What other documents write as sounds**: the held soundings (#2465).
 
 ---

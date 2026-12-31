@@ -9,7 +9,15 @@
  * (docs/world-map.md §7.1), so the mix says no more here than the chart does.
  */
 
-import { Biome, RIFT_PLACES, WORLD_REGIONS, localToAtlas, type PlanPoint } from '@echoes/shared';
+import {
+  Biome,
+  PLACED_GROUND,
+  RIFT_PLACES,
+  WORLD_REGIONS,
+  localToAtlas,
+  shapeContains,
+  type PlanPoint,
+} from '@echoes/shared';
 
 /** How much of each a listener has round them, 0-1. */
 export interface RegionMix {
@@ -142,4 +150,21 @@ export function regionOnMap(mapId: string | undefined, at: PlanPoint, ground: Gr
     mix[as] = Math.max(mix[as], level * share * near * near * (3 - 2 * near));
   }
   return mix;
+}
+
+/**
+ * Whether `at` is in the chapter-house its map names, for the chord (`tunedBed.ts`). Undefined
+ * where the map names none, and the chord goes by how far the ground rises (§9, #2466).
+ *
+ * The room is the one that painted the cell under `at`: the last region to hold its centre, as
+ * `paintRegions` has it. So a room cut into by something else ends where the picture says it does.
+ */
+export function houseOnMap(mapId: string | undefined, at: PlanPoint): boolean | undefined {
+  const ground = mapId === undefined ? undefined : PLACED_GROUND[mapId];
+  if (ground === undefined || !ground.regions.some((region) => region.chapterHouse)) {
+    return undefined;
+  }
+  const [x, y] = [at.x, at.y].map((m) => (Math.floor(m / ground.cellM) + 0.5) * ground.cellM);
+  const painted = ground.regions.filter((region) => shapeContains(region, x!, y!)).pop();
+  return painted?.chapterHouse === true;
 }
