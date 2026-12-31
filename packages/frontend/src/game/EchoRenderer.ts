@@ -92,6 +92,7 @@ import {
   priceOf,
   PRODUCIBLE,
   productionPage,
+  PROLOGUE_SORROWGATE_HEADER,
   REFIT_KINDS,
   REFIT_STATS,
   refitTermsFor,
@@ -247,7 +248,7 @@ import {
   gunRefusal,
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
-import { heldWholly, missionLineFor, movableIn } from './movementHolds.ts';
+import { heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
 import {
   drawScopeEchoMarks,
@@ -2895,6 +2896,7 @@ export class EchoRenderer {
    * docs/mission-sorrowgate.md §8, #1594). Null in every mission without one.
    */
   private missionEars: EscortEars | null = null;
+  private atSorrowgate = false;
   /** The tenders among them the hold keeps for want of an escort: the ring that asks. */
   private missionEarsAsking: ReadonlySet<number> = new Set();
   /** What `missionMarks` and `missionEars` were built from, so an unchanged view repaints nothing. */
@@ -8140,6 +8142,7 @@ export class EchoRenderer {
    * until a revealed row names it, so nothing is drawn that was not sent.
    */
   setMissionMarkers(view: MissionView): void {
+    this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
     const open = new Set(
       view.objectives
         .filter((row) => row.status === ObjectiveStatus.Pending)
@@ -8274,6 +8277,7 @@ export class EchoRenderer {
     // greyed-out ping key over live water for the rest of the session.
     this.missionLocks = [];
     this.missionHolds = [];
+    this.atSorrowgate = false;
     this.missionStruck = [];
     this.refusal = null;
     this.units = [];
@@ -8628,7 +8632,7 @@ export class EchoRenderer {
             event.idleReason === HarvestIdleReason.NoDepot ? 'idle — no yard' : 'idle — mined out'
           );
           break;
-        case SelfEventKind.WentLoud:
+        case SelfEventKind.WentLoud: {
           // The other half of §3's sentence, which the meter's flash had been
           // carrying alone: "the meter flashes once and the contact log
           // records it". The flash says *something* crossed; the row says
@@ -8640,8 +8644,17 @@ export class EchoRenderer {
           // under a louder one never moves it, and a client-side edge detector
           // would have written one row for the fleet instead of one per hull —
           // and named whichever hull happened to be the maximum.
-          this.emitOwnForceEvent(snapshot.tick, event.unitId, 'went loud');
+          // The court's stripped scouts can only cross the red stop by diving.
+          const scoutDive =
+            this.atSorrowgate &&
+            this.units.some((u) => u.id === event.unitId && u.kind === UnitKind.LightScout);
+          this.emitOwnForceEvent(
+            snapshot.tick,
+            event.unitId,
+            scoutDive ? 'went loud — diving' : 'went loud'
+          );
           break;
+        }
         case SelfEventKind.Lost: {
           const { loss } = event;
           if (loss === undefined) break;
@@ -8668,12 +8681,16 @@ export class EchoRenderer {
     // §11's half of the Sounder's call, and as bare as the call is: no bearing, so the
     // detail column says there is none to be had, no focus, and no name for it.
     if (snapshot.sounderCall === true) {
+      // Follow the open order, not a client timer or a count of calls heard before a reconnect.
+      const holding = this.atSorrowgate && this.missionMarks.some((mark) => mark.id === 'arch');
       this.callbacks.onContactEvent({
         id: `own:${this.ownRowSeq++}`,
         tick: snapshot.tick,
         tier: ResolutionTier.Silent,
         fresh: true,
-        label: 'something is coming — get clear',
+        label: holding
+          ? 'something is coming — hold at the arch'
+          : 'something is coming — get clear',
       });
     }
 
@@ -9213,7 +9230,10 @@ export class EchoRenderer {
       tick,
       tier: ResolutionTier.Silent,
       fresh: true,
-      label: exposureRow(tier),
+      label:
+        this.atSorrowgate && tier === ResolutionTier.Track
+          ? 'they have you tracked — even quiet hulls can be heard'
+          : exposureRow(tier),
       exposure: true,
     });
   }
@@ -14699,7 +14719,10 @@ export class EchoRenderer {
             ? ' crystal'
             : '';
         words = `THROTTLE ${THROTTLE_LABEL[unit.throttle].toUpperCase()}`;
-        gloss = `cargo ${unit.cargo?.toFixed(0) ?? 0}${held}`;
+        gloss =
+          this.atSorrowgate && this.missionEars?.unitIds.includes(unit.id)
+            ? 'escort in range'
+            : `cargo ${unit.cargo?.toFixed(0) ?? 0}${held}`;
       } else {
         // What the player's own noise does to their hearing, as the strip's
         // mix word says it (§3): the same mix, so the two cannot disagree.
@@ -15044,7 +15067,8 @@ export class EchoRenderer {
     // `setSilentRunning`, `orderStop`, `orderHold` and `orderDisembark` ask
     // `holdsMovement` nothing, and a bar that hides a working key is as much a
     // silent lie as one that advertises a dead one.
-    const heldAll = this.heldSelection(this.selectedUnits());
+    const crew = this.selectedUnits();
+    const heldAll = this.heldSelection(crew);
     const transport = this.units.find((u) => this.selected.has(u.id) && u.hold !== undefined);
     if (transport !== undefined && this.selected.size === 1) {
       const state = `transport [HOLD ${transport.hold!.used}/${transport.hold!.berths}]`;
@@ -15054,20 +15078,22 @@ export class EchoRenderer {
     }
     const harvester = this.units.find((u) => this.selected.has(u.id) && u.throttle !== undefined);
     if (harvester !== undefined) {
+      const throttleKey = `${this.keyHint('throttle')} throttle`;
+      if (this.atSorrowgate) {
+        return `${rescueHint(crew, this.missionHolds, this.missionEars)}  ·  ${throttleKey}`;
+      }
       const throttle = THROTTLE_LABEL[harvester.throttle!];
       // A barge in the selection escorts rather than dredges (`handleContextOrder`'s
       // harvest branch), and the bar says so before the press (#1283).
-      const struck = this.selectedUnits().filter(dredgeStruck).length;
-      const crew = struck > 0 ? `  ·  ${struck} ${DREDGE_STRUCK_TEXT}` : '';
-      const state = `harvester [${throttle}] ${harvester.cargo?.toFixed(0) ?? 0} cargo${crew}`;
-      const throttleKey = `${this.keyHint('throttle')} throttle`;
+      const struck = crew.filter(dredgeStruck).length;
+      const crewNote = struck > 0 ? `  ·  ${struck} ${DREDGE_STRUCK_TEXT}` : '';
+      const state = `harvester [${throttle}] ${harvester.cargo?.toFixed(0) ?? 0} cargo${crewNote}`;
       if (heldAll !== null) return `${state}  ·  ${heldAll}  ·  ${throttleKey}`;
       return `${state}  ·  RMB node/move  ·  ${throttleKey}`;
     }
     // A Harvester hull with its dredge struck says so where a harvester's line
     // offers the field, before the press rather than after it (§10.5, #1283):
     // a right click on a field is a plain move for it, and it has no gun.
-    const crew = this.selectedUnits();
     if (crew.length > 0 && crew.every(dredgeStruck)) {
       const bearing = this.unlockedHints([
         `${this.keyHint('stop')} stop`,
@@ -15103,6 +15129,7 @@ export class EchoRenderer {
       `${this.selected.size} selected  ·  ` +
         this.unlockedHints([
           'RMB move (SHIFT queue)',
+          ...(this.atSorrowgate ? ['Following the floor down is a loud dive'] : []),
           'L+R drag depth',
           // The `W` handler refuses on `weapons`, so the bar asks the same.
           ['weapons', `${this.keyHint('attackMove')} attack-move`],

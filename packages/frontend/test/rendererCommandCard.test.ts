@@ -10,7 +10,9 @@ import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
+  MovementHoldReason,
   priceOf,
+  PROLOGUE_SORROWGATE_HEADER,
   StructureKind,
   structureStatsFor,
   UnitKind,
@@ -1176,6 +1178,62 @@ describe('the command card when it is offered more than it holds', () => {
         end = span.right;
       }
       assert.ok(end < card.x + card.w, 'the strip has outgrown its card at 200%');
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+describe('the Sorrowgate rescue on the hint line', () => {
+  it('teaches one joint move only for a released tender and a nearby selected scout', async () => {
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      const tender = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
+      const scout = snapshot.units.find((unit) => unit.kind === UnitKind.LightScout)!;
+      const hint = () => textSaying(world.app.stage, 'V throttle') ?? '';
+      selectHull(world, tender);
+      assert.match(hint(), /RMB node/, 'ordinary miners still get the field gesture');
+
+      const mission = (reason?: MovementHoldReason) => {
+        const held = reason === undefined ? [] : [{ unitId: tender.id, reason }];
+        world.chart.setMissionHolds(held);
+        world.chart.setMissionMarkers({
+          missionId: PROLOGUE_SORROWGATE_HEADER.id,
+          tick: snapshot.tick,
+          markers: [],
+          objectives: [],
+          locks: [],
+          sigBudget: 20,
+          debtS: 0,
+          held,
+          ...(reason === MovementHoldReason.Unreleased
+            ? {}
+            : { ears: { radiusM: 400, unitIds: [tender.id] } }),
+        });
+        world.frame(1);
+        assert.doesNotMatch(hint(), /node|cargo/);
+      };
+      mission(MovementHoldReason.Unreleased);
+      assert.match(hint(), /not released yet/);
+      mission(MovementHoldReason.Unescorted);
+      assert.match(hint(), /no ears in range.*400 m/);
+      mission();
+      assert.match(hint(), /Shift-click.*Light Scout/i);
+      assert.ok(textSaying(world.app.stage, 'escort in range'));
+      assert.equal(textSaying(world.app.stage, 'cargo 220'), null);
+      selectHull(world, scout, true);
+      assert.doesNotMatch(hint(), /together/i, 'a different scout could be providing the ears');
+
+      scout.x = tender.x + 400;
+      scout.y = tender.y;
+      world.chart.applySnapshot(snapshot);
+      world.frame(2);
+      assert.match(hint(), /RMB.*together/i);
+      mission(MovementHoldReason.Unescorted);
+      assert.match(hint(), /no ears in range/);
+      assert.match(hint(), /RMB moves free hulls/);
+      assert.doesNotMatch(hint(), /together/i);
     } finally {
       world.teardown();
     }

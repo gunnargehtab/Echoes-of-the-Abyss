@@ -73,6 +73,10 @@ const GATE = { x: 2550, y: 2750 };
 /** Where it is when the ping reaches it, and where it turns. */
 const BASIN_EAST = { x: 3250, y: 3700 };
 const BASIN_WEST = { x: 1900, y: 3700 };
+const TENDER_ONE = 'Tender One';
+const TENDER_TWO = 'Tender Two';
+const ARCH_FALL = T(10, 40);
+const FIRST_LOAD = T(11, 20);
 
 export const PROLOGUE_SORROWGATE: MissionDefinition = {
   ...PROLOGUE_SORROWGATE_HEADER,
@@ -286,17 +290,19 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
         // on the map and that is exactly why they need ears (§4, §8).
         {
           tag: 'tender-1',
+          callsign: TENDER_ONE,
           kind: UnitKind.Harvester,
           x: 2420,
           y: 2900,
           depthM: 1470,
           role: 'tender',
-          releaseTick: T(11, 20),
+          releaseTick: FIRST_LOAD,
           souls: 9,
           note: 'Tender One. Nine plateau-hands, taken off a face two parties have called theirs',
         },
         {
           tag: 'tender-2',
+          callsign: TENDER_TWO,
           kind: UnitKind.Harvester,
           x: 2680,
           y: 2900,
@@ -493,7 +499,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
    *
    * Each reading also carries a `gloss` — docs/ui-ux.md §10.5, and the decision
    * on #720 that the court's line is not rewritten and a plain line sits beside
-   * it. Five readings, five glosses: the station, the ceiling, the ceiling in
+   * it. Each reading has its own gloss: the station, the ceiling, the ceiling in
    * debt, and the two tenders. Every factual clause is re-derived from the
    * simulation rather than transcribed from the prose that describes it, which
    * is the trap #724 recorded four times over. The SIG figures are
@@ -508,13 +514,9 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
    * two tenders spawn 260 m apart against a 400 m radius, so one hull can
    * cover both and no gloss says otherwise.
    *
-   * Three of them carry the escort as well (#1585, §12). The court's lines name
-   * no hull, no order and no place, and a newcomer walking the prologue met the
-   * forty seconds after the transit with nothing open, a tender whose inspector
-   * reads `HARVESTER`, and a hold that lifted on a tender nobody had ordered. So
-   * the station's gloss names the Harvesters as the tenders — and, since #1611,
-   * says the flight is already under the arch it holds at — and each tender's
-   * puts the escort in the order itself, because `Match` drops an order given
+   * The station changes at the fall, because the next forty seconds are for
+   * moving the scouts. Each tender's gloss puts the escort in the order
+   * itself, because `Match` drops an order given
    * to a held tender (`holdsMovement`), and since #1594 one move sending both
    * holds the escort to the tender's pace (§8) where two orders left the
    * tender behind inside a minute. Each is held to
@@ -525,7 +527,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
    *
    * Each is **one sentence**, which docs/ui-ux.md §10.5 now requires and §2's
    * no-scroll rule is the reason for: this panel grows as the mission reveals
-   * rows, and the paragraph-length glosses these five started as pushed the
+   * rows, and the paragraph-length glosses these started as pushed the
    * last lock row off the bottom of the panel from T+0. What was cut was
    * colour, not fact — the SIG states a scout passes through, the ledger's
    * minute cap, what the Concourse is — and all of it is still said, in §9's
@@ -568,19 +570,31 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
     {
       id: 'station',
       text: 'The flight holds at the arch.',
-      gloss: 'Hold under the arch until it falls, then go to the two Harvester hulls: the tenders.',
+      gloss: 'Select one of your 4 Light Scouts and listen under the arch until it falls.',
       initial: ObjectiveStatus.Pending,
       markerId: 'arch',
       // The station ends when the arch does. Nothing else about the first ten
       // minutes is a task, on purpose: §10 gives them to SIG, to the array, and
       // to a contact that will not resolve.
-      predicate: { kind: 'endure', ticks: T(10, 40) },
+      predicate: { kind: 'endure', ticks: ARCH_FALL },
+      // First match wins. Retire the staging instruction once the tender has its own row.
+      states: [
+        {
+          when: { kind: 'endure', ticks: FIRST_LOAD },
+          text: 'The arch has fallen.',
+          gloss: 'The service lock is the only way north.',
+        },
+        {
+          when: { kind: 'endure', ticks: ARCH_FALL },
+          text: 'The arch has fallen.',
+          gloss: 'Move a Light Scout within 400 m of each Harvester; Tender One loads at T+11:20.',
+        },
+      ],
     },
     {
       id: 'silence',
       text: 'The flight stays under twenty.',
-      gloss:
-        'Keep every escort under SIG 20 — the reading in the orders panel’s header. Diving goes over.',
+      gloss: 'Keep scouts under SIG 20 in Orders (dives go over); the top bar includes tenders.',
       debtText: 'The flight owes the court a silence.',
       debtGloss: 'An escort dived — following the floor down is a dive. The debt pays itself off.',
       initial: ObjectiveStatus.Pending,
@@ -595,16 +609,18 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       gloss:
         'Order Tender One and an escort within 400 m to the Concourse together, through the service lock.',
       initial: ObjectiveStatus.Pending,
-      revealAtTick: T(11, 20),
+      revealAtTick: FIRST_LOAD,
       markerId: 'concourse',
       viaMarkerId: 'service-lock',
-      // Terminal, like the objective below it, because §8's table is a count
-      // and the runtime reads the count off the terminal objectives: one of the
-      // two met is "nine are out", both is "fourteen out", neither is a closed
-      // gate. A partial is a result the court reads aloud, not a soft failure
-      // and not a mission the player is asked to replay.
+      // §8 counts met rows, not arrivals in order. Either tender can get out first.
       terminal: true,
-      predicate: { kind: 'extract', role: 'tender', region: 'concourse', count: 1 },
+      predicate: {
+        kind: 'extract',
+        role: 'tender',
+        callsign: TENDER_ONE,
+        region: 'concourse',
+        count: 1,
+      },
     },
     {
       id: 'tender-two',
@@ -619,7 +635,13 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       // fourteen out, and the mission closes the moment it is — the court does
       // not keep sitting once everybody is out.
       terminal: true,
-      predicate: { kind: 'extract', role: 'tender', region: 'concourse', count: 2 },
+      predicate: {
+        kind: 'extract',
+        role: 'tender',
+        callsign: TENDER_TWO,
+        region: 'concourse',
+        count: 1,
+      },
     },
   ],
 
@@ -759,6 +781,14 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
     },
     { atTick: T(4), kind: 'move', tag: 'commune-2', x: 2220, y: 2840, note: '' },
     { atTick: T(4), kind: 'move', tag: 'commune-3', x: 2220, y: 2420, note: '' },
+    {
+      atTick: T(4),
+      kind: 'say',
+      speaker: 'Arbiter Mosk Halloran',
+      voice: 'court',
+      text: 'The court has asked for a name. If the contact log gives only a bearing, whose name can the flight sign for?',
+      note: 'Ask what a bearing proves without promising the flight has heard one.',
+    },
 
     // 06:20 — Kalliso arrives from the north-west, states her position, holds.
     //
@@ -826,12 +856,13 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
     { atTick: T(8, 20), kind: 'move', tag: 'kalliso-2', x: 960, y: 945, note: '' },
     { atTick: T(8, 35), kind: 'silent', tag: 'kalliso-2', active: true, note: '' },
 
-    // 09:00 — Drenn pings. Nobody in this chamber is wrong: the Knight causes
+    // 08:59 — Drenn's hail gets a second before the 09:00 exposure strike.
+    // Nobody in this chamber is wrong: the Knight causes
     // the disaster by being quiet and polite, the Underwriter by being
     // procedurally correct, and the court by having built its neutrality
     // directly over the thing it depends on not being disturbed (§6).
     {
-      atTick: T(9),
+      atTick: T(8, 59),
       kind: 'say',
       speaker: 'Underwriter Sela Drenn',
       voice: 'concern',
@@ -859,7 +890,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       species: FaunaSpecies.Sounder,
       spawnAt: { x: BASIN_EAST.x, y: BASIN_EAST.y, depthM: 2200 },
       driveTo: GATE,
-      untilTick: T(10, 40),
+      untilTick: ARCH_FALL,
       loud: true,
       note: 'It has been in this basin for forty-nine years and has never had a reason to move',
     },
@@ -884,14 +915,14 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
     // did not — and because a single rect would have to know where the lock is
     // and would stop agreeing with the map the first time either moved.
     {
-      atTick: T(10, 40),
+      atTick: ARCH_FALL,
       kind: 'ground',
       region: 'arch-span',
       ...SOLID,
       note: 'The arch goes. The span north of the chamber is rock, at every depth',
     },
     {
-      atTick: T(10, 40),
+      atTick: ARCH_FALL,
       kind: 'ground',
       region: 'service-lock',
       floorM: 1500,
@@ -899,13 +930,13 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       note: 'The lock holds. Roofed water, and now the only way north out of the chamber',
     },
     {
-      atTick: T(10, 40),
+      atTick: ARCH_FALL,
       kind: 'lose',
       tag: 'array',
       note: 'The array. The order does not lift with it — Halloran does not lift it, because the order is what keeps the flight quiet enough to hear anything at all',
     },
     {
-      atTick: T(10, 40),
+      atTick: ARCH_FALL,
       kind: 'lose',
       tag: 'drenn',
       // §7 — it takes whatever is large enough to be in the arch when it goes
@@ -914,10 +945,10 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       note: 'The emitter, which was standing in the middle of the exchange',
     },
     // The delegations scatter. Not one of them engages, because nothing can.
-    { atTick: T(10, 40), kind: 'move', tag: 'consortium-1', x: 3900, y: 2900, note: '' },
-    { atTick: T(10, 40), kind: 'move', tag: 'consortium-2', x: 3900, y: 2450, note: '' },
+    { atTick: ARCH_FALL, kind: 'move', tag: 'consortium-1', x: 3900, y: 2900, note: '' },
+    { atTick: ARCH_FALL, kind: 'move', tag: 'consortium-2', x: 3900, y: 2450, note: '' },
     {
-      atTick: T(10, 40),
+      atTick: ARCH_FALL,
       kind: 'move',
       tag: 'commune-1',
       x: 1150,
@@ -931,12 +962,12 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       // be added without reading what else fires at 10:40.
       note: 'The Commune withdraws onto the vein it came in over',
     },
-    { atTick: T(10, 40), kind: 'move', tag: 'commune-2', x: 1050, y: 2400, note: '' },
-    { atTick: T(10, 40), kind: 'move', tag: 'commune-3', x: 1250, y: 2300, note: '' },
-    { atTick: T(10, 40), kind: 'move', tag: 'kalliso-1', x: 1600, y: 1350, note: '' },
-    { atTick: T(10, 40), kind: 'move', tag: 'kalliso-2', x: 1680, y: 1280, note: '' },
+    { atTick: ARCH_FALL, kind: 'move', tag: 'commune-2', x: 1050, y: 2400, note: '' },
+    { atTick: ARCH_FALL, kind: 'move', tag: 'commune-3', x: 1250, y: 2300, note: '' },
+    { atTick: ARCH_FALL, kind: 'move', tag: 'kalliso-1', x: 1600, y: 1350, note: '' },
+    { atTick: ARCH_FALL, kind: 'move', tag: 'kalliso-2', x: 1680, y: 1280, note: '' },
     {
-      atTick: T(10, 40),
+      atTick: ARCH_FALL,
       kind: 'say',
       speaker: 'Warden Juno Teel',
       voice: 'plateaus',
@@ -944,7 +975,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       note: '',
     },
     {
-      atTick: T(10, 40),
+      atTick: ARCH_FALL,
       kind: 'creature',
       tag: 'sounder',
       driveTo: BASIN_WEST,
@@ -955,7 +986,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
 
     // 11:20 and 13:40 — the loads. Two, because the chamber has two ways out
     // and only one of them is wide, and after the transit the wide one is gone.
-    { atTick: T(11, 20), kind: 'release', tag: 'tender-1', note: 'Tender One is loaded' },
+    { atTick: FIRST_LOAD, kind: 'release', tag: 'tender-1', note: 'Tender One is loaded' },
     { atTick: T(13, 40), kind: 'release', tag: 'tender-2', note: 'Tender Two is loaded' },
 
     // 14:30 — the second calling voice, from the far end of the basin. SIG 100,
@@ -1016,10 +1047,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
   epilogue: {
     [MissionOutcome.Complete]:
       'Fourteen out. Nothing about this is finished, and the court has no part in the rest of it. The record is closed. The court adjourns.',
-    // Either tender may be the one that gets through, so this reading names no
-    // number: the objectives are a count ladder rather than two identities, and
-    // a court that said "nine are out" would be reading a count it had not
-    // taken (§8).
+    // The rows name the survivor; the court's one partial reading fits either (§8).
     [MissionOutcome.Partial]:
       'One tender is through. The rest are in the record. The count will be read in this chamber when there is a chamber, and until then it stands as read.',
     [MissionOutcome.Lost]:

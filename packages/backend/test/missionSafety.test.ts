@@ -116,6 +116,10 @@ function authoredStrings(): Set<string> {
     // this set is flat over the mission and would accept one that had wandered.
     if (objective.gloss !== undefined) strings.add(objective.gloss);
     if (objective.debtGloss !== undefined) strings.add(objective.debtGloss);
+    for (const state of objective.states ?? []) {
+      strings.add(state.text);
+      if (state.gloss !== undefined) strings.add(state.gloss);
+    }
     if (objective.markerId !== undefined) strings.add(objective.markerId);
     if (objective.viaMarkerId !== undefined) strings.add(objective.viaMarkerId);
   }
