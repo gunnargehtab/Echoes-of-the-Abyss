@@ -57,12 +57,19 @@ interface Doors {
   backs: number;
 }
 
-/** The board, read against a history of finished missions. */
-async function board(played: readonly string[] = []): Promise<{ view: Rendered; doors: Doors }> {
+/** The doors of a player who has not finished the prologue. */
+const prologueOnly = (missionId: string) => missionId === PROLOGUE_SORROWGATE_HEADER.id;
+
+/** The board, read against a history of finished missions, with every door open unless told. */
+async function board(
+  played: readonly string[] = [],
+  isUnlocked: (missionId: string) => boolean = () => true
+): Promise<{ view: Rendered; doors: Doors }> {
   const doors: Doors = { selected: [], records: 0, backs: 0 };
   const view = await render(
     createElement(CampaignScreen, {
       hasPlayed: (missionId: string) => played.includes(missionId),
+      isUnlocked,
       onSelect: (missionId: string) => doors.selected.push(missionId),
       onRecord: () => doors.records++,
       onBack: () => doors.backs++,
@@ -150,14 +157,15 @@ describe('the campaign board: dimmed is not unreachable', () => {
     // §14: "On the board a slot is `aria-disabled=\"true\"` and never
     // `disabled`" — focusable, announced with its reason, inert on activation.
     //
-    // Every one of the twenty-nine has a mission behind it today, so the
-    // `aria-disabled` branch itself is unreachable from here and
-    // `campaignBoard.test.ts` holds the state that would set it. What stays
-    // checkable is the half that would actually regress: a `disabled`
-    // appearing on this screen, which is one keystroke away in the JSX and
-    // would silently delete twenty-eight slots for a keyboard.
-    const { view } = await board();
+    // Read before the prologue, where twenty-eight of them do not open: a
+    // `disabled` appearing on this screen is one keystroke away in the JSX and
+    // would silently delete those twenty-eight for a keyboard.
+    const { view } = await board([], prologueOnly);
     try {
+      assert.deepEqual(
+        slots(view).map((slot) => slot.props['aria-disabled']),
+        [undefined, ...Array<boolean>(28).fill(true)]
+      );
       for (const slot of slots(view)) {
         assert.equal(
           (slot.props as { disabled?: boolean }).disabled,
@@ -196,6 +204,33 @@ describe('the campaign board: dimmed is not unreachable', () => {
         ['Available'],
         'and one played mission does not change what the others are'
       );
+    } finally {
+      await view.unmount();
+    }
+  });
+
+  it('says what opens a locked slot, to the pointer, to a key and to a reader (#2473)', async () => {
+    // §14, "The four states a slot can be in": a locked slot stays on the
+    // board and says what it waits for. Nothing it says may need a click.
+    const { view, doors } = await board([], prologueOnly);
+    try {
+      const reason = 'Locked. Finish the prologue, Sorrowgate, to open it. Any result counts.';
+      const locks = () => drawn(view).findAllByProps({ className: 'campaign-chart-lock' });
+      assert.equal(locks().length, 0, 'the prologue waits for nothing');
+
+      const [, ...locked] = slots(view);
+      for (const slot of locked) {
+        const state = slot.findByProps({ className: 'campaign-slot-state' }).props.children;
+        assert.ok(String(state).startsWith(`${reason} · `), String(state));
+        await point(view, slot, true);
+        assert.equal(words(drawn(view), 'lock'), reason, 'under the pointer');
+        await point(view, slot, false);
+        await view.act(() => (slot.props as { onClick?: () => void }).onClick?.());
+      }
+      assert.deepEqual(doors.selected, [], 'and no press opened one');
+
+      await arrow(view, 'ArrowDown');
+      assert.equal(words(drawn(view), 'lock'), reason, 'and under a key');
     } finally {
       await view.unmount();
     }
@@ -445,7 +480,12 @@ describe('the campaign board: lighting a slot moves nothing', () => {
   }
 
   it('takes the same room whichever of the twenty-nine is lit (#2529)', async () => {
-    const { view } = await board();
+    // Before the prologue and after it: a locked slot's reading says one thing more.
+    for (const isUnlocked of [undefined, prologueOnly]) await takesOneRoom(isUnlocked);
+  });
+
+  async function takesOneRoom(isUnlocked?: (missionId: string) => boolean): Promise<void> {
+    const { view } = await board([], isUnlocked);
     try {
       const rest = layout(view);
       /** Each way the screen has stood lit, by its classes: one a slot, or a light did nothing. */
@@ -501,7 +541,7 @@ describe('the campaign board: lighting a slot moves nothing', () => {
     } finally {
       await view.unmount();
     }
-  });
+  }
 
   it('keeps room in the caption for every reading, and draws only the lit one (#2529)', async () => {
     const { view } = await board();

@@ -33,6 +33,16 @@ async function shell(search = ''): Promise<Rendered> {
   return render(createElement(App));
 }
 
+/** What the match writes as the prologue ends, which is what opens the board's other doors. */
+function endPrologue(outcome = MissionOutcome.Partial): void {
+  recordMissionResult({
+    missionId: PROLOGUE_SORROWGATE_HEADER.id,
+    outcome,
+    epilogue: 'The court adjourns.',
+    objectives: [],
+  });
+}
+
 /** The heading each screen is recognisable by. */
 const TITLE = 'In the abyss, every echo is a warning.';
 
@@ -137,6 +147,7 @@ describe('the shell: the colour-vision palette off the water', () => {
     saveSettings({ palette: 'deuteranopia' });
     // A fresh page: nothing has applied the stored choice yet.
     setActivePalette('standard');
+    endPrologue();
     const view = await shell();
     try {
       await click(view, 'Campaign');
@@ -168,6 +179,52 @@ describe('the shell: the colour-vision palette off the water', () => {
     } finally {
       await view.unmount();
     }
+  });
+});
+
+/**
+ * docs/campaign.md §1's one rung, through the shell the player presses (#2473).
+ * The rule had a function and a test of its own, and no door asked it.
+ */
+describe('the shell: the prologue is finished before a faction slot opens', () => {
+  /** Press every slot of a board opened now, and say which reached a briefing. */
+  async function opened(): Promise<number[]> {
+    const reached: number[] = [];
+    for (let i = 0; i < 29; i++) {
+      const view = await shell();
+      try {
+        await click(view, 'Campaign');
+        const slot = view.allByClass('campaign-slot').at(i)!;
+        await view.act(() => (slot.props as { onClick?: () => void }).onClick?.());
+        if (view.allByClass('campaign-slot').length === 0) reached.push(i);
+      } finally {
+        await view.unmount();
+      }
+    }
+    return reached;
+  }
+  const all = Array.from({ length: 29 }, (_, i) => i);
+
+  it('opens Sorrowgate alone in a new browser profile', async () => {
+    assert.deepEqual(await opened(), [0]);
+  });
+
+  for (const outcome of [MissionOutcome.Complete, MissionOutcome.Partial, MissionOutcome.Lost]) {
+    it(`opens all of them once it has ended ${MissionOutcome[outcome]}`, async () => {
+      endPrologue(outcome);
+      assert.deepEqual(await opened(), all);
+    });
+  }
+
+  it('leaves them shut to a player who opened the prologue and came back', async () => {
+    const view = await shell();
+    try {
+      await click(view, 'Tutorial');
+      await click(view, 'Back');
+    } finally {
+      await view.unmount();
+    }
+    assert.deepEqual(await opened(), [0]);
   });
 });
 
@@ -374,6 +431,7 @@ describe('the shell: the world behind the board', () => {
     // The first Ledger slot, which the board titles without its campaign's name.
     const ledger = { id: 'ledger-asset-recovery', name: 'Asset Recovery' };
     const prologue = PROLOGUE_SORROWGATE_HEADER.name;
+    endPrologue();
     const view = await shell();
     try {
       await click(view, 'Campaign');

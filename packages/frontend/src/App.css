@@ -3426,6 +3426,7 @@ button.objectives-row .objectives-text {
    `disabled`: the slot keeps its place in the tab order and keeps announcing
    its reason, which is the whole argument of §14's "dimmed is not
    unreachable", and its focus ring is as bright as any other's. */
+.campaign-slot-locked,
 .campaign-slot-unbuilt {
   border-color: color-mix(in srgb, var(--dress-rim) 8%, transparent);
   background: rgb(255 255 255 / 2%);
@@ -3434,6 +3435,7 @@ button.objectives-row .objectives-text {
   cursor: default;
 }
 
+.campaign-slot-locked .campaign-slot-ordinal,
 .campaign-slot-unbuilt .campaign-slot-ordinal {
   color: var(--glass-off);
 }
@@ -3705,6 +3707,16 @@ button.objectives-row .objectives-text {
   font-size: 0.8rem;
   line-height: 1.4;
   color: var(--glass-tells);
+}
+
+/* What a locked slot waits for, above what it is about: the one line in the
+   caption the player can act on, so it is in the reading ink. */
+.campaign-chart-lock {
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--glass-text);
 }
 
 /* The lit slot's line, at a reading size — this is the one place it is drawn

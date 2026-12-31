@@ -143,7 +143,7 @@ describe('the depth rail', () => {
 });
 
 describe('the marks', () => {
-  const board = buildBoard(nothingPlayed);
+  const board = buildBoard(nothingPlayed, () => true);
   const marks = chartMarks(board);
 
   it('draws every slot that opens, and nothing that does not', () => {

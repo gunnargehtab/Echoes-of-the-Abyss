@@ -2452,7 +2452,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Box select, control groups, order queue | Implemented |
 | The shell — title, browse, setup, briefing, settings, credits | Implemented (§14) |
 | Mission runtime and the prologue | Implemented (#190) — one mission when it shipped, thirteen now; the campaign entry is a live door onto the board (#374) rather than the disabled placeholder it was |
-| The campaign board | Implemented (#374) — twenty-nine slots in three states, the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every unbuilt slot `aria-disabled` and announced with its teaching target. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots open is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` reads the progression record (#371, [campaign.md](campaign.md) §11) through a lookup the board is handed |
+| The campaign board | Implemented (#374) — twenty-nine slots in four states (locked since #2473), the prologue lane spanning four columns of seven, one tab stop with a roving `tabindex`, and every locked or unbuilt slot `aria-disabled` and announced with its reason. The slot titles and teaching lines are transcribed from [campaign.md](campaign.md) §1 and §4–§7; which slots have a mission is read off the shipped mission catalogue rather than written down, so a mission lights its own slot. `played` and `locked` read the progression record (#371, [campaign.md](campaign.md) §11) through two lookups the board is handed |
 | Objectives panel | Implemented (§10.5) — 288 px wide since #2182, its glass's band within that and from x 96 since the depth ladder's names took 12 px, each row a status icon and its word on a line of their own, with the counter and the countdown beside the word, over the reading and its gloss — DOM, `role="status"`, focusable rows, own-force counters only, and a silence order's own reading beside the ceiling it is held to (#623). A clock row counts down to its end, and a named marker is drawn on the chart while an open row names it (#1611) |
 | Settings persistence and per-bus volume | Implemented (§14) — `localStorage`, applied at match mount |
 | Match browser, private rooms, join by code | Implemented (#193) — a listing names the water and the seat count and nothing else; solo and missions are private |
@@ -2737,7 +2737,7 @@ appears here. The slots themselves stay the port's keys, or the board becomes fo
 
 **What a slot shows** is its number and its mission title. Each slot also *carries* one
 line, quoted from material that already exists — the teaching target from §4–§7 for a slot
-that cannot be opened, the mission's own premise for one that can — and never written for
+with no mission behind it, the mission's own premise for one that has — and never written for
 the board. Missions introduce themselves in the voice of whoever is speaking
 ([campaign.md](campaign.md) §10, "Briefings are in-register"), so a board that summarised
 twenty-nine of them in one template voice would flatten the thing the briefing exists to
@@ -2760,19 +2760,30 @@ stands in the middle of its window, so a caption that grew with a long line move
 it: under a pointer that was still, the key moved off, the next one lit and the board came back
 ([#2529](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2529)). What the room costs
 is an empty band: at 1,440 × 900 the caption stands 238 px for *Radicals*, the tallest, and ends
-41 px below the last row of slots.
+41 px below the last row of slots. Before the prologue each locked reading also says what
+opens it, and there the same caption stands 298 px and ends 101 px below.
 
-#### The three states a slot can be in
+#### The four states a slot can be in
 
 | State | When a slot is in it | Treatment |
 | --- | --- | --- |
 | **Available** | the mission exists and the runtime can launch it | A live key (§12.5, "The menus' glass"), lifted under the pointer and the focus |
 | **Played** | available, and the record says this mission has been finished | Available's treatment, plus one registration tick in the tells ink. Cyan tells you; a played mission stays playable, so its key stays live |
+| **Locked** | the mission exists, and the prologue has not been finished ([campaign.md](campaign.md) §1) | Unbuilt's greyed key, with what opens it said in the caption and in the slot's name |
 | **Unbuilt** | there is no mission behind the door | A greyed key, its words in the `off` ink, which holds 4.5:1 — a dead console still has phosphor in it — with the reason attached |
 
-**Three states, not four.** A slot with a document of record and no mission definition, and
-a slot that is still a title, a teaching target and a beat, are the same object to a player:
-a door that does not open. (Which of the twenty-eight are which is
+**Locked is the player's to undo, so it says how.** *Locked. Finish the prologue, Sorrowgate,
+to open it. Any result counts.* The caption draws it for the lit slot, above the premise, and
+every locked slot's accessible name carries it in the state's place, so hover, focus and a
+reader each explain the door without a press. It is one sentence for all twenty-eight because
+one thing opens them all. The rest of the slot is unchanged: its title, its premise and its
+ground stay on the board from the first visit. A mission finished before the prologue was, which
+a build that did not ask could leave in a history, is locked like the others, and its tick
+returns with its door.
+
+**Unbuilt is one state, not two.** A slot with a document of record and no mission
+definition, and a slot that is still a title, a teaching target and a beat, are the same
+object to a player: a door with nothing behind it. (Which of the twenty-eight are which is
 [campaign.md](campaign.md) §11's count to keep, not this section's to copy.) The difference
 between them is a fact about this repository, and §13 is where facts about this repository
 go. Putting
@@ -2780,7 +2791,7 @@ the build's filing system on a player's screen would be the confusion this game'
 [CLAUDE.md](../CLAUDE.md) target emotion rules out — dread is partial information you can
 reason about, and *specified but unbuilt* is not something a player can do anything with.
 
-**The reason line has to be true**, which is the same rule the title screen's Campaign entry
+**An unbuilt slot's reason line has to be true**, which is the same rule the title screen's Campaign entry
 already obeys with `Awaits the faction campaigns`. Each is the mission's own teaching target
 rather than one sentence repeated twenty-eight times: a board that said `Not yet built`
 twenty-eight times would read as a loading screen for a game that is not loading. That rule
@@ -2816,30 +2827,31 @@ history: the no-router rule holds, and browser back is still not a door.
 
 #### What the board reads, and what it must not decide
 
-Two of the three states are static. `available` and `unbuilt` are properties of what has
-shipped, and the board can settle both from the mission catalogue the shell already holds.
-`played` is not: it is the only thing on this screen that is a fact about the player, and
-**the record it reads now exists** ([campaign.md](campaign.md) §11).
+Whether a slot is `unbuilt` is a property of what has shipped, and the board settles it from the
+mission catalogue the shell already holds. `played` and `locked` are not: they are the two
+things on this screen that are facts about the player, and **the record they are read from now
+exists** ([campaign.md](campaign.md) §11).
 
 So the board **consumes** a progression record it does not define, and that record was
 designed to the shape specified here rather than the other way round. Where it lives was not
 this screen's ruling and was settled by the progression work: a third `localStorage` key,
 `echoes.progression`, beside the settings the commander name persists in and apart from the
 reconnection token, which stays per-tab because a seat is neither a preference nor a memory.
-The board asks it one question — has this mission ever been finished — and any of the three
-readings answers yes, because all three of them happened.
+The board asks it two questions. The first is whether this mission has ever been finished, and
+any of the three readings answers yes, because all three of them happened.
 
-The record also answers the second question the board has, which is which slots may be
-opened at all: §1's unlock rule is one rung, the prologue, and after it nothing is locked. A
-slot that is `unbuilt` is refused by not having a mission behind it, never by being locked,
-so the two are independent and the board never has to render a fourth state.
+The second is whether a slot may be opened yet: §1's unlock rule is one rung, the prologue, and
+after it nothing is locked. A slot that is `unbuilt` is refused by not having a mission behind
+it, never by being locked. This section once concluded from that that the board had no fourth
+state to render, so it never asked the second question, and a new profile could open every
+finale first ([#2473](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2473)).
 
 The board now renders all twenty-nine slots against a mission that exists. For a while it
 rendered twenty-eight, with the twenty-ninth — *Standing Wave*, the Order's second — against
 nothing, which was the state the `unbuilt` rendering was written for and had never actually
 been asked to show mixed in among live ones. What that proved is the thing worth having: the
 dimming is a property of the slot rather than of the board's emptiness, so a campaign column
-with one hole in the middle of it reads correctly without a fourth state — and when the hole
+with one hole in the middle of it reads correctly — and when the hole
 closed (#382) the slot lit itself off the catalogue, with nothing on this screen touched.
 
 #### Keyboard
