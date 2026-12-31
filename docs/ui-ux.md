@@ -1460,6 +1460,11 @@ something new, and a log role would re-announce the whole panel every time a cou
   the card, because the player never had that order. Until #2474 the close sent no kind and no
   counter, so the card read every row as a task: keeping Item Nine's secret read `OPEN`,
   telling it read `MET`, and Sorrowgate's kept silence turned from `KEPT` to `MET`.
+- **A row met for good keeps the count that met it.** A tender that reached the gate reads
+  `MET 1 of 1` after it leaves, and a band that was banked stays full after it is spent, on
+  the panel and on the result card. A recount read `MET 0 of 1` (#2474). A rule, a row read
+  at the close and a row whose reading follows the player's hulls or structures count what is
+  there now.
 - **A row says whether it decides the result.** A keystone — missed, it loses the mission
   whatever else came home — carries `CRITICAL` at the foot of its reading, and a row the
   result does not count carries `OPTIONAL`. A required row carries nothing, because it is

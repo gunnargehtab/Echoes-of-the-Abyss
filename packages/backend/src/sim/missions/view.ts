@@ -268,9 +268,25 @@ function objectiveView(
   }
   if (counts(objective)) {
     const progress = judge(objective.predicate);
+    if (metForGood(objective, view.status)) progress.done = progress.of;
     view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
   }
   return view;
+}
+
+/**
+ * Whether a met row keeps its count, because nothing after can unmeet it.
+ *
+ * Reaching the gate happened, whatever the tender does next, so a live recount
+ * would put `0 of 1` beside MET. A rule and a row read at the close are judged
+ * afresh every pass and count what is there now. So does a row with readings
+ * keyed on the player's force (`states`): its sentence says how things stand,
+ * and *One voice* beside `2 of 2` would be the same contradiction again.
+ */
+function metForGood(objective: MissionObjective, status: ObjectiveStatus): boolean {
+  if (status !== ObjectiveStatus.Met || objective.states !== undefined) return false;
+  const form = formOf(objective);
+  return form !== ObjectiveForm.Rule && form !== ObjectiveForm.Close;
 }
 
 /**

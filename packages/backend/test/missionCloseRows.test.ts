@@ -15,9 +15,11 @@ import {
   ObjectiveForm,
   ObjectiveStatus,
   SIM,
+  UnitKind,
   type EchoSnapshot,
   type ObjectiveView,
 } from '@echoes/shared';
+import { Position } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
 import {
@@ -27,6 +29,7 @@ import {
   PROLOGUE_SORROWGATE,
 } from '../src/sim/missions/index.ts';
 import type { MissionDefinition } from '../src/sim/missions/types.ts';
+import { economyFor } from '../src/sim/world.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -105,6 +108,54 @@ describe('the rows a result card lists', () => {
       false,
       'the card listed an order the player never had'
     );
+  });
+});
+
+describe('a row that is met for good keeps the count that met it', () => {
+  const THIN_WATER = MISSIONS.find((mission) => mission.id === 'seeding-thin-water')!;
+  const TRENCH = MISSIONS.find((mission) => mission.id === 'attending-trench-awakening')!;
+  const CLOSE = (mission: MissionDefinition): number =>
+    Math.max(...mission.beats.filter((beat) => beat.kind === 'resolve').map((b) => b.atTick));
+
+  /** The player's snapshot after one second of play. */
+  function second(match: Match, slot: number): EchoSnapshot {
+    let own: EchoSnapshot | undefined;
+    for (let i = 0; i < SIM.TICK_HZ; i++) own = match.update(STEP_MS)?.get(slot) ?? own;
+    assert.ok(own !== undefined);
+    return own;
+  }
+
+  it('when the tender that crossed has left the gate again', () => {
+    const match = matchFor(THIN_WATER);
+    const own = second(match, THIN_WATER.playerSlot);
+    const tender = own.units.find((unit) => unit.kind === UnitKind.Harvester)!.id;
+    const gate = THIN_WATER.regions.find((region) => region.id === 'holdfast-gate')!;
+    Position.x[tender] = gate.x + gate.widthM / 2;
+    Position.y[tender] = gate.y + gate.heightM / 2;
+    second(match, THIN_WATER.playerSlot);
+    Position.y[tender] = gate.y + gate.heightM + 1000;
+    match.world.tick = CLOSE(THIN_WATER);
+    const { card, panel } = runToClose(match, SIM.TICK_HZ);
+    assert.deepEqual(card, panel);
+    const crossing = rowOf(card, 'crossing');
+    assert.equal(crossing.status, ObjectiveStatus.Met);
+    assert.deepEqual(crossing.progress, { done: 1, of: 1 }, 'met, and nobody counted');
+    // The control: a row still open counts who is there now, and that is nobody.
+    const column = rowOf(card, 'column');
+    assert.equal(column.status, ObjectiveStatus.Pending);
+    assert.deepEqual(column.progress, { done: 0, of: 6 });
+  });
+
+  it('when the band that was banked has been spent', () => {
+    const match = matchFor(TRENCH);
+    const economy = economyFor(match.world, TRENCH.playerSlot);
+    economy.biomass = 260;
+    second(match, TRENCH.playerSlot);
+    economy.biomass = 40;
+    match.world.tick = CLOSE(TRENCH);
+    const band = rowOf(runToClose(match, SIM.TICK_HZ).card, 'the-band');
+    assert.equal(band.status, ObjectiveStatus.Met);
+    assert.deepEqual(band.progress, { done: 260, of: 260 });
   });
 });
 
