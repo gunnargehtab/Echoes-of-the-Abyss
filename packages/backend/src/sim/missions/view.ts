@@ -268,8 +268,14 @@ function objectiveView(
   }
   if (counts(objective)) {
     const progress = judge(objective.predicate);
-    if (metForGood(objective, view.status)) progress.done = progress.of;
-    view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
+    const short = metForGood(objective, view.status) && progress.done < progress.of;
+    if (short) progress.done = progress.of;
+    // A row with readings keyed on the player's force (`states`) says how things
+    // stand now, so once met it can say neither number: Standing Wave's *One
+    // voice* is wrong beside `2 of 2`, and MET is wrong beside `0 of 2`.
+    if (!short || objective.states === undefined) {
+      view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
+    }
   }
   return view;
 }
@@ -279,12 +285,10 @@ function objectiveView(
  *
  * Reaching the gate happened, whatever the tender does next, so a live recount
  * would put `0 of 1` beside MET. A rule and a row read at the close are judged
- * afresh every pass and count what is there now. So does a row with readings
- * keyed on the player's force (`states`): its sentence says how things stand,
- * and *One voice* beside `2 of 2` would be the same contradiction again.
+ * afresh every pass and count what is there now.
  */
 function metForGood(objective: MissionObjective, status: ObjectiveStatus): boolean {
-  if (status !== ObjectiveStatus.Met || objective.states !== undefined) return false;
+  if (status !== ObjectiveStatus.Met) return false;
   const form = formOf(objective);
   return form !== ObjectiveForm.Rule && form !== ObjectiveForm.Close;
 }
@@ -443,8 +447,9 @@ function counts(objective: MissionObjective): boolean {
     objective.predicate.kind === 'tolerance' ||
     // The number is the objective — docs/mission-shift-change.md §8: a quota
     // is the most countable thing a shift has, and the counter beside it is
-    // the same figure the player's own stockpile readout carries. Whatever
-    // the account: a band of Biomass (docs/mission-intake.md §8) is counted
+    // the same figure the player's own stockpile readout carries until the row
+    // is met; then it keeps the count that met it (`metForGood`). Whatever the
+    // account: a band of Biomass (docs/mission-intake.md §8) is counted
     // for the same reason a quota of Nodules is.
     objective.predicate.kind === 'deliver' ||
     // "One voice" and "two" is the whole of what the works know about the
