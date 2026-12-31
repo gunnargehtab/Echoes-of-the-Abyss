@@ -184,13 +184,6 @@ const STRUCK_S = 1;
  */
 const TOLL_HORIZON_S = 0.3;
 
-/**
- * How long the plant of a hull that has stopped holding a tone is kept out of the bed,
- * seconds. Its SIG is still the tone's on the snapshot a hold ends on, and on the next as
- * well where it was finished, and the bed would take it for full plant (§4). TUNABLE.
- */
-const TONE_LEAVES_S = 0.7;
-
 /** An enemy who goes on pinging: how soon the next is no news, and how hard it strikes — §5. TUNABLE. */
 const STILL_PINGING = { WITHIN_S: 45, LEVEL: 0.5 } as const;
 
@@ -231,8 +224,8 @@ export interface SelfAudioFrame {
   /** The tone a hull of the player's is holding, the loudest of several — §4, "A held tone". */
   tone?: ToneHeard;
   /**
-   * With `tone`, the loudest SIG of the hulls that are not holding one, for the plant to
-   * be heard at. `fleetSig` is every hull's still, and what the water and the score go by.
+   * The loudest SIG of the hulls whose SIG is no tone's, for the plant to be heard at, where
+   * that is not `fleetSig`. That is every hull's, and what the water and the score go by.
    */
   plantSig?: number;
   /**
@@ -392,9 +385,6 @@ export class SelfMixer {
   private readonly fleet = new FollowedSig();
   /** The same for the plant, which parts from it only while a hull holds a tone (§4). */
   private readonly plantOf = new FollowedSig();
-  /** What the plant was last told under a tone, and until when it stays there past one. */
-  private plantSig = 0;
-  private toneLeftBy = 0;
   /** When the crystal answers, while it is still to be placed. */
   private replyAt: number | null = null;
   /** Whether the force is being mixed as silent, and when it may next be. */
@@ -495,7 +485,10 @@ export class SelfMixer {
     else if (now < this.hushUntil) this.loudUntil = now;
     this.silent = quiet && now >= this.loudUntil;
     const mix = selfMixFor(this.fleet.sig, this.silent);
-    const plant = selfMixFor(this.plantOf.follow(this.plantHeard(frame, now), now), this.silent);
+    const plant = selfMixFor(
+      this.plantOf.follow(frame.plantSig ?? frame.fleetSig, now),
+      this.silent
+    );
     this.sink.bed(frame.tone === undefined ? plant : underTone(plant), now);
     this.tone(frame, now);
     this.sink.sour(sourMixFor(frame.sourS), now);
@@ -678,19 +671,6 @@ export class SelfMixer {
     if (!news) return;
     this.count('Storm');
     this.raise('self', now, STORM_NEWS_S);
-  }
-
-  /**
-   * The SIG the plant is heard at on this frame: the fleet's, or that of the rest of it
-   * while a hull holds a tone. For a moment after, it is not over what it was under the
-   * tone, or it would rise for the tone's own SIG (`TONE_LEAVES_S`).
-   */
-  private plantHeard({ tone, plantSig, fleetSig }: SelfAudioFrame, now: number): number {
-    if (tone !== undefined) {
-      this.toneLeftBy = now + TONE_LEAVES_S;
-      return (this.plantSig = plantSig ?? 0);
-    }
-    return now < this.toneLeftBy ? Math.min(fleetSig, this.plantSig) : fleetSig;
   }
 
   /**
@@ -917,7 +897,6 @@ export class SelfMixer {
   letGo(deciding: SelfAudioFrame | null = null, now = 0): void {
     this.fleet.sig = 0;
     this.plantOf.sig = 0;
-    this.toneLeftBy = 0;
     this.silent = false;
     this.unclaim();
     this.worldGain = 1;
@@ -949,7 +928,6 @@ export class SelfMixer {
     this.litBy.clear();
     this.fleet.sig = 0;
     this.plantOf.sig = 0;
-    this.toneLeftBy = 0;
     this.silent = false;
     this.loudUntil = 0;
     this.bareStrikeTick = -1;

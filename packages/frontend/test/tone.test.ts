@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Text } from 'pixi.js';
-import { SelfEventKind, type OwnUnit, type ToneEnd } from '@echoes/shared';
+import { SelfEventKind, type OwnUnit, type SelfEvent, type ToneEnd } from '@echoes/shared';
 import {
   HeadlessAudioContext,
   type StubGainNode,
@@ -84,16 +84,38 @@ describe('the tone (§4)', () => {
     assert.ok(falls[2]! * 4 > 1, 'and the other is heard to ring');
   });
 
+  it('goes on ringing through the ticks after, which say only that there is no tone', () => {
+    const { ctx, out } = rig();
+    const { bed, gain } = level(ctx, out);
+    bed.update(0.3, null, 1);
+    bed.update(0, 'held', 5);
+    const written = gain.writes.length;
+    for (let i = 1; i < 10; i++) bed.update(0, null, 5 + i / 5);
+    assert.equal(gain.writes.length, written);
+    assert.equal(gain.writes.at(-1)!.timeConstant, TONE.RING_S);
+  });
+
   it('is cut and comes in again where another hull holds on past a break', () => {
     const { ctx, out } = rig();
     const { bed, gain } = level(ctx, out);
     bed.update(0.3, null, 1);
     const before = gain.writes.length;
     bed.update(0.3, 'broken', 5);
-    bed.update(0.3, null, 5.2);
+    for (const at of [5.2, 5.4, 5.6]) bed.update(0.3, null, at);
     const [cut, ...back] = gain.writes.slice(before);
     assert.deepEqual([cut!.value, cut!.at], [0, 5]);
     assert.ok(back.length > 0 && back.every(({ at }) => at >= 5 + TONE.GAP_S));
+  });
+
+  it('stays gone where the other hold ends inside that gap', () => {
+    const { ctx, out } = rig();
+    const { bed, gain } = level(ctx, out);
+    bed.update(0.3, null, 1);
+    bed.update(0.3, 'broken', 5);
+    bed.update(0, 'held', 5.2);
+    for (const at of [5.4, 5.6, 5.8]) bed.update(0, null, at);
+    const { value, at } = gain.writes.at(-1)!;
+    assert.deepEqual([value, at], [0, 5]);
   });
 
   it('builds nothing on a tick, and is not rendered while nobody holds one', () => {
@@ -194,6 +216,49 @@ describe('a held tone with the mix muted (docs/ui-ux.md §5)', () => {
       assert.deepEqual([fleetSig, plantSig, tone], [80, 20, { sig: 80, share: 0.25 }]);
       send();
       assert.ok(!('tone' in heard.at(-1)!));
+      assert.equal(heard.at(-1)!.plantSig, 20);
+    } finally {
+      chart.destroy();
+    }
+  });
+
+  it('never hands it a tone’s own SIG as plant, though another hull holds on past it', async () => {
+    const { chart, heard, send } = await quietChart();
+    try {
+      const { units } = cannedSnapshot();
+      const [first, second] = units;
+      const holds = { heldS: 5, ofS: 20, sig: 80 };
+      for (const heldS of [20, 7]) {
+        for (const goesOn of [true, false]) {
+          const at = heard.length * 3;
+          const snapshot = (step: number, firstSig: number, over: object, events: object[] = []) =>
+            send(at + step, {
+              units: units.map((unit) => {
+                if (unit.id === first!.id) return { ...unit, sig: firstSig, ...over };
+                if (unit.id !== second!.id || !goesOn) return { ...unit, sig: 20 };
+                return { ...unit, sig: 80, sounding: holds };
+              }),
+              selfEvents: events as SelfEvent[],
+            });
+          const end = {
+            kind: SelfEventKind.ToneEnded,
+            unitId: first!.id,
+            tone: { heldS, ofS: 20 },
+          };
+          const from = heard.length;
+          snapshot(1, 80, { sounding: holds });
+          // Its SIG is the tone's on the snapshot it ends on, and on one more if it was held.
+          snapshot(2, 80, {}, [end]);
+          snapshot(3, heldS === 20 ? 80 : 30, {});
+          assert.deepEqual(
+            heard.slice(from).map(({ plantSig }) => plantSig),
+            [20, 20, 20],
+            `held ${heldS} s, and another ${goesOn ? 'goes on' : 'is not'}`
+          );
+          snapshot(4, 30, {});
+          assert.equal(heard.at(-1)!.plantSig, 30, 'and then its own plant is back');
+        }
+      }
     } finally {
       chart.destroy();
     }

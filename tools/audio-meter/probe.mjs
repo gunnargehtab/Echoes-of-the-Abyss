@@ -528,7 +528,7 @@ for (const [name, end] of [
   ['broken', ends(19)],
 ]) {
   add(`scene:tone-${name}`, { seconds: 8 }, (_, i) => ({
-    self: i < 15 ? holding(80, (85 + i) / 100) : i === 15 ? { fleetSig: 80, ...end } : {},
+    self: i < 15 ? holding(80, (85 + i) / 100) : i === 15 ? { fleetSig: 80, plantSig: 5, ...end } : {},
   }));
 }
 /** And a strike under the loudest of them, which has to be the louder (§12). */

@@ -100,6 +100,7 @@ export class ToneBed {
   private readonly way: GainNode;
   private readonly sources: AudioScheduledSourceNode[] = [];
   private given = 1;
+  private sounding = false;
   /** When it may come in again after a cut. */
   private backAt = 0;
   private stopped = false;
@@ -135,18 +136,22 @@ export class ToneBed {
    * Aim the tone at `gain`. One that stops is cut off unless it was held to its end: a
    * hull lost while it held is cut off too. Where another hull holds on past a break, the
    * tone is cut and comes in again, or nobody would hear that one of them had failed.
+   *
+   * It is stopped once. Every tick after says there is no tone and not how the last one
+   * ended, and taken for a new stop it would cut a ring off 0.2 s into it.
    */
   update(gain: number, stop: ToneStop, now: number): void {
     if (this.stopped) return;
-    if (gain === 0) {
+    if (this.sounding && (gain === 0 || stop === 'broken')) {
       this.out.aim(0, now, stop === 'held' ? TONE.RING_S : TONE.CUT_S);
-      return;
+      this.sounding = false;
+      this.backAt = stop === 'broken' ? now + TONE.GAP_S : now;
     }
-    if (stop === 'broken') {
-      this.out.aim(0, now, TONE.CUT_S);
-      this.backAt = now + TONE.GAP_S;
-    }
-    this.out.aim(gain, Math.max(now, this.backAt), TONE.IN_S);
+    // On the first tick past the gap, and never set down ahead: a hold that ended inside
+    // the gap would leave the tone to come back with nobody holding it.
+    if (gain === 0 || now < this.backAt) return;
+    this.sounding = true;
+    this.out.aim(gain, now, TONE.IN_S);
   }
 
   giveWay(gain: number, now: number): void {

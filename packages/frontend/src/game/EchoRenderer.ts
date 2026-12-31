@@ -2715,6 +2715,12 @@ export class EchoRenderer {
    */
   private boundSig: BoundSig | null = null;
   private fleetSilent = false;
+  /**
+   * The last tick on which a hull's SIG may still be that of a tone it has stopped holding.
+   * It is on the snapshot the hold ends on, and on the next as well where it was finished,
+   * and the bed would take it for full plant (docs/audio-direction.md §4).
+   */
+  private readonly toneSigUntil = new Map<number, number>();
   /** What the rest of the map currently holds on the player, server-sent. */
   private exposure: ExposureReport = { tier: ResolutionTier.Silent, trackedCount: 0 };
   /**
@@ -8338,6 +8344,7 @@ export class EchoRenderer {
     this.jellies = [];
     this.peakSig = 0;
     this.boundSig = null;
+    this.toneSigUntil.clear();
     this.fleetSilent = false;
     this.exposure = { tier: ResolutionTier.Silent, trackedCount: 0 };
     this.loggedTier = ResolutionTier.Silent;
@@ -8674,6 +8681,7 @@ export class EchoRenderer {
         }
         case SelfEventKind.ToneEnded: {
           const { tone } = event;
+          this.toneSigUntil.set(event.unitId, snapshot.tick + SIM.TICK_HZ / SIM.ECHO_HZ);
           // One that breaks as it begins is a hull passing a mark, and no news.
           if (tone === undefined || tone.heldS < 1) break;
           const { ofS } = tone;
@@ -8794,8 +8802,11 @@ export class EchoRenderer {
     let plantSig = 0;
     for (const unit of this.units) {
       if (unit.sig > fleetSig) fleetSig = unit.sig;
-      if (unit.sounding === undefined) plantSig = Math.max(plantSig, unit.sig);
-      else {
+      if (unit.sounding === undefined) {
+        if ((this.toneSigUntil.get(unit.id) ?? -1) < snapshot.tick) {
+          plantSig = Math.max(plantSig, unit.sig);
+        }
+      } else {
         const { heldS, ofS, sig } = unit.sounding;
         const held = { sig, share: heldS / ofS };
         if (toneGainFor(held) > toneGainFor(tone)) tone = held;
@@ -8828,7 +8839,8 @@ export class EchoRenderer {
       tick: snapshot.tick,
       fleetSig,
       silentRunning: allSilent,
-      ...(tone === undefined ? {} : { tone, plantSig }),
+      plantSig,
+      ...(tone === undefined ? {} : { tone }),
       quieted,
       sourS: worstSour,
       events: snapshot.selfEvents.map((event) => {

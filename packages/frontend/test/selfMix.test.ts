@@ -1656,18 +1656,17 @@ describe('a held tone in the plant’s place (§4, #2465)', () => {
     assert.equal(worldGains.at(-1), selfMixFor(80, false).worldGain, 'and it deafens as 80 does');
   });
 
-  it('never plays the tone’s own SIG as plant, before, during or after it', () => {
-    for (const end of [ended(20), ended(7)]) {
-      const { send, beds } = play();
-      send({ fleetSig: 28 }, 20);
-      send({ fleetSig: 80, tone: tone(0.5), plantSig: 22 }, 20);
-      // The snapshot it ends on still reads the tone's SIG, and one after a finished one does.
-      send({ fleetSig: 80, events: [end] });
-      send({ fleetSig: 80 });
-      send({ fleetSig: 28 }, 30);
-      const loudest = Math.max(...beds.map(({ selfGain }) => selfGain));
-      assert.equal(loudest, selfMixFor(28, false).selfGain, `held ${end.tone!.heldS} s`);
-    }
+  it('goes on with the plant it is told of once the tone has stopped', () => {
+    // The hull's own SIG is the tone's for a snapshot or two more. `tone.test.ts` holds the
+    // chart to leaving it out, and this the mix to going by what the chart says.
+    const { send, beds } = play();
+    send({ fleetSig: 28 }, 20);
+    send({ fleetSig: 80, tone: tone(0.5), plantSig: 22 }, 20);
+    send({ fleetSig: 80, plantSig: 22, events: [ended(20)] });
+    send({ fleetSig: 80, plantSig: 22 });
+    send({ fleetSig: 28 }, 30);
+    const loudest = Math.max(...beds.map(({ selfGain }) => selfGain));
+    assert.equal(loudest, selfMixFor(28, false).selfGain);
   });
 
   it('is louder as the hold goes on and as the SIG is higher, and gone when nobody holds', () => {
