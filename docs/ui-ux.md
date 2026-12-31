@@ -1448,6 +1448,14 @@ something new, and a log role would re-announce the whole panel every time a cou
   how Sorrowgate's silence order read *met* twenty-one seconds in, and how thirteen missions
   greeted a spent classification budget with the colour of a success. The server sends the
   kind as a code (`ObjectiveForm`) read off the literal's own shape, and the shell words it.
+- **The result card lists the rows the panel last showed.** Each row stands as it did on the
+  tick that decided the mission: the same reading, status word and counter. So Item Nine's
+  choice reads `RECORD` with its seconds whichever way the chair went, `0 of 2 s` or
+  `2 of 2 s`, and a silence order that held reads `KEPT`. Only a row read at the close
+  changes its word there, to `MET` if it was. A row the mission had not given yet is not on
+  the card, because the player never had that order. Until #2474 the close sent no kind and no
+  counter, so the card read every row as a task: keeping Item Nine's secret read `OPEN`,
+  telling it read `MET`, and Sorrowgate's kept silence turned from `KEPT` to `MET`.
 - **A row says whether it decides the result.** A keystone — missed, it loses the mission
   whatever else came home — carries `CRITICAL` at the foot of its reading, and a row the
   result does not count carries `OPTIONAL`. A required row carries nothing, because it is

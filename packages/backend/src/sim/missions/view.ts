@@ -108,16 +108,38 @@ export interface MissionState {
 
 const NO_IDS: ReadonlySet<number> = new Set<number>();
 
+/** The objectives the player has been given by this tick (types.ts, `revealAtTick`). */
+function revealed(definition: MissionDefinition, own: EchoSnapshot): MissionObjective[] {
+  return definition.objectives.filter(
+    ({ revealAtTick }) => revealAtTick === undefined || own.tick >= revealAtTick
+  );
+}
+
+/**
+ * The rows as the player reads them on this tick.
+ *
+ * One function for the orders panel and for the result card's copy of it, so a
+ * row cannot change its kind, its counter or its sentence between the two
+ * (docs/ui-ux.md §10.5, #2474).
+ */
+export function objectiveViews(
+  definition: MissionDefinition,
+  state: MissionState,
+  own: EchoSnapshot
+): ObjectiveView[] {
+  return revealed(definition, own).map((objective) =>
+    objectiveView(definition, objective, state, own)
+  );
+}
+
 export function projectMissionView(
   definition: MissionDefinition,
   state: MissionState,
   own: EchoSnapshot
 ): MissionView {
-  const objectives: ObjectiveView[] = [];
+  const objectives = objectiveViews(definition, state, own);
   const named = new Set<string>();
-  for (const objective of definition.objectives) {
-    if (objective.revealAtTick !== undefined && own.tick < objective.revealAtTick) continue;
-    objectives.push(objectiveView(definition, objective, state, own));
+  for (const objective of revealed(definition, own)) {
     if (objective.markerId !== undefined) named.add(objective.markerId);
     if (objective.viaMarkerId !== undefined) named.add(objective.viaMarkerId);
   }

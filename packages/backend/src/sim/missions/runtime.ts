@@ -84,7 +84,7 @@ import {
 import { postureStopsWork } from '../systems/work.ts';
 import { accrueSounding, soundingHolds } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
-import { projectMissionView, type MissionState } from './view.ts';
+import { objectiveViews, projectMissionView, type MissionState } from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
@@ -848,7 +848,7 @@ export class MissionRuntime {
     this.fireConditionalBeats(world, sink, own);
     this.applyHeadcount(world, own);
     this.deriveObjectives(world, own);
-    if (this.resolveRequested) this.resolve();
+    if (this.resolveRequested) this.resolve(own);
     this.rebuildView(own);
 
     const cost = performance.now() - started;
@@ -2472,7 +2472,7 @@ export class MissionRuntime {
       terminal.length > 0 &&
       terminal.every((o) => this.statuses.get(o.id) === ObjectiveStatus.Met)
     ) {
-      this.resolve();
+      this.resolve(own);
     }
   }
 
@@ -2483,9 +2483,13 @@ export class MissionRuntime {
    * (docs/mission-sorrowgate.md §8) — it is not a soft failure and the player
    * is not asked to replay it.
    */
-  private resolve(): void {
+  private resolve(own: EchoSnapshot): void {
     if (this.resolution !== null) return;
-    const objectives = this.viewObjectives();
+    // The panel's own rows, off the snapshot this pass's view is built from. The
+    // close wrote rows of its own until #2474, with no kind and no counter on
+    // them, and the card reads a row with no kind as a task: Item Nine's
+    // ungraded choice came out OPEN or MET.
+    const objectives = objectiveViews(this.definition, this.state(), own);
     const counted = this.definition.objectives.filter((o) => o.terminal === true);
     const met = counted.filter((o) => this.statuses.get(o.id) === ObjectiveStatus.Met).length;
     // An unmet keystone reads the whole count as Lost, whatever else came
@@ -2629,15 +2633,6 @@ export class MissionRuntime {
     const ability = this.abilityView();
     if (ability !== undefined) state.ability = ability;
     return state;
-  }
-
-  private viewObjectives(): ObjectiveView[] {
-    return this.definition.objectives.map((objective) => ({
-      id: objective.id,
-      text: objective.text,
-      status: this.statuses.get(objective.id) ?? objective.initial,
-      ...(objective.markerId === undefined ? {} : { markerId: objective.markerId }),
-    }));
   }
 
   // --- Entity bookkeeping --------------------------------------------------
