@@ -910,9 +910,9 @@ export class SelfMixer {
    * The fleet is no longer being described: nothing of its own is sounding, and
    * its noise is no longer in the player's ears (§3, "A picture that stops").
    *
-   * `deciding` is the snapshot that decided a mission, which nothing of is voiced but the
-   * reply to a tone finished on it. That is placed at once and claims nothing, because no
-   * tick follows to place it nearer the time or to give the claim back.
+   * `deciding` is the snapshot that decided a mission. Nothing of it is voiced but the reply
+   * to a tone finished on it. That is placed at once and claims nothing, because no tick
+   * follows to place it nearer the time or to give the claim back.
    */
   letGo(deciding: SelfAudioFrame | null = null, now = 0): void {
     this.fleet.sig = 0;
