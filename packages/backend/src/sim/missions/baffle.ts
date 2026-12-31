@@ -378,7 +378,7 @@ export const LEDGER_BAFFLE: MissionDefinition = {
       },
       text: 'Bring the column out of what the corridor costs. The exchange is entered either way.',
       gloss:
-        'Send your Cruiser and both Corvettes ahead with ENGAGE (a plain move never fires back); have all 3 in the Deep Yard before the plant, which ends the mission.',
+        'Send your Cruiser and both Corvettes by ENGAGE, a station at a time (a plain move never fires back), to the Deep Yard before the plant, which ends the mission.',
       initial: ObjectiveStatus.Pending,
       markerId: 'yard',
       // The writ counts the column at the berth: a straggler mid-trench when

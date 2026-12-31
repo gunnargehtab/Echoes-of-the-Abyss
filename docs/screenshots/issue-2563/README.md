@@ -11,7 +11,8 @@ Scripted Chromium, 1280 × 720, master 0 %, 31 December 2026. The frames before 
 the prologue, Asset Recovery and Shift Change were earned again from Title, to the state
 [Shift Change](../issue-2553/README.md) left. No debug camera, save edits or privileged
 orders. A session-only clock held the server between decisions and ran waits faster. Every
-simulation step still ran, and the first fights ran at normal speed. Times are mission times.
+simulation step still ran. Before the fix the first fights ran at normal speed; the replays below
+ran theirs at 3× to 5×. Times are mission times.
 This is an automated playthrough, not a human playtest.
 
 ## Before the script
@@ -30,8 +31,8 @@ This is an automated playthrough, not a human playtest.
 
 `packages/backend` agrees on seeds 7, 41 and 755187885. A plain move into the first lay-by loses
 the Cruiser and the plant, and at some clicks a Corvette too. ENGAGE there loses nobody. A hull
-under way does not fire back. No document said that; it is
-[a rule](../../systems-combat.md#4-guns--the-floor) now, and the mission says it.
+under way does not fire back. Only four mission documents said that. It is
+[a rule](../../systems-combat.md#4-guns--the-floor) now, and this mission says it.
 
 ## What changed
 
@@ -46,7 +47,8 @@ Words, the chart, and what one click means. No hull, gun, clock, beat or detecti
   [A click there](yardafter.jpg) moved all four hulls, and nobody fired at it.
 - A held plant says whether its [route goes on](heldroute.jpg) or the
   [order must be given again](heldnoroute.jpg).
-- The column's order says the plant's arrival ends the mission.
+- The column's order says the plant's arrival ends the mission. Since these frames it also says
+  *a station at a time* (below).
 
 Tolerance had the same trap on two markers. They are named too. That mission is not played yet.
 
@@ -61,10 +63,15 @@ through a reload, and Exposure's briefing opened.
 second watch alive. I stopped them after 3 s. The plant and a Corvette were gone 6 s later. The
 hint had said *no return fire*.
 
-Two things still take care. A hurt Corvette outruns the Cruiser on ENGAGE and can die alone at the
-second watch (seed `1809166703`). And a plant sent in beside its last escort can cross the line
-first, by 77 m on seed `3893332225`: the column is then entered at cost with nobody lost. The order
-warns of that one now. Neither the count nor the fight was changed.
+**In one order**, the escorts by ENGAGE straight to the yard. `packages/backend` lost both Corvettes
+at all 18 mixes of start time, click and depth tried, and the seed changes nothing. They reach the
+second watch 1,450 m ahead of the Cruiser. Seed `1809166703` showed one of them in play. Station by
+station the first ring cost nobody, and the second kept all three about half the time. So the order
+now says *a station at a time*.
+
+A plant sent in beside its last escort can still cross the line first, by 77 m on seed
+`3893332225`. The column is then entered at cost with nobody lost. The order warns of that. Neither
+the count nor the fight was changed.
 
 ## What still needs ears
 

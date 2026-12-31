@@ -219,6 +219,10 @@ Corvette as well. The same escorts on an attack-move clear that watch and lose n
 panel and the hint bar both say so, and send the plant after them. Nothing about the fight was
 changed to teach it.
 
+They go a station at a time. Sent to the yard in one order, the Corvettes come to the second watch
+some 1,450 m ahead of the Cruiser, and both are lost, every time it was tried. So the column's row
+says *a station at a time*, as the briefing does.
+
 **The berth closes the writ.** The mission ends the moment the plant is in the yard, and the column
 is counted then, so a hull still in the trench is not in it. The column's row says that too.
 
@@ -457,7 +461,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-plant` past the south station | Behind your escorts, bring the plant Harvester to the Deep Yard by T+20:00, with one of them within 450 m. |
 | `the-plant` failed | The plant or its last escort is lost; relief cannot reach the Deep Yard before the writ closes at T+20:00. |
 | `the-column` failed | The whole escort cannot reach the Deep Yard: at least 1 of the 3 hulls is lost. |
-| `the-column` | Send your Cruiser and both Corvettes ahead with ENGAGE (a plain move never fires back); have all 3 in the Deep Yard before the plant, which ends the mission. |
+| `the-column` | Send your Cruiser and both Corvettes by ENGAGE, a station at a time (a plain move never fires back), to the Deep Yard before the plant, which ends the mission. |
 
 ---
 

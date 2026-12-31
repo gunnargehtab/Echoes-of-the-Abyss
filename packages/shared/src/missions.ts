@@ -603,7 +603,7 @@ export const LEDGER_BAFFLE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Send your Cruiser and both Corvettes ahead with ENGAGE (a plain move never fires back); have all 3 in the Deep Yard before the plant, which ends the mission.',
+        'Send your Cruiser and both Corvettes by ENGAGE, a station at a time (a plain move never fires back), to the Deep Yard before the plant, which ends the mission.',
       weight: ObjectiveWeight.Optional,
     },
   ],
