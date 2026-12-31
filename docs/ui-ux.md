@@ -720,9 +720,9 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Hold `Alt` | Ping-cost preview rings, and what the click under the cursor would cost (§8) |
 
 **A turn of the view says how to stop it** (#2477). A quick right drag let go while moving
-coasts on, by up to half a turn more, and a player who meant to stop there had nothing on screen saying
-that a pause first prevents it. So while an orbit is held, and while the view it let go still turns, the hint
-line reads `Pause before releasing to stop · Home restores north and floor` in place of what the
+coasts on, by just over half a turn at most, and a player who meant to stop there had nothing on
+screen saying that a pause first prevents it. So while an orbit is held, and while the view it let
+go still turns, the hint line reads `Pause before releasing to stop · Home restores north and floor` in place of what the
 selection can do. A refusal and an armed order's prompt still come first (§2), since each is about
 an order. The line stays through the coast because a flick is over before it can be read. Under
 reduced motion, and in the study's flight, nothing coasts, and it opens `Stops when you let go`.
@@ -833,7 +833,7 @@ the press's modifiers. What the click asked for is drawn where it asked (§12): 
 acknowledges it closes on the point at its depth, with a plumb line to the ground below it.
 
 **A right click on the console gives no order** (#2375), with `Shift` or `Ctrl` or without: not
-on a card, not on `MENU`, not on the space between the cards and not on the scope. An order to
+on a card, not on `MENU` or Home's key, not on the space between the cards and not on the scope. An order to
 the water behind them is one nobody aimed. The water beside `MENU` is the player's (§2) and
 takes the order. On the scope a click is the left button's, and moves the view: a place there
 has no depth to give a move, and a move reads its depth off the click. The press decides, so one

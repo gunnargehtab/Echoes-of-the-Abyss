@@ -2430,7 +2430,7 @@ export class EchoRenderer {
   private orbiting = false;
   /** Last frame's button layout, hit-tested by pressBarButton. */
   private barButtons: BarButton[] = [];
-  /** Home's key beside the scope (`homeKey`), hit-tested with them. */
+  /** Home's key beside the scope (`drawHomeKey`), hit-tested with them. */
   private scopeButtons: BarButton[] = [];
   private activeTab: CommandTab = 'build';
   /**
@@ -2444,6 +2444,8 @@ export class EchoRenderer {
   /** Sonar scope. Terrain cached; overlay redrawn per frame. */
   private readonly minimapTerrainG = new Graphics();
   private readonly minimapOverlayG = new Graphics();
+  /** Home's needle: a layer of its own, since all the overlay's ink stays inside the scope (#1086). */
+  private readonly homeKeyG = new Graphics();
   private minimapCachedSize = 0;
   /**
    * The study's section scope beside it (#1753): the slice's ground and
@@ -3292,6 +3294,7 @@ export class EchoRenderer {
       this.ribbonGraphics,
       this.minimapTerrainG,
       this.minimapOverlayG,
+      this.homeKeyG,
       this.sectionTerrainG,
       this.sectionG,
       this.infoGraphics,
@@ -13666,6 +13669,7 @@ export class EchoRenderer {
    * chart data every commander holds (docs/art-direction.md "HUD Layout").
    */
   private drawMinimap(): void {
+    this.drawHomeKey();
     const { x, y, size } = this.minimapRect();
     const terrain = this.terrain;
     const k = this.minimapScale(size);
@@ -13714,7 +13718,6 @@ export class EchoRenderer {
     const og = this.minimapOverlayG;
     og.clear();
     og.position.set(x, y);
-    this.drawHomeKey(og, x, y);
     for (const label of this.scopeRingLabels) label.visible = false;
     if (terrain === null || k <= 0) return;
 
@@ -13920,11 +13923,12 @@ export class EchoRenderer {
   /**
    * Home's key (docs/ui-ux.md §5, #2477): a needle that points where north is in
    * the view, so it shows what a press puts right. It is the `Home` key's own
-   * verb for a hand on the mouse, and orders nothing. Drawn with the scope's
-   * overlay, whose origin is `x`, `y`, since it turns with the camera. None on
-   * the plate VI card, whose square block leaves no corner for it.
+   * verb for a hand on the mouse, and orders nothing. Drawn each frame, since it
+   * turns with the camera. None on the plate VI card, whose square block leaves
+   * no corner for it.
    */
-  private drawHomeKey(og: Graphics, x: number, y: number): void {
+  private drawHomeKey(): void {
+    const g = this.homeKeyG.clear();
     if (this.scopeDisc() === null || this.conn === null) {
       this.scopeButtons = [];
       return;
@@ -13940,8 +13944,8 @@ export class EchoRenderer {
         action: () => this.homeCamera(),
       },
     ];
-    const cx = face.x + face.w / 2 - x;
-    const cy = face.y + face.h / 2 - y;
+    const cx = face.x + face.w / 2;
+    const cy = face.y + face.h / 2;
     // Clockwise from up the screen: with the eye turned east of its focus the
     // view looks west, and north is to the right.
     const north = this.conn.headingRad;
@@ -13955,8 +13959,8 @@ export class EchoRenderer {
       cx + uy * wide,
       cy - ux * wide,
     ];
-    og.poly(half(long)).fill({ color: CHROME.text });
-    og.poly(half(-long)).stroke({ width: 1, color: CHROME.textDim });
+    g.poly(half(long)).fill({ color: CHROME.text });
+    g.poly(half(-long)).stroke({ width: 1, color: CHROME.textDim });
   }
 
   // --- The study's vertical command instruments (#1753) ----------------------

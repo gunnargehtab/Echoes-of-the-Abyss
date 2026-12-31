@@ -27,6 +27,7 @@ import {
 } from '@echoes/shared';
 import { FOCUS_STEP_M, HOME_DOLLY_M, HOME_PITCH_DEG } from '../src/game/PerspectiveView.ts';
 import { depthToWorldY } from '../src/game/perspectiveTerrain.ts';
+import { homeKeyBox } from '../src/game/consoleLayout.ts';
 import { swayAt } from '../src/game/cameraSway.ts';
 import type { MovePreviewReading } from '../src/game/movePreview.ts';
 import { dispatchWindow, fireResizeObservers, textContents } from './support/headless.ts';
@@ -1622,6 +1623,39 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
       } finally {
         world.teardown();
       }
+    }
+  });
+
+  it('points the needle in Home’s key at the north of the view', async () => {
+    // docs/ui-ux.md §5 (#2477): with the eye turned east of its focus, the view looks west.
+    const world = await boot();
+    const chart = world.chart as unknown as {
+      homeKeyG: Graphics;
+      consoleBlocks(): Parameters<typeof homeKeyBox>[0];
+    };
+    try {
+      for (const [yawDeg, x, y] of [
+        [0, 0, -1],
+        [90, 1, 0],
+        [180, 0, 1],
+        [270, -1, 0],
+      ] as const) {
+        world.conn.setFrame({ ...world.conn.frame, yawDeg });
+        world.frame();
+        const { face } = homeKeyBox(chart.consoleBlocks());
+        const [mx, my] = [face.x + face.w / 2, face.y + face.h / 2];
+        const filled = chart.homeKeyG.context.instructions.find((each) => each.action === 'fill');
+        assert.ok(filled !== undefined);
+        const { bounds } = (filled.data as { path: GraphicsPath }).path;
+        // The filled half reaches from the middle to its tip, and no farther the other way.
+        const tip = [(bounds.minX + bounds.maxX) / 2 - mx, (bounds.minY + bounds.maxY) / 2 - my];
+        assert.ok(tip[0]! * x + tip[1]! * y > 3, `${yawDeg}°: ${tip}`);
+        const drawn = chart.homeKeyG.getLocalBounds();
+        assert.ok(drawn.left > face.x && drawn.right < face.x + face.w, `${yawDeg}°`);
+        assert.ok(drawn.top > face.y && drawn.bottom < face.y + face.h, `${yawDeg}°`);
+      }
+    } finally {
+      world.teardown();
     }
   });
 
