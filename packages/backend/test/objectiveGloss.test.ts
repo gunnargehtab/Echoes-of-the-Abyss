@@ -170,6 +170,9 @@ describe('the gloss beside a mission’s own reading', () => {
       const strings = new Set<string>();
       if (objective.gloss !== undefined) strings.add(objective.gloss);
       if (objective.debtGloss !== undefined) strings.add(objective.debtGloss);
+      for (const state of objective.states ?? []) {
+        if (state.gloss !== undefined) strings.add(state.gloss);
+      }
       authored.set(objective.id, strings);
     }
     const seen = new Set<string>();

@@ -19,7 +19,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   Faction,
+  ObjectiveStatus,
   PERSISTENCE,
+  PROLOGUE_SORROWGATE_HEADER,
   ResolutionTier,
   SelfEventKind,
   SIM,
@@ -352,6 +354,48 @@ describe('the ping row, with one bearing per ping (#1290)', () => {
 });
 
 describe("the Sounder's call, for a player with the sound off (#2231)", () => {
+  it('keeps the flight at the arch for the first call but warns it away on the return', async () => {
+    const world = await boot();
+    try {
+      const station = (status: ObjectiveStatus) =>
+        world.chart.setMissionMarkers({
+          missionId: PROLOGUE_SORROWGATE_HEADER.id,
+          tick: 0,
+          objectives: [{ id: 'station', text: 'Hold', markerId: 'arch', status }],
+          markers: [
+            { id: 'arch', name: 'The arch', label: 'The arch', x: 1000, y: 1000, radiusM: 350 },
+          ],
+          locks: [],
+          held: [],
+          sigBudget: 20,
+          debtS: 0,
+        });
+      station(ObjectiveStatus.Pending);
+      for (let step = 1; step <= SETTLE_STEPS + 1; step++) {
+        world.send(step, { exposure: exposureAt(ResolutionTier.Track) });
+      }
+      assert.match(world.rows[0]!.label, /tracked.*quiet/);
+      world.send(SETTLE_STEPS + 2, {
+        selfEvents: [{ kind: SelfEventKind.WentLoud, unitId: 12 }],
+      });
+      assert.match(world.rows[1]!.label, /Light Scout went loud.*diving/);
+      world.rows.length = 0;
+      world.send(SETTLE_STEPS + 3, { sounderCall: true });
+      station(ObjectiveStatus.Met);
+      world.send(SETTLE_STEPS + 4, { sounderCall: true });
+      assert.deepEqual(labels(world.rows), [
+        'something is coming — hold at the arch',
+        'something is coming — get clear',
+      ]);
+      for (const row of world.rows) {
+        assert.equal(row.focusX, undefined);
+        assert.deepEqual(detail(row), ['bearing unknown']);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('writes one row, which says what to do and gives nothing away', async () => {
     const world = await boot();
     try {

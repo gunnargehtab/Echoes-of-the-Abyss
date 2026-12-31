@@ -1203,10 +1203,15 @@ describe('the objectives', () => {
       for (const objective of mission.objectives) {
         const predicate = objective.predicate;
         if (predicate.kind !== 'extract' && predicate.kind !== 'survive') continue;
+        const callsign = predicate.kind === 'extract' ? predicate.callsign : undefined;
         const inRole = mission.parties
           .filter((party) => party.slot === mission.playerSlot)
           .flatMap((party) => party.units)
-          .filter((unit) => unit.role === predicate.role).length;
+          .filter(
+            (unit) =>
+              unit.role === predicate.role &&
+              (callsign === undefined || callsignOf(unit) === callsign)
+          ).length;
         assert.ok(
           predicate.count <= inRole,
           `${mission.id}: "${objective.id}" wants ${predicate.count} of role ` +
