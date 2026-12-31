@@ -4,6 +4,8 @@
 //     rests a pointer 4 px inside the head and the foot of every slot, in two loose windows and two
 //     tight ones, at the smallest and the largest UI scale, and exits 1 if anything moved. It stops
 //     if a mission was never lit, so no reading counts one it did not take. 45 s.
+// Both read the board of a player who has finished the prologue. `--new` anywhere reads a new
+// profile's instead, whose locked slots say one thing more (#2473).
 //   node docs/screenshots/issue-2529/still.mjs frames <dir> [<url>]
 //     the board at rest and with Radicals lit, whose line is the longest, over the world it stands on.
 // The reading asks for no world and paints no glass. Neither takes any room, and a software
@@ -14,8 +16,10 @@ import { createRequire } from 'node:module';
 
 const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
 const { chromium } = createRequire(import.meta.url)(`${root}/playwright/index.js`);
-const frames = process.argv[2] === 'frames';
-const url = process.argv[frames ? 4 : 2] ?? 'http://localhost:5173/';
+const fresh = process.argv.includes('--new');
+const args = process.argv.slice(2).filter((one) => one !== '--new');
+const frames = args[0] === 'frames';
+const url = args[frames ? 2 : 0] ?? 'http://localhost:5173/';
 const EDGE = 4;
 const FRAMES = 8;
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
@@ -28,15 +32,19 @@ async function open([width, height], uiScale, bare) {
   });
   const page = await context.newPage();
   await page.addInitScript(
-    ([uiScale, bare]) => {
+    ([uiScale, bare, fresh]) => {
       localStorage.setItem('echoes.settings', JSON.stringify({ version: 1, uiScale }));
+      if (!fresh) {
+        const missions = { 'prologue-sorrowgate': { outcome: 0 } };
+        localStorage.setItem('echoes.progression', JSON.stringify({ version: 1, missions }));
+      }
       if (!bare) return;
       const context = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
         return kind.startsWith('webgl') ? null : context.call(this, kind, ...rest);
       };
     },
-    [uiScale, bare]
+    [uiScale, bare, fresh]
   );
   await page.goto(url);
   await page.getByRole('button', { name: /^Campaign/ }).click();
@@ -117,7 +125,7 @@ async function read(size, uiScale) {
 }
 
 if (frames) {
-  const dir = process.argv[3];
+  const dir = args[1];
   mkdirSync(dir, { recursive: true });
   for (const size of [
     [1440, 900],

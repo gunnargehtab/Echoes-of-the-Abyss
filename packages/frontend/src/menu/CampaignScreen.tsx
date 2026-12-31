@@ -3,7 +3,7 @@
  *
  * A board rather than a list because the order is free after the prologue
  * (docs/campaign.md §1): a list would assert a sequence the campaign refuses to
- * have. What is on it, what each slot says and which of three states it is in
+ * have. What is on it, what each slot says and which of four states it is in
  * are all decided in `campaignBoard.ts`; this file is the rendering and the
  * focus management, and it decides nothing else.
  *
@@ -11,7 +11,7 @@
  * screen can afford a DOM `disabled` on its one dead entry because five live
  * ones surround it. A board cannot: `disabled` takes an element out of the tab
  * order and out of most of what a screen reader will let a user do with it, so
- * twenty-eight of twenty-nine slots would vanish for exactly the players §10
+ * all twenty-eight behind the prologue would vanish for exactly the players §10
  * and §11 put this whole shell in the DOM for. `aria-disabled` instead —
  * focusable, announced with its reason, inert on activation, which is why
  * `activate` guards rather than the attribute doing it.
@@ -28,23 +28,27 @@ import {
   buildBoard,
   initialFocus,
   isOpenable,
+  LOCKED_REASON,
   moveFocus,
   returnFocus,
   slotAt,
   type BoardFocus,
   type BoardSlot,
   type PlayedLookup,
+  type UnlockedLookup,
 } from './campaignBoard.ts';
 import { chartMarks, groundFor, groundLine } from './riftChart.ts';
 import { MenuPanel } from './MenuPanel.tsx';
 
 export interface CampaignScreenProps {
   /**
-   * The one question the board asks the progression record. Injected rather
-   * than imported so the board consumes a record it does not define
-   * (docs/ui-ux.md §14, "What the board reads, and what it must not decide").
+   * The two questions the board asks the progression record: what has been
+   * finished, and what may be opened. Injected rather than imported so the
+   * board consumes a record it does not define (docs/ui-ux.md §14, "What the
+   * board reads, and what it must not decide").
    */
   hasPlayed: PlayedLookup;
+  isUnlocked: UnlockedLookup;
   /** Commit to the briefing — never straight to a match. */
   onSelect(missionId: string): void;
   /** The record between missions — docs/ui-ux.md §14, "The record". */
@@ -65,7 +69,7 @@ const hex = (value: number): string => `#${value.toString(16).padStart(6, '0')}`
 /**
  * What a slot announces beyond its title.
  *
- * The reason an unbuilt door does not open has to be audible and not only
+ * The reason a door does not open has to be audible and not only
  * visible, or "visible with the reason attached" serves only the people who can
  * see the phosphor. The teaching target is already in the label; this names the
  * state, which the dimming otherwise carries alone — and the ground, which the
@@ -77,6 +81,8 @@ function slotDescription(slot: BoardSlot): string {
     switch (slot.state) {
       case 'unbuilt':
         return 'Not yet built';
+      case 'locked':
+        return LOCKED_REASON;
       case 'played':
         return 'Played';
       case 'available':
@@ -93,6 +99,7 @@ const readingClass = (lit: boolean): string =>
 
 export function CampaignScreen({
   hasPlayed,
+  isUnlocked,
   onSelect,
   onRecord,
   onBack,
@@ -101,7 +108,7 @@ export function CampaignScreen({
 }: CampaignScreenProps) {
   // Built once per mount: the record cannot change while the board is on
   // screen, because finishing a mission means leaving it.
-  const [board] = useState(() => buildBoard(hasPlayed));
+  const [board] = useState(() => buildBoard(hasPlayed, isUnlocked));
   const [marks] = useState(() => chartMarks(board));
   // A return lands on the slot it came back from; an entry, on the first that opens.
   const [back] = useState(() => (returnFrom === undefined ? null : returnFocus(board, returnFrom)));
@@ -242,14 +249,23 @@ export function CampaignScreen({
                   <span className="campaign-chart-facts">
                     {mark.ground.depthM.toLocaleString('en-GB')} m · {mark.ground.whose}
                   </span>
-                  {/* The slot's own line, which the board stopped drawing
-                      (§14). Here it is read at a reading size, one at a time,
-                      beside the ground it is on. Rendered for every state
-                      rather than only the undrawn ones: the caption says the
-                      same thing about whichever slot is lit, and a caption
-                      that changed shape between slots would read as two
-                      different captions. */}
-                  <span className="campaign-chart-line">{mark.slot.line}</span>
+                  <span className="campaign-chart-words">
+                    {/* Run into the slot's line rather than over it: a line of
+                        its own scrolled the board at 1,280 × 720. */}
+                    {mark.slot.state === 'locked' && (
+                      <>
+                        <span className="campaign-chart-lock">{LOCKED_REASON}</span>{' '}
+                      </>
+                    )}
+                    {/* The slot's own line, which the board stopped drawing
+                        (§14). Here it is read at a reading size, one at a time,
+                        beside the ground it is on. Rendered for every state
+                        rather than only the undrawn ones: the caption says the
+                        same thing about whichever slot is lit, and a caption
+                        that changed shape between slots would read as two
+                        different captions. */}
+                    <span className="campaign-chart-line">{mark.slot.line}</span>
+                  </span>
                 </p>
               ))}
             </div>

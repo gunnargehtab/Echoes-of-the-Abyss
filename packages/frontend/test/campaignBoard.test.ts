@@ -19,7 +19,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MISSION_HEADERS } from '@echoes/shared';
+import { MISSION_HEADERS, PROLOGUE_SORROWGATE_HEADER } from '@echoes/shared';
 import {
   buildBoard,
   initialFocus,
@@ -33,6 +33,12 @@ import {
 /** Nothing played — a first boot, or a cleared browser. */
 const nothingPlayed = () => false;
 
+/** The prologue finished, as far as the doors go. Which it is, is the store's rule. */
+const everyDoor = () => true;
+
+/** Only the prologue's door: a player who has not finished it. */
+const prologueOnly = (id: string) => id === PROLOGUE_SORROWGATE_HEADER.id;
+
 const allSlots = (board: CampaignBoard) => [
   board.prologue,
   ...board.columns.flatMap((column) => column.slots),
@@ -40,7 +46,7 @@ const allSlots = (board: CampaignBoard) => [
 
 describe('the shape of the board', () => {
   it('introduces Korrin through an observable conflict, not her private belief', () => {
-    const attending = buildBoard(nothingPlayed).columns.find(
+    const attending = buildBoard(nothingPlayed, everyDoor).columns.find(
       (column) => column.campaign === 'attending'
     )!;
     assert.match(attending.commander, /Korrin calls the cohorts down/);
@@ -49,7 +55,7 @@ describe('the shape of the board', () => {
   });
 
   it('renders campaign.md §1s count: one prologue and four columns of seven', () => {
-    const board = buildBoard(nothingPlayed);
+    const board = buildBoard(nothingPlayed, everyDoor);
     assert.equal(board.columns.length, 4);
     for (const column of board.columns) {
       assert.equal(column.slots.length, 7, column.campaign);
@@ -64,7 +70,7 @@ describe('the shape of the board', () => {
   });
 
   it('gives the prologue one slot rather than one per column', () => {
-    const board = buildBoard(nothingPlayed);
+    const board = buildBoard(nothingPlayed, everyDoor);
     assert.equal(board.prologue.campaign, 'prologue');
     // No column repeats it. If one did, the board would be asserting four
     // prologues where campaign.md §1 lists one.
@@ -74,14 +80,14 @@ describe('the shape of the board', () => {
   });
 
   it('keys every slot uniquely, because the roving tabindex is held by the key', () => {
-    const keys = allSlots(buildBoard(nothingPlayed)).map((slot) => slot.key);
+    const keys = allSlots(buildBoard(nothingPlayed, everyDoor)).map((slot) => slot.key);
     assert.equal(new Set(keys).size, keys.length);
   });
 });
 
 describe('which slots open', () => {
   it('opens exactly the missions the catalogue has shipped', () => {
-    const board = buildBoard(nothingPlayed);
+    const board = buildBoard(nothingPlayed, everyDoor);
     const opened = allSlots(board)
       .filter(isOpenable)
       .map((slot) => slot.missionId);
@@ -89,14 +95,14 @@ describe('which slots open', () => {
   });
 
   it('leaves every other slot unbuilt, with no mission behind it', () => {
-    for (const slot of allSlots(buildBoard(nothingPlayed))) {
+    for (const slot of allSlots(buildBoard(nothingPlayed, everyDoor))) {
       if (slot.state !== 'unbuilt') continue;
       assert.equal(slot.missionId, undefined, slot.key);
     }
   });
 
   it('quotes the mission’s own premise on a door that opens', () => {
-    const board = buildBoard(nothingPlayed);
+    const board = buildBoard(nothingPlayed, everyDoor);
     // §14: the line is quoted from existing material, never written for the
     // board. For a slot that opens, the material is the mission's premise.
     for (const slot of allSlots(board)) {
@@ -109,18 +115,47 @@ describe('which slots open', () => {
   it('says something on every slot, opened or not', () => {
     // On a board where most slots are unbuilt the reason lines are most of the
     // text on screen, and a blank one is the loading-screen failure §14 names.
-    for (const slot of allSlots(buildBoard(nothingPlayed))) {
+    for (const slot of allSlots(buildBoard(nothingPlayed, everyDoor))) {
       assert.ok(slot.title.length > 0, slot.key);
       assert.ok(slot.line.length > 0, slot.key);
     }
   });
 });
 
+describe('the prologue first — campaign.md §1', () => {
+  const locked = buildBoard(nothingPlayed, prologueOnly);
+
+  it('opens the prologue alone, and keeps the other twenty-eight on the board', () => {
+    assert.deepEqual(
+      allSlots(locked)
+        .filter(isOpenable)
+        .map((slot) => slot.missionId),
+      [PROLOGUE_SORROWGATE_HEADER.id]
+    );
+    // Shut, and still themselves: the title, the premise and the ground are
+    // what they will be when the door opens.
+    const open = allSlots(buildBoard(nothingPlayed, everyDoor));
+    allSlots(locked).forEach((slot, i) => {
+      if (i > 0) assert.deepEqual(slot, { ...open[i], state: 'locked' });
+    });
+  });
+
+  it('locks a mission played before the prologue was, until it is', () => {
+    // A build that did not ask could leave this record. §1's rule has no
+    // exception for it, and the tick comes back with the door.
+    const early = (id: string) => id === 'ledger-baffle';
+    const baffle = (unlocked: (id: string) => boolean) =>
+      allSlots(buildBoard(early, unlocked)).find((slot) => slot.missionId === 'ledger-baffle');
+    assert.equal(baffle(prologueOnly)?.state, 'locked');
+    assert.equal(baffle(everyDoor)?.state, 'played');
+  });
+});
+
 describe('what the record is allowed to change', () => {
   it('ticks a played mission and leaves it playable', () => {
-    const prologueId = buildBoard(nothingPlayed).prologue.missionId;
+    const prologueId = buildBoard(nothingPlayed, everyDoor).prologue.missionId;
     assert.ok(prologueId !== undefined);
-    const board = buildBoard((id) => id === prologueId);
+    const board = buildBoard((id) => id === prologueId, everyDoor);
     assert.equal(board.prologue.state, 'played');
     // Played is available's treatment plus a tick, so the door still opens.
     assert.ok(isOpenable(board.prologue));
@@ -130,8 +165,8 @@ describe('what the record is allowed to change', () => {
     // The record answers "has this been finished", never "does this exist".
     // A record claiming a mission this build does not have — which the store
     // deliberately keeps — must not manufacture a slot to open.
-    const everything = buildBoard(() => true);
-    const nothing = buildBoard(nothingPlayed);
+    const everything = buildBoard(() => true, everyDoor);
+    const nothing = buildBoard(nothingPlayed, everyDoor);
     assert.deepEqual(
       allSlots(everything)
         .filter((slot) => slot.state === 'unbuilt')
@@ -144,7 +179,7 @@ describe('what the record is allowed to change', () => {
 });
 
 describe('the keyboard', () => {
-  const board = buildBoard(nothingPlayed);
+  const board = buildBoard(nothingPlayed, everyDoor);
 
   it('lands on a door that opens', () => {
     // §14: the first thing a keyboard reaches should be a door that opens.

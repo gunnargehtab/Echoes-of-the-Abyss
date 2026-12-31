@@ -11,6 +11,9 @@ node docs/screenshots/issue-2529/still.mjs
 node docs/screenshots/issue-2529/still.mjs frames <dir>
 ```
 
+The table and the frames are the board of a player who has finished the prologue. `--new` reads a new
+profile's, whose locked slots say one thing more ([#2473](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2473)).
+
 The script rests a pointer 4 px inside the head and the foot of every slot. It reads where each slot,
 the chart and the pane's foot stand in the next eight frames, against where they stood with nothing
 under the pointer. It scrolls to a slot the window does not show, as the fourth column at 640 px, and
