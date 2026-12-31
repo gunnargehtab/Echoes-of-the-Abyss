@@ -919,6 +919,9 @@ describe('the public boundary', () => {
       'biome',
       'floorM',
       'ceilingM',
+      // Which rooms are a chapter-house's (#2466). The atlas has the house on every
+      // player's chart (`RIFT_PLACES`), and what the rooms are is what was cut there.
+      'chapterHouse',
       'note',
     ]);
     for (const ground of Object.values(PLACED_GROUND)) {
