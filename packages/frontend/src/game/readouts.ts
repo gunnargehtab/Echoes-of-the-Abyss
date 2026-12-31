@@ -229,7 +229,8 @@ export function bandDetail(label: string, worldGain: number): string {
 export function toneDetail(leftS: number, worldGain: number): string {
   return (
     `a hull of yours is holding a tone: ${leftS} s to go` +
-    ' · if it turns away or leaves, the tone breaks and starts again from 0 s' +
+    ' · if it turns away, leaves, runs silent or cuts its drive, the tone breaks' +
+    ' and starts again from 0 s' +
     (worldGain < 1 ? ' · masking: you are drowning out the water you are listening to' : '')
   );
 }

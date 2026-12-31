@@ -966,6 +966,9 @@ export class AudioEngine {
    * the result card, or through a dropped signal, is the mix sounding surer than
    * the server is (§1). They wind down, and the water is what is left.
    *
+   * All but the crystal's reply to a tone that was finished on the deciding tick, which is
+   * handed over before this is called (§3): the hold is what decided the mission (#2465).
+   *
    * And so does failing ground, which the result has already said the end of
    * (#2232). Told again on the next snapshot, it comes back with a signal.
    *
@@ -984,8 +987,10 @@ export class AudioEngine {
     if (context === null) return;
     this.mixer?.letGo(context.currentTime);
     this.complaintBed?.update(null, context.currentTime);
+    // Unheard behind a hidden tab, as a tick would be (`dropPending`).
+    const deciding = context.state === 'running' ? this.pendingSelf : null;
     this.pendingSelf = null;
-    this.selfMixer?.letGo();
+    this.selfMixer?.letGo(deciding, context.currentTime);
     this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
     this.sourBed?.update({ gain: 0, rateHz: 0, bleeding: false }, context.currentTime);
     this.stirBed?.update(stirMixFor(undefined), 0, false, context.currentTime);
