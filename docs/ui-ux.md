@@ -2589,10 +2589,9 @@ a second first mission teaching the same four systems ([campaign.md](campaign.md
 Campaign is no longer one of them either, and this screen now has none. Dimming it was
 always a statement about the build rather than about the game — it waited first on a
 mission runtime and then on the missions themselves — and neither is what a *board* waits
-on. The board exists, so Campaign is a live entry onto it, and the twenty-eight doors that
-do not open say so on their own faces below. That is the same rule doing the same work one
-screen further in, where the reasons are specific instead of one line covering
-twenty-eight. Its note line is [campaign.md](campaign.md)'s own subtitle, `Four wars, one
+on. The board exists, so Campaign is a live entry onto it, and a door there that does not
+open yet is greyed and says why ("The four states a slot can be in", below). That is the same
+rule doing the same work one screen further in. Its note line is [campaign.md](campaign.md)'s own subtitle, `Four wars, one
 question`, because a note that counted what was finished would be a number to maintain in
 two places. The shape of the finished game is still on screen; a menu that hid its missing
 rooms would still misrepresent the build.
