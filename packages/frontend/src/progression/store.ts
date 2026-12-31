@@ -26,7 +26,9 @@
  * it is defensive, exactly as the settings store is: a missing, corrupt or
  * foreign-versioned record reads as "nothing played", never as an error.
  * Losing progression is a shrug; a shell that cannot boot because JSON.parse
- * threw is a bug.
+ * threw is a bug. So is a record forgotten within the session that made it,
+ * because the board's doors read it: a result storage refuses is held in memory
+ * until the page goes.
  */
 
 import {
@@ -247,7 +249,26 @@ function sanitise(raw: unknown): Progression {
   return { ...record, version: 1, missions, scenes, drift, spent, conclusions } as Progression;
 }
 
+/**
+ * The results storage refused, in the order they came. The record is the only
+ * thing that opens the campaigns (`isMissionUnlocked`), so a browser that will
+ * not keep one has to be believed for the session, or finishing the prologue
+ * would open nothing (#2473). Results rather than the record they made, so a
+ * read lays them over whatever another tab has stored since.
+ */
+let unsaved: MissionResultPayload[] = [];
+
+/** Drop what is held for the session: what a reload does, and what a test needs. */
+export function forgetUnsaved(): void {
+  unsaved = [];
+}
+
+/** The history: what storage keeps, and over it what it refused this session. */
 export function loadProgression(): Progression {
+  return unsaved.reduce(withResult, storedProgression());
+}
+
+function storedProgression(): Progression {
   try {
     const stored = globalThis.localStorage?.getItem(STORAGE_KEY);
     if (stored === null || stored === undefined) return emptyProgression();
@@ -259,6 +280,7 @@ export function loadProgression(): Progression {
 
 /**
  * Write one concluded mission into the record, and return the record after it.
+ * A write that storage refuses is held for the session instead (`unsaved`).
  *
  * **Idempotent by construction, because it has to be.** `MatchRoom` re-sends
  * `missionOver` to a client that reconnects into an already-ended room, so a
@@ -272,7 +294,20 @@ export function loadProgression(): Progression {
  * builds should not silently drop from it.
  */
 export function recordMissionResult(result: MissionResultPayload): Progression {
-  const current = loadProgression();
+  const next = withResult(loadProgression(), result);
+  try {
+    // Asked for as `window` gives it: a browser with no storage at all has
+    // refused the write as surely as one that throws.
+    globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    unsaved = [];
+  } catch {
+    unsaved.push(result);
+  }
+  return next;
+}
+
+/** The record with one conclusion merged into it. */
+function withResult(current: Progression, result: MissionResultPayload): Progression {
   const previous = current.missions[result.missionId];
   // Lower ordinal is the better reading; see MissionRecord.outcome. Compared
   // rather than `Math.min`ed so the result stays a `MissionOutcome` instead of
@@ -313,7 +348,7 @@ export function recordMissionResult(result: MissionResultPayload): Progression {
     spent[campaign] = charged;
   }
 
-  const next: Progression = {
+  return {
     ...current,
     missions: {
       ...current.missions,
@@ -336,13 +371,6 @@ export function recordMissionResult(result: MissionResultPayload): Progression {
         }
       : current.conclusions,
   };
-
-  try {
-    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Storage refused — the result still stands on screen for this session.
-  }
-  return next;
 }
 
 /** What is remembered about one mission, or `undefined` if it is unplayed. */
@@ -386,6 +414,9 @@ export function hasPlayed(missionId: string): boolean {
  * An unknown id is unlocked once the prologue is done. This function answers
  * "has the player earned this", and a door that does not exist is refused by
  * not being on the board (§14's `unbuilt` state), not by being locked.
+ *
+ * Strict of a history that has no prologue in it, which a build from before the
+ * board asked this could leave: a mission already played waits for it too.
  */
 export function isMissionUnlocked(missionId: string): boolean {
   // By campaign rather than by id: `prologue` is a campaign in §1's table, and

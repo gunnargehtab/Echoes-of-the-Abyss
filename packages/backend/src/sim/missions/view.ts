@@ -110,16 +110,38 @@ export interface MissionState {
 
 const NO_IDS: ReadonlySet<number> = new Set<number>();
 
+/** The objectives the player has been given by this tick (types.ts, `revealAtTick`). */
+function revealed(definition: MissionDefinition, own: EchoSnapshot): MissionObjective[] {
+  return definition.objectives.filter(
+    ({ revealAtTick }) => revealAtTick === undefined || own.tick >= revealAtTick
+  );
+}
+
+/**
+ * The rows as the player reads them on this tick.
+ *
+ * One function for the orders panel and for the result card's copy of it, so a
+ * row cannot change its kind, its counter or its sentence between the two
+ * (docs/ui-ux.md §10.5, #2474).
+ */
+export function objectiveViews(
+  definition: MissionDefinition,
+  state: MissionState,
+  own: EchoSnapshot
+): ObjectiveView[] {
+  return revealed(definition, own).map((objective) =>
+    objectiveView(definition, objective, state, own)
+  );
+}
+
 export function projectMissionView(
   definition: MissionDefinition,
   state: MissionState,
   own: EchoSnapshot
 ): MissionView {
-  const objectives: ObjectiveView[] = [];
+  const objectives = objectiveViews(definition, state, own);
   const named = new Set<string>();
-  for (const objective of definition.objectives) {
-    if (objective.revealAtTick !== undefined && own.tick < objective.revealAtTick) continue;
-    objectives.push(objectiveView(definition, objective, state, own));
+  for (const objective of revealed(definition, own)) {
     if (objective.markerId !== undefined) named.add(objective.markerId);
     if (objective.viaMarkerId !== undefined) named.add(objective.viaMarkerId);
   }
@@ -227,6 +249,11 @@ function objectiveView(
     return done >= of;
   });
   if (gloss !== undefined) view.gloss = gloss;
+  if (view.status === ObjectiveStatus.Failed && objective.requiresAlive) {
+    view.text = objective.requiresAlive.text;
+    view.gloss = objective.requiresAlive.gloss;
+    return view;
+  }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
   if (objective.viaMarkerId !== undefined) view.viaMarkerId = objective.viaMarkerId;
   // The walk sends the camera to wherever the question currently is, which is
@@ -248,11 +275,18 @@ function objectiveView(
   }
   if (counts(objective)) {
     const progress = judge(objective.predicate);
-    view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
+    const short = metForGood(objective, view.status) && progress.done < progress.of;
+    if (short) progress.done = progress.of;
     // A depleted seam can pay a fractional last load. A short shift must
     // never show a full quota, even one fraction below the last nodule.
     if (objective.predicate.kind === 'deliver' && objective.predicate.account === 'nodules')
-      view.progress.done = Math.floor(progress.done);
+      progress.done = Math.floor(progress.done);
+    // A row with readings keyed on the player's force (`states`) says how things
+    // stand now, so once met it can say neither number: Standing Wave's *One
+    // voice* is wrong beside `2 of 2`, and MET is wrong beside `0 of 2`.
+    if (!short || objective.states === undefined) {
+      view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
+    }
   }
   const predicate = objective.predicate;
   const crossing = definition.sweep?.crossing;
@@ -311,6 +345,19 @@ function objectiveView(
     }
   }
   return view;
+}
+
+/**
+ * Whether a row is met for good: nothing after can unmeet it.
+ *
+ * Reaching the gate happened, whatever the tender does next, so a live recount
+ * would put `0 of 1` beside MET. A rule and a row read at the close are judged
+ * afresh every pass and count what is there now.
+ */
+function metForGood(objective: MissionObjective, status: ObjectiveStatus): boolean {
+  if (status !== ObjectiveStatus.Met) return false;
+  const form = formOf(objective);
+  return form !== ObjectiveForm.Rule && form !== ObjectiveForm.Close;
 }
 
 /**
@@ -473,8 +520,9 @@ function counts(objective: MissionObjective): boolean {
     objective.predicate.kind === 'tolerance' ||
     // The number is the objective — docs/mission-shift-change.md §8: a quota
     // is the most countable thing a shift has, and the counter beside it is
-    // the same figure the player's own stockpile readout carries. Whatever
-    // the account: a band of Biomass (docs/mission-intake.md §8) is counted
+    // the same figure the player's own stockpile readout carries until the row
+    // is met; then it keeps the count that met it (`metForGood`). Whatever the
+    // account: a band of Biomass (docs/mission-intake.md §8) is counted
     // for the same reason a quota of Nodules is.
     objective.predicate.kind === 'deliver' ||
     // "One voice" and "two" is the whole of what the works know about the

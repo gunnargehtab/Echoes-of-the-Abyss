@@ -59,6 +59,7 @@ import {
 import { storedMissionId } from './net/GameClient.ts';
 import {
   hasPlayed,
+  isMissionUnlocked,
   seenScenes,
   spentForMission,
   witnessedConclusions,
@@ -397,10 +398,11 @@ function App() {
       )}
       {screen.kind === 'campaign' && (
         <CampaignScreen
-          // The record answers one question and the board asks no other
+          // The record answers two questions and the board asks no other
           // (docs/ui-ux.md §14). Passed in rather than imported inside the
           // screen so what it reads is visible from the shell.
           hasPlayed={hasPlayed}
+          isUnlocked={isMissionUnlocked}
           onSelect={(missionId) => setScreen({ kind: 'briefing', missionId, from: 'campaign' })}
           onRecord={toRecord}
           onBack={toTitle}

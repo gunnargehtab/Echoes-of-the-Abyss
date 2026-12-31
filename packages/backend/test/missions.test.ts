@@ -945,6 +945,7 @@ describe('the objectives', () => {
           objective.gloss,
           objective.debtGloss,
           objective.stallGloss,
+          objective.requiresAlive?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);

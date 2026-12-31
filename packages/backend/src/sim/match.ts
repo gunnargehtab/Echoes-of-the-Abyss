@@ -794,6 +794,7 @@ export class Match {
     // the same road: a creature the beat has just put in the water cannot resolve
     // until the next pass, and docs/audio-direction.md §5 has the call come first.
     if (this.world.sounderCalls.delete(runtime.definition.playerSlot)) own.sounderCall = true;
+    runtime.tellSoundings(own);
     // And the plateau's own bells, which no contact will ever carry to it (#2464).
     const bells = runtime.takeBells();
     if (bells !== null) own.bells = bells;

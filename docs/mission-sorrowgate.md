@@ -342,6 +342,19 @@ escort. The rule is a distance, and a distance is easier to see than to read; th
 still say it. The ring is an instrument ([map-visuals.md](map-visuals.md) §5, rung 6): the
 player's own freight and an authored number, and nothing about anybody else.
 
+**A held tender says so on its hull.** While a tender is held for want of an escort it wears two
+short upright bars, the pause sign, in the ring's magenta with a dark edge (#2476). A tender with
+an escort in range wears none, and neither does one that is not released yet, since no escort
+would free it. So which tender to go to is read off the hulls, without following a ring back to
+its middle, and it is read by shape as well as by colour. The bars hold one size on screen and do
+not move or glow: glow on the chart is noise ([ui-ux.md](ui-ux.md) §3.5).
+
+**The ring of a selected tender is the heavier line**, 2.5 px at 80 % opacity where the others
+are 1.5 px at 45 %, in the same cyan or magenta. The others stay, because one escort can cover
+several tenders and where their rings overlap is where it can stand. When there are two or more
+tenders and every one is selected, the rings are all drawn alike: there is none to pick out, and
+Thin Water's ten would bury the chart.
+
 The card says *escort in range* rather than counting ore on a loaded, covered tender.
 The hint under the selection teaches the order, not mining. Bring a Light Scout inside the
 ring, select the tender, then Shift-click the scout. A cyan ring alone is not a pair: the

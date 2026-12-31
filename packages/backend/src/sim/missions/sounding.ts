@@ -17,8 +17,9 @@
  * aim it.
  */
 
-import { DIRECTIONAL_SIGNATURE, directionalFactor } from '@echoes/shared';
+import { Biome, DIRECTIONAL_SIGNATURE, directionalFactor } from '@echoes/shared';
 
+import type { Terrain } from '../terrain.ts';
 import type { MissionSounding } from './types.ts';
 
 /**
@@ -65,4 +66,16 @@ export function soundingHolds(
  */
 export function accrueSounding(held: number, holding: boolean, intervalTicks: number): number {
   return holding ? held + intervalTicks : 0;
+}
+
+/**
+ * Whether what is sounded answers once the hold is finished — docs/audio-direction.md §4,
+ * "Only crystal answers".
+ *
+ * Read off the ground and not authored, because it is the ground that replies: a tuning's
+ * formations and a survey's faces are crystal, and a grave on a trench floor, a furrow and
+ * the Mouth are not.
+ */
+export function soundingAnswers(terrain: Terrain, sounding: MissionSounding): boolean {
+  return terrain.biomeAt(sounding.x, sounding.y) === Biome.ResonanceField;
 }

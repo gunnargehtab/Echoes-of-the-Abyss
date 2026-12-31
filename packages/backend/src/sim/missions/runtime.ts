@@ -38,6 +38,7 @@ import {
   ResolutionTier,
   BellCall,
   SIM,
+  SelfEventKind,
   detectionRatio,
   thermoclineFactor,
   speakerOf,
@@ -53,6 +54,9 @@ import {
   type MissionView,
   type MovementHold,
   type ObjectiveView,
+  type OwnUnit,
+  type SelfEvent,
+  type ToneEnd,
   type UnitKind,
 } from '@echoes/shared';
 import {
@@ -82,9 +86,9 @@ import {
   type SimWorld,
 } from '../world.ts';
 import { postureStopsWork } from '../systems/work.ts';
-import { accrueSounding, soundingHolds } from './sounding.ts';
+import { accrueSounding, soundingAnswers, soundingHolds } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
-import { projectMissionView, type MissionState } from './view.ts';
+import { objectiveViews, projectMissionView, type MissionState } from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
@@ -342,6 +346,9 @@ export class MissionRuntime {
    * formation that has been read has been read, and the hull may leave.
    */
   private readonly soundedIds = new Set<string>();
+  /** What each hull is holding this pass, and the holds that ended on it — see `tellSoundings`. */
+  private readonly toneOf = new Map<number, NonNullable<OwnUnit['sounding']>>();
+  private readonly tonesEnded: SelfEvent[] = [];
   /**
    * The rows of the walk that have turned, by row id — docs/mission-convocation.md
    * §4.
@@ -1651,9 +1658,14 @@ export class MissionRuntime {
    *
    * On the mission tick's budget, and bounded by authorship: one hypot and one
    * dot product per authored sounding, which is a handful per pass at 5 Hz.
+   *
+   * What each hull is holding, and how each hold ended, are kept for
+   * `tellSoundings` on the way past.
    */
   private applySoundings(world: SimWorld): void {
     world.soundingSig.clear();
+    this.toneOf.clear();
+    this.tonesEnded.length = 0;
     for (const sounding of this.definition.soundings ?? []) {
       if (this.soundedIds.has(sounding.id)) continue;
       const eid = this.eidOf(world, sounding.tag);
@@ -1662,16 +1674,49 @@ export class MissionRuntime {
       // included: that is the ultimate broken hold, and freezing its ledger
       // instead would leave a half-read formation waiting for a hull that is
       // never coming back.
-      const held = accrueSounding(
-        this.soundingProgress.get(sounding.id) ?? 0,
-        holding,
-        ECHO_TICK_INTERVAL
-      );
+      const before = this.soundingProgress.get(sounding.id) ?? 0;
+      const held = accrueSounding(before, holding, ECHO_TICK_INTERVAL);
       this.soundingProgress.set(sounding.id, held);
-      if (!holding) continue;
+      const ofS = sounding.holdTicks / SIM.TICK_HZ;
+      if (!holding) {
+        if (before > 0 && eid !== 0) this.endTone(eid, { heldS: before / SIM.TICK_HZ, ofS });
+        continue;
+      }
       world.soundingSig.set(eid, sounding.sig);
-      if (held >= sounding.holdTicks) this.soundedIds.add(sounding.id);
+      if (held >= sounding.holdTicks) {
+        this.soundedIds.add(sounding.id);
+        const answered = soundingAnswers(world.terrain, sounding);
+        this.endTone(eid, { heldS: ofS, ofS, ...(answered ? { answered } : {}) });
+        continue;
+      }
+      const heldS = held / SIM.TICK_HZ;
+      const other = this.toneOf.get(eid);
+      if (other === undefined || ofS - heldS < other.ofS - other.heldS) {
+        this.toneOf.set(eid, { heldS, ofS, sig: sounding.sig });
+      }
     }
+  }
+
+  private endTone(unitId: number, tone: ToneEnd): void {
+    this.tonesEnded.push({ kind: SelfEventKind.ToneEnded, unitId, tone });
+  }
+
+  /**
+   * The player's own soundings, onto the snapshot of the pass that judged them: which hull
+   * is holding one, and how any that stopped had ended (#2465).
+   *
+   * Here and not with the rest of the hull's fields, which are collected before the mission
+   * runs. A hold that broke would be told as standing for one pass more, and the tone would
+   * go on past the break.
+   */
+  tellSoundings(own: EchoSnapshot): void {
+    if (this.toneOf.size > 0) {
+      for (const unit of own.units) {
+        const held = this.toneOf.get(unit.id);
+        if (held !== undefined) unit.sounding = held;
+      }
+    }
+    own.selfEvents.push(...this.tonesEnded);
   }
 
   /**
@@ -2486,6 +2531,10 @@ export class MissionRuntime {
       }
       const met = this.meets(objective.predicate, own, this.startedAt.get(objective.id) ?? 0);
       if (met) this.statuses.set(objective.id, ObjectiveStatus.Met);
+      else if (
+        objective.requiresAlive?.minimums.some(({ role, count }) => this.idsFor(role).size < count)
+      )
+        this.statuses.set(objective.id, ObjectiveStatus.Failed);
       else if (standing) this.statuses.set(objective.id, ObjectiveStatus.Pending);
     }
 
@@ -2513,11 +2562,12 @@ export class MissionRuntime {
   private resolve(own: EchoSnapshot): void {
     if (this.resolution !== null) return;
     const { sweep } = this.definition;
-    // The whistle freezes the same berths and quota shown in Orders, including
-    // a last-pass arrival. The previous view can be one delivery behind.
-    const objectives = sweep?.crossing
-      ? projectMissionView(this.definition, this.state(), own).objectives
-      : this.viewObjectives(own.tick);
+    // The panel's own rows, off the snapshot this pass's view is built from, so a
+    // last-pass arrival is in them: the previous view can be one delivery behind.
+    // The close wrote rows of its own until #2474, with no kind and no counter on
+    // them, and the card reads a row with no kind as a task: Item Nine's
+    // ungraded choice came out OPEN or MET.
+    const objectives = objectiveViews(this.definition, this.state(), own);
     const counted = this.definition.objectives.filter((o) => o.terminal === true);
     const met = counted.filter((o) => this.statuses.get(o.id) === ObjectiveStatus.Met).length;
     // An unmet keystone reads the whole count as Lost, whatever else came
@@ -2666,18 +2716,6 @@ export class MissionRuntime {
     const ability = this.abilityView();
     if (ability !== undefined) state.ability = ability;
     return state;
-  }
-
-  private viewObjectives(tick: number): ObjectiveView[] {
-    // An early close must not introduce a later order as unfinished work.
-    return this.definition.objectives
-      .filter((objective) => (objective.revealAtTick ?? 0) <= tick)
-      .map((objective) => ({
-        id: objective.id,
-        text: objective.text,
-        status: this.statuses.get(objective.id) ?? objective.initial,
-        ...(objective.markerId === undefined ? {} : { markerId: objective.markerId }),
-      }));
   }
 
   // --- Entity bookkeeping --------------------------------------------------

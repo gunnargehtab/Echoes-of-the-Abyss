@@ -207,6 +207,17 @@ held for want of one. The barge is the convoy's one tender, so it is the barge's
 
 **The column.** The escorts that fight the convoy through are on the writ too, and the close
 prices them by name-count: an exchange entered at cost is still entered.
+The selection card names the Harvester **Plant**. Cover is not selection: add a
+Cruiser or Corvette inside the ring before ordering them together. Selecting
+Orders moves only the camera. An existing route resumes when cover returns; a move
+refused during a hold was never queued.
+
+There are no replacements. Losing one escort rules out the whole column, not
+the rescue. Losing the plant or the last escort before delivery rules out relief.
+Orders marks that loss immediately; the whistle and the record of the challenge
+stay on their original clock. No hull is lost merely by leaving the ring.
+The readings become *The relief cannot be delivered* and *The exchange is entered at cost*
+respectively for the plant and the column.
 
 ### Results
 
@@ -421,6 +432,8 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-plant` | Order the plant Harvester and an escort within 450 m to the Deep Yard together, before the plant fails at T+20:00. |
+| `the-plant` failed | The plant or its last escort is lost; relief cannot reach the Deep Yard before the writ closes at T+20:00. |
+| `the-column` failed | The whole escort cannot reach the Deep Yard: at least 1 of the 3 hulls is lost. |
 | `the-column` | Bring your Cruiser and both Corvettes to the Deep Yard as well. |
 
 ---

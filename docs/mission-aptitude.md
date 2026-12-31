@@ -335,7 +335,8 @@ is *pitched*, and the mix has to carry it without ever letting it read as a cont
   whole time, which is the point: this mission never asks the player to guess where the listeners
   are. It asks what they are pointed at.
 - **The soundings, six times.** Twenty seconds of held tone at 80, and the reply — the crystal
-  answering in its own time, a beat behind, which is the thing the chapter is actually reading.
+  answering in its own time, a beat behind, which is the thing the chapter is actually reading
+  ([audio-direction.md](audio-direction.md) §4, "A held tone").
 - **The Seam.** The southern strip where crystal country breaks toward the trenches: PF 1.60, and
   the trench's own signature — contacts arriving *twice*, the second arrival being the ground and
   not a second hull ([audio-direction.md](audio-direction.md)).

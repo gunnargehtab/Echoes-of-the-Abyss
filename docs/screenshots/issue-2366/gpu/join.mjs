@@ -109,6 +109,11 @@ export default async ({ page }) => {
   };
 
   await page.waitForSelector('.menu-screen', { timeout: 10000 });
+  // A new profile's board opens the prologue alone (#2473), so this one has finished it.
+  await page.evaluate(() => {
+    const missions = { 'prologue-sorrowgate': { outcome: 0 } };
+    localStorage.setItem('echoes.progression', JSON.stringify({ version: 1, missions }));
+  });
   await page.getByRole('button', { name: 'Campaign' }).click();
   await openBoard();
   await page.waitForTimeout(8000);
