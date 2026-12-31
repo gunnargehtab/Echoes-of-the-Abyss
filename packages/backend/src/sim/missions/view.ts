@@ -49,6 +49,8 @@ export interface MissionState {
   loadedIds: Set<number>;
   /** The same, keyed by lift id, for predicates that name their load. */
   loadedByLift: Map<string, number>;
+  /** Banked work and the last Echo pass that advanced it, by own lift. */
+  liftProgress?: ReadonlyMap<string, { ticks: number; lastTick: number }>;
   /** How many authored arrivals this observer resolved — see `attend`. */
   attended: number;
   /** How many authored soundings this observer's hulls finished — see `sound`. */
@@ -247,6 +249,39 @@ function objectiveView(
   if (counts(objective)) {
     const progress = judge(objective.predicate);
     view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
+  }
+  const predicate = objective.predicate;
+  if (
+    predicate.kind === 'extract' &&
+    predicate.callsign !== undefined &&
+    typeof predicate.loaded === 'string'
+  ) {
+    const { callsign, loaded } = predicate;
+    const lift = definition.lifts?.find((candidate) => candidate.id === loaded);
+    if (!lift) return view;
+    const work = state.liftProgress?.get(loaded);
+    if (view.status === ObjectiveStatus.Met) {
+      view.lift = { callsign, phase: 'delivered' };
+      // A receipt latches; the live count would fall back to zero outside the gate.
+      view.progress = { done: 1, of: 1 };
+    } else if (view.status === ObjectiveStatus.Failed) {
+      view.lift = { callsign, phase: 'lost' };
+    } else if (state.loadedByLift.has(loaded)) {
+      view.lift = { callsign, phase: 'loaded' };
+    } else if (!work) {
+      view.lift = { callsign, phase: 'waiting' };
+    } else if (work.lastTick === own.tick) {
+      view.lift = { callsign, phase: 'cutting', sig: lift.cutSig };
+      // applyLifts credits the interval starting now; rigging is checked next pass.
+      view.endsAtTick =
+        own.tick + lift.cutTicks - work.ticks + Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
+    } else {
+      view.lift = {
+        callsign,
+        phase: 'paused',
+        remainingS: Math.ceil((lift.cutTicks - work.ticks) / SIM.TICK_HZ),
+      };
+    }
   }
   return view;
 }

@@ -239,8 +239,9 @@ the shape of the Drift a Consortium player will live under for six more missions
 
 Each lift is the same shape: a barge holds at the fall while the cut runs — two minutes at 68,
 under the Scar's acoustics — then hauls loaded up the Works to the Rail Head, at a barge's
-pace, with the pack pressure its own noise has earned. The lifts are staggered by the writ's
-order, so from the second cut onward the column is stretched: a loaded barge on the road and a
+pace, with the pack pressure its own noise has earned. The writ's schedule staggers the lifts;
+it does not lock them. A column can risk all three cuts in the same water at once. On the
+schedule, from the second cut onward the column is stretched: a loaded barge on the road and a
 cutting barge at the face, 1,500 m apart, and one flagship.
 
 **One flagship, two ends of a road, and the loudest hull in reach is a choice.** Anchor the
@@ -385,7 +386,8 @@ centred at 2000, 2375, the widest circle inside the 500 × 250 m strip on Face S
 where a barge holds while its cut runs, so every point of the ring is a place a cut runs. It takes
 its own name because Face Six is the map's and the whole fall's. Each lift's row names it as the
 place on its way to the Rail Head, so the chart shows where to load as well as where to deliver
-(#1886).
+(#1886). Until that lift loads, pressing its row shows the Working Edge. Once loaded, the
+same press shows the Rail Head. Neither press selects a hull or orders it to move.
 
 ---
 
@@ -419,7 +421,7 @@ prices everything it names:
 
 - *Recover Asset 9-06-114. Log exceptions.*
 - *Recover Asset 9-06-181. The frame held; bring it home in the condition it earned.*
-- *The chamber transmits. Treat the interval as schedule.*
+- *Recover Asset 9-06-200. Contents: seventeen.*
 - *Return the column to the Rail Head. The writ closes at the count.*
 
 ### The voices on the channel
@@ -438,10 +440,10 @@ prices everything it names:
 
 > That's weather, not an attack. Hold the road and let it spend itself.
 
-**Lift Foreman Dessa Vail, loaded — 12:30**
+**Lift Foreman Dessa Vail, on the return watch — 12:30**
 
-> Loaded and under way. We are the loudest thing on this field, and I'd thank the escort to go
-> on being louder.
+> The Board pays for an escort until the writ closes. If there's a lift still on the road,
+> I'd thank the escort to be louder than it is.
 
 Each line fails [culture.md](culture.md) §3 for the other three factions, which is that
 document's own test (§6): Osk's first line states a cost and a cause without mourning either,
@@ -456,10 +458,19 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `asset-114` | Hold your Harvesters on the Working Edge of the collapsed face, 2 km south of the Rail Head, for 120 s each to load, then bring them to the Rail Head. |
-| `asset-181` | Load a second Harvester on the Working Edge the same way; it is met when two loaded Harvesters reach the Rail Head. |
-| `asset-200` | The chamber rides on one of your three Harvesters, so load all three on the Working Edge and bring every one to the Rail Head. |
+| `asset-114` | Hold Lift One (Harvester) on the Working Edge, 2 km south, for 120 s, then bring the cutter to the Rail Head. |
+| `asset-181` | Hold Lift Two (Harvester) on the Working Edge for 120 s, then bring the frame to the Rail Head. |
+| `asset-200` | Hold Lift Three (Harvester) on the Working Edge for 120 s, then bring the chamber to the Rail Head. |
 | `column` | Bring your Cruiser and both Corvettes to the Rail Head before the mission closes at T+18:00. |
+
+The card gives each Harvester its lift name. Orders follows that hull's work, not the order
+of arrival. During a cut the line names the lift, the working noise and the time left.
+Leaving the strip, running silent or cutting the drive pauses the clock without losing work.
+The line says how to resume. A loaded lift asks for the Rail Head; a delivered lift keeps
+its receipt even if it sails away. Losing an undelivered lift fails only its own row. The
+hint counts the **selected** lifts by state, never mineral cargo. SIG 65 is a working level,
+not a ceiling. Three receipts close the writ; with a loss the Board reads the count at T+18:00.
+The return watch is not on an early receipt if the order has not been given yet.
 
 The fall's complaint (§8) has a line of its own under the rows, for a player who cannot hear it
 ([ui-ux.md](ui-ux.md) §10.5):
@@ -481,7 +492,7 @@ written from the document side.
 
 | Requirement | Status |
 | --- | --- |
-| The mission format — beats, predicates, registry, private rooms | **Built** (#190). The `extract` predicate is this mission's objective shape — lifts, by role, reaching the Rail Head, counted — and `creature`, `ground`, `say`, `objective` and `resolve` beats cover the schedule in §9 |
+| The mission format — beats, predicates, registry, private rooms | **Built** (#190). Each `extract` counts its named lift at the Rail Head. `creature`, `ground`, `say`, `objective` and `resolve` beats cover the schedule in §9 |
 | Draymaw packs and the Ashgrazer herd, full aggro ladder, stampede | **Built** ([bestiary.md](bestiary.md), Implementation Status) |
 | Geothermal eruptions on published intervals | **Built** ([hazards.md](hazards.md)) |
 | The map, its six regions, trench paint at Mid-Water depth | **Built** — `ninefold-face-six`, one row of the literal per row of §11's table, in the mission registry beside Sorrowgate's. The mission definition itself is `ledger-asset-recovery`, transcribing this document whole |

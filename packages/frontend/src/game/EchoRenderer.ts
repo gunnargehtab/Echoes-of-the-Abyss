@@ -249,6 +249,7 @@ import {
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
 import { heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
+import { liftCard, liftHint } from './recovery.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
 import {
   drawScopeEchoMarks,
@@ -2897,6 +2898,7 @@ export class EchoRenderer {
    */
   private missionEars: EscortEars | null = null;
   private atSorrowgate = false;
+  private liftRows: MissionView['objectives'] = [];
   /** The tenders among them the hold keeps for want of an escort: the ring that asks. */
   private missionEarsAsking: ReadonlySet<number> = new Set();
   /** What `missionMarks` and `missionEars` were built from, so an unchanged view repaints nothing. */
@@ -8143,6 +8145,8 @@ export class EchoRenderer {
    */
   setMissionMarkers(view: MissionView): void {
     this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
+    // A cut can stop or finish without changing a single marker.
+    this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
     const open = new Set(
       view.objectives
         .filter((row) => row.status === ObjectiveStatus.Pending)
@@ -8278,6 +8282,7 @@ export class EchoRenderer {
     this.missionLocks = [];
     this.missionHolds = [];
     this.atSorrowgate = false;
+    this.liftRows = [];
     this.missionStruck = [];
     this.refusal = null;
     this.units = [];
@@ -14674,6 +14679,7 @@ export class EchoRenderer {
     } else {
       const unit = hull!;
       const hold = this.movementHold(unit.id);
+      const row = this.liftRows.find((entry) => entry.lift?.callsign === unit.callsign);
       if (unit.depthOrder !== undefined) {
         // Ascent is the leg players underestimate, so both get a clock (§8).
         const descending = unit.depthOrder > unit.depth;
@@ -14711,6 +14717,8 @@ export class EchoRenderer {
         gloss = aboard.length === 0 ? 'empty' : aboard.map((c) => UNIT_SHORT[c.kind]).join(' ');
       } else if (dredgeStruck(unit)) {
         words = DREDGE_STRUCK_TEXT.toUpperCase();
+      } else if (row?.lift) {
+        [words, gloss] = liftCard(row.lift);
       } else if (unit.followFloor === true && unit.throttle === undefined) {
         words = 'FOLLOWING FLOOR';
       } else if (unit.throttle !== undefined) {
@@ -15081,6 +15089,17 @@ export class EchoRenderer {
       const throttleKey = `${this.keyHint('throttle')} throttle`;
       if (this.atSorrowgate) {
         return `${rescueHint(crew, this.missionHolds, this.missionEars)}  ·  ${throttleKey}`;
+      }
+      if (this.liftRows.length > 0) {
+        const selected = this.liftRows.flatMap(({ lift }) =>
+          lift && crew.some((u) => u.callsign === lift.callsign) ? [lift] : []
+        );
+        if (selected.length > 0)
+          return liftHint(
+            crew,
+            selected,
+            this.units.some((u) => u.kind === UnitKind.Cruiser)
+          );
       }
       const throttle = THROTTLE_LABEL[harvester.throttle!];
       // A barge in the selection escorts rather than dredges (`handleContextOrder`'s

@@ -479,15 +479,15 @@ export const LEDGER_ASSET_RECOVERY_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hold your Harvesters on the Working Edge of the collapsed face, 2 km south of the Rail Head, for 120 s each to load, then bring them to the Rail Head.',
+        'Hold Lift One (Harvester) on the Working Edge, 2 km south, for 120 s, then bring the cutter to the Rail Head.',
     },
     {
       gloss:
-        'Load a second Harvester on the Working Edge the same way; it is met when two loaded Harvesters reach the Rail Head.',
+        'Hold Lift Two (Harvester) on the Working Edge for 120 s, then bring the frame to the Rail Head.',
     },
     {
       gloss:
-        'The chamber rides on one of your three Harvesters, so load all three on the Working Edge and bring every one to the Rail Head.',
+        'Hold Lift Three (Harvester) on the Working Edge for 120 s, then bring the chamber to the Rail Head.',
       weight: ObjectiveWeight.Critical,
     },
   ],
@@ -2109,6 +2109,12 @@ export interface MissionMarker {
 }
 
 export interface ObjectiveView {
+  /** A named load on one of the player's own hulls, never its mineral cargo. */
+  lift?: { callsign: string } & (
+    | { phase: 'waiting' | 'loaded' | 'delivered' | 'lost' }
+    | { phase: 'cutting'; sig: number }
+    | { phase: 'paused'; remainingS: number }
+  );
   id: string;
   /** Authored, in-register, shown verbatim. Never templated (docs/campaign.md §10). */
   text: string;
@@ -2168,7 +2174,7 @@ export interface ObjectiveView {
   progress?: { done: number; of: number };
   /**
    * The tick an open hold ends on, for the countdown beside its reading
-   * (docs/ui-ux.md §10.5, #1611). Only on an `endure` objective that is still
+   * (docs/ui-ux.md §10.5, #1611). Only on a running cut or an `endure` objective still
    * pending; a met row has nothing left to count.
    *
    * The end rather than the time left, because the runtime resends the view
@@ -2185,9 +2191,8 @@ export interface ObjectiveView {
    * service lock, on the road to the Concourse (#1594), or the face a lift
    * loads at — or the other of two places the row sends the player to, as
    * Trench Awakening's east wall is (#1886). The chart draws it beside
-   * `markerId`'s while the row is open, and focusing the row still goes to
-   * `markerId`: one place is where the camera belongs, and the other is
-   * something to see on the chart from there.
+   * `markerId`'s while the row is open. Focus goes to the loading place for
+   * a named lift before loading, to `markerId` otherwise.
    */
   viaMarkerId?: string;
 }
