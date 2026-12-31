@@ -87,6 +87,10 @@ function slotDescription(slot: BoardSlot): string {
   return ground === undefined ? state : `${state} · ${groundLine(ground)}`;
 }
 
+/** A reading in the chart's caption: drawn while its slot is lit, and keeping its room while not. */
+const readingClass = (lit: boolean): string =>
+  lit ? 'campaign-chart-reading campaign-chart-reading-lit' : 'campaign-chart-reading';
+
 export function CampaignScreen({
   hasPlayed,
   onSelect,
@@ -223,27 +227,32 @@ export function CampaignScreen({
               is read at a reading size. */}
           <aside className="campaign-chart" aria-hidden="true">
             <RiftChart marks={marks} spotlight={spotlight} onHover={setHover} onPick={pick} />
-            <p className="campaign-chart-caption">
-              {lit === null ? (
+            {/* Every slot's reading, in one cell, and only the lit one drawn. So
+                the caption is as tall as the tallest whichever that is, and
+                lighting a slot moves nothing (§14, "The caption keeps room for
+                the longest line"). */}
+            <div className="campaign-chart-caption">
+              <p className={readingClass(lit === null)}>
                 <span className="campaign-chart-ground">The Pelagion Rift</span>
-              ) : (
-                <>
-                  <span className="campaign-chart-title">{lit.slot.title}</span>
-                  <span className="campaign-chart-ground">{lit.ground.name}</span>
+              </p>
+              {marks.map((mark) => (
+                <p key={mark.slotKey} className={readingClass(mark === lit)}>
+                  <span className="campaign-chart-title">{mark.slot.title}</span>
+                  <span className="campaign-chart-ground">{mark.ground.name}</span>
                   <span className="campaign-chart-facts">
-                    {lit.ground.depthM.toLocaleString('en-GB')} m · {lit.ground.whose}
+                    {mark.ground.depthM.toLocaleString('en-GB')} m · {mark.ground.whose}
                   </span>
-                  {/* The lit slot's own line, which the board stops drawing
-                      once the slot is unbuilt (§14). Here it is read at a
-                      reading size, one at a time, beside the ground it is on.
-                      Rendered for every state rather than only the undrawn
-                      ones: the caption says the same thing about whichever
-                      slot is lit, and a caption that changed shape between
-                      slots would read as two different captions. */}
-                  <span className="campaign-chart-line">{lit.slot.line}</span>
-                </>
-              )}
-            </p>
+                  {/* The slot's own line, which the board stopped drawing
+                      (§14). Here it is read at a reading size, one at a time,
+                      beside the ground it is on. Rendered for every state
+                      rather than only the undrawn ones: the caption says the
+                      same thing about whichever slot is lit, and a caption
+                      that changed shape between slots would read as two
+                      different captions. */}
+                  <span className="campaign-chart-line">{mark.slot.line}</span>
+                </p>
+              ))}
+            </div>
           </aside>
 
           {/* A grid, because the traversal is two-dimensional and that is how a
