@@ -1327,7 +1327,7 @@ describe('an order ends over its place’s own ground (#2428)', () => {
     ['ventfront-divide', UnitKind.Cruiser, [1842, 2724], [2252.2, 3334.5]],
     ['ventfront-divide', UnitKind.Cruiser, [7046, 4289], [6803.7, 5002.6]],
   ] as const) {
-    it(`nor does one its fleet shoves off again, its engine cut: ${UnitKind[kind]} to ${place}`, () => {
+    it(`nor does one stopped at its place as its fleet arrives: ${UnitKind[kind]} to ${place}`, () => {
       for (const order of ['orderMove', 'orderAttackMove'] as const) {
         const m = new Match(mapById(mapId)!, { fauna: false, seed: 9 });
         m.addPlayer(0, Faction.Directorate);
@@ -1352,7 +1352,7 @@ describe('an order ends over its place’s own ground (#2428)', () => {
         assert.ok(first !== undefined && MoveOrder.active[first], 'the premise: it is under way');
         m.setEngineOff(0, first, true);
         advance(m, 60);
-        assert.ok(offM(first) > 5, 'the premise: its fleet shoves it off');
+        assert.ok(offM(first) <= 5, 'its fleet must not shove it off');
         assert.equal(MoveOrder.active[first], 0, `its ${order} is still open`);
         assert.equal(Posture.engage[first], 0, `its ${order} is still open`);
       }
