@@ -78,10 +78,17 @@ const f = (value: number): string => {
 };
 
 /**
- * `echoesWallCut`: how much of the stone is cut away at a point of a face, 0 on
- * a buttress. `echoesWallRibs`: the share of its light a pixel keeps, never
- * over 1, with the normal turned to the crack's side for a beam to find.
- * `wall` is the bake's share.
+ * `echoesWallNoise`: a noise of -1 to 1 in `w`, and its slope in `xyz`.
+ * `echoesWallCut`: how much of the stone is cut away, 0 on a buttress, where the
+ * cracks' noise and the seams' read `at`. `echoesWallRibs`: the share of its
+ * light a pixel keeps, never over 1, with the normal turned to the crack's side
+ * for a beam to find. `wall` is the bake's share.
+ *
+ * The normal wants the cut a step along the face and a step down it. Each of
+ * those was four more reads of the noise, for a searchlight alone (#2447). Now
+ * the noise is carried there on its own slope, and only the cut is worked out
+ * again. The cut's own slope would not do: it has no end where the noise
+ * crosses zero, which is where a crack is.
  */
 export function wallRibsGlsl(): string {
   const r = WALL_RIBS;
@@ -91,9 +98,10 @@ export function wallRibsGlsl(): string {
   p += dot( p, p.yxz + 33.33 );
   return fract( ( p.x + p.y ) * p.z );
 }
-float echoesWallNoise( vec3 p ) {
+vec4 echoesWallNoise( vec3 p ) {
   vec3 i = floor( p );
   vec3 t = fract( p );
+  vec3 slope = 12.0 * t * ( 1.0 - t );
   t = t * t * ( 3.0 - 2.0 * t );
   vec4 near = vec4( echoesWallHash( i ), echoesWallHash( i + vec3( 1, 0, 0 ) ),
                     echoesWallHash( i + vec3( 0, 1, 0 ) ), echoesWallHash( i + vec3( 1, 1, 0 ) ) );
@@ -101,13 +109,15 @@ float echoesWallNoise( vec3 p ) {
                    echoesWallHash( i + vec3( 0, 1, 1 ) ), echoesWallHash( i + vec3( 1, 1, 1 ) ) );
   vec4 a = mix( near, far, t.z );
   vec2 b = mix( a.xy, a.zw, t.y );
-  return mix( b.x, b.y, t.x ) * 2.0 - 1.0;
+  vec2 c = a.zw - a.xy;
+  vec4 d = far - near;
+  vec2 e = mix( d.xy, d.zw, t.y );
+  return vec4( slope * vec3( b.y - b.x, mix( c.x, c.y, t.x ), mix( e.x, e.y, t.x ) ),
+               mix( b.x, b.y, t.x ) * 2.0 - 1.0 );
 }
-float echoesWallCut( vec3 at, float cracks, float seams ) {
-  vec3 q = vec3( at.x, at.y / ${f(r.CLIMB)}, at.z ) / ${f(r.WIDTH_M)};
-  q.xz += ${f(r.LEAN)} * vec2( echoesWallNoise( at / ${f(r.LEAN_M)} + 31.0 ), echoesWallNoise( at / ${f(r.LEAN_M)} + 57.0 ) );
-  float crack = 1.0 - sqrt( min( 1.0, ${f(r.CRACK_SHARP)} * abs( echoesWallNoise( q + 7.0 ) ) ) );
-  float seam = 1.0 - sqrt( min( 1.0, ${f(r.SEAM_SHARP)} * abs( echoesWallNoise( q * vec3( ${f(along)}, ${f(down)}, ${f(along)} ) + 19.0 ) ) ) );
+float echoesWallCut( vec2 at, float cracks, float seams ) {
+  float crack = 1.0 - sqrt( min( 1.0, ${f(r.CRACK_SHARP)} * abs( at.x ) ) );
+  float seam = 1.0 - sqrt( min( 1.0, ${f(r.SEAM_SHARP)} * abs( at.y ) ) );
   return ${f(r.CRACK)} * mix( ${f(WALL_RIBS_MEAN.CRACK)}, crack, cracks ) + ${f(r.SEAM)} * mix( ${f(WALL_RIBS_MEAN.SEAM)}, seam, seams );
 }
 float echoesWallRibs( inout vec3 normal, vec3 at, float wall ) {
@@ -116,14 +126,29 @@ float echoesWallRibs( inout vec3 normal, vec3 at, float wall ) {
   if ( wall <= 0.0 ) return 1.0;
   float cracks = 1.0 - smoothstep( ${f(r.CRACK_FADE_M[0])}, ${f(r.CRACK_FADE_M[1])}, mpp );
   float seams = 1.0 - smoothstep( ${f(r.SEAM_FADE_M[0])}, ${f(r.SEAM_FADE_M[1])}, mpp );
-  // Two more reads, along the face and down it: the cut's slope, which turns
-  // the normal. No nearer than a pixel, so a side narrower than one is shared.
+  vec3 finer = vec3( ${f(along)}, ${f(down)}, ${f(along)} );
+  vec4 leanX = echoesWallNoise( at / ${f(r.LEAN_M)} + 31.0 );
+  vec4 leanZ = echoesWallNoise( at / ${f(r.LEAN_M)} + 57.0 );
+  vec3 q = vec3( at.x, at.y / ${f(r.CLIMB)}, at.z ) / ${f(r.WIDTH_M)};
+  q.xz += ${f(r.LEAN)} * vec2( leanX.w, leanZ.w );
+  vec4 crack = echoesWallNoise( q + 7.0 );
+  vec4 seam = echoesWallNoise( q * finer + 19.0 );
+  vec2 here = vec2( crack.w, seam.w );
+  float cut = echoesWallCut( here, cracks, seams );
+  // The cut a step along the face and a step down it, which turns the normal.
+  // No nearer than a pixel, so a side narrower than one is shared.
   float reach = max( 1.5, mpp );
   vec3 along = normalize( vec3( normal.z, 0.0, - normal.x ) + vec3( 1e-5, 0.0, 0.0 ) );
   vec3 down = cross( normal, along );
-  float cut = echoesWallCut( at, cracks, seams );
-  float cutAlong = echoesWallCut( at + along * reach, cracks, seams ) - cut;
-  float cutDown = echoesWallCut( at + down * reach, cracks, seams ) - cut;
+  // How far \`q\` moves over each step, the lean's own turn with it.
+  vec3 qAlong = vec3( along.x, along.y / ${f(r.CLIMB)}, along.z ) / ${f(r.WIDTH_M)};
+  vec3 qDown = vec3( down.x, down.y / ${f(r.CLIMB)}, down.z ) / ${f(r.WIDTH_M)};
+  qAlong.xz += ${f(r.LEAN)} / ${f(r.LEAN_M)} * vec2( dot( leanX.xyz, along ), dot( leanZ.xyz, along ) );
+  qDown.xz += ${f(r.LEAN)} / ${f(r.LEAN_M)} * vec2( dot( leanX.xyz, down ), dot( leanZ.xyz, down ) );
+  vec2 toAlong = reach * vec2( dot( crack.xyz, qAlong ), dot( seam.xyz, qAlong * finer ) );
+  vec2 toDown = reach * vec2( dot( crack.xyz, qDown ), dot( seam.xyz, qDown * finer ) );
+  float cutAlong = echoesWallCut( here + toAlong, cracks, seams ) - cut;
+  float cutDown = echoesWallCut( here + toDown, cracks, seams ) - cut;
   normal = normalize( normal + wall * ${f(r.STANDS_M)} / reach * ( along * cutAlong + down * cutDown ) );
   return mix( 1.0, max( ${f(r.LEAST)}, 1.0 - ${f(r.SHADE)} * cut ), wall );
 }`;

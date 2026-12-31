@@ -92,9 +92,10 @@ the ships' with `FLEET=1 HUD=1 CAMS="beside deep"`. [beam.mjs](beam.mjs) takes t
 
 ## Cost
 
-A wall's pixel pays for twelve reads of a noise, and a pixel that is no wall for none. On
-[the GTX 1070](gpu/README.md#gate-6) that is about 1.1 ms over the maze and 0.9 down a corridor: 4.78 ms of gate 6's 8 at the
-dearest camera, for 3.63. One hold of the page in the lobby grows from 0.7 to 1.4 s, the driver compiling shaders.
+A wall's pixel paid for twelve reads of a noise when this was taken, and a pixel that is no wall for none. On
+[the GTX 1070](gpu/README.md#gate-6) that was about 1.1 ms over the maze and 0.9 down a corridor: 4.78 ms of gate 6's 8 at
+the dearest camera, for 3.63. One hold of the page in the lobby grew from 0.7 to 1.4 s, the driver compiling shaders.
+Since [#2447](../issue-2447/README.md) it pays for four.
 
 Related: [the GTX 1070's run](gpu/README.md) · [issue-2417](../issue-2417/README.md) ·
 [art-direction.md](../../art-direction.md#ribs-on-a-worn-wall) · [map-visuals.md](../../map-visuals.md) §4
