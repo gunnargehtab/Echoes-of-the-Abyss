@@ -144,6 +144,7 @@ export const LEDGER_BAFFLE: MissionDefinition = {
         // only with an escort in earshot (§3, §8).
         {
           tag: 'plant-barge',
+          callsign: 'Plant',
           kind: UnitKind.Harvester,
           x: 1500,
           y: 420,
@@ -268,10 +269,24 @@ export const LEDGER_BAFFLE: MissionDefinition = {
       // compressor read as "the yard goes dark" — forty-one people do not
       // breathe a moral victory (§8).
       keystone: true,
+      requiresAlive: {
+        minimums: [
+          { role: 'tender', count: 1 },
+          { role: 'escort', count: 1 },
+        ],
+        text: 'The relief cannot be delivered.',
+        gloss:
+          'The plant or its last escort is lost; relief cannot reach the Deep Yard before the writ closes at T+20:00.',
+      },
       predicate: { kind: 'extract', role: 'tender', region: 'yard-berth', count: 1 },
     },
     {
       id: 'the-column',
+      requiresAlive: {
+        minimums: [{ role: 'escort', count: 3 }],
+        text: 'The exchange is entered at cost.',
+        gloss: 'The whole escort cannot reach the Deep Yard: at least 1 of the 3 hulls is lost.',
+      },
       text: 'Bring the column out of what the corridor costs. The exchange is entered either way.',
       gloss: 'Bring your Cruiser and both Corvettes to the Deep Yard as well.',
       initial: ObjectiveStatus.Pending,

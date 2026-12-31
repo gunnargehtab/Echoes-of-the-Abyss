@@ -2486,6 +2486,10 @@ export class MissionRuntime {
       }
       const met = this.meets(objective.predicate, own, this.startedAt.get(objective.id) ?? 0);
       if (met) this.statuses.set(objective.id, ObjectiveStatus.Met);
+      else if (
+        objective.requiresAlive?.minimums.some(({ role, count }) => this.idsFor(role).size < count)
+      )
+        this.statuses.set(objective.id, ObjectiveStatus.Failed);
       else if (standing) this.statuses.set(objective.id, ObjectiveStatus.Pending);
     }
 
@@ -2674,7 +2678,10 @@ export class MissionRuntime {
       .filter((objective) => (objective.revealAtTick ?? 0) <= tick)
       .map((objective) => ({
         id: objective.id,
-        text: objective.text,
+        text:
+          this.statuses.get(objective.id) === ObjectiveStatus.Failed
+            ? (objective.requiresAlive?.text ?? objective.text)
+            : objective.text,
         status: this.statuses.get(objective.id) ?? objective.initial,
         ...(objective.markerId === undefined ? {} : { markerId: objective.markerId }),
       }));

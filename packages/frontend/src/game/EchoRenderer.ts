@@ -93,6 +93,7 @@ import {
   PRODUCIBLE,
   productionPage,
   PROLOGUE_SORROWGATE_HEADER,
+  LEDGER_BAFFLE_HEADER,
   REFIT_KINDS,
   REFIT_STATS,
   refitTermsFor,
@@ -2900,6 +2901,7 @@ export class EchoRenderer {
    */
   private missionEars: EscortEars | null = null;
   private atSorrowgate = false;
+  private atBaffle = false;
   private liftRows: MissionView['objectives'] = [];
   private watches: readonly WatchView[] = [];
   /** The tenders among them the hold keeps for want of an escort: the ring that asks. */
@@ -8148,6 +8150,7 @@ export class EchoRenderer {
    */
   setMissionMarkers(view: MissionView): void {
     this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
+    this.atBaffle = view.missionId === LEDGER_BAFFLE_HEADER.id;
     // A cut can stop or finish without changing a single marker.
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
@@ -8290,6 +8293,7 @@ export class EchoRenderer {
     this.missionLocks = [];
     this.missionHolds = [];
     this.atSorrowgate = false;
+    this.atBaffle = false;
     this.liftRows = [];
     this.watches = [];
     this.missionStruck = [];
@@ -14718,6 +14722,9 @@ export class EchoRenderer {
       } else if (watch) {
         words = watchLine(watch).toUpperCase();
         gloss = `${watch.souls} crew`;
+      } else if (this.atBaffle && unit.kind === UnitKind.Harvester) {
+        words = 'PLANT';
+        gloss = hold === null ? 'escort in range' : 'held outside cover';
       } else if (hold !== null) {
         // The mission's own words (§10.5): what leads a dash names the hold.
         const cut = hold.indexOf(' \u2014 ');
@@ -15105,6 +15112,19 @@ export class EchoRenderer {
     const harvester = this.units.find((u) => this.selected.has(u.id) && u.throttle !== undefined);
     if (harvester !== undefined) {
       const throttleKey = `${this.keyHint('throttle')} throttle`;
+      if (this.atBaffle && this.missionEars) {
+        const escort = (u: OwnUnit) => u.kind === UnitKind.Cruiser || u.kind === UnitKind.Corvette;
+        if (!this.units.some(escort))
+          return 'Plant stranded  ·  No escorts left  ·  Writ closes at T+20:00';
+        const radius = this.missionEars.radiusM;
+        if (this.movementHold(harvester.id))
+          return `Plant held  ·  Bring an escort within ${radius} m  ·  Existing route resumes; new moves refused`;
+        if (
+          !crew.some((u) => escort(u) && Math.hypot(u.x - harvester.x, u.y - harvester.y) <= radius)
+        )
+          return `Plant  ·  Shift-click a Cruiser or Corvette within ${radius} m`;
+        return 'Plant + escort  ·  Orders shows Deep Yard  ·  RMB to move together';
+      }
       if (this.atSorrowgate) {
         return `${rescueHint(crew, this.missionHolds, this.missionEars)}  ·  ${throttleKey}`;
       }
