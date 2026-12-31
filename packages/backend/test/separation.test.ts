@@ -60,6 +60,92 @@ function spread(eids: number[]): number {
 }
 
 describe('separation', () => {
+  describe('a hull gives way instead of pushing another along its course', () => {
+    function scouts(...xs: number[]) {
+      const terrain = new Terrain(8000, 8000, 250, { floorM: 2600 });
+      const match = new Match(undefined, { fauna: false, seed: 21, terrain });
+      const own = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Pelagia };
+      const hulls = xs.map((x) => spawnUnit(match.world, { ...own, x, y: 3000 }));
+      return { match, hulls };
+    }
+
+    for (const first of [true, false]) {
+      it(`goes round a parked scout head-on, mover spawned ${first ? 'first' : 'last'}`, () => {
+        const { match, hulls } = first ? scouts(2800, 3000) : scouts(3000, 2800);
+        if (!first) hulls.reverse();
+        const [mover, parked] = hulls as [number, number];
+        match.orderMove(0, mover, 3400, 3000);
+        for (let tick = 0; tick < 10 * SIM.TICK_HZ; tick++) {
+          match.update(STEP_MS);
+          assert.equal(Position.x[parked], 3000);
+          assert.equal(Position.y[parked], 3000);
+          assert.ok(spread(hulls) >= 2 * unitRadiusM(UnitKind.LightScout) - 0.01);
+        }
+        assert.equal(MoveOrder.active[mover], 0);
+        assert.ok(Math.hypot(Position.x[mover]! - 3400, Position.y[mover]! - 3000) < 10);
+      });
+    }
+
+    it('ends beside an occupied point and starts the next leg without moving its occupant', () => {
+      const { match, hulls } = scouts(2800, 3000);
+      const [mover, parked] = hulls as [number, number];
+      match.orderMove(0, mover, 3000, 3000);
+      match.orderMove(0, mover, 2500, 3000, true);
+      advance(match, 10);
+      assert.equal(Position.x[parked], 3000);
+      assert.equal(Position.y[parked], 3000);
+      assert.ok(Math.abs(Position.x[mover]! - 2500) < 10);
+      assert.equal(MoveOrder.active[mover], 0);
+    });
+
+    it('keeps the occupant in place as a column of four scouts comes to rest', () => {
+      const { match, hulls } = scouts(3000, 2800, 2740, 2680, 2620);
+      const parked = hulls[0]!;
+      const fleet = hulls.slice(1);
+      match.orderMoves(0, fleet, 3000, 3000);
+      advance(match, 30);
+      assert.equal(Position.x[parked], 3000);
+      assert.equal(Position.y[parked], 3000);
+      assert.ok(fleet.every((eid) => !MoveOrder.active[eid]));
+      assert.ok(spread(hulls) >= 2 * unitRadiusM(UnitKind.LightScout) - 0.01);
+    });
+
+    it('finds a way past two parked hulls that close the gap between them', () => {
+      const { match, hulls } = scouts(2800, 3000, 3000);
+      const [mover, left, right] = hulls as [number, number, number];
+      Position.y[left] = 2960;
+      Position.y[right] = 3040;
+      match.orderMove(0, mover, 3400, 3000);
+      advance(match, 20);
+      assert.deepEqual([Position.x[left], Position.y[left]], [3000, 2960]);
+      assert.deepEqual([Position.x[right], Position.y[right]], [3000, 3040]);
+      assert.ok(Math.hypot(Position.x[mover]! - 3400, Position.y[mover]! - 3000) < 10);
+      assert.equal(MoveOrder.active[mover], 0);
+    });
+
+    for (const target of [2600, 3900]) {
+      it(`passes a slower cruiser ${target < 3000 ? 'head-on' : 'from behind'}`, () => {
+        const { match, hulls } = scouts(2800);
+        const scout = hulls[0]!;
+        const cruiser = spawnUnit(match.world, {
+          kind: UnitKind.Cruiser,
+          slot: 0,
+          faction: Faction.Pelagia,
+          x: 3000,
+          y: 3000,
+        });
+        match.orderMove(0, scout, 3400, 3000);
+        match.orderMove(0, cruiser, target, 3000);
+        advance(match, 10);
+        const along = (Position.x[cruiser]! - 3000) * Math.sign(target - 3000);
+        assert.ok(along > 0 && along <= statsFor(UnitKind.Cruiser).speed * 10 + 1);
+        advance(match, 20);
+        assert.ok(Math.hypot(Position.x[scout]! - 3400, Position.y[scout]! - 3000) < 10);
+        assert.ok(Math.hypot(Position.x[cruiser]! - target, Position.y[cruiser]! - 3000) < 10);
+      });
+    }
+  });
+
   it('spreads a fleet given one move order instead of stacking it', () => {
     const match = new Match(undefined, { fauna: false, seed: 4 });
     match.addPlayer(0, Faction.Bathyarch);

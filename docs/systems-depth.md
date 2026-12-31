@@ -241,6 +241,12 @@ the move ends there. An order into a gap no hull fits ends at the gap at once
 lies in a footprint ends at its edge
 ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
 
+**A hull under way gives way to one at rest** (#2545). It slides round a parked hull
+as it does round a building, and looks for a way round if several close the gap. A hull
+overtaking another gives way too. On opposing courses each gives up the part of its
+step towards the other, so a Light Scout cannot drive a Cruiser backwards. Hulls already
+overlapping at rest still part, as when two launch at the same point.
+
 **A fleet arrives together**
 ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends
 a group to one point, and one hull has room there. So a move ends as well where a hull bound
@@ -248,9 +254,10 @@ for the same place is in the way: one nearer it that has arrived, or any once a 
 pressing brings this one no nearer, and so for a hull that lies on the place with orders of
 its own. A hull that follows the floor and is not yet wholly on the ground its place is on
 presses on for five seconds before it stops, since at the edge of a terrace it would sink
-back. Both count only within the disk the group fills when it lies packed about the point;
-farther out a hull goes on round the others. A fleet that has arrived reads its idle SIG,
-and each hull goes on to its next leg.
+back. Both count within the disk the group fills when it lies packed about the point,
+or against a parked hull covering the point itself: two Light Scouts meet 60 m apart,
+just outside their packed disk. Farther out a hull goes on round the others. A fleet that
+has arrived reads its idle SIG, and each hull goes on to its next leg.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

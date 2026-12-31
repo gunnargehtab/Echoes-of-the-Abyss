@@ -58,7 +58,14 @@ import {
 } from '../components.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
-import { endIfWedged, inWork, liesOnPlace, sharePlace, worksAbout } from './separation.ts';
+import {
+  endIfWedged,
+  inWork,
+  liesOnPlace,
+  sharePlace,
+  underWay,
+  worksAbout,
+} from './separation.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -381,7 +388,11 @@ function goRoundWorks(
     ahead.push(waypoints[2 * i]!, waypoints[2 * i + 1]!);
   }
   if (i === waypoints.length >> 1) ahead.push(plan.targetX, plan.targetY);
-  if (others && world.detour.find(terrain, works, px, py, depthM, ahead, plan.detour)) {
+  const followFloor = hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
+  if (
+    others &&
+    world.detour.find(terrain, works, px, py, depthM, ahead, plan.detour, followFloor)
+  ) {
     plan.noWay = 0;
     return;
   }
@@ -705,9 +716,8 @@ function roundsClear(
  * carrier. An aim inside the disk is left alone: nothing sends a craft there
  * on purpose, and orbiting it would never arrive.
  *
- * Only the craft's own carrier, and deliberately: any other hull a craft meets
- * is separation's ordinary business, and a craft brushing an escort aside is
- * the fleet keeping station, not a flight moving the hull it exists to hide.
+ * Only the craft's own carrier: any other hull a craft meets is separation's
+ * ordinary business.
  */
 function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): void {
   const carrier = Craft.carrier[eid]!;
@@ -900,7 +910,7 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     plan.nearestOrderM = distanceM;
     plan.nearestOrderTick = tick;
   }
-  if (!free) return false;
+  if (!free || plan.detour.length > 0) return false;
   if (hasComponent(world, Craft, eid) || hasComponent(world, Embarking, eid)) return false;
   if (hasComponent(world, Harvester, eid) && Harvester.mode[eid] !== HarvestMode.Idle) return false;
   if (hasComponent(world, Weapon, eid) && Weapon.orderedTargetEid[eid] !== 0) return false;
@@ -930,13 +940,19 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
       continue;
     const rb = unitRadiusM(Unit.kind[b] as UnitKind);
     const share = sharePlace(eid, b, ra + rb);
-    if (!share && !liesOnPlace(eid, b, ra + rb)) continue;
+    const occupied = liesOnPlace(eid, b, ra + rb);
+    if (!share && !occupied) continue;
     area += rb * rb;
     const gapM = Math.hypot(x - Position.x[b]!, y - Position.y[b]!);
+    // Two equal hulls touch outside their packed disk. If the point itself
+    // is occupied, pressing cannot bring this hull any closer.
+    const contactM = ra + rb + MOVEMENT.ARRIVAL_EPSILON_M;
+    const touching = gapM < contactM;
+    if (pressing && occupied && touching && distanceM <= contactM && !underWay(b)) return true;
     // One that lies farther off its place than this hull is not in its way.
     const nearer = Math.hypot(toX - Position.x[b]!, toY - Position.y[b]!) < distanceM;
     if (!share || !nearer || MoveOrder.active[b]) continue;
-    if (gapM < ra + rb + MOVEMENT.ARRIVAL_EPSILON_M) there = true;
+    if (touching) there = true;
   }
   return ((there && level) || pressing) && distanceM <= Math.sqrt(area / MOVEMENT.CROWD_PACKED);
 }

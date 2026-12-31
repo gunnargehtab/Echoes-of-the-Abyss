@@ -97,7 +97,8 @@ export class Detour {
     py: number,
     depthM: number,
     route: readonly number[],
-    out: number[]
+    out: number[],
+    followFloor: boolean
   ): boolean {
     out.length = 0;
     const { cellM } = terrain;
@@ -131,6 +132,34 @@ export class Detour {
       if (this.at(toX, toY) === -1) break;
       fromX = toX;
       fromY = toY;
+    }
+    // A fleet can block every sample on the line even where the order itself
+    // is clear. Park on the near side of an occupied point unless following
+    // the floor: the far side may be the only room left on the right terrace.
+    if (goal === -1 && route.length > 0) {
+      const tx = route[route.length - 2]!;
+      const ty = route[route.length - 1]!;
+      if (this.at(tx, ty) !== -1) {
+        const floor = terrain.floorAt(tx, ty);
+        const parking = !followFloor && hits(works, tx, ty, tx, ty);
+        let nearest =
+          followFloor && terrain.floorAt(px, py) !== floor
+            ? Infinity
+            : Math.hypot(px - tx, py - ty);
+        for (let cell = 0; cell < this.cost.length; cell++) {
+          if (this.cost[cell]! < 0) continue;
+          const x = this.xOf(cell);
+          const y = this.yOf(cell);
+          if (parking && (x - tx) * (px - tx) + (y - ty) * (py - ty) < 0) continue;
+          const d = Math.hypot(x - tx, y - ty);
+          if (d >= nearest || (followFloor && terrain.floorAt(x, y) !== floor)) continue;
+          nearest = d;
+          goal = cell;
+          goalX = x;
+          goalY = y;
+        }
+        if (Math.hypot(goalX - px, goalY - py) < MOVEMENT.DETOUR_FARTHER_M) return false;
+      }
     }
     if (goal === -1) return false;
 

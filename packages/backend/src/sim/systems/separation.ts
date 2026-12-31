@@ -9,8 +9,8 @@
  *
  * Deliberately steering rather than physics. There is no momentum, no
  * restitution and no solver — overlapping hulls are pushed apart along the
- * axis between them, a fraction of the overlap per tick (a craft and its own
- * carrier excepted: only the craft moves, and in one step). The result reads as
+ * axis between them, a fraction of the overlap per tick. Against a parked hull
+ * only the mover yields, as a craft does against its own carrier. The result reads as
  * a fleet keeping station, which is all the design asks for, and it cannot
  * inject energy into the simulation the way an impulse model can.
  *
@@ -94,8 +94,6 @@ function settle(terrain: Terrain, eid: number, toX: number, toY: number): void {
 
 function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
   const grid = world.unitGrid;
-  const terrain = world.terrain;
-  const volumetric = world.volumetric;
 
   grid.clear();
   for (let i = 0; i < units.length; i++) {
@@ -103,10 +101,17 @@ function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
     grid.insert(eid, Position.x[eid]!, Position.y[eid]!);
   }
 
-  const buffer = world.separationBuffer;
+  // Resolve the moving formation first. Otherwise the tail can push its
+  // leader back into a parked hull after that pair was already settled.
+  separatePairs(world, units, true);
+  separatePairs(world, units, false);
+}
 
+function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boolean): void {
+  const { terrain, volumetric, unitGrid: grid, separationBuffer: buffer } = world;
   for (let i = 0; i < units.length; i++) {
     const a = units[i]!;
+    if (underWay(a) !== movingA) continue;
     const ra = unitRadiusM(Unit.kind[a] as UnitKind);
     const spawnedA = localIdOf(world, a) ?? -1;
 
@@ -119,14 +124,17 @@ function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
 
     for (let j = 0; j < neighbours.length; j++) {
       const b = neighbours[j]!;
-      // Each pair is resolved once, by the hull spawned first, and both hulls
-      // move — except a craft and its own carrier, below, where only the craft
-      // does. Without this the pair would be pushed apart twice per tick, at
+      // Each pair is resolved once, by the parked hull or, on a tie, the hull spawned first.
+      // Without this the pair would be pushed apart twice per tick, at
       // double the intended stiffness. Spawned first, not lower id (#1279):
       // the hull that resolves a pair is the order corrections land in, and
       // on recycled ids the lower id is whichever was freed first.
-      const spawnedB = localIdOf(world, b) ?? -1;
-      if (spawnedB < spawnedA || (spawnedB === spawnedA && b <= a)) continue;
+      const movingB = underWay(b);
+      if (movingA && !movingB) continue;
+      if (movingA === movingB) {
+        const spawnedB = localIdOf(world, b) ?? -1;
+        if (spawnedB < spawnedA || (spawnedB === spawnedA && b <= a)) continue;
+      }
 
       // Both positions are re-read per pair rather than hoisted. A hull in a
       // crowd is corrected once per overlapping neighbour, and each correction
@@ -204,11 +212,48 @@ function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
       const share = sharePlace(a, b, minD);
       if (share || liesOnPlace(a, b, minD)) noteCrowd(world, a);
       if (share || liesOnPlace(b, a, minD)) noteCrowd(world, b);
+
+      // Splitting the correction to a step carries a parked hull along for
+      // the whole voyage. Leave the step to the hull that took it. Two at
+      // rest still have to unstack after a launch or a change of depth.
+      if (!movingA && movingB) {
+        settle(terrain, b, ax + nx * clearD, ay + ny * clearD);
+        if (orderBeyond(b, ax, ay, clearD)) slideOffAxis(world, b, ax, ay);
+        notePutOut(world, b, false);
+        continue;
+      }
+
+      // On separate courses each gives up only the part of its step into
+      // the other. An overtaken hull contributes nothing; head-on, the two
+      // slides break the tie on opposite sides of the line of centres.
+      if (movingA && !share) {
+        const intoA = Math.max(0, Velocity.x[a]! * nx + Velocity.y[a]! * ny);
+        const intoB = Math.max(0, -Velocity.x[b]! * nx - Velocity.y[b]! * ny);
+        const closing = intoA + intoB;
+        if (closing > 0) {
+          const perSpeed = Math.min(world.dt, overlap / closing);
+          if (intoA > 0) {
+            settle(terrain, a, ax - nx * intoA * perSpeed, ay - ny * intoA * perSpeed);
+            if (orderBeyond(a, bx, by, clearD)) slideOffAxis(world, a, bx, by);
+          }
+          if (intoB > 0) {
+            settle(terrain, b, bx + nx * intoB * perSpeed, by + ny * intoB * perSpeed);
+            if (orderBeyond(b, ax, ay, clearD)) slideOffAxis(world, b, ax, ay);
+          }
+          overlap -= closing * perSpeed;
+          if (overlap <= 0) continue;
+        }
+      }
       const push = overlap * SEPARATION.STIFFNESS * 0.5;
-      settle(terrain, a, ax - nx * push, ay - ny * push);
-      settle(terrain, b, bx + nx * push, by + ny * push);
+      settle(terrain, a, Position.x[a]! - nx * push, Position.y[a]! - ny * push);
+      settle(terrain, b, Position.x[b]! + nx * push, Position.y[b]! + ny * push);
     }
   }
+}
+
+/** An order with the engine cut is not a step. */
+export function underWay(eid: number): boolean {
+  return Velocity.x[eid] !== 0 || Velocity.y[eid] !== 0;
 }
 
 /**
@@ -383,7 +428,7 @@ function wedgedBetween(eid: number, ax: number, ay: number, bx: number, by: numb
 }
 
 /**
- * Tell a hull's route that a work put it out this tick, or its own carrier a craft, and
+ * Tell a hull's route that a work or a parked hull put it out, or its own carrier a craft, and
  * whether two works did into the notch where their clearances overlap (`wedgedBetween`).
  * `movementSystem` looks for a way round once the hull stands (`heldByWork`).
  */
@@ -497,7 +542,7 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
 }
 
 /**
- * The works within `reachM` of a hull that would put it out, into `out`: where each stands
+ * The works and parked hulls within `reachM` that would put a hull out: where each stands
  * and how far off it keeps the hull's centre. A work the hull's order lies in is left out,
  * since that is where the hull is going.
  *
@@ -524,6 +569,23 @@ export function worksAbout(world: SimWorld, eid: number, reachM: number, out: nu
     if (Math.hypot(MoveOrder.x[eid]! - sx, MoveOrder.y[eid]! - sy) >= keepM)
       out.push(sx, sy, keepM);
     else if (Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M) return false;
+  }
+  // A pair of parked hulls can close a gap just as two buildings can. Only
+  // search for them once the ordinary slide has failed, on the detour budget.
+  const grid = world.unitGrid;
+  const probed = grid.cellsVisited;
+  const hulls = grid.queryRadius(x, y, reachM, world.separationBuffer);
+  world.stepWork.separationCells += grid.cellsVisited - probed;
+  for (let i = 0; i < hulls.length; i++) {
+    const b = hulls[i]!;
+    if (b === eid || !hasComponent(world, Unit, b) || underWay(b)) continue;
+    world.stepWork.separationPairs++;
+    const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
+    const dz = world.volumetric
+      ? (Position.depth[b]! - Position.depth[eid]!) * DEPTH_VISUAL_M_PER_M
+      : 0;
+    if (Math.abs(dz) >= minD) continue;
+    out.push(Position.x[b]!, Position.y[b]!, dz === 0 ? minD : Math.sqrt(minD * minD - dz * dz));
   }
   return true;
 }
