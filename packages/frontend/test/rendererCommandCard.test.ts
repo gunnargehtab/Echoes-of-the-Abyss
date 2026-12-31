@@ -11,6 +11,7 @@ import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
   LEDGER_ASSET_RECOVERY_HEADER,
+  LEDGER_SHIFT_CHANGE_HEADER,
   MovementHoldReason,
   ObjectiveStatus,
   priceOf,
@@ -1296,6 +1297,70 @@ describe('the Sorrowgate rescue on the hint line', () => {
  * harvester's dredge struck, against the same gestures a player makes.
  */
 describe('a hull with its dredge struck (#1283)', () => {
+  it('distinguishes the released watch from a held barge and a working miner', async () => {
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      const miner = snapshot.units.find((u) => u.kind === UnitKind.Harvester)!;
+      const { throttle: _t, cargo: _c, ...hull } = miner;
+      const barge = { ...hull, id: 778, x: hull.x + 150, callsign: 'Barge One' };
+      snapshot.units.push(barge);
+      world.chart.applySnapshot(snapshot);
+      world.conn.applySnapshot(snapshot);
+      const show = (held: boolean) => {
+        const holds = held ? [{ unitId: barge.id, reason: MovementHoldReason.Unreleased }] : [];
+        world.chart.setMissionHolds(holds);
+        world.chart.setMissionMarkers({
+          missionId: LEDGER_SHIFT_CHANGE_HEADER.id,
+          tick: snapshot.tick,
+          markers: [],
+          locks: [],
+          held: holds,
+          debtS: 0,
+          sigBudget: 50,
+          objectives: [
+            {
+              id: 'the-watches',
+              text: 'Watches',
+              status: ObjectiveStatus.Pending,
+              watches: [
+                {
+                  callsign: 'Barge One',
+                  souls: 26,
+                  releaseTick: 10800,
+                  phase: held ? 'held' : 'ready',
+                },
+              ],
+            },
+          ],
+        });
+        world.frame(2);
+      };
+      show(true);
+      selectHull(world, barge);
+      assert.ok(textSaying(world.app.stage, 'T+03:00'));
+      selectHull(world, miner, true);
+      assert.ok(textSaying(world.app.stage, '1 miner'));
+      const node = cannedNodes()[0]!;
+      const at = world.conn.projectPoint(node.x, node.y, node.depth);
+      for (const type of ['pointerdown', 'pointerup']) {
+        world.app.canvas.dispatch(type, {
+          button: 2,
+          pointerId: 1,
+          pointerType: 'mouse',
+          clientX: at.x,
+          clientY: at.y,
+        });
+      }
+      world.frame(1);
+      assert.ok(world.log.first('onHarvestOrder'));
+      assert.ok(textSaying(world.app.stage, '1 free'));
+      assert.ok(!world.log.first('onMoveOrder'));
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('says so before the press, takes a field click as a move, and is no part of `0`', async () => {
     const world = await boot();
     try {

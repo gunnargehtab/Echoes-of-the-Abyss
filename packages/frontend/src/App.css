@@ -2769,15 +2769,23 @@ button.objectives-row .objectives-text {
   --text-cyan: var(--glass-tells);
   width: min(610px, 92%);
   pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  max-height: 86vh;
+  gap: 0.6rem;
 }
 
 .mission-result-panel {
-  max-height: 46vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.6rem;
+}
+
+.mission-result-panel:focus-visible {
+  outline: 2px solid var(--text-cyan);
+  outline-offset: 3px;
 }
 
 .mission-result-panel h2 {
@@ -2970,10 +2978,12 @@ button.objectives-row .objectives-text {
 .mission-result-actions,
 .mission-result-hint {
   align-self: flex-start;
+  flex-shrink: 0;
 }
 
 .mission-result-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
 }
