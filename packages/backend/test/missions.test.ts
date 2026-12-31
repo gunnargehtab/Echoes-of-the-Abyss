@@ -70,6 +70,7 @@ import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
 import type {
   MissionConditionalBeat,
   MissionDefinition,
+  MissionObjective,
   MissionPredicate,
   MissionSounding,
 } from '../src/sim/missions/index.ts';
@@ -124,6 +125,12 @@ const atWordBoundary = (name: string): RegExp =>
   new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
 
 /** Every tag a mission places in the water, unit and structure alike. */
+/** Every place on the way a row may name, in any of its readings (docs/ui-ux.md §10.5). */
+const waysOf = (objective: MissionObjective): string[] =>
+  [objective.viaMarkerId, ...(objective.states ?? []).map((state) => state.viaMarkerId)].filter(
+    (id): id is string => id !== undefined
+  );
+
 function authoredTags(mission: MissionDefinition): Set<string> {
   const tags = new Set<string>();
   for (const party of mission.parties) {
@@ -773,11 +780,8 @@ describe('the objectives', () => {
             `${mission.id}: "${objective.id}" points at marker "${objective.markerId}"`
           );
         }
-        if (objective.viaMarkerId !== undefined) {
-          assert.ok(
-            markers.has(objective.viaMarkerId),
-            `${mission.id}: "${objective.id}" goes by marker "${objective.viaMarkerId}"`
-          );
+        for (const via of waysOf(objective)) {
+          assert.ok(markers.has(via), `${mission.id}: "${objective.id}" goes by marker "${via}"`);
         }
         assert.ok(objective.text.trim().length > 0, `${mission.id}: "${objective.id}" is unnamed`);
       }
@@ -1043,7 +1047,7 @@ describe('the objectives', () => {
     for (const mission of MISSIONS) {
       const named = new Set(
         mission.objectives
-          .flatMap((objective) => [objective.markerId, objective.viaMarkerId])
+          .flatMap((objective) => [objective.markerId, ...waysOf(objective)])
           .filter((id): id is string => id !== undefined)
       );
       // A walk row names one too, and ships it while that row is the live one
@@ -1062,6 +1066,54 @@ describe('the objectives', () => {
         );
       }
     }
+  });
+
+  it('gives a place its own voice, wherever live guns are sent to it (#2567)', () => {
+    // docs/ui-ux.md §10.5: a sound has no name of its own, so it draws as a hostile track
+    // with a hull to shoot off, and a right click within 160 m of it is an attack. Baffle's
+    // yard and Tolerance's breach alarm stood on the very point Orders sends the player to,
+    // and "move here" opened fire on the people the writ was for.
+    //
+    // The rule: a sound of the player's own navy, in reach of a click inside a ring that a
+    // mission sends armed hulls to, is named by that ring's marker. A mission that locks
+    // weapons is exempt, since its right click is a move already.
+    const CLICK_REACH_M = 160;
+    let named = 0;
+    for (const mission of MISSIONS) {
+      const own = mission.parties.filter((party) => party.slot === mission.playerSlot);
+      const armed = own.some((party) => party.units.some((unit) => unit.armed === true));
+      const sounds = mission.parties
+        .filter((party) => party.slot !== mission.playerSlot)
+        .flatMap((party) =>
+          (party.emitters ?? []).map((emitter) => ({ emitter, faction: party.faction }))
+        );
+      for (const marker of mission.markers) {
+        if (marker.sound === undefined) continue;
+        named++;
+        const voice = sounds.find(({ emitter }) => emitter.tag === marker.sound);
+        assert.ok(voice !== undefined, `${mission.id}: "${marker.id}" has a voice nobody authored`);
+        assert.equal(
+          voice.faction,
+          mission.playerFaction,
+          `${mission.id}: "${marker.id}" would name another navy's sound a friend`
+        );
+      }
+      if (!armed || mission.locks.some((lock) => lock.ability === 'weapons')) continue;
+      const voiced = new Set(mission.markers.map((marker) => marker.sound));
+      for (const { emitter, faction } of sounds) {
+        if (faction !== mission.playerFaction) continue;
+        const ring = mission.markers.find(
+          (marker) =>
+            Math.hypot(marker.x - emitter.x, marker.y - emitter.y) < marker.radiusM + CLICK_REACH_M
+        );
+        if (ring === undefined) continue;
+        assert.ok(
+          voiced.has(emitter.tag),
+          `${mission.id}: a click inside "${ring.id}" is an attack on "${emitter.tag}"`
+        );
+      }
+    }
+    assert.ok(named > 0, 'the control: some mission names a place by its sound');
   });
 
   it('rings every place a lift sends a hull to load (#1886)', () => {
@@ -1885,6 +1937,7 @@ describe('Sorrowgate, as docs/mission-sorrowgate.md states it', () => {
  */
 const AUTHORING_KEYS = new Set([
   'note',
+  'sound',
   'id',
   'tag',
   'tags',
@@ -2015,17 +2068,29 @@ describe('the words a player reads', () => {
     for (const mission of MISSIONS) {
       const markers = new Map(mission.markers.map((marker) => [marker.id, marker]));
       for (const objective of mission.objectives) {
-        for (const id of [objective.markerId, objective.viaMarkerId]) {
-          if (id === undefined) continue;
-          const name = markers.get(id)?.name;
-          assert.ok(name !== undefined, `${mission.id}: marker "${id}" has no name to gloss`);
-          const bare = name.replace(/^the\s+/i, '');
-          const said = new RegExp(`\\b${bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
-          assert.match(
-            objective.gloss ?? '',
-            said,
-            `${mission.id}: "${objective.id}" points at "${name}" and its gloss never names it`
-          );
+        // The row's own reading, and each of its others that names a way of its own.
+        const readings = [
+          { gloss: objective.gloss, ids: [objective.markerId, objective.viaMarkerId] },
+          ...(objective.states ?? [])
+            .filter((state) => state.viaMarkerId !== undefined)
+            .map((state) => ({
+              gloss: state.gloss,
+              ids: [objective.markerId, state.viaMarkerId],
+            })),
+        ];
+        for (const { gloss, ids } of readings) {
+          for (const id of ids) {
+            if (id === undefined) continue;
+            const name = markers.get(id)?.name;
+            assert.ok(name !== undefined, `${mission.id}: marker "${id}" has no name to gloss`);
+            const bare = name.replace(/^the\s+/i, '');
+            const said = new RegExp(`\\b${bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+            assert.match(
+              gloss ?? '',
+              said,
+              `${mission.id}: "${objective.id}" points at "${name}" and its gloss never names it`
+            );
+          }
         }
       }
     }

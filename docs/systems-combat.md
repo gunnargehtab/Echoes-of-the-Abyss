@@ -118,6 +118,9 @@ carries one. This is the class the prototype already implements, and its rules s
   party: it loses the mark, and both sides fight as any two slots do. A corridor's bite, a
   creature's and the water's are not fire and wake nothing. Shooting a spared party is a
   decision the player makes, the way breaking silence is.
+- **A place's own sound is never offered as a target.** No gun acquires an authored sound (§11.5).
+  Where a mission names one as the voice of a place it sends the player to, the shell gives no
+  order to shoot it either: the click there is a move ([ui-ux.md](ui-ux.md) §10.5, #2567).
 - **Every discharge is loud** (+25 kinetic / +10 energy) and lays battle-site residue at
   the target ([systems-echo.md](systems-echo.md) §7).
 

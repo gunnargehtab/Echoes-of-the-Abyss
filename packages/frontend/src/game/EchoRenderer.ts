@@ -250,7 +250,7 @@ import {
   gunRefusal,
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
-import { heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
+import { convoyHint, heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
 import { liftCard, liftHint } from './recovery.ts';
 import { shiftHint, watchLine } from './shiftWatch.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
@@ -7805,6 +7805,9 @@ export class EchoRenderer {
     for (const { contact, lastSeenMs } of this.tracked.values()) {
       // A Tier-1 smudge has no usable position to click on.
       if (contact.tier < ResolutionTier.Bearing) continue;
+      // The sound of a place the mission is sending the player to is that place:
+      // a click on it is on the water there (docs/ui-ux.md §10.5, #2567).
+      if (contact.place !== undefined) continue;
       // A ghosted hull or structure track draws nothing in the world view
       // (#1993), so a click there is on the water, not on it (#2001). The
       // north-up and section scopes still show its last-known place.
@@ -8443,7 +8446,9 @@ export class EchoRenderer {
       // it is known which of them a ping found.
       const held = previous?.trackTick ?? null;
       const tracked = contact.tier >= ResolutionTier.Track;
-      if (tracked && (held === null || snapshot.tick - held > REACQUIRE_S * SIM.TICK_HZ)) {
+      // Brackets and a tone say a hull can be shot at exactly, and a place cannot (#2567).
+      const lockable = tracked && contact.place === undefined;
+      if (lockable && (held === null || snapshot.tick - held > REACQUIRE_S * SIM.TICK_HZ)) {
         acquired.push(contact.id);
       }
       // An hp drop between two live Tier-4 readings: the bar the player is
@@ -9387,6 +9392,7 @@ export class EchoRenderer {
   }
 
   private contactLabel(contact: Contact): string {
+    if (contact.place !== undefined) return contact.place;
     if (contact.tier >= ResolutionTier.Classification) {
       // Fauna are named at Tier 3 and never before, which is the moment
       // docs/bestiary.md §3 calls "a genuine relief or a genuine problem".
@@ -11055,6 +11061,9 @@ export class EchoRenderer {
 
   /** Faction colour, but only once the tier is high enough to know it. */
   private contactColor(contact: Contact, fallback: number): number {
+    // A place is drawn in the ink of the ring round it (`drawMissionMarks`), and
+    // never in a tier's own: Track's is the red of a hostile hull (#2567).
+    if (contact.place !== undefined) return UI.accent;
     if (contact.faction === undefined) return fallback;
     return FACTION_PALETTE[contact.faction]?.primary ?? fallback;
   }
@@ -15102,6 +15111,15 @@ export class EchoRenderer {
     if (this.watches.length && crew.length) {
       return shiftHint(crew, this.watches, this.keyHint('throttle'), this.keyHint('silentRunning'));
     }
+    if (this.atBaffle && this.missionEars !== null && crew.length > 0) {
+      return (
+        this.attackMovePrompt() ??
+        convoyHint(crew, this.units, this.missionHolds, this.missionEars, {
+          engage: this.keyHint('attackMove'),
+          standing: this.standingHints(),
+        })
+      );
+    }
     const transport = this.units.find((u) => this.selected.has(u.id) && u.hold !== undefined);
     if (transport !== undefined && this.selected.size === 1) {
       const state = `transport [HOLD ${transport.hold!.used}/${transport.hold!.berths}]`;
@@ -15112,19 +15130,6 @@ export class EchoRenderer {
     const harvester = this.units.find((u) => this.selected.has(u.id) && u.throttle !== undefined);
     if (harvester !== undefined) {
       const throttleKey = `${this.keyHint('throttle')} throttle`;
-      if (this.atBaffle && this.missionEars) {
-        const escort = (u: OwnUnit) => u.kind === UnitKind.Cruiser || u.kind === UnitKind.Corvette;
-        if (!this.units.some(escort))
-          return 'Plant stranded  ·  No escorts left  ·  Writ closes at T+20:00';
-        const radius = this.missionEars.radiusM;
-        if (this.movementHold(harvester.id))
-          return `Plant held  ·  Bring an escort within ${radius} m  ·  Existing route resumes; new moves refused`;
-        if (
-          !crew.some((u) => escort(u) && Math.hypot(u.x - harvester.x, u.y - harvester.y) <= radius)
-        )
-          return `Plant  ·  Shift-click a Cruiser or Corvette within ${radius} m`;
-        return 'Plant + escort  ·  Orders shows Deep Yard  ·  RMB to move together';
-      }
       if (this.atSorrowgate) {
         return `${rescueHint(crew, this.missionHolds, this.missionEars)}  ·  ${throttleKey}`;
       }
@@ -15168,13 +15173,7 @@ export class EchoRenderer {
     // presses that each earn only a refusal (#1701). The reason stays on the
     // objectives panel's withheld list and on each key's own refusal; the
     // bar, which reads as instruction, just stops offering.
-    const standing = this.unlockedHints([
-      `${this.keyHint('stop')} stop`,
-      `${this.keyHint('holdPosition')} hold`,
-      ['torpedoes', 'CTRL+RMB torpedo'],
-      `${this.keyHint('silentRunning')} silent`,
-      ['activeSonar', `${this.keyHint('ping')} ping`],
-    ]);
+    const standing = this.standingHints();
     if (heldAll !== null) {
       // What is left of the generic line once every way to move is off it.
       return `${this.selected.size} selected  ·  ${heldAll}  ·  ${standing}`;
@@ -15193,6 +15192,17 @@ export class EchoRenderer {
           standing,
         ])
     );
+  }
+
+  /** What a fleet can do without being sent anywhere, as the hint line's last clauses. */
+  private standingHints(): string {
+    return this.unlockedHints([
+      `${this.keyHint('stop')} stop`,
+      `${this.keyHint('holdPosition')} hold`,
+      ['torpedoes', 'CTRL+RMB torpedo'],
+      `${this.keyHint('silentRunning')} silent`,
+      ['activeSonar', `${this.keyHint('ping')} ping`],
+    ]);
   }
 
   /**

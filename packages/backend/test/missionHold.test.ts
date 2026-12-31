@@ -293,6 +293,37 @@ describe('the escort hold pauses a route rather than cancelling it', () => {
  * where it stood. Driven through `orderMoves`, the room's one call for one
  * click, and read from the player's own snapshot.
  */
+describe('a held tender says whether a route is waiting for its ears (#2568)', () => {
+  // The two looked the same: a tender paused on its way and one whose order was refused
+  // both read "existing route resumes", and only one of them had a route.
+  const waiting = (h: Harness) => h.view().held.find((hold) => hold.unitId === h.tenderId());
+
+  it('has none when it was held before it was sent, whatever is ordered meanwhile', () => {
+    const h = harness();
+    h.settle(3);
+    assert.deepEqual(waiting(h), { unitId: h.tenderId(), reason: UNESCORTED });
+    h.match.orderMove(PLAYER, h.tenderId(), NORTH.x, NORTH.y);
+    h.settle(1);
+    assert.deepEqual(
+      waiting(h),
+      { unitId: h.tenderId(), reason: UNESCORTED },
+      'a refused move was never queued'
+    );
+  });
+
+  it('has one while its escort is away mid-route, and none once that is stopped', () => {
+    const h = harness();
+    h.settle(3, 'close');
+    h.match.orderMove(PLAYER, h.tenderId(), NORTH.x, NORTH.y);
+    h.settle(2, 'close');
+    h.settle(6, 'away');
+    assert.deepEqual(waiting(h), { unitId: h.tenderId(), reason: UNESCORTED, resumes: true });
+    h.match.orderStop(PLAYER, h.tenderId());
+    h.settle(1, 'away');
+    assert.deepEqual(waiting(h), { unitId: h.tenderId(), reason: UNESCORTED });
+  });
+});
+
 describe('a hull sent with a tender keeps its pace (#1594)', () => {
   /** North of the tender's seat and short of the arch, 600 m off. */
   const OUT = { x: 2420, y: 2300 };

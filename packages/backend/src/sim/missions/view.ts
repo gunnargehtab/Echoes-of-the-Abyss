@@ -119,9 +119,11 @@ export function projectMissionView(
   const named = new Set<string>();
   for (const objective of definition.objectives) {
     if (objective.revealAtTick !== undefined && own.tick < objective.revealAtTick) continue;
-    objectives.push(objectiveView(definition, objective, state, own));
+    const row = objectiveView(definition, objective, state, own);
+    objectives.push(row);
     if (objective.markerId !== undefined) named.add(objective.markerId);
-    if (objective.viaMarkerId !== undefined) named.add(objective.viaMarkerId);
+    // The way in force, off the row: another reading's is not shipped before it stands.
+    if (row.viaMarkerId !== undefined) named.add(row.viaMarkerId);
   }
   // The live row's marker, and only that one. An objective carries a single
   // `markerId` and the walk *moves*, so the circuit's seven rows cannot be
@@ -153,7 +155,8 @@ export function projectMissionView(
     // aliased the literal would let one bad consumer edit the mission.
     markers: definition.markers
       .filter((marker) => named.has(marker.id))
-      .map((marker): MissionMarker => ({ ...marker })),
+      // `sound` is a tag of the literal's, and stays with it.
+      .map(({ sound: _sound, ...marker }): MissionMarker => marker),
     locks: definition.locks.map((lock): AbilityLock => ({ ...lock })),
     // Copied for `markers`' reason: the runtime rebuilds this list in place
     // every pass, and a payload that aliased it would change under a client
@@ -233,7 +236,11 @@ function objectiveView(
     return view;
   }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
-  if (objective.viaMarkerId !== undefined) view.viaMarkerId = objective.viaMarkerId;
+  const via = viaFor(objective, (predicate) => {
+    const { done, of } = judge(predicate);
+    return done >= of;
+  });
+  if (via !== undefined) view.viaMarkerId = via;
   // The walk sends the camera to wherever the question currently is, which is
   // the one marker in this format that is not a constant. An objective carries
   // a single `markerId` and a circuit moves, so the walk's objective takes the
@@ -433,6 +440,20 @@ function glossFor(
     if (holds(reading.when)) return reading.gloss;
   }
   return objective.gloss;
+}
+
+/**
+ * The place on the way, of the reading in force (types.ts, `states`). The same
+ * order `glossFor` picks its line in, since the line names the place the chart rings.
+ */
+function viaFor(
+  objective: MissionObjective,
+  holds: (predicate: MissionPredicate) => boolean
+): string | undefined {
+  for (const reading of objective.states ?? []) {
+    if (holds(reading.when)) return reading.viaMarkerId;
+  }
+  return objective.viaMarkerId;
 }
 
 /**

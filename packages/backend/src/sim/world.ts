@@ -329,6 +329,12 @@ export interface SimWorld extends IWorld {
    */
   movementHeld: Set<number>;
   /**
+   * Names of the places whose own voices are in the water, which
+   * `StaticEmitter.place` counts into (docs/ui-ux.md §10.5, #2567). A component
+   * holds numbers and a name is not one. Empty in every skirmish.
+   */
+  placeNames: string[];
+  /**
    * Standing Wave corridors — docs/systems-echo.md §7, and the mission that
    * teaches them (docs/mission-standing-wave.md §4).
    *
@@ -649,6 +655,7 @@ export function createSimWorld(
   world.commanderHaste = new Map();
   world.commanderSilentImmune = new Set();
   world.movementHeld = new Set();
+  world.placeNames = [];
   world.corridors = [];
   world.pairedNodes = new Set();
   world.nodeSites = new Set();
@@ -832,6 +839,8 @@ export interface SpawnEmitterOptions {
   onTicks: number;
   /** Authored durability — the chamber can be lost, and §8 prices that. */
   hp: number;
+  /** The place this is the voice of, as its marker names it. Absent for all others. */
+  place?: string;
 }
 
 /**
@@ -889,6 +898,8 @@ export function spawnEmitter(world: SimWorld, opts: SpawnEmitterOptions): number
   StaticEmitter.periodTicks[eid] = Math.max(1, opts.periodTicks);
   StaticEmitter.onTicks[eid] = opts.onTicks;
   StaticEmitter.active[eid] = 1;
+  // Written either way, as every field here is: an id comes back around.
+  StaticEmitter.place[eid] = opts.place === undefined ? 0 : world.placeNames.push(opts.place);
 
   return eid;
 }

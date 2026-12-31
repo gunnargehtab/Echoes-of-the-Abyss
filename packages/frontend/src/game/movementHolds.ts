@@ -79,6 +79,46 @@ export function rescueHint(
 }
 
 /**
+ * Baffle's convoy, where the one Harvester is the plant and every Cruiser and
+ * Corvette an escort (docs/mission-baffle.md §8, #2568).
+ *
+ * A hull on a plain move does not fire back (docs/ui-ux.md §9), and the line
+ * used to offer the convoy nothing else, so it says which order does what
+ * before either is given. `engage` is the key the attack-move is on, and
+ * `standing` the clauses that send nobody anywhere.
+ */
+export function convoyHint(
+  selection: readonly OwnUnit[],
+  fleet: readonly OwnUnit[],
+  holds: readonly MovementHold[],
+  ears: EscortEars,
+  { engage, standing }: { engage: string; standing: string }
+): string {
+  const escort = (unit: OwnUnit): boolean =>
+    unit.kind === UnitKind.Cruiser || unit.kind === UnitKind.Corvette;
+  const plant = selection.find((unit) => unit.kind === UnitKind.Harvester);
+  if (plant === undefined) {
+    const escorts = selection.length === 1 ? '1 escort' : `${selection.length} escorts`;
+    return `${escorts}  ·  ${engage}, then click: advance and fight  ·  RMB move does not fire back  ·  ${standing}`;
+  }
+  if (!fleet.some(escort)) return 'Plant stranded  ·  No escorts left  ·  Writ closes at T+20:00';
+  const near = `within ${ears.radiusM} m`;
+  const hold = holds.find((entry) => entry.unitId === plant.id);
+  if (hold !== undefined) {
+    // Only a plant stopped on its way has a route: one held before it was sent was
+    // refused, and has to be asked again.
+    return hold.resumes === true
+      ? `Plant held  ·  Bring an escort ${near} and its route goes on`
+      : `Plant held  ·  Bring an escort ${near}, then order both together`;
+  }
+  const covered = selection.some(
+    (unit) => escort(unit) && Math.hypot(unit.x - plant.x, unit.y - plant.y) <= ears.radiusM
+  );
+  if (!covered) return `Plant  ·  Shift-click a Cruiser or Corvette ${near}`;
+  return `Plant + escort  ·  RMB moves them together, guns quiet  ·  Escorts first: ${engage}, then click, to advance and fight`;
+}
+
+/**
  * The shell's words for a hull the mission has struck from its count — Thin
  * Water's closure (docs/mission-thin-water.md §8, #1281). Not a hold: the hull
  * still moves, and nothing refuses its orders, so it never reaches the hint

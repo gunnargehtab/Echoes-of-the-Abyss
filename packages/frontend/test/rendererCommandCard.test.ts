@@ -11,6 +11,7 @@ import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
   LEDGER_ASSET_RECOVERY_HEADER,
+  LEDGER_BAFFLE_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
   MovementHoldReason,
   ObjectiveStatus,
@@ -21,6 +22,7 @@ import {
   UnitKind,
   UNIT_STATS,
   type MissionAbility,
+  type MovementHold,
   type OwnUnit,
 } from '@echoes/shared';
 import { priceWords } from '../src/game/price.ts';
@@ -1282,6 +1284,90 @@ describe('the Sorrowgate rescue on the hint line', () => {
       assert.match(hint(), /no ears in range/);
       assert.match(hint(), /RMB moves free hulls/);
       assert.doesNotMatch(hint(), /together/i);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+/**
+ * Baffle's convoy (docs/mission-baffle.md §8, #2568). The line used to say only "RMB to
+ * move together", and a hull on a plain move does not fire back: that order into the first
+ * watch loses the flagship, a Corvette and the plant.
+ */
+describe('Baffle’s convoy on the hint line (#2568)', () => {
+  async function convoy() {
+    const world = await boot();
+    const snapshot = cannedSnapshot();
+    const plant = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
+    const gun = snapshot.units.find((unit) => unit.kind === UnitKind.Corvette)!;
+    plant.callsign = 'Plant';
+    assert.ok(Math.hypot(gun.x - plant.x, gun.y - plant.y) <= 450, 'the premise: in cover');
+    world.chart.applySnapshot(snapshot);
+    world.conn.applySnapshot(snapshot);
+    const show = (held: MovementHold[] = []) => {
+      world.chart.setMissionHolds(held);
+      world.chart.setMissionMarkers({
+        missionId: LEDGER_BAFFLE_HEADER.id,
+        tick: snapshot.tick,
+        markers: [],
+        objectives: [],
+        locks: [],
+        sigBudget: 65,
+        debtS: 0,
+        held,
+        ears: { radiusM: 450, unitIds: [plant.id] },
+      });
+      world.frame(1);
+    };
+    show();
+    const hint = () => (world.chart as unknown as { hintLine(): string }).hintLine();
+    return { world, plant, gun, show, hint };
+  }
+
+  it('tells the escorts which order fires back and which does not, before they are sent', async () => {
+    const { world, gun, hint } = await convoy();
+    try {
+      selectHull(world, gun);
+      const line = hint();
+      assert.match(line, /^1 escort {2}· {2}W, then click: advance and fight {2}·/);
+      assert.match(line, /RMB move does not fire back/);
+      // The keys the generic line taught are still there behind it.
+      for (const key of ['stop', 'hold', 'torpedo', 'silent', 'ping'])
+        assert.ok(line.includes(key));
+      dispatchWindow('keydown', { code: 'KeyW' });
+      world.frame(1);
+      assert.match(hint(), /ATTACK-MOVE armed/, 'an armed key still says what the click does');
+    } finally {
+      dispatchWindow('keyup', { code: 'KeyW' });
+      world.teardown();
+    }
+  });
+
+  it('sends the plant with an escort, and the escorts ahead of it first', async () => {
+    const { world, plant, gun, hint } = await convoy();
+    try {
+      selectHull(world, plant);
+      assert.match(hint(), /Shift-click a Cruiser or Corvette within 450 m/);
+      selectHull(world, gun, true);
+      assert.match(hint(), /RMB moves them together, guns quiet/);
+      assert.match(hint(), /Escorts first: W, then click/);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says whether a held plant has a route to go on with', async () => {
+    const { world, plant, show, hint } = await convoy();
+    try {
+      selectHull(world, plant);
+      const reason = MovementHoldReason.Unescorted;
+      show([{ unitId: plant.id, reason, resumes: true }]);
+      assert.match(hint(), /within 450 m.*its route goes on/i);
+      assert.doesNotMatch(hint(), /order/i);
+      show([{ unitId: plant.id, reason }]);
+      assert.match(hint(), /within 450 m.*then order both/i);
+      assert.doesNotMatch(hint(), /route/i, 'there is none to promise');
     } finally {
       world.teardown();
     }

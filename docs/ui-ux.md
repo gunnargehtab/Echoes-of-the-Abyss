@@ -1405,7 +1405,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   The row that names it going met or failed takes it off the chart, so the chart says where
   the mission is sending the player now, never where it once did. The ring is an instrument
   ([map-visuals.md](map-visuals.md) §5, rung 6): it is the player's own orders drawn on the
-  ground, in the interface's cyan, and like every rung-6 mark it ends at the rim. The scope
+  ground, in the interface's cyan, and like every rung-6 mark it ends at the rim. A row's other
+  readings may each name a place on the way of their own, and the chart draws the one in force:
+  Baffle's plant is sent to its north station, then its south, then the yard (#2568). The scope
   draws none: §5 keeps it a scope. A marker without a name would be a camera jump and nothing
   more, so every marker carries one since #1617 and `missions.test.ts` fails one without. A
   newcomer told to hold *at the arch* stood under it for ten minutes without knowing
@@ -1420,6 +1422,17 @@ something new, and a log role would re-announce the whole panel every time a cou
   reached past their rectangle, and 75% of First Arrival's terraces ring lay outside it;
   `missions.test.ts` holds every row. Rim Deposits' *The faces* was the last exception, a ring
   round the cut rather than the staging, and since #1923 it is the first load row's second marker.
+- **A place that sounds is no target** (#2567). A mission may send the player to somewhere they
+  can hear: Baffle's yard by its failing plant, Tolerance's sector by its breach alarm. Such a
+  sound is no hull, structure or creature, so Classification names nothing
+  ([systems-echo.md](systems-echo.md) §4), and it was drawn as a hostile track with a hull bar on
+  the middle of the ring. A right click within 160 m of it was an attack, so *go there* shot the
+  people the writ was for. Now the marker names the sound that is its own. From Classification,
+  and no sooner, the log and the mark give the place's name, in the ring's cyan and with no hull
+  to read, and a click on it is a click on the water: every hull in hand moves there, and no
+  torpedo is launched at it. Only a sound of the player's own navy may be named so;
+  `missions.test.ts` holds that every such sound in reach of a ring that armed hulls are sent to
+  is. Any other authored sound stays the unnamed contact it was.
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
@@ -1620,7 +1633,10 @@ something new, and a log role would re-announce the whole panel every time a cou
   out — a hull that declines every order and says nothing does not read as held, it reads as
   broken. An order given to a mixed selection still moves everything the mission is not holding,
   and the hint bar distinguishes the free hulls from the held ones and says why; nothing is painted for a hull that is not
-  going anywhere, because §12's order marker may only ever say what was actually asked.
+  going anywhere, because §12's order marker may only ever say what was actually asked. A tender
+  held on its way keeps its route, and one held before it was sent has none, because a refused
+  order is never queued. The hold says which, so the hint can promise the route or ask for the
+  order again (#2568).
   In [Shift Change](mission-shift-change.md) the three watches have names and release times,
   not three identical refusals. The audit schedule is public from muster. A watch reaching
   the transfer says nothing about whether its crossing was filed until the close.

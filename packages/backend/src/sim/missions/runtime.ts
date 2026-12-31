@@ -623,6 +623,7 @@ export class MissionRuntime {
       }
 
       for (const emitter of party.emitters ?? []) {
+        const place = this.definition.markers.find((marker) => marker.sound === emitter.tag)?.name;
         // Seated on the party's slot so the Echo Layer resolves it per
         // observer like everything audible; classification names nothing
         // because there is nothing there to name (see `MissionEmitter`).
@@ -636,6 +637,7 @@ export class MissionRuntime {
           periodTicks: emitter.periodTicks,
           onTicks: emitter.onTicks,
           hp: emitter.hp,
+          ...(place === undefined ? {} : { place }),
         });
         if (eid !== 0) this.register(world, emitter.tag, eid);
       }
@@ -1453,9 +1455,14 @@ export class MissionRuntime {
         if (unreleased || !escortedNow) {
           this.suspend(world, unit.tag, eid);
           world.movementHeld.add(eid);
+          // A paused route and a refused one look the same from the bridge (#2568). The
+          // legs queued behind it wait as well (`movementHeld`), and are a route too.
+          const resumes =
+            (this.suspended.get(unit.tag)?.move ?? null) !== null || world.orderQueues.has(eid);
           held.push({
             unitId: eid,
             reason: unreleased ? MovementHoldReason.Unreleased : MovementHoldReason.Unescorted,
+            ...(resumes ? { resumes } : {}),
           });
         } else {
           this.resume(world, unit.tag, eid);

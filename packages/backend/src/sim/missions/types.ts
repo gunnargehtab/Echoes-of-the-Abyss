@@ -262,6 +262,18 @@ export interface MissionEmitter {
   note: string;
 }
 
+/** A marker as the literal writes it: the wire's own, and what only the server reads. */
+export interface AuthoredMarker extends MissionMarker {
+  /**
+   * The emitter that is this place's own voice, by tag — Baffle's yard is heard
+   * by its failing plant (docs/ui-ux.md §10.5, #2567). Classified, the contact
+   * reads as the marker's `name` and is no target for a click. Only a sound of
+   * the player's own navy (`missions.test.ts`): naming another navy's would
+   * tell the player whose it is, which its tier does not.
+   */
+  sound?: MissionTag;
+}
+
 export interface MissionParty {
   /**
    * `Owner.slot`. The player's is `MissionDefinition.playerSlot`; the rest are
@@ -954,6 +966,12 @@ export interface MissionObjective {
     text: string;
     /** The plain line beside this reading, paired as `debtGloss` is (#1883). */
     gloss?: string;
+    /**
+     * The place on the way while this reading stands, in place of the row's own
+     * `viaMarkerId`; absent, this reading has none. Baffle's plant goes to one
+     * station, then the next, then the yard (docs/mission-baffle.md §11).
+     */
+    viaMarkerId?: string;
   }[];
   /**
    * The two readings the close may enter for this objective — met or unmet at
@@ -1517,7 +1535,7 @@ export interface MissionDefinition extends MissionHeader {
   commanderAbility?: MissionCommanderAbility;
   /** The scripted listener whose hearing is an outcome — see `MissionSweep`. */
   sweep?: MissionSweep;
-  markers: readonly MissionMarker[];
+  markers: readonly AuthoredMarker[];
   parties: readonly MissionParty[];
   locks: readonly AbilityLock[];
   objectives: readonly MissionObjective[];

@@ -106,6 +106,8 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       x: 2000,
       y: 1875,
       radiusM: 125,
+      // §11 — heard up the throat, 175 m off, inside a click of this ring (#2567).
+      sound: 'root-complaint',
     },
     {
       id: 'section',
@@ -114,6 +116,8 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       x: 875,
       y: 500,
       radiusM: 250,
+      // §11 — the alarm stands on this point, and unnamed it was a target (#2567).
+      sound: 'breach-alarm',
     },
   ],
 

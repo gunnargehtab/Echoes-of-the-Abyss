@@ -566,11 +566,12 @@ export const LEDGER_BAFFLE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Order the plant Harvester and an escort within 450 m to the Deep Yard together, before the plant fails at T+20:00.',
+        'Behind your escorts, bring the plant Harvester to the north station with one of them within 450 m, then on to the Deep Yard by T+20:00.',
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'Bring your Cruiser and both Corvettes to the Deep Yard as well.',
+      gloss:
+        'Send your Cruiser and both Corvettes ahead with ENGAGE (a plain move never fires back); have all 3 in the Deep Yard before the plant, which ends the mission.',
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -2080,6 +2081,12 @@ export interface MovementHold {
   /** The hull, by the id the player's own snapshot reports it under. */
   unitId: number;
   reason: MovementHoldReason;
+  /**
+   * The hull was on its way when the hold took it, and goes on by itself when
+   * the hold ends (docs/ui-ux.md §10.5, #2568). Absent when it has no route to
+   * go back to: an order given during a hold is refused and never queued.
+   */
+  resumes?: true;
 }
 
 /**

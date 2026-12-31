@@ -307,6 +307,11 @@ are printed with their markers' rings while a row that names each is open ([ui-u
 §10.5). *The casting yard*'s ring is 250 m on the yard's centre at 2000, 1000, the widest circle
 the Works Yard's 500 m depth holds, so every point of it is water the pour runs in (#1923).
 
+Two of the three are heard as well as marked: the breach alarm is *Sector Vayle's frame*, and the
+complaint up the throat is *The root aperture*. Each marker names its sound, so once it is
+classified the contact reads as the place, and an order given there is a move and never a shot
+([ui-ux.md](ui-ux.md) §10.5, #2567).
+
 ---
 
 ## 12. The Briefing

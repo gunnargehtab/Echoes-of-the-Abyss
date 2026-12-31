@@ -618,8 +618,9 @@ export type CoveredWorldState =
  * that it is believed.
  */
 export type DerivedWorldState =
-  // Fixed before the first step: chosen by map id and built identically on
-  // both sides of a replay.
+  // Fixed before the first step: chosen by map id, or for `placeNames` by
+  // mission id, and built identically on both sides of a replay.
+  | 'placeNames'
   | 'ambientBands'
   | 'volumetric'
   | 'volumetricRoutes'

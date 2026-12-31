@@ -737,6 +737,11 @@ export const StaticEmitter = defineComponent({
   onTicks: Types.ui32,
   /** 1 while transmitting on its pattern; 0 once silenced. */
   active: Types.ui8,
+  /**
+   * One past the index in `world.placeNames` of the place whose own voice this
+   * is, or 0 for a sound that belongs to nowhere (docs/ui-ux.md §10.5, #2567).
+   */
+  place: Types.ui8,
 });
 
 /**
