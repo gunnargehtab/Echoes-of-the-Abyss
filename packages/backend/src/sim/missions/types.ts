@@ -911,6 +911,12 @@ export interface MissionObjective {
   viaMarkerId?: string;
   /** Met means the mission is complete outright, not merely progressed. */
   terminal?: boolean;
+  /** Only for irreplaceable own hulls. A temporary movement hold is not a loss. */
+  requiresAlive?: {
+    minimums: readonly { role: MissionRole; count: number }[];
+    text: string;
+    gloss: string;
+  };
   /**
    * Re-derived on every pass rather than latched — a sentence about now, in
    * the author's judgement rather than the predicate's.
