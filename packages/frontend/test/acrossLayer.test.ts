@@ -4,7 +4,7 @@
  *
  * §9's table gives the boundary a heavy low-pass, and until #2527 no voice had one. Which
  * contacts are across it is the renderer's to say (`rendererSmoke.test.ts`). Held here is what
- * a voice does when it is told, in every water and at every tier and range.
+ * a voice does when it is told, in every water, at every tier and from 0 to 9,000 m.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -61,7 +61,7 @@ function topOf(over: Partial<VoiceInputs>): number {
 const LOWEST_HZ = topOf({ rangeM: 1e7 });
 
 describe('a contact across the thermocline (§9, #2527)', () => {
-  it('is dulled by the layer’s own factor, in every water and at every range', () => {
+  it('is dulled by the layer’s own factor, in every water, near and far', () => {
     for (const biome of BIOMES) {
       for (const tier of [Classification, Track]) {
         for (const rangeM of RANGES_M) {

@@ -2576,6 +2576,13 @@ describe('what the mix is told', () => {
       assert.equal(across(900, 600), undefined);
       assert.equal(across(1500, 2000), undefined);
       assert.equal(across(1500, 2000, 600), undefined, 'the other hull is in nobody’s hand');
+      // Of a group it is the one the readout names, which is the first of it.
+      selectHull(world, { ...second!, depth: 600 }, true);
+      const both = textContents(world.app.stage).some((text) => text.includes('2 selected'));
+      assert.ok(both, 'the premise: there are two in hand');
+      assert.equal(across(1500, 600, 2000), true, 'the other of a group was the one in hand');
+      assert.equal(across(1500, 2000, 600), undefined, 'the other of a group was the one in hand');
+      selectHull(world, { ...first!, depth: 2000 });
       // The duct is on neither side, for the one in hand as for the contact.
       for (const edge of [1100, 1200, 1300]) {
         assert.equal(across(edge, 600), undefined, `a contact at ${edge} m, from above`);
