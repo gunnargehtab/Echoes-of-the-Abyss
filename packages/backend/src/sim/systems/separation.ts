@@ -366,9 +366,9 @@ function isAt(s: number, { x, y }: MetWork): boolean {
   return Position.x[s] === x && Position.y[s] === y;
 }
 
-/** Whether a hull that another has run into is no longer where it lay then. */
+/** Whether a hull that another has run into has left the place it lay at, or is leaving it. */
 function hasLeft(world: SimWorld, { eid, x, y }: MetHull): boolean {
-  if (!hasComponent(world, Position, eid)) return true;
+  if (!hasComponent(world, Position, eid) || underWay(eid)) return true;
   return Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y) > MOVEMENT.HELD_SPOT_M;
 }
 
@@ -689,10 +689,10 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * it boards in its way.
  *
  * Its own navy's, and what it has run into of another's (`noteMet`), until it is beside where
- * that was and finds it gone. A hull under way is gone by the time this one is there. But where
- * this one has been about one spot since `heldFrom`, one that touches it and has been about its
- * own for as long is in its way too, and goes into `moving`: two that meet head-on in a gap each
- * wait for the other to clear it. One of a stream that passes is not.
+ * that was and finds it gone or leaving. A hull under way is gone by the time this one is there.
+ * But where this one has been about one spot since `heldFrom`, one that touches it and has been
+ * about its own for as long is in its way too, and goes into `moving`: two that meet head-on in a
+ * gap each wait for the other to clear it. One of a stream that passes is not.
  *
  * False where the hull is at such a work already: it is as near its order as it gets.
  */

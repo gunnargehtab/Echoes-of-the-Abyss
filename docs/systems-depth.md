@@ -296,10 +296,11 @@ its fleet passes through is held by none of them, and keeps its turn.
 
 **Where others lie on its place, a move ends beside them**: at the free water nearest the place
 that the hull can get to, and of what is about as near at the side it came from. Along the one
-that lies there it slides on for as long as that brings it nearer. It has to come to lie as deep
-as over the place: on the same ground where it follows the floor, or at the depth it was told. For
-one of a fleet, all such water in the disk the fleet fills when packed (below) is as near, and
-shut in there by the others it makes none of them move. On volumetric ground
+that lies there it slides on for as long as that brings it nearer. It looks twice, a second apart
+or more, before it ends there, and goes on to the place if that is free by then. It has to come to
+lie as deep as over the place: on the same ground where it follows the floor, or at the depth it
+was told. For one of a fleet, all such water in the disk the fleet fills when packed (below) is as
+near, and shut in there by the others it makes none of them move. On volumetric ground
 ([free-water-slice.md](free-water-slice.md) §9) a hull that is drawn clear over the place or under
 it does not lie on it. No move ends so at a turn where its route climbs or dives, since that can
 take it clear of them. There the others make room.
@@ -307,12 +308,12 @@ take it clear of them. There the others make room.
 **A way round shows a player nothing they have not met.** It is made of the hull's own navy's
 buildings and hulls, and of what the hull has run into since its order. Another navy's ship or
 building that it ran into counts as being where it was, until the hull is back beside that place
-and finds it gone. A hidden hull ahead bent the course, and a player saw their own ship steer
-round empty water. Nor does it know what its player hears: a way that turned aside for a true
-return and not for a phantom would tell the two apart ([systems-echo.md](systems-echo.md) §3). So
-among another navy's buildings a hull can be sent round one into the next, and then round that.
-One thing is left: hulls of all navies wait in one line for their searches, so one can be shown
-its way some sixtieths of a second later for what another navy's are looking for.
+and finds it gone, or setting out. A hidden hull ahead bent the course, and a player saw their own
+ship steer round empty water. Nor does it know what its player hears: a way that turned aside for
+a true return and not for a phantom would tell the two apart ([systems-echo.md](systems-echo.md)
+§3). So among another navy's buildings a hull can be sent round one into the next, and then round
+that. One thing is left: hulls of all navies wait in one line for their searches, so one can be
+shown its way some sixtieths of a second later for what another navy's are looking for.
 
 **A fleet arrives together**
 ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends

@@ -424,9 +424,9 @@ function doneFromM(world: SimWorld, eid: number): number {
  * is gone round like those at rest, or waited for a while (docs/systems-depth.md §2, #2547).
  *
  * Where the turn at which its route climbs or dives is shut, or the last of one that stops short of
- * its order, it goes on with that from as near as it gets (#2391). In a notch with no way round the move ends (#1361), and so it does anywhere
- * else once a few searches in a row found none: but not with a climb or a dive to finish, since
- * there can be a way at the depth it ends at.
+ * its order, it goes on with that from as near as it gets (#2391). In a notch with no way round the
+ * move ends (#1361), and so it does anywhere else once a few searches in a row found none: but not
+ * with a climb or a dive to finish, since there can be a way at the depth it ends at.
  */
 function goRoundWorks(
   world: SimWorld,
@@ -510,6 +510,7 @@ function goRoundWorks(
         detour
       )
     : 'none';
+  const looked = plan.endsBeside;
   plan.endsBeside = way === 'beside';
   if (way === 'on' && keeps !== null) {
     detour.splice(0, Infinity, ...keeps);
@@ -527,7 +528,11 @@ function goRoundWorks(
     return;
   }
   if (way === 'there') {
-    plan.ends = ends && !mayPass(world, eid, plan);
+    if (!ends || mayPass(world, eid, plan)) return;
+    // Who lies on its place may be about to leave, so it stays there and looks again in a second.
+    if (looked) plan.ends = true;
+    else detour.push(px, py);
+    plan.endsBeside = true;
     return;
   }
   if (way === 'on' || way === 'beside') {

@@ -196,11 +196,11 @@ export interface PathPlan {
   edgeTicks: number;
   /** Turns of the way round what holds it, x/y interleaved, steered at before the route's. */
   detour: number[];
-  /** Whether that way ends beside where it was to lead (`Detour`'s 'beside'). */
+  /** Whether that way ends beside where it was to lead, if only where the hull is already. */
   endsBeside: boolean;
   /** Which turn of its route the hull goes on to from the end of that way. */
   goesOnAt: number;
-  /** Whether it climbs or dives beside a turn that is shut, and keeps its route until that is done. */
+  /** Whether it climbs or dives beside a turn that is shut, and keeps its route until then. */
   climbs: boolean;
 }
 

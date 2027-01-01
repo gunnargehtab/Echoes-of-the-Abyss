@@ -739,6 +739,24 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     });
   }
 
+  for (const [whose, who] of [
+    ['its own', OWN],
+    ['an enemy’s', THEIRS],
+  ] as const) {
+    it(`but not before it has looked twice, as ${whose} there may be about to leave`, () => {
+      const match = water();
+      const other = hull(match, who, [UnitKind.Freighter, 3000, 3000]);
+      const eid = hull(match, OWN, [UnitKind.Bulwark, 2400, 3000]);
+      const touchM = unitRadiusM(UnitKind.Bulwark) + unitRadiusM(UnitKind.Freighter) + 1;
+      match.orderMove(0, eid, 3000, 3000);
+      until(match, () => offM(eid, placeOf(other)) < touchM);
+      advance(match, 0.5);
+      match.orderMove(who.slot, other, 3000, 6000);
+      assert.ok(untilEnded(match, [eid], 60) < 60, 'still under way after 60 s');
+      assert.ok(offM(eid, [3000, 3000]) < 10, `${offM(eid, [3000, 3000]).toFixed(0)} m short`);
+    });
+  }
+
   it('and right beside it, where the place is free but for some metres', () => {
     for (const to of [
       [3060, 3105],
