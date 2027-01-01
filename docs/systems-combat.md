@@ -386,7 +386,7 @@ asked for it, is in §5: a mine dropped astern is the hull-sized answer to a see
 - **Active sonar sweeps mines:** a ping resolves every mine in its 900 m radius to Tier 4.
   This is the third job of the big red button — information, firing solutions (§7), and
   now minesweeping — and it costs the same 2,400 m self-reveal every time.
-- **Caps:** 12 armed mines per player, 300 s lifetime (both TUNABLE). Minefields shape
+- **Caps:** 12 mines per player, arming or armed, 300 s lifetime (both TUNABLE). Minefields shape
   a push; they must not fossilise the map.
 - Mines ignore their owner's and allies' hulls.
 
