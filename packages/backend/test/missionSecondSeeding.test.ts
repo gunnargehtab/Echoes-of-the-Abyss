@@ -1821,6 +1821,20 @@ describe('the tide, run out', () => {
     }
   });
 
+  it('asks for no third Corvette once one is lost, and ends the mission no sooner for it', () => {
+    let row: { text: string; gloss?: string; status: ObjectiveStatus } | undefined;
+    const run = play((match, at) => {
+      sowFrom(T(20, 31))(match, at);
+      if (at === T(21)) Health.hp[mine(match, UnitKind.Corvette)[0]!] = 0;
+      if (at === T(21, 46))
+        row = match.missionView!.objectives.find(({ id }) => id === 'the-escorts')!;
+    });
+    assert.equal(row!.status, ObjectiveStatus.Failed);
+    assert.match(row!.gloss!, /^Fewer than 3 Corvettes are left/);
+    assert.equal(run.outcome, MissionOutcome.Complete, 'no result waits on a gun (§8)');
+    assert.equal(status(run, 'the-seeding'), ObjectiveStatus.Met);
+  });
+
   it('counts the two of the column that are down, and sends the rest back (#2622)', () => {
     const seen: string[] = [];
     play((match, at) => {

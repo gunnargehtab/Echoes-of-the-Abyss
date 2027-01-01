@@ -36,7 +36,9 @@ No hull, creature or price moved.
   says to leave by a plain move, because an attack-move stops to shoot. The ring has room for twelve sent to one
   place [just past it](it-crosses.jpg): 36 single clicks and 12 days in threes lost nobody (#2622).
 - **At 18:30 it [calls the year back](called-back.jpg)**, for 19:00 (#2622). From either wall nobody can be at the
-  ascent in the last minute, and a hunt ends at the walls.
+  ascent in the last minute, and a hunt ends at the walls. Since that frame the line says *to its middle* (#2631):
+  from the south of the ring, which lies over the trench, 14 years of 80 could enter nobody. And the hour to be out
+  by is 17:10.
 - **The call is heard at 15:00** (#2503), a minute before the thing moves. It came with it, at 16:00.
 - **The finding is asked and not ordered.** [The row](the-finding.jpg) is a `RECORD`. It says what each answer
   files, and [what will be entered](entered.jpg), until the close and no sooner. It was `OPEN`, *Bring 1

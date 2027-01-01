@@ -386,8 +386,9 @@ the day takes the year to, all twelve came back whole from each, and the nearest
 the trench, where a hull at rest lies at 2,370 m and not at 1,870. From y 1,020 on it is not at the ascent by
 20:00: of eighty years called back by one click anywhere in the ring, fourteen could enter nobody, and every one
 of them had been clicked at y 1,000 or further south. Clicked at the middle, seventy-eight of eighty entered
-one. And the hour to be out by is 17:20: two years sent out at 17:27 and 17:29 lost three hulls between them,
-and none that had left by 17:20 lost any.
+one. And the hour to be out by is 17:10. Sent out by one click just past the ring, two years of forty that left
+between 17:10 and 17:20 lost a hull each, at 17:12 and 17:19, and two that left at 17:27 and 17:29 lost three
+between them. Of a hundred and twenty that left from 16:00 to 17:20 before those, none lost any.
 
 **It also kills whatever goes to it** (#2622). Nothing stops it, and a hull sent at it, or out of its way by
 an attack-move, lies still on its line to shoot. So the year is sent out by a plain move. And the ring is
@@ -396,8 +397,8 @@ smaller rim lost somebody in 23 plays of 120. Past this one, 36 plays lost nobod
 
 **The mission's last five minutes are the previous mission's lesson, spent.** Attendance's whole
 argument was that where a listener stands is the only lever it has. Here the player is told where
-something is going to be, an hour of warning early, and every hull that dies is a hull the player
-did not move. The mission is not hard. It is *attended* — and a player who spent the first fifteen
+something is going to be, a minute before it moves and two minutes and forty seconds before it is at the
+muster, and every hull that dies there is a hull the player did not move. The mission is not hard. It is *attended* — and a player who spent the first fifteen
 minutes with all twelve hulls scattered across two overhangs earning a living has the hardest
 version of an easy problem, which is the trade §3 sold them.
 
@@ -476,7 +477,7 @@ be audible sixty seconds out. Both hold, and neither by exemption:
 
 **Nothing in this mission can be lost that the Directorate counts as a loss except the year's
 placing.** No hull crushes at any depth this map authors, no water on it is shallow enough to
-poison anybody, and the only thing that kills is one animal on one line, an hour of warning early.
+poison anybody, and the only thing that kills is one animal on one line, called a minute before it moves.
 
 ---
 
@@ -717,7 +718,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | --- | --- |
 | `the-band` | Bank 245 Biomass from the animals on the walls, 2 km west and east: send Submersibles in threes, by attack-move, since one that only moves holds its fire. |
 | `the-muster` | Keep at least 9 of your 12 Submersibles afloat. |
-| `the-muster`, 15:00–18:30 | By T+17:20 send every Submersible out of the muster's ring by a plain move, until T+18:30: what crosses it kills whatever stops to shoot it. |
+| `the-muster`, 15:00–18:30 | By T+17:10 send every Submersible out of the muster's ring by a plain move, until T+18:30: what crosses it kills whatever stops to shoot it. |
 | `the-muster`, 18:30–19:00 | The muster is clear of it now: bring the Submersibles back to its middle, for one thing more is asked at T+19:00; all afloat count, wherever they are. |
 | `the-muster`, from 19:00 | The muster counts every Submersible afloat at T+20:00, wherever it is. |
 | `the-finding` | Have 1 Submersible at the ascent, at the north edge, at T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered. |

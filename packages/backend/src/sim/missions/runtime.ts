@@ -906,15 +906,11 @@ export class MissionRuntime {
     // what the order is: to be down with it, at what the ground there costs (#2600).
     const rating = Pressure.rating[eid]! + Pressure.bonus[eid]!;
     const dives = place.depthM !== undefined && requiredPressureRating(place.depthM) > rating;
-    // And only where it can lie, and the place is in reach from there through the water.
+    // And only where it can lie, at the end of the way in and all along it.
     const clear = (out: { x: number; y: number }, rest: { x: number; y: number }): boolean => {
       const depthM = Math.min(world.terrain.floorAt(rest.x, rest.y), DEPTH.MAX_M);
-      const bow = Math.atan2(place.y - rest.y, place.x - rest.x);
       const between = { x: (out.x + rest.x) / 2, y: (out.y + rest.y) / 2 };
-      return (
-        soundingHolds(place, bow, rest.x, rest.y, depthM) &&
-        [out, between, rest].every(({ x, y }) => roomToLie(world, eid, x, y, depthM))
-      );
+      return [out, between, rest].every(({ x, y }) => roomToLie(world, eid, x, y, depthM));
     };
     return toneApproach(place, { ...from, holds }, clear).map((leg) => ({ ...leg, dives }));
   }

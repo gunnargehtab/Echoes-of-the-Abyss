@@ -1196,6 +1196,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     // The canned Light Scout, 12, runs silent, and the Corvette, 11, does not.
     const mixed = await selecting(Faction.Bathyarch, [11, 12]);
     const alone = await selecting(Faction.Bathyarch, [12]);
+    const hauler = await selecting(Faction.Bathyarch, [11, 13]);
+    const withHauler = await selecting(Faction.Bathyarch, [11, 12, 13]);
     const hold = (world: Booted) => barOf(world).barButtons.find((b) => b.label === 'HOLD');
     try {
       assert.equal(engage(mixed)?.warn, '1 of 2 hold fire');
@@ -1204,9 +1206,22 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.equal(hold(mixed)?.warn, '1 of 2 hold fire');
       assert.equal(hold(alone)?.state, 'ON — holds fire');
       assert.equal(hold(alone)?.warn, undefined);
+      // One of the two holds and is silent, and the other would fire: lit, it promises nobody's fire.
+      assert.equal(hold(mixed)?.state, 'ON — in place');
+      // A silent Harvester, 13, has no gun to hold: it is counted neither among those that hold their
+      // fire nor among those that would fire.
+      const quiet = cannedSnapshot();
+      quiet.units.find(({ id }) => id === 13)!.silentRunning = true;
+      for (const [world, said] of [
+        [hauler, undefined],
+        [withHauler, '1 of 2 hold fire'],
+      ] as const) {
+        world.chart.applySnapshot(quiet);
+        world.frame(2);
+        for (const key of [engage(world), hold(world)]) assert.equal(key?.warn, said, key?.label);
+      }
     } finally {
-      mixed.teardown();
-      alone.teardown();
+      for (const world of [mixed, alone, hauler, withHauler]) world.teardown();
     }
   });
 

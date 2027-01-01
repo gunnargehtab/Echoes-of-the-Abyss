@@ -17,7 +17,7 @@ headless plays of the same build, by the same clicks a player gives.
 | | Sent as the sowing began, they hung over the furrow. The row read `MET 3 of 3`, and Teel said that they had come down | [The row says so](over-it.jpg), the same click [takes them down](down-in-it.jpg), and she speaks then. The two frames are two takes |
 | | A Sower clicked back into the ring lay bow off and sowed nothing, in 25 returns of 60 | [Sown by the first click](came-back.jpg), 60 of 60 |
 | | After 22:00 it asked for 60 s that were not left | [It says that it is too late](too-late.jpg) |
-| [Deep Furrow](../../mission-deep-furrow.md) | A day at the mouth too late to sow was told to keep out of the middle, and lay awake in the doorway: 9 plays of 60 lost all three | *Go silent where you are*: 60 plays, none lost |
+| [Deep Furrow](../../mission-deep-furrow.md) | A day at the mouth too late to sow was told to keep out of the middle, and lay awake in the doorway: 9 plays of 60 lost all three | *Go silent where you are*: 60 plays, none lost. Since #2631 only those not yet past the mouth stay, and any past it go on to the garden, silent |
 | | A pair on its way to the furrows was told that it could not reach them. 56 of 57 did | Who is on the way goes on |
 | [In Writing](../../mission-in-writing.md) | *Past the way up* sent out a Harvester that still lay there | *Already climbing out past the way up* |
 | [Attendance](../../mission-attendance.md) | After three gaps the one open row no longer said where the rest are. It read *the watch is seated* over empty seats | It carries both calls, and reads by who is seated |

@@ -1135,6 +1135,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-escorts` | From T+20:30, send the 3 Corvettes to the middle of the sown lip. |
 | `the-escorts`, all 3 over the furrow and not all in it | Send the 3 Corvettes to the seabed in the middle of the lip. |
 | `the-escorts`, from 21:45 | It is too late to send Corvettes to the lip; any on its way goes on. |
+| `the-escorts`, with fewer than 3 afloat | Fewer than 3 Corvettes are left, so the furrow cannot hold all three. |
 
 ---
 

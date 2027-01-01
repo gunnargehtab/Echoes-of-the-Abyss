@@ -2771,6 +2771,27 @@ describe('the words a player reads', () => {
     }
   });
 
+  it('rings where a rule sends a hull by the one field the chart draws of a kept rule', () => {
+    // docs/ui-ux.md §10.5: a rule that is kept is not done, and keeps the place its reading names for
+    // now, which is `viaMarkerId`. The place of its own goes with the row that is met. So a reading of a
+    // rule that moved the other one rang nothing (#2627), and no test without a chart could see it.
+    let rings = 0;
+    for (const mission of MISSIONS) {
+      for (const { id, predicate, states = [] } of mission.objectives) {
+        if (predicate.kind !== 'survive') continue;
+        for (const state of states) {
+          assert.equal(
+            state.markerId,
+            undefined,
+            `${mission.id}: "${id}" moves a ring nobody sees`
+          );
+          if (state.viaMarkerId !== undefined) rings++;
+        }
+      }
+    }
+    assert.ok(rings > 2, 'the control: Intake and The Dome each send hulls somewhere by a rule');
+  });
+
   it('tells a task, a rule and a budget apart, and says which rows decide the result', () => {
     // docs/ui-ux.md §10.5 (#1883). Exposure carries three kinds: the readings
     // are a task, the return is read at the close and is the keystone, and

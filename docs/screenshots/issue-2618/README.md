@@ -63,7 +63,7 @@ Record holds each result, and Shallow's briefing opens.
 ## After the first review
 
 A review obeyed the lines above to the letter, and four of them still cost the picket (#2627). The frames above
-show the words as they were then.
+show the words as they were then, and this table its own day's.
 
 | Obeyed as it read | Lost | Now |
 | --- | --- | --- |
@@ -80,6 +80,29 @@ lost in 24, one hull in 15, and two in one.
 Replayed live on them: `5505`, south at 02:31 and stopped short, called on at 03:00, `MISSION COMPLETE` with all
 four. `4404`, the southern two up to the northern two at 00:20, by `ENGAGE` at 02:34: three guns sunk by 02:58,
 and all four afloat.
+
+## After the second review
+
+A second review played both halves of each line, and two halves were wrong. The frames from here on show the
+words as they are now.
+
+| Obeyed as it read | Lost | Now |
+| --- | --- | --- |
+| *Bring them down, or attack-move with all four*, with the first watch stopped at y 2,000 to 2,600 | Two or more in 34 plays of 39: two arrived, and then two | To [the southern seats](second-seats.jpg), which have a ring, and *attack-move only from there* |
+| *Attack-move with every Submersible in the north together*, with the second watch still on its way up | Two or more in 23 of 24 | From 02:10: [*your Submersibles are apart*](second-apart.jpg), and all go back |
+| The same, with all four 600 m deep | Two or more in 27 of 30 | [They stay up there](second-above.jpg). Coming down is a dive through the guns |
+| *The mouth is attended from its north lip*, said at 19:00 | Every hull sent, in 8 of 8 | *From over its north lip* |
+| Nothing, in Lay-by One | Both hulls, in 14 of 14 | The same lines as in the trench beside it |
+
+Read and obeyed headless with up to 25 s of delay at each line, 84 yields of 84 from the seats, the north and the
+pocket kept all four. In [240 fights](second-fight.jpg) from the southern seats the guns were sunk 238 times, and
+three or more came home in 231.
+
+Replayed live, all three `MISSION COMPLETE`. `5505` stopped short at y 2,400, went to the seats at 03:07 and fought
+from there: three left. `4404` sent the second watch up at 01:58, called both back at 02:14 and yielded: all four.
+`3303` waited 470 m deep over the northern half from 02:14 to 17:06, and sent two
+[over the mouth](second-over.jpg) with the focus raised: all four. The first try drew no ring, because the row is a
+rule and the chart rings a kept rule by another field. A test holds that now.
 
 What is left is a design call, and it is the owner's: yielding takes two orders in twenty minutes, and the
 Call is entered without anybody deciding it

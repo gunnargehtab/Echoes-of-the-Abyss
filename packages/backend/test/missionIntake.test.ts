@@ -1282,7 +1282,7 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
       '§9: the call, at 15:00 and not with the transit'
     );
     const WARNED =
-      /^By T\+17:20 send every Submersible out of the muster's ring by a plain move, until/;
+      /^By T\+17:10 send every Submersible out of the muster's ring by a plain move, until/;
     assert.match(warned.row('the-muster').gloss!, WARNED);
     const { x, y, radiusM } = warned.ring('the-muster')!;
     // For as long as it is in the ring, and the ring for as long as the line (#2622).
@@ -1333,21 +1333,34 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
     assert.equal(clear.own.units.length, 12, 'a hull the warning put somewhere was lost there');
   });
 
-  it('loses nobody of a year sent just past the ring with one click, from any side (#2622)', () => {
-    // Twelve sent to one place push each other off it. Past a 300 m ring, 23 plays of 120 had
-    // pushed somebody back onto the line.
+  it('loses nobody of a year sent just past the ring by the hour named, from any side (#2622, #2631)', () => {
+    // docs/invariants.md row 90. Twelve sent to one place push each other off it. Past a 300 m ring,
+    // 23 plays of 120 had pushed somebody back onto the line, and by 17:12 it is there already.
     const { x, y, radiusM } = ATTENDING_INTAKE.markers.find(({ id }) => id === 'the-muster')!;
-    for (const degrees of [0, 60, 120, 180, 240, 300]) {
-      const match = intakeMatch();
-      const angle = (degrees * Math.PI) / 180;
-      const to = {
-        x: x + Math.cos(angle) * (radiusM + 10),
-        y: y + Math.sin(angle) * (radiusM + 10),
-      };
-      const own = at(match, T(18, 31), (now) => {
-        if (now.tick === T(16, 30)) click(now, match, to);
-      }).own;
-      assert.equal(own.units.length, 12, `towards ${degrees} degrees`);
+    const named = ATTENDING_INTAKE.objectives
+      .find(({ id }) => id === 'the-muster')!
+      .states!.flatMap(({ gloss }) => gloss?.match(/^By T\+(\d\d):(\d\d) /) ?? []);
+    const last = T(Number(named[1]), Number(named[2]));
+    for (const [turn, leaves] of [T(15, 5), T(16, 30), last].entries()) {
+      for (const degrees of [0, 120, 240].map((side) => side + turn * 40)) {
+        const match = intakeMatch();
+        const angle = (degrees * Math.PI) / 180;
+        const to = {
+          x: x + Math.cos(angle) * (radiusM + 10),
+          y: y + Math.sin(angle) * (radiusM + 10),
+        };
+        let sent = false;
+        const own = at(match, T(18, 31), (now) => {
+          if (sent || now.tick < leaves) return;
+          sent = true;
+          click(now, match, to);
+        }).own;
+        assert.equal(
+          own.units.length,
+          12,
+          `at ${leaves / SIM.TICK_HZ}s, towards ${degrees} degrees`
+        );
+      }
     }
   });
 

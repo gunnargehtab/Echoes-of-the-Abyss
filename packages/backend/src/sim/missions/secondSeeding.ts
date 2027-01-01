@@ -788,6 +788,11 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
         },
       ],
       statesWhileOpen: true,
+      requiresAlive: {
+        minimums: [{ role: 'escort', count: 3 }],
+        text: "Juno's three aren't three any more.",
+        gloss: 'Fewer than 3 Corvettes are left, so the furrow cannot hold all three.',
+      },
       reading: {
         met: "Three guns came down at seventy-two into the basin's noise and every navy on the rim heard the plateaus' army arrive, struck. That's the sentence the Directorate wrote in 205, and we've finished it for them.",
         unmet:
