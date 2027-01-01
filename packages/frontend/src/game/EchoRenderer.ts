@@ -10222,11 +10222,13 @@ export class EchoRenderer {
   private drawHazards(g: Graphics): void {
     for (const hazard of this.hazards) {
       const style = HAZARD_STYLE[hazard.phase];
-      // Red warns you, cyan tells you (docs/style-neon-noir.md). An eruption
-      // will kill you; a storm and a cold shock current will not — they are
-      // statements about the water, and a current painted as a threat would be
-      // the screen lying about what the simulation does.
-      const color = hazard.kind === 'geothermal-eruption' ? UI.threat : UI.accent;
+      // Red warns you, cyan tells you (docs/style-neon-noir.md, "The neons").
+      // An eruption and a storm take hull, and a hull that stays in one is
+      // lost (#2489). A current and a kelp field take none: they are statements
+      // about the water, and either painted as a threat would be the screen
+      // lying about what the simulation does (docs/hazards.md, "Readability").
+      const takesHull = hazard.kind === 'geothermal-eruption' || hazard.kind === 'resonance-storm';
+      const color = takesHull ? UI.threat : UI.accent;
       const isCurrent = hazard.kind === 'cold-shock';
 
       // A kelp field is permanent, so it is chart data rather than an event and

@@ -92,8 +92,8 @@ export const FURNITURE_OUTLINE_ALPHA = {
   jellyRim: 0.3,
   /**
    * A simulated hazard's rim while dormant (EchoRenderer `HAZARD_STYLE`).
-   * Weighed in `UI.threat`, the eruption's colour, because it is the quieter
-   * of the two the rim is drawn in.
+   * Weighed in `UI.threat`, an eruption's colour and a storm's, because it is
+   * the quieter of the two the rim is drawn in.
    */
   hazardRimDormant: 0.22,
   /**
@@ -396,7 +396,7 @@ function stacked(below: number, above: number): number {
 const F = FURNITURE_OUTLINE_ALPHA;
 const I = INSTRUMENT_OUTLINE_ALPHA;
 const A = AGENT_OUTLINE_ALPHA;
-/** Red warns and cyan tells: an eruption is drawn in threat, every other hazard in accent. */
+/** Red warns and cyan tells: an eruption and a storm are drawn in threat, a current and kelp in accent. */
 const hazardColors = (p: Palette) => [p.ui.threat, p.ui.accent];
 const FACTIONS = Object.values(Faction).filter((f): f is Faction => typeof f === 'number');
 

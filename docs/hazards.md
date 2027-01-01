@@ -269,10 +269,12 @@ This does **not** break Silent Running. It is a load, not an event: SIG is added
 ### Readability
 
 - Every hazard must have clear telegraphing
-- Color coding per hazard type
+- Color coding by what a hazard does to a hull: a simulated hazard's ring, countdown and fill are threat red if it takes hull, and cyan if it does not
 - Distinct particle FX
 - Predictable timing (except storms)
 - No public countdown moves with a hull (§1, "What the telegraph tells whom")
+
+**An eruption and a storm are red, a current and a kelp field are cyan**, in every phase. It is the interface's own rule, *red warns you, cyan tells you* ([style-neon-noir.md](style-neon-noir.md), "The neons"). A storm was cyan until #2489, and a whole one takes 408 hull where a harvester has 300. The two reds share one drawing, and the answer to both is to leave; the log names which it is. A site with no behaviour yet is a faint red too.
 
 ### Balance
 
@@ -320,7 +322,7 @@ The implemented pair was chosen to exercise opposite ends of the framework:
 
 **Eruptions damage hulls and give them away.** A hull caught in the plume takes damage, is thrown outward, *and* is spiked to SIG 55 through the ordinary acoustic path — so being hurt and being found are the same moment. That is this game's thesis applied to weather, and it is why an eruption is an acoustic event rather than a damage zone.
 
-**Storms attack information.** A storm multiplies PropagationFactor inside its area, which reaches detection as a write to the per-cell array the Echo Layer already reads on every path integral. No new code path, and biome and storm compose for free. Modifiers are **recomputed from the biome rather than inverted**, so overlapping storms are exact and a long match cannot drift.
+**Storms attack information.** A storm multiplies PropagationFactor inside its area, which reaches detection as a write to the per-cell array the Echo Layer already reads on every path integral. No new code path, and biome and storm compose for free. Modifiers are **recomputed from the biome rather than inverted**, so overlapping storms are exact and a long match cannot drift. They take hull as well, slowly: a hull passing through pays a little, and one that stays is lost.
 
 ### Faction interactions
 
