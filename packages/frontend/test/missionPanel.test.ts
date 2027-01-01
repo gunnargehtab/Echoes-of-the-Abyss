@@ -907,10 +907,10 @@ describe('the objectives panel: where a row may send the camera', () => {
         [load(0, { phase: 'away', leftS: 30 }), load(1, {})],
         'Loading at the Gardens: Tender One 30 s short, Tender Two not begun.',
       ],
-      [[load(0, aboard), load(1, aboard)], 'Both loaded: bring them to the Holdfast.'],
+      [[load(0, aboard), load(1, aboard)], 'Both Harvesters loaded: bring them to the Holdfast.'],
       [
         [load(0, aboard), load(1, aboard), load(2, aboard)],
-        'All 3 loaded: bring them to the Holdfast.',
+        'All 3 Harvesters loaded: bring them to the Holdfast.',
       ],
       // Nobody is sent where it is: not one of several, nor the last of two whose other is lost.
       [

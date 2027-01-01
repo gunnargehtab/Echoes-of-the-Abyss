@@ -52,12 +52,11 @@ export function loadCard(load: LoadView, tick: number): [string, string, boolean
         `${load.leftS} s left${load.at === undefined ? '' : ` at ${placed(load.at)}`}`,
         false,
       ];
-    case 'aboard':
-      return [
-        load.done.toUpperCase(),
-        load.to === undefined ? '' : `for ${placed(load.to)}`,
-        false,
-      ];
+    case 'aboard': {
+      const where = load.there === true ? 'at' : 'for';
+      const at = load.to === undefined ? '' : `${where} ${placed(load.to)}`;
+      return [load.done.toUpperCase(), at, false];
+    }
   }
 }
 
@@ -80,11 +79,13 @@ function clause(load: LoadView): string {
   }
 }
 
-/** *Both*, *All 3*, or the one that is left, and the pronoun that follows. */
+/** *Both Corvettes*, *All 3 Harvesters*, or the ones that are left, and the pronoun that follows. */
 function names(loads: readonly LoadView[], all: boolean): [string, string] {
   if (loads.length === 1) return [nameOf(loads[0]!), 'it'];
-  if (all) return [loads.length === 2 ? 'Both' : `All ${loads.length}`, 'them'];
-  return [loads.map(nameOf).join(' and '), 'them'];
+  if (!all) return [loads.map(nameOf).join(' and '), 'them'];
+  const [kind, other] = new Set(loads.map((load) => statsFor(load.kind).name));
+  const hulls = other === undefined ? `${kind}s` : 'hulls';
+  return [`${loads.length === 2 ? 'Both' : `All ${loads.length}`} ${hulls}`, 'them'];
 }
 
 /**
@@ -165,7 +166,9 @@ export function loadHint(
   }
   if (working.length + aboard.length === 0) {
     if (own.some(({ at }) => at === undefined)) return null;
-    if (!shared('at')) return `${who(own)}  \u00b7  Each has its load inside a ring of its own`;
+    if (!shared('at')) {
+      return `${who(own)}  \u00b7  Their loads are in different rings  \u00b7  Select one`;
+    }
     const to = away.length === own.length ? 'to go on' : 'to begin';
     return `${who(own)}  \u00b7  RMB ${ring(first.at)} ${to}`;
   }

@@ -39,7 +39,8 @@ No length, SIG, item, ending or the choice's two seconds moved.
   choice. A barge with no field on its map has no harvest line and no `THR` key.
 - The flight is seated 100 m over its floor, and 70 m over where a move along it lies. So a first
   right click is a dive, and a dive is one of the two seconds.
-  [The hint says so before the press](dive.jpg), and so does `DIVE`.
+  [The hint says so before the press](dive.jpg). `DIVE` says what `PING` does off the rail, because
+  from some of the chamber one press of it is both.
 - The Clerk opens at 00:00, and does not ask for what is done. Orders say until when to choose.
 - With a hull off the rail [the row says so](off.jpg), and so does the card. Nothing is lost by it.
 

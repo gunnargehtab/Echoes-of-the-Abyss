@@ -68,14 +68,14 @@ const WORK_TICKS = T(1, 30);
 /**
  * §6 — when the sweep's hearing counts, and when the plateau is told of it (#2587). The pair sets
  * out at 10:00, the watch's four minutes after the call, and again at 11:30, which no voice calls
- * and the row says. Each time its ears open ten seconds later. They are for whoever is told, and
- * at the first pass they are what takes the pair off Teel's landing, which it lies beside: a hull
- * waiting there stopped and silent is out of its hearing from 10:10, and would be in it again
- * from 11:54, so the second pass ends before.
+ * and the row says. Its ears open some seconds after. Those are for whoever is told, and at the
+ * first pass they are what takes the pair off Teel's landing, which it lies beside: nobody waiting
+ * stopped and silent anywhere in that ring is in its hearing from 10:12. Bread stopped on its way
+ * there would be again from 11:51, so the second pass ends before.
  */
 const PASSES: readonly [MissionPass, MissionPass] = [
-  { calledAtTick: T(6), fromTick: T(10, 10), untilTick: T(10, 35) },
-  { calledAtTick: T(11, 30), fromTick: T(11, 40), untilTick: T(11, 52) },
+  { calledAtTick: T(6), fromTick: T(10, 12), untilTick: T(10, 35) },
+  { calledAtTick: T(11, 30), fromTick: T(11, 40), untilTick: T(11, 50) },
 ];
 /** Silent Running on every hull of the day's: a tender reads 4.5 in it and a watch idles at 6. */
 const STILL_SIG = 5;
@@ -301,16 +301,17 @@ export const SEEDING_TEND: MissionDefinition = {
       y: 375,
       radiusM: 125,
     },
-    // The widest circle the lane's 750 m depth holds, on its centre (#1923):
-    // the re-seat runs only inside the rectangle, so a 500 m ring drew water
-    // past both long sides where a held Watch One moves no jelly.
+    // At the lane's head, clear of the sweep (#2587). The re-seat runs anywhere in the rectangle,
+    // and its ring was the widest circle the lane's 750 m depth holds (#1923). But the pair passes
+    // 730 m off that one's middle, and Watch One left in its south half by the jellies' own row was
+    // filed there, stopped and silent.
     {
       id: 'west-lane',
       label: 'The jellies would sit better off the lane.',
       name: 'The West Lane',
       x: 750,
-      y: 1375,
-      radiusM: 375,
+      y: 1185,
+      radiusM: 185,
     },
     {
       id: 'landing',
@@ -522,7 +523,7 @@ export const SEEDING_TEND: MissionDefinition = {
     {
       id: 'stillness',
       text: 'The sweep is on the drop. The plateaus are going still now.',
-      gloss: 'Stop every hull, silent, T+10:10 to T+10:35, 1,200 m clear of it.',
+      gloss: 'Stop every hull, silent, T+10:12 to T+10:35, 1,200 m clear of it.',
       // First match wins, so the latest comes first.
       states: [
         {
@@ -533,7 +534,7 @@ export const SEEDING_TEND: MissionDefinition = {
         {
           when: { kind: 'endure', ticks: PASSES[1].calledAtTick },
           text: "It's coming back down the drop. The plateaus are going still again.",
-          gloss: 'Stop every hull, silent, T+11:40 to T+11:52, 1,200 m clear of it.',
+          gloss: 'Stop every hull, silent, T+11:40 to T+11:50, 1,200 m clear of it.',
         },
         {
           when: { kind: 'endure', ticks: PASSES[0].untilTick },
@@ -628,7 +629,7 @@ export const SEEDING_TEND: MissionDefinition = {
       note: 'Hailed and read — the say channel since #381',
     },
 
-    // 10:00 — the first pass. Its ears open ten seconds into it (§6): they were
+    // 10:00 — the first pass. Its ears open twelve seconds into it (§6): they were
     // open from the call, and filed a working plateau four seconds after it.
     {
       atTick: T(10),

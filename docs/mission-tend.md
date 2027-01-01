@@ -221,9 +221,9 @@ hulls drift, and the hum decays before the instruments arrive. Nobody orders it.
 tells the player to watch how everybody does it anyway.
 
 **The four minutes are real.** The watch calls at 06:00 and the pair sets out at 10:00. Its ears
-count while it is on the lane and no longer: 10:10 to 10:35, and 11:40 to 11:52 on the way back,
-which starts at 11:30. Each time the first ten seconds are for whoever has been told: by the watch
-the first time, and by the row alone the second, since no voice calls it. They are also what makes
+count while it is on the lane and no longer: 10:12 to 10:35, and 11:40 to 11:50 on the way back,
+which starts at 11:30. The first seconds each time are for whoever has been told: by the watch the
+first time, and by the row alone the second, since no voice calls it. They are also what makes
 stillness enough. The pair lies beside Teel's landing before the first pass and after the second,
 and with its ears open there it filed the bread's own tender, stopped, silent and where the gift's
 row had sent it. Between the passes and after them it lies at the lane's end and files nothing.
@@ -233,16 +233,17 @@ and a hull at Teel's landing in none.
 
 **What it hears, on this ground.** A Harvester idling at SIG 18 from about 1,900 m, which takes in
 the Gardens and the south of the Holdfast. A Light Scout idling at SIG 6 from about 1,100 m, which
-takes in the West Lane. A silent Harvester, at SIG 4.5, from about 1,000 m on the terrace and
-1,140 m on the drop. So the stillness is every hull stopped, in Silent Running and 1,200 m clear,
-and the row asks for all three. Stopped, because Silent Running does not quiet an order already
-given: a tender on its way home goes over the Gardens' edge as a dive, at SIG 72. The row counts
-what the player can read, how quiet each hull is, and nowhere the day sends one is within 1,200 m
-while the ears are open. It used to ask for SIG 20 and for the Harvesters alone, and a player who
+takes in the West Lane's mark and the south of its ring. A silent Harvester, at SIG 4.5, from about 1,000 m on the terrace and
+1,140 m on the drop. A silent Light Scout, at SIG 3.5, from about 860 m. So the stillness is every
+hull stopped, in Silent Running and 1,200 m clear, and the row asks for all three. Stopped, because
+Silent Running does not quiet an order already given: a tender on its way home goes over the
+Gardens' edge as a dive, at SIG 72. The row counts what the player can read, how quiet each hull is.
+So every ring the day sends a hull to is drawn where a still one is heard by nobody while the ears
+are open, to its rim. The West Lane's was not (§11). It used to ask for SIG 20 and for the Harvesters alone, and a player who
 did that to the letter read `KEPT` and was filed (#2587).
 
 **Distance keeps a plateau too.** One that ignores the row, with its tenders in the north of the
-Holdfast and its watch home, is heard by nobody. The row reads `BROKEN` through both passes and the
+Holdfast and its watch home or at the lane's north end, is heard by nobody. The row reads `BROKEN` through both passes and the
 card `KEPT`, because the card is read off what the sweep heard. That is the mission's own system at
 work, and it is cheap. Whether it should be is part of #2588.
 
@@ -347,10 +348,10 @@ Commune closes nothing
 | 04:30 | **The jelly lift.** Ninety seconds at the working figure of a Standard cut — 45, [economy.md](economy.md) §3's own number — and for ninety seconds the world goes away. The inversion, taught by contrast, on the player's own schedule, with nothing hunting them. The lane is quieter for every day after |
 | 06:00 | **The watch calls the sweep** — two contacts on the drop lane, four minutes out, climbing the chart northward. Teel's day, east, goes still first |
 | 06:00–10:00 | **The stillness.** Four minutes, and they are the player's to spend: finish a load, or stop early. Silent Running is taught here: the button, the single digits, the share not accruing, the tide not waiting |
-| 10:00 | **First pass.** The pair runs the lane, listening from 10:10, charting the face at the drop's midpoint, and is at its west end by 10:35. If the plateau is still, they pass. If something is working, the course bends toward it, and the mission counts |
+| 10:00 | **First pass.** The pair runs the lane, listening from 10:12, charting the face at the drop's midpoint, and is at its west end by 10:35. If the plateau is still, they pass. If something is working, the course bends toward it, and the mission counts |
 | 10:35 | Work resumes. The gift is loaded — Tender Three, bread that remembers being grain |
 | 11:00 | The gift run east along the drop's shoulder toward Teel's landing — the day's longest exposure, taken for a reason no ledger prices |
-| **11:30** | **Second pass, early, opposite direction**, listening from 11:40 to 11:52. The sweep meets the gift run mid-lane. The second invoice: stop and hold silent with the landing in hearing, or keep way and be the one sound on a charted lane. The mission's single decision, and the player makes it with a loaf of bread. The pair is at the east end by 12:05 |
+| **11:30** | **Second pass, early, opposite direction**, listening from 11:40 to 11:50. The sweep meets the gift run mid-lane. The second invoice: stop and hold silent with the landing in hearing, or keep way and be the one sound on a charted lane. The mission's single decision, and the player makes it with a loaf of bread. The pair is at the east end by 12:05 |
 | 13:00 | The gift lands. Teel receives it, and says the thing she came into this campaign to say (§12) |
 | 14:00 | The tenders come home; the share is counted as it stands |
 | **15:00** | **The turning arrives** — a call carried plateau to plateau, low and patient, the Commune's own voice travelling its own quiet: *the plateaus are asked to turn a second seeding.* Nothing attacks the player in this mission. This is what arrives instead |
@@ -459,8 +460,10 @@ about: the lane the jellies sit off, and the landing that is short. *The Gardens
 375 m ring centred on the mid rows' node at 1125, 625, the widest circle inside the Gardens' 750 m
 depth, so every point of the ring is a place a share load runs. The share's row names it as the
 place on its way to the Holdfast, so the chart shows where to load as well as where to deliver
-(#1886). *The West Lane*'s ring is 375 m on the lane's centre at 750, 1375, the widest circle its
-750 m depth holds, because the re-seat runs only inside the lane. *The ovens* is printed with a
+(#1886). *The West Lane*'s ring is 185 m at the lane's head, 750, 1185, the widest circle it holds
+there. The re-seat runs anywhere in the lane, and until #2587 the ring was the 375 m about its
+centre. The sweep passes 730 m off that centre, so over half of that ring it heard a Watch One
+resting where the row had left it, stopped and silent. *The ovens* is printed with a
 125 m ring at 2375, 375, the circle inside the ovens' 250 m square, and the gift's row names it as
 the place on its way to the landing: the Holdfast's 400 m ring held the ovens until #1971, but most
 of its water was not where the bread waits (#1923).
@@ -503,7 +506,7 @@ the player learns to hear the ask inside them:
 - *The sweep is on the drop. The plateaus are going still now.*
 - *The sweep's lying off the west end. There's tide left, if anybody wants it.* (10:35, between the passes)
 - *It's coming back down the drop. The plateaus are going still again.* (11:30)
-- *That's the sweep gone by. What it heard is its own to say.* (11:52, and on the card)
+- *That's the sweep gone by. What it heard is its own to say.* (11:50, and on the card)
 - *That's the turning, arriving. Nobody has to answer tonight.*
 
 ### The voices on the water
@@ -547,10 +550,10 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `share` | Hold each Harvester in the Gardens west of the Holdfast for 90 s to load, then bring all three back to the Holdfast. |
 | `jellies` | Hold Watch One, a Light Scout, on the West Lane for 90 s to move the jellies, loudly, at SIG 45. |
 | `gift` | Pass Tender Three, a Harvester, by the ovens beside the Holdfast to pick up the bread, then take it to Teel's landing. |
-| `stillness` | Stop every hull, silent, T+10:10 to T+10:35, 1,200 m clear of it. |
+| `stillness` | Stop every hull, silent, T+10:12 to T+10:35, 1,200 m clear of it. |
 | `stillness`, between the passes | Work now; when the sweep moves again, stop every hull, silent. |
-| `stillness`, from 11:30 | Stop every hull, silent, T+11:40 to T+11:52, 1,200 m clear of it. |
-| `stillness`, from 11:52 | Both passes are over: work or rest, until the tide ends at T+16:00. |
+| `stillness`, from 11:30 | Stop every hull, silent, T+11:40 to T+11:50, 1,200 m clear of it. |
+| `stillness`, from 11:50 | Both passes are over: work or rest, until the tide ends at T+16:00. |
 | `turning` | Nothing more is asked; the tide ends at T+16:00. |
 
 The stillness reads `OPEN` until the plateau is still and `KEPT` while it is, and counts the hulls

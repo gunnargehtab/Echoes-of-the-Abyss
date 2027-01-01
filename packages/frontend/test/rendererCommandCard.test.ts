@@ -1451,13 +1451,15 @@ describe('a mission’s loads on the card, the hint and the keys that stop them 
         assert.match(said.hint, hint);
         assert.doesNotMatch(said.hint, /\bring\b/);
       }
-      // One that is home with its load is not told to go there.
-      assert.match(show(load({ phase: 'aboard', there: true })).hint, /^1 selected {2}·/);
+      // One that is home with its load is not told to go there, on the hint or on its card.
+      const home = show(load({ phase: 'aboard', there: true }));
+      assert.match(home.hint, /^1 selected {2}·/);
+      assert.match(home.card, /^LOADED — at the Holdfast$/);
       selectHull(world, watch, true);
       const jellies = load({ unitId: watch.id, callsign: 'Watch One', at: 'The West Lane' });
       assert.match(
         show(load({}), jellies).hint,
-        /^2 hulls {2}· {2}Each has its load inside a ring of its own {2}·/
+        /^2 hulls {2}· {2}Their loads are in different rings {2}· {2}Select one {2}·/
       );
     } finally {
       world.teardown();
@@ -2096,8 +2098,11 @@ it('says at Item Nine’s sitting that a click is a loud dive, while the choice 
       const sitting =
         status === ObjectiveStatus.Pending && missionId === LEDGER_ITEM_NINE_HEADER.id;
       const dive = chart.barButtons.find(({ label }) => label === 'DIVE')!;
-      assert.equal(dive.warn, sitting ? 'adds to the 2 s' : undefined, why);
-      assert.equal(/counts toward the 2 s/.test(dive.hover!), sitting, `${why}: ${dive.hover}`);
+      assert.equal(dive.warn, sitting ? 'may read it in' : undefined, why);
+      const both = silent
+        ? /breaks silent running, may read Item Nine in/
+        : /may read Item Nine in/;
+      assert.equal(both.test(dive.hover!), sitting, `${why}: ${dive.hover}`);
     } finally {
       world.teardown();
     }

@@ -97,7 +97,7 @@ function stillForThePasses(
   silenced: Set<number>
 ): void {
   const passing =
-    (tick >= T(10, 8) && tick <= T(10, 36)) || (tick >= T(11, 38) && tick <= T(11, 53));
+    (tick >= T(10, 10) && tick <= T(10, 36)) || (tick >= T(11, 38) && tick <= T(11, 51));
   for (const unit of own.units) {
     if (passing === silenced.has(unit.id)) continue;
     if (passing) match.orderStop(PLAYER, unit.id);
@@ -114,23 +114,34 @@ const goTo = (match: Match, eid: number, x: number, y: number): void =>
 const byName = (own: EchoSnapshot, name: string): number =>
   own.units.find((unit) => unit.callsign === name)!.id;
 
+type Point = { x: number; y: number };
+const ringOf = (id: string) => SEEDING_TEND.markers.find((marker) => marker.id === id)!;
+
 /**
  * The whole day's work, at the pace of a player who starts at once: three loads, the jellies, the
- * bread, and everybody home by 04:50, but for the bread's tender when it is left at the landing.
+ * bread, and everybody home by 04:50, but for the watch, which stays where it worked, and for the
+ * bread's tender when it is left where it was taken.
  */
-function theDaysWork(match: Match, breadHome = true): (tick: number, own: EchoSnapshot) => void {
+function theDaysWork(
+  match: Match,
+  {
+    watch = ringOf('west-lane'),
+    bread = ringOf('landing'),
+    breadHome = true,
+  }: { watch?: Point; bread?: Point; breadHome?: boolean } = {}
+): (tick: number, own: EchoSnapshot) => void {
   const tenders = ['Tender One', 'Tender Two', 'Tender Three'];
   const steps: [number, (own: EchoSnapshot) => void][] = [
     [
       T(0, 2),
       (own) => {
         tenders.forEach((name, i) => goTo(match, byName(own, name), 1085 + i * 40, 625));
-        goTo(match, byName(own, 'Watch One'), 750, 1375);
+        goTo(match, byName(own, 'Watch One'), watch.x, watch.y);
       },
     ],
     [T(2, 30), (own) => tenders.forEach((name) => goTo(match, byName(own, name), 2625, 375))],
     [T(3, 10), (own) => goTo(match, byName(own, 'Tender Three'), 2375, 375)],
-    [T(3, 20), (own) => goTo(match, byName(own, 'Tender Three'), 3750, 2000)],
+    [T(3, 20), (own) => goTo(match, byName(own, 'Tender Three'), bread.x, bread.y)],
     [T(4, 20), (own) => goTo(match, byName(own, 'Tender Three'), 2625, 375)],
   ];
   if (!breadHome) steps.pop();
@@ -334,16 +345,16 @@ describe('the four minutes, and the row that asks for them — docs/mission-tend
     assert.match(over.epilogue, /quiet, fed, unfiled/);
     assert.doesNotMatch(over.epilogue, /The sweep heard us/);
     assert.equal(card.status, ObjectiveStatus.Met, 'the card reads the stillness as broken');
-    // The call at 06:00 counts down to 10:10 and the pass to its end. Nobody calls the second.
+    // The call at 06:00 counts down to 10:12 and the pass to its end. Nobody calls the second.
     assert.deepEqual(said, [
-      'open to 610',
-      'kept to 610',
+      'open to 612',
+      'kept to 612',
       'kept to 635',
       'kept',
       'open',
       'open to 700',
       'kept to 700',
-      'kept to 712',
+      'kept to 710',
       'open',
     ]);
   });
@@ -364,46 +375,70 @@ describe('the four minutes, and the row that asks for them — docs/mission-tend
     // Broken is the player's own hulls while the sweep is on the lane. Past the last pass the
     // row says nothing of what was heard, which is the ledger's to keep until the tide ends.
     assert.deepEqual(said, [
-      'open to 610',
+      'open to 612',
       'broken to 635',
       'open',
       'open to 700',
-      'broken to 712',
+      'broken to 710',
       'open',
     ]);
   });
 
-  it('hears nobody stopped and silent where the day sent them, whatever the hour', () => {
-    // The pair lies beside Teel's landing before the first pass and after the second, and its
-    // ears were open there. Bread left at the landing, as its own row asks, or sent between the
-    // passes, as the stillness row does, was filed with that row at KEPT 5 of 5 throughout.
-    for (const sentAt of [null, T(10, 50), T(11, 20)]) {
+  it('hears nobody stopped and silent anywhere in the rings the day sends them to', () => {
+    // The hulls rest on the rims nearest the sweep, where their own rows had sent them, and are
+    // still from well before each pass to well after it. Two versions of this filed such a day
+    // with its row at KEPT 5 of 5 throughout: the bread's tender, whose landing the pair lies
+    // beside, and then Watch One, over half of the ring the West Lane had.
+    const rim = (id: string, degrees: number) => {
+      const { x, y, radiusM } = ringOf(id);
+      const [a, r] = [(degrees * Math.PI) / 180, 0.98 * radiusM];
+      return { x: x + r * Math.cos(a), y: y + r * Math.sin(a) };
+    };
+    const isStill = (tick: number) =>
+      (tick >= T(9, 50) && tick <= T(10, 36)) || (tick >= T(11, 34) && tick <= T(12, 10));
+    for (const [lane, landing, sentAt] of [
+      [90, 180, null],
+      [45, 164, null],
+      [135, 155, T(10, 50)],
+      [0, 196, T(11, 20)],
+    ] as const) {
       const match = tendMatch(41);
-      const work = theDaysWork(match, sentAt !== null);
-      const silenced = new Set<number>();
+      const bread = rim('landing', landing);
+      const work = theDaysWork(match, {
+        watch: rim('west-lane', lane),
+        bread,
+        breadHome: sentAt !== null,
+      });
       let away = sentAt === null;
+      let still = false;
       let broken = false;
       const { epilogue } = runOut(match, (tick, own) => {
         if (own === undefined) return;
         work(tick, own);
         if (!away && tick >= sentAt!) {
-          goTo(match, byName(own, 'Tender Three'), 3750, 2000);
+          goTo(match, byName(own, 'Tender Three'), bread.x, bread.y);
           away = true;
         }
-        stillForThePasses(match, tick, own, silenced);
+        if (still !== isStill(tick)) {
+          still = isStill(tick);
+          for (const { id } of own.units) {
+            if (still) match.orderStop(PLAYER, id);
+            match.setSilentRunning(PLAYER, id, still);
+          }
+        }
         const row = match.missionView?.objectives.find(({ id }) => id === 'stillness');
-        // The pass it was told of ten seconds before is the one it answers a breath late.
-        const answered = tick > T(10, 12) && (tick < T(11, 40) || tick > T(11, 42));
-        if (answered && row?.status !== ObjectiveStatus.Met && !row?.standsDown) broken = true;
+        if (still && tick % T(0, 1) === 0 && row !== undefined && tick > T(9, 52)) {
+          broken ||= row.status !== ObjectiveStatus.Met && !row.standsDown;
+        }
       });
-      const day = sentAt === null ? 'left at the landing' : `sent at ${sentAt / SIM.TICK_HZ} s`;
-      assert.ok(!broken, `bread ${day}: the premise, a stillness kept`);
-      assert.match(epilogue, /quiet, fed, unfiled/, `bread ${day}`);
+      const day = `the watch at ${lane}° of its ring, the bread at ${landing}° of its own`;
+      assert.ok(!broken, `${day}: the premise, a stillness kept`);
+      assert.match(epilogue, /quiet, fed, unfiled/, day);
     }
   });
 
   it('asks the same of the watch, which the sweep hears on the West Lane', () => {
-    // Watch One resting where the jellies were: SIG 6, about 1,100 m from the lane.
+    // Watch One resting where the jellies were: SIG 6, and about 920 m from the lane.
     const match = tendMatch(41);
     const work = theDaysWork(match);
     const tenders = new Set<number>();

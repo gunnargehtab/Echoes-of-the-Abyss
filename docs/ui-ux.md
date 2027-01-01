@@ -647,10 +647,11 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
   back: `reads Item Nine` while the hull that pings is at the rail, and `may read it in` from anywhere
   else, where the chamber hears some pings and not others. The hint opens with it, by its name: the
   bar is trimmed from its end in a narrow window. Only the row in Orders said that one
-  press of `P` ends the mission's only question. A dive makes the same choice by accident, a second
-  at a time. So there `DIVE` carries `adds to the 2 s`, and a click that is a dive opens the line with
-  `RMB here is a loud dive: it counts toward the 2 s`. Under a silent hull it says that it breaks
-  silent running as well.
+  press of `P` ends the mission's only question. A dive makes the same choice by accident: from the
+  seats one is one of the two seconds, and from some of the chamber one press of `DIVE` is both. So
+  there `DIVE` carries `may read it in` too, and a click that is a dive opens the line with `RMB here
+  is a loud dive: it counts toward the 2 s`. Under a silent hull each says that it breaks silent
+  running as well.
 - A key a mission's rule withholds greys out **with a reason attached**, never silently: `withheld` on its own line, the word §10.5's list uses, and a press puts the lock's own authored reason in the hint bar.
 - A hull its mission seats weapons-cold has no gun, decoy, mine or charge, and its class does not say so, so the server marks it for its owner alone (#2218). `DECOY`, `MINE` and `CHARGE` pass over a cold hull as they pass over a hull with no gun (#2283). With a cold hull selected and no armed one, `DECOY` and `CHARGE` grey, and so does `MINE` unless a grown magazine is selected, whose count then decides it. A press on any of them says `no hull selected is armed in this mission`. They pass over a deck's craft too, which has a gun and takes no order ([systems-combat.md](systems-combat.md) §15); with a craft selected, no cold hull, and no other hull that has a suite or a grown magazine, a press says `a craft takes no orders, and its carrier has no gun`. An armed hull beside a cold one is served as it would be alone, its recharge included. A mission's lock on the key comes first, with its own reason.
 - The selection card shows the live speed penalty as a number — `−45% silent` in its SPEED cell, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `−20% silent` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.

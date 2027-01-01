@@ -36,9 +36,11 @@ plateau silent before the warning came home unfiled.
 - **The row asks for what the sweep cannot hear**: every hull stopped, silent and 1,200 m clear. It
   counts them, because [the one that is forgotten is off the screen](forgotten.jpg), and a clock runs
   to the pass.
-- **Still is enough wherever the day sends a hull.** The pair lies beside Teel's landing, so its ears
-  open ten seconds after it leaves and close before it is back. A review found the first version of
-  this fix filing the bread's own tender there, with the row at `KEPT 5 of 5`.
+- **Still is enough anywhere in the rings the day sends a hull to.** The pair lies beside Teel's
+  landing, so its ears open twelve seconds after it leaves and close before it is back. And the West
+  Lane's ring stands at the lane's head, 185 m wide, where it was 375 m about the middle. Two reviews
+  found earlier versions of this fix filing the bread's tender and then Watch One, each where its own
+  row had left it, with the stillness at `KEPT 5 of 5`.
 - **The card agrees with itself.** The row reads [`KEPT`](unfiled.jpg) or [`BROKEN`](filed.jpg) by
   whether the sweep heard, and only an unfiled day is called one.
 - **Every load a row counts says where it stands**, in every mission. A silent hull's
@@ -54,14 +56,12 @@ No length of work, SIG or distance moved.
 | Seed | Route | Result |
 | --- | --- | --- |
 | `2606109396` | The three jobs. Four hulls silent at 06:09, the row at `4 of 5`, and then the fifth | `KEPT`, *quiet, fed, unfiled*. The Record kept it through a reload |
-| `2731232063` | The same. Between the passes the bread's tender sent off again, and stopped and silent 1,700 m out | `KEPT`, *quiet, fed, unfiled* |
-| `2050498920` | The three jobs, and the watch left at SIG 6 on the West Lane | `BROKEN` from 10:10, and *The sweep heard us* |
+| `167810165` | The same. The bread's tender left at the near rim of Teel's landing, and the watch where it had worked, both where a review had them filed | `KEPT`, *quiet, fed, unfiled* |
+| `298223520` | The three jobs, and the watch left at SIG 6 on the West Lane | `BROKEN` from 10:12, and *The sweep heard us* |
 
-Headless, on two seeds: 106 days played by the rows came home unfiled, with bread sent at eleven
-times between the passes and tenders stopped 2 to 20 s into the way home. Four kinds of day that
-ignored them were filed every time.
-
-Two saves stand from here, one filed and one not. The next two missions' briefings read which.
+Headless, 100 days with every hull left at a random point of its row's ring, or on the rim, and the
+bread sent at forty times between the passes: all came home unfiled. Of 26 days that ignored the
+stillness, 22 were filed. The other four had only the watch awake, in the north of its ring.
 
 The day's work still takes a direct player four of its sixteen minutes, so neither pass meets any of
 it. That is a pacing call, and it is the owner's:

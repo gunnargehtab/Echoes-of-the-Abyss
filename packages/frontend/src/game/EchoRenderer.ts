@@ -5587,7 +5587,7 @@ export class EchoRenderer {
         // every hull already at its limit, which would be a false reason.
         const refusal = unselected(label) ?? heldAll ?? this.depthOffsetRefusal(units, direction);
         // A dive ends every silent hull's silence; a climb keeps it. At Item Nine's sitting it is
-        // a shove as well, and a second of the two the choice takes (#2585).
+        // a shove as well, and one press may be both seconds the choice takes (#2585).
         const loud = direction > 0 && breaks(() => true);
         const shove = direction > 0 && this.pingUnseals;
         const [step, crush] = [DEPTH.CONTROL_STEP_M, 'pressure beyond your rating costs hull'];
@@ -5609,12 +5609,12 @@ export class EchoRenderer {
           loud,
           `Dive ${step} m: breaks silent running  \u00b7  ${crush}`
         );
-        const cost = `${loud ? 'breaks silent running' : 'loud'} and counts toward the 2 s`;
+        const cost = `${loud ? 'breaks silent running' : 'loud'}, may read Item Nine in`;
         buttons.push(
           shove && key.enabled
             ? {
                 ...key,
-                warn: 'adds to the 2 s',
+                warn: 'may read it in',
                 hover: `Dive ${step} m: ${cost}  \u00b7  ${crush}`,
               }
             : key
