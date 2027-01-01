@@ -837,7 +837,7 @@ describe('the objectives panel: where a row may send the camera', () => {
   it('words the pour of Tolerance’s casting, and not Face Six’s lifts (#2576)', async () => {
     // docs/mission-tolerance.md §12: the first row reads the pour's live state.
     for (const [lift, said, set = ObjectiveStatus.Pending] of [
-      [{ phase: 'waiting' }, /^Hold the casting Harvester/],
+      [{ phase: 'waiting' }, /^Hold the Casting Barge/],
       [
         { phase: 'cutting', sig: 70 },
         /^Casting pouring at SIG 70 — keep it in the casting yard\.$/,
@@ -858,8 +858,8 @@ describe('the objectives panel: where a row may send the camera', () => {
           missionId: LEDGER_TOLERANCE_HEADER.id,
           objectives: [
             objective({
-              gloss: 'Hold the casting Harvester in the casting yard for 90 s to pour the casting.',
-              lift: { callsign: 'Casting', ...lift },
+              gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
+              lift: { callsign: 'Casting Barge', ...lift },
             }),
             objective({ id: 'the-root', status: set }),
           ],

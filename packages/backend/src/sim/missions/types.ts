@@ -185,8 +185,9 @@ export interface MissionUnit {
    * the literal to it. A mission authors one when a gloss must point at one
    * hull among several of its class, and then names the class's others too:
    * Tend's gift rides one Harvester of three, and its jellies one Light Scout
-   * of two, so all five are named. Absent, a hull with no cadre reads its
-   * class alone.
+   * of two, so all five are named. Or it names the one hull every order is
+   * about: Baffle's Plant, and Tolerance's Casting Barge. Absent, a hull with
+   * no cadre reads its class alone.
    */
   callsign?: string;
   note: string;
@@ -232,8 +233,8 @@ export interface MissionEmitter {
   hp: number;
   /**
    * The lift whose rigging stops this emitter, by lift id — §6's own coupling:
-   * "When Lift Three rigs the chamber, the taps stop." Absent means nothing
-   * diegetic ever silences it.
+   * "When Lift Three rigs the chamber, the taps stop." Absent means no lift
+   * ever silences it.
    */
   silencedByLift?: string;
   /**
@@ -1022,7 +1023,16 @@ export interface MissionObjective {
  * with a cursor, so the schedule reads down the page as docs/campaign.md's
  * `| Time | Beat |` table reads down its own.
  */
-export type MissionBeat = MissionBeatEffect & { atTick: number };
+export type MissionBeat = MissionBeatEffect & {
+  atTick: number;
+  /**
+   * The objective that makes this beat untrue once it is met, by id: *the last alarm the
+   * section carries*, over a section the player has sealed (docs/mission-tolerance.md §9,
+   * #2576). The beat is dropped when its tick comes, not kept for later. A scheduled beat's
+   * alone: a conditional one says when it is true already.
+   */
+  unlessMet?: string;
+};
 
 /**
  * What a beat *does*, with no statement of when.
@@ -1236,13 +1246,6 @@ export type MissionBeatEffect =
       speakerId?: MissionSpeaker;
       /** Earned only when this line fires; carried at the close, never on arrival. */
       scene?: string;
-      /**
-       * The objective this line stops being true of once it is met, by id: *the last alarm
-       * the section carries*, over a section the player has sealed (docs/mission-tolerance.md
-       * §9, #2576). The line is dropped, not kept for later. The one condition a line may
-       * carry, and it is on an order's own status, so the beat table stays a clock.
-       */
-      unlessMet?: string;
       note: string;
     }
   /**

@@ -961,7 +961,10 @@ export class MissionRuntime {
   private fireDueBeats(world: SimWorld, sink: MissionCommandSink): void {
     const beats = this.definition.beats;
     while (this.cursor < beats.length && beats[this.cursor]!.atTick <= world.tick) {
-      this.fire(world, sink, beats[this.cursor]!);
+      const beat = beats[this.cursor]!;
+      // One the player has made untrue is dropped as its tick comes (types.ts, `unlessMet`).
+      const moot = beat.unlessMet !== undefined && this.isMetForNow(beat.unlessMet);
+      if (!moot) this.fire(world, sink, beat);
       this.cursor++;
     }
   }
@@ -1220,8 +1223,6 @@ export class MissionRuntime {
         this.complaint = { level: beat.level, text: beat.text };
         return;
       case 'say': {
-        // A line the player has already made untrue is not spoken (types.ts, `unlessMet`).
-        if (beat.unlessMet !== undefined && this.isMetForNow(beat.unlessMet)) return;
         const voice = beat.voice ?? voiceOf(this.definition.playerFaction);
         this.lines.push({
           tick: world.tick,

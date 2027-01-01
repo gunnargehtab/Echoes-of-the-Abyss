@@ -697,12 +697,12 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
   lengthBandS: [960, 1080],
   orders: [
     {
-      gloss: 'Hold the casting Harvester in the casting yard for 90 s to pour the casting.',
+      gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
       weight: ObjectiveWeight.Optional,
     },
     {
       gloss:
-        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture.',
     },
     {
       gloss:

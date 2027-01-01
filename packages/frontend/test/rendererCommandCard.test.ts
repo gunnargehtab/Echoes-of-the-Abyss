@@ -1251,7 +1251,7 @@ describe('the casting on the hint line and the card (#2576)', () => {
     try {
       const snapshot = cannedSnapshot();
       const barge = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
-      barge.callsign = 'Casting';
+      barge.callsign = 'Casting Barge';
       const hint = () => (world.chart as unknown as { hintLine(): string }).hintLine();
       const state = () => {
         const card = world.chart as unknown as { cardStateWords: Text; cardStateGloss: Text };
@@ -1268,7 +1268,7 @@ describe('the casting on the hint line and the card (#2576)', () => {
               id: 'the-casting',
               text: 'Pour the casting.',
               status: lift.phase === 'delivered' ? ObjectiveStatus.Met : ObjectiveStatus.Pending,
-              lift: { callsign: 'Casting', phase: 'waiting', ...lift } as Lift,
+              lift: { callsign: 'Casting Barge', phase: 'waiting', ...lift } as Lift,
             },
             { id: 'the-root', text: 'The root is the habitat.', status: set },
           ],
@@ -1299,7 +1299,7 @@ describe('the casting on the hint line and the card (#2576)', () => {
         [
           { phase: 'delivered' },
           false,
-          /aboard .*RMB the root aperture or Sector Vayle's frame/,
+          /aboard .*RMB inside the ring at the root aperture or Sector Vayle's frame$/,
           /^ABOARD /,
         ],
         [{ phase: 'delivered' }, true, /set .*Nothing left to carry/, /^SET /],

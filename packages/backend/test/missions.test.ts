@@ -1511,6 +1511,25 @@ describe('the objectives', () => {
     }
   });
 
+  it('drops a scheduled beat only for an objective it authors, and never the close (#2576)', () => {
+    // A misspelt id would send the beat over what it was authored not to contradict, and a
+    // close that could be dropped is a mission that never ends.
+    let dropped = 0;
+    for (const mission of MISSIONS) {
+      for (const beat of mission.beats) {
+        if (beat.unlessMet === undefined) continue;
+        dropped++;
+        assert.notEqual(beat.kind, 'resolve', `${mission.id}: its close waits on an objective`);
+        assert.ok(
+          mission.objectives.some((row) => row.id === beat.unlessMet),
+          `${mission.id}: a beat at tick ${beat.atTick} is dropped for "${beat.unlessMet}", ` +
+            'which is not authored'
+        );
+      }
+    }
+    assert.ok(dropped > 0, 'the control: Tolerance authors one');
+  });
+
   it('seats the sweep on a scripted party, listening in windows that exist', () => {
     // The sweep's tags are the roles' rule from the other side: its hearing is
     // computed over the player's force, so a *player* hull among the listeners

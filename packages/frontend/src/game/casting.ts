@@ -35,7 +35,7 @@ export function castingGloss(
     case 'cutting':
       return `Casting pouring at SIG ${lift.sig} — keep it in the casting yard.`;
     case 'paused':
-      return `Pour paused, ${lift.remainingS} s left — bring the casting Harvester back into the casting yard, drive on and Silent Running off.`;
+      return `Pour paused, ${lift.remainingS} s left — it resumes in the casting yard with drive on and Silent Running off.`;
     case 'loaded':
     case 'delivered':
       if (fate === 'lost') return LOST;
@@ -71,7 +71,7 @@ export function castingHint(lift: Lift, fate: CastingFate, barge: OwnUnit): stri
   if (lift.phase === 'loaded' || lift.phase === 'delivered') {
     return fate === 'set'
       ? 'Casting set  ·  Nothing left to carry'
-      : "Casting aboard  ·  RMB the root aperture or Sector Vayle's frame to seal it";
+      : "Casting aboard  ·  RMB inside the ring at the root aperture or Sector Vayle's frame";
   }
   if (lift.phase === 'cutting') return 'Casting pouring  ·  Keep it in the casting yard';
   const left = lift.phase === 'paused' ? `Pour paused, ${lift.remainingS} s left` : 'Not poured';

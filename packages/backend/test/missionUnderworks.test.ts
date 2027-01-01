@@ -497,7 +497,7 @@ describe('what the writ tells the player as it runs (#2576)', () => {
     };
     const to = (seconds: number): void => run(seconds - match.world.tick / SIM.TICK_HZ);
     run(1);
-    const barge = own!.units.find((unit) => unit.callsign === 'Casting' || unit.hp === 300)!.id;
+    const barge = own!.units.find((unit) => unit.callsign === 'Casting Barge')!.id;
     /** One click on the ground there, with the barge in hand. */
     const send = ([x, y, depthM]: readonly [number, number, number?]): void =>
       match.orderMoves(player, [barge], x, y, false, depthM ?? match.world.terrain.floorAt(x, y));
@@ -520,8 +520,12 @@ describe('what the writ tells the player as it runs (#2576)', () => {
 
   it('runs a clock on the pour, stops it with the barge, and says when it is aboard', () => {
     const { run, to, send, row, own, barge } = writ();
-    assert.equal(own().units.find((unit) => unit.id === barge)!.callsign, 'Casting');
-    assert.deepEqual(row('the-casting').lift, { callsign: 'Casting', phase: 'cutting', sig: 70 });
+    assert.equal(own().units.find((unit) => unit.id === barge)!.callsign, 'Casting Barge');
+    assert.deepEqual(row('the-casting').lift, {
+      callsign: 'Casting Barge',
+      phase: 'cutting',
+      sig: 70,
+    });
     // The lift is credited a pass at a time, so its end is a pass either side of the minute.
     assert.ok(Math.abs(row('the-casting').endsAtTick! - T(1, 30)) <= 2 * ECHO_TICK_INTERVAL);
     to(45);

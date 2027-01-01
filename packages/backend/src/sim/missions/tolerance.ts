@@ -46,7 +46,7 @@ const HOLDING = 2;
 const POUR_TICKS = 90 * SIM.TICK_HZ;
 const POUR_SIG = 70;
 /** §3 — the one hull every order here is about, on its card and on the pour's row. */
-const CASTING = 'Casting';
+const CASTING = 'Casting Barge';
 
 export const LEDGER_TOLERANCE: MissionDefinition = {
   ...LEDGER_TOLERANCE_HEADER,
@@ -219,7 +219,7 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
     {
       id: 'the-casting',
       text: 'Pour the casting. The gauge fits both apertures; the arithmetic does not.',
-      gloss: 'Hold the casting Harvester in the casting yard for 90 s to pour the casting.',
+      gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
       initial: ObjectiveStatus.Pending,
       markerId: 'yard',
       predicate: {
@@ -235,7 +235,7 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       id: 'the-root',
       text: 'The root is the habitat. What it costs to reach is on the ledger, per second, and does not heal.',
       gloss:
-        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture.',
       // §6 — by the choice or by the loss of the barge, in the same words: the runtime
       // reads them over a row either way, so they claim neither (#2576).
       requiresAlive: {

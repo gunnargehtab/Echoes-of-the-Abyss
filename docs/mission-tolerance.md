@@ -67,9 +67,9 @@ complaint. The Drift is not a party.
 | Corvette | 2 | SIG 28 / 28 / +25 · HYD 50 · PR-2 | The working escort |
 | Casting barge | 1 | Harvester hull, pour rigged · SIG 18 idle · HYD 30 · PR-2 · **300 hull** | The mission. It pours the casting, carries it, and pays the ledger to deliver it |
 
-The selection card names the barge **Casting**, because every order here is about that one hull
-([ui-ux.md](ui-ux.md) §9). Its hint and its card say how the pour stands and then that the casting
-is aboard, and never what a miner's say (#2576).
+The selection card names the barge **Casting Barge**, because every order here is about that one
+hull ([ui-ux.md](ui-ux.md) §9). Its hint and its card say how the pour stands and then that the
+casting is aboard, and never what a miner's say (#2576).
 
 ### What the column does not carry
 
@@ -220,9 +220,10 @@ the nearest thing to grief it has ([mission-asset-recovery.md](mission-asset-rec
 
 The close is not a timer wearing a costume: the cascade has been audible since the first tick
 — the breach alarm at Vayle in one register, the root's complaint under the overhang in
-another, and both climbing as the stages land. The final stage is called by the alarm a full
-minute out, and the packs' last press begins at 15:30, ninety seconds ahead of the whistle
-([campaign.md](campaign.md) §10).
+another. The packs' last press begins at 15:30, ninety seconds ahead of the whistle
+([campaign.md](campaign.md) §10). This section also had both sounds climb as the stages land, and
+the alarm call the last stage a minute out. Neither was ever built, and a sealed aperture's sound
+has stopped by then (§5), so the packs' press is the warning (#2576).
 
 ---
 
@@ -237,9 +238,9 @@ minute out, and the packs' last press begins at 15:30, ninety seconds ahead of t
 | 00:00 | The column stands to at the works yard, the barge at the pour. The alarm at Vayle and the complaint at the root are both already in the water. The first pack is on the wall, interested |
 | 00:00 onward | **The pour.** Ninety seconds of held presence at the yard, at the pour's own loudness — the lift mechanism of mission 1, at its original trade: there is no quiet way to cast tungsten. A barge that leaves the yard keeps what it has poured |
 | 00:45 | Varr-Kest, on the channel (§12). She will speak twice more, and order nothing |
-| *(fired by the pour, not the clock)* | **The casting is aboard**, at 01:30 for a barge that never left the yard. Ohlen states the arithmetic, once (§12) |
+| *(fired by the pour, not the clock)* | **The casting is aboard**, at 01:30 for a barge that poured without a break. Ohlen states the arithmetic, once (§12) |
 | 07:30 | **The second pack** arrives up the wall, loud, and the escort's real work begins |
-| 11:00 | **Stage two is in Vayle's frame**, unless the frame is sealed. The alarm climbs a register and stays there (§12) |
+| 11:00 | **Stage two is in Vayle's frame**, unless the frame is sealed. Ohlen says so (§12) |
 | *(fired by the delivery, not the clock)* | **The choice.** The casting is set; the other aperture's objective fails on the beat; Varr-Kest enters the order — hers to enter, nobody's to make but the player's (§6). The sealed aperture goes quiet (§5) |
 | 15:30 | **The packs' last press**, loud — the ninety-second warning in front of the whistle |
 | 17:00 | **The water stops where it has reached.** The writ closes at the count (§8) |
@@ -330,8 +331,9 @@ complaint up the throat is *The root aperture*. Each marker names its sound, so 
 classified the contact reads as the place, and an order given there is a move and never a shot
 ([ui-ux.md](ui-ux.md) §10.5, #2567). The complaint comes from the throat, 50 m north of the ground
 the seal counts on, so its mark stands just outside the root's ring. The ring is where the casting
-seals. The overhang stands between the two, so a click on the mark lands on it, inside the ring, and
-the casting is set there too.
+seals, and the mark is only what is heard. Looking north from the view a mission opens on, a click on
+the mark meets the overhang and lands inside the ring. Turned far enough, the same click goes down
+the throat, and nothing seals there.
 
 ---
 
@@ -414,20 +416,21 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-casting` | Hold the casting Harvester in the casting yard for 90 s to pour the casting. |
-| `the-root` | Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture. |
+| `the-casting` | Hold the Casting Barge in the casting yard for 90 s to pour the casting. |
+| `the-root` | Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture. |
 | `the-root` written down | No casting is left for the root aperture; the writ closes at T+17:00. |
 | `the-section` | Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed. |
 | `the-section` written down | No casting is left for Sector Vayle's frame; the writ closes at T+17:00. |
 
-While the barge has a pour to run or a casting to carry, the first row reads its live state in place
-of its gloss, with a clock on the pour, as [mission-asset-recovery.md](mission-asset-recovery.md)'s
-lifts do. The shell words it, and the server sends the phase.
+From the first pass of the pour the first row reads the casting's live state in place of its gloss,
+with a clock on the pour, as [mission-asset-recovery.md](mission-asset-recovery.md)'s lifts do. The
+server sends whether it is pouring, paused, poured or lost before it was poured. The shell words that,
+and tells aboard, set and lost apart by the two rows that would take it.
 
 | Phase | Line |
 | --- | --- |
 | Pouring | Casting pouring at SIG 70 — keep it in the casting yard. |
-| Paused | Pour paused, 45 s left — bring the casting Harvester back into the casting yard, drive on and Silent Running off. |
+| Paused | Pour paused, 45 s left — it resumes in the casting yard with drive on and Silent Running off. |
 | Aboard | Casting aboard — it seals the root aperture or Sector Vayle's frame, not both. |
 | Set | Casting set — the yard pours no second one. |
 | Lost with its barge, poured or not | Casting lost — the writ closes at T+17:00. |
@@ -447,7 +450,7 @@ What exists against this document and what does not, continuing the Ledger's lis
 | **The exclusive choice — one load, two apertures, authored exclusivity** | **Built on #282's conditional beats, plus the two smallest rules they needed** ([mission-exposure.md](mission-exposure.md) §13). Each delivery fires the other objective's failure and the Chair's entry, keyed on the `extract` predicate with a named load. The choice group retires the mirror's rows the pass the choice fires, so a spent barge driven through the second aperture's water cannot make the Chair enter an order nobody gave; and an `objective` beat never fails an objective the player has met — the runtime's own monotonicity invariant, held against beats, so the seal the player set stays set |
 | Readings per objective, assembling the close | **Built** ([mission-shift-change.md](mission-shift-change.md) §13) |
 | The pour on the panel, the hint and the card | **Built** (#2576) — a callsign on the barge and on the pour's row, which is what the live lift reading asks for, and the shell's own words for it (`packages/frontend/src/game/casting.ts`) |
-| A sound that ends with an order, and a line that an order makes untrue | **Built** (#2576) — `silencedByObjective` on an emitter, and `unlessMet` on a scheduled line |
+| A sound that ends with an order, and a line that an order makes untrue | **Built** (#2576) — `silencedByObjective` on an emitter, and `unlessMet` on a scheduled beat, which is dropped if its order is met when its tick comes |
 | The alarm and the complaint — placed periodic sounds | **Built** (#240, the emitters) |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line: Varr-Kest's two conditional lines are the campaign's centre, and under #381 they arrived as the concern's beat under text in a log — hailed, not voiced. **Signed** (#403): the cast in [audio-direction.md](audio-direction.md) §13 gives the chair her own machine — 54 Hz at 3.2 syllables a second, the lowest and slowest in the concern — so both *Entered.* lines arrive in her voice and in nobody else's in the register, and Ohlen's two arrive as the grid's. It is still not a performance; the difference between a signature and a reading is the recorded-lines decision that section makes, and states the terms of |
 

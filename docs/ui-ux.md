@@ -769,8 +769,10 @@ name from this source. **Any other hull is named only
 where its mission's literal authors a name**, and its document says so in §3. A mission
 authors one when a gloss must point at one hull among several of its class, and then names
 the class's others too, so no hull of the set reads as the odd one out: Tend names its three
-tenders and both watch scouts because the gift rides one and the jellies another. A hull with
-neither reads its class alone. Only the player's own hulls are named.
+tenders and both watch scouts because the gift rides one and the jellies another. Or it names the
+one hull its orders are all about, where the class would say a trade the hull is not at: Baffle's
+*Plant* and Tolerance's *Casting Barge* are Harvesters that mine nothing. A hull with neither
+reads its class alone. Only the player's own hulls are named.
 The name rides the own-force list beside the class and the hull's health, so nothing on the
 wire tells a player which of another party's hulls is which.
 
@@ -1569,6 +1571,7 @@ something new, and a log role would re-announce the whole panel every time a cou
   In [Asset Recovery](mission-asset-recovery.md) the opening gloss gives way to that
   lift's live work reading. Its clock is time left to load, not time left to deliver.
   The header calls out that SIG 65 is not a limit: a working lift exceeds it.
+  [Tolerance](mission-tolerance.md)'s pour does the same, in words of its own (#2576).
 - **A gloss is one sentence, and the panel fits without one being cut.** §2's no-scroll rule
   binds here hardest, because this panel is the one that grows: a mission reveals objectives
   as it runs, a silence order adds a debt row, and every locked ability adds another. A gloss
@@ -2160,7 +2163,9 @@ warn, in amber, or threaten, in threat red:
 | Held by a mission | its words, as §10.5 has the mission give them |
 | Landed below its rating | `LANDED — +1 PR for 8 s` |
 | A tender | `HOLD 2/4 — empty`, or what is aboard |
-| A struck dredge, the floor | `DREDGE STRUCK`, or `FOLLOWING FLOOR` |
+| A struck dredge | `DREDGE STRUCK` |
+| A mission's lift | where its work stands, in that mission's words: `LOADING — see Orders for time` in [Asset Recovery](mission-asset-recovery.md), `POURING — see Orders for time`, `PAUSED — 45 s left to pour`, `ABOARD — one casting, one aperture` and `SET — nothing left to carry` in [Tolerance](mission-tolerance.md) |
+| A hull over the floor, a Harvester aside | `FOLLOWING FLOOR` |
 | A Harvester | `THROTTLE STANDARD — cargo 40 crystal` |
 | Otherwise | `SILENT RUNNING` or `SYSTEMS LIVE`, then what the player's own noise does to their hearing, as the strip's mix word says it (§3): `open · the world got louder` or `masking · your noise covers theirs`, or nothing |
 
