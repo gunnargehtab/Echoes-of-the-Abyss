@@ -1077,8 +1077,18 @@ export class MissionRuntime {
       (beat.unlessMet !== undefined && this.isMetForNow(beat.unlessMet)) ||
       (beat.unlessSpent === true && this.abilityFiredAtTick >= 0) ||
       (beat.unlessFired === true && this.fired) ||
+      (beat.onceLost !== undefined && !this.hasCost(world, beat.onceLost)) ||
       (beat.whileAfloat !== undefined &&
         [beat.whileAfloat].flat().every((tag) => this.eidOf(world, tag) === 0))
+    );
+  }
+
+  /** Whether the day has cost the player a hull of this role: gone, or struck from the count. */
+  private hasCost(world: SimWorld, role: MissionRole): boolean {
+    const own = this.definition.parties.find(({ slot }) => slot === this.definition.playerSlot);
+    return (own?.units ?? []).some(
+      (unit) =>
+        unit.role === role && (this.struckTags.has(unit.tag) || this.eidOf(world, unit.tag) === 0)
     );
   }
 
@@ -2999,6 +3009,10 @@ export class MissionRuntime {
       open.every((o) => this.cannotBeMet(world, own, o))
     ) {
       this.giveMinute(world, own, call, call);
+    } else if (this.calling?.words === call && world.tick >= this.calling.readsAtTick) {
+      // One has gone out again, and is waited for: a whole minute once it is back. Not before its
+      // clock ends, or the row comes and goes with a hull on the region's own edge (#2604).
+      this.calling = null;
     }
   }
 

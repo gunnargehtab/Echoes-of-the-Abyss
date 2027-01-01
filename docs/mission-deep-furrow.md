@@ -532,7 +532,8 @@ ring, is told that and what starts it: it was told to stay, paid four a second a
 
 **And it says when it is too late.** The Foot to a sown furrow is 2 min 40 s by the taught way, and from
 14:40 that way ends among the Hollows. So from 14:40 for a sower at the Foot, 15:00 for one in the
-cleft and 16:45 for one in the garden, the row says there is no time and to keep out of the middle.
+cleft and 16:30 for one in the garden, the row says there is no time and to keep out of the middle. One
+sent from the garden at 16:34 may pay the whole price of the sowing and not finish it.
 
 **tended.** Text: *The furrow is home tonight, for anyone who'd rather. We're not saying stay.
 We're saying it holds.* Met: *Two of ours were at twenty-two hundred metres with the doorway
@@ -545,8 +546,10 @@ lies in the old one whatever was sown, because the new one is bare rock until it
 15:30, so a day may well be at the Foot when this row appears, and the way it was taught now ends
 between two Hollows: one click in the furrows' ring, or the mouth and then the garden, lost all three.
 From the reveal the row reads by where the tenders are. At the Foot it sends them to the west wall,
-460 m and more from the nearer Hollow, to finish the dive there; in the doorway it sends them to the
-wall first, silent; past it, down to the garden. Three tenders come through whole from anywhere in
+460 m and more from the nearer Hollow, to finish the dive there, and says the way on from it too; in
+the doorway it sends them to the wall first, silent; past it, down to the garden. Once two are on the
+wall's side it speaks to those two, whoever else is home: a day that sowed has one tender with 46 hull,
+and while it stayed at the Foot the row had no second step for the pair that went. Three tenders come through whole from anywhere in
 those rings, at any minute from 15:10. The ring is for three: five hulls at once spill out of it.
 
 **The reveal is the row's whole honesty, and it is stated rather than tidied.** `extract` is
@@ -753,6 +756,7 @@ separate from the map's own ([mission-intake.md](mission-intake.md) §11):
 | `the-cleft` | 1250, 500, 1500, 1250 | *sown*'s and *tended*'s readings on the way down (§12) |
 | `home-water` | 0, 0, 4000, 500 | The same readings for a tender that is not down yet: the Foot, and the lanes on either side of it |
 | `the-doorway` | 1750, 500, 1000, 500 | *tended*'s reading for a tender in the cleft's head, where the Hollows stand from 15:00 |
+| `the-west-side` | 1250, 500, 500, 1250 | *tended*'s reading for the two it asks for, once they are beside the west wall |
 
 Where everything is seated, with the depth its ground admits and the rating the seat test
 reads (`missions.test.ts`, "rates every authored hull for the depth it is authored at"):
@@ -900,8 +904,7 @@ the player learns to hear the ask inside them:
 - *The furrow is home tonight, for anyone who'd rather. We're not saying stay. We're saying it
   holds.*
 
-A row of its own stands for the minute before a day that nothing can change is read (§8): *There
-aren't enough of ours left for it to go another way. We'll read the day.*
+A row of its own stands for the minute before a day that nothing can change is read (§8): *Nothing we do now changes tonight. We'll read the day.*
 
 *That's the rock* is the sower's own hull, dimming. The last is the hardest sentence in the
 document: it arrives at 15:30 with two Hollows in the doorway, names a place to sleep at 2,200 m,
@@ -965,8 +968,7 @@ the moment an order would be kindest, and refusing.
 
 **Tidespeaker Ysolde Marr, a minute before a day nothing can change is read** (§8, #2600)
 
-> There aren't enough of ours left to change tonight. We'll give it a minute, and then we'll read the
-> day.
+> Nothing any of us does now will change tonight. We'll give it a minute, and then we'll read the day.
 
 **Tidespeaker Ysolde Marr, at the tide's turn — 18:00**
 
@@ -1021,16 +1023,17 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `sown`, the sower in the garden | Send the Sower alone to the second furrow and leave it there for 60 s, not silent: on bare rock it loses 4 hull a second, and a whole one lasts 75 s. |
 | `sown`, while it is sowing | Leave the Sower on the second furrow until it has sown for 60 s: its card counts how long the hull lasts, and sown ground costs none. |
 | `sown`, the sower over the furrow and not sowing | It is not sowing: end Silent Running and send the Sower into the second furrow's ring again, or back to the garden; bare rock takes 4 hull a second. |
-| `sown`, too little hull left | The Sower has too little hull left to sow for 60 s: keep it off the second furrow; 2 Harvesters in the furrows from T+15:30 still count. |
+| `sown`, too little hull left | The Sower has too little hull left to sow for 60 s: keep it off the second furrow; the night counts if 2 Harvesters are in the furrows from T+15:30. |
 | `sown`, too late | It is too late to sow today, so keep out of the middle: what lives in the walls goes there at T+15:00, and the tide turns at T+18:00. |
-| `sown`, once the sower is lost | Only the Sower carried the seed, so the second furrow cannot be sown today; 2 Harvesters in the furrows from T+15:30 still count. |
+| `sown`, once the sower is lost | Only the Sower carried the seed, so the second furrow cannot be sown today; the night counts if 2 Harvesters are in the furrows from T+15:30. |
 | `tended` | Bring 2 Harvesters into the furrows. |
-| `tended`, a tender at the Foot | Bring 2 Harvesters into the furrows by the west wall, not the middle: send them to the west wall first, and let them finish diving there. |
+| `tended`, two tenders on the west wall's side | As *a tender past the doorway* reads below |
+| `tended`, a tender at the Foot | Bring 2 Harvesters into the furrows by the west wall, not the middle: let them finish diving there, then go silent down the wall to the garden. |
 | `tended`, a tender in the doorway | Bring 2 Harvesters into the furrows by the west wall: send them there first, silent, because what lived in the walls is in the middle now. |
 | `tended`, a tender past the doorway | Once they have stopped diving, go silent and send 2 Harvesters down the west wall to the garden, which costs no hull and is one of the furrows. |
 | `tended`, once two are not left | Fewer than 2 Harvesters are left to bring into the furrows. |
 | `the-day` | Keep all 3 Harvesters afloat. |
-| the minute before an early reading | Too few Harvesters are left to change the result: the day is read when this clock ends. |
+| the minute before an early reading | No order can change the result any more: the day is read when this clock ends. |
 
 ---
 

@@ -1165,6 +1165,11 @@ export type MissionBeat = MissionBeatEffect & {
   /** And once the player has fired on a party the mission spares: *nothing will be fired upon*. */
   unlessFired?: true;
   /**
+   * Dropped unless the day has cost a hull of this role, lost or struck from the count: *today it
+   * cost us people*, over ten tenders afloat with six of them home (docs/mission-thin-water.md §9).
+   */
+  onceLost?: MissionRole;
+  /**
    * Said as the mission is read, when that is before this beat's own tick (`lastCall`, `overCall`,
    * a last row met): the close's own words, which a day read early would leave out
    * (docs/mission-in-writing.md §9, #2604). Only on a `say` at the `resolve`'s tick, and only

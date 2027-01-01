@@ -28,14 +28,18 @@ The Orders read *bring all 3 Harvesters to the Foot* from 00:00 to 16:00.
 
 ## What changed
 
-No hull, rate or creature changed, and no beat's time. Six seats and one gun's station moved, and the
+No hull, rate or creature changed, and no beat's time. Seven seats and one gun's station moved, and the
 document gives the reasons.
 
 ![After: what the row says while it is so, and the ring it means](empty.jpg)
 
 - **The Orders go by the hour**: wait in the last bed's ring, [the doorway is coming down](twelve.jpg),
   it is empty and go by [the way up](way-up.jpg), it is held again.
-- **Two places are ringed**, where a silent hull is heard by nobody and no gun reaches.
+- **It says when it is [too late to set out](too-late.jpg)**, and at 15:00 it [calls back](come-back.jpg)
+  whoever went. It had sent them on, into the guns.
+- **Two places are ringed**, where a silent hull is heard by nobody and no gun reaches, in a crowd of three
+  or of all eight.
+- **The two Light Scouts live.** No row speaks of them, and they lay under the bed that dies at 12:00.
 - **The watch speaks at 12:00**, twenty seconds before the first shot and not ten after it.
 - **The budget counts hulls.** It counted the three beds, which the dome holds all day.
 - **The last bed dies at 15:00**, by its clock. A gun's station had it in reach at 13:05.
@@ -47,14 +51,18 @@ document gives the reasons.
 
 | Seed | What I did | Result |
 | --- | --- | --- |
-| `8808` | What each line said | All three whole at the Foot by 14:17. [`MISSION COMPLETE`](complete.jpg) at 16:00, *not one of ours fired at all*. Kept in the Record after a reload, and Radicals opened |
+| `8808` | What each line said | All three whole at the Foot by 14:28. [`MISSION COMPLETE`](complete.jpg) at 16:00, *not one of ours fired at all*. Kept in the Record after a reload, and Radicals opened |
 | `8808` | All three straight for the Foot | Lost by 02:03, and read at 03:03 |
-| `9909` | One straight for the Foot, the other two by the words | Two home whole, *nine people aboard*, `PARTIAL RESULT` at 15:23 |
+| `9909` | One straight for the Foot, the other two by the words | Two home whole, *nine people aboard*, `PARTIAL RESULT` at 15:27 |
+| `4747` | All three held until 14:30 and sent then, against the row, and back on its word at 15:01 | `MISSION LOST`, with all three afloat under the last bed |
 
-In the day's own test all three come home whole from four points of both rings. The optional budget was
-spent every time: by two scouts no row speaks of, and by the crossing itself. That, and three minutes of
-waiting between each event, are the owner's call
-([#2606](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2606)).
+In the day's own test all three come home whole from five points of both rings, and did from twenty-four
+random ones, sent as late as 13:29. The optional budget was spent every time: eight seconds on the Sower's
+way past the dome, and the rest on the crossing. That, and three minutes of waiting between each event,
+are the owner's call ([#2606](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2606)).
+
+The first review of this fix found four of its own lines sinking Harvesters. The frames after, and the
+replay, are on the build that answers it.
 
 ## Handoff
 

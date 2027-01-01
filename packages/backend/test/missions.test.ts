@@ -1947,9 +1947,16 @@ describe('the objectives', () => {
     for (const mission of MISSIONS) {
       for (const beat of mission.beats) {
         const where = `${mission.id}: a beat at tick ${beat.atTick}`;
-        const { whileAfloat, unlessSpent, unlessFired } = beat;
-        if (whileAfloat === undefined && !unlessSpent && !unlessFired) continue;
+        const { whileAfloat, unlessSpent, unlessFired, onceLost } = beat;
+        if (whileAfloat === undefined && !unlessSpent && !unlessFired && !onceLost) continue;
         dropped++;
+        if (onceLost !== undefined) {
+          const own = mission.parties.find(({ slot }) => slot === mission.playerSlot)!;
+          assert.ok(
+            own.units.some(({ role }) => role === onceLost),
+            `${where}: no "${onceLost}" to lose`
+          );
+        }
         assert.notEqual(beat.kind, 'resolve', `${where} is a close that can be dropped`);
         if (whileAfloat !== undefined) {
           const seated = [
@@ -2472,6 +2479,7 @@ const AUTHORING_KEYS = new Set([
   'silencedByLift',
   'silencedByObjective',
   'unlessMet',
+  'onceLost',
   'whileAfloat',
   'after',
   'species',

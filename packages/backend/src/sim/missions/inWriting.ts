@@ -231,6 +231,9 @@ const ENTERED: MissionPredicate = {
 };
 
 const ONE_OVER = 'One of ours over the layer is a plateau that still has people in it.';
+/** §8 — the second row's plain line from the first minute: one sent at once is one lost. */
+const ONE_BY_THE_BED =
+  "Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty.";
 
 /** §8 — the two terminal rows by the hour, the latest first: the first that holds is read. */
 const BY_THE_HOUR: NonNullable<MissionObjective['states']> = [
@@ -238,13 +241,21 @@ const BY_THE_HOUR: NonNullable<MissionObjective['states']> = [
     when: { kind: 'endure', ticks: T(15) },
     text: "The doorway's held again. Whoever's over the layer is over it.",
     gloss:
-      'The doorway is held again and the tide turns at T+16:00: send on to the Foot any Harvester already past the garden, and keep the rest silent.',
+      "The guns are back at the doorway: bring any Harvester short of the Foot back to the last bed's ring, silent, until the tide turns at T+16:00.",
+    viaMarkerId: 'the-last-bed',
+  },
+  {
+    when: { kind: 'endure', ticks: T(13, 30) },
+    text: "It's two minutes up, and the doorway hasn't two left in it.",
+    gloss:
+      "It is too late to set out: keep any Harvester still in the last bed's ring there, silent, and let one already on its way go on to the Foot.",
+    viaMarkerId: 'the-last-bed',
   },
   {
     when: { kind: 'endure', ticks: T(12, 30) },
     text: "The throat's empty. Three minutes, we'd guess, and we're guessing.",
     gloss:
-      'The doorway is empty until about T+15:00: send the Harvesters, silent, to the way up and then on to the Foot, 2 minutes in all.',
+      'The doorway is empty until about T+15:00: send only the Harvesters, silent, to the way up and then on to the Foot, 2 minutes in all.',
     viaMarkerId: 'the-way-up',
   },
   {
@@ -341,9 +352,9 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       id: 'the-last-bed',
       label: 'Under the east bed, on its north side. Furthest from everything there is down here.',
       name: 'The last bed',
-      x: 2620,
-      y: 1870,
-      radiusM: 70,
+      x: 2640,
+      y: 1930,
+      radiusM: 60,
     },
     {
       id: 'the-way-up',
@@ -403,12 +414,12 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
           tag: 'tender-3',
           callsign: 'Tender Three',
           kind: UnitKind.Harvester,
-          x: 2700,
-          y: 2150,
+          x: 2640,
+          y: 1940,
           depthM: SEAT_DEPTH_M,
           role: 'tender',
           souls: 4,
-          note: 'Under the east bed — the last cloud on the clock, and the one the window is measured from',
+          note: 'Under the east bed — the last cloud on the clock, and the one the window is measured from — and in its ring already. At 2700, 2150 a corvette stood in its way there',
         },
         /**
          * §3 — the watch: the two prototype scouts refit in 204 PC for the
@@ -417,15 +428,16 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
          * a mission fact and never a roster fact, exactly as *Sorrowgate*'s
          * re-rated four are.
          *
-         * Seated under the middle bed with the households, where they hear at
-         * 5 like everything else in a cloud. The corners are where they get
+         * Seated under the last bed, where they hear at 5 like everything else
+         * in a cloud: under the middle one they were sunk as it went at 12:00,
+         * and no row speaks of them (§11). The corners are where they get
          * their ears back (§11), and that is the mission's one real trade.
          */
         {
           tag: 'watch-1',
           kind: UnitKind.LightScout,
-          x: 1740,
-          y: 2200,
+          x: 2720,
+          y: 1985,
           depthM: SEAT_DEPTH_M,
           role: 'watch',
           pressureRating: 3,
@@ -435,8 +447,8 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
         {
           tag: 'watch-2',
           kind: UnitKind.LightScout,
-          x: 2260,
-          y: 2200,
+          x: 2720,
+          y: 2150,
           depthM: SEAT_DEPTH_M,
           role: 'watch',
           pressureRating: 3,
@@ -564,7 +576,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
           y: 1000,
           depthM: DUCT_DEPTH_M,
           armed: true,
-          note: 'The other half of the door. From 12:00 to 15:00 it stands at 1900, 2000, out of reach of the last bed, and 100 m off the riser’s line',
+          note: 'The other half of the door. From 12:00 to 15:00 it stands at 1800, 2000, out of reach of the last bed and of a crowd of eight in it, and 200 m off the riser’s line',
         },
         /**
          * §6 — the line: eight Choristers, seated silent in the sill, walking
@@ -680,32 +692,26 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       predicate: { kind: 'extract', role: 'tender', region: 'the-foot', count: 3 },
       reading: {
         met: "That's every household that went down.",
-        unmet:
-          'Fewer than three over the layer. The rest are in the cohort’s water, and the Directorate has never yet rounded anybody up.',
+        unmet: 'Fewer than three over the layer. The rest are in the cohort’s water.',
       },
     },
     {
       id: 'the-crossing',
       text: ONE_OVER,
-      gloss: 'Get at least 1 Harvester to the Foot.',
+      gloss: ONE_BY_THE_BED,
       // The row above has failed once a tender is lost, and says no more. This
-      // one then says the same to whoever is left.
+      // one then says the same to whoever is left, until it is met.
       states: [
         {
+          // The row above draws the ring while all three live.
           when: { kind: 'survive', role: 'tender', count: 3 },
           text: ONE_OVER,
-          gloss: 'Get at least 1 Harvester to the Foot.',
+          gloss: ONE_BY_THE_BED,
         },
         ...BY_THE_HOUR,
-        {
-          when: { kind: 'survive', role: 'tender', count: 1 },
-          text: ONE_OVER,
-          gloss:
-            "Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty.",
-          viaMarkerId: 'the-last-bed',
-        },
       ],
       statesWhileOpen: true,
+      viaMarkerId: 'the-last-bed',
       requiresAlive: {
         minimums: [{ role: 'tender', count: 1 }],
         text: "There's nobody left down there to bring up.",
@@ -835,7 +841,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     {
       atTick: 0,
       kind: 'say',
-      speaker: 'The watch, under the middle bed',
+      speaker: 'The watch, under the last bed',
       text: "There's a dome in the garden. Thirty-five, steady, since the tide before last, and it listens at the furrow the way the galleries listen at the Mouth — we've heard that said about the galleries and we're saying it about us. We can't hear it from under here. Out at the corners we can. Juno's guns are under the east bed and they're struck, and we'd like that heard once.",
       note: 'A fact and a guess, with which is which marked — the register’s whole method (§12)',
     },
@@ -954,10 +960,10 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       tag: 'throat-east',
       // 100 m short of the middle bed's own x, so that the last bed is out of
       // its reach and dies by the clock (§6, #2604): a structure is a live enemy.
-      x: 1900,
+      x: 1800,
       y: 2000,
       depthM: DEAD_WATER_DEPTH_M,
-      note: 'Under the middle bed’s. Between them that is every metre of the furrows west of x ≈ 2,457 — and the door is open behind them',
+      note: 'Under the middle bed’s. Between them that is every metre of the furrows west of x ≈ 2,357 — and the door is open behind them',
     },
     // The warning, twenty seconds before either gun is on station (#2604). The
     // next line came ten seconds after they were.
@@ -985,7 +991,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     // 14:30 — the riser. SIG 100 up the cleft's centre, ignoring every hull the
     // plateaus own — transit grinds hulls of 95 m and up, and the largest thing
     // here is an 80 m corvette — and clearing both Submersibles: `throat-east`
-    // stands 100 m off its line until 15:00 and 260 m under it as it passes.
+    // stands 200 m off its line until 15:00 and 260 m under it as it passes.
     //
     // Spawned at the garden's depth rather than the sill floor's because a
     // driven creature climbs at 12 m/s from wherever it was placed: one placed
@@ -1108,7 +1114,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     [MissionOutcome.Complete]:
       "Sixteen over the layer and the furrow's theirs. We'd like you to hear the order of those two things. The garden's got a cohort standing in it tonight, and not one of ours fired on a berth and not one of ours fired at all, and by the next tide the letter will say that a seeding was attended and its households had gone, which is the truest thing anyone's written about us since 205.",
     [MissionOutcome.Partial]:
-      "Some of them. The rest are under a dome, with a cohort that says it's counting and means it. We agreed a number at the top of the cleft and it fell to somebody at the bottom, again, and we're sorry it was you, again.",
+      "Some of them. The rest are down there, with a cohort that says it's counting and means it. We agreed a number at the top of the cleft and it fell to somebody at the bottom, again, and we're sorry it was you, again.",
     [MissionOutcome.Lost]:
       "Nobody came up. The furrow's attended. That's their word and we're using it because we haven't got one.",
   },

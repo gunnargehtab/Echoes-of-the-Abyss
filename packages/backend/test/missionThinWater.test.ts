@@ -1249,6 +1249,37 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
     assert.equal(run.lines.filter((who) => who === 'Bloomwright Sefa Anholt').length, 1);
   });
 
+  it('says what the day cost only over a day that cost somebody', () => {
+    // Six home at 05:00 and the other four where they lay, afloat and not yet cut off: *today it cost
+    // us people in open water*, over sixty-eight alive.
+    const match = thinWaterMatch();
+    let placed = false;
+    let afloat = 0;
+    const run = runOut(match, (own) => {
+      afloat = own.units.filter(({ kind }) => kind === UnitKind.Harvester).length;
+      if (placed || own.tick < T(5)) return;
+      placed = true;
+      const tenders = own.units.filter(({ kind }) => kind === UnitKind.Harvester).slice(0, 6);
+      const escorts = own.units.filter(({ kind }) => kind === UnitKind.Corvette);
+      for (const { id } of [...tenders, ...escorts]) {
+        Position.x[id] = THE_GATE.x;
+        Position.y[id] = THE_GATE.y;
+      }
+    });
+    assert.equal(run.outcome, MissionOutcome.Complete);
+    assert.ok(
+      run.resolvedAtTick < T(13) && afloat === 10,
+      'the premise: read early, and all afloat'
+    );
+    assert.ok(!run.lines.includes('Bloomwright Sefa Anholt'));
+    // And one lost is enough, with the rest of the ten home.
+    const short = placing([
+      { at: T(4), tender: 9, to: 'lost' },
+      ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((tender) => ({ at: T(5), tender, to: 'home' as const })),
+    ]);
+    assert.ok(short.lines.includes('Bloomwright Sefa Anholt'));
+  });
+
   it('leaves a struck tender’s people out of the number', () => {
     // The third, with 9 aboard, is home in time. The seventh, with 11, is struck first.
     const run = placing([

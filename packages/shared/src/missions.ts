@@ -1063,7 +1063,7 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
   premise:
     'Three beds grown over the households, a dome that hears the whole garden, and a doorway held at the layer.',
   mapId: 'anholt-furrow',
-  musterAt: { x: 1900, y: 2150 },
+  musterAt: { x: 1980, y: 2050 },
   speaker: 'marr',
   spokenBy:
     'Tidespeaker Ysolde Marr, on the lane at the cleft’s mouth, the tide the dome was heard',
@@ -1076,7 +1076,10 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
       gloss:
         "Bring the Harvesters, silent, into the last bed's ring and wait there until this line says the doorway to the Foot is empty.",
     },
-    { gloss: 'Get at least 1 Harvester to the Foot.' },
+    {
+      gloss:
+        "Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty.",
+    },
     {
       gloss:
         'How long any hull of yours has been classified: keep it under 30 s, silent on the north side of a standing bed until you go.',

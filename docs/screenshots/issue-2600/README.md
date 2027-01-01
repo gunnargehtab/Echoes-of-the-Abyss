@@ -42,7 +42,7 @@ was 400 m.
 - **A lost Sower fails the row**, and so does [one too worn to last](worn.jpg), which was told to go back
   and was lost 0.2 s short. [A day nothing can change](too-few.jpg) is read a minute later.
 - **A day that went home is [asked back by the west wall](asked-back.jpg).** The way it had been taught
-  ends between two Hollows from 15:00, and obeying lost all three.
+  ends between two Hollows from 15:00, and obeying lost all three. Two may go and the worn Sower stay.
 - **Nobody speaks of a garden with nobody in it**, and the close is true of the day it reads.
 
 ## Replay, on the words alone
@@ -53,12 +53,12 @@ was 400 m.
 | `4242` | Lost | All three, one click in the furrow's ring | Lost by 00:46, and read at 01:38 |
 | `6001` | Lost | Tender Two on the rock, then the Sower in Silent Running | The card said whose it was, and then why nothing ran. Left there, the Sower was lost at 04:07 and the row failed |
 | `4242` | Lost | The Sower by that one click, the others by the words | [`PARTIAL RESULT`](partial.jpg) at 16:30, two asleep below |
-
 | `4242` | Complete | The Sower straight to the furrow, sown, home by 06:00, and back by the wall at 15:31 | `MISSION COMPLETE`, the Sower with 40 hull |
+| `4242` | Lost | Sown at 02:54, all three home, and two of them back by the wall at 15:31 with the Sower, at 46 hull, left at the Foot | `MISSION COMPLETE`, three afloat |
 | `5150` | Complete | The Sower taken off the rock after 9 s | The row failed at 239 hull, with the Sower afloat |
 
 From nine points each of the mouth's ring, the garden's and the west wall's, all three come through whole.
-The last two runs, and the frames of them, are on the build that answers the review.
+The last three runs, and the frames of them, are on the builds that answer the two reviews.
 
 What is left is a design call, and it is the owner's: after 03:00 nothing is asked until 15:30
 ([#2601](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2601)).

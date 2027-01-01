@@ -181,7 +181,7 @@ const placed = (
   note,
 });
 
-/** Where the sower is, for the row that sends it on (§8), and whether any tender is there. */
+/** Where the sower is, for the row that sends it on (§8), and whether any tender is there, or two. */
 const sowerIn = (region: string): MissionPredicate => ({
   kind: 'extract',
   role: 'tender',
@@ -189,18 +189,18 @@ const sowerIn = (region: string): MissionPredicate => ({
   count: 1,
   callsign: 'Sower',
 });
-const tenderIn = (region: string): MissionPredicate => ({
+const tenderIn = (region: string, count = 1): MissionPredicate => ({
   kind: 'extract',
   role: 'tender',
   region,
-  count: 1,
+  count,
 });
 
 /** §8 — the sower with too little hull left to sow, whether the row has failed by it yet or not. */
 const WORN = {
   text: "There aren't sixty seconds left in that hull.",
   gloss:
-    'The Sower has too little hull left to sow for 60 s: keep it off the second furrow; 2 Harvesters in the furrows from T+15:30 still count.',
+    'The Sower has too little hull left to sow for 60 s: keep it off the second furrow; the night counts if 2 Harvesters are in the furrows from T+15:30.',
 };
 
 /**
@@ -221,6 +221,14 @@ const tooLate = (
 /** §8 — said at 15:30 whoever it reaches; only the plain line goes by where the tenders are. */
 const HOME_TONIGHT =
   "The furrow is home tonight, for anyone who'd rather. We're not saying stay. We're saying it holds.";
+
+/** §8 — and the way on from the west wall, for whoever has dived there. */
+const DOWN_THE_WALL = {
+  text: HOME_TONIGHT,
+  gloss:
+    'Once they have stopped diving, go silent and send 2 Harvesters down the west wall to the garden, which costs no hull and is one of the furrows.',
+  viaMarkerId: 'the-garden',
+};
 
 export const SEEDING_DEEP_FURROW: MissionDefinition = {
   ...SEEDING_DEEP_FURROW_HEADER,
@@ -316,6 +324,14 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       widthM: 1000,
       heightM: 500,
       note: "The cleft's head, where both Hollows stand from 15:00. *tended* sends a tender here to the west wall first (§8)",
+    },
+    {
+      id: 'the-west-side',
+      x: 1250,
+      y: 500,
+      widthM: 500,
+      heightM: 1250,
+      note: 'The cleft beside the west wall, clear of the doorway. Two tenders here are the two *tended* asks for (§8)',
     },
   ],
 
@@ -565,7 +581,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
           gloss:
             "It is not sowing: end Silent Running and send the Sower into the second furrow's ring again, or back to the garden; bare rock takes 4 hull a second.",
         },
-        tooLate(T(16, 45), 'standing-furrow'),
+        tooLate(T(16, 30), 'standing-furrow'),
         tooLate(T(14, 40), 'home-water'),
         tooLate(T(15), 'the-cleft'),
         {
@@ -595,7 +611,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
         tags: ['sower'],
         text: 'The seed went with the Sower. Nobody else was carrying any.',
         gloss:
-          'Only the Sower carried the seed, so the second furrow cannot be sown today; 2 Harvesters in the furrows from T+15:30 still count.',
+          'Only the Sower carried the seed, so the second furrow cannot be sown today; the night counts if 2 Harvesters are in the furrows from T+15:30.',
       },
       wornOut: { callsign: 'Sower', underHp: HOLD_HULL, ...WORN },
       initial: ObjectiveStatus.Pending,
@@ -617,11 +633,13 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       // §8 — a day that went home is asked back, and the way it was taught ends
       // between the Hollows by then (#2600).
       states: [
+        // The two it asks for, on their way down the wall, whoever else is still home.
+        { when: tenderIn('the-west-side', 2), ...DOWN_THE_WALL },
         {
           when: tenderIn('home-water'),
           text: HOME_TONIGHT,
           gloss:
-            'Bring 2 Harvesters into the furrows by the west wall, not the middle: send them to the west wall first, and let them finish diving there.',
+            'Bring 2 Harvesters into the furrows by the west wall, not the middle: let them finish diving there, then go silent down the wall to the garden.',
           viaMarkerId: 'the-west-wall',
         },
         {
@@ -631,13 +649,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
             'Bring 2 Harvesters into the furrows by the west wall: send them there first, silent, because what lived in the walls is in the middle now.',
           viaMarkerId: 'the-west-wall',
         },
-        {
-          when: tenderIn('the-cleft'),
-          text: HOME_TONIGHT,
-          gloss:
-            'Once they have stopped diving, go silent and send 2 Harvesters down the west wall to the garden, which costs no hull and is one of the furrows.',
-          viaMarkerId: 'the-garden',
-        },
+        { when: tenderIn('the-cleft'), ...DOWN_THE_WALL },
       ],
       statesWhileOpen: true,
       requiresAlive: {
@@ -937,9 +949,8 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
   overCall: {
     graceTicks: T(1),
     speaker: 'Tidespeaker Ysolde Marr',
-    line: "There aren't enough of ours left to change tonight. We'll give it a minute, and then we'll read the day.",
-    text: "There aren't enough of ours left for it to go another way. We'll read the day.",
-    gloss:
-      'Too few Harvesters are left to change the result: the day is read when this clock ends.',
+    line: "Nothing any of us does now will change tonight. We'll give it a minute, and then we'll read the day.",
+    text: "Nothing we do now changes tonight. We'll read the day.",
+    gloss: 'No order can change the result any more: the day is read when this clock ends.',
   },
 };

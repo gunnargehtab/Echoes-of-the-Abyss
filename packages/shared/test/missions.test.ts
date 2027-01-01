@@ -115,10 +115,10 @@ describe('the public mission catalogue', () => {
       'orders',
       // Added on purpose (#2605): where the player's own force starts, on a map whose spawn is another
       // mission's. The launch's camera travels there before a room is joined, so the room cannot be
-      // asked, and it ended 860 to 3,850 m from every hull the player had. It is the one position
-      // here, and it is the player's: one point for the whole force, which the first frame of the
-      // match shows with every hull round it. No other party's place may ever follow it, and a
-      // mission that withholds its briefing withholds this too.
+      // asked, and it ended 860 to 3,850 m from the middle of the player's force. It is the one
+      // position here, and it is the player's: one point among hulls of their own, which the first
+      // frame of the match shows. No other party's place may ever follow it, and a mission that
+      // withholds its briefing withholds this too.
       'musterAt',
     ]);
     for (const mission of MISSION_HEADERS) {
