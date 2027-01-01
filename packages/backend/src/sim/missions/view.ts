@@ -25,6 +25,7 @@ import type {
 
 import { exposedAtLeast, isStanding, progressOf, type PairedIds } from './predicates.ts';
 import type {
+  AuthoredMarker,
   MissionDefinition,
   MissionObjective,
   MissionPredicate,
@@ -32,6 +33,12 @@ import type {
   MissionRole,
   MissionWalkRow,
 } from './types.ts';
+
+/** A sounding still to be taken: the marker that rings it, and the own hull it waits for. */
+export interface TonePlace {
+  markerId: string;
+  taker: NonNullable<MissionMarker['taker']>;
+}
 
 /**
  * What the runtime remembers between Echo ticks.
@@ -55,6 +62,8 @@ export interface MissionState {
   attended: number;
   /** How many authored soundings this observer's hulls finished — see `sound`. */
   sounded: number;
+  /** The ringed soundings still to be taken, by own hull (#2581). Every id in it is one. */
+  tonePlaces?: readonly TonePlace[];
   /**
    * The walk, when the mission authors one — see `MissionWalk`.
    *
@@ -141,9 +150,12 @@ export function projectMissionView(
 ): MissionView {
   const objectives = objectiveViews(definition, state, own);
   const named = new Set<string>();
-  for (const objective of revealed(definition, own)) {
-    if (objective.markerId !== undefined) named.add(objective.markerId);
-    if (objective.viaMarkerId !== undefined) named.add(objective.viaMarkerId);
+  for (const { markerId } of revealed(definition, own)) {
+    if (markerId !== undefined) named.add(markerId);
+  }
+  // The way in force, off the row: another reading's is not shipped before it stands.
+  for (const { viaMarkerId } of objectives) {
+    if (viaMarkerId !== undefined) named.add(viaMarkerId);
   }
   // The live row's marker, and only that one. An objective carries a single
   // `markerId` and the walk *moves*, so the circuit's seven rows cannot be
@@ -153,6 +165,16 @@ export function projectMissionView(
   // knows where its own question is; it does not know where it will be.
   const walkRow = liveRow(definition, state);
   if (walkRow?.markerId !== undefined) named.add(walkRow.markerId);
+  // The soundings still to be taken, while the row that counts them is open. The row points
+  // at one place and they are several, so each ships its own, with the hull it waits for.
+  const counting = revealed(definition, own).some(
+    ({ id, initial, predicate }) =>
+      predicate.kind === 'sound' && (state.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
+  );
+  const takers = new Map(
+    (counting ? (state.tonePlaces ?? []) : []).map(({ markerId, taker }) => [markerId, taker])
+  );
+  for (const markerId of takers.keys()) named.add(markerId);
   return {
     missionId: definition.id,
     tick: own.tick,
@@ -175,7 +197,13 @@ export function projectMissionView(
     // aliased the literal would let one bad consumer edit the mission.
     markers: definition.markers
       .filter((marker) => named.has(marker.id))
-      .map((marker): MissionMarker => ({ ...marker })),
+      .map((marker): MissionMarker => {
+        const shown: AuthoredMarker = { ...marker };
+        // A tag of the literal's, which stays with it.
+        delete shown.sound;
+        const taker = takers.get(marker.id);
+        return taker === undefined ? shown : { ...shown, taker: { ...taker } };
+      }),
     locks: definition.locks.map((lock): AbilityLock => ({ ...lock })),
     // Copied for `markers`' reason: the runtime rebuilds this list in place
     // every pass, and a payload that aliased it would change under a client
@@ -255,7 +283,11 @@ function objectiveView(
     return view;
   }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
-  if (objective.viaMarkerId !== undefined) view.viaMarkerId = objective.viaMarkerId;
+  const via = viaFor(objective, (predicate) => {
+    const { done, of } = judge(predicate);
+    return done >= of;
+  });
+  if (via !== undefined) view.viaMarkerId = via;
   // The walk sends the camera to wherever the question currently is, which is
   // the one marker in this format that is not a constant. An objective carries
   // a single `markerId` and a circuit moves, so the walk's objective takes the
@@ -481,6 +513,20 @@ function glossFor(
   }
   // The row's own reading is live, so the only question left is who sailed.
   return (spent && spentGloss(objective.spentGlosses, spent)) ?? objective.gloss;
+}
+
+/**
+ * The place on the way, of the reading in force (types.ts, `states`). The same
+ * order `glossFor` picks its line in, since the line names the place the chart rings.
+ */
+function viaFor(
+  objective: MissionObjective,
+  holds: (predicate: MissionPredicate) => boolean
+): string | undefined {
+  for (const reading of objective.states ?? []) {
+    if (holds(reading.when)) return reading.viaMarkerId;
+  }
+  return objective.viaMarkerId;
 }
 
 /**

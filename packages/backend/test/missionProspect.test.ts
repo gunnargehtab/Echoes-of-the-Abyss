@@ -35,9 +35,12 @@ import {
   UnitKind,
   statsFor,
   type EchoSnapshot,
+  type MissionLine,
+  type MissionView,
+  type OwnUnit,
 } from '@echoes/shared';
 import { defineQuery, hasComponent } from 'bitecs';
-import { Owner, Pressure, Unit, Weapon } from '../src/sim/components.ts';
+import { Health, Owner, Pressure, Unit, Weapon } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { MOUTH_RIM, missionMapById, terrainFor } from '../src/sim/maps/index.ts';
@@ -166,8 +169,11 @@ function ascent(plan: 'rim' | 'home' | 'last-face') {
   const player = LEDGER_PROSPECT.playerSlot;
   const staging = LEDGER_PROSPECT.regions.find((region) => region.id === 'staging')!;
   const faces = new Map((LEDGER_PROSPECT.soundings ?? []).map((s) => [s.id, s]));
-  const toFace = (id: number, face: string) =>
-    match.orderMove(player, id, faces.get(face)!.x, faces.get(face)!.y);
+  // A right click on the face's own ground, which takes the reader down to it (§6, #2581).
+  const toFace = (id: number, face: string) => {
+    const { x, y } = faces.get(face)!;
+    match.orderMove(player, id, x, y, false, match.world.terrain.floorAt(x, y));
+  };
   let column: { flagship: number; bunkerage: number; west: number; east: number } | null = null;
   let last: EchoSnapshot | undefined;
   let read = 0;
@@ -231,6 +237,135 @@ function ascent(plan: 'rim' | 'home' | 'last-face') {
     statusAtClose: (id: string) => over.objectives.find((o) => o.id === id)?.status,
   };
 }
+
+describe('what the writ shows a first survey (#2581)', () => {
+  /** A match on its first orders, and the two readers. `step` keeps the last of each told. */
+  function sail() {
+    const map = missionMapById(LEDGER_PROSPECT.mapId)!;
+    const match = new Match(map, { mission: LEDGER_PROSPECT, fauna: false, seed: 11 });
+    const player = LEDGER_PROSPECT.playerSlot;
+    const told = {} as { own: EchoSnapshot; view: MissionView };
+    const lines: MissionLine[] = [];
+    const step = (seconds: number, until: () => boolean = () => false) => {
+      const end = match.world.tick + seconds * SIM.TICK_HZ;
+      while (match.world.tick < end && match.missionOver === null && !until()) {
+        told.own = match.update(STEP_MS)?.get(player) ?? told.own;
+        told.view = match.takeMissionView() ?? told.view;
+        lines.push(...match.takeMissionLines());
+      }
+    };
+    step(1);
+    const named = (name: string) => told.own.units.find((unit) => unit.callsign === name)!;
+    /** A right click on the ground there, or in the water over it where a depth is given. */
+    const send = (unit: OwnUnit, x: number, y: number, depthM?: number) =>
+      match.orderMove(player, unit.id, x, y, false, depthM ?? match.world.terrain.floorAt(x, y));
+    const field = () => told.view.objectives.find((row) => row.id === 'the-field')!;
+    const ascent = () => told.view.objectives.find((row) => row.id === 'the-ascent')!;
+    const rings = () => told.view.markers.filter((marker) => marker.taker !== undefined);
+    return { match, told, lines, step, named, send, field, ascent, rings };
+  }
+  const face = (id: string) => LEDGER_PROSPECT.soundings!.find((sounding) => sounding.id === id)!;
+
+  it('rings each face for the reader that takes it, until it is read or the survey is done', () => {
+    const { told, step, named, send, field, rings } = sail();
+    const [west, east] = [named('West reader'), named('East reader')];
+    assert.ok(west !== undefined && east !== undefined, 'the card names them by their bank');
+    assert.deepEqual(
+      rings().map(({ name, taker }) => [name, taker!.unitId]),
+      [1, 2, 3]
+        .map((n) => [`West face ${n}`, west.id])
+        .concat([1, 2, 3].map((n) => [`East face ${n}`, east.id]))
+    );
+    assert.ok(rings().every((ring) => ring.radiusM === 400 && ring.taker!.depthM === 2600));
+
+    send(west, face('face-three').x, face('face-three').y);
+    step(120, () => field().progress!.done === 1);
+    assert.deepEqual(
+      rings().map((ring) => ring.name),
+      ['West face 1', 'West face 2', 'East face 1', 'East face 2', 'East face 3'],
+      'a face that is read is not one to go to'
+    );
+    for (const [reader, id] of [
+      [west, 'face-two'],
+      [west, 'face-one'],
+      [east, 'face-four'],
+    ] as const) {
+      const before = field().progress!.done;
+      send(reader, face(id).x, face(id).y);
+      step(120, () => field().progress!.done > before);
+    }
+    assert.equal(field().status, ObjectiveStatus.Met);
+    step(1);
+    assert.deepEqual(rings(), [], 'four prove it, and the survey asks for no more');
+    assert.ok(
+      told.view.markers.some((marker) => marker.id === 'return'),
+      'and the way home stands'
+    );
+  });
+
+  it('rings nothing for a reader that is lost', () => {
+    const { step, named, rings } = sail();
+    Health.hp[named('West reader').id] = 0;
+    step(1);
+    assert.deepEqual(
+      rings().map((ring) => ring.name),
+      ['East face 1', 'East face 2', 'East face 3']
+    );
+  });
+
+  it('reads no face from over the terraces, and reads it from down with it', () => {
+    // §6: four hundred metres through the water. From the staging's own 1,400 m a survey
+    // read four faces and was home by 01:28, and never made the trip the mission is.
+    const { step, named, send, field, told } = sail();
+    const west = named('West reader');
+    const { x, y } = face('face-three');
+    send(west, x, y, 1400);
+    step(60);
+    const there = told.own.units.find((unit) => unit.id === west.id)!;
+    assert.ok(Math.hypot(there.x - x, there.y - y) < 50, 'the premise: it stands over the face');
+    assert.equal(there.sounding, undefined);
+    assert.equal(field().progress!.done, 0);
+    send(west, x, y);
+    step(60, () => field().progress!.done === 1);
+    assert.equal(field().progress!.done, 1);
+  });
+
+  it('reads a face for a click on its middle, whichever way the hull inside it lies', () => {
+    // No order turns a hull, and one parked beside a face with its bow away read nothing.
+    const { step, named, send, field, told } = sail();
+    const west = named('West reader');
+    const { x, y } = face('face-three');
+    send(west, x + 140, y + 40);
+    step(60);
+    const hull = () => told.own.units.find((unit) => unit.id === west.id)!;
+    assert.ok(Math.hypot(hull().x - x, hull().y - y) < 400, 'the premise: inside the ring');
+    assert.equal(hull().sounding, undefined, 'the premise: bow away');
+    assert.equal(field().progress!.done, 0);
+    send(west, x, y);
+    step(40, () => field().progress!.done === 1);
+    assert.equal(field().progress!.done, 1, 'the click turned it and it held');
+  });
+
+  it('orders the shift as it begins, and not once it is down', () => {
+    const { lines } = sail();
+    assert.deepEqual(
+      lines.map((line) => line.speaker),
+      ['Foreman Corwin Osk']
+    );
+    assert.match(lines[0]!.text, /^Works order for the shift: go down loud/);
+  });
+
+  it('asks nobody to bring home a column that is down to two', () => {
+    const { match, told, step, ascent } = sail();
+    assert.equal(ascent().status, ObjectiveStatus.Met, 'the premise: it is seated at home');
+    for (const unit of told.own.units.slice(0, 2)) Health.hp[unit.id] = 0;
+    step(1);
+    assert.equal(ascent().status, ObjectiveStatus.Failed);
+    assert.equal(ascent().text, 'There is no column left to bring off the rim.');
+    assert.match(ascent().gloss!, /^Fewer than 3 hulls are left, .* T\+22:00\.$/);
+    assert.equal(match.missionOver, null, 'the writ still turns on the clock');
+  });
+});
 
 describe('The Rim, as docs/mission-prospect.md §11 draws it (#1146)', () => {
   // The map is drawn in shapes since #1146, and a reshape is new content,
@@ -339,7 +474,7 @@ describe('The Rim, as docs/mission-prospect.md §11 draws it (#1146)', () => {
       }
     }
     assert.deepEqual(counts, {
-      'ledger-prospect': 37,
+      'ledger-prospect': 43,
       'seeding-second-seeding': 59,
       'attending-first-arrival': 48,
       'chord-rim-deposits': 65,

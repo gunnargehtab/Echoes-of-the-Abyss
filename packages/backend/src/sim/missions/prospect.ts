@@ -51,16 +51,30 @@ const ATTENDANTS = 5;
 const READ_RADIUS_M = 400;
 const READ_HOLD_TICKS = 20 * SIM.TICK_HZ;
 const READ_SIG = 80;
+/** §6 — the faces lie on the terraces, so a reader has to be down there with one. */
+const TERRACES_M = 2600;
+
+/** §6 — three western faces to one reader, three eastern to the other, west to east. */
+const FACES = [
+  { id: 'face-one', name: 'West face 1', x: 900, y: 2400, note: 'The western bank, first face' },
+  { id: 'face-two', name: 'West face 2', x: 1700, y: 2650, note: '' },
+  { id: 'face-three', name: 'West face 3', x: 2500, y: 2300, note: '' },
+  { id: 'face-four', name: 'East face 1', x: 3500, y: 2600, note: 'The eastern bank, first face' },
+  { id: 'face-five', name: 'East face 2', x: 4300, y: 2350, note: '' },
+  { id: 'face-six', name: 'East face 3', x: 5100, y: 2700, note: 'The last face, nearest the lip' },
+] as const;
 
 /** One charted face, assigned to its calibrated reader (§6). */
-const face = (id: string, tag: string, x: number, y: number, note: string): MissionSounding => ({
+const face = ({ id, name, x, y, note }: (typeof FACES)[number]): MissionSounding => ({
   id,
-  tag,
+  tag: name.startsWith('West') ? 'reader-west' : 'reader-east',
   x,
   y,
   radiusM: READ_RADIUS_M,
   holdTicks: READ_HOLD_TICKS,
   sig: READ_SIG,
+  depthM: TERRACES_M,
+  markerId: id,
   note,
 });
 
@@ -106,6 +120,15 @@ export const LEDGER_PROSPECT: MissionDefinition = {
       y: 500,
       radiusM: 500,
     },
+    // §6 — each face at the reach it is read from, until it is read (#2581).
+    ...FACES.map(({ id, name, x, y }) => ({
+      id,
+      label: `A face of the ${name.startsWith('West') ? 'western' : 'eastern'} bank. Charted, and to be read by hand.`,
+      name,
+      x,
+      y,
+      radiusM: READ_RADIUS_M,
+    })),
   ],
 
   parties: [
@@ -132,6 +155,7 @@ export const LEDGER_PROSPECT: MissionDefinition = {
           depthM: 1400,
           role: 'column',
           pressureRating: 3,
+          callsign: 'West reader',
           note: 'Calibrated to the western bank at the yards — the procedure names hulls (§6)',
         },
         {
@@ -142,6 +166,7 @@ export const LEDGER_PROSPECT: MissionDefinition = {
           depthM: 1400,
           role: 'column',
           pressureRating: 3,
+          callsign: 'East reader',
           note: 'Calibrated to the eastern bank',
         },
         {
@@ -297,7 +322,7 @@ export const LEDGER_PROSPECT: MissionDefinition = {
       id: 'the-field',
       text: 'Prove the field. Read the faces by hand; enough closes the survey.',
       gloss:
-        'Each Corvette reads the faces of the terraces on its side: within 400 m, facing the face, 20 s out of Silent Running; any 4 faces prove the field.',
+        'Hold West reader and East reader in the face rings on their own side of the terraces, bow on the face and Silent Running off, 20 s each; any 4 prove the field.',
       initial: ObjectiveStatus.Pending,
       markerId: 'terraces',
       terminal: true,
@@ -307,7 +332,14 @@ export const LEDGER_PROSPECT: MissionDefinition = {
       id: 'the-ascent',
       text: 'Bring the column off the rim at the turn. A survey that stays is not a survey.',
       gloss:
-        'Have 3 of your 4 hulls back in the staging, at the north edge, when the mission closes at T+22:00.',
+        'Once 4 faces are read, bring 3 of your 4 hulls back to the staging, at the north edge, which ends the mission; T+22:00 ends it wherever they are.',
+      // §8 — the row is read at the close, and no close brings back a hull that is lost.
+      requiresAlive: {
+        minimums: [{ role: 'column', count: 3 }],
+        text: 'There is no column left to bring off the rim.',
+        gloss:
+          'Fewer than 3 hulls are left, so the column cannot be brought back to the staging; the mission closes at T+22:00.',
+      },
       initial: ObjectiveStatus.Pending,
       markerId: 'return',
       terminal: true,
@@ -324,7 +356,8 @@ export const LEDGER_PROSPECT: MissionDefinition = {
     {
       id: 'the-ledger',
       text: 'The rim is crowded and the trade is loud. What is heard of you is entered, and read later, elsewhere.',
-      gloss: 'How long your column has been classified; keep it under 60 s.',
+      gloss:
+        'How long your column has been classified; keep it under 60 s by running silent, because the Cruiser is classified where it lies.',
       initial: ObjectiveStatus.Pending,
       predicate: {
         kind: 'tolerance',
@@ -343,23 +376,16 @@ export const LEDGER_PROSPECT: MissionDefinition = {
    * §6 — six faces, two calibrated readers, three per bank. The counter is
    * the objective; the trade-standard figures are this literal's own.
    */
-  soundings: [
-    face('face-one', 'reader-west', 900, 2400, 'The western bank, first face'),
-    face('face-two', 'reader-west', 1700, 2650, ''),
-    face('face-three', 'reader-west', 2500, 2300, ''),
-    face('face-four', 'reader-east', 3500, 2600, 'The eastern bank, first face'),
-    face('face-five', 'reader-east', 4300, 2350, ''),
-    face('face-six', 'reader-east', 5100, 2700, 'The last face, nearest the lip'),
-  ],
+  soundings: FACES.map(face),
 
   /**
    * §9's beat table, in its order. Twenty-two minutes; the writ turns north
    * at the close, with the basin's riser ninety seconds in front of it.
    */
   beats: [
-    // 01:00 — Osk, on the shift (§12).
+    // 00:00 — Osk, on the shift (§12). He orders the descent, so before it (#2581).
     {
-      atTick: T(1),
+      atTick: T(0),
       kind: 'say',
       speaker: 'Foreman Corwin Osk',
       text: 'Works order for the shift: go down loud, read four faces clean, come up slow, and be counted at the staging. Twenty-nine years I have run shifts on ground that was dying. This is the first one on ground that is not born yet. I find I do not care for the difference, and the shift does not care what I care for. Descend.',

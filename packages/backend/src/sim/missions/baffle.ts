@@ -30,6 +30,7 @@ import {
   MissionOutcome,
   ObjectiveStatus,
   SIM,
+  STRUCTURE_AURAS,
   StructureKind,
   UnitKind,
 } from '@echoes/shared';
@@ -60,6 +61,16 @@ const YARD = 3;
  */
 const PACK_M = 1600;
 
+/** §7 — a cutter cohort corrects the northern mooring. */
+const NORTH_STATION_LOST = T(13);
+
+/** §8's order, the same words whichever station the convoy is on its way to. */
+const DELIVER = "Deliver the plant to the yard's berth. The arithmetic closes at the whistle.";
+
+/** §12 — the plain line while the south station is next. */
+const TO_THE_SOUTH_STATION =
+  'Behind your escorts, bring the plant Harvester to the south station with one of them within 450 m, then on to the Deep Yard by T+20:00.';
+
 export const LEDGER_BAFFLE: MissionDefinition = {
   ...LEDGER_BAFFLE_HEADER,
   doc: 'docs/mission-baffle.md',
@@ -89,6 +100,32 @@ export const LEDGER_BAFFLE: MissionDefinition = {
       heightM: 500,
       note: "The Deep Yard's berths — where the plant lands and the writ counts the column",
     },
+    // §11 — the trench by where the plant is on it, so the chart can point at the next
+    // station rather than at both. Read by the plant row's `states`; nothing is counted here.
+    {
+      id: 'from-the-north-station',
+      x: 1000,
+      y: 1750,
+      widthM: 1000,
+      heightM: 1250,
+      note: 'Lay-by One, and the trench from there to the north edge of Lay-by Two',
+    },
+    {
+      id: 'at-the-south-station',
+      x: 1250,
+      y: 3000,
+      widthM: 750,
+      heightM: 250,
+      note: 'Lay-by Two and its mouth',
+    },
+    {
+      id: 'past-the-stations',
+      x: 1000,
+      y: 3250,
+      widthM: 1000,
+      heightM: 1000,
+      note: 'The last of the trench, with only the yard ahead',
+    },
   ],
 
   markers: [
@@ -99,6 +136,27 @@ export const LEDGER_BAFFLE: MissionDefinition = {
       x: 1500,
       y: 4500,
       radiusM: 250,
+      // §11 — the yard is heard by its failing plant, on this very point. Unnamed, it was a
+      // hostile track on the middle of the ring, and "go there" shot it (#2567).
+      sound: 'yard-plant',
+    },
+    // §11 — the way there, one at a time (#2568). Each ring is the station's own bubble, so
+    // it says how far the quiet water of §4 reaches.
+    {
+      id: 'north-station',
+      label: 'The north station, at the first lay-by. Its quiet water is inside the ring.',
+      name: 'The north station',
+      x: 1125,
+      y: 1875,
+      radiusM: STRUCTURE_AURAS.BAFFLE_BARGE.RADIUS_M,
+    },
+    {
+      id: 'south-station',
+      label: 'The south station, at the second lay-by. Its quiet water is inside the ring.',
+      name: 'The south station',
+      x: 1875,
+      y: 3125,
+      radiusM: STRUCTURE_AURAS.BAFFLE_BARGE.RADIUS_M,
     },
   ],
 
@@ -259,11 +317,42 @@ export const LEDGER_BAFFLE: MissionDefinition = {
   objectives: [
     {
       id: 'the-plant',
-      text: "Deliver the plant to the yard's berth. The arithmetic closes at the whistle.",
+      text: DELIVER,
+      // §8: the escorts first, because a hull on a plain move does not fire back (#2568).
       gloss:
-        'Order the plant Harvester and an escort within 450 m to the Deep Yard together, before the plant fails at T+20:00.',
+        'Behind your escorts, bring the plant Harvester to the north station with one of them within 450 m, then on to the Deep Yard by T+20:00.',
       initial: ObjectiveStatus.Pending,
       markerId: 'yard',
+      viaMarkerId: 'north-station',
+      states: [
+        {
+          when: { kind: 'extract', role: 'tender', region: 'past-the-stations', count: 1 },
+          text: DELIVER,
+          gloss:
+            'Behind your escorts, bring the plant Harvester to the Deep Yard by T+20:00, with one of them within 450 m.',
+        },
+        // The last quiet water stays on the chart while the plant is in it.
+        {
+          when: { kind: 'extract', role: 'tender', region: 'at-the-south-station', count: 1 },
+          text: DELIVER,
+          gloss:
+            'From the south station, bring the plant Harvester behind your escorts to the Deep Yard by T+20:00, with one of them within 450 m.',
+          viaMarkerId: 'south-station',
+        },
+        {
+          when: { kind: 'extract', role: 'tender', region: 'from-the-north-station', count: 1 },
+          text: DELIVER,
+          gloss: TO_THE_SOUTH_STATION,
+          viaMarkerId: 'south-station',
+        },
+        // §7 — nobody is sent to a station that is off the chart.
+        {
+          when: { kind: 'endure', ticks: NORTH_STATION_LOST },
+          text: DELIVER,
+          gloss: TO_THE_SOUTH_STATION,
+          viaMarkerId: 'south-station',
+        },
+      ],
       terminal: true,
       // The keystone: machinery, escort and honour delivered without the
       // compressor read as "the yard goes dark" — forty-one people do not
@@ -288,7 +377,8 @@ export const LEDGER_BAFFLE: MissionDefinition = {
         gloss: 'The whole escort cannot reach the Deep Yard: at least 1 of the 3 hulls is lost.',
       },
       text: 'Bring the column out of what the corridor costs. The exchange is entered either way.',
-      gloss: 'Bring your Cruiser and both Corvettes to the Deep Yard as well.',
+      gloss:
+        'Send your Cruiser and both Corvettes by ENGAGE, a station at a time (a plain move never fires back), to the Deep Yard before the plant, which ends the mission.',
       initial: ObjectiveStatus.Pending,
       markerId: 'yard',
       // The writ counts the column at the berth: a straggler mid-trench when
@@ -358,13 +448,13 @@ export const LEDGER_BAFFLE: MissionDefinition = {
     // 13:00 — the cost, authored (§7): the northern station goes off the
     // chart at its mooring, and the road home has one quiet chamber left.
     {
-      atTick: T(13),
+      atTick: NORTH_STATION_LOST,
       kind: 'lose',
       tag: 'baffle-north',
       note: 'A cutter cohort corrects the mooring. The convoy is past it; the way back is not',
     },
     {
-      atTick: T(13),
+      atTick: NORTH_STATION_LOST,
       kind: 'say',
       speaker: 'Picket-Speaker, Fourth Trench Cohort',
       voice: 'cohorts',

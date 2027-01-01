@@ -210,7 +210,21 @@ prices them by name-count: an exchange entered at cost is still entered.
 The selection card names the Harvester **Plant**. Cover is not selection: add a
 Cruiser or Corvette inside the ring before ordering them together. Selecting
 Orders moves only the camera. An existing route resumes when cover returns; a move
-refused during a hold was never queued.
+refused during a hold was never queued, and the hint says which of the two it is.
+
+**The escorts go first, on ENGAGE.** A hull on a plain move does not stop for a fight and does
+not fire back ([ui-ux.md](ui-ux.md) §9), so a convoy sent to the first lay-by in one move meets
+the first watch and does not shoot. It loses the flagship and the plant, and some clicks lose a
+Corvette as well. The same escorts on an attack-move clear that watch and lose nobody (#2568). The
+panel and the hint bar both say so, and send the plant after them. Nothing about the fight was
+changed to teach it.
+
+They go a station at a time. Sent to the yard in one order, the Corvettes come to the second watch
+some 1,450 m ahead of the Cruiser, and both are lost, every time it was tried. So the column's row
+says *a station at a time*, as the briefing does.
+
+**The berth closes the writ.** The mission ends the moment the plant is in the yard, and the column
+is counted then, so a hull still in the trench is not in it. The column's row says that too.
 
 There are no replacements. Losing one escort rules out the whole column, not
 the rescue. Losing the plant or the last escort before delivery rules out relief.
@@ -343,7 +357,17 @@ leaves the half of the ocean its own grid can hear.
 resources, not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1617). *The Deep Yard* is printed with its marker's ring while a row that
-names it is open ([ui-ux.md](ui-ux.md) §10.5).
+names it is open ([ui-ux.md](ui-ux.md) §10.5). The yard is heard by its failing plant, which
+sounds from the middle of that ring, so the marker names the sound as its own: classified, it reads
+*The Deep Yard*, and an order given there is a move and never a shot (#2567).
+
+*The north station* and *The south station* are the way there, one at a time (#2568). The briefing
+orders the convoy *station to station*, and nothing on screen used to say which of the player's own
+structures those were. Each ring is its Baffle station's own 400 m bubble (§4), so it shows how far
+the quiet water reaches. The north station's leaves the chart as the plant reaches it, because the
+next order is the south station, or at 13:00 with the station itself (§7). The south station's stays
+while the plant is inside it, since that is the last quiet water there is. Past it only the yard is
+ahead.
 
 ---
 
@@ -431,10 +455,13 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-plant` | Order the plant Harvester and an escort within 450 m to the Deep Yard together, before the plant fails at T+20:00. |
+| `the-plant` | Behind your escorts, bring the plant Harvester to the north station with one of them within 450 m, then on to the Deep Yard by T+20:00. |
+| `the-plant` from the north station on, or from 13:00 | Behind your escorts, bring the plant Harvester to the south station with one of them within 450 m, then on to the Deep Yard by T+20:00. |
+| `the-plant` at the south station | From the south station, bring the plant Harvester behind your escorts to the Deep Yard by T+20:00, with one of them within 450 m. |
+| `the-plant` past the south station | Behind your escorts, bring the plant Harvester to the Deep Yard by T+20:00, with one of them within 450 m. |
 | `the-plant` failed | The plant or its last escort is lost; relief cannot reach the Deep Yard before the writ closes at T+20:00. |
 | `the-column` failed | The whole escort cannot reach the Deep Yard: at least 1 of the 3 hulls is lost. |
-| `the-column` | Bring your Cruiser and both Corvettes to the Deep Yard as well. |
+| `the-column` | Send your Cruiser and both Corvettes by ENGAGE, a station at a time (a plain move never fires back), to the Deep Yard before the plant, which ends the mission. |
 
 ---
 
@@ -446,6 +473,7 @@ What exists against this document and what does not, continuing the Ledger's lis
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190). The watches are `move` beats, the challenges `say` beats, the station loss a `lose` beat on a player structure, and the close a plain `resolve` with the telegraph in front of it |
 | The Baffle bubble — 400 m, PF × 0.6, allied units inside | **Built** (`STRUCTURE_AURAS.BAFFLE_BARGE`; [units.md](units.md)). The mission moors two as pre-built player structures and adds nothing to the aura |
+| The yard's sound as the yard's own, and the stations as places on the way | **Built** (#2567, #2568) — `sound` on the yard's marker, and a `viaMarkerId` on the plant row and each of its readings but the last leg's |
 | The escort hold, with guns outside it | **Built** (#190 — Sorrowgate's `escortRadiusM`, non-zero here for the first time since the prologue: the barge is deaf freight again, and this corridor prices deafness) |
 | Active sonar as a player ability, with its §5 costs | **Built** — the ping, its self-reveal, its Tier-4 solutions and its tripled fauna aggro are core systems; this mission is merely the first in the campaign that does not lock the button |
 | Combat between the player and a scripted party | **Built** — hostility is `Owner.slot`, both sides' hulls are authored `armed`, and the gate fights are the ordinary combat pass with nobody seated |

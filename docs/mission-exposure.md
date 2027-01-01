@@ -128,8 +128,9 @@ rather than a tick:
 - **At thirty: the recall.** The charter is spent. Tull files the recall, the watch — which
   has now held Classification on something long enough to stop calling it weather — turns
   onto the survey's water, and the mission becomes an extraction. **This is not a mission
-  failure** ([glossary.md](glossary.md), *Mission Outcome*): what was read is read, what was
-  not stays a gap in the model, and the close prices both. A partial outcome is an outcome.
+  failure** ([glossary.md](glossary.md), *Mission Outcome*): what was read is read, what is
+  not by the close stays a gap in the model, and the close prices both. A partial outcome is an
+  outcome.
 
 ### The SIG budget
 
@@ -234,6 +235,16 @@ nothing home (#1198). The duplicate is any two survey hulls on the lane, whichev
 heard the points, because the readings are one count for the whole survey (§6). Two hulls
 held at the muster while a third reads below close the interval on its fourth entry.
 
+**Recalled short, the survey may still go back** (#2574). The recall spends the charter and turns
+the watch; it does not close the ears. A fourth point heard after it is entered and closes the
+interval like any other. A survey that goes home on three has nothing left to do but wait for the
+change, up to sixteen minutes on a lane where nothing is heard, and the recall's last word was
+*home*. So the row says both: that a sound still counts, and when the file closes.
+
+**Below two hulls there is no duplicate, and the row says so when it happens** (#2574), not at the
+change. The readings stay open while one Corvette is left to hear them. The close stays on the
+clock, as [mission-baffle.md](mission-baffle.md) §8 leaves its own.
+
 **The tolerance.** Thirty seconds, cumulative, at Classification or better — a budget, not a
 fail state. Spent, it recalls the charter and turns the watch; unspent, it is the one line in
 the file the Division reads twice.
@@ -249,6 +260,15 @@ the file the Division reads twice.
 Beneath whichever reading the run earns, the close enters the six points one by one — entered
 or gap, each in its authored sentence — and the tolerance's own line, spent or unspent. The
 epilogue is a page of Tull's model, assembled by play.
+
+| The tolerance | Its line |
+| --- | --- |
+| Spent, thirty seconds or more | "The tolerance was spent and the charter recalled by the book. The Directorate holds a contact it cannot price; the Division holds a file it cannot close. Both are entered." |
+| Unspent, anything under it | "The tolerance was not spent. Fewer than thirty seconds of Classification are entered against the survey." |
+
+The unspent line is read over any tally under thirty, over a hull the watch shot dead among them, so
+it claims the tally and no more. It opened *The survey was never classified* until #2574, beside a
+log that said *they have you tracked*.
 
 ### The failure, and the sounds that precede it
 
@@ -268,15 +288,18 @@ in the next watch's water with a spent story, and the file has a reading for tha
 
 | Time | Beat |
 | --- | --- |
-| 00:00 | The survey musters on the shelf lane, above the layer. The margin's six sounds are already in the water below, and have been for three days |
-| 01:00 | Tull, on the charter (§12) |
-| 02:00–04:00 | The crossing. Descent is loud and the layer is a door: the survey drops through it dark, and home goes quiet behind them |
+| 00:00 | The survey musters on the shelf lane, above the layer. The margin's six sounds are already in the water below, and have been for three days. Tull, on the charter (§12) |
+| 02:00–04:00 | The crossing. Descent is loud and the layer is a door: the survey drops through it at SIG 72, goes dark beneath it, and home goes quiet behind them |
 | 04:00 onward | The work. Six points, one watch beat, thirty seconds of budget, and every reading a placement problem. The watch walks its ground; the survey learns the walk from the hollow and works the gaps |
 | ~07:00 | The sixth point resolves for whoever goes far enough east to hear it, and the mission changes shape without changing a rule (§6). Tull's second line (§12) |
 | *(fired by the tally, not the clock)* | **At twenty seconds entered: the warning.** The Division's guidance, once (§4) |
 | *(fired by the tally, not the clock)* | **At thirty: the recall.** The charter is spent, the watch turns onto the survey's water, and the mission is an extraction (§4, §7) |
 | 16:45 | **The rim pack, loud** — the relief's wake, arriving ahead of it, run along the rim at 1,700 m to the change (§5). The seventy-five seconds of warning begin |
 | 18:00 | **The change.** Whatever is over the layer is the survey; whatever is not is in the next watch's water. The Division reads the file it received (§8) |
+
+Tull opens at the muster because he must have opened before he can recall. He spoke at 01:00
+until #2574, and a survey that dives on its first order is recalled at about 00:40: its
+underwriter said he had nothing further to say, and then began.
 
 The two condition-fired rows are printed in the table where their *typical* run lands, and
 the format says what the document means: a beat may key on a predicate instead of a tick, in
@@ -391,12 +414,15 @@ audible. The Consortium's register is defined in [culture.md](culture.md) §3.
 ### Objective readings, in play
 
 - *Take the readings. What is heard is entered, and enough closes the interval.*
+  - Recalled with fewer than four: *The charter is recalled. What is heard is still entered.* (#2574)
+  - With nobody left: *There is no survey left to read with.* (#2574)
 - *Return over the layer in duplicate. A reading unreturned is a reading unpriced.*
+  - With fewer than two hulls left: *No record returns in duplicate.* (#2574)
 - *Classification is a consumable, budgeted at thirty seconds. The ledger runs from the first entry, and the Division does not round down.* (It opened *Spend Classification like the consumable it is* until #1883, which read as an order to spend it.)
 
 ### The voices on the channel
 
-**Underwriter Baen Tull — 01:00**
+**Underwriter Baen Tull — 00:00**
 
 > The Board prices three navies and a hole. I am not down here because I like the water. I am
 > down here because a model with a hole in it is a comfort, and the concern can no longer
@@ -434,8 +460,11 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-readings` | Take your Corvettes near the worked ground until 4 of its 6 sounds show in your contact log with a bearing. |
+| `the-readings` | Dive your Corvettes near the worked ground (a dive is loud), then run them silent until 4 of its 6 sounds show in your contact log with a bearing. |
+| `the-readings` once recalled, under 4 | You can still go back to the worked ground for the rest of the 4 sounds, or wait at the shelf lane: the file closes at T+18:00. |
+| `the-readings` with no hull left | No Corvette is left to hear another sound; the file closes at T+18:00. |
 | `the-return` | After the readings, bring at least 2 Corvettes back to the shelf lane, above the layer. |
+| `the-return` with fewer than 2 left | Fewer than 2 Corvettes are left, so no record can reach the shelf lane; the file closes at T+18:00. |
 | `the-tolerance` | How long your Corvettes have been classified; keep it under 30 s by staying quiet and further off. |
 
 ---
@@ -453,6 +482,7 @@ What exists against this document and what does not, continuing the Ledger's lis
 | The exposure readout as the player's instrument | **On the snapshot** ([systems-echo.md](systems-echo.md) §9) **and on the HUD, short of one thing** — checked in full when [mission-aptitude.md](mission-aptitude.md) §13 was corrected against `main`: `TRACKED ×n` on the top strip, the screen-edge flash and its scope-rim twin, plus this mission's own tolerance counter in the objectives panel. What is still owed is that the readout names a *count* and not a *tier*, so a free Tier 2 and a Tier 3 that is spending the charter read identically. Playable, and one label short of the instrument the doc asks for |
 | The six points as *authored emitters*, standing in for three days of hum and residue | **Built as emitters** (#240), and the stand-in is the honest note: the real residue layer ([systems-echo.md](systems-echo.md) §7) is written by live events and cannot be authored into a mission's past. A mission that wanted the survey to read *actual* Echo Marks would need a way to author marks at install, which nothing needs yet and nobody should build until a second mission asks |
 | The watch — authored transits, armed, on their own clock | **Built** (#190; one `transit` a hull since #1437, which the recall's conditional `transit` replaces; hostility is `Owner.slot`) |
+| What the rows say once the charter is spent, or a hull is lost | **Built** (#2574) — a reading of `the-readings` keyed on the tally (`states`), and `requiresAlive` on both rows |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line |
 | **Where Halvard is** | **A finding against this document, and this document moved** (#408). §2 and the Related list said Halvard was *two trenches west*; the gazetteer puts it on the west wall at 1,600 m ([world-map.md](world-map.md) §3), and the trenches are counted downward, not laterally. The literal's seating note on the lead hull now says the same. **Whose salvor Tull's father was** is settled the same way (#424): Halvard imploded in 14 PC and is entered by nobody, so *Halvard salvor* is the concern's standing trade name for its deep-recovery crews and not a claim to have worked the wreck — §1 reads it that way, and the line in [characters.md](characters.md) survives as spoken |
 | **A pack under its band** | **Landed** (#420, #1199) — `exposure.ts` spawns the rim pack at 1,700 m and drives it there to the change, against the Draymaw's 500–1,300 m band in [bestiary.md](bestiary.md) §4, under that section's rider: the band is where the Drift lives, not where a beat may send it. §5's roster row says so. Until #1199 the drive named no depth, so the pack climbed to the species' 900 m and cleared the layer's duct at 17:35, and the drive ended at 17:45. It runs to 18:00 now, because a pack released at 1,700 m beside the watch hears its guns and fights it to the whistle |

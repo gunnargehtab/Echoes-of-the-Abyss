@@ -185,8 +185,9 @@ export interface MissionUnit {
    * the literal to it. A mission authors one when a gloss must point at one
    * hull among several of its class, and then names the class's others too:
    * Tend's gift rides one Harvester of three, and its jellies one Light Scout
-   * of two, so all five are named. Absent, a hull with no cadre reads its
-   * class alone.
+   * of two, so all five are named. Or it names the one hull every order is
+   * about: Baffle's Plant, and Tolerance's Casting Barge. Absent, a hull with
+   * no cadre reads its class alone.
    */
   callsign?: string;
   note: string;
@@ -211,6 +212,7 @@ export interface MissionStructure {
  * holds the literal to that). Its classification names nothing: a Tier-3
  * contact on the taps carries position and depth, no kind and no faction,
  * because the entity behind it is none of the things classification can name.
+ * One that a marker calls its own (`AuthoredMarker.sound`) reads as that place.
  *
  * The pattern is ticks, like every beat time: `sig` for `onTicks` at the top
  * of every `periodTicks`, forever — until silenced, or until the authored hp
@@ -218,6 +220,12 @@ export interface MissionStructure {
  */
 export interface MissionEmitter {
   tag: MissionTag;
+  /**
+   * What the sound reads as once it is classified, for one that is a thing of its own and the
+   * voice of no place a marker names: Item Nine's nine items (docs/mission-item-nine.md §6,
+   * #2585). A sound of the player's own navy only, for `AuthoredMarker.sound`'s reason.
+   */
+  called?: string;
   x: number;
   y: number;
   depthM: number;
@@ -231,10 +239,15 @@ export interface MissionEmitter {
   hp: number;
   /**
    * The lift whose rigging stops this emitter, by lift id — §6's own coupling:
-   * "When Lift Three rigs the chamber, the taps stop." Absent means nothing
-   * diegetic ever silences it.
+   * "When Lift Three rigs the chamber, the taps stop." Absent means no lift
+   * ever silences it.
    */
   silencedByLift?: string;
+  /**
+   * The objective whose being met stops this emitter, by id — a sealed aperture goes
+   * quiet, and the one written down does not (docs/mission-tolerance.md §5, #2576).
+   */
+  silencedByObjective?: string;
   /**
    * The window this emitter sounds in, in ticks. Absent at either end is
    * unbounded, which is the taps: periodic from tick zero forever.
@@ -261,6 +274,18 @@ export interface MissionEmitter {
    */
   reading?: { entered: string; gap: string };
   note: string;
+}
+
+/** A marker as the literal writes it: the wire's own, and what only the server reads. */
+export interface AuthoredMarker extends Omit<MissionMarker, 'taker'> {
+  /**
+   * The emitter that is this place's own voice, by tag — Baffle's yard is heard
+   * by its failing plant (docs/ui-ux.md §10.5, #2567). Classified, the contact
+   * reads as the marker's `name` and is no target for a click. Only a sound of
+   * the player's own navy (`missions.test.ts`): naming another navy's would
+   * tell the player whose it is, which its tier does not.
+   */
+  sound?: MissionTag;
 }
 
 export interface MissionParty {
@@ -548,6 +573,18 @@ export interface MissionSounding {
   holdTicks: number;
   /** The stated loudness while the hold runs. A floor, never a replacement. */
   sig: number;
+  /**
+   * How deep it lies, for a place a hull has to be down with: `radiusM` is then measured
+   * through the water and not over the chart (docs/mission-prospect.md §6, #2581). Absent,
+   * the reach is asked in plan and the hull's depth is not.
+   */
+  depthM?: number;
+  /**
+   * The marker that rings it for the hull that takes it, while it is still to be taken.
+   * Per sounding, for `MissionWalkRow.markerId`'s reason: the objective that counts them
+   * points at one place, and they are several.
+   */
+  markerId?: string;
   note: string;
 }
 
@@ -961,6 +998,12 @@ export interface MissionObjective {
     text: string;
     /** The plain line beside this reading, paired as `debtGloss` is (#1883). */
     gloss?: string;
+    /**
+     * The place on the way while this reading stands, in place of the row's own
+     * `viaMarkerId`; absent, this reading has none. Baffle's plant goes to one
+     * station, then the next, then the yard (docs/mission-baffle.md §11).
+     */
+    viaMarkerId?: string;
   }[];
   /**
    * The two readings the close may enter for this objective — met or unmet at
@@ -998,7 +1041,16 @@ export interface MissionObjective {
  * with a cursor, so the schedule reads down the page as docs/campaign.md's
  * `| Time | Beat |` table reads down its own.
  */
-export type MissionBeat = MissionBeatEffect & { atTick: number };
+export type MissionBeat = MissionBeatEffect & {
+  atTick: number;
+  /**
+   * The objective that makes this beat untrue once it is met, by id: *the last alarm the
+   * section carries*, over a section the player has sealed (docs/mission-tolerance.md §9,
+   * #2576). The beat is dropped when its tick comes, not kept for later. A scheduled beat's
+   * alone: a conditional one says when it is true already.
+   */
+  unlessMet?: string;
+};
 
 /**
  * What a beat *does*, with no statement of when.
@@ -1530,7 +1582,7 @@ export interface MissionDefinition extends MissionHeader {
   commanderAbility?: MissionCommanderAbility;
   /** The scripted listener whose hearing is an outcome — see `MissionSweep`. */
   sweep?: MissionSweep;
-  markers: readonly MissionMarker[];
+  markers: readonly AuthoredMarker[];
   parties: readonly MissionParty[];
   locks: readonly AbilityLock[];
   objectives: readonly MissionObjective[];

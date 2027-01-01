@@ -70,6 +70,7 @@ import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
 import type {
   MissionConditionalBeat,
   MissionDefinition,
+  MissionObjective,
   MissionPredicate,
   MissionSounding,
 } from '../src/sim/missions/index.ts';
@@ -122,6 +123,12 @@ const words = (name: string): string[] =>
  */
 const atWordBoundary = (name: string): RegExp =>
   new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+
+/** Every place on the way a row may name, in any of its readings (docs/ui-ux.md §10.5). */
+const waysOf = (objective: MissionObjective): string[] =>
+  [objective.viaMarkerId, ...(objective.states ?? []).map((state) => state.viaMarkerId)].filter(
+    (id): id is string => id !== undefined
+  );
 
 /** Every tag a mission places in the water, unit and structure alike. */
 function authoredTags(mission: MissionDefinition): Set<string> {
@@ -779,11 +786,8 @@ describe('the objectives', () => {
             `${mission.id}: "${objective.id}" points at marker "${objective.markerId}"`
           );
         }
-        if (objective.viaMarkerId !== undefined) {
-          assert.ok(
-            markers.has(objective.viaMarkerId),
-            `${mission.id}: "${objective.id}" goes by marker "${objective.viaMarkerId}"`
-          );
+        for (const via of waysOf(objective)) {
+          assert.ok(markers.has(via), `${mission.id}: "${objective.id}" goes by marker "${via}"`);
         }
         assert.ok(objective.text.trim().length > 0, `${mission.id}: "${objective.id}" is unnamed`);
       }
@@ -1050,7 +1054,7 @@ describe('the objectives', () => {
     for (const mission of MISSIONS) {
       const named = new Set(
         mission.objectives
-          .flatMap((objective) => [objective.markerId, objective.viaMarkerId])
+          .flatMap((objective) => [objective.markerId, ...waysOf(objective)])
           .filter((id): id is string => id !== undefined)
       );
       // A walk row names one too, and ships it while that row is the live one
@@ -1061,6 +1065,10 @@ describe('the objectives', () => {
       for (const row of mission.walk?.rows ?? []) {
         if (row.markerId !== undefined) named.add(row.markerId);
       }
+      // And a sounding, which ships its own while it is still to be taken (#2581).
+      for (const sounding of mission.soundings ?? []) {
+        if (sounding.markerId !== undefined) named.add(sounding.markerId);
+      }
       for (const marker of mission.markers) {
         assert.ok(
           named.has(marker.id),
@@ -1069,6 +1077,142 @@ describe('the objectives', () => {
         );
       }
     }
+  });
+
+  it('rings a sounding where it is taken, and names it in the order to take it (#2581)', () => {
+    // docs/ui-ux.md §10.5. Prospect's writ said six faces were charted, and the chart showed
+    // none. A ring that is not the reach itself would send a hull to hold where nothing counts,
+    // and one the gloss never mentions is a mark nobody was told about.
+    let ringed = 0;
+    for (const mission of MISSIONS) {
+      for (const sounding of mission.soundings ?? []) {
+        if (sounding.markerId === undefined) continue;
+        ringed++;
+        const at = `${mission.id}: "${sounding.id}"`;
+        const marker = mission.markers.find((candidate) => candidate.id === sounding.markerId);
+        assert.ok(marker !== undefined, `${at} is ringed by a marker nobody authored`);
+        assert.deepEqual(
+          [marker.x, marker.y],
+          [sounding.x, sounding.y],
+          `${at} is ringed elsewhere`
+        );
+        assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
+        const orders = mission.objectives.filter((row) => row.predicate.kind === 'sound');
+        const said = (gloss = '') =>
+          marker.name!.split(' ').some((word) => word.length > 3 && gloss.includes(word));
+        assert.ok(
+          orders.length > 0 && orders.every((row) => said(row.gloss)),
+          `${at} is ringed as "${marker.name}" and the order never says so`
+        );
+      }
+    }
+    assert.ok(ringed > 0, 'the control: some mission rings its soundings');
+  });
+
+  it('lets nobody hear a sound before its own window opens (#2584)', () => {
+    // docs/mission-attendance.md §13: "The pattern says what the sound does while it is
+    // sounding, the window says when that is." The switch was first thrown on the mission's own
+    // pass, which runs after the first Echo pass, so six missions put the place of a sound that
+    // was minutes off on the player's chart at 00:00, Item Nine all nine of its agenda.
+    let later = 0;
+    for (const mission of MISSIONS) {
+      const sounds = mission.parties.flatMap((party) => party.emitters ?? []);
+      const due = sounds.filter((emitter) => (emitter.fromTick ?? 0) > SIM.TICK_HZ);
+      later += due.length;
+      if (due.length === 0) continue;
+      const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 5 });
+      while (match.world.tick < SIM.TICK_HZ) {
+        for (const [slot, heard] of match.update(1000 / SIM.TICK_HZ) ?? []) {
+          for (const { x, y } of heard.contacts) {
+            const early = due.find((emitter) => Math.hypot(emitter.x - x, emitter.y - y) < 1);
+            // A sound of now may stand on the same spot as one to come, as a ring's nodes do.
+            const now = sounds.some(
+              (emitter) => !due.includes(emitter) && Math.hypot(emitter.x - x, emitter.y - y) < 1
+            );
+            assert.ok(
+              early === undefined || now,
+              `${mission.id}: slot ${slot} hears "${early?.tag}" at 00:00`
+            );
+          }
+        }
+      }
+    }
+    assert.ok(later > 40, `the control: ${later} sounds in the campaign wait for a window`);
+  });
+
+  it('gives a place its own voice, wherever live guns are sent to it (#2567)', () => {
+    // docs/ui-ux.md §10.5: a sound has no name of its own, so it draws as a hostile track
+    // with a hull to shoot off, and a right click within 160 m of it is an attack. Baffle's
+    // yard and Tolerance's breach alarm stood on the very point Orders sends the player to,
+    // and "move here" opened fire on the people the writ was for.
+    //
+    // The rule: a sound of the player's own navy, in reach of a click inside a ring that a
+    // mission sends armed hulls to, is named by a marker of that mission's. A mission that
+    // locks weapons is exempt, since its right click is a move already.
+    const CLICK_REACH_M = 160;
+    let named = 0;
+    for (const mission of MISSIONS) {
+      const own = mission.parties.filter((party) => party.slot === mission.playerSlot);
+      const armed = own.some((party) => party.units.some((unit) => unit.armed === true));
+      const sounds = mission.parties
+        .filter((party) => party.slot !== mission.playerSlot)
+        .flatMap((party) =>
+          (party.emitters ?? []).map((emitter) => ({ emitter, faction: party.faction }))
+        );
+      for (const marker of mission.markers) {
+        if (marker.sound === undefined) continue;
+        named++;
+        const voice = sounds.find(({ emitter }) => emitter.tag === marker.sound);
+        assert.ok(voice !== undefined, `${mission.id}: "${marker.id}" has a voice nobody authored`);
+        assert.equal(
+          voice.faction,
+          mission.playerFaction,
+          `${mission.id}: "${marker.id}" would name another navy's sound a friend`
+        );
+        // The contact is named the moment it is classified, whatever the panel shows by then,
+        // so a place still to be revealed would be given away by its own noise.
+        assert.ok(
+          mission.objectives.some(
+            (objective) => objective.markerId === marker.id && objective.revealAtTick === undefined
+          ),
+          `${mission.id}: "${marker.id}" could be named by its sound before any order names it`
+        );
+      }
+      if (!armed || mission.locks.some((lock) => lock.ability === 'weapons')) continue;
+      const voiced = new Set(mission.markers.map((marker) => marker.sound));
+      for (const { emitter, faction } of sounds) {
+        if (faction !== mission.playerFaction) continue;
+        const ring = mission.markers.find(
+          (marker) =>
+            Math.hypot(marker.x - emitter.x, marker.y - emitter.y) < marker.radiusM + CLICK_REACH_M
+        );
+        if (ring === undefined) continue;
+        assert.ok(
+          voiced.has(emitter.tag),
+          `${mission.id}: a click inside "${ring.id}" is an attack on "${emitter.tag}"`
+        );
+      }
+    }
+    assert.ok(named > 0, 'the control: some mission names a place by its sound');
+  });
+
+  it('calls a sound by name only where it is the player’s own navy’s, and no marker’s (#2585)', () => {
+    // The same wall as the rule above: naming another navy's sound would say whose it is, which
+    // its tier does not. And a sound that is a place's voice has its name from the marker.
+    let called = 0;
+    for (const mission of MISSIONS) {
+      const voiced = new Set(mission.markers.map((marker) => marker.sound));
+      for (const party of mission.parties) {
+        for (const emitter of party.emitters ?? []) {
+          if (emitter.called === undefined) continue;
+          called++;
+          const at = `${mission.id}: "${emitter.tag}"`;
+          assert.equal(party.faction, mission.playerFaction, `${at} names another navy's sound`);
+          assert.ok(!voiced.has(emitter.tag), `${at} is named twice`);
+        }
+      }
+    }
+    assert.ok(called > 0, 'the control: some mission calls its sounds by name');
   });
 
   it('rings every place a lift sends a hull to load (#1886)', () => {
@@ -1439,9 +1583,35 @@ describe('the objectives', () => {
                 `"${emitter.silencedByLift}", which is not authored`
             );
           }
+          if (emitter.silencedByObjective !== undefined) {
+            assert.ok(
+              mission.objectives.some((row) => row.id === emitter.silencedByObjective),
+              `${mission.id}: emitter "${emitter.tag}" is silenced by objective ` +
+                `"${emitter.silencedByObjective}", which is not authored`
+            );
+          }
         }
       }
     }
+  });
+
+  it('drops a scheduled beat only for an objective it authors, and never the close (#2576)', () => {
+    // A misspelt id would send the beat over what it was authored not to contradict, and a
+    // close that could be dropped is a mission that never ends.
+    let dropped = 0;
+    for (const mission of MISSIONS) {
+      for (const beat of mission.beats) {
+        if (beat.unlessMet === undefined) continue;
+        dropped++;
+        assert.notEqual(beat.kind, 'resolve', `${mission.id}: its close waits on an objective`);
+        assert.ok(
+          mission.objectives.some((row) => row.id === beat.unlessMet),
+          `${mission.id}: a beat at tick ${beat.atTick} is dropped for "${beat.unlessMet}", ` +
+            'which is not authored'
+        );
+      }
+    }
+    assert.ok(dropped > 0, 'the control: Tolerance authors one');
   });
 
   it('seats the sweep on a scripted party, listening in windows that exist', () => {
@@ -1892,6 +2062,7 @@ describe('Sorrowgate, as docs/mission-sorrowgate.md states it', () => {
  */
 const AUTHORING_KEYS = new Set([
   'note',
+  'sound',
   'id',
   'tag',
   'tags',
@@ -1917,6 +2088,8 @@ const AUTHORING_KEYS = new Set([
   'loaded',
   'choiceGroup',
   'silencedByLift',
+  'silencedByObjective',
+  'unlessMet',
   'species',
   'pattern',
   'faction',
@@ -2020,23 +2193,33 @@ describe('the words a player reads', () => {
     // Matched without a leading article and ignoring case, because a gloss
     // writes *the Concourse* mid-sentence and *the West Overhang and East
     // Overhang* in a pair. The row's own `gloss` is held, and so are its
-    // `spentGlosses`, which explain the same reading: an alternate reading may
-    // move on, as Standing Wave's held line sends the six north.
+    // `spentGlosses`, which explain the same reading, and each other reading that
+    // names a way of its own, since the chart rings that place while it is in
+    // force. Any other reading may move on, as Standing Wave's held line sends
+    // the six north.
     for (const mission of MISSIONS) {
       const markers = new Map(mission.markers.map((marker) => [marker.id, marker]));
       for (const objective of mission.objectives) {
-        for (const id of [objective.markerId, objective.viaMarkerId]) {
-          if (id === undefined) continue;
-          const name = markers.get(id)?.name;
-          assert.ok(name !== undefined, `${mission.id}: marker "${id}" has no name to gloss`);
-          const bare = name.replace(/^the\s+/i, '');
-          const said = new RegExp(`\\b${bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
-          for (const gloss of [
-            objective.gloss ?? '',
-            ...(objective.spentGlosses ?? []).map((row) => row.gloss),
-          ]) {
+        const readings = [
+          ...[objective.gloss, ...(objective.spentGlosses ?? []).map((row) => row.gloss)].map(
+            (gloss) => ({ gloss, ids: [objective.markerId, objective.viaMarkerId] })
+          ),
+          ...(objective.states ?? [])
+            .filter((state) => state.viaMarkerId !== undefined)
+            .map((state) => ({
+              gloss: state.gloss,
+              ids: [objective.markerId, state.viaMarkerId],
+            })),
+        ];
+        for (const { gloss, ids } of readings) {
+          for (const id of ids) {
+            if (id === undefined) continue;
+            const name = markers.get(id)?.name;
+            assert.ok(name !== undefined, `${mission.id}: marker "${id}" has no name to gloss`);
+            const bare = name.replace(/^the\s+/i, '');
+            const said = new RegExp(`\\b${bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
             assert.match(
-              gloss,
+              gloss ?? '',
               said,
               `${mission.id}: "${objective.id}" points at "${name}" and a gloss never names it`
             );
@@ -2366,7 +2549,7 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
         const hullY = FORMATION.y - Math.sin(bearing) * range;
         for (let headingDeg = 0; headingDeg < 360; headingDeg += 5) {
           const heading = (headingDeg * Math.PI) / 180;
-          const held = soundingHolds(FORMATION, heading, hullX, hullY);
+          const held = soundingHolds(FORMATION, heading, hullX, hullY, 900);
           assert.equal(
             held,
             holdsBySpec(FORMATION, heading, hullX, hullY),
@@ -2393,12 +2576,12 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
     // hull has not moved.
     const hullX = FORMATION.x - 200;
     const hullY = FORMATION.y;
-    assert.equal(soundingHolds(FORMATION, 0, hullX, hullY), true, 'bow on the formation');
-    assert.equal(soundingHolds(FORMATION, Math.PI, hullX, hullY), false, 'bow away from it');
+    assert.equal(soundingHolds(FORMATION, 0, hullX, hullY, 900), true, 'bow on the formation');
+    assert.equal(soundingHolds(FORMATION, Math.PI, hullX, hullY, 900), false, 'bow away from it');
     // And the beams, which are the sectors §4 prices at 0.35 rather than
     // excludes: they are not the cone, so they do not take the sounding.
-    assert.equal(soundingHolds(FORMATION, Math.PI / 2, hullX, hullY), false, 'beam on');
-    assert.equal(soundingHolds(FORMATION, -Math.PI / 2, hullX, hullY), false, 'other beam');
+    assert.equal(soundingHolds(FORMATION, Math.PI / 2, hullX, hullY, 900), false, 'beam on');
+    assert.equal(soundingHolds(FORMATION, -Math.PI / 2, hullX, hullY, 900), false, 'other beam');
   });
 
   it('holds nothing from outside the radius, however well aimed', () => {
@@ -2406,9 +2589,26 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
     // the one bearing on which "within 400 m" can be asserted at 400 m without
     // a float standing in for it. §4's radius is inclusive, so the metre itself
     // is inside.
-    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 401, FORMATION.y), false);
-    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 400, FORMATION.y), true);
-    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 399, FORMATION.y), true);
+    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 401, FORMATION.y, 900), false);
+    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 400, FORMATION.y, 900), true);
+    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 399, FORMATION.y, 900), true);
+  });
+
+  it('measures the reach through the water where the formation says how deep it lies (#2581)', () => {
+    // docs/mission-prospect.md §6: a face on a floor is not within 400 m of a hull 1,200 m over it.
+    const sunk = { ...FORMATION, depthM: 2600 };
+    const from = (acrossM: number, depthM: number) =>
+      soundingHolds(sunk, 0, FORMATION.x - acrossM, FORMATION.y, depthM);
+    assert.equal(from(0, 1400), false, 'straight over it, and out of reach');
+    assert.equal(from(0, 2200), true, 'the same 400 m, downward');
+    assert.equal(from(0, 2199), false);
+    assert.equal(from(240, 2280), true, '240 across and 320 up is 400');
+    assert.equal(from(241, 2280), false);
+    assert.equal(
+      soundingHolds(FORMATION, 0, FORMATION.x, FORMATION.y, 1400),
+      true,
+      'and one with no depth of its own is asked in plan, as it always was'
+    );
   });
 
   it('sounds a formation the hull is sitting on, whatever its bow', () => {
@@ -2421,7 +2621,7 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
     // could take by driving *closer*.
     for (const headingDeg of [0, 90, 180, 270]) {
       assert.equal(
-        soundingHolds(FORMATION, (headingDeg * Math.PI) / 180, FORMATION.x, FORMATION.y),
+        soundingHolds(FORMATION, (headingDeg * Math.PI) / 180, FORMATION.x, FORMATION.y, 900),
         true,
         `bow ${headingDeg}° on the point itself`
       );

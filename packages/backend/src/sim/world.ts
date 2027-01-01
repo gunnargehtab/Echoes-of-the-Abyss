@@ -329,6 +329,12 @@ export interface SimWorld extends IWorld {
    */
   movementHeld: Set<number>;
   /**
+   * Names of the places whose own voices are in the water, which
+   * `StaticEmitter.place` counts into (docs/ui-ux.md §10.5, #2567). A component
+   * holds numbers and a name is not one. Empty in every skirmish.
+   */
+  placeNames: string[];
+  /**
    * Standing Wave corridors — docs/systems-echo.md §7, and the mission that
    * teaches them (docs/mission-standing-wave.md §4).
    *
@@ -649,6 +655,7 @@ export function createSimWorld(
   world.commanderHaste = new Map();
   world.commanderSilentImmune = new Set();
   world.movementHeld = new Set();
+  world.placeNames = [];
   world.corridors = [];
   world.pairedNodes = new Set();
   world.nodeSites = new Set();
@@ -832,6 +839,8 @@ export interface SpawnEmitterOptions {
   onTicks: number;
   /** Authored durability — the chamber can be lost, and §8 prices that. */
   hp: number;
+  /** The place this is the voice of, as its marker names it. Absent for all others. */
+  place?: string;
 }
 
 /**
@@ -842,9 +851,10 @@ export interface SpawnEmitterOptions {
  * The ordnance shape, for the ordnance reason: Position, Acoustic, Owner and
  * Health and nothing else a hull would have, so movement, combat stats,
  * production and separation never see it — and the Echo Layer's contact
- * assembly, unchanged, classifies it as *nothing*. A Tier-3 resolution carries
- * position and depth and no kind, structure, species or faction: the water
- * says only that something in it is striking iron.
+ * assembly classifies it as *nothing*. A Tier-3 resolution carries position and
+ * depth and no kind, structure, species or faction: the water says only that
+ * something in it is striking iron. One with a `place` is told by that name
+ * there, and by nothing else (docs/ui-ux.md §10.5, #2567).
  *
  * `Acoustic.hyd` stays zero for `spawnOrdnance`'s reason — an emitter never
  * adds a contact to anybody's picture. `Acoustic.sig` starts at zero and is
@@ -889,6 +899,8 @@ export function spawnEmitter(world: SimWorld, opts: SpawnEmitterOptions): number
   StaticEmitter.periodTicks[eid] = Math.max(1, opts.periodTicks);
   StaticEmitter.onTicks[eid] = opts.onTicks;
   StaticEmitter.active[eid] = 1;
+  // Written either way, as every field here is: an id comes back around.
+  StaticEmitter.place[eid] = opts.place === undefined ? 0 : world.placeNames.push(opts.place);
 
   return eid;
 }
@@ -1180,6 +1192,7 @@ export function spawnUnit(world: SimWorld, opts: SpawnOptions): number {
   DepthOrder.descending[eid] = 0;
   DepthOrder.targetM[eid] = Position.depth[eid]!;
   DepthOrder.follow[eid] = 0;
+  DepthOrder.breaksSilence[eid] = 0;
 
   addComponent(world, Acoustic, eid);
   Acoustic.sig[eid] = stats.sigIdle;

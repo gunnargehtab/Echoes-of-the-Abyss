@@ -16,6 +16,7 @@ import { Match } from '../src/sim/match.ts';
 import { SOLID, Terrain } from '../src/sim/terrain.ts';
 import { spawnResourceNode, spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import {
+  Acoustic,
   DepthOrder,
   Health,
   MoveOrder,
@@ -25,6 +26,8 @@ import {
   SilentRunning,
 } from '../src/sim/components.ts';
 import {
+  MAPS,
+  MISSION_MAPS,
   VENTFRONT_DIVIDE,
   mapById,
   missionMapById,
@@ -172,7 +175,7 @@ describe('floor-following', () => {
     assert.equal(DepthOrder.follow[eid], 1);
   });
 
-  it('follows the ground down as a dive — loud, and never silently', () => {
+  it('follows the ground down as a dive — loud, whatever the posture', () => {
     const m = match(1000);
     const eid = seat(m, 300);
     onTheGround(m, eid, 1000);
@@ -185,9 +188,35 @@ describe('floor-following', () => {
     m.world.terrain.fillGround(0, 0, MAP_M, MAP_M, { floorM: 1600 });
     advance(m, 2);
     assert.equal(DepthOrder.descending[eid], 1, 'mid-dive, and the flag says so');
-    assert.equal(SilentRunning.active[eid], 0, 'a follow dive breaks silence like any dive');
+    assert.equal(Acoustic.sig[eid], DEPTH.DESCENT_SIG, 'as loud as any dive');
+    // Asked for since the order, so the newer instruction, and no order made this dive (#2573).
+    assert.equal(SilentRunning.active[eid], 1, 'and the silence it was told to keep is kept');
     advance(m, 18);
     assert.ok(Math.abs(Position.depth[eid]! - (1600 - FOLLOW_FLOOR.CLEARANCE_M)) <= EPS);
+  });
+
+  it('keeps a silence asked for on the way down, for when the dive ends (#2573)', () => {
+    // A dive that was ordered breaks the silence once, as it is given. One that followed the
+    // floor broke it on every tick, so asking for it back on the way down did nothing, unsaid.
+    for (const [how, dive] of [
+      ['ordered', (m: Match, eid: number) => m.orderDepth(0, eid, 970)],
+      ['following the floor', (m: Match, eid: number) => onTheGround(m, eid, 1000)],
+    ] as const) {
+      const m = match(1000);
+      const eid = seat(m, 300);
+      m.setSilentRunning(0, eid, true);
+      dive(m, eid);
+      advance(m, 5);
+      assert.equal(SilentRunning.active[eid], 0, `${how}: a dive breaks the silence it finds`);
+      m.setSilentRunning(0, eid, true);
+      advance(m, 5);
+      assert.equal(DepthOrder.descending[eid], 1, `${how}: the premise: still on its way down`);
+      assert.equal(Acoustic.sig[eid], DEPTH.DESCENT_SIG, `${how}: and as loud as any dive`);
+      advance(m, 10);
+      assert.equal(DepthOrder.descending[eid], 0, `${how}: the premise: down`);
+      assert.equal(SilentRunning.active[eid], 1, `${how}: the press was dropped`);
+      assert.ok(Acoustic.sig[eid]! < 10, `${how}: at SIG ${Acoustic.sig[eid]}`);
+    }
   });
 
   it('rides the ground back up, at the ascent rate', () => {
@@ -922,6 +951,132 @@ describe('a silent hull keeps its silence on a way that asks no dive of it (#238
     let t = 0;
     for (; t < 100 && MoveOrder.active[eid]; t++) advance(m, 1);
     assert.ok(t < 45, `it went round the bank, in ${t} s`);
+  });
+});
+
+/**
+ * docs/systems-depth.md §2: an order that dives a hull ends the silence it was in, and one
+ * asked for since is newer. One click over terraced ground is a dive at every drop, and each
+ * of them ended the silence again, unsaid: *Exposure*'s survey landed quiet on its first
+ * terrace and went to SIG 72 at the next (#2573).
+ */
+describe('a silence asked for since the order holds through every dive it makes (#2573)', () => {
+  const crew = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate } as const;
+
+  it('on every map, whenever on the way it is asked for, and buys no quiet by it', () => {
+    let broken = 0;
+    let after = 0;
+    for (const map of [...MAPS, ...MISSION_MAPS]) {
+      const rng = new Rng(2573);
+      const terrain = terrainFor(map);
+      const spot = (deeperThan: number): [number, number] | null => {
+        for (let i = 0; i < 200; i++) {
+          const x = 200 + rng.next() * (terrain.widthM - 400);
+          const y = 200 + rng.next() * (terrain.heightM - 400);
+          const floor = terrain.floorAt(x, y);
+          const wet = terrain.ceilingAt(x, y) < floor - 100 && floor <= DEPTH.MAX_M;
+          if (wet && floor > deeperThan) return [x, y];
+        }
+        return null;
+      };
+      for (let n = 0; n < 5; n++) {
+        const from = spot(0)!;
+        const to = spot(terrain.floorAt(...from) + 60);
+        if (to === null) continue;
+        const m = new Match(map, { fauna: false, seed: 9 });
+        const depth = terrain.floorAt(...from) - FOLLOW_FLOOR.CLEARANCE_M;
+        const eid = spawnUnit(m.world, { ...crew, x: from[0], y: from[1], depth });
+        m.setSilentRunning(0, eid, true);
+        m.orderMove(0, eid, ...to, false, terrain.floorAt(...to));
+        const pressAt = Math.round(rng.next() * 20 * SIM.TICK_HZ);
+        let pressed = false;
+        let wasDiving = false;
+        for (let t = 0; t < 90 * SIM.TICK_HZ && MoveOrder.active[eid] === 1; t++) {
+          if (t === pressAt) {
+            m.setSilentRunning(0, eid, true);
+            pressed = true;
+          }
+          m.update(STEP_MS);
+          const diving = DepthOrder.descending[eid] === 1;
+          const at: string = `${map.id}, from ${from} to ${to}, pressed at tick ${pressAt}, tick ${t}`;
+          if (diving && !wasDiving && !pressed) {
+            assert.equal(SilentRunning.active[eid], 0, `a dive ends the silence it finds: ${at}`);
+            broken++;
+          }
+          if (diving && !wasDiving && pressed) after++;
+          if (diving) assert.ok(Acoustic.sig[eid]! >= DEPTH.DESCENT_SIG, `loud as any: ${at}`);
+          if (pressed) assert.equal(SilentRunning.active[eid], 1, `the press was dropped: ${at}`);
+          wasDiving = diving;
+        }
+      }
+    }
+    assert.ok(broken > 20 && after > 20, `the premise: ${broken} dives before, ${after} since`);
+  });
+
+  /** Steps of 250 m going down to the east, a scout of the Directorate's silent on the first. */
+  function terraces(): { m: Match; eid: number } {
+    const terrain = new Terrain(4000, 4000, 250, { floorM: 1800 });
+    terrain.fillGround(0, 0, 1000, 4000, { floorM: 900 });
+    terrain.fillGround(1000, 0, 500, 4000, { floorM: 1200 });
+    terrain.fillGround(1500, 0, 1000, 4000, { floorM: 1500 });
+    const m = plainMatch(terrain);
+    const eid = spawnUnit(m.world, { ...crew, x: 800, y: 1000, depth: 870 });
+    m.setSilentRunning(0, eid, true);
+    return { m, eid };
+  }
+  const passing = (m: Match, eid: number, x: number): void => {
+    for (let t = 0; t < 60 * SIM.TICK_HZ && Position.x[eid]! < x; t++) m.update(STEP_MS);
+    assert.ok(Position.x[eid]! >= x, `the premise: past ${x} m, not at ${Position.x[eid]}`);
+  };
+
+  it('but a newer order that dives ends it, as its first dive begins', () => {
+    const { m, eid } = terraces();
+    m.orderMove(0, eid, 1400, 1000, false, 1200);
+    m.setSilentRunning(0, eid, true);
+    passing(m, eid, 1350);
+    assert.equal(SilentRunning.active[eid], 1, 'the premise: kept down the first step');
+    m.orderMove(0, eid, 3000, 1000, false, 1800);
+    passing(m, eid, 1700);
+    assert.equal(SilentRunning.active[eid], 0);
+  });
+
+  it('and holds through the legs queued before it, and not through one queued after', () => {
+    for (const [asked, kept] of [
+      ['after both', 1],
+      ['between them', 0],
+    ] as const) {
+      const { m, eid } = terraces();
+      m.orderMove(0, eid, 1250, 1000, false, 1200);
+      if (asked === 'between them') m.setSilentRunning(0, eid, true);
+      m.orderMove(0, eid, 3000, 1000, true, 1800);
+      if (asked === 'after both') m.setSilentRunning(0, eid, true);
+      passing(m, eid, 1200);
+      assert.equal(SilentRunning.active[eid], 1, `${asked}: down the first leg`);
+      passing(m, eid, 2700);
+      assert.equal(SilentRunning.active[eid], kept, `${asked}: down the second`);
+    }
+  });
+
+  it('and holds on the way to a carrier that goes deeper than the hull', () => {
+    const m = match(2000);
+    const own = { slot: 0, faction: Faction.Bathyarch } as const;
+    const carrier = spawnUnit(m.world, {
+      ...own,
+      kind: UnitKind.Freighter,
+      x: 2600,
+      y: 4000,
+      depth: 500,
+    });
+    const eid = seat(m, 300);
+    m.setSilentRunning(0, eid, true);
+    m.orderEmbark(0, eid, carrier);
+    advance(m, 1);
+    assert.equal(SilentRunning.active[eid], 0, 'the dive to it ends the silence it finds');
+    m.setSilentRunning(0, eid, true);
+    m.orderDepth(0, carrier, 900);
+    advance(m, 10);
+    assert.ok(Position.depth[eid]! > 560, 'the premise: it is sent deeper after it');
+    assert.equal(SilentRunning.active[eid], 1, 'and each new depth of the carrier did it again');
   });
 });
 

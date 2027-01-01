@@ -598,11 +598,12 @@ export const LEDGER_BAFFLE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Order the plant Harvester and an escort within 450 m to the Deep Yard together, before the plant fails at T+20:00.',
+        'Behind your escorts, bring the plant Harvester to the north station with one of them within 450 m, then on to the Deep Yard by T+20:00.',
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'Bring your Cruiser and both Corvettes to the Deep Yard as well.',
+      gloss:
+        'Send your Cruiser and both Corvettes by ENGAGE, a station at a time (a plain move never fires back), to the Deep Yard before the plant, which ends the mission.',
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -650,7 +651,7 @@ export const LEDGER_EXPOSURE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Take your Corvettes near the worked ground until 4 of its 6 sounds show in your contact log with a bearing.',
+        'Dive your Corvettes near the worked ground (a dive is loud), then run them silent until 4 of its 6 sounds show in your contact log with a bearing.',
     },
     {
       gloss:
@@ -696,16 +697,16 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
   lengthBandS: [960, 1080],
   orders: [
     {
-      gloss: 'Hold the casting Harvester in the casting yard for 90 s to pour the casting.',
+      gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
       weight: ObjectiveWeight.Optional,
     },
     {
       gloss:
-        'Carry the casting to the root aperture; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture.',
     },
     {
       gloss:
-        "Or carry it to Sector Vayle's frame instead: there is one casting, so only one of the two can be sealed.",
+        "Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
     },
   ],
   /**
@@ -738,16 +739,17 @@ export const LEDGER_PROSPECT_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Each Corvette reads the faces of the terraces on its side: within 400 m, facing the face, 20 s out of Silent Running; any 4 faces prove the field.',
+        'Hold West reader and East reader in the face rings on their own side of the terraces, bow on the face and Silent Running off, 20 s each; any 4 prove the field.',
     },
     {
       gloss:
-        'Have 3 of your 4 hulls back in the staging, at the north edge, when the mission closes at T+22:00.',
+        'Once 4 faces are read, bring 3 of your 4 hulls back to the staging, at the north edge, which ends the mission; T+22:00 ends it wherever they are.',
       form: ObjectiveForm.Close,
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'How long your column has been classified; keep it under 60 s.',
+      gloss:
+        'How long your column has been classified; keep it under 60 s by running silent, because the Cruiser is classified where it lies.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
@@ -788,7 +790,7 @@ export const LEDGER_ITEM_NINE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Your choice: if your hulls are classified for 2 s in all, by pinging or by moving loudly, Item Nine is read into the open record.',
+        'Your choice until T+12:30: 2 s classified in all, by pinging or by moving loudly, reads Item Nine into the open record; otherwise it stays sealed.',
       form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
@@ -2271,6 +2273,12 @@ export interface MovementHold {
   /** The hull, by the id the player's own snapshot reports it under. */
   unitId: number;
   reason: MovementHoldReason;
+  /**
+   * The hull was on its way when the hold took it, and goes on by itself when
+   * the hold ends (docs/ui-ux.md §10.5, #2568). Absent when it has no route to
+   * go back to: an order given during a hold is refused and never queued.
+   */
+  resumes?: true;
 }
 
 /**
@@ -2307,6 +2315,13 @@ export interface MissionMarker {
   x: number;
   y: number;
   radiusM: number;
+  /**
+   * The one own hull that holds a tone here, on a place the mission still wants sounded
+   * (docs/ui-ux.md §10.5, #2581), and how deep the place lies where its reach is measured
+   * through the water. Gone with the marker once the tone is held. Absent on every other
+   * marker, which is for any hull the player sends.
+   */
+  taker?: { unitId: number; depthM?: number };
 }
 
 /** The player's own muster. No audit verdict crosses with the watch. */
