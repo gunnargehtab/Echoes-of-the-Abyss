@@ -14,9 +14,9 @@
  *     speculative torpedo genuinely misses and the ping-or-shoot decision is
  *     real rather than decorative.
  *
- * Guns are deliberately untouched by any of this: their range sits inside the
- * distance at which a hull is audible, so "in range implies heard" and a tier
- * gate on them would tax the baseline weapon for nothing.
+ * Guns are deliberately untouched by any of this: a gun fires on what is in its
+ * range, heard or not (§4, #2505). Most hulls are heard from farther off than
+ * that, and the one that is not is shot all the same.
  *
  * An attack *order* is not a gun in range, though: it sends a hull after a
  * contact, and the table holds it as it holds a launch (#1247). No order below
@@ -26,9 +26,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   BEARING_BLUR_FRACTION,
+  Biome,
   MOVEMENT,
   Faction,
+  PROPAGATION_FACTOR,
   ResolutionTier,
+  SILENT_RUNNING,
   SIM,
   UnitKind,
   maxAudibleRangeM,
@@ -326,19 +329,6 @@ describe('firing solutions', () => {
   });
 
   it('leaves guns tier-agnostic, as §4 requires', () => {
-    // A gun's range sits inside the distance at which a hull is audible, so a
-    // tier gate here would tax the baseline weapon to no purpose. This asserts
-    // the *arithmetic* that licence rests on rather than the code path: if a
-    // future roster gave something a gun that outranged its own ears, §4 would
-    // need rewriting before combat.ts did.
-    for (const kind of [UnitKind.LightScout, UnitKind.Corvette, UnitKind.Cruiser]) {
-      const stats = statsFor(kind);
-      assert.ok(
-        stats.attackRangeM > 0,
-        `${stats.name} should be armed for this check to mean anything`
-      );
-    }
-
     const match = openWaterMatch();
     spawnUnit(match.world, {
       kind: UnitKind.Corvette,
@@ -360,6 +350,61 @@ describe('firing solutions', () => {
     assert.ok(
       Health.hp[prey]! < statsFor(UnitKind.Corvette).maxHp,
       'a gun in range fires without asking the Echo Layer for permission'
+    );
+  });
+
+  it('shoots a silent hull in range that nobody has heard, and nothing out of range', () => {
+    // §4's own example: in a Thermal Vein a Corvette hears a silent Light Scout
+    // from 440 m and shoots it from 550. Every pass is read, so "unheard" is
+    // what the slot was told for as long as the hull lived, and not a guess.
+    const gun = statsFor(UnitKind.Corvette);
+    const scout = statsFor(UnitKind.LightScout);
+    const silentSig =
+      SILENT_RUNNING.SIG_MIN +
+      ((SILENT_RUNNING.SIG_MAX - SILENT_RUNNING.SIG_MIN) * scout.sigIdle) / 60;
+    const heardM = maxAudibleRangeM(silentSig, PROPAGATION_FACTOR[Biome.ThermalVein], gun.hyd);
+    assert.equal(Math.round(heardM), 440, "§4's figure");
+    assert.equal(gun.attackRangeM, 550, "§4's figure");
+
+    const shotFrom = (rangeM: number): { hurt: boolean; heard: boolean } => {
+      const match = openWaterMatch();
+      match.world.terrain.fillRect(0, 0, 16000, 16000, Biome.ThermalVein);
+      const shooter = spawnUnit(match.world, {
+        kind: UnitKind.Corvette,
+        slot: 0,
+        faction: Faction.Bathyarch,
+        x: 5000,
+        y: 8000,
+      });
+      const prey = spawnUnit(match.world, {
+        kind: UnitKind.LightScout,
+        slot: 1,
+        faction: Faction.Pelagia,
+        x: 5000 + rangeM,
+        y: 8000,
+      });
+      // One depth, so the range on the map is the range the gun measures.
+      Position.depth[shooter] = Position.depth[prey]!;
+      match.setSilentRunning(1, prey, true);
+      let heard = false;
+      let passes = 0;
+      for (let i = 0; i < SIM.TICK_HZ && Health.hp[prey]! > 0; i++) {
+        const view = match.update(STEP_MS)?.get(0);
+        if (view === undefined) continue;
+        passes++;
+        if (view.contacts.length > 0) heard = true;
+      }
+      assert.ok(passes > 0, 'no Echo pass ran, so nothing could have been heard');
+      return { hurt: Health.hp[prey]! < scout.maxHp, heard };
+    };
+
+    const between = (heardM + gun.attackRangeM) / 2;
+    assert.deepEqual(shotFrom(between), { hurt: true, heard: false }, 'shot and never heard');
+    assert.deepEqual(shotFrom(heardM - 40), { hurt: true, heard: true }, 'nearer, it is heard');
+    assert.deepEqual(
+      shotFrom(gun.attackRangeM + 20),
+      { hurt: false, heard: false },
+      'past the gun it is neither'
     );
   });
 

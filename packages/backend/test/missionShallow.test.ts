@@ -33,6 +33,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { hasComponent } from 'bitecs';
 
 import {
   DEPTH_BANDS,
@@ -72,6 +73,7 @@ import {
   type MissionDefinition,
 } from '../src/sim/missions/index.ts';
 import { Match } from '../src/sim/match.ts';
+import { Health, Owner, Position, SilentRunning, Unit } from '../src/sim/components.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { createSimWorld } from '../src/sim/world.ts';
 
@@ -477,8 +479,7 @@ describe('what is heard — docs/mission-shallow.md §7', () => {
   it('prints the distance on the sixth row, and it is inside a gun', () => {
     // §7: "The mission never says not to. It prints the distance." A Chorister
     // standing directly beneath `marr-row-six` reads it at Bearing and stands
-    // 351 m from the western turret, at Classification, inside a 700 m gun
-    // that fires at Tier 2 or better.
+    // 351 m from the western turret, at Classification, inside a 700 m gun.
     const row = emitter('marr-row-six');
     const under: Point = { x: row.x, y: 1850 };
     assert.equal(to2(ratio(row.sig, row, under, CHORISTER.hyd)), 1.62);
@@ -503,6 +504,47 @@ describe('what is heard — docs/mission-shallow.md §7', () => {
     assert.equal(Math.round(rangeM(hull, corvette)), 886);
     assert.equal(to2(terrain.pathPropagation(hull.x, hull.y, corvette.x, corvette.y)), 0.59);
     assert.equal(to2(ratio(silentSig(CHORISTER.sigIdle), hull, corvette, CORVETTE.hyd)), 0.53);
+  });
+
+  it('shoots a hull in the under-run that nobody hears, once it is in the Cruiser’s reach', () => {
+    // §7: "unheard is not out of reach" (#2505). Played rather than derived:
+    // the silent Chorister is stood on each point and the concern's own record
+    // of it is read on every tick it lives.
+    const stoodAt = (at: Point): { shot: boolean; heard: boolean } => {
+      const match = new Match(missionMapById(ATTENDING_SHALLOW.mapId)!, {
+        mission: ATTENDING_SHALLOW,
+        fauna: false,
+        seed: 5,
+      });
+      match.addPlayer(PLAYER, Faction.Directorate);
+      // Past the first mission pass, which is what puts the column to silence.
+      for (let i = 0; i < SIM.TICK_HZ; i++) match.update(STEP_MS);
+      let hull = 0;
+      for (let eid = 0; eid <= match.world.maxEid && hull === 0; eid++) {
+        if (!hasComponent(match.world, Unit, eid) || Owner.slot[eid] !== PLAYER) continue;
+        if (Unit.kind[eid] === UnitKind.Chorister) hull = eid;
+      }
+      assert.equal(SilentRunning.active[hull], 1, '§9: seated silent');
+      Position.x[hull] = at.x;
+      Position.y[hull] = at.y;
+      Position.depth[hull] = terrain.floorAt(at.x, at.y);
+      const whole = Health.hp[hull]!;
+      let heard = false;
+      for (let i = 0; i < 10 * SIM.TICK_HZ && Health.hp[hull]! > 0; i++) {
+        match.update(STEP_MS);
+        if (match.echo.tierFor(concern.slot, hull) > ResolutionTier.Silent) heard = true;
+      }
+      // The shallows' bleed is under a fifth of a hull; the gun takes all of it.
+      return { shot: Health.hp[hull]! < whole / 2, heard };
+    };
+    const reach = (at: Point): number =>
+      Math.hypot(at.x - 2400, at.y - 1500, terrain.floorAt(at.x, at.y) - 400);
+    const north: Point = { x: 2250, y: 2300 };
+    const route: Point = { x: 2250, y: 2400 };
+    assert.equal(Math.round(reach(north)), 843, '§7');
+    assert.ok(reach(route) > CRUISER.attackRangeM && CRUISER.attackRangeM === 900, '§7');
+    assert.deepEqual(stoodAt(north), { shot: true, heard: false }, 'in reach, and unheard');
+    assert.deepEqual(stoodAt(route), { shot: false, heard: false }, 'the route itself is clear');
   });
 
   it('measures §7’s strip table to the nearer of the closure’s two Corvettes', () => {

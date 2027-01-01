@@ -202,8 +202,7 @@ figures are [Aptitude](mission-aptitude.md) §4's, unchanged and not restated: a
 HYD 65 in PF 0.70 water a Knight Corvette is classified at **1,414 m bow-on, 734 m beam-on, 335 m
 stern-on**, and a sounding at 80 at 2,726 / 1,414 / 646. Then the sentence that makes this mission
 different from mission 1: **auto-fire does not consult a tier.** A gun takes the nearest live hostile
-inside its range on [systems-combat.md](systems-combat.md)'s own licence — weapon ranges sit inside
-the distance at which a combat hull is audible, so *in range implies heard* — and a Knight Corvette
+inside its range, heard or not ([systems-combat.md](systems-combat.md) §4), and a Knight Corvette
 500 m from a cutter is shot at whether it is bow-on or stern-on. **The doctrine decides whether the
 concern files you**, the tolerance and Bramm at thirty seconds, and nothing else. A player arriving
 from [Aptitude](mission-aptitude.md) with the flank as a habit learns that a habit is not a shield.
@@ -905,7 +904,7 @@ the propagation model. A tenth reads *Not written*, and it is [units.md](units.m
 - **[habitats.md](habitats.md)** — §5, the Conclave, the count, and what standing is architecturally; the room this map deliberately does not hold
 - **[factions.md](factions.md)** — the Order that cannot grow, and the concern that cannot make or buy crystal
 - **[systems-echo.md](systems-echo.md)** — §4, the tiers §4's table is read off; §5, the ping the party still carries and what it costs at an interval; §6, Silent Running; §7, the mark a cored formation leaves; §8, the quartered circle
-- **[systems-combat.md](systems-combat.md)** — §4, "in range implies heard" and the three dimensions a gun measures in, which is why facing does not save a hull here and why 250 m of water does; §5, the ordnance figures the torpedo lock is priced against
+- **[systems-combat.md](systems-combat.md)** — §4, a gun that fires heard or not and the three dimensions a gun measures in, which is why facing does not save a hull here and why 250 m of water does; §5, the ordnance figures the torpedo lock is priced against
 - **[units.md](units.md)** — the Sounding Spire's 30 idle and its 600 m grant, and the Clarion this party does not yet fly
 - **[world-map.md](world-map.md)** — the Resonance Fields, the nine houses, and the Third at 1,450 m
 - **[culture.md](culture.md)** — §3, the register and the rest that is not an absence; §4, the names; §5, the interval a name resolves to

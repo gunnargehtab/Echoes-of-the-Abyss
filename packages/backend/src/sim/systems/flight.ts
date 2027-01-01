@@ -101,10 +101,10 @@ export function forgetCraft(world: SimWorld, eid: number): void {
  * Is this enemy something a deck should open for?
  *
  * The same filters `combatSystem`'s auto-acquire applies, and for the same
- * reason: a mine sits at SIG 2 and a shoal at SIG 4, so a carrier that
- * launched at one would be reacting to something nobody could have heard. What
- * is left — hulls, structures, and the creatures that commit — is what §15's
- * "a live enemy within the tether" means.
+ * reasons: a mine is its enemy's to listen for or to ping, and a shoal is a
+ * tell that guns are not to spend unasked. What is left — hulls, structures, and
+ * the creatures that commit — is what §15's "a live enemy within the tether"
+ * means.
  */
 function worthLaunchingAt(world: SimWorld, eid: number): boolean {
   if (hasComponent(world, Ordnance, eid)) return false;

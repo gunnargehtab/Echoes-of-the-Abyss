@@ -1646,7 +1646,7 @@ export const UNIT_STATS: Record<UnitKind, UnitStats> = {
   [UnitKind.Derrick]: {
     kind: UnitKind.Derrick,
     name: 'Derrick',
-    role: 'Heavy 700 m gun that fires at the loudest enemy it hears.',
+    role: 'Heavy 700 m gun that fires at the loudest enemy in range.',
     /**
      * SPEC — docs/units.md, "The mid-tier". Under the Klaxon's line at rest
      * and over it the moment the drive turns, which is the figure that is a

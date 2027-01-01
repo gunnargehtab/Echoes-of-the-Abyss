@@ -1068,7 +1068,7 @@ general rule (systems-combat.md §11.5).
 
 Derrick (Foundry)
 
-- Role: The gun that aims by ear. One heavy shell a cycle, at the loudest thing it can hear
+- Role: The gun that aims by ear. One heavy shell a cycle, at the loudest enemy in its range
   rather than the nearest — the Klaxon's answer to a fight whose shape it cannot see
 - SIG: **58 / 66 / +30** — under the Klaxon's line at rest and over it the moment the drive
   turns. That is the one figure here that is a decision: this hull buys
@@ -1370,7 +1370,7 @@ its line is here so that every hull has one.
 | Caisson | Tough line warship, as loud stopped as moving. |
 | Reed | Fast, quiet line warship with a 420 m gun. |
 | Bower | After 30 s stopped, grows a 175 m cloud that hides and deafens all inside. |
-| Derrick | Heavy 700 m gun that fires at the loudest enemy it hears. |
+| Derrick | Heavy 700 m gun that fires at the loudest enemy in range. |
 | Responsory | Gun that deals 1.5× damage to targets louder than SIG 60. |
 | Gantry | Carrier: launches 2 loud Spark craft. |
 | Rootstock | Carrier: launches 4 near-silent Runner craft. |
