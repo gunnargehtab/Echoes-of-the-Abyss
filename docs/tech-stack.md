@@ -558,7 +558,8 @@ A dropped client keeps its seat for `LIFECYCLE.RECONNECT_GRACE_S` (90 s) through
 `allowReconnection()`. The slot, the faction and every entity survive. The client persists
 its reconnection token in `sessionStorage`, so a **page reload** resumes the match too —
 per-tab and dying with the tab is exactly the right lifetime for a bearer credential to one
-seat in one match. That is a match under way. In the ready room and at a result there is no fleet
+seat in one match. The server issues a new token with every reconnection, so the client
+persists that one each time its signal is found (#2537). That is a match under way. In the ready room and at a result there is no fleet
 to hold a seat for, so a client that drops there has left, and its slot is free at once
 (`MatchRoom.onDrop`).
 

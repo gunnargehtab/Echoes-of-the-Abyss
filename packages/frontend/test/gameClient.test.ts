@@ -836,6 +836,48 @@ describe('the match client: what the room says', () => {
     assert.equal(room.state.watchers('mapId'), 1, 'one field, one listener');
   });
 
+  it('parks the token the room will honour, each time a lost signal is found (#2537)', async () => {
+    const { room } = await connected({});
+    for (const loss of ['first', 'second']) {
+      const spent = room.reconnectionToken;
+      room.drop();
+      room.reconnect();
+      await Promise.resolve();
+      assert.notEqual(room.reconnectionToken, spent, 'the room issued a new one');
+
+      // The reload: a fresh page's client, with only the tab's storage to go on.
+      const reloaded = await connected({});
+      assert.equal(
+        reloaded.net.callOf('reconnect')?.target,
+        room.reconnectionToken,
+        `after the ${loss} loss the reload asks for the seat by its live token`
+      );
+      // That client parked its own stub room's token. Put back the live one.
+      window.sessionStorage.setItem('echoes.reconnection', room.reconnectionToken);
+    }
+  });
+
+  it('parks no token for a player who leaves as the signal is found', async () => {
+    const room = new StubRoom();
+    const { handlers } = recordingHandlers();
+    let found = false;
+    const client = clientOver(
+      {
+        ...handlers,
+        onStatus: (status) => {
+          if (found && status === 'connected') client.disconnect();
+        },
+      },
+      new StubClient(room)
+    );
+    await client.connect({});
+    found = true;
+    room.drop();
+    room.reconnect();
+    await Promise.resolve();
+    assert.equal(hasStoredSession(), false, 'a seat left on purpose is not offered again');
+  });
+
   it('reports a room error as a readable status', async () => {
     const { room, log } = await connected({});
     room.raiseError(4212, 'room is locked');
