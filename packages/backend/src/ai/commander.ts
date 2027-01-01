@@ -3992,9 +3992,9 @@ export class AiCommander implements AiPlayer {
    * on its own clock before it could land (#971).
    *
    * One target at a time, and it is the nearest enemy *structure* this
-   * commander has classified. Classification is required where a plain gun
-   * needs only a bearing (§7): a Tier-2 smudge might be a hull, and a siege
-   * hull that walked 200 m onto a Corvette would die there for nothing.
+   * commander has classified. Classification is required where an ordinary
+   * attack order needs only a bearing (§7): a Tier-2 ghost might be a hull, and
+   * a siege hull that walked 200 m onto a Corvette would die there for nothing.
    */
   private commandSiege(snapshot: EchoSnapshot, army: readonly OwnUnit[], out: AiCommand[]): void {
     const kind = OWN_SIEGE[this.briefing.faction];

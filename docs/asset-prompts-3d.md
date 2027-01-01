@@ -4780,7 +4780,7 @@ The two hulls of [units.md](units.md) "The mid-tier" (wave 7 of
 [roster-plan.md](roster-plan.md), #531): the step between the line hull and the rung's, for
 the two navies that had been naming a common Cruiser for it and never building one. What
 these silhouettes have to say at RTS distance is **what the hull listens with**, because for
-the first time in the roster the gun is aimed by hearing rather than by range — the Derrick
+the first time in the roster the gun is aimed by loudness rather than by range — the Derrick
 picks the loudest thing in its reach and the Responsory is paid by how loud that thing is. So
 both carry a visible listening organ that no other gun hull has, and it is the biggest thing
 on each: on the Derrick a frame of plated girders, industrial, standing out to both beams as
