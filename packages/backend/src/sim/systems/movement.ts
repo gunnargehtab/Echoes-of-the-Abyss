@@ -505,7 +505,7 @@ function goRoundWorks(
           packedM: packAtPlace(world, eid),
           doneM: toPlace ? doneFromM(world, eid) : 0,
           stuck,
-          roomTo: roomTo(world, eid, plan),
+          givenRoom: givenRoom(world, eid, plan),
         },
         detour
       )
@@ -591,15 +591,13 @@ function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
 }
 
 /**
- * How many of the places `ahead` of a hull those in its way make room for it to get to. None where
- * its route does not lead to its order at the depth it is at: at the foot of a shelf that it had to
- * climb to, one pushed two that were parked there aside, and waited (#2547). But under a roof that
- * stops its climb it has to come out first, as far as that route leads.
+ * Whether those at rest in a hull's way make room for it. Not where its route does not lead to its
+ * order at the depth it is at: at the foot of a shelf that it had to climb to, one pushed two that
+ * were parked there aside, and waited (#2547). But under a roof that stops its climb it has to come
+ * out first, as far as that route leads.
  */
-function roomTo(world: SimWorld, eid: number, plan: PathPlan): number {
-  if (!plan.exhausted) return ahead.length / 2;
-  const stopped = plan.risesToM < Infinity && isSettled(world, eid, plan);
-  return stopped ? (plan.waypoints.length >> 1) - plan.index : 0;
+function givenRoom(world: SimWorld, eid: number, plan: PathPlan): boolean {
+  return !plan.exhausted || (plan.risesToM < Infinity && isSettled(world, eid, plan));
 }
 
 /** How long a hull's route is from where it is, past the turns ahead to its order, metres. */

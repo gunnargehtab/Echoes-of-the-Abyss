@@ -88,11 +88,8 @@ export interface Seeker {
   doneM: number;
   /** Whether it has asked for a way from about here again and again, and has not got on it yet. */
   stuck: boolean;
-  /**
-   * How many of the places along that route those at rest make room for it to get to, or 0 where
-   * it would get no farther on its way for that.
-   */
-  roomTo: number;
+  /** Whether those at rest make room for it, where they alone shut it in or out. */
+  givenRoom: boolean;
 }
 
 export class Detour {
@@ -117,7 +114,7 @@ export class Detour {
   private originX = 0;
   private originY = 0;
   private fineM = 0;
-  /** Whether the last place in sight of those others make room to get to is shut off (`wayOn`). */
+  /** Whether the last place in sight of the hull's route is shut off (`wayOn`). */
   private endShut = false;
 
   /**
@@ -202,7 +199,7 @@ export class Detour {
       }
     }
     // Shut in or shut out by hulls alone, it leads on through them, and they make room (#2547).
-    if (goal === null && hulls.length > 0 && hull.roomTo > 0) {
+    if (goal === null && hulls.length > 0 && hull.givenRoom) {
       inWay = works;
       way = 'through';
       this.reach(terrain, inWay, hull, LAIN_ON);
@@ -248,7 +245,7 @@ export class Detour {
    * The farthest place along its route that a hull can get to (`reach`), or null where it can get
    * to none that is far enough on (`Seeker.pastM`). Where that is out of the search's sight, one
    * before it will do: no way there could ever be found. Whether it cannot get to the last place in
-   * sight that others make room for (`Seeker.roomTo`) goes into `endShut`.
+   * sight goes into `endShut`.
    */
   private wayOn(terrain: Terrain, inWay: Footprints, hull: Seeker): Goal | null {
     const { x: px, y: py, depthM, route } = hull;
@@ -275,7 +272,7 @@ export class Detour {
         // What a building covers says nothing of the way past that.
         const covers = shut && this.open[cell] === SHUT && terrain.admits(x, y, depthM);
         const covered = covers || hits(inWay, x, y);
-        if (!covered && i < 2 * hull.roomTo) this.endShut = shut;
+        if (!covered) this.endShut = shut;
         if (shut || covered) continue;
         // To its end a way may lead however near that is.
         const end = i + 2 === route.length && k === samples;

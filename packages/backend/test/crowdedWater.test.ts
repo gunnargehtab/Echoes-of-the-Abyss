@@ -35,7 +35,6 @@ import {
   Health,
   MoveOrder,
   Position,
-  Unit,
   Weapon,
 } from '../src/sim/components.ts';
 
@@ -372,6 +371,27 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     climb(UnitKind.Freighter, [[4700, 4150]], [4700, 3600], [4500, 4300]);
   });
 
+  it('nor for one whose climb takes it past them', () => {
+    // Between shelves and a turret, with a Harvester in the one way out.
+    const match = water((terrain) => {
+      for (const [x, y] of [
+        [5250, 4750],
+        [6000, 5000],
+        [6250, 5250],
+      ] as const) {
+        terrain.fillGround(x, y, 250, 250, { floorM: 700 });
+      }
+    });
+    work(match, OWN, StructureKind.SentinelTurret, [6041, 5335]);
+    const parked = hull(match, OWN, [UnitKind.Harvester, 6215, 5410], 1770);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 6202, 5254], 933);
+    match.orderMove(0, eid, 5284, 4983, false, 255, 0, true);
+    assert.ok(untilEnded(match, [eid], 60) < 60, 'still under way after a minute');
+    assert.ok(offM(eid, [5284, 4983]) < 10, `${offM(eid, [5284, 4983]).toFixed(0)} m short`);
+    const movedM = offM(parked, [6215, 5410]);
+    assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+  });
+
   it('but out from under a roof that stops its climb', () => {
     const match = water((terrain) => {
       terrain.fillGround(2000, 2000, 1500, 1500, { floorM: 1800, ceilingM: 900 });
@@ -439,39 +459,49 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     advance(match, 60);
     assert.ok(hasComponent(match.world, Carried, eid), 'it never got aboard');
 
-    // A Bulwark cannot board one at all (#2498), and took it along 1.7 km as it tried. With a ring
-    // of others about the transport, those that it pushes aside press on that a little.
+    // One that has yet to rise to its depth lies alongside for as long, and took it along. With a
+    // ring of others about the transport, those that it pushes aside press on that a little.
     for (const [count, mostM] of [
       [0, 1],
       [6, 20],
     ] as const) {
       const other = water();
-      const transport = hull(other, OWN, [UnitKind.Freighter, 5000, 6500]);
+      const transport = hull(other, OWN, [UnitKind.Freighter, 5000, 6500], 300);
       for (const at of ring([5000, 6500], 147, count)) {
         hull(other, OWN, [UnitKind.Cruiser, ...at]);
       }
-      const bulwark = hull(other, OWN, [UnitKind.Bulwark, 4600, 6500]);
+      const bulwark = hull(other, OWN, [UnitKind.Bulwark, 4600, 6500], 1400);
       other.orderEmbark(0, bulwark, transport);
-      advance(other, 90);
+      advance(other, 60);
+      assert.ok(!hasComponent(other.world, Carried, bulwark), 'the premise: it is not aboard yet');
       const movedM = offM(transport, [5000, 6500]);
       assert.ok(movedM < mostM, `it was pushed ${movedM.toFixed(0)} m by the hull that boards it`);
     }
   });
 
   it('nor those by a transport, where another side of it is open', () => {
+    // It has yet to rise to the depth of that, and comes alongside for it.
     const match = water();
-    const carrier = hull(match, OWN, [UnitKind.Freighter, 5000, 6500]);
+    const carrier = hull(match, OWN, [UnitKind.Freighter, 5000, 6500], 300);
     const places: Place[] = [
       [4852, 6435],
       [4852, 6570],
     ];
     const lie = places.map((at) => hull(match, OWN, [UnitKind.Cruiser, ...at]));
-    const eid = hull(match, OWN, [UnitKind.Corvette, 4300, 6500]);
+    const eid = hull(match, OWN, [UnitKind.Corvette, 4300, 6500], 900);
     match.orderEmbark(0, eid, carrier);
-    advance(match, 20);
+    advance(match, 60);
     assert.ok(hasComponent(match.world, Carried, eid), 'it is not aboard');
     const movedM = Math.max(...lie.map((it, i) => offM(it, places[i]!)));
     assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+  });
+
+  it('and two at rest that lie in one another part as fast as they did', () => {
+    const match = water();
+    const pair = [3000, 3010].map((x) => hull(match, OWN, [UnitKind.Cruiser, x, 3000]));
+    advance(match, 0.25);
+    const apartM = offM(pair[0]!, placeOf(pair[1]!));
+    assert.ok(apartM > 2 * unitRadiusM(UnitKind.Cruiser) - 1, `${apartM.toFixed(0)} m apart`);
   });
 
   it('but one that sets out from inside another draws clear at its ease, and moves nobody', () => {
@@ -556,36 +586,33 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
   }
 
   it('and it stops no sooner beside its place for one of an enemy’s that lies there', () => {
-    // Its own lie on the place too. Theirs is on the far side, and one of the two runs into it.
-    const lastS = 60;
-    const lies: Place = [2622, 3460];
+    // Theirs is at the far side of the place, and neither of the two that are sent there runs into it.
+    const lies: Place = [3020, 2936];
+    const kinds = [UnitKind.LightScout, UnitKind.Corvette] as const;
     function comeIn(theirs: boolean): Place[][] {
       const match = water();
-      hull(match, OWN, [UnitKind.Harvester, 2781, 3452]);
-      hull(match, OWN, [UnitKind.Corvette, 2808, 3356]);
-      if (theirs) hull(match, THEIRS, [UnitKind.Freighter, ...lies]);
+      if (theirs) hull(match, THEIRS, [UnitKind.LightScout, ...lies]);
       const sent = [
-        hull(match, OWN, [UnitKind.Corvette, 3970, 3393]),
-        hull(match, OWN, [UnitKind.Freighter, 3831, 3374]),
+        hull(match, OWN, [kinds[0], 2328, 3328]),
+        hull(match, OWN, [kinds[1], 2138, 3320]),
       ];
-      match.orderMoves(0, sent, 2764, 3414);
-      const at: Place[][] = [];
-      for (let tick = 0; tick < lastS * SIM.TICK_HZ; tick++) {
+      match.orderMoves(0, sent, 3000, 3000);
+      return Array.from({ length: 30 * SIM.TICK_HZ }, () => {
         step(match);
-        const met = sent.some((eid) => {
-          const keepM = unitRadiusM(Unit.kind[eid] as UnitKind) + unitRadiusM(UnitKind.Freighter);
-          return offM(eid, lies) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
-        });
-        if (theirs && met) break;
-        at.push(sent.map(placeOf));
-      }
-      return at;
+        return sent.map(placeOf);
+      });
     }
     const clear = comeIn(false);
-    const until = comeIn(true);
-    const bent = until.findIndex((at, i) => at.some((it, j) => `${it}` !== `${clear[i]![j]}`));
+    const hidden = comeIn(true);
+    const bent = hidden.findIndex((at, tick) => `${at}` !== `${clear[tick]}`);
     assert.equal(bent, -1, `they did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
-    assert.ok(until.length < lastS * SIM.TICK_HZ, 'the premise: they run into that one');
+    const met = hidden.some((at) => {
+      return at.some(([x, y], i) => {
+        const keepM = unitRadiusM(kinds[i]!) + unitRadiusM(UnitKind.LightScout);
+        return Math.hypot(x - lies[0], y - lies[1]) < keepM;
+      });
+    });
+    assert.ok(!met, 'the premise: neither runs into that one');
   });
 
   it('and it goes on to its next turn as before, though one of an enemy’s stands there', () => {
