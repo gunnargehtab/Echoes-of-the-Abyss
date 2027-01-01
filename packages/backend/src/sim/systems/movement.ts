@@ -129,6 +129,7 @@ function steerPoint(
       plan.waypoints.length = 0;
       if (!plan.owesHold) plan.holdDepthM = depthM;
       plan.throughDepths = false;
+      plan.climbs = false;
       plan.detour.length = 0;
       plan.noWay = 0;
       plan.leans = false;
@@ -162,8 +163,10 @@ function steerPoint(
     (plan.throughDepths ? false : !volumetric || plan.exhausted) &&
     Math.abs(depthM - plan.depthM) > MOVEMENT.ROUTE_DEPTH_TOLERANCE_M;
   // One that climbs and dives is kept to (`wayThroughDepths`): of two ways as good, a search
-  // on the beat took now the one and now the other, and the hull went nowhere.
-  const keptTo = plan !== undefined && (plan.exhausted || plan.throughDepths);
+  // on the beat took now the one and now the other, and the hull went nowhere. And so is any while
+  // the hull climbs or dives beside a turn that is shut: searched again, it led to that turn (#2547).
+  if (plan !== undefined && depthM === plan.fromDepthM) plan.climbs = false;
+  const keptTo = plan !== undefined && (plan.exhausted || plan.throughDepths || plan.climbs);
   const due = plan !== undefined && !keptTo && tick - plan.tick >= MOVEMENT.ROUTE_REVALIDATE_TICKS;
 
   // A route that climbs for itself, on volumetric ground, needs none of what follows.
@@ -237,6 +240,7 @@ function steerPoint(
         detour: [],
         endsBeside: false,
         goesOnAt: 0,
+        climbs: false,
       };
       world.paths.set(eid, plan);
     }
@@ -474,6 +478,9 @@ function goRoundWorks(
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
   // Those it has pushed onto its place make room as well: it moved them, and ended short of that.
   const mayEnd = toPlace && !clears ? besideSuits(world, eid, plan) : null;
+  // As deep as its route was found at: a metre short of its climb, or sinking back from it on the
+  // last stretch, it saw the shelf that it had climbed for as shut (#2547).
+  const routeM = world.volumetricRoutes && !plan.exhausted ? plan.depthM : depthM;
   const heldM = pastHeldM(plan, px, py);
   if (heldM === 0) [plan.heldX, plan.heldY] = [px, py];
   const way = others
@@ -484,7 +491,7 @@ function goRoundWorks(
         {
           x: px,
           y: py,
-          depthM,
+          depthM: Number.isNaN(legM) ? routeM : legM,
           route: ahead,
           toPlace,
           nextM,
@@ -511,6 +518,7 @@ function goRoundWorks(
   // As near as it gets to a turn where it climbs or dives, it goes on with that.
   if (!toPlace && (way === 'there' || way === 'none')) {
     goOnAt(plan, i);
+    plan.climbs = true;
     return;
   }
   if (way === 'there') {
@@ -534,9 +542,10 @@ function goRoundWorks(
   if (plan.noWay >= tries || (wedged && settled && way === 'none')) plan.ends = ends;
 }
 
-/** Let a hull steer at the turn `index` of its route, or past the last at its order. */
+/** Let a hull steer at the turn `index` of its route and as deep, or past the last at its order. */
 function goOnAt(plan: PathPlan, index: number): void {
   plan.index = index;
+  plan.routeDepthM = plan.depths[index] ?? NaN;
   plan.nearestM = Infinity;
 }
 

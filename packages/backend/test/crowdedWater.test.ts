@@ -1342,6 +1342,47 @@ describe('a climb or a dive goes on past a building on its way (#2547)', () => {
     const seconds = untilEnded(match, [eid], 400);
     assert.ok(seconds > 300 && seconds < 400, `it ended after ${seconds.toFixed(0)} s`);
   });
+
+  /** The crater, whose routes are searched again five times a second, with a building that hangs at 600 m. */
+  function crater(whose: typeof OWN, kind: StructureKind, [x, y]: Place): Match {
+    const match = new Match(FREE_WATER_SLICE, { fauna: false, seed: 3 });
+    const { slot, faction } = whose;
+    spawnStructure(match.world, { slot, faction, kind, x, y, prebuilt: true, depth: 600 });
+    return match;
+  }
+
+  it('and on volumetric ground too it is not sent back to that turn in mid-climb', () => {
+    const match = crater(OWN, Slipway, [3100, 2950]);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 2750, 2300], 750);
+    match.orderMove(0, eid, 2700, 3750, false, 350, 0, true);
+    assert.ok(untilEnded(match, [eid], 150) < 150, 'still under way after 150 s');
+    assert.ok(offM(eid, [2700, 3750]) < 10, `${offM(eid, [2700, 3750]).toFixed(0)} m short`);
+  });
+
+  it('but for an order that moves on it looks for a route at once, in mid-climb too', () => {
+    const match = crater(OWN, Slipway, [3100, 2950]);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 2750, 2300], 750);
+    match.orderMove(0, eid, 2700, 3750, false, 350, 0, true);
+    until(match, () => match.world.paths.get(eid)?.climbs === true);
+    advance(match, 1);
+    // As a chase does, whose target sails.
+    [MoveOrder.x[eid], MoveOrder.y[eid]] = [2000, 2300];
+    step(match);
+    const agoS = (match.world.tick - match.world.paths.get(eid)!.tick) / SIM.TICK_HZ;
+    assert.ok(agoS < 0.1, `its route is ${agoS.toFixed(1)} s old`);
+  });
+
+  it('nor held before the shelf it climbed for, as it sinks back from that by metres', () => {
+    const match = crater(THEIRS, Refinery, [2821, 1526]);
+    hull(match, OWN, [UnitKind.Corvette, 3050, 1400], 650);
+    const sent = [
+      [3150, 2100],
+      [3050, 2300],
+    ].map(([x, y]) => hull(match, OWN, [UnitKind.Cruiser, x!, y!], 650));
+    match.orderMoves(0, sent, 2750, 1250);
+    assert.ok(untilEnded(match, sent, 100) < 100, 'still under way after 100 s');
+    for (const eid of sent) assert.ok(offM(eid, [2750, 1250]) < 140, `${placeOf(eid)}`);
+  });
 });
 
 describe('a move ends whatever is in its way (#2547)', () => {

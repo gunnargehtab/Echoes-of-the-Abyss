@@ -200,6 +200,8 @@ export interface PathPlan {
   endsBeside: boolean;
   /** Which turn of its route the hull goes on to from the end of that way. */
   goesOnAt: number;
+  /** Whether it climbs or dives beside a turn that is shut, and keeps its route until that is done. */
+  climbs: boolean;
 }
 
 /** A building that a hull ran into: where and how deep it stands, its radius and its height. */
