@@ -275,14 +275,23 @@ it is allowed to select.
   repository owner; it ran `claude-opus-5-5` at high from 22 October and at medium
   from 22 September, and `claude-opus-5` before that. The roadmap sync below and the
   daily roadmap republish moved to the same pair that day, from `claude-sonnet-5-5`.
-  The two live in different places. The model is the trigger's, the one field its form
-  carries. The effort is `.claude/settings.json`'s `modelSettings`, because a trigger
-  has no effort field and a firing reads the settings from its clone of `main`. An
-  environment variable could carry it too, but nobody can diff one, so the file is the
-  only place it is set. It is keyed by model, so a trigger moved to a model without an
-  entry there drops to that model's default. That file is every session's, so an
-  interactive session here on a model it lists also starts at high, and `/effort`
-  still moves it for that session. Both are a person's settings, like the round cap.
+  The two live in different places. The model is the trigger's. The effort is
+  `.claude/settings.json`'s `modelSettings`, which a firing reads from its clone of
+  `main`. An environment variable could carry it too, but nobody can diff one. It is
+  keyed by model, so a trigger moved to a model without an entry there drops to that
+  model's default. That file is every session's, so an interactive session here on a
+  model it lists also starts at high, and `/effort` still moves it for that session.
+  Both are a person's settings, like the round cap.
+
+  **The file cannot carry `max`.** Tried on 31 December with Claude Code 2.1.358,
+  `"effortLevel": "max"` ran at `medium`, with no error. `effort: max` in a skill's
+  frontmatter did run at `max`, its subagents too, but only until the turn ended, and a
+  firing that waits on background gates starts another turn: #2569's critic ran in its
+  second. What is left is the trigger's own form, which has
+  [an effort beside the model](https://code.claude.com/docs/en/routines#create-from-the-web).
+  This file said until 1 January that it had none. Only the owner can set it there, since
+  `update_trigger` has no field for it, and nobody can diff it, so a level set there is
+  recorded here. The 00:15 firing on 1 January still ran at high.
 
   Its prompt is 54 words since 26 September (`wc -w` on the trigger's prompt): it
   names the interval, invokes `/work-issue`, says the file wins any
