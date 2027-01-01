@@ -92,7 +92,9 @@ export function sameHarvestRow(a: HarvestRow, b: HarvestRow): boolean {
  * the room, and a match of two read as one that never had an enemy (#2518). So
  * a result holds the count. The last rival to walk out empties their seat
  * before the room tells of the result they decided, so a count that has been
- * two or more never falls under two in play either.
+ * two or more never falls under two in play either. A walk-out that leaves two
+ * or more is counted as it happens, even one that decides the match because
+ * another of them was already beaten: nothing here can tell it from any other.
  *
  * A skirmish ends only if it seated two or more (`Match.resolveVictory`), so
  * two is the least a result can mean, to a page that came back too late to see
