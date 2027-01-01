@@ -103,6 +103,8 @@ export interface MissionState {
   loadStands?: ReadonlyMap<string, LoadStands>;
   /** How many authored arrivals this observer resolved — see `attend`. */
   attended: number;
+  /** The ratings its `ground` beats have granted, by region: what *sown* asks of one. */
+  granted?: ReadonlyMap<string, number>;
   /** How many authored soundings this observer's hulls finished — see `sound`. */
   sounded: number;
   /** The ringed soundings still to be taken, by own hull (#2581). Every id in it is one. */
@@ -414,7 +416,7 @@ function objectiveView(
       predicate,
       own,
       (role) => state.roleIds.get(role) ?? NO_IDS,
-      (id) => regionById(definition, id),
+      (id) => regionById(definition, id, state.granted),
       state.startedAt.get(objective.id) ?? 0,
       (lift) => carriersOf(state.loadedIds, state.loadedByLift, lift),
       state.attended,
@@ -807,6 +809,15 @@ function waits({ after }: MissionObjective, state: MissionState): boolean {
   return after !== undefined && state.statuses.get(after) !== ObjectiveStatus.Met;
 }
 
-function regionById(definition: MissionDefinition, id: string): MissionRegion | undefined {
-  return definition.regions.find((region) => region.id === id);
+/** A region as the mission has it now: a grant a beat has switched on is in it (`granted`). */
+export function regionById(
+  definition: MissionDefinition,
+  id: string,
+  granted?: ReadonlyMap<string, number>
+): MissionRegion | undefined {
+  const region = definition.regions.find((candidate) => candidate.id === id);
+  const pressureBonus = granted?.get(id);
+  return region === undefined || pressureBonus === undefined
+    ? region
+    : { ...region, pressureBonus };
 }

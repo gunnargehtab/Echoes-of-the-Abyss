@@ -344,6 +344,11 @@ export type MissionPredicate =
       count: number;
       loaded?: true | string | readonly string[];
       callsign?: string;
+      /**
+       * Only while the region grants a rating, authored or sown: nobody stands in a furrow that is not
+       * one yet (docs/mission-second-seeding.md §8, #2610).
+       */
+      sown?: true;
     }
   /**
    * Hulls of a role farther than a ring's radius from its middle: a place they have left. For a

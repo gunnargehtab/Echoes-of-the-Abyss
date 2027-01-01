@@ -158,6 +158,10 @@ over the layer, because Ottilie Marr crews this sower as she crewed the last one
 ([mission-deep-furrow.md](mission-deep-furrow.md) §5). The pair carries four and the escorts
 twelve. Nothing in the HUD ranks them.
 
+**The three tenders keep the names their cards have had since *Deep Furrow*** (#2610): *Sower*,
+*Tender Two*, *Tender Three*. The Orders asked for *the sower Harvester* over three cards that each read
+*Harvester*, two of which do nothing in the ring.
+
 **The seats.** The column is at 3,000 m and no deeper — `DEPTH.MAX_M`, and `match.ts` refuses
 a deeper order rather than clamping it — over a lip whose floor is 3,100, which is exactly why
 [mission-prospect.md](mission-prospect.md) seats its watch at 3,000. The barge at 1250, 3300,
@@ -214,8 +218,8 @@ and the document maps each to where it is spent, in four movements.
 
 *Tend*'s system ([mission-tend.md](mission-tend.md) §4), inverted by address: the bed and
 silence, at 3,000 m, on PF 1.6. At 00:00 the column is silent and veiled, the pair on the terraces
-has the nearer of the lip's two returns at Contact from its seat and the far one at nothing (1.47
-and 0.79, §7), and the concern has not come down. The Commune is already doing everything it knows
+has the nearer of the lip's two returns at a Contact from one seat and a Bearing from the other, and the
+far one at nothing (1.47, 1.69 and 0.79, §7), and the concern has not come down. The Commune is already doing everything it knows
 before anybody arrives, which is the system introduced in the first three minutes by the plateaus
 doing nothing audible in them.
 
@@ -483,7 +487,7 @@ pair factor is 1.0 everywhere and no figure here carries the layer
 | `watch-a` at its western station, idle | 22 through 0.925–1.0 | 1,985 m: Bearing 1.63 | 1,334 m: Classification 3.32 | Bearing 1.89 |
 | `watch-a` at home, idle | 22 | nothing (0.55) | 2,247 m: Contact 1.30 | nothing |
 | The reconnaissance at its inner station, cruising, in its cone | 28 × 0.7 | nothing (0.85) | 1,101 m: Track 4.02 | Contact 1.02 |
-| `attendant-a`, 2800, 3400, breathing on a seven-second count | 24 × 0.97–1.0 | 2,302 m: **Contact 1.47** | 1,304 m: Classification 3.76 | 2,093 m: Bearing 1.76 |
+| `attendant-a`, 2800, 3400, breathing on a seven-second count | 24 × 0.97–1.0 | 2,302 m: **Contact 1.47**; from `chart-b`, at 1050, 2150, 2,151 m: **Bearing 1.69** | 1,304 m: Classification 3.76 | 2,093 m: Bearing 1.76 |
 | `attendant-b`, 4100, 3500, on an eleven-second count | 24 | nothing (0.79) | 1,980 m: Bearing 2.00 | nothing |
 | **The riser, 20:30**, lifting off at 3000, 3600 | 100 × 1.6 | — | — | 2,375 m: Track 6.35; Contact from 9,757 m |
 | The sowing, from the bed | 18 × 0.88 | 1,202 m: Classification 2.82 | — | Classification 2.83 |
@@ -500,8 +504,9 @@ water, 3,954 m off: a Contact, and the only read of the six the pair does not ho
 The pair is the column's ears and the rim's chart: a Directorate hull idling on the lip is
 Tier 1 to a scout outside the bed from 3,787 m and Classification from 2,136 — the walk west
 is audible to any scout not under a cloud — and the reads at eighty are Track to it from
-2,129 m through the terraces' 0.7. The returns are Bearing or better only from Prospect's
-07:00 leg and from home water, which is where the attend row is met (§8).
+2,129 m through the terraces' 0.7. The nearer return is a
+Bearing to `chart-b` from where it is seated, so the attend row is met as the day opens (§8); the far one
+is a Bearing only from Prospect's 07:00 leg.
 
 **The column, HYD 5, under the bed:** the concern's descent nothing — 0.54 at its closest,
 when the flagship is over its terrace station — the watch at its western station nothing
@@ -544,10 +549,10 @@ exposure, as the union requires (`types.ts`, `MissionPredicate`):
 | Objective | Predicate | Terminal | Revealed | Marker |
 | --- | --- | --- | --- | --- |
 | **the-seeding** | `{ kind: 'sound', count: 1 }` | **Yes — keystone** | 00:00 | `the-rim-furrow` (1250, 3250, r 250) |
-| **the-furrow** | `{ kind: 'extract', role: 'seed', region: 'the-rim-furrow', count: 3 }` | Yes | **20:30** | `the-rim-furrow` |
+| **the-furrow** | `{ kind: 'extract', role: 'seed', region: 'the-rim-furrow', count: 3, sown: true }` | Yes | **20:30** | `the-rim-furrow` |
 | **the-ledger** | `{ kind: 'tolerance', ticks: 60 * SIM.TICK_HZ, tier: ResolutionTier.Track }` | No — read out | 00:00 | none |
 | **the-returns** | `{ kind: 'attend', count: 1 }` | No — the attendants' readings assemble beneath | 00:00 | none |
-| **the-escorts** | `{ kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 3 }` | No — read out | 00:00 | `the-rim-furrow` |
+| **the-escorts** | `{ kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 3, sown: true }` | No — read out | 00:00 | `the-rim-furrow` |
 
 **the-seeding.** Text: *The lip wants sowing. Sixty seconds, bow on, at the working figure,
 under the bed — and there are three navies on this rim with ears, and we're not going to tell
@@ -556,15 +561,16 @@ a hull the deep never rated, and they'll hold it in the morning when they come t
 is.* Unmet: *Nothing was planted. The rim is exactly what it was, which everybody else on it
 will be relieved to hear, and we'd like the record to show we noticed. There isn't a record.*
 The predicate is `sound` over the one authored sounding — `the-sowing`, tag `the-sower`, 1250,
-3250, radius 250, sixty seconds, SIG 45 — monotone, met the tick the hold completes. It is the
-keystone: unmet, the count reads Lost whatever else came home, because a rim that was not
+3250, radius 250, sixty seconds, SIG 45 — monotone, met the tick the hold completes. Its reach is measured through the water from 3,000 m: in plan
+alone, a tender 1,600 m over the rock sowed it (#2610). It is the keystone: unmet, the count reads Lost whatever else came home, because a rim that was not
 sown is not this campaign's ending, whoever stayed on it.
 
-**the-furrow.** Text: *A garden with nobody in it is a claim, and we said we'd never make one.
-We'd like three of ours in the furrow when the tide turns.* Met: *At least three of the column stood
+**the-furrow.** Text: *A garden with nobody in it is a claim. We'd like three of ours in the furrow when the tide turns.* Met: *At least three of the column stood
 in the furrow after the basin woke. The count was met.* Unmet: *The furrow's count was not met.
 We'll say the count at home and we'll say where they were when we
-said it.* Three of the four seed hulls inside 1000, 3000, 500, 500.
+said it.* Three of the four seed hulls inside 1000, 3000, 500, 500, **once it is sown** (#2610). Ground
+that grants nothing counts nobody (`sown`): a furrow nobody planted is a rectangle on a chart, and an idle
+day read *at least three of the column stood in the furrow* under *nothing was planted*.
 
 **The reveal at 20:30 is the row's whole honesty, and it is stated rather than tidied.** The
 whole column is seated inside `the-rim-furrow` at tick zero, `extract` is not a standing
@@ -579,16 +585,15 @@ and a climb after 20:31 is the tide's business. Every other reading of the row i
 §13 says which.
 
 **the-ledger.** Text: *What is heard of us today is in three accounts we'll never read.* Met:
-*Somebody had us exact for a minute — hull and heading, not a smudge. By the next tide three
-navies know what we sound like when we plant, and the arrangement is over the way it was
-always going to be over: out loud.* Unmet: *Nobody had the column exact. The bed they had, at
+*Somebody had us exact for a minute — hull and heading, not a smudge. By the next tide three navies know what we sound like, and the arrangement is over the way it was always going to be over: out loud.* Unmet: *Nobody had us exact for a whole minute. The bed they had, at
 a name, for most of a tide; the bed is in the account already, and the account is patient.
 The arrangement is over anyway, quietly, which is the way we'd have chosen if anybody had
 asked.* Sixty cumulative seconds of the player's force at Track in anybody else's ears,
 read off the force's own exposure ([systems-echo.md](systems-echo.md) §9), which since #323 is
 resolved for scripted parties and their structures. Met means the party has been heard exact
-(`types.ts`), which is the one place meeting a predicate is bad news, and neither reading
-ranks it.
+(`types.ts`), which is the one place meeting a predicate is bad news, and neither reading ranks it. Both
+say no more than the count does: the unmet one said *nobody had the column exact* over a sower held exact
+for thirty-nine seconds, and the met one *when we plant* over a barge left idling and nothing planted (#2610).
 
 **Why Track and not Classification, stated so it can be reversed.** The plan authored this row at
 Classification, and at Classification it is met in every run by things the player cannot move: the
@@ -606,23 +611,23 @@ escorts' last nine seconds of dive over the lip, a Track to the watch at home (4
 a minute. So the row reads exactly whether the seeding — or the Commune's own carelessness — is in
 the account, and reads it unranked.
 
-**the-returns.** Text: *There's something on the lip that isn't ours and isn't theirs. We'd
-like to hear it once before we plant near it.* The attend instrument of
+**the-returns.** Text: *There's something on the lip that isn't ours and isn't theirs. We'd like to hear it once.* The attend instrument of
 [mission-attendance.md](mission-attendance.md) §6, at its fourth table: a return resolved at
-Bearing or better by the player's own hulls while it sounds, once. From the pair's seat both
-returns are under a Bearing (1.47, 0.79); from Prospect's 07:00 leg `attendant-a` is a
-Classification and `attendant-b` a Bearing; from home water at 13:00 `attendant-a` is a
-Bearing. A pair that walks the table's legs meets it; a pair held at its seat all day does
-not. The attendants' own readings assemble beneath the close, entered or gap, in the Commune's
+Bearing or better by the player's own hulls while it sounds, once. From `chart-a`'s seat both returns are under a Bearing (1.47, 0.79). **From `chart-b`'s, 151 m nearer, the western
+one is a Bearing (1.69), so the row is met as the day opens** (#2610): this section had priced one scout of
+the two, and said that a pair held at its seat all day does not meet it. The pair's first line has it
+right, *we've got the nearer one, just*, and the row's plain line now says who hears it and not to go
+nearer. To make it something to do, a reviewer would count both returns: that takes Prospect's 07:00 leg,
+from which `attendant-a` is a Classification and `attendant-b` a Bearing. The attendants' own readings assemble beneath the close, entered or gap, in the Commune's
 grammar (§12).
 
-**the-escorts.** Text: *Juno's people are at the staging with their guns struck. Once the
-basin's awake they can come down, and the furrow will hold them.* Met: *Three guns came down at seventy-two into the basin's noise and every
+**the-escorts.** Text: *Juno's people are at the staging, guns struck. Once the basin's awake, the furrow will hold them.* Met: *Three guns came down at seventy-two into the basin's noise and every
 navy on the rim heard the plateaus' army arrive, struck. That's the sentence the Directorate
-wrote in 205, and we've finished it for them.* Unmet: *Juno's people stayed up. The
-arrangement ends without a gun in the water, and it ends.* Right as an extract-at-reveal: the
-escorts are held at the staging until 20:30 and cannot be in the furrow before it, so the row
-latches only when they arrive. Non-terminal, with a reading, so that the ending is never
+wrote in 205, and we've finished it for them.* Unmet: *Not all of Juno's three are in the furrow. The arrangement ends anyway, and it doesn't wait for a gun.* Right as an extract-at-reveal: the
+escorts are held at the staging until 20:30 and cannot be in the furrow before it, so the row latches
+only when they arrive, and only in a furrow: one click sends the three along the ground to the lip, where
+they hold at 1,470 m, the last depth they are rated for, and were read as *in the furrow* 1,600 m over bare
+rock (#2610). Non-terminal, with a reading, so that the ending is never
 decided by whether a gun came down.
 
 **The count is hulls; the reading is people; nothing else is counted.** No `loaded` flag, no
@@ -714,7 +719,7 @@ held by `releaseTick` instead, which applies whatever the radius says.
 
 | Time | Beat |
 | --- | --- |
-| **00:00** | `silent`, active, on `the-barge`, `the-sower`, `seed-two`, `seed-three` — the column under the bed, silent. `silent`, active, on `escort-one` … `escort-three` — Teel's element at the staging, silent, held. The concern seated at the staging at 1,400 m; the watch at its home station; the reconnaissance at its seat; the two returns audible and periodic on the lip, as they have been since before anyone had ears here. The pair at its seat has `attendant-a` at Contact, 2,302 m |
+| **00:00** | `silent`, active, on `the-barge`, `the-sower`, `seed-two`, `seed-three` — the column under the bed, silent. `silent`, active, on `escort-one` … `escort-three` — Teel's element at the staging, silent, held. The concern seated at the staging at 1,400 m; the watch at its home station; the reconnaissance at its seat; the two returns audible and periodic on the lip, as they have been since before anyone had ears here. The pair at its seat has `attendant-a` at a Bearing, 2,151 m from the nearer of the two |
 | 00:00 | `say` — the pair: the seat, the bed, and what breathes on the lip (§12) |
 | 00:30 | `say` — Anholt, the briefing's coda: whose day it is (§12) |
 | **02:00** | `move` × 4 — the concern to the terraces, `depthM` 2,500: `flagship` → 3000, 2750; `reader-west` → 2700, 2450; `reader-east` → 3300, 2450; `bunkerage` → 3000, 2850. **The descent**, at 72, stepped down the floors; the readers are seated by about 02:30 and the flagship by about 02:52 |
@@ -745,7 +750,6 @@ held by `releaseTick` instead, which applies whatever the radius says.
 | *(fired by the sowing, not the clock)* | **The lip is a furrow.** `the-rim-furrow` gains its grant — `pressureBonus: 1`, once the row exists (§13) — and the water over it stays Abyssal Trench. `say` — Anholt: there; that's the second one (§12) |
 | 17:00 | `move` `recon` → 5200, 1600 — the reconnaissance withdraws, flank-quiet |
 | **20:30** | `creature` `the-riser` — Sounder, `spawnAt` 3000, 3600 at 3,050 m, `driveTo` 3000, 2400, `untilTick` 21:30, **loud**: Prospect's beat, verbatim — a hundred through 1.6, lifting off the lip's floor 1,785 m east of the bed and climbing toward the terraces at 12 m/s, a Contact to the deaf column and a Track to everything else. `move` × 4 — the concern to its staging seats, `depthM` 1,400: **the ascent**, silent, seventy-three seconds, at cruise north. `release` `escort-one`, `escort-two`, `escort-three` — **Teel's element released into the riser's minute**. `the-furrow` is revealed on this tick and scored from it |
-| 20:35 | `say` — Warden Juno Teel: coming down now, into their noise, struck (§12) |
 | *[player-paced — from the release]* | **The escorts' descent.** 2,864–3,044 m at 85 m/s, the depth stepped down the floors: 1,800 m crossed at about fifteen seconds, the furrow at about thirty-three, its floor at about forty-two — in the furrow by about **21:05**. Seventy points of hull between the band line and the furrow's edge; inside it, once the row is built, none. A Contact to every hull on the rim from 5,655 m, a Classification to the concern, a Bearing to the watch, a Track to it for the last nine seconds over the lip |
 | 21:00 | `say` — the pair: the basin's up; the concern's going home the slow way; we're not going anywhere (§12) |
 | **21:30** | The riser's drive expires at 3000, 2400, about 2,330 m down and still climbing toward its own 2,000; the Drift's again, 1,946 m from the bed, hearing nothing under it above Interest |
@@ -753,13 +757,14 @@ held by `releaseTick` instead, which applies whatever the radius says.
 | 22:00 | **The writ turns north.** Nothing in this table marks it: the Commune cannot hear the concern's channel, and the concern's four hulls are seated at the staging already |
 | **23:00** | `resolve`, `conclusion: true` — **the tide turns.** The day is read where the column is (§8) |
 
-Three beats fire on a condition rather than a tick, and sit beside the table as what they are
+Four beats fire on a condition rather than a tick, and sit beside the table as what they are
 — standing rules, in no order ([mission-aptitude.md](mission-aptitude.md) §13):
 
 | When | Effect |
 | --- | --- |
 | `sound`, count 1 — the sowing completes | `say` — Anholt, on the second one |
-| `extract`, role `escort`, region `the-rim-furrow`, count 1 — the first of Juno's hulls is in the furrow | `say` — Teel, on coming down struck |
+| `beyond`, role `escort`, 500 m from 500, 400, count 1 — the first of Juno's hulls has left the staging | `say` — Teel, on coming down now. At 20:35 by the clock until #2610, it was said whether or not anybody had sent her, and a player who heard it and waited waited for nobody |
+| `extract`, role `escort`, region `the-rim-furrow`, count 1, `sown` — the first of Juno's hulls is in the furrow | `say` — Teel, on coming down struck |
 | `tolerance`, sixty seconds at Track — the ledger is met | `say` — the pair, on being had exact |
 
 None shares a choice group; none retires another. Every scripted transit — the concern's four
@@ -853,7 +858,9 @@ marker address ([mission-intake.md](mission-intake.md) §11):
 | `the-rim-furrow` | 1000, 3000, 500, 500 | *the-furrow* and *the-escorts*; the Kell seed's lift; the region that gains `pressureBonus: 1` at the sowing |
 
 One marker, `the-rim-furrow`, at 1250, 3250, radius 250 — the sowing's point and its whole
-hold — named by *the-seeding*, *the-furrow* and *the-escorts*. The plan authored a second
+hold — named by *the-seeding*, *the-furrow* and *the-escorts*, and by the sounding for the sower alone: until
+it has sown, the ring waits for that hull, and the card, the hint and the strip call the work *sowing*
+([mission-deep-furrow.md](mission-deep-furrow.md) §8, #2610). The plan authored a second
 mission region for the staging, Prospect's return line; no predicate here addresses it and
 the format restates only what is addressed, so it is not authored (§13).
 
@@ -906,6 +913,10 @@ whole rim week, an id apiece, on the one literal.
 it is open ([ui-ux.md](ui-ux.md) §10.5). The marker's id is the rim furrow; its line, and so its
 name, is the lip.
 
+**The mission opens on the lip** (#2605, #2610). The map's spawn is the concern's staging, 3 km from the
+column. This force stands in three places, and the middle of it is two scouts over dark water, which is
+where the launch ended for a day. It ends on the hulls the first order names.
+
 ---
 
 ## 12. The Briefing
@@ -957,14 +968,16 @@ what the plateaus agreed under the bed, and the player learns to hear the ask in
 - *The lip wants sowing. Sixty seconds, bow on, at the working figure, under the bed — and
   there are three navies on this rim with ears, and we're not going to tell you when. We're
   saying they walk.*
-- *A garden with nobody in it is a claim, and we said we'd never make one. We'd like three of
-  ours in the furrow when the tide turns.*
+- *A garden with nobody in it is a claim. We'd like three of ours in the furrow when the tide turns.*
 - *What is heard of us today is in three accounts we'll never read.*
-- *There's something on the lip that isn't ours and isn't theirs. We'd like to hear it once
-  before we plant near it.*
-- *Juno's people are at the staging with their guns struck. Once the basin's awake they can come
-  down, and the furrow will hold them.* (It read *We're not asking them down* until #1883,
-  beside a row met only when they come down.)
+- *There's something on the lip that isn't ours and isn't theirs. We'd like to hear it once.*
+- *Juno's people are at the staging, guns struck. Once the basin's awake, the furrow will hold them.* (It
+  read *We're not asking them down* until #1883, beside a row met only when they come down.)
+- *It's planted. There's a furrow on the lip.* — the first row, once the sowing is done.
+- *The lip's still bare.* — the first row from 20:30, where it is not.
+
+Three of these were longer until #2610, and the first row had no second reading. From 20:30 there are five
+rows, and they stood 84 px past the panel's foot.
 
 The second arrives at 20:30, with the basin awake and the concern climbing, and names a place
 to stay at 3,000 m without saying whether anybody should — the register doing its job at the
@@ -1021,7 +1034,7 @@ moment an order would be kindest, for the second time in this campaign
 > There. That's the second one. It's called that because they said it would be, in writing,
 > nine years ago, and we're keeping their word for them.
 
-**Warden Juno Teel, at the release — 20:35**
+**Warden Juno Teel — when the first of her hulls leaves the staging**
 
 > We're coming down now, into their noise, and we're coming down struck. Those are two things,
 > not one, and I'd like both heard — the second one especially, by whoever's on the lip with
@@ -1100,11 +1113,13 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-seeding` | Hold the sower Harvester within 250 m of the lip, facing it, out of Silent Running, for 60 s. |
-| `the-furrow` | Have 3 of your 4 seed hulls inside the lip's furrow. |
+| `the-seeding` | Hold the Sower in the lip's ring for 60 s with Silent Running off: it is heard then, so choose an hour when few ears are near. |
+| `the-seeding`, from 20:30 | Hold the Sower in the lip's ring 60 s, Silent Running off. |
+| `the-seeding`, once sown | The water in the lip's ring now holds a Corvette. |
+| `the-furrow` | Have any 3 of the Cruiser and Harvesters in the lip's ring, once sown. |
 | `the-ledger` | How long your hulls have been tracked exactly; keep it under 60 s. |
-| `the-returns` | Get near enough that a sound on the lip shows in your contact log with a bearing. |
-| `the-escorts` | Bring the 3 Corvettes from the staging into the lip's furrow once they are released at T+20:30. |
+| `the-returns` | Hear the sound on the lip once: your 2 Light Scouts are near enough. |
+| `the-escorts` | From T+20:30, send the 3 Corvettes to the lip's ring, once sown. |
 
 ---
 
@@ -1128,7 +1143,7 @@ beat the document counts as three — are marked as findings rather than as requ
 
 | Requirement | Status |
 | --- | --- |
-| The mission format — beats, predicates, registry, private rooms | **Built** (#190). `sound`, `extract`, `tolerance`, `attend`, `silent`, `move`, `release`, `creature`, `say` and `resolve` cover §8 and §9. §9's second table says three beats fire on a condition and the literal authors **four**: the grant fires on `sound` beside Anholt's line, and §9 lists it in the timed table as *(fired by the sowing, not the clock)* while the format files it in `conditionalBeats` with the other three (#282). The difference is where the document put the row, not what fires — none shares a choice group, none retires another, and the two on the sowing are one event heard twice, in authored order on the same pass |
+| The mission format — beats, predicates, registry, private rooms | **Built** (#190). `sound`, `extract`, `tolerance`, `attend`, `silent`, `move`, `release`, `creature`, `say` and `resolve` cover §8 and §9. §9's second table says four beats fire on a condition and the literal authors **five**: the grant fires on `sound` beside Anholt's line, and §9 lists it in the timed table as *(fired by the sowing, not the clock)* while the format files it in `conditionalBeats` with the other three (#282). The difference is where the document put the row, not what fires — none shares a choice group, none retires another, and the two on the sowing are one event heard twice, in authored order on the same pass |
 | **The region pressure grant** — the sown lip holds a PR-2 hull at 3,000 m | **Built** (#391), **and the one row this document could not have been written without.** It landed in the shape asked for here and in [mission-deep-furrow.md](mission-deep-furrow.md) §13: `pressureBonus?: number` on `MissionRegion` for ground sown before a mission opens, and the same field on the `ground` beat for ground sown during one — and **a beat carrying only `pressureBonus`, with no `biome`, `floorM` or `ceilingM`, is a valid beat**, which was this document's own addition to that shape and is the form the literal spends. Applied in `auras.ts` as `Pressure.bonus`, **max and never sum**, so a hull under both a Sounding Spire and a granted region has rented one band and not two; `world.regionPressureBonus` carries the rectangles rather than a per-eid map, so containment is tested at 60 Hz and the grant is exact on the tick a hull crosses the line and gone on the tick it leaves. Zero is a real value and removes it, which is what a furrow that failed would be. What the transcription added is the control: the same day is played twice in `missionSecondSeeding.test.ts`, and without the grant none of Teel's three is alive at the tide, while with it each stands at `DEPTH.MAX_M` carrying `Pressure.bonus` 1 and under 150 points of unhealable — the seventy §4 prices for the run south between the band line and the furrow's edge, and nothing after it. The field itself is held by `missionGrants.test.ts`, the max against a Spire included |
 | The biome `ground` beat — the lip repainted | **Built** (#259), **and deliberately not spent.** The judge caps the repaint at *Deep Furrow* (the teaching spend) and *The Attending* 6 (the dome); the rim sowing's consequence is the zone row, the lip stays Abyssal Trench at 1.6, and every figure in §7 is priced at 1.6 after the sowing as before it. *Holds a hull the deep never rated* is the zone's prose, not a PF write |
 | **`mouth-rim`, unchanged** | **Built**, and now the most reused literal in the registry: `ledger-prospect`, this mission (#394), `attending-first-arrival` (#397), `chord-rim-deposits` and D+3's `chord-second-chord` all resolve the one `MOUTH_RIM` object. The test asserts it as *identity* rather than by transcribing §11's table — `missionMapById('mouth-rim')` is the same object `prospect.ts` resolves, and `mapById` returns nothing — because the claim is that there is one literal and not two that agree, and it reads §11's bands off the painted ground besides, with the deep water where #1146 cut the Slopes' foot back. This mission adds one region, one marker, one structure and four parties and no geometry: `beatsOf('ground')` is empty, and the single `ground` effect is conditional and writes no biome, no floor and no ceiling. The plan's second region for the staging is addressed by nothing and is not restated (§11). §11 called this the fourth mission the literal would resolve for, meaning the fourth of the rim week; it is the **second written**, after `prospect.ts`, which is what the header in `missions.ts` says and what §11 says now |
@@ -1139,7 +1154,7 @@ beat the document counts as three — are marked as findings rather than as requ
 | **A Spore Veil at its true depth on the player's party** | **Built** (`STRUCTURE_AURAS.SPORE_VEIL`; `auras.ts`), and fielded before by [mission-in-writing.md](mission-in-writing.md): a `MissionStructure`, `prebuilt`, at 3,000 m over the lip's 3,100. A *player-built* Veil would sit at `CONSTRUCTION.WORKING_DEPTH_M`, 600 m, wherever the floor is — [mission-standing-wave.md](mission-standing-wave.md) §13's finding — which is why the bed is grown the tide before and not during. The cloud is horizontal and symmetric, and the veil multiplies the *derived* SIG last (`acousticsSystem`), so a sounding floored at 45 reads 18 under it |
 | **The tolerance as a reading — at Track** | **Built** (#272), **and moved a tier by a finding.** The exposure walk takes every non-ordnance entity the player owns as a victim, structures included (`echoLayer.ts`), so the bed's own 8 accrues exposure; at 1,160 m through 1.6 it is a Classification (2.93) to the watch's western station for four minutes and forty seconds, and at 673 m through 1.300 a Classification (3.35) to the concern's western reader for the two minutes and fifty it works face-two, so a sixty-second Classification tolerance would be met in every run by about 09:40 by a structure the player cannot move. At Track the bed never enters — and the test proves that as arithmetic rather than as a claim, taking the bed's ratio over all twelve stations any scripted ear stands at on this map and finding the ceiling at 3.35, above Classification's 3.0 and below Track's 4.0. The plan's row was Classification and this document says why it is not. Run both ways: an idle day reads *the-ledger* Pending and Marr's *Nobody had the column exact*, and a barge left idle under the bed at 09:30 while the watch is west latches it at 8.06, which is the one careless act §8 says the row is for |
 | **`releaseTick` on the player's own escorts, with a `release` beat on the same tick** | **Built** (#391) — **and this row was wrong when it was written, in the document's favour.** `types.ts` states the field with no role in it: held by the runtime until this tick, whatever the player orders. `holdsMovement` did not keep that — it resolved a held hull only through `tagOfTender`, whose `lastEscorted` map `applyMovementHolds` writes for tenders alone. Teel's three are not tenders and `escortRadiusM` is 0, so the hold this document leans its last five minutes on was **recorded and never enforced**, and a player could have ordered the element down at 00:00 onto unsown lip. The runtime moved and the document did not: `holdsMovement` now reads a held tag first and the tender branch second, and the eight shipped missions were unaffected because none had ever authored a `releaseTick` on a non-tender. Held by `missionGrants.test.ts`, *refuses to move a held hull whatever the player orders, tender or not*; the release beat's `atTick` must still equal the hull's `releaseTick` (`missions.test.ts`) |
-| ***the-furrow*, revealed at 20:30** | **Built** — `revealAtTick` with a beat on the tick, and an objective not scored before it is revealed (Intake's correction). The latch after reveal is stated in §8 as a residual rather than hidden. Two alternatives priced: `survive` cannot ask where a hull is; a standing `extract` would be the union's second standing row and would read *nobody stayed* over a column that climbed at 22:59 to be heard less, which is worse. Run: an idle day reads *the-furrow* **Met** on the riser's tick and the count **Lost** on the keystone anyway, which is the residual §8 states, priced and visible rather than tidied away |
+| ***the-furrow*, revealed at 20:30** | **Built** — `revealAtTick` with a beat on the tick, and an objective not scored before it is revealed (Intake's correction). The latch after reveal is stated in §8 as a residual rather than hidden. Two alternatives priced: `survive` cannot ask where a hull is; a standing `extract` would be the union's second standing row and would read *nobody stayed* over a column that climbed at 22:59 to be heard less, which is worse. An idle day read *the-furrow* **Met** on the riser's tick, under a card that said nothing was planted, until the row waited for the sowing (`sown`, #2610). Run: an idle day leaves it open, and the count is **Lost** on the keystone |
 | **A tide that runs its length** | **Built** for Intake (`runsItsLength`) and spent here: both terminal rows can be met on the riser's tick, and the court's rule would close the tide two and a half minutes early, before Juno's element had left the staging. Run: the Complete day meets both terminal rows at 20:30 and still closes at 23:00, and Teel's line about coming down and striking nobody is in the log because the tide waited for her |
 | **Scripted hulls' PR-3 refits, `silent` beats, `move` beats with a depth** | **Built** (`pressureRating`; `applySilent`; `applyMove` with `depthM`). Every hull is seated at 3,000 m and no deeper — `DEPTH.MAX_M`, and `match.ts` refuses rather than clamps a deeper order — and the emitters at 3,050 as Prospect's are. The concern's descent and ascent are `move` beats with `depthM`, so the descent's 72 and the ascent's silence are the depth system's own |
 | **`move` beats to the player's own hulls** — the pair's legs | **Built** (`applyMove` acts on the tag's slot, whoever owns it), the finding [mission-radicals.md](mission-radicals.md) spends as its system; spent here for three legs the judge fixes as Prospect's. The runtime's order is an ordinary order the player may countermand, and §9 says what countermanding the second leg buys |
@@ -1149,8 +1164,9 @@ beat the document counts as three — are marked as findings rather than as requ
 | **The concern's terrace seat** | **A design call, made here and stated so it can be reversed** (§5): the flagship at 3000, 2750 and the bunkerage at 3000, 2850, 250 and 300 m south of the plan's, so that Prospect's fixed 07:00 leg idles the pair at a Bearing to the heavy rather than a Track, and the ledger reads the sowing rather than the chart. Nothing Prospect fixes moves |
 | **The escorts' descent, repriced at two ears that had weighed anchor** | **A finding against this document, now answered in the sections that carried it.** The 20:30 beat that releases Teel's element is the same beat that sends the concern north, so fifteen seconds into a descent that takes thirty-three the flagship has left 3000, 2750 and the western reader has left the third face. §4 and §7 priced both at the seats they keep through the day and dated the reading to a moment at which neither is there; the other three ears they name — the watch at home, the Order withdrawn, the pair in home water — do stand still, and their figures were exact and are unchanged. The literal was not the place to fix it, because its beats are §9's to the tick and §9 is right, so the document moved: both sections now price the descent at 3000, 2069 and 2681, 2001, where a match run to the tick puts the two hulls, and the reading is a **Track** to each — 4.16 and 4.22 — rather than the Classification (3.01, 3.80) the standing seats give. `missionSecondSeeding.test.ts` still pins the standing-seat arithmetic **and** the two `move` beats that move the ear; those assertions now hold the counterfactual §7 names rather than the figure it prints |
 | **The first five minutes, unfenced** | **A design call, stated** — see the question below, which the literal keeps open and the test now plays: the Complete run sows at 02:00, in the first quiet window, and closes with *the-ledger* unmet |
+| **A click takes the element down in the furrow, and not on the way** | **A finding, not a request.** §4 prices the run south with a depth order: seventeen and a half seconds between the band line and the furrow's edge, and seventy points. A click on the ring follows the ground, and following the ground stops where it falls past a hull's rating ([systems-depth.md](systems-depth.md) §2). So the three cross the slopes and the terraces at 1,470 m, dive once they are over sown ground, and arrive with all their hull. Over an unsown lip they hold there (#2610) |
 | **The Kell seed as a lift at cut time zero** | **Built** (#239), rigged on the first pass the sower stands in `the-rim-furrow`, silent or not: `applyLifts` (`runtime.ts`) rigs a load at cut time zero before it reads the posture, because silence or a drive cut stops a cut and this load has none to stop (#1249). In no predicate, and the document says so |
-| **The sowing as a `MissionSounding`** — 250 m, sixty seconds, SIG 45, bow on, a broken hold resetting | **Built** (#275). The figures are Deep Furrow's, one mission further down; `holdingSounding` refuses a silent or engine-off hull, which is why the sower must stop being quiet, and `accrueSounding` resets |
+| **The sowing as a `MissionSounding`** — 250 m, sixty seconds, SIG 45, bow on, a broken hold resetting | **Built** (#275). The figures are Deep Furrow's, one mission further down; `holdingSounding` refuses a silent or engine-off hull, which is why the sower must stop being quiet, and `accrueSounding` resets. Its `depthM`, 3,000, its ring and its word, *sowing*, are #2610's |
 | **Six locks with a reason in register; active sonar available** | **Built** — `AbilityLock` is continuous state the HUD greys out with the reason attached ([ui-ux.md](ui-ux.md) §7); `weapons`, `torpedoes`, `mines`, `depthCharges`, `noisemakers`, `construction`. `activeSonar` is not in the list, and §3 prices it, including the one thing it does not do: interest the riser (19 against 55) |
 | **Scripted parties' ears, resolved** | **Built** (#323) — the concern, the watch, the reconnaissance and the attendants' party are all installed as observers, and the first three of them hear: an emitter is spawned at HYD 0 and is deaf (`world.ts`), so the attendants' slot resolves nothing back, which is what makes the ledger a reading of three navies and not of four |
 | **A predicate over another party's state** — *the watch entered the bed* | **Not expressible, and not needed.** The union asks nothing about what another party heard (`types.ts`); the entry is authorship — the watch stands 1,160 m from a bed at 8 through 1.6 for four minutes and forty seconds in every run — and §6 states it as a fact D+1 and D+2 inherit |

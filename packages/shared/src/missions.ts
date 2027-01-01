@@ -1176,7 +1176,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
   premise:
     "The plateaus were on the rim before anybody, under a bed, with the Kell seed and a garden's whole argument. Today the concern comes down loud to read six faces, and somebody has to plant.",
   mapId: 'mouth-rim',
-  musterAt: { x: 940, y: 2060 },
+  musterAt: { x: 1250, y: 3300 },
   speaker: 'anholt',
   spokenBy: 'Bloomwright Sefa Anholt, aboard the barge, under the bed, on the western lip',
   // The tide turns at 23:00 (docs/mission-second-seeding.md §9) — Prospect's
@@ -1188,7 +1188,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hold the sower Harvester within 250 m of the lip, facing it, out of Silent Running, for 60 s.',
+        "Hold the Sower in the lip's ring for 60 s with Silent Running off: it is heard then, so choose an hour when few ears are near.",
       weight: ObjectiveWeight.Critical,
     },
     {
@@ -1197,12 +1197,11 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'Get near enough that a sound on the lip shows in your contact log with a bearing.',
+      gloss: 'Hear the sound on the lip once: your 2 Light Scouts are near enough.',
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss:
-        "Bring the 3 Corvettes from the staging into the lip's furrow once they are released at T+20:30.",
+      gloss: "From T+20:30, send the 3 Corvettes to the lip's ring, once sown.",
       weight: ObjectiveWeight.Optional,
     },
   ],

@@ -165,6 +165,8 @@ const RETURN_SIG = 24;
 
 /** §9 — the riser's minute, and the tick Teel's element is released into it. */
 const RELEASE = T(20, 30);
+/** §9, §11 — the water Teel's element waits in: one of hers outside it is on its way down. */
+const STAGING = { x: 500, y: 400, radiusM: 500 };
 
 /**
  * One of the four seed hulls — the column that came south through the drowned
@@ -181,9 +183,11 @@ const seed = (
   x: number,
   y: number,
   souls: number,
-  note: string
+  note: string,
+  callsign?: string
 ): MissionUnit => ({
   tag,
+  ...(callsign === undefined ? {} : { callsign }),
   kind,
   x,
   y,
@@ -325,16 +329,18 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
           1150,
           3200,
           6,
-          "Radicals' seed-one, the same hull and the same six. Ottilie Marr is among them, because the seed is Kell seed. It takes the sounding, and `holdingSounding` refuses a silent or engine-off hull — so the sower drops silence to plant, and goes 1.8 → 7.2 → 18 and nothing louder (§3)"
+          "Radicals' seed-one, the same hull and the same six. Ottilie Marr is among them, because the seed is Kell seed. It takes the sounding, and `holdingSounding` refuses a silent or engine-off hull — so the sower drops silence to plant, and goes 1.8 → 7.2 → 18 and nothing louder (§3)",
+          'Sower'
         ),
-        seed('seed-two', UnitKind.Harvester, 1350, 3200, 5, ''),
+        seed('seed-two', UnitKind.Harvester, 1350, 3200, 5, '', 'Tender Two'),
         seed(
           'seed-three',
           UnitKind.Harvester,
           1250,
           3400,
           8,
-          'Thirty-three in the column, by household — fourteen, six, five and eight, authored whole because nothing carries a count between missions (§3, §13)'
+          'Thirty-three in the column, by household — fourteen, six, five and eight, authored whole because nothing carries a count between missions (§3, §13)',
+          'Tender Three'
         ),
         // The proof scouts of 204 PC, seated exactly where
         // docs/mission-prospect.md §5 seats them and walking Prospect's legs
@@ -537,7 +543,7 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
               "Something on the lip was breathing on a count, and we heard it, and we're not going to say what it was because we don't know and neither does anybody.",
             gap: "We didn't hear the western one. It was there. We planted a garden a kilometre and a half from something we never heard and we'd like that on the list of things we did today.",
           },
-          note: "The nearer return, 1,557 m from the bed. Under a Bearing from the pair's seat (1.47) and a Classification from Prospect's 07:00 leg (3.76): a pair that walks the table's legs meets *the-returns*, and a pair held at its seat all day does not (§8)",
+          note: "The nearer return, 1,557 m from the bed. A Contact from `chart-a`'s seat (1.47), a Bearing from `chart-b`'s (1.69), which meets *the-returns* as the day opens, and a Classification from Prospect's 07:00 leg (3.76) (§8, #2610)",
         },
         {
           tag: 'attendant-b',
@@ -617,8 +623,12 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
       x: SOWING_POINT.x,
       y: SOWING_POINT.y,
       radiusM: SOWING_RADIUS_M,
+      // Through the water: in plan alone a tender 1,600 m over the lip sowed it (§8, #2610).
+      depthM: COLUMN_DEPTH_M,
       holdTicks: SOWING_HOLD,
       sig: SOWING_SIG,
+      markerId: 'the-rim-furrow',
+      doing: 'sowing',
       note: 'The sower is seated 112 m from the point, inside the bed. Nothing fences the clock: §13 records that the lip is sowable from 00:00 and says which lever a reviewer would move',
     },
   ],
@@ -634,7 +644,21 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
       id: 'the-seeding',
       text: "The lip wants sowing. Sixty seconds, bow on, at the working figure, under the bed — and there are three navies on this rim with ears, and we're not going to tell you when. We're saying they walk.",
       gloss:
-        'Hold the sower Harvester within 250 m of the lip, facing it, out of Silent Running, for 60 s.',
+        "Hold the Sower in the lip's ring for 60 s with Silent Running off: it is heard then, so choose an hour when few ears are near.",
+      // §12 — short from 20:30, when a fifth row joins it, and said of the lip and not of the clock:
+      // the card reads the last of these too (#2610).
+      states: [
+        {
+          when: { kind: 'sound', count: 1 },
+          text: "It's planted. There's a furrow on the lip.",
+          gloss: "The water in the lip's ring now holds a Corvette.",
+        },
+        {
+          when: { kind: 'endure', ticks: RELEASE },
+          text: "The lip's still bare.",
+          gloss: "Hold the Sower in the lip's ring 60 s, Silent Running off.",
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rim-furrow',
       terminal: true,
@@ -651,8 +675,8 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
     },
     {
       id: 'the-furrow',
-      text: "A garden with nobody in it is a claim, and we said we'd never make one. We'd like three of ours in the furrow when the tide turns.",
-      gloss: "Have 3 of your 4 seed hulls inside the lip's furrow.",
+      text: "A garden with nobody in it is a claim. We'd like three of ours in the furrow when the tide turns.",
+      gloss: "Have any 3 of the Cruiser and Harvesters in the lip's ring, once sown.",
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rim-furrow',
       terminal: true,
@@ -670,7 +694,8 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
        * column that stayed, and a climb after 20:31 is the tide's business.
        */
       revealAtTick: RELEASE,
-      predicate: { kind: 'extract', role: 'seed', region: 'the-rim-furrow', count: 3 },
+      // `sown`: until the lip is a furrow nobody is in it (#2610).
+      predicate: { kind: 'extract', role: 'seed', region: 'the-rim-furrow', count: 3, sown: true },
       reading: {
         met: 'At least three of the column stood in the furrow after the basin woke. The count was met.',
         unmet:
@@ -689,15 +714,15 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
       // barge, a ping from the bed, or the escorts' last seconds over the lip.
       predicate: { kind: 'tolerance', ticks: T(1), tier: ResolutionTier.Track },
       reading: {
-        met: 'Somebody had us exact for a minute — hull and heading, not a smudge. By the next tide three navies know what we sound like when we plant, and the arrangement is over the way it was always going to be over: out loud.',
+        met: 'Somebody had us exact for a minute — hull and heading, not a smudge. By the next tide three navies know what we sound like, and the arrangement is over the way it was always going to be over: out loud.',
         unmet:
-          "Nobody had the column exact. The bed they had, at a name, for most of a tide; the bed is in the account already, and the account is patient. The arrangement is over anyway, quietly, which is the way we'd have chosen if anybody had asked.",
+          "Nobody had us exact for a whole minute. The bed they had, at a name, for most of a tide; the bed is in the account already, and the account is patient. The arrangement is over anyway, quietly, which is the way we'd have chosen if anybody had asked.",
       },
     },
     {
       id: 'the-returns',
-      text: "There's something on the lip that isn't ours and isn't theirs. We'd like to hear it once before we plant near it.",
-      gloss: 'Get near enough that a sound on the lip shows in your contact log with a bearing.',
+      text: "There's something on the lip that isn't ours and isn't theirs. We'd like to hear it once.",
+      gloss: 'Hear the sound on the lip once: your 2 Light Scouts are near enough.',
       initial: ObjectiveStatus.Pending,
       // §8 — the attend instrument at its fourth table: a return resolved at
       // Bearing or better by the player's own hulls while it sounds, once. No
@@ -707,20 +732,25 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
     },
     {
       id: 'the-escorts',
-      text: "Juno's people are at the staging with their guns struck. Once the basin's awake they can come down, and the furrow will hold them.",
-      gloss:
-        "Bring the 3 Corvettes from the staging into the lip's furrow once they are released at T+20:30.",
+      text: "Juno's people are at the staging, guns struck. Once the basin's awake, the furrow will hold them.",
+      gloss: "From T+20:30, send the 3 Corvettes to the lip's ring, once sown.",
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rim-furrow',
       // §8 — non-terminal, with a reading, so that the ending is never decided
       // by whether a gun came down. Right as an extract-at-reveal without a
       // reveal: the element is held at the staging until 20:30 and cannot be in
       // the furrow before it, so the row latches only when it arrives.
-      predicate: { kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 3 },
+      predicate: {
+        kind: 'extract',
+        role: 'escort',
+        region: 'the-rim-furrow',
+        count: 3,
+        sown: true,
+      },
       reading: {
         met: "Three guns came down at seventy-two into the basin's noise and every navy on the rim heard the plateaus' army arrive, struck. That's the sentence the Directorate wrote in 205, and we've finished it for them.",
         unmet:
-          "Juno's people stayed up. The arrangement ends without a gun in the water, and it ends.",
+          "Not all of Juno's three are in the furrow. The arrangement ends anyway, and it doesn't wait for a gun.",
       },
     },
   ],
@@ -1058,15 +1088,6 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
     { atTick: RELEASE, kind: 'release', tag: 'escort-two', note: '' },
     { atTick: RELEASE, kind: 'release', tag: 'escort-three', note: '' },
 
-    // 20:35 — Teel, at the release (§12).
-    {
-      atTick: T(20, 35),
-      kind: 'say',
-      speaker: 'Warden Juno Teel',
-      text: "We're coming down now, into their noise, and we're coming down struck. Those are two things, not one, and I'd like both heard — the second one especially, by whoever's on the lip with their ears open.",
-      note: '',
-    },
-
     // 21:00 — the charting pair, on the riser (§12).
     {
       atTick: T(21),
@@ -1118,10 +1139,17 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
     },
     {
       kind: 'say',
+      speaker: 'Warden Juno Teel',
+      text: "We're coming down now, into their noise, and we're coming down struck. Those are two things, not one, and I'd like both heard — the second one especially, by whoever's on the lip with their ears open.",
+      note: 'As the first of her hulls leaves the staging. At 20:35 by the clock it was said of an element nobody had sent, and nobody came (#2610)',
+      when: { kind: 'beyond', role: 'escort', ...STAGING, count: 1 },
+    },
+    {
+      kind: 'say',
       speaker: 'Warden Juno Teel, in the furrow',
       text: "We came down, and we didn't strike anybody. We'd like both of those beside each other when it's read, and we know who'll be reading.",
       note: 'The first of her hulls inside the rectangle — the imperative mood not arriving for the third time in the campaign (§12)',
-      when: { kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 1 },
+      when: { kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 1, sown: true },
     },
     {
       kind: 'say',

@@ -443,13 +443,27 @@ describe('a mission is seated in water the map actually has', () => {
       };
       const offM = (at: { x: number; y: number }) => Math.hypot(at.x - middle.x, at.y - middle.y);
       const spawn = map.spawns[0]!;
-      assert.ok(
-        offM(musterAt ?? spawn) <= 500,
-        `${mission.id} opens ${offM(musterAt ?? spawn)} m off`
-      );
-      if (musterAt !== undefined) {
-        assert.ok(offM(spawn) > 500, `${mission.id} says where its spawn already does`);
+      if (musterAt === undefined) {
+        assert.ok(offM(spawn) <= 500, `${mission.id} opens ${offM(spawn)} m off`);
+        continue;
       }
+      assert.ok(offM(spawn) > 500, `${mission.id} says where its spawn already does`);
+      // And the hulls its first order names are on the screen, clear of the panels at its sides. The
+      // middle of The Second Seeding's three places was two scouts and dark water (#2610).
+      const { predicate } = mission.objectives.find((row) => row.revealAtTick === undefined)!;
+      const takers = (mission.soundings ?? []).map(({ tag }) => tag);
+      const byRole = 'role' in predicate && predicate.role !== undefined;
+      const named = hulls.filter(({ tag, role }) =>
+        predicate.kind === 'sound' ? takers.includes(tag) : !byRole || role === predicate.role
+      );
+      const shown = named.filter(
+        ({ x, y }) => Math.abs(x - musterAt.x) <= 700 && Math.abs(y - musterAt.y) <= 450
+      );
+      assert.ok(named.length > 0, `${mission.id}: its first order names nobody`);
+      assert.ok(
+        shown.length * 3 >= named.length * 2,
+        `${mission.id} shows ${shown.length} of the ${named.length} its first order names`
+      );
     }
   });
 
@@ -1130,7 +1144,7 @@ describe('the objectives', () => {
         assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
         const orders = mission.objectives.filter((row) => row.predicate.kind === 'sound');
         const said = (gloss = '') =>
-          marker.name!.split(' ').some((word) => word.length > 3 && gloss.includes(word));
+          marker.name!.split(' ').some((word) => !/^the$/i.test(word) && gloss.includes(word));
         assert.ok(
           orders.length > 0 && orders.every((row) => said(row.gloss)),
           `${at} is ringed as "${marker.name}" and the order never says so`
@@ -1479,8 +1493,9 @@ describe('the objectives', () => {
         const { predicate, markerId, revealAtTick, after } = objective;
         if (predicate.kind !== 'extract' || markerId === undefined) continue;
         if (predicate.loaded !== undefined || revealAtTick !== undefined) continue;
-        // Nobody is counted at Convocation's edge until its walk has closed (#2596).
-        if (after !== undefined) continue;
+        // Nobody is counted at Convocation's edge until its walk has closed (#2596), nor in a furrow
+        // nobody has sown yet (#2610).
+        if (after !== undefined || predicate.sown === true) continue;
         const ring = mission.markers.find((marker) => marker.id === markerId)!;
         const region = mission.regions.find(({ id }) => id === predicate.region)!;
         const way = [
@@ -1906,6 +1921,32 @@ describe('the objectives', () => {
       }
     }
     assert.ok(dropped > 0, 'the control: Tolerance authors one');
+  });
+
+  it('asks for sown ground only of a region its mission sows (#2610)', () => {
+    // `sown` over a region nothing ever grants is a row that can never be met.
+    let asked = 0;
+    for (const mission of MISSIONS) {
+      const beats = [...mission.beats, ...(mission.conditionalBeats ?? [])];
+      const grants = new Set(
+        beats.flatMap((beat) =>
+          beat.kind === 'ground' && (beat.pressureBonus ?? 0) > 0 ? beat.region : []
+        )
+      );
+      for (const { id, pressureBonus } of mission.regions) {
+        if ((pressureBonus ?? 0) > 0) grants.add(id);
+      }
+      const asks = [
+        ...mission.objectives.map(({ predicate }) => predicate),
+        ...(mission.conditionalBeats ?? []).map(({ when }) => when),
+      ];
+      for (const ask of asks) {
+        if (ask.kind !== 'extract' || ask.sown !== true) continue;
+        asked++;
+        assert.ok(grants.has(ask.region), `${mission.id}: "${ask.region}" is never sown`);
+      }
+    }
+    assert.ok(asked > 0, 'the control: The Second Seeding asks three times');
   });
 
   it('passes by only a hull that stands in a region its mission names (#2608)', () => {

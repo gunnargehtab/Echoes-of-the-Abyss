@@ -117,6 +117,9 @@ export function progressOf(
     case 'extract': {
       const region = regionById(predicate.region);
       if (region === undefined) return { done: 0, of: predicate.count };
+      if (predicate.sown === true && !(region.pressureBonus! > 0)) {
+        return { done: 0, of: predicate.count };
+      }
       const ids = roleIds(predicate.role);
       const loaded =
         predicate.loaded === undefined

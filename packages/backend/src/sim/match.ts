@@ -1365,8 +1365,11 @@ export class Match {
       const legs = this.toneLegs(slot, eid, x, y, queued, depthM, fixedDepth);
       if (legs === null) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
       legs?.forEach(({ x, y, dives }, i) => {
+        // No deeper than an order may be, as a click there is (`onTheGround`): over the lip's 3,100 m
+        // the leg was refused and the hull lay where it was (docs/mission-second-seeding.md, #2610).
         const floorM = this.world.terrain.floorAt(x, y);
-        const toM = dives ? floorM - FOLLOW_FLOOR.CLEARANCE_M : floorM;
+        const downM = dives ? floorM - FOLLOW_FLOOR.CLEARANCE_M : floorM;
+        const toM = Math.min(downM, DEPTH.MAX_M);
         this.orderMove(slot, eid, x, y, queued || i > 0, toM, own, dives);
       });
     }
