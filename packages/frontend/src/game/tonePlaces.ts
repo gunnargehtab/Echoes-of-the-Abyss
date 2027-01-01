@@ -13,8 +13,8 @@ import {
   type OwnUnit,
 } from '@echoes/shared';
 
-/** What stops the tone: a posture, the water between them, or the way the hull lies. */
-type Stop = 'silent' | 'drive' | 'over' | 'bow';
+/** What stops the tone: the water between them, a posture, or the way the hull lies. */
+type Stop = 'over' | 'under' | 'silent' | 'drive' | 'bow';
 
 const placesOf = (unit: OwnUnit, marks: readonly MissionMarker[]): MissionMarker[] =>
   marks.filter((mark) => mark.taker?.unitId === unit.id);
@@ -22,7 +22,7 @@ const placesOf = (unit: OwnUnit, marks: readonly MissionMarker[]): MissionMarker
 const apartM = (unit: OwnUnit, mark: MissionMarker): number =>
   Math.hypot(mark.x - unit.x, mark.y - unit.y);
 
-/** How far over the place the hull is, where the place has a depth of its own. */
+/** How far over the place the hull is, less than nothing under it, where it has a depth of its own. */
 const overM = (unit: OwnUnit, { taker }: MissionMarker): number =>
   taker?.depthM === undefined ? 0 : taker.depthM - unit.depth;
 
@@ -36,11 +36,12 @@ function stoppedAt(
     .filter((mark) => apartM(unit, mark) <= mark.radiusM)
     .sort((a, b) => apartM(unit, a) - apartM(unit, b));
   if (place === undefined) return null;
+  // The water first: a silence put away a thousand metres over the place starts nothing.
+  if (Math.hypot(apartM(unit, place), overM(unit, place)) > place.radiusM) {
+    return { place, stop: overM(unit, place) > 0 ? 'over' : 'under' };
+  }
   if (unit.silentRunning) return { place, stop: 'silent' };
   if (unit.engineOff) return { place, stop: 'drive' };
-  if (Math.hypot(apartM(unit, place), overM(unit, place)) > place.radiusM) {
-    return { place, stop: 'over' };
-  }
   const aimed = directionalFactor(unit.heading, unit.x, unit.y, place.x, place.y);
   return aimed === DIRECTIONAL_SIGNATURE.CONE ? null : { place, stop: 'bow' };
 }
@@ -53,10 +54,12 @@ export function toneCard(
 ): [string, string] | null {
   const at = stoppedAt(unit, marks);
   if (at === null) return null;
+  const offM = metres(Math.abs(overM(unit, at.place)));
   const why: Record<Stop, string> = {
     silent: 'Silent Running stops it',
     drive: 'its drive is off',
-    over: `${metres(overM(unit, at.place))} over ${at.place.name}`,
+    over: `${offM} over ${at.place.name}`,
+    under: `${offM} under ${at.place.name}`,
     bow: `turn the bow to ${at.place.name}`,
   };
   return ['NO TONE', why[at.stop]];
@@ -78,7 +81,7 @@ export function toneHint(crew: readonly OwnUnit[], marks: readonly MissionMarker
     if (takers.every((unit) => unit.sounding !== undefined)) {
       return 'Holding their tones  ·  Turning away breaks them';
     }
-    return 'Each has rings of its own  ·  Send them one at a time';
+    return 'Each has rings of its own  ·  Select one and send it to one of them';
   }
   const [unit] = takers;
   if (unit === undefined) return null;
@@ -92,8 +95,10 @@ export function toneHint(crew: readonly OwnUnit[], marks: readonly MissionMarker
     const names = placesOf(unit, marks).map((mark) => mark.name);
     const list =
       names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
-    return `${who}  ·  RMB the centre of ${list} to hold its tone there`;
+    return `${who}  ·  RMB inside the ring of ${list} to hold its tone there`;
   }
+  // One click inside the ring is the cure for all three: the server brings the hull to rest there
+  // with its bow on the place (docs/ui-ux.md §10.5).
   const { name, radiusM } = at.place;
   switch (at.stop) {
     case 'silent':
@@ -102,8 +107,10 @@ export function toneHint(crew: readonly OwnUnit[], marks: readonly MissionMarker
     case 'over':
       return (unit.depthOrder ?? 0) > unit.depth
         ? `${who} diving to ${name}  ·  Its tone starts within ${radiusM} m`
-        : `${who} over ${name}  ·  RMB the ground at its centre to dive to it`;
+        : `${who} over ${name}  ·  RMB inside its ring to dive to it`;
+    case 'under':
+      return `${who} under ${name}  ·  RMB inside its ring to come up to it`;
     case 'bow':
-      return `${who} at ${name}  ·  RMB its centre to turn the bow to it`;
+      return `${who} at ${name}  ·  RMB inside its ring to turn the bow to it`;
   }
 }

@@ -96,9 +96,10 @@ with nothing to mine, and it read as a miner until #2585.
 3. **The array, carried, live, and the entire mission.** Unlocked, unfenced, and previewed
    by every instrument the interface owns, because this is the one mission in the campaign
    where the ping must never, ever be an accident ([systems-echo.md](systems-echo.md) §9 —
-   and the reason that rule exists is a mission like this one). While the choice is open the
-   `PING` key and the hint both say what it does here: it reads Item Nine into the open record
-   (#2585).
+   and the reason that rule exists is a mission like this one). While the choice is open and the
+   hull that would ping is at the rail, the `PING` key and the hint both say what it does here: it
+   reads Item Nine into the open record (#2585). From anywhere in the rail's ring it does, and from
+   off it, to the south-east, it does not, so off the rail they say what they say anywhere.
 
 ---
 
@@ -117,9 +118,14 @@ face the player at once, in a quiet room:
    transmission from a shove. The ping is merely the only way to do it on purpose, from the
    rail, in one breath.
 
+   The commonest shove is not meant as one. The flight is seated 70 m over its own floor station, so
+   the first right click on the ground is a dive, and each costs one of the two seconds, 15 m away as
+   much as 600. So while the choice is open the hint says so before the press: *RMB here is a loud
+   dive: it counts toward the 2 s* (#2585). A level move is not heard.
+
    Holding the rail is asked and never graded (§8). With a hull off it the row says so, in play and
    on the close, and the session runs its length all the same. Until #2585 a flight that had left for
-   the whole sitting closed on *MET · Hold the flight at the rail*.
+   the whole sitting closed on *MET · Hold the flight at the rail*. Off the rail is out of its ring.
 2. **The items are attended.** Nine items, read and struck in sequence, each audible from
    the rail as patterned strikes on the old hull — the Underway's own procedure, older than
    microphones, kept because it cannot be falsified after the fact. What the flight resolves
@@ -338,6 +344,7 @@ defined in [culture.md](culture.md) §3.
   - With a hull off the rail: *The session runs its length, with the rail unheld.* (#2585)
 - *Attend the items. What is heard is entered; the minutes hold the gaps too.*
 - *Item Nine is on the agenda. What the chair does with it is the chair's.*
+  - Once it is made: *Item Nine is in the open record. That is what the chair did with it.* (#2585)
 
 ### The voices on the channel
 
@@ -388,6 +395,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-session` | Keep the flight at the rail of the chamber until the session closes at T+12:30. |
 | `the-session` with a hull off the rail | Bring every hull back to the rail of the chamber; the session closes at T+12:30 either way, but a hull that moves loudly can be classified. |
 | `the-minutes` | The 9 items sound one after another; each counts once your contact log shows it with a bearing. |
+| `the-record` once it is made | The choice is made: Item Nine is in the open record, and nothing seals it again. |
 | `the-record` | Your choice until T+12:30: 2 s classified in all, by pinging or by moving loudly, reads Item Nine into the open record; otherwise it stays sealed. |
 
 `the-record` is authored `record` (#1883): the chair's choice, which §8 grades in neither direction, so the panel and the result card count its seconds under

@@ -40,7 +40,7 @@ import {
   type OwnUnit,
 } from '@echoes/shared';
 import { defineQuery, hasComponent } from 'bitecs';
-import { Health, Owner, Pressure, Unit, Weapon } from '../src/sim/components.ts';
+import { Health, Owner, Position, Pressure, Unit, Weapon } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { MOUTH_RIM, missionMapById, terrainFor } from '../src/sim/maps/index.ts';
@@ -256,13 +256,17 @@ describe('what the writ shows a first survey (#2581)', () => {
     };
     step(1);
     const named = (name: string) => told.own.units.find((unit) => unit.callsign === name)!;
+    const floorAt = (x: number, y: number) => match.world.terrain.floorAt(x, y);
     /** A right click on the ground there, or in the water over it where a depth is given. */
-    const send = (unit: OwnUnit, x: number, y: number, depthM?: number) =>
-      match.orderMove(player, unit.id, x, y, false, depthM ?? match.world.terrain.floorAt(x, y));
+    const send = (unit: OwnUnit, x: number, y: number, depthM?: number, queued = false) =>
+      match.orderMoves(player, [unit.id], x, y, queued, depthM ?? floorAt(x, y));
+    /** To that very point, as no click inside its own ring sends a reader (#2581). */
+    const park = (unit: OwnUnit, x: number, y: number) =>
+      match.orderMove(player, unit.id, x, y, false, floorAt(x, y));
     const field = () => told.view.objectives.find((row) => row.id === 'the-field')!;
     const ascent = () => told.view.objectives.find((row) => row.id === 'the-ascent')!;
     const rings = () => told.view.markers.filter((marker) => marker.taker !== undefined);
-    return { match, told, lines, step, named, send, field, ascent, rings };
+    return { match, told, lines, step, named, send, park, field, ascent, rings };
   }
   const face = (id: string) => LEDGER_PROSPECT.soundings!.find((sounding) => sounding.id === id)!;
 
@@ -330,20 +334,92 @@ describe('what the writ shows a first survey (#2581)', () => {
     assert.equal(field().progress!.done, 1);
   });
 
-  it('reads a face for a click on its middle, whichever way the hull inside it lies', () => {
-    // No order turns a hull, and one parked beside a face with its bow away read nothing.
-    const { step, named, send, field, told } = sail();
-    const west = named('West reader');
+  it('reads a face for a click anywhere in its ring, from the staging', () => {
+    // docs/ui-ux.md §10.5. A hull lies the way it last travelled, and no order turns one: a click
+    // ten metres off the middle, four pixels on the chart, read the face one time in three.
+    for (const sounding of LEDGER_PROSPECT.soundings!) {
+      for (const [offM, angle] of [
+        [10, 1.5],
+        [40, 3.1],
+        [390, 4.7],
+        [390, 0.2],
+      ] as const) {
+        const { step, named, send, field } = sail();
+        const reader = named(sounding.tag === 'reader-west' ? 'West reader' : 'East reader');
+        send(reader, sounding.x + Math.cos(angle) * offM, sounding.y + Math.sin(angle) * offM);
+        step(110, () => field().progress!.done === 1);
+        assert.equal(field().progress!.done, 1, `${sounding.id}, ${offM} m off at ${angle}`);
+      }
+    }
+  });
+
+  it('turns a reader that lies in its ring bow away, and one that lies on the face itself', () => {
     const { x, y } = face('face-three');
-    send(west, x + 140, y + 40);
+    for (const [dx, dy] of [
+      [140, 40],
+      [90, -120],
+      [6, 0],
+    ] as const) {
+      const { step, named, send, park, field, told } = sail();
+      const west = named('West reader');
+      park(west, x + 300, y);
+      step(60);
+      // Travelling away from the face's middle, and stopping with it astern.
+      park(west, x + 400, y + 1);
+      step(10);
+      const hull = () => told.own.units.find((unit) => unit.id === west.id)!;
+      Position.x[west.id] = x + dx;
+      Position.y[west.id] = y + dy;
+      step(1);
+      assert.equal(hull().sounding, undefined, 'the premise: bow away');
+      assert.equal(field().progress!.done, 0);
+      // The same click each time: ten metres beside the middle.
+      send(west, x + 10, y + 3);
+      step(50, () => field().progress!.done === 1);
+      assert.equal(field().progress!.done, 1, `from ${dx},${dy} the click did not turn it`);
+    }
+  });
+
+  it('sends only the hull a ring waits for, only while it waits, and only for the ground', () => {
+    const { match, step, named, send, field, told } = sail();
+    const [west, east] = [named('West reader'), named('East reader')];
+    const { x, y } = face('face-three');
+    const from = (unit: OwnUnit, px: number, py: number) => {
+      const hull = told.own.units.find(({ id }) => id === unit.id)!;
+      return Math.round(Math.hypot(hull.x - px, hull.y - py));
+    };
+    // One click with both in hand, 200 m east of the middle of a western face.
+    match.orderMoves(
+      LEDGER_PROSPECT.playerSlot,
+      [west.id, east.id],
+      x + 200,
+      y,
+      false,
+      match.world.terrain.floorAt(x + 200, y)
+    );
+    step(70);
+    assert.ok(from(east, x + 200, y) < 60, 'the other reader went where the click said');
+    assert.ok(from(west, x, y) < 90, 'and the reader it waits for went to hold its tone');
+    assert.equal(field().progress!.done, 1);
+    send(west, x - 250, y);
+    step(20);
+    assert.ok(from(west, x - 250, y) < 60, 'a face that is read is ground like any other');
+    // A click into open water names a depth, and is a move to it.
+    const near = face('face-two');
+    send(west, near.x + 200, near.y, 1500);
     step(60);
-    const hull = () => told.own.units.find((unit) => unit.id === west.id)!;
-    assert.ok(Math.hypot(hull().x - x, hull().y - y) < 400, 'the premise: inside the ring');
-    assert.equal(hull().sounding, undefined, 'the premise: bow away');
-    assert.equal(field().progress!.done, 0);
-    send(west, x, y);
-    step(40, () => field().progress!.done === 1);
-    assert.equal(field().progress!.done, 1, 'the click turned it and it held');
+    assert.ok(from(west, near.x + 200, near.y) < 60, 'and a depth in open water is a place');
+  });
+
+  it('holds the last of a queue of clicks with the bow on, from where the plan before it ends', () => {
+    const { step, named, send, field, rings } = sail();
+    const west = named('West reader');
+    const [first, last] = [face('face-one'), face('face-three')];
+    send(west, first.x + 30, first.y + 30);
+    step(1);
+    send(west, last.x + 30, last.y - 30, undefined, true);
+    step(150, () => field().progress!.done === 1);
+    assert.ok(!rings().some(({ name }) => name === 'West face 3'), 'the last face was not read');
   });
 
   it('orders the shift as it begins, and not once it is down', () => {

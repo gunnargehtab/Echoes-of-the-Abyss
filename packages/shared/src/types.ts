@@ -387,15 +387,17 @@ export interface Contact {
    */
   ordnance?: OrdnanceKind;
   /**
-   * The name of the place this sound belongs to, at Tier 3+ only and beside none
-   * of the four above (docs/ui-ux.md §10.5, #2567).
+   * The name this sound goes by, at Tier 3+ only and beside none of the four
+   * above (docs/ui-ux.md §10.5, docs/systems-echo.md §4).
    *
    * An authored sound is no hull, structure or creature, so classifying one
-   * names nothing. The exception is a sound the mission says is the voice of a
-   * place it sends the player to, such as Baffle's yard by its failing plant:
-   * the orders name that place from the first tick, and the player's own navy
-   * stands on it (`missions.test.ts` holds both). It carries no `hp`, because it
-   * is nobody to shoot.
+   * names nothing. There are two exceptions, both for sounds of the player's
+   * own navy (`missions.test.ts` holds each). One is the voice of a place the
+   * mission sends the player to, such as Baffle's yard by its failing plant:
+   * the orders name that place from the first tick (#2567). The other is a
+   * sound the mission calls by a name of its own, such as an item of Item
+   * Nine's agenda, which no marker shows and which is named only as it is
+   * heard (#2585). It carries no `hp`, because it is nobody to shoot.
    */
   place?: string;
   /** Only known at Tier 4 (track). */

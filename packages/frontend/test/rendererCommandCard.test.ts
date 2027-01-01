@@ -1475,13 +1475,30 @@ describe('the chair’s barge, and the one key that is the mission (#2585)', () 
     world.conn.applySnapshot(snapshot);
     selectHull(world, barge);
     Object.assign(barge, { callsign: "Chair's barge", silentRunning: silent, cargo: 0 });
-    const show = (status: ObjectiveStatus) => {
+    const show = (status: ObjectiveStatus, fromRailM = 0) => {
       world.chart.applySnapshot(snapshot);
       world.chart.setMissionMarkers({
         missionId: LEDGER_ITEM_NINE_HEADER.id,
         tick: snapshot.tick,
-        markers: [],
-        objectives: [{ id: 'the-record', text: 'Item Nine.', status, form: ObjectiveForm.Record }],
+        markers: [
+          {
+            id: 'the-rail',
+            label: 'The rail of the chamber.',
+            name: 'The rail of the chamber',
+            x: barge.x - fromRailM,
+            y: barge.y,
+            radiusM: 400,
+          },
+        ],
+        objectives: [
+          {
+            id: 'the-session',
+            text: 'Hold the flight at the rail.',
+            status: ObjectiveStatus.Pending,
+            markerId: 'the-rail',
+          },
+          { id: 'the-record', text: 'Item Nine.', status, form: ObjectiveForm.Record },
+        ],
         locks: [],
         held: [],
         sigBudget: 30,
@@ -1496,7 +1513,8 @@ describe('the chair’s barge, and the one key that is the mission (#2585)', () 
       };
       const ping = chart.barButtons.find((button) => button.label === 'PING')!;
       const card = `${chart.cardStateWords.text}${chart.cardStateGloss.text}`;
-      return { hint: chart.hintLine(), ping, card };
+      const throttle = chart.barButtons.some((button) => button.label === 'THR');
+      return { hint: chart.hintLine(), ping, card, throttle };
     };
     return { world, show };
   }
@@ -1506,12 +1524,16 @@ describe('the chair’s barge, and the one key that is the mission (#2585)', () 
       const { world, show } = await sitting(silent);
       try {
         const open = show(ObjectiveStatus.Pending);
-        assert.match(open.hint, /P ping reads Item Nine into the open record$/);
+        // First, since a narrow window trims the line from its end.
+        assert.match(open.hint, /^P ping reads Item Nine into the open record {2}· {2}1 selected/);
+        assert.doesNotMatch(open.hint, /P ping$/, 'and it is said once');
         assert.equal(open.ping.warn ?? open.ping.price, 'reads Item Nine');
         assert.match(open.ping.hover!, /^PING: reads Item Nine into the open record/);
-        const done = show(ObjectiveStatus.Met);
-        assert.match(done.hint, /P ping$/, 'and then it is a ping again');
-        assert.equal(done.ping.warn ?? done.ping.price, silent ? 'silent running' : '2,400 m');
+        // Made, or asked from off the rail, where the chamber may not hear it: a ping again.
+        for (const plain of [show(ObjectiveStatus.Met), show(ObjectiveStatus.Pending, 401)]) {
+          assert.match(plain.hint, /^1 selected .*P ping$/);
+          assert.equal(plain.ping.warn ?? plain.ping.price, silent ? 'silent running' : '2,400 m');
+        }
       } finally {
         world.teardown();
       }
@@ -1521,14 +1543,16 @@ describe('the chair’s barge, and the one key that is the mission (#2585)', () 
   it('speaks of no field and no cargo on a map with nothing to mine', async () => {
     const { world, show } = await sitting();
     try {
-      const { hint, card } = show(ObjectiveStatus.Pending);
-      assert.match(hint, /^1 selected {2}· {2}RMB move/);
+      const { hint, card, throttle } = show(ObjectiveStatus.Pending);
+      assert.match(hint, /1 selected {2}· {2}RMB move/);
       assert.doesNotMatch(`${hint} ${card}`, /harvester|node|cargo|throttle/i);
+      assert.equal(throttle, false, 'a key for a harvest nobody can start');
       // The positive control: the same hull where there is a field to send it to.
       world.chart.setNodes(cannedNodes());
       const mining = show(ObjectiveStatus.Pending);
       assert.match(mining.hint, /^harvester \[standard\] 0 cargo {2}· {2}RMB node\/move/);
       assert.match(mining.card, /^THROTTLE STANDARD — cargo 0/);
+      assert.equal(mining.throttle, true);
     } finally {
       world.teardown();
     }
@@ -1599,7 +1623,7 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
       const away = say({}, [face(1, hull.x + 900), face(2, hull.x + 1800), face(3, hull.x + 2700)]);
       assert.match(
         away.hint,
-        /^West reader {2}· {2}RMB the centre of West face 1, West face 2 or West face 3 to hold its tone there {2}·/
+        /^West reader {2}· {2}RMB inside the ring of West face 1, West face 2 or West face 3 to hold its tone there {2}·/
       );
       assert.doesNotMatch(away.card, /TONE/);
       // 140 m short of the face, and then each thing that can be wrong with that.
@@ -1607,7 +1631,7 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
       for (const [patch, hint, card] of [
         [
           { heading: Math.PI },
-          /^West reader at West face 3 {2}· {2}RMB its centre to turn the bow to it/,
+          /^West reader at West face 3 {2}· {2}RMB inside its ring to turn the bow to it/,
           'NO TONE — turn the bow to West face 3',
         ],
         [
@@ -1622,8 +1646,19 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
         ],
         [
           { depth: 1400 },
-          /^West reader over West face 3 {2}· {2}RMB the ground at its centre to dive to it/,
+          /^West reader over West face 3 {2}· {2}RMB inside its ring to dive to it/,
           'NO TONE — 1,200 m over West face 3',
+        ],
+        // The water before the posture: switching silence off up here starts nothing.
+        [
+          { depth: 1400, silentRunning: true },
+          /West reader over West face 3 {2}· {2}RMB inside its ring to dive to it/,
+          'NO TONE — 1,200 m over West face 3',
+        ],
+        [
+          { depth: 3000 },
+          /^West reader under West face 3 {2}· {2}RMB inside its ring to come up to it/,
+          'NO TONE — 400 m under West face 3',
         ],
       ] as const) {
         const said = say(patch, here);
@@ -1654,7 +1689,7 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
       selectHull(world, other, true);
       assert.match(
         say({}, both).hint,
-        /^Each has rings of its own {2}· {2}Send them one at a time/
+        /^Each has rings of its own {2}· {2}Select one and send it to one of them/
       );
       // Both at their rings, and quiet: the one thing to do is the same for either.
       const at = [face(1, hull.x), face(2, hull.x + 900, other.id)];
@@ -1895,6 +1930,15 @@ describe('a right click that dives a silent hull (#2573)', () => {
       } as unknown as EchoSnapshot['contacts'][number])
     );
     assert.match(await pointing(600, {}, enemy), /^1 selected/, 'an attack keeps its depth');
+    // With the weapons struck, as in *Exposure*, the same click is a move, and so a dive.
+    const struck: Partial<PointingAt> = {
+      ...enemy,
+      with_: (world, hull, snapshot) => {
+        enemy.with_(world, hull, snapshot);
+        world.chart.setMissionLocks([{ ability: 'weapons', reason: 'struck for the survey' }]);
+      },
+    };
+    assert.match(await pointing(600, {}, struck), WARNING, 'no attack to keep a depth by');
     // The harvest loop's descents leave the posture as it was (`systems/harvest.ts`).
     const field = (world: Booted, { x, y }: OwnUnit) =>
       world.chart.setNodes([{ ...cannedNodes()[0]!, id: 979, x: x + 250, y }]);
@@ -1902,6 +1946,64 @@ describe('a right click that dives a silent hull (#2573)', () => {
     assert.match(await pointing(200, barge), WARNING, 'the premise: a plain move of a barge');
     assert.match(await pointing(200, barge, { with_: field }), /^harvester \[/, 'a harvest');
   });
+});
+
+/**
+ * docs/mission-item-nine.md §4: a dive is a shove, and two seconds of one is the chair's choice
+ * made. The flight is seated 70 m over its floor, so the first click on the ground is one (#2585).
+ */
+it('says at Item Nine’s sitting that a click is a loud dive, while the choice is open', async () => {
+  for (const [why, status, missionId, under, said] of [
+    ['a dive', ObjectiveStatus.Pending, LEDGER_ITEM_NINE_HEADER.id, 70, true],
+    ['a level move', ObjectiveStatus.Pending, LEDGER_ITEM_NINE_HEADER.id, 0, false],
+    ['the choice is made', ObjectiveStatus.Met, LEDGER_ITEM_NINE_HEADER.id, 70, false],
+    ['another mission', ObjectiveStatus.Pending, LEDGER_PROSPECT_HEADER.id, 70, false],
+  ] as const) {
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      snapshot.contacts = [];
+      const hull = snapshot.units.find((unit) => unit.kind === UnitKind.Corvette)!;
+      const show = () => {
+        world.chart.applySnapshot(snapshot);
+        world.conn.applySnapshot(snapshot);
+        world.frame(1);
+      };
+      show();
+      selectHull(world, hull);
+      world.conn.setReducedMotion(true);
+      world.chart.focusOn(hull.x + 250, hull.y);
+      world.frame(2);
+      const ground = world.conn.projectPoint(hull.x + 250, hull.y, null);
+      const floorM = world.conn.resolveWater(ground.x, ground.y).depthM;
+      const depth = floorM - FOLLOW_FLOOR.CLEARANCE_M - under;
+      Object.assign(hull, { silentRunning: false, pressureRating: 3, depth });
+      world.chart.setMissionMarkers({
+        missionId,
+        tick: snapshot.tick,
+        markers: [],
+        objectives: [{ id: 'the-record', text: 'Item Nine.', status, form: ObjectiveForm.Record }],
+        locks: [],
+        held: [],
+        sigBudget: 30,
+        debtS: 0,
+      });
+      show();
+      world.app.canvas.dispatch('pointermove', {
+        clientX: ground.x,
+        clientY: ground.y,
+        buttons: 0,
+        pointerId: 1,
+        pointerType: 'mouse',
+      });
+      world.frame(1);
+      const line = (world.chart as unknown as { hintLine(): string }).hintLine();
+      const warning = /^RMB here is a loud dive: it counts toward the 2 s {2}· {2}1 selected/;
+      assert.equal(warning.test(line), said, `${why}: ${line}`);
+    } finally {
+      world.teardown();
+    }
+  }
 });
 
 /**

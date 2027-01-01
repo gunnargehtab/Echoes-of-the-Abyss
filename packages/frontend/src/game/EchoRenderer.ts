@@ -5539,7 +5539,7 @@ export class EchoRenderer {
         reason: withheld('activeSonar'),
       };
       buttons.push(
-        this.pingUnseals
+        this.pingReadsItem(first)
           ? {
               ...ping,
               warn: 'reads Item Nine',
@@ -5766,7 +5766,8 @@ export class EchoRenderer {
         });
       }
 
-      const harvester = units.find((u) => u.throttle !== undefined);
+      // The harvest throttle, where there is anything to harvest (#2585).
+      const harvester = this.worksField() ? units.find((u) => u.throttle !== undefined) : undefined;
       if (harvester !== undefined) {
         buttons.push({
           label: THROTTLE_CODE,
@@ -14890,7 +14891,7 @@ export class EchoRenderer {
       const load = foremostLoad(unit, this.missionLoads);
       const loading = load === undefined ? null : loadCard(load, this.lastTick);
       // Its throttle and its load, where there is a field to work or a hold to fill.
-      const mines = unit.throttle !== undefined && (this.nodes.length > 0 || this.atSorrowgate);
+      const mines = unit.throttle !== undefined && this.worksField();
       if (unit.depthOrder !== undefined) {
         // Ascent is the leg players underestimate, so both get a clock (§8).
         const descending = unit.depthOrder > unit.depth;
@@ -15308,7 +15309,37 @@ export class EchoRenderer {
     // silent lie as one that advertises a dead one.
     const crew = this.selectedUnits();
     const line = this.crewHint(crew);
-    return this.clickEndsSilence(crew) ? `${DIVE_CLICK_WARN}  \u00b7  ${line}` : line;
+    if (this.clickEndsSilence(crew)) return `${DIVE_CLICK_WARN}  \u00b7  ${line}`;
+    // At Item Nine's sitting a dive is a shove, and two seconds of one is the choice made
+    // (docs/mission-item-nine.md §4, #2585).
+    return this.pingUnseals && this.clickDives(crew)
+      ? `RMB here is a loud dive: it counts toward the 2 s  \u00b7  ${line}`
+      : line;
+  }
+
+  /** Whether a harvest throttle has anything to set: a field on the map, or Sorrowgate's tenders. */
+  private worksField(): boolean {
+    return this.nodes.length > 0 || this.atSorrowgate;
+  }
+
+  /**
+   * Whether this hull's ping is the choice Item Nine is about: still open, and from the rail,
+   * since off it the chamber's open arrays may not hear one (docs/mission-item-nine.md §3).
+   */
+  private pingReadsItem(unit: OwnUnit | undefined): boolean {
+    const rail = this.missionMarks.find(({ id }) => id === 'the-rail');
+    if (!this.pingUnseals || unit === undefined || rail === undefined) return false;
+    return Math.hypot(unit.x - rail.x, unit.y - rail.y) <= rail.radiusM;
+  }
+
+  /** Whether the click under the pointer is a move that takes any of these hulls down. */
+  private clickDives(crew: readonly OwnUnit[]): boolean {
+    if (!this.pointerOverWater || this.menuOpen || this.pendingAttackMove) return false;
+    const { ids } = movableIn(
+      this.missionHolds,
+      crew.map((unit) => unit.id)
+    );
+    return this.pointerDives(crew.filter((unit) => ids.includes(unit.id)));
   }
 
   /**
@@ -15461,9 +15492,13 @@ export class EchoRenderer {
     }
     // No `D dive · A rise` any more: a right click carries its depth, and the
     // left + right drag is how the depth it carries is chosen (§9, #1132).
+    const choice = this.pingReadsItem(this.pinger())
+      ? `${this.keyHint('ping')} ping reads Item Nine into the open record  ·  `
+      : '';
     return (
       this.attackMovePrompt() ??
-      `${this.selected.size} selected  ·  ` +
+      // First, because the bar trims from its end in a narrow window.
+      `${choice}${this.selected.size} selected  ·  ` +
         this.unlockedHints([
           'RMB move (SHIFT queue)',
           ...(this.atSorrowgate ? ['Following the floor down is a loud dive'] : []),
@@ -15482,10 +15517,9 @@ export class EchoRenderer {
       `${this.keyHint('holdPosition')} hold`,
       ['torpedoes', 'CTRL+RMB torpedo'],
       `${this.keyHint('silentRunning')} silent`,
-      [
-        'activeSonar',
-        `${this.keyHint('ping')} ping${this.pingUnseals ? ' reads Item Nine into the open record' : ''}`,
-      ],
+      ...(this.pingReadsItem(this.pinger())
+        ? []
+        : ([['activeSonar', `${this.keyHint('ping')} ping`]] as [MissionAbility, string][])),
     ]);
   }
 

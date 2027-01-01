@@ -190,8 +190,8 @@ still the answer, which is the Klaxon posture load-bearing at the exact moment t
 poorest. A pack that commits to the casting barge on the Vayle haul, or catches the root run
 at the throat with the ledger already spent, is how either delivery actually fails.
 
-The water is the clock: the cascade's stages are authored beats, audible as the flood alarm
-climbing its registers, and the writ closes at 17:00 when the water stops where it has
+The water is the clock: the cascade's stages are authored beats, each called on the works channel
+as it comes, and the writ closes at 17:00 when the water stops where it has
 reached. The last ninety seconds are preceded, as ever, by the oldest warning the campaign
 has — a pack, loud, arriving ([campaign.md](campaign.md) §10).
 
@@ -331,9 +331,10 @@ complaint up the throat is *The root aperture*. Each marker names its sound, so 
 classified the contact reads as the place, and an order given there is a move and never a shot
 ([ui-ux.md](ui-ux.md) §10.5, #2567). The complaint comes from the throat, 50 m north of the ground
 the seal counts on, so its mark stands just outside the root's ring. The ring is where the casting
-seals, and the mark is only what is heard. Looking north from the view a mission opens on, a click on
-the mark meets the overhang and lands inside the ring. Turned far enough, the same click goes down
-the throat, and nothing seals there.
+seals, and the mark is only what is heard. Looking north from the view a mission opens on, with none
+of your hulls under the overhang, a click on the mark meets it and lands inside the ring. Turned far
+enough, or with a hull of yours under there, which makes the roof glass, the same click goes down the
+throat or to the floor below, and nothing seals there (#2583).
 
 ---
 
@@ -417,7 +418,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-casting` | Hold the Casting Barge in the casting yard for 90 s to pour the casting. |
-| `the-root` | Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture. |
+| `the-root` | Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Casting Barge 4 hull a second, and it seals only one aperture. |
 | `the-root` written down | No casting is left for the root aperture; the writ closes at T+17:00. |
 | `the-section` | Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed. |
 | `the-section` written down | No casting is left for Sector Vayle's frame; the writ closes at T+17:00. |

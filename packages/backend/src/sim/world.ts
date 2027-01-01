@@ -839,7 +839,7 @@ export interface SpawnEmitterOptions {
   onTicks: number;
   /** Authored durability — the chamber can be lost, and §8 prices that. */
   hp: number;
-  /** The place this is the voice of, as its marker names it. Absent for all others. */
+  /** The name it goes by: the place it is the voice of, or its own. Absent for all others. */
   place?: string;
 }
 

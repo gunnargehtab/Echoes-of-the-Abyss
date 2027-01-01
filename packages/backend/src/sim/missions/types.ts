@@ -345,6 +345,12 @@ export type MissionPredicate =
       loaded?: true | string | readonly string[];
       callsign?: string;
     }
+  /**
+   * Hulls of a role farther than a ring's radius from its middle: a place they have left. For a
+   * reading and not for an objective, since a mission that asks a hull to be gone from somewhere
+   * asks it to be somewhere else (docs/mission-item-nine.md §4, #2585).
+   */
+  | { kind: 'beyond'; role: MissionRole; x: number; y: number; radiusM: number; count: number }
   | { kind: 'survive'; role: MissionRole; count: number }
   /**
    * How many authored emitters this observer has resolved at Tier 2 or
@@ -1075,10 +1081,11 @@ export type MissionBeat = MissionBeatEffect & {
  * tick do the same things — docs/mission-aptitude.md §13 asks for "a beat with
  * a predicate instead of an `atTick`", and this is that sentence written as a
  * type: `MissionBeat` is an effect plus a tick, `MissionConditionalBeat` is an
- * effect plus a predicate, and a kind added here is available to both. The one
- * asymmetry is deliberate and stated where it is spent — a condition cannot
+ * effect plus a predicate, and a kind added here is available to both. Two
+ * asymmetries are deliberate, each stated where it is spent: a condition cannot
  * fire `resolve`, because campaign.md §10's telegraph is measured between two
- * authored ticks and a condition has none.
+ * authored ticks and a condition has none, and only a scheduled beat can be
+ * dropped for being untrue by the time it comes (`unlessMet`).
  */
 export type MissionBeatEffect =
   | {

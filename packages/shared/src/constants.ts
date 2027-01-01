@@ -3029,6 +3029,14 @@ export const MISSION = {
    * whoever is loudest.
    */
   SWEEP_BEND_DEG: 5,
+  /**
+   * SPEC — docs/ui-ux.md §10.5: a right click inside a ring that waits for a hull sends it to
+   * hold its tone there. It comes to rest this far short of the middle, on the side it came from,
+   * so the way it travelled last is the way its bow has to lie.
+   */
+  TONE_SHORT_M: 60,
+  /** SPEC — the same: a hull too near the middle to turn on the way goes out this far first. */
+  TONE_OUT_M: 200,
 } as const;
 
 /**

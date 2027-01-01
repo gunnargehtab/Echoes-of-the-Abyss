@@ -115,6 +115,8 @@ const WALK_MISSION: MissionDefinition = {
   silenceCeilingSig: 100,
   debtCapS: 0,
   escortRadiusM: 0,
+  // Tend's tide runs to its end, and this walk closes on its last row.
+  runsItsLength: undefined,
   regions: [],
   lifts: [],
   sweep: undefined,

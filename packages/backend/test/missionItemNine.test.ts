@@ -34,7 +34,7 @@ import {
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
-import { LEDGER_ITEM_NINE, inRegion } from '../src/sim/missions/index.ts';
+import { LEDGER_ITEM_NINE } from '../src/sim/missions/index.ts';
 import { shapeContains } from '../src/sim/terrain.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
@@ -133,16 +133,9 @@ describe('the ground the sitting stands on — §11, drawn in shapes (#1147)', (
     }
     // One spawn and its Foundry, the rail, the flight's three hulls, nine
     // items and the watch's two: §2, §5, §6, §11. Nothing else is placed —
-    // no beat carries a position, and the only regions are the water off the
-    // rail, which seat nothing and meet round its ring (§4, #2585).
+    // no region, no structure, and no beat that carries a position.
     assert.equal(stands.length, 2 + 1 + 3 + 9 + 2, 'every authored point is asked');
-    for (let x = 0; x <= map.widthM; x += 50) {
-      for (let y = 0; y <= map.heightM; y += 50) {
-        const off = LEDGER_ITEM_NINE.regions.some((region) => inRegion(region, x, y));
-        const fromRail = Math.max(Math.abs(x - rail.x), Math.abs(y - rail.y));
-        assert.equal(off, fromRail >= rail.radiusM, `${x},${y} is ${off ? 'off' : 'at'} the rail`);
-      }
-    }
+    assert.deepEqual(LEDGER_ITEM_NINE.regions, []);
     for (const [what, x, y, region, depthM] of stands) {
       assert.deepEqual(at(x, y), REGIONS[region], `${what} at ${x},${y} stands in ${region}`);
       if (depthM !== undefined) assert.ok(ground.admits(x, y, depthM), `${what} at ${depthM} m`);
@@ -307,6 +300,19 @@ describe('what the sitting tells the one who sits it (#2585)', () => {
     assert.deepEqual(clerk(early), [0], 'and is not asked for it again at 10:20');
   });
 
+  it('offers the choice until it is made, and then says that it is', () => {
+    const { match, player, told, to, row } = sit();
+    to(5);
+    assert.match(row('the-record').gloss!, /^Your choice until T\+12:30/);
+    match.activeSonar(player, told.own.units[0]!.id);
+    to(15);
+    assert.match(row('the-record').text, /^Item Nine is in the open record\./);
+    assert.match(row('the-record').gloss!, /^The choice is made: .*nothing seals it again\.$/);
+    to(760);
+    const closed = match.missionOver!.objectives.find((o) => o.id === 'the-record')!;
+    assert.match(closed.text, /^Item Nine is in the open record\./);
+  });
+
   it('says so while a hull is off the rail, and closes on its length all the same', () => {
     const { match, player, told, to, row } = sit();
     to(5);
@@ -322,6 +328,8 @@ describe('what the sitting tells the one who sits it (#2585)', () => {
       [2000, 900],
       [2800, 1900],
       [2000, 2420],
+      // Out of the ring by a corner of the square round it, which read as held.
+      [2330, 2230],
     ] as const) {
       const now = match.world.tick / SIM.TICK_HZ;
       match.orderMove(player, told.own.units[1]!.id, x, y);
