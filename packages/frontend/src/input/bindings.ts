@@ -326,7 +326,11 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
     keys: '1 – 9',
     why: 'Ctrl assigns, Shift adds the selection; recall twice to follow',
   },
-  { label: 'Select the army', keys: '0', why: 'Every hull that fights and takes orders, wherever it is' },
+  {
+    label: 'Select the army',
+    keys: '0',
+    why: 'Every hull that fights and takes orders, wherever it is',
+  },
   {
     label: 'Cancel / menu',
     keys: 'Esc',
