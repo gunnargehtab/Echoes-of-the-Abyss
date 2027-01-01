@@ -1475,6 +1475,11 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
     for (const button of [2, 1] as const) {
       const world = await boot({ cameraFeel: true });
       const chart = hints(world);
+      // With no hull silent, the line is the selection's wherever the pointer rests. Under a
+      // silent one it also warns of a dive, and a drag ends over other water (§7, #2573).
+      const { tick, ...canned } = cannedSnapshot();
+      const units = canned.units.map((unit) => ({ ...unit, silentRunning: false }));
+      world.chart.applySnapshot({ ...canned, tick: tick + 1, units });
       let now = 10_000;
       const clock = mock.method(performance, 'now', () => now);
       const drag = (type: string, x: number, buttons: number) =>
