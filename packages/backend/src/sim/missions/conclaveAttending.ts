@@ -41,10 +41,10 @@
  *   Nothing forbids the shove. The record is the sanction.
  * - **The calling runs its length** (§9, §13). `runsItsLength`, for Intake's
  *   reason spent a second time: `the-muster` is met from tick zero (sixteen
- *   being at least twelve), so a column already standing in the axis when
- *   `the-calling` is revealed at 17:00 meets both terminal rows on one pass,
- *   and the court's default rule would resolve there — costing 19:00, 20:00,
- *   and the line the whole campaign has been walking toward.
+ *   being at least twelve), so a column that goes early meets both terminal
+ *   rows on the pass its eighth hull is in the axis, and the court's default
+ *   rule would resolve there — costing 19:00, 20:00, and the line the whole
+ *   campaign has been walking toward.
  *
  * **The transit was checked against the engine rather than reasoned about, and
  * it crosses.** A review of §9 and §11 read the two arrivals as stalling —
@@ -94,7 +94,7 @@ import {
   UnitKind,
 } from '@echoes/shared';
 
-import type { MissionDefinition, MissionEmitter, MissionUnit } from './types.ts';
+import type { MissionDefinition, MissionEmitter, MissionObjective, MissionUnit } from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -187,13 +187,14 @@ const standing = (ordinal: string, x: number, note: string): MissionUnit => ({
  * Parameterised by ordinal in the form docs/mission-shallow.md §6 sets for
  * Marr's six outer rows: six emitters sharing one string would append the same
  * two sentences up to six times and read as one row heard three times rather
- * than as three rows entered by name. Five thousand hit points because a
- * player who has crossed far enough to hear the second cohort can spend shells
- * on it — a gun never auto-acquires an emitter, but an ordered shot at a
- * resolved contact does land (§13).
+ * than as three rows entered by name. And each is `called` by its row, so that
+ * nobody can shoot at one: *go and hear them* is a right click on a contact,
+ * which is an attack order, and the first two columns that crossed opened fire
+ * on the cohort in its sleep (#2641).
  */
 const cell = (cardinal: string, ordinal: string, x: number, note: string): MissionEmitter => ({
   tag: `cell-${cardinal}`,
+  called: `Cells, ${ordinal} row`,
   x,
   y: CELL_ROW_Y,
   depthM: TERRACE_FLOOR_M,
@@ -210,6 +211,38 @@ const cell = (cardinal: string, ordinal: string, x: number, note: string): Missi
   },
   note,
 });
+
+/**
+ * §8 — what the column's row says, by the hour and by who has gone (#2641). It was shown at 17:00,
+ * with 180 s to the count: awake a Chorister is 2 minutes on the way, and silent, as the mission has
+ * it lie and the fourth row asks, 3 and a half.
+ */
+type Reading = NonNullable<MissionObjective['states']>[number];
+/** §9 — Korrin closes the calling, and the last start from the seats that is still in time. */
+const CALLING_CLOSES = T(17);
+const TOO_LATE_TO_LEAVE = T(18);
+const CALLING_BY_THE_HOUR: readonly Reading[] = [
+  {
+    when: { kind: 'extract', role: 'called', region: 'the-axis', count: 8 },
+    text: 'Eight of sixteen is a column, and eight are at the axis.',
+    gloss: '8 hulls are inside the axis: keep them there until T+20:00, when they are counted.',
+  },
+  {
+    // Nine still here are nine that cannot be there, and who is on the way is told to go on.
+    when: { kind: 'extract', role: 'called', region: 'north-terrace', count: 9 },
+    fromTick: TOO_LATE_TO_LEAVE,
+    text: 'What is assigned has not descended.',
+    gloss:
+      'It is too late for Choristers to leave the north terrace: any hull on its way to the axis goes on.',
+  },
+  {
+    when: { kind: 'survive', role: 'called', count: 8 },
+    fromTick: CALLING_CLOSES,
+    text: 'The calling closes at the cycle. What is assigned descends, and eight of sixteen is a column.',
+    gloss:
+      'Send the 12 Choristers to the axis now and leave them awake: they are 2 minutes on the way, and 8 hulls have to be inside it at T+20:00.',
+  },
+];
 
 export const ATTENDING_CONCLAVE: MissionDefinition = {
   ...ATTENDING_CONCLAVE_HEADER,
@@ -275,13 +308,19 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       heightM: 750,
       note: "The Ninth's channel, leaving south between the benches. Named by neither ground beat and still 3,400 m at the close (§11); where the column is counted when the cycle ends",
     },
+    {
+      id: 'north-terrace',
+      x: 1000,
+      y: 0,
+      widthM: 3000,
+      heightM: 750,
+      note: 'The Undermarshalcy, where the sixteen are seated. Nine still here at 18:00 cannot be a column at 20:00 (#2641)',
+    },
   ],
 
   /**
-   * One marker, and it is revealed with the calling at 17:00 — a marker ships
-   * only while an objective naming it is shown (`projectMissionView`), so the
-   * axis is pointed at for the last three minutes and never before. Nothing
-   * points at the cells, and nothing points at either arrival.
+   * Two, and both ship from the first tick, since the rows that name them do (#2641): where the
+   * column goes, and where a Chorister hears the cells. Nothing points at either arrival.
    */
   markers: [
     {
@@ -291,6 +330,16 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       x: 2500,
       y: 3625,
       radiusM: 375,
+    },
+    {
+      id: 'south-terrace',
+      label: 'The south terrace. The second cohort is in its cells on it.',
+      name: 'The south terrace',
+      // Clear of both arrivals' lines and of where they stop, by more than a Chorister's gun: one left
+      // awake under either shoots at it, and the order is broken for as long as it does (#2641).
+      x: 3300,
+      y: 2650,
+      radiusM: 125,
     },
   ],
 
@@ -417,16 +466,18 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
   objectives: [
     {
       id: 'the-calling',
-      text: 'The calling closes at the cycle. What is assigned descends. Eight of sixteen is a column, and the Undermarshalcy does not round up.',
-      gloss: 'Have 8 of your 16 hulls inside the axis when the mission closes at T+20:00.',
+      text: 'What is assigned descends when the calling closes, and eight of sixteen is a column.',
+      gloss:
+        'Between T+17:00 and T+18:00 send the 12 Choristers to the axis, awake: 8 of your 16 hulls have to be inside it at T+20:00.',
+      states: CALLING_BY_THE_HOUR,
+      statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,
       terminal: true,
-      // §8, §9 — revealed on Korrin's own beat at 17:00, and read when the
-      // cycle closes at 20:00 rather than latched: `extract` is not standing,
-      // the runtime never re-derives a Met non-standing row, and a column that
-      // stood in the axis at 05:00, or at 17:00, and left would otherwise have
-      // met a calling that had not yet closed (#1886).
-      revealAtTick: T(17),
+      // §8, §9 — asked for from the first tick (#2641), and read when the cycle
+      // closes at 20:00 rather than latched: `extract` is not standing, the
+      // runtime never re-derives a Met non-standing row, and a column that stood
+      // in the axis at 05:00, or at 17:00, and left would otherwise have met a
+      // calling that had not yet closed (#1886).
       standing: true,
       markerId: 'axis',
       predicate: { kind: 'extract', role: 'called', region: 'the-axis', count: 8 },
@@ -435,6 +486,17 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       id: 'the-muster',
       text: 'Twelve of sixteen. The Undermarshalcy does not round up.',
       gloss: 'Keep at least 12 of your 16 hulls afloat.',
+      states: [
+        {
+          // §6, §8 — from the stalls' call on, since nothing comes up the Ninth before it. It names
+          // no second arrival and no line of theirs, because nobody in the water does (#2641).
+          when: { kind: 'survive', role: 'called', count: 12 },
+          fromTick: T(9, 40),
+          text: 'Something comes up the Ninth that does not attend. The muster is twelve of sixteen.',
+          gloss:
+            'Keep the 4 Submersibles silent on the north terrace or in the axis: what comes up the trench crushes one in its way, and no Chorister.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // §8 — standing, and re-derived every tick (`isStanding`), so a hull the
@@ -446,8 +508,9 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       id: 'the-cells',
       text: 'The calling is put. Who attends it is entered, and who does not.',
       gloss:
-        'Hear 3 of the cells across the trench; each counts once your contact log shows it with a bearing.',
+        'Hear 3 of the 6 cells: the dome has 2 in your contact log with a bearing, and one Chorister sent to the south terrace adds the third.',
       initial: ObjectiveStatus.Pending,
+      markerId: 'south-terrace',
       // §8 — read out, never ranked. Three rows of the second cohort resolved
       // at Bearing or better, which needs a hull more than three quarters of
       // the way across the crossing: from the north terrace's own edge the
@@ -462,9 +525,10 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
     {
       id: 'the-crossing',
       text: 'The stalls are under the terraces. A hull under way between them is the only sound there is.',
-      gloss: 'Keep every hull at SIG 25 or less, all mission long.',
+      gloss:
+        'Keep every hull at SIG 25 or less: all 16 go silent at T+00:30, and awake and under way a Chorister reads 24 and a Submersible 28.',
       debtGloss:
-        "A hull went over SIG 25, so the dome's ears are withdrawn until the debt pays itself off.",
+        'A hull went over SIG 25. What is owed runs down while every hull keeps to it, and until it is paid the dome, if it stands, hears nothing.',
       // §8, §12 — the same rule as the stalls state it while the debt stands.
       // It replaces the line above and does not add a row: the ask has not
       // changed, only who is currently owed.
@@ -476,7 +540,8 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       // monotone sibling that would carry it properly and declines it.
       predicate: { kind: 'quiet', role: 'called', ceilingSig: SILENCE_CEILING_SIG },
       reading: {
-        met: 'The crossing was made under the order.',
+        // What the ledger reads at the close, and not that the day never broke it (#2641).
+        met: 'The order stands at the close, and no silence is owed.',
         unmet: 'The crossing was heard the length of the trench, and the debt is written.',
       },
     },
@@ -512,7 +577,7 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       atTick: T(0, 30),
       kind: 'say',
       speaker: 'Undermarshal Setha Korrin',
-      text: 'A calling is put at the head of the Ninth. It is put because something is happening to the thing the cohorts attend. Sixteen hulls are given to the calling, and the order the galleries keep reaches this water, and it is twenty-five. A calling is answered by who crosses. The Cantorate is asked whether it will attend the calling of the assignment, and it is not asked for a reason.',
+      text: 'A calling is put at the head of the Ninth. It is put because something is happening to the thing the cohorts attend. Sixteen hulls are given to the calling, and they are silent, and the order the galleries keep reaches this water, and it is twenty-five. A calling is answered by who crosses. The Cantorate is asked whether it will attend the calling of the assignment, and it is not asked for a reason.',
       note: '§12, in the log. The whole of the calling is the briefing; this is what is said in the water when the cycle opens',
     },
     {
@@ -544,19 +609,20 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
     { atTick: T(0, 30), kind: 'silent', tag: 'standing-three', active: true, note: '' },
     { atTick: T(0, 30), kind: 'silent', tag: 'standing-four', active: true, note: '' },
 
-    // 02:00, 05:00 — the first two of the three sentences that get shorter.
+    // 02:00, 05:00 — the first two of three, and of the south terrace by name, since a column of the
+    // player's may have crossed by then (#2641).
     {
       atTick: T(2),
       kind: 'say',
       speaker: 'The stalls',
-      text: 'The calling stands. The cells are seated. Nothing crosses.',
+      text: 'The calling stands. The cells are seated. Nothing crosses from the south terrace.',
       note: 'The sound this mission is actually made of (§7)',
     },
     {
       atTick: T(5),
       kind: 'say',
       speaker: 'The stalls',
-      text: 'Nothing crosses.',
+      text: 'Nothing crosses from there.',
       note: 'The second of three, and two clauses shorter than the first',
     },
 
@@ -652,7 +718,7 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       kind: 'say',
       speaker: 'The stalls',
       text: 'Nothing has crossed from the south terrace. The record notes it.',
-      note: 'The shortest of the three sentences, and the only one that says whose silence it is',
+      note: 'The third, and the one that is entered',
     },
 
     // 16:00 — the second, at the same sill and up the axis's middle. No say
@@ -670,14 +736,14 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       note: 'It reaches the crossing’s southern edge and holds, before Korrin closes the calling and three minutes before the count is read. Whatever is going to be in the column’s way is in it, audibly, before the column is asked to leave',
     },
 
-    // 17:00 — Korrin closes the calling, and the calling is revealed with her
-    // own beat. Eight hulls in the axis when the cycle ends is the count.
+    // 17:00 — Korrin closes the calling, and the row asks for the column now.
+    // Eight hulls in the axis when the cycle ends is the count.
     {
       atTick: T(17),
       kind: 'say',
       speaker: 'Undermarshal Setha Korrin',
       text: 'The calling closes. What is assigned descends. Eight of sixteen is a column.',
-      note: 'The reveal tick of `the-calling`, and the marker arrives with it',
+      note: 'The hour the column’s row has named since 00:00 (§8)',
     },
 
     // 19:00 — the column is counted at the axis. The second's commitment

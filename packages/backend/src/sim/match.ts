@@ -106,6 +106,7 @@ import {
   ResourceNode,
   Seeder,
   SilentRunning,
+  StaticEmitter,
   Structure,
   UnderConstruction,
   Unit,
@@ -1770,6 +1771,11 @@ export class Match {
       target === undefined ? this.echo.resolvePhantom(slot, contactHandle) : undefined;
     // What the slot holds on the target, which is all an order on it may use.
     let shown: { x: number; y: number } | undefined;
+    // Where a hull goes that has nobody to shoot there: a phantom, or a sound its mission calls the
+    // player's own side's (docs/systems-combat.md §4, #2641). From Classification the shell reads the
+    // click on such a sound as a move. At Bearing it is a return like any other, so the order comes,
+    // and hulls sent to hear a sleeping cohort stopped at gun range and fired on it.
+    let nobody: { x: number; y: number } | undefined = phantom;
     if (target === undefined) {
       if (phantom === undefined) return;
     } else {
@@ -1785,6 +1791,9 @@ export class Match {
       const solution = this.echo.firingSolution(slot, target);
       if (solution === undefined || solution.tier < ResolutionTier.Bearing) return;
       shown = solution;
+      if (hasComponent(this.world, StaticEmitter, target) && StaticEmitter.place[target] !== 0) {
+        nobody = solution;
+      }
     }
     // Deliberately NOT refused here when the target is ordnance with no hull to
     // shoot off. That check lives in combat.ts's `targetAlive`, because
@@ -1805,27 +1814,27 @@ export class Match {
       // live feed of an enemy position either. A handle that has outlived its
       // resolution is refused above rather than anchored at the truth, which
       // located a once-heard target on demand, re-sent for each new fix (#1247).
-      if (phantom !== undefined) {
+      if (nobody !== undefined) {
         // Its leg begins as the unqueued order below does, a move to the
         // anchor (`orderQueue.ts`, #1264).
-        enqueue(this.world, eid, { kind: 'attack', x: phantom.x, y: phantom.y, target: 0 });
+        enqueue(this.world, eid, { kind: 'attack', x: nobody.x, y: nobody.y, target: 0 });
         return;
       }
       enqueue(this.world, eid, { kind: 'attack', x: shown!.x, y: shown!.y, target: target! });
       return;
     }
     this.replacePlan(eid);
-    if (phantom !== undefined) orderTarget(eid, 0, phantom.x, phantom.y, false);
+    if (nobody !== undefined) orderTarget(eid, 0, nobody.x, nobody.y, false);
     else orderTarget(eid, target!, shown!.x, shown!.y, true);
     cancelEmbark(this.world, eid);
-    if (phantom !== undefined && hasComponent(this.world, MoveOrder, eid)) {
+    if (nobody !== undefined && hasComponent(this.world, MoveOrder, eid)) {
       // A real ordered target is chased: combat.ts moves the hull to where its
       // slot was last shown the target, every tick it is out of range. A hull
       // that simply stood still would be the same tell in another field, so
       // the order becomes what it looks like from the outside — go to where
       // the contact was reported. It gets there and finds water.
-      MoveOrder.x[eid] = phantom.x;
-      MoveOrder.y[eid] = phantom.y;
+      MoveOrder.x[eid] = nobody.x;
+      MoveOrder.y[eid] = nobody.y;
       MoveOrder.active[eid] = 1;
     }
   }

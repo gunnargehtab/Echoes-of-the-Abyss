@@ -27,6 +27,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { defineQuery, hasComponent } from 'bitecs';
+
 import {
   ambientBandsFor,
   Biome,
@@ -51,6 +53,7 @@ import {
   structureStatsFor,
   voiceOf,
   worldRegionForMission,
+  type EchoSnapshot,
   type MissionSpeaker,
   type MissionVoice,
 } from '@echoes/shared';
@@ -72,11 +75,20 @@ import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
 import { inRegion } from '../src/sim/missions/predicates.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
-import { MoveOrder, Position } from '../src/sim/components.ts';
+import {
+  Health,
+  MoveOrder,
+  Owner,
+  Position,
+  StaticEmitter,
+  Unit,
+  Weapon,
+} from '../src/sim/components.ts';
 import type { SimWorld } from '../src/sim/world.ts';
 import type {
   MissionConditionalBeat,
   MissionDefinition,
+  MissionEmitter,
   MissionObjective,
   MissionPredicate,
   MissionSounding,
@@ -1345,6 +1357,66 @@ describe('the objectives', () => {
       }
     }
     assert.ok(called > 0, 'the control: some mission calls its sounds by name');
+  });
+
+  it('opens no fire on a sound of the player’s own side, at any tier, in any mission (#2641)', () => {
+    // docs/systems-combat.md §4, invariants row 91. A right click on a contact is an attack order, and
+    // a mission that sends the player to hear their own side sends them to click on it. The shell
+    // turns the click into a move from Classification up (#2567, #2585), and at Bearing it cannot know.
+    // An armed hull is set down in hearing of each such sound, sent at it, and watched for half a
+    // minute; the control is a sound nobody has named, which is shot.
+    const shotAt = (mission: MissionDefinition, emitter: MissionEmitter, awayM: number) => {
+      const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 3 });
+      const sound = [...defineQuery([StaticEmitter, Position])(match.world)].find(
+        (eid) => Position.x[eid] === emitter.x && Position.y[eid] === emitter.y
+      )!;
+      const armed = [...defineQuery([Weapon, Position, Owner])(match.world)].find(
+        (eid) => Owner.slot[eid] === mission.playerSlot && hasComponent(match.world, Unit, eid)
+      )!;
+      let tier = ResolutionTier.Silent;
+      let snapshot: EchoSnapshot | undefined;
+      const step = (): void => {
+        snapshot = match.update(1000 / SIM.TICK_HZ)?.get(mission.playerSlot) ?? snapshot;
+      };
+      const hp = Health.hp[sound]!;
+      for (let tick = 0; tick < 15 * SIM.TICK_HZ && tier < ResolutionTier.Bearing; tick++) {
+        // Held there until it hears the sound, beside it and at its depth.
+        Position.x[armed] = emitter.x + awayM;
+        Position.y[armed] = emitter.y;
+        Position.depth[armed] = emitter.depthM;
+        step();
+        const heard = snapshot?.contacts.find(
+          (contact) =>
+            contact.tier >= ResolutionTier.Bearing &&
+            Math.hypot(contact.x - emitter.x, contact.y - emitter.y) < 300
+        );
+        if (heard === undefined) continue;
+        tier = heard.tier;
+        match.orderAttackContact(mission.playerSlot, armed, heard.id);
+      }
+      for (let tick = 0; tick < 30 * SIM.TICK_HZ && match.missionOver === null; tick++) step();
+      return { tier, lost: hp - Health.hp[sound]! };
+    };
+    const tiers = new Set<ResolutionTier>();
+    let ordered = 0;
+    for (const mission of MISSIONS) {
+      if (mission.locks.some(({ ability }) => ability === 'weapons')) continue;
+      const voiced = new Set(mission.markers.map(({ sound }) => sound));
+      for (const emitter of mission.parties.flatMap(({ emitters }) => emitters ?? [])) {
+        if (emitter.called === undefined && !voiced.has(emitter.tag)) continue;
+        for (const awayM of [150, 400, 900]) {
+          const { tier, lost } = shotAt(mission, emitter, awayM);
+          if (tier < ResolutionTier.Bearing) continue;
+          ordered++;
+          tiers.add(tier);
+          assert.equal(lost, 0, `${mission.id}: "${emitter.tag}" shot from ${awayM} m`);
+        }
+      }
+    }
+    assert.ok(ordered > 15, `the control: ${ordered} orders were given`);
+    assert.ok(tiers.has(ResolutionTier.Bearing) && tiers.has(ResolutionTier.Track), 'at each tier');
+    const taps = LEDGER_ASSET_RECOVERY.parties.flatMap(({ emitters }) => emitters ?? [])[0]!;
+    assert.ok(shotAt(LEDGER_ASSET_RECOVERY, taps, 150).lost > 0, 'the control: nobody fires');
   });
 
   it('rings every place a lift sends a hull to load (#1886)', () => {

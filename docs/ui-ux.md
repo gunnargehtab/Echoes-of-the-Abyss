@@ -1536,7 +1536,10 @@ something new, and a log role would re-announce the whole panel every time a cou
   and no sooner, the log gives the place's name. Its mark, in the world and on the scope, is in the
   ring's cyan with no hull to read, and no brackets ever close on it (§11). The log's tier word
   keeps the tier's ink, since a place is heard no better or worse than anything else. A click on it
-  is a click on the water: every hull in hand moves there, and no torpedo is launched at it. Only a
+  is a click on the water: every hull in hand moves there, and no torpedo is launched at it. At
+  Bearing the shell cannot tell it from any other return, so the click is an attack order, and the
+  server sends the hulls there and lets none of them fire ([systems-combat.md](systems-combat.md)
+  §4, #2641). Only a
   sound of the player's own navy may be named so, by a marker the orders name from the start;
   `missions.test.ts` holds both, and that every such sound in reach of a ring that armed hulls are
   sent to is named. Or the sound is a thing of its own and no place, and its mission names it:

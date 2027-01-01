@@ -130,11 +130,14 @@ carries one. This is the class the prototype already implements, and its rules s
 - **A hull on a plain move holds its fire too.** It has somewhere to be, so it does not stop to
   fight and does not fire back until it arrives. Its gun answers one thing on the way, a torpedo
   coming in (§5). The order that fights on the way is the attack-move ([ui-ux.md](ui-ux.md) §9).
-- **A place's own sound is not offered as a target once it is classified.** No gun acquires an
-  authored sound (§11.5). Where a mission names one as the voice of a place it sends the player to,
-  the shell gives no order to shoot it from Tier 3 up: the click there is a move
-  ([ui-ux.md](ui-ux.md) §10.5, #2567). Below that it is a return like any other, and nothing says
-  whose it is.
+- **A sound the mission names as the player's own side's is nobody to shoot.** No gun acquires an
+  authored sound (§11.5). Where a mission names one, as the voice of a place it sends the player to
+  or as a thing of its own, the shell gives no order to shoot it from Tier 3 up: the click there is
+  a move ([ui-ux.md](ui-ux.md) §10.5, #2567). Below that it is a return like any other, and nothing
+  says whose it is, so the click is an attack order and the server takes it as it takes one on a
+  phantom: the hulls go to where the sound was shown, and open no fire (#2641). By the time they are
+  there it is classified. In [Conclave](mission-conclave-attending.md) four Submersibles sent to hear
+  a sleeping cohort at Bearing had stopped at gun range and shot at it.
 - **Every discharge is loud** (+25 kinetic / +10 energy) and lays battle-site residue at
   the target ([systems-echo.md](systems-echo.md) §7).
 

@@ -1492,14 +1492,20 @@ export const ATTENDING_CONCLAVE_HEADER: MissionHeader = {
   // campaign.md §10's 12–25 — and the band is the document's own 19:00–21:00.
   lengthBandS: [1140, 1260],
   orders: [
+    {
+      gloss:
+        'Between T+17:00 and T+18:00 send the 12 Choristers to the axis, awake: 8 of your 16 hulls have to be inside it at T+20:00.',
+      form: ObjectiveForm.Close,
+    },
     { gloss: 'Keep at least 12 of your 16 hulls afloat.', form: ObjectiveForm.Rule },
     {
       gloss:
-        'Hear 3 of the cells across the trench; each counts once your contact log shows it with a bearing.',
+        'Hear 3 of the 6 cells: the dome has 2 in your contact log with a bearing, and one Chorister sent to the south terrace adds the third.',
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'Keep every hull at SIG 25 or less, all mission long.',
+      gloss:
+        'Keep every hull at SIG 25 or less: all 16 go silent at T+00:30, and awake and under way a Chorister reads 24 and a Submersible 28.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },
