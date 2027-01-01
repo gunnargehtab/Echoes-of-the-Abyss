@@ -4019,8 +4019,8 @@ export const MOVEMENT = {
    */
   WAIT_TRIES: 60,
   /**
-   * For how many ticks in all a hull is held, or on its way round what holds it, and comes no
-   * nearer its order along its route before its move ends, whatever its searches found (the same
+   * For how many ticks more than the way it has left takes it a hull comes no nearer its order
+   * before its move ends, once something has put it out, whatever its searches found (the same
    * section, #2547): two that turned back for each other in a lane met there again for good. In
    * line at a gap the last of a fleet has waited for 92 seconds.
    */
@@ -4050,10 +4050,22 @@ export const MOVEMENT = {
    * to lead there, metres.
    */
   DETOUR_FARTHER_M: 60,
+  /**
+   * How far from a turn that is shut, at which its route climbs or dives, a hull may do that
+   * instead, metres: two cells of the map (#2547). Farther off those that lie in its way make room
+   * first, since it climbs as late as it can (docs/systems-depth.md §2).
+   */
+  BESIDE_TURN_M: 500,
   /** A turn of such a way is passed inside this, metres: a third of what it is searched at. */
   DETOUR_TURN_M: 10,
   /** How far a held hull is jostled about one spot, metres. */
   HELD_SPOT_M: 25,
+  /**
+   * How near where another navy's ship lay that it ran into a hull has to come to see that it has
+   * left, past the distance at which the two touch, metres: as far as the water beside a taken
+   * place can be from the one that lies there (sim/systems/separation.ts, #2547).
+   */
+  MET_BESIDE_M: 120,
   /**
    * How far a carrier may have moved, jostled by its fleet, and still stand where it did for
    * a craft on its way round it, metres (docs/systems-combat.md §15, #2408).

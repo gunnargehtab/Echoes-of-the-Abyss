@@ -43,8 +43,8 @@ describe('the search round buildings (#2399)', () => {
   ) {
     const [x, y] = from as [number, number];
     const turns: number[] = [];
-    const order = { route: to, toPlace: true, pastM: 0, mayEnd: null, within: [], packedM: 0 };
-    const hull = { x, y, depthM: 600, ...order, ...rest };
+    const order = { route: to, toPlace: true, nextM: NaN, pastM: 0, mayEnd: null };
+    const hull = { x, y, depthM: 600, ...order, within: [], packedM: 0, doneM: 0, ...rest };
     return { way: new Detour().find(ground, works, hulls, hull, turns), turns };
   }
   const open = new Terrain(9000, 9000, 250, { floorM: 1800 });
@@ -73,6 +73,16 @@ describe('the search round buildings (#2399)', () => {
     const offM = Math.hypot(turns.at(-2)! - x, turns.at(-1)! - y);
     assert.ok(offM >= keepM, `it leads to a place ${offM.toFixed(0)} m off its middle`);
     assert.ok(offM < 1.5 * keepM, `and far from it, ${offM.toFixed(0)} m off`);
+  });
+
+  it('and beside a turn that is shut, at which its hull dives, to water deep enough for that', () => {
+    // The nearest to the turn is on the shelf beside the deep, where it could go no further down.
+    const ground = new Terrain(9000, 9000, 250, { floorM: 1800 });
+    ground.fillGround(0, 0, 3000, 9000, { floorM: 700 });
+    const turn = { toPlace: false, nextM: 1500 };
+    const { way, turns } = sent(ground, [3200, 3125, 250], [2945, 3125], [3125, 3125], turn);
+    assert.equal(way, 'beside');
+    assert.ok(ground.admits(turns.at(-2)!, turns.at(-1)!, 1500), `it leads to ${turns.slice(-2)}`);
   });
 
   // A place can be open where the middle of its cell is not. This cell's is at (3015.6, 3015.6).

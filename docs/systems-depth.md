@@ -194,12 +194,16 @@ it where it lies, though its fleet has shoved it farther off since.
 **A follower climbs and dives where its way does**
 ([#2409](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2409)). A hull goes by a
 level route wherever one at its depth reaches its order. Where none does, one following the
-floor is routed through the depths as well: over the sill of the basin it is in, under a
-roof, up its own terrace. Each leg of such a route has a depth, which the hull holds until
-that leg is behind it, 30 m over the ground where the roof leaves room for that. The order
-keeps the route to its end. It is searched again only where the ground changes, or once the
-hull has got no nearer the next turn for a second, in the plan or in depth, or has been
-round a building that held it.
+floor is routed through the depths as well: over the sill of the basin it is in, under a roof,
+up its own terrace. Each leg of such a route has a depth, which the hull holds until that leg
+is behind it, 30 m over the ground where the roof leaves room for that. The order keeps the
+route to its end. It is searched again only where the ground changes, or once the hull has got
+no nearer the next turn for a second, in the plan or in depth. Sent round a building, the hull
+goes on with it from where that way comes back to it
+([#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547)): a route knows no
+buildings, and one searched from there led back into the same gap. Where the turn at which it
+climbs or dives is shut, it does so as near that as it can get, within 500 m
+(`MOVEMENT.BESIDE_TURN_M`, TUNABLE).
 
 **It climbs as late and as little as it can.** Shallow water costs such a route twice as
 much for every 250 m (TUNABLE), so it goes round a wall it can go round, and takes the climb
@@ -230,19 +234,24 @@ A building's footprint keeps a hull out, and the hull slides round it to the sid
 leans to. **Where that side is shut, it takes the other**
 ([#2399](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2399),
 [#2405](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2405)). Rock, the map's
-edge, the next building and a craft's own carrier can each shut one. A hull that has stood
-for a second beside a building, or at once in the notch between two, is sent round by
-whatever way is open within about 1,500 m: to the farthest place on its route it can get to,
-and past any it has been held at that lies so near. A hull asks for its way once a second at
-most, and one hull is given one each sixtieth of a second, the one that has waited longest. A
-hull that slides round by itself keeps its course. Where no way is found in some five seconds,
-with no climb or dive under way, the move ends there. So does that of a hull that has been held,
-or on its way round what holds it, for five minutes in all and come no nearer its order, whatever
-is found: but a chase, a craft's flight and a hauler's rounds go on. An order into a gap no hull
-fits ends at the gap at once
-([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that
-lies in a footprint ends at its edge, where that is in water
+edge, the next building and a craft's own carrier can each shut one. A hull that has stood for
+a second beside a building, or at once in the notch between two, is sent round by whatever way
+is open within about 1,500 m: to the farthest place on its route it can get to, and past any it
+has been held at that lies so near. A hull asks for its way once a second at most, and one hull
+is given one each sixtieth of a second, the one that has waited longest. A hull that slides
+round by itself keeps its course. Where no way is found in some five seconds, with no climb or
+dive under way, the move ends there. An order into a gap no hull fits ends at the gap at once
+([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that lies
+in a footprint ends at its edge: at the nearest to its point that has water for the hull at the
+depth it is to lie at there
 ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
+
+**No move goes on for good**
+([#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547)). Once anything has
+put a hull out, its move ends where it is when it has come no nearer its order for five minutes
+more than the way it has left takes it, whatever its searches find. But a chase, a craft's
+flight, a hauler's rounds and a ship that boards a transport go on, and so does a hull that
+nothing but the ground has held, which waits for that to open.
 
 **A hull under way gives way to one at rest**
 ([#2545](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2545)). It slides round a
@@ -263,6 +272,10 @@ one it is on then, and takes the new one only once something holds it again. It 
 the transport it is boarding, nor on any where a building or the ground shuts the way as well. A
 gap less than some 30 m wider than the hull may not be seen, and count as none.
 
+An order that can be done from beside its place is done from the nearest open water there, if
+there is any, and moves nobody: a field is mined from 80 m off, a craft holds within 70 m of its
+station, and a transport is boarded from any side.
+
 **A hull under way is in nobody's way, but for one that stands as well.** It is gone by the time
 the other is there. But two that meet head-on in a gap each wait for the other to clear it, and
 neither does. So after five searches from one spot a hull goes round those that touch it there
@@ -281,11 +294,12 @@ or with a climb or a dive of the route still to come, which can take it clear of
 others make room.
 
 **A way round shows a player nothing they have not met.** It is made of the hull's own navy's
-buildings and hulls, and of what the hull has run into since its order. A hidden hull ahead
-bent the course, and a player saw their own ship steer round empty water. Nor does it know
-what its player hears: a way that turned aside for a true return and not for a phantom would
-tell the two apart ([systems-echo.md](systems-echo.md) §3). So among another navy's buildings
-a hull can be sent round one into the next, and then round that.
+buildings and hulls, and of what the hull has run into since its order. Another navy's ship
+that it ran into counts as lying where it lay, until the hull is back beside that place and
+finds it gone. A hidden hull ahead bent the course, and a player saw their own ship steer round
+empty water. Nor does it know what its player hears: a way that turned aside for a true return
+and not for a phantom would tell the two apart ([systems-echo.md](systems-echo.md) §3). So
+among another navy's buildings a hull can be sent round one into the next, and then round that.
 
 **A fleet arrives together**
 ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends

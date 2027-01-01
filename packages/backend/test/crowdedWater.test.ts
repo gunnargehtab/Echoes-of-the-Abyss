@@ -288,6 +288,18 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     assert.ok(offM(lies, [5000, 6500]) < 130, 'and no farther off than it had to be');
   });
 
+  it('but not one parked by the field, where it can mine from beside that', () => {
+    const match = water();
+    match.addPlayer(0, Faction.Bathyarch);
+    const node = spawnResourceNode(match.world, 5000, 6500);
+    const lies = hull(match, OWN, [UnitKind.Cruiser, 4905, 6500]);
+    const eid = hull(match, OWN, [UnitKind.Harvester, 4300, 6500]);
+    match.orderHarvest(0, eid, node);
+    advance(match, 40);
+    assert.ok(Harvester.cargo[eid]! > 0, 'it mined nothing');
+    assert.ok(offM(lies, [4905, 6500]) < 1, `it was moved ${offM(lies, [4905, 6500])} m`);
+  });
+
   it('for a hull that boards a transport, but the transport is never pushed', () => {
     const match = water();
     const carrier = hull(match, OWN, [UnitKind.Freighter, 5000, 6500]);
@@ -304,6 +316,22 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     alone.orderEmbark(0, bulwark, lone);
     advance(alone, 60);
     assert.ok(offM(lone, [5000, 6500]) < 1, 'it was pushed by the hull that boards it');
+  });
+
+  it('nor those by a transport, where another side of it is open', () => {
+    const match = water();
+    const carrier = hull(match, OWN, [UnitKind.Freighter, 5000, 6500]);
+    const places: Place[] = [
+      [4852, 6435],
+      [4852, 6570],
+    ];
+    const lie = places.map((at) => hull(match, OWN, [UnitKind.Cruiser, ...at]));
+    const eid = hull(match, OWN, [UnitKind.Corvette, 4300, 6500]);
+    match.orderEmbark(0, eid, carrier);
+    advance(match, 20);
+    assert.ok(hasComponent(match.world, Carried, eid), 'it is not aboard');
+    const movedM = Math.max(...lie.map((it, i) => offM(it, places[i]!)));
+    assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
   });
 
   it('but one that sets out from inside another draws clear at its ease, and moves nobody', () => {
@@ -469,6 +497,35 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
     const clear = meet(false);
     const bent = meet(true).findIndex((at, i) => at !== clear[i]);
     assert.equal(bent, -1, `they did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
+  });
+
+  it('nor that an enemy’s ship which it ran into has left, before it is back where that lay', () => {
+    // It lies in the near gap of a wall, and another of an enemy's in the far one. Stopped there as
+    // well, the ship goes all the way round, and not back to the first gap.
+    function turnBack(leaves: boolean): Place[] {
+      const match = water((terrain) => terrain.fillGround(2500, 0, 1000, 2250, { floorM: 100 }));
+      for (const y of [2590, 2880, 3350, 3640]) {
+        work(match, OWN, StructureKind.Refinery, [3000, y]);
+      }
+      const near = hull(match, THEIRS, [UnitKind.Freighter, 3000, 3115]);
+      hull(match, THEIRS, [UnitKind.Freighter, 3000, 2350]);
+      const eid = hull(match, OWN, [UnitKind.Cruiser, 2300, 3080]);
+      match.orderMove(0, eid, 4200, 3080);
+      advance(match, 22);
+      assert.ok(offM(eid, [3000, 3115]) > 300, 'the premise: it is on its way to the other');
+      if (leaves) [Position.x[near], Position.y[near]] = [8000, 8000];
+      return Array.from({ length: 60 * SIM.TICK_HZ }, () => {
+        step(match);
+        return placeOf(eid);
+      });
+    }
+    const stays = turnBack(false);
+    const bent = turnBack(true).findIndex((at, i) => `${at}` !== `${stays[i]!}`);
+    assert.equal(bent, -1, `it turned back after ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
+    assert.ok(
+      Math.max(...stays.map(([, y]) => y)) > 3800,
+      'the premise: it goes all the way round'
+    );
   });
 
   it('but it goes round what it runs into: a building of an enemy’s', () => {
@@ -662,6 +719,17 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     );
   });
 
+  it('but on the place itself, once an enemy’s ship that it ran into there has left it', () => {
+    const match = water();
+    const foe = hull(match, THEIRS, [UnitKind.Freighter, 5000, 5000]);
+    const eid = hull(match, OWN, [UnitKind.Bulwark, 3800, 5000]);
+    match.orderMove(0, eid, 5000, 5000);
+    while (!match.world.paths.get(eid)?.metHulls.length) step(match);
+    match.orderMove(1, foe, 5000, 8000);
+    assert.ok(untilEnded(match, [eid], 60) < 60, 'still under way after 60 s');
+    assert.ok(offM(eid, [5000, 5000]) < 10, `${offM(eid, [5000, 5000]).toFixed(0)} m short`);
+  });
+
   for (const [mapId, lie, mover, to] of [
     // At the edge of a shelf at 700 m, from another across 1,100 m of deeper water.
     [null, [[UnitKind.Bulwark, 3050, 3010]], [UnitKind.Cruiser, 1200, 3000], [3040, 3000]],
@@ -819,6 +887,113 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
   }
 });
 
+describe('a climb or a dive goes on past a building on its way (#2547)', () => {
+  const { Bastion, Foundry, Refinery, Slipway } = StructureKind;
+  // On a shipped map, or up to a shelf in the east at 700 m, some cells of whose edge are otherwise.
+  for (const [what, where, works, mover, to, limitS] of [
+    [
+      'that it slides to and fro beside, and never stands',
+      'abyssal-rift-corridor',
+      [[Slipway, 3900, 2130]],
+      [UnitKind.Cruiser, 2800, 2300],
+      [3500, 2400],
+      200,
+    ],
+    [
+      'that stands at the foot of the wall it has to climb',
+      'abyssal-rift-corridor',
+      [[Slipway, 744, 1601]],
+      [UnitKind.Tender, 1528, 1616],
+      [662, 1800],
+      130,
+    ],
+    [
+      'that shuts the turn at which it climbs, from the water nearest that',
+      'ventfront-divide',
+      [[Foundry, 3100, 3850]],
+      [UnitKind.Bulwark, 3100, 5200],
+      [2800, 3500],
+      250,
+    ],
+    [
+      'and from that water at once, and not by another way to the same turn',
+      'ventfront-divide',
+      [
+        [Slipway, 5900, 950],
+        [Slipway, 6300, 700],
+      ],
+      [UnitKind.Freighter, 5800, 2600],
+      [6300, 1000],
+      300,
+    ],
+    [
+      'though its route has other turns before that one',
+      [
+        [4250, 3750, 700],
+        [4250, 4000, 700],
+        [4500, 4250, 1800],
+        [4250, 4500, 700],
+      ],
+      [
+        [Bastion, 4100, 4200],
+        [Slipway, 4300, 4600],
+      ],
+      [UnitKind.Bulwark, 3800, 5000],
+      [4900, 3800],
+      200,
+    ],
+    [
+      'or from where it is, with no such water within 500 m of the turn',
+      [
+        [4250, 3500, 700],
+        [4500, 4000, 1800],
+      ],
+      [
+        [Bastion, 4100, 4350],
+        [Refinery, 4300, 4800],
+        [Slipway, 4300, 4000],
+      ],
+      [UnitKind.Bulwark, 3100, 4800],
+      [5100, 4200],
+      250,
+    ],
+    [
+      'and then along the route it was on, which knows no buildings where it is searched again',
+      'ventfront-divide',
+      [[Slipway, 2850, 5280]],
+      [UnitKind.Tender, 3200, 3700],
+      [2600, 5100],
+      210,
+    ],
+  ] as const) {
+    it(what, () => {
+      const match =
+        typeof where === 'string'
+          ? onMap(where)
+          : water((terrain) => {
+              terrain.fillGround(4500, 0, 4500, 9000, { floorM: 700 });
+              for (const [x, y, floorM] of where) terrain.fillGround(x, y, 250, 250, { floorM });
+            });
+      const floorAt = ([x, y]: Place): number => match.world.terrain.floorAt(x, y);
+      for (const [kind, x, y] of works) work(match, OWN, kind, [x, y]);
+      const eid = hull(match, OWN, mover, Math.min(floorAt([mover[1], mover[2]]) - 30, 1770));
+      match.orderMove(0, eid, to[0], to[1], false, floorAt(to));
+      assert.ok(untilEnded(match, [eid], limitS) < limitS, `still under way after ${limitS} s`);
+      assert.ok(offM(eid, to) < 10, `${offM(eid, to).toFixed(0)} m short`);
+    });
+  }
+
+  it('or ends, where one hangs over it and holds it under the depth it has to climb to', () => {
+    const match = onMap('kelp-labyrinth');
+    work(match, OWN, Slipway, [2641, 5112]);
+    work(match, OWN, Refinery, [2489, 5430]);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 1370, 5679], 1770);
+    match.orderMove(0, eid, 2387, 5063, false, 450);
+    const seconds = untilEnded(match, [eid], 400);
+    assert.ok(seconds > 300 && seconds < 400, `it ended after ${seconds.toFixed(0)} s`);
+  });
+});
+
 describe('a move ends whatever is in its way (#2547)', () => {
   /** A wall of rock with one gap in it, which a Refinery fills. */
   function shutGap(ground: { floorM: number }): Match {
@@ -857,14 +1032,14 @@ describe('a move ends whatever is in its way (#2547)', () => {
     assert.ok(untilEnded(match, [eid], 150) < 150, 'still under way after 150 s');
   });
 
-  it('and whatever its searches find, once held for five minutes and no nearer', () => {
+  it('and whatever its searches find, five minutes past the time its way takes', () => {
     // Two that turned back for each other in a lane were shown a way each time, and never got by.
     const match = shutGap({ floorM: 1800 });
     match.world.detour.find = () => 'on';
     const eid = hull(match, OWN, [UnitKind.Corvette, 2700, 3125]);
     match.orderMove(0, eid, 5000, 3125);
     const seconds = untilEnded(match, [eid], 400);
-    assert.ok(seconds > 300 && seconds < 330, `it ended after ${seconds.toFixed(0)} s`);
+    assert.ok(seconds > 300 && seconds < 345, `it ended after ${seconds.toFixed(0)} s`);
   });
 
   it('or sent away on a way round and back again for as long', () => {
@@ -901,9 +1076,20 @@ describe('a move ends whatever is in its way (#2547)', () => {
     assert.ok(offM(eid, [5000, 3125]) < 10, `${offM(eid, [5000, 3125]).toFixed(0)} m short`);
   });
 
+  it('nor one that nothing but the ground holds: it waits for that to open', () => {
+    const match = water((terrain) => terrain.fillGround(3000, 0, 250, 9000, { floorM: 100 }));
+    const eid = hull(match, OWN, [UnitKind.Corvette, 1500, 3000]);
+    match.orderMove(0, eid, 5000, 3000);
+    advance(match, 500);
+    assert.equal(MoveOrder.active[eid], 1, 'it has given up');
+    match.world.terrain.fillGround(3000, 2750, 250, 500, { floorM: 1800 });
+    assert.ok(untilEnded(match, [eid], 60) < 60, 'still under way a minute after it opened');
+    assert.ok(offM(eid, [5000, 3000]) < 10, `${offM(eid, [5000, 3000]).toFixed(0)} m short`);
+  });
+
   for (const [kind, cutS] of [
     [UnitKind.Bulwark, 0],
-    [UnitKind.Corvette, 310],
+    [UnitKind.Corvette, 500],
   ] as const) {
     const meanwhile = cutS === 0 ? 'sails that long round a ridge' : 'has its engine cut that long';
     it(`nor a move that ${meanwhile}, and is held again beyond: ${UnitKind[kind]}`, () => {
@@ -925,12 +1111,48 @@ describe('a move ends whatever is in its way (#2547)', () => {
       match.setEngineOff(0, eid, cutS > 0);
       advance(match, cutS);
       match.setEngineOff(0, eid, false);
-      assert.ok(untilEnded(match, [eid], 600) < 600, 'still under way after 600 s');
+      assert.ok(untilEnded(match, [eid], 700) < 700, 'still under way after 700 s');
       assert.ok(offM(eid, [5000, 1000]) < 10, `${offM(eid, [5000, 1000]).toFixed(0)} m short`);
     });
   }
 
-  it('on a building, where the edge of it that is nearest the click is in rock', () => {
+  for (const [mapId, kind, at, mover, to] of [
+    [
+      'ventfront-divide',
+      StructureKind.Slipway,
+      [6698, 2819],
+      [UnitKind.Bulwark, 5773, 3952],
+      [6802, 2828],
+    ],
+    [
+      'kelp-labyrinth',
+      StructureKind.Refinery,
+      [2011, 4223],
+      [UnitKind.Bulwark, 1681, 3498],
+      [2090, 4255],
+    ],
+    // Sent to that edge, it stood at the foot of the wall below it for good.
+    [
+      'kelp-labyrinth',
+      StructureKind.Foundry,
+      [3159, 5424],
+      [UnitKind.Cruiser, 1233, 4532],
+      [3149, 5524],
+    ],
+  ] as const) {
+    it(`on a ${StructureKind[kind]}, at an edge of it over the ground it was sent to`, () => {
+      // It came in over the deep, and the edge was asked for water at the depth it had there.
+      const match = onMap(mapId);
+      const floorAt = ([x, y]: Place): number => match.world.terrain.floorAt(x, y);
+      work(match, OWN, kind, at);
+      const eid = hull(match, OWN, mover, floorAt([mover[1], mover[2]]) - 30);
+      match.orderMove(0, eid, to[0], to[1], false, floorAt(to));
+      assert.ok(untilEnded(match, [eid], 200) < 200, 'still under way after 200 s');
+      assert.equal(floorAt(placeOf(eid)), floorAt(to));
+    });
+  }
+
+  it('or where the edge of it that is nearest the click is in rock', () => {
     const match = water((terrain) => terrain.fillGround(500, 1500, 250, 250, { floorM: 100 }));
     work(match, OWN, StructureKind.BioReactor, [398, 1635]);
     const eid = hull(match, OWN, [UnitKind.Freighter, 1328, 2443]);
@@ -1073,8 +1295,8 @@ describe('a move ends whatever is in its way (#2547)', () => {
     assert.ok(offM(eid, [5000, 1000]) < 10, `${offM(eid, [5000, 1000]).toFixed(0)} m short`);
   });
 
-  for (const heldS of [0, 300]) {
-    const held = heldS === 0 ? '' : ', though held for five minutes in all';
+  for (const heldS of [0, 900]) {
+    const held = heldS === 0 ? '' : ', though it has come no nearer for a quarter of an hour';
     it(`nor in a chase, whose order moves on ahead of it${held}`, () => {
       const match = water(undefined, 16000);
       match.addPlayer(0, Faction.Bathyarch);
@@ -1191,13 +1413,11 @@ describe('a move ends whatever is in its way (#2547)', () => {
     const lay = lie.map(placeOf);
     const eid = hull(match, OWN, [UnitKind.Harvester, 3200, 3000]);
     match.orderHarvest(0, eid, node);
-    // At the end of each leg: the hulls it ran into, the building, whether it was held, and
-    // whether it has come to some distance of its order since.
+    // At the end of each leg: the hulls it ran into, the building, and whether it was held.
     const knows = (): number[] => {
-      const { metHulls, metWorks, heldX, leastLeftM } = match.world.paths.get(eid)!;
+      const { metHulls, metWorks, heldX } = match.world.paths.get(eid)!;
       const it = metWorks.filter((id) => id === localIdOf(match.world, reactor));
-      const held = [!Number.isNaN(heldX), Number.isFinite(leastLeftM)].map(Number);
-      return [metHulls.length, it.length, ...held];
+      return [metHulls.length, it.length, Number.isNaN(heldX) ? 0 : 1];
     };
     const knew: number[][] = [];
     let leg = Harvester.mode[eid]!;
@@ -1207,14 +1427,13 @@ describe('a move ends whatever is in its way (#2547)', () => {
       leg = Harvester.mode[eid]!;
       knew.push(knows());
       step(match);
-      if (leg === HarvestMode.Mining) continue;
-      assert.deepEqual(knows(), [0, 0, 0, 0], 'it knows the last leg');
+      if (leg !== HarvestMode.Mining) assert.deepEqual(knows(), [0, 0, 0], 'it knows the last leg');
     }
     assert.ok(knew.length >= 3, 'the premise: out, home and out again');
     // The one hull of the wall that is another navy's, and never those of its own.
     assert.deepEqual(
-      [0, 1, 2, 3].map((i) => Math.max(...knew.map((it) => it[i]!))),
-      [1, 1, 1, 1]
+      [0, 1, 2].map((i) => Math.max(...knew.map((it) => it[i]!))),
+      [1, 1, 1]
     );
     const movedM = Math.max(...lie.map((it, i) => offM(it, lay[i]!)));
     assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);

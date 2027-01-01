@@ -506,6 +506,18 @@ describe('the flight and its carrier', () => {
     assert.equal(free.size, flight.length, 'one was under way all of 20 s');
   });
 
+  it('and hardly moves one that lies by its station, which it can hold about (#2547)', () => {
+    const match = water(Faction.Bathyarch);
+    hull(match, 0, Faction.Bathyarch, UnitKind.Gantry, 6000, 6000);
+    const enemy = hull(match, 1, Faction.Directorate, UnitKind.Harvester, 6700, 6000);
+    Health.hp[enemy] = 1e9;
+    const eid = hull(match, 0, Faction.Bathyarch, UnitKind.Freighter, 6220, 6000);
+    advance(match, 40);
+    // Launched about the carrier, a craft begins inside it, and the two part.
+    const movedM = Math.hypot(Position.x[eid]! - 6220, Position.y[eid]! - 6000);
+    assert.ok(movedM < 20, `it was moved ${movedM.toFixed(0)} m`);
+  });
+
   it('leaves the same fingerprint twice, flight and all', () => {
     // A launch ring taken from a random bearing would pass every test above
     // and diverge a replay, which is the failure `stateHash` exists to catch.

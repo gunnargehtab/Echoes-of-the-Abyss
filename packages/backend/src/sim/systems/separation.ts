@@ -24,6 +24,7 @@ import { hasComponent } from 'bitecs';
 import { defineQuery } from '../query.ts';
 import {
   DEPTH_VISUAL_M_PER_M,
+  FOLLOW_FLOOR,
   MAX_STRUCTURE_RADIUS_M,
   MAX_UNIT_RADIUS_M,
   MOVEMENT,
@@ -269,7 +270,11 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
  * How far off in the plan a hull is kept from another: their radii, and less on volumetric
  * ground where the two lie apart in depth, down to 0 where they are drawn clear.
  */
-function keptOffM(world: SimWorld, eid: number, other: Omit<MetHull, 'x' | 'y'>): number {
+function keptOffM(
+  world: SimWorld,
+  eid: number,
+  other: Pick<MetHull, 'depthM' | 'radiusM'>
+): number {
   const minD = unitRadiusM(Unit.kind[eid] as UnitKind) + other.radiusM;
   if (!world.volumetric) return minD;
   const dz = (other.depthM - Position.depth[eid]!) * DEPTH_VISUAL_M_PER_M;
@@ -316,12 +321,16 @@ function noteHull(world: SimWorld, eid: number, other: number, keepM: number): v
  */
 function noteMet({ metHulls }: PathPlan, eid: number, other: number): void {
   if (Owner.slot[eid] === Owner.slot[other]) return;
-  const x = Position.x[other]!;
-  const y = Position.y[other]!;
-  let at = metHulls.findIndex((it) => Math.hypot(it.x - x, it.y - y) <= MOVEMENT.HELD_SPOT_M);
-  if (at === -1) at = metHulls.push({ x, y, depthM: 0, radiusM: 0 }) - 1;
   const radiusM = unitRadiusM(Unit.kind[other] as UnitKind);
-  Object.assign(metHulls[at]!, { x, y, depthM: Position.depth[other]!, radiusM });
+  const [x, y, depthM] = [Position.x[other]!, Position.y[other]!, Position.depth[other]!];
+  const at = metHulls.findIndex((it) => it.eid === other);
+  metHulls[at === -1 ? metHulls.length : at] = { eid: other, x, y, depthM, radiusM };
+}
+
+/** Whether a hull that another has run into is no longer where it lay then. */
+function hasLeft(world: SimWorld, { eid, x, y }: MetHull): boolean {
+  if (!hasComponent(world, Position, eid)) return true;
+  return Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y) > MOVEMENT.HELD_SPOT_M;
 }
 
 /**
@@ -480,7 +489,10 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
  * Whether a hull pushed out of two footprints along (ax, ay) and (bx, by),
  * both unit, is steering into the notch between them: its course reversed
  * lies between the two pushes, so each push sends it into the other and
- * neither leaves it any course to slide along (#1361).
+ * neither leaves it any course to slide along (#1361). `Match.build` allows
+ * footprints closer than a hull is wide, so two can close the water between
+ * them so. Most hulls have a way round the pair, and take it (`Detour`, #2405);
+ * the move of one ordered into the gap itself ends there.
  *
  * Into the notch, not merely into both footprints: a course aimed past the
  * pair at a slant presses into one and away from the other, and is held all
@@ -510,34 +522,6 @@ function notePutOut(world: SimWorld, eid: number, wedged: boolean): void {
   if (plan === undefined) return;
   plan.putOutTick = world.tick;
   plan.wedged ||= wedged;
-}
-
-/**
- * End the move of a hull in the notch between two footprints with no way round them (#1361).
- *
- * `Match.build` allows footprints closer than a hull's width, so two of them
- * can close the water between them into a notch. Out of one footprint a hull
- * slides round, since the push leaves the part of its course along the edge;
- * in the notch each push sends it into the other, and nothing is left to
- * slide on. Most have a way round the pair, and take it (`Detour`, #2405). One ordered
- * into the gap itself has none: a Light Scout sent between two Refineries 40 m apart
- * was still under way at 120 s.
- *
- * So the move point, and an attack-move's destination, are put where the hull
- * is, and `movementSystem` ends the move the ordinary way next tick. Like
- * `reachFootprintEdge` it only writes the point: an order a system re-asserts
- * every tick (a hauler's run to its depot) is set again ahead of the next
- * movement step and steers as it did.
- */
-export function endIfWedged(world: SimWorld, eid: number): void {
-  if (MoveOrder.active[eid]) {
-    MoveOrder.x[eid] = Position.x[eid]!;
-    MoveOrder.y[eid] = Position.y[eid]!;
-  }
-  if (hasComponent(world, Posture, eid) && Posture.engage[eid]) {
-    Posture.engageX[eid] = Position.x[eid]!;
-    Posture.engageY[eid] = Position.y[eid]!;
-  }
 }
 
 /** Add the level a work stands at and the height it is drawn to `levels`, once each. */
@@ -589,8 +573,22 @@ function orderSide(
 }
 
 /** The depth the hull's order ends at over (x, y), as far as the ground there lets it go. */
-export function orderEndsM(terrain: Terrain, a: number, x: number, y: number): number {
+function orderEndsM(terrain: Terrain, a: number, x: number, y: number): number {
   return Math.min(Math.max(DepthOrder.targetM[a]!, terrain.ceilingAt(x, y)), terrain.floorAt(x, y));
+}
+
+/**
+ * How deep a hull comes to lie at (x, y): over the ground, where it follows that, at the depth it
+ * was told, or else as deep as it was on its order (`PathPlan.holdDepthM`).
+ */
+export function liesAtM(world: SimWorld, eid: number, x: number, y: number): number {
+  const { terrain } = world;
+  if (hasComponent(world, DepthOrder, eid)) {
+    if (DepthOrder.follow[eid] === 1) return terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+    if (DepthOrder.active[eid] === 1) return orderEndsM(terrain, eid, x, y);
+  }
+  const heldM = world.volumetricRoutes ? world.paths.get(eid)?.holdDepthM : undefined;
+  return heldM ?? Position.depth[eid]!;
 }
 
 /**
@@ -619,15 +617,16 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * and hulls at rest into `hulls`, where each is and how far off it keeps the hull's centre.
  * A work the hull's order lies in goes into `within`, since that is where the hull is going:
  * but not one that has the edge of another the order was moved to (`PathPlan.edgeX`). Through
- * each of two such works in turn a way led to the edge of the other (#2547).
+ * each of two such works in turn a way led to the edge of the other (#2547). The transport it
+ * boards is where it goes as well.
  *
- * Its own navy's, and what it has run into of another's (`noteMet`). A hull under way is gone
- * by the time this one is there. But where this one has been about one spot since `heldFrom`,
- * one that touches it and has been about its own for as long is in its way too, and goes into
- * `moving`: two that meet head-on in a gap each wait for the other to clear it. One of a stream
- * that passes is not.
+ * Its own navy's, and what it has run into of another's (`noteMet`), until it is beside where
+ * that lay and finds it gone. A hull under way is gone by the time this one is there. But where
+ * this one has been about one spot since `heldFrom`, one that touches it and has been about its
+ * own for as long is in its way too, and goes into `moving`: two that meet head-on in a gap each
+ * wait for the other to clear it. One of a stream that passes is not.
  *
- * False where the hull is at such a work already: it is as near its order as it gets.
+ * False where the hull is at what it goes to already: it is as near its order as it gets.
  */
 export function inWayAbout(
   world: SimWorld,
@@ -650,6 +649,7 @@ export function inWayAbout(
   const { metWorks = [], metHulls = [], edgeX, edgeY } = world.paths.get(eid) ?? {};
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
   const toEdge = toX === edgeX && toY === edgeY;
+  const boards = hasComponent(world, Embarking, eid) ? Embarking.carrier[eid] : 0;
   let there = false;
   const near = world.structureGrid.queryRadius(x, y, reachM, world.separationBuffer);
   for (let i = 0; i < near.length; i++) {
@@ -681,11 +681,15 @@ export function inWayAbout(
     const keepM = keptOffM(world, eid, { depthM: Position.depth[b]!, radiusM });
     const [bx, by] = [Position.x[b]!, Position.y[b]!];
     const touches = Math.hypot(x - bx, y - by) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
-    if (keepM > 0 && (known || touches)) (known ? hulls : moving).push(bx, by, keepM);
+    if (b === boards) there ||= touches;
+    else if (keepM > 0 && (known || touches)) (known ? hulls : moving).push(bx, by, keepM);
   }
-  for (const it of metHulls) {
+  for (let i = metHulls.length - 1; i >= 0; i--) {
+    const it = metHulls[i]!;
     const keepM = keptOffM(world, eid, it);
-    if (keepM > 0) hulls.push(it.x, it.y, keepM);
+    const beside = Math.hypot(x - it.x, y - it.y) < keepM + MOVEMENT.MET_BESIDE_M;
+    if (beside && hasLeft(world, it)) metHulls.splice(i, 1);
+    else if (keepM > 0) hulls.push(it.x, it.y, keepM);
   }
   return !there;
 }
@@ -729,7 +733,7 @@ const EDGE_PLACES = 64;
  * (#1214). An attack-move's destination is moved the same way, since combat
  * sends a hull back to it and `busy()` holds the queue until it is reached.
  * Not every edge is reachable: one within a hull's width of a neighbouring
- * footprint ends the move in the notch between them (`endIfWedged`).
+ * footprint ends the move in the notch between them (`PathPlan.ends`).
  *
  * On ground that is not volumetric the footprint holds a hull out at every
  * depth: it is a column, whatever height the art draws it at
@@ -798,9 +802,9 @@ function reachFootprintEdge(
  * when it leans neither. Further off than that the push leaves part of the
  * course, and the slide round grows from it.
  *
- * Where that is in rock or off the map, it is the nearest round the edge that is
- * not, and with none the hull stops where it is: sent to such a point, it stood
- * beside that under way for good (#2547).
+ * Where that is off the map, or in rock at the depth the hull is to lie at there, it is
+ * the nearest round the edge that is not, and with none the hull stops where it is: sent
+ * to such a point, it stood beside that under way for good (#2547).
  */
 function nearestEdge(
   world: SimWorld,
@@ -848,7 +852,7 @@ function nearestEdge(
     const s = Math.sin(turn);
     edge.x = sx + (wx * c - wy * s) * reach;
     edge.y = sy + (wx * s + wy * c) * reach;
-    if (terrain.hasWater(edge.x, edge.y, Position.depth[eid]!)) return true;
+    if (terrain.hasWater(edge.x, edge.y, liesAtM(world, eid, edge.x, edge.y))) return true;
   }
   edge.x = hx;
   edge.y = hy;

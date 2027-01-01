@@ -162,11 +162,14 @@ export interface PathPlan {
    */
   tries: number;
   /**
-   * The least way it has had left to its order at a search, metres, and for how many ticks it has
-   * been held since, or on its way round what holds it (`MOVEMENT.NO_NEARER_TICKS`).
+   * The least way it has had left to its order, metres, the most it has had since, and for how
+   * many ticks it has come no nearer (`givesUp` in systems/movement.ts).
    */
   leastLeftM: number;
+  mostLeftM: number;
   noNearerTicks: number;
+  /** Whether its move ends where it is, its search having found it no way on. */
+  ends: boolean;
   /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
   /**
@@ -199,10 +202,13 @@ export interface PathPlan {
   detour: number[];
   /** Whether that way ends the move, others lying on its place (`Detour`'s 'beside'). */
   endsBeside: boolean;
+  /** The turn of its route it goes on at once it has been round. */
+  goesOnAt: number;
 }
 
-/** A hull that another ran into: where it lay then, how deep, and its radius. */
+/** A hull that another ran into: which, where it lay then, how deep, and its radius. */
 export interface MetHull {
+  eid: number;
   x: number;
   y: number;
   depthM: number;
