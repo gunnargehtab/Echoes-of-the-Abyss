@@ -1855,12 +1855,11 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
     return { x: x + Math.cos(turn) * out * radiusM, y: y + Math.sin(turn) * out * radiusM };
   };
 
-  function day(driftCarry?: readonly number[]) {
+  function day() {
     const match = new Match(missionMapById(ATTENDING_TRENCH_AWAKENING.mapId)!, {
       mission: ATTENDING_TRENCH_AWAKENING,
       fauna: false,
       seed: 3,
-      driftCarry,
     });
     const ground = terrainFor(missionMapById(ATTENDING_TRENCH_AWAKENING.mapId)!);
     let own: EchoSnapshot | undefined;
@@ -1985,27 +1984,6 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
     assert.equal(stays.row('the-band').status, ObjectiveStatus.Met, 'and two of the walls’ are it');
     stays.until(T(20, 5));
     assert.equal(stays.match.missionOver!.outcome, MissionOutcome.Complete);
-  });
-
-  it('answers the band by its own words on ground that earlier attempts wore out', () => {
-    // campaign.md §2, rule 5: an attempt opens on the ground the last one left. Four rows that stood
-    // north of the grower have that ground dead, where the first pays nothing at all.
-    const left = new Array<number>(16).fill(DRIFT.HEALTH_START);
-    left[2] = 0;
-    const d = day(left);
-    assert.equal(d.match.world.drift.at(2742, 839), 0, 'the premise: the grower stands on it');
-    hunt(d, 'west-overhang');
-    hunt(d, 'east-overhang');
-    d.until(T(14, 32));
-    d.engage(all(d), ring('the-grower'));
-    d.until(T(16, 31));
-    assert.equal(d.own().biomass, 210, 'the premise: it was rendered for nothing');
-    assert.deepEqual(said(d), ['the-grower', 'west-overhang', LATE]);
-    assert.match(d.row('the-band').gloss!, /, or the second from T\+18:30\.$/);
-    d.until(T(18, 32));
-    d.engage(all(d), { x: 2500, y: 1790 });
-    d.until(T(20, 5));
-    assert.equal(d.match.missionOver!.outcome, MissionOutcome.Complete);
   });
 
   it('reads the second only to a row whose band is banked, and has it near in time', () => {

@@ -32,6 +32,7 @@
  */
 
 import {
+  MISSION_HEADERS,
   MissionOutcome,
   missionHeaderById,
   validDriftCarry,
@@ -112,6 +113,15 @@ export interface Progression {
    */
   drift: Record<string, number[]>;
   /**
+   * Which mission left each map's `drift`, and the ground that mission had itself opened on; no
+   * `health` is a first visit. A second attempt opens there and not on `drift` (docs/bestiary.md
+   * §6, #2637): the rule is about two missions on one water, and attempts that each opened on the
+   * last one's ground put Intake's band out of reach by the fourth.
+   *
+   * Absent in a record written by a build that predates this key (`openingGround`).
+   */
+  opened: Record<string, { missionId: string; health?: number[] }>;
+  /**
    * The hulls each campaign has spent — docs/campaign.md §7 row 3, and the
    * second of the three sibling keys this record was shaped to receive.
    *
@@ -138,7 +148,15 @@ export interface Progression {
 
 /** An empty history — what a first boot, a cleared browser or a bad read gives. */
 export function emptyProgression(): Progression {
-  return { version: 1, missions: {}, scenes: {}, drift: {}, spent: {}, conclusions: {} };
+  return {
+    version: 1,
+    missions: {},
+    scenes: {},
+    drift: {},
+    opened: {},
+    spent: {},
+    conclusions: {},
+  };
 }
 
 function isReading(value: unknown): value is string {
@@ -209,6 +227,21 @@ function sanitise(raw: unknown): Progression {
     if (valid !== null) drift[mapId] = valid;
   }
 
+  // Map by map again. One that names no mission, or whose grid no room would take, drops that map's
+  // entry, and its next attempt is read as an older record's is.
+  const opened: Progression['opened'] = {};
+  const storedOpened =
+    typeof record.opened === 'object' && record.opened !== null
+      ? (record.opened as Record<string, unknown>)
+      : {};
+  for (const [mapId, entry] of Object.entries(storedOpened)) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const { missionId, health } = entry as { missionId?: unknown; health?: unknown };
+    const valid = health === undefined ? undefined : validDriftCarry(health);
+    if (typeof missionId !== 'string' || valid === null) continue;
+    opened[mapId] = { missionId, ...(valid !== undefined && { health: valid }) };
+  }
+
   const storedSpent =
     typeof record.spent === 'object' && record.spent !== null
       ? (record.spent as Record<string, unknown>)
@@ -246,7 +279,16 @@ function sanitise(raw: unknown): Progression {
       .filter(([, readings]) => readings.length > 0)
   ) as Record<string, string[]>;
 
-  return { ...record, version: 1, missions, scenes, drift, spent, conclusions } as Progression;
+  return {
+    ...record,
+    version: 1,
+    missions,
+    scenes,
+    drift,
+    opened,
+    spent,
+    conclusions,
+  } as Progression;
 }
 
 /**
@@ -326,11 +368,18 @@ function withResult(current: Progression, result: MissionResultPayload): Progres
   // leaves is the ground they return to, better or worse than last time; a
   // "best of" here would let a replay launder a map they had wrecked. A
   // re-delivered `missionOver` writes the identical grid, so the reconnect
-  // case stays the no-op the rest of this function is.
+  // case stays the no-op the rest of this function is. What this mission had
+  // opened on is kept beside it, and is the same for each of its attempts.
   const drift = { ...current.drift };
+  const opened = { ...current.opened };
   if (result.driftCarry !== undefined) {
+    const { mapId } = result.driftCarry;
     const valid = validDriftCarry(result.driftCarry.health);
-    if (valid !== null) drift[result.driftCarry.mapId] = valid;
+    if (valid !== null) {
+      const health = openingGround(current, result.missionId, mapId);
+      opened[mapId] = { missionId: result.missionId, ...(health !== undefined && { health }) };
+      drift[mapId] = valid;
+    }
   }
 
   // The same union, one level down, into the campaign the mission belongs to
@@ -356,6 +405,7 @@ function withResult(current: Progression, result: MissionResultPayload): Progres
     },
     scenes,
     drift,
+    opened,
     spent,
     conclusions: isReading(result.epilogue)
       ? {
@@ -426,16 +476,35 @@ export function isMissionUnlocked(missionId: string): boolean {
 }
 
 /**
- * What this player's play has already done to a given water — docs/campaign.md
- * §2 rule 5 — or `undefined` for ground they have never finished a mission on.
+ * The ground a mission opens on: what the last mission on its map left, or, where that was this
+ * same mission, what its first attempt opened on.
+ *
+ * A record older than `opened` does not say who left the grid. On a map that holds one mission
+ * nobody else can have, and its first attempt opened on whole ground.
+ */
+function openingGround(
+  { drift, opened }: Progression,
+  missionId: string,
+  mapId: string
+): number[] | undefined {
+  const last = opened[mapId];
+  if (last !== undefined) return last.missionId === missionId ? last.health : drift[mapId];
+  return MISSION_HEADERS.some((header) => header.mapId === mapId && header.id !== missionId)
+    ? drift[mapId]
+    : undefined;
+}
+
+/**
+ * What this player's play has already done to the water a mission opens on — docs/campaign.md
+ * §2 rule 5 — or `undefined` for whole ground.
  *
  * Presented to the room at join, where it is validated again before anything
  * is seeded from it. Nothing reads this to *show* the player anything, and
  * that is the rule rather than an omission: §2 rule 5 ends "and nobody tells
  * them why". The map is the message.
  */
-export function driftCarryForMap(mapId: string): number[] | undefined {
-  return loadProgression().drift[mapId];
+export function driftCarryFor(missionId: string, mapId: string): number[] | undefined {
+  return openingGround(loadProgression(), missionId, mapId);
 }
 
 /**

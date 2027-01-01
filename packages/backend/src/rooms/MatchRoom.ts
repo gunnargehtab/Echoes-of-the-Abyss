@@ -227,10 +227,9 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
    * The Drift Health this room's world opened on — docs/campaign.md §2 rule 5
    * — or null for the biome defaults.
    *
-   * Held rather than consumed so a rematch starts on the same ground the first
-   * attempt did, and updated at `endMission` so it stays the grid the player's
-   * record now holds: the room and the record must not disagree about what
-   * this water looks like.
+   * Held rather than consumed, so a second attempt opens on the ground the
+   * first one did (docs/bestiary.md §6, #2637). The player's record answers the
+   * same for an attempt made in a new room (`driftCarryFor`).
    */
   private driftCarry: number[] | null = null;
 
@@ -1344,11 +1343,9 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
    * evacuation as a conquest.
    */
   private endMission(resolution: MissionResolution): void {
-    // Read before the room is told the match is over, and adopted as this
-    // room's own carry: a rematch then opens on the ground this attempt left,
-    // which is what the player's record now says about this water.
+    // Read before the room is told the match is over. For the record, and the next mission on this
+    // map: this room's own carry stays what it was, for another attempt at this one (#2637).
     const carried = this.driftResult();
-    this.driftCarry = carried === undefined ? this.driftCarry : [...carried.health];
     this.aiSeats.clear();
     this.state.phase = MatchPhase.Ended;
     this.state.winnerSlot = -1;

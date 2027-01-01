@@ -52,7 +52,8 @@ No hull, price, gun, animal or hour moved.
 | `5505` | Guarded the grower, and stayed under it | Two lost, 195 for the animal. At 16:32 to the west wall: 265 at 18:28. [`MISSION COMPLETE`](complete-short.jpg), six afloat |
 
 After a reload the Record holds all five missions. The Orders fit at every reading. The tests run the same days
-headless, and one on ground that earlier attempts wore out.
+headless. A second attempt opens on whole ground (#2637): after a guard's day had worn the yard's to 59, *Again*
+and a new descent from the board both opened it at 88.
 
 The mission completes itself without an order, and waits nine minutes between its two halves. Both are in #2635,
 for the owner.

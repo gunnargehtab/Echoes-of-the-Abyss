@@ -60,7 +60,7 @@ import type { ReadoutBox } from './readouts.ts';
 import { AudioEngine, dbToGain } from '../audio/engine.ts';
 import type { TunedInputs } from '../audio/tunedBed.ts';
 import { keepUnlocked } from '../audio/unlock.ts';
-import { driftCarryForMap, recordMissionResult, spentCadre } from '../progression/store.ts';
+import { driftCarryFor, recordMissionResult, spentCadre } from '../progression/store.ts';
 import {
   GameClient,
   type LobbyCallbacksFactory,
@@ -938,7 +938,9 @@ export function GameCanvas({
       // as it was two missions ago. Missions only: §2 rule 5 is a campaign
       // rule, and a skirmish has no record to have earned one.
       const driftCarry =
-        missionId === undefined || mapId === undefined ? undefined : driftCarryForMap(mapId);
+        missionId === undefined || mapId === undefined
+          ? undefined
+          : driftCarryFor(missionId, mapId);
       // The campaign's spent roster rides the join (docs/campaign.md §7 row 3)
       // — read here, at the one place the shell knows both which mission is
       // being entered and how to ask the record, so `GameClient` never
