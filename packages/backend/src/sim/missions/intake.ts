@@ -82,9 +82,9 @@
  *   mission never marks one (§5). The survival count and the roll address
  *   the same role, and `MissionUnit.role` being singular is why the roll
  *   deliberately never asks which hull.
- * - **The one lethal thing is an hour of warning early.** The call at 15:00,
- *   the transit at 16:00, the close at 20:00: sixty seconds against a
- *   sixty-second rule, sixty times over (§6).
+ * - **The one lethal thing is called a hundred and fifty seconds early.** The
+ *   call at 15:00, the transit at 16:00 and on the muster from 17:30, against a
+ *   sixty-second rule (§6).
  *
  * And two findings this literal made against the engine as built, stated
  * here rather than discovered, in the manner of §3's own note, and both
@@ -269,7 +269,7 @@ export const ATTENDING_INTAKE: MissionDefinition = {
     {
       // §6 — the year's own ground, ringed as a place to be out of while the transit is on it.
       id: 'the-muster',
-      label: 'The muster. It is on the line of what is coming up the Ninth.',
+      label: 'The muster. What comes up the Ninth is on it from T+17:30 to T+18:30.',
       name: 'The muster',
       x: LINE_X,
       y: 750,
@@ -364,13 +364,14 @@ export const ATTENDING_INTAKE: MissionDefinition = {
           gloss: 'The muster counts every Submersible afloat at T+20:00, wherever it is.',
         },
         // Back for what is asked at 19:00: a hull at either wall then is over a minute from the
-        // ascent, and one at the muster half of one (#2622).
+        // ascent, and one in the muster's middle half of one (#2622). Not anywhere in its ring: the
+        // south of that is over the trench, and a hull at rest there has 500 m more to climb (#2631).
         {
           when: YEAR,
           fromTick: T(18, 30),
           text: 'It has crossed the muster, and leaves by the way it came.',
           gloss:
-            'The muster is clear of it now: bring the Submersibles back by T+19:00, when one thing more is asked; all afloat count, wherever they are.',
+            'The muster is clear of it now: bring the Submersibles back to its middle, for one thing more is asked at T+19:00; all afloat count, wherever they are.',
           viaMarkerId: 'the-muster',
         },
         {
@@ -378,7 +379,7 @@ export const ATTENDING_INTAKE: MissionDefinition = {
           fromTick: T(15),
           text: 'The muster is on its line. Nine of twelve is still a muster.',
           gloss:
-            "Send every Submersible out of the muster's ring by a plain move until T+18:30: what crosses it from T+17:30 kills whatever stops to shoot it.",
+            "By T+17:20 send every Submersible out of the muster's ring by a plain move, until T+18:30: what crosses it kills whatever stops to shoot it.",
           viaMarkerId: 'the-muster',
         },
       ],

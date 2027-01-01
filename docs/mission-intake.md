@@ -379,8 +379,15 @@ one stretch it was safe on, and the year that had stood where it was mustered lo
 finding (§5). It says too that whoever is afloat counts, anywhere (§12).
 
 **The way back is a minute the finding needs** (#2622). A hull at either wall at 19:00 is not at the ascent
-by the close, and one at the muster is there in half a minute. Called at 18:30 from nine places the day
-takes the year to, all twelve came back whole from each, and the nearest was entered by 19:51.
+by the close, and one in the middle of the muster is there in half a minute. Called at 18:30 from nine places
+the day takes the year to, all twelve came back whole from each, and the nearest was entered by 19:51.
+
+**To its middle, and not anywhere in its ring** (#2631). The ring reaches 200 m south of the muster's ground, over
+the trench, where a hull at rest lies at 2,370 m and not at 1,870. From y 1,020 on it is not at the ascent by
+20:00: of eighty years called back by one click anywhere in the ring, fourteen could enter nobody, and every one
+of them had been clicked at y 1,000 or further south. Clicked at the middle, seventy-eight of eighty entered
+one. And the hour to be out by is 17:20: two years sent out at 17:27 and 17:29 lost three hulls between them,
+and none that had left by 17:20 lost any.
 
 **It also kills whatever goes to it** (#2622). Nothing stops it, and a hull sent at it, or out of its way by
 an attack-move, lies still on its line to shoot. So the year is sent out by a plain move. And the ring is
@@ -710,8 +717,8 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | --- | --- |
 | `the-band` | Bank 245 Biomass from the animals on the walls, 2 km west and east: send Submersibles in threes, by attack-move, since one that only moves holds its fire. |
 | `the-muster` | Keep at least 9 of your 12 Submersibles afloat. |
-| `the-muster`, 15:00–18:30 | Send every Submersible out of the muster's ring by a plain move until T+18:30: what crosses it from T+17:30 kills whatever stops to shoot it. |
-| `the-muster`, 18:30–19:00 | The muster is clear of it now: bring the Submersibles back by T+19:00, when one thing more is asked; all afloat count, wherever they are. |
+| `the-muster`, 15:00–18:30 | By T+17:20 send every Submersible out of the muster's ring by a plain move, until T+18:30: what crosses it kills whatever stops to shoot it. |
+| `the-muster`, 18:30–19:00 | The muster is clear of it now: bring the Submersibles back to its middle, for one thing more is asked at T+19:00; all afloat count, wherever they are. |
 | `the-muster`, from 19:00 | The muster counts every Submersible afloat at T+20:00, wherever it is. |
 | `the-finding` | Have 1 Submersible at the ascent, at the north edge, at T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered. |
 | `the-finding`, while one is at the ascent | Leave a Submersible at the ascent until T+20:00 to enter one on the shallow-band roll, or send every one away to enter none. |

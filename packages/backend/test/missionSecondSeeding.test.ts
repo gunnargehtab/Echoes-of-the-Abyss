@@ -1798,6 +1798,29 @@ describe('the tide, run out', () => {
     }
   });
 
+  it('asks for no Corvette that cannot be down in time, and calls none back (#2631)', () => {
+    for (const from of [T(21, 40), T(21, 58)]) {
+      const said = new Map<number, string>();
+      const run = play((match, at) => {
+        sowFrom(T(20, 31))(match, at);
+        const teel = mine(match, UnitKind.Corvette);
+        if (at === from) click(match, teel, BED.x, BED.y);
+        if (at === T(21, 44) || at === T(21, 46))
+          said.set(
+            at,
+            match.missionView!.objectives.find(({ id }) => id === 'the-escorts')!.gloss!
+          );
+      });
+      assert.match(said.get(T(21, 44))!, /^From T\+20:30, send the 3 Corvettes/);
+      assert.match(
+        said.get(T(21, 46))!,
+        /too late to send Corvettes to the lip; any on its way goes on/
+      );
+      const inTime = from === T(21, 40);
+      assert.equal(status(run, 'the-escorts') === ObjectiveStatus.Met, inTime, `sent at ${from}`);
+    }
+  });
+
   it('counts the two of the column that are down, and sends the rest back (#2622)', () => {
     const seen: string[] = [];
     play((match, at) => {
@@ -1825,7 +1848,7 @@ describe('the tide, run out', () => {
         if (at === T(21, 58) || at === T(22, 30)) said.set(at, row!.gloss!);
       });
       assert.match(said.get(T(21, 58))!, /^Hold the Sower in the lip's ring 60 s/);
-      assert.match(said.get(T(22, 30))!, /^It is too late to begin a sowing of 60 s/);
+      assert.match(said.get(T(22, 30))!, /^A sowing begun after T\+22:00 is not done by the tide/);
       assert.ok(
         [...clocks].every((tick) => tick <= CLOSE),
         'no clock ends after the tide'
@@ -1859,6 +1882,52 @@ describe('the tide, run out', () => {
       click(match, [sower], BED.x + 40, BED.y - 30);
       until(T(2, 10), planted);
       assert.ok(planted(), `from side ${side}: nothing was sown by one click`);
+    }
+  });
+
+  it('asks for room where the last leg starts, and halfway, and not only where it ends (#2631)', () => {
+    // docs/ui-ux.md §10.5: a hull shoved on the way in comes to rest with its bow turned as surely as
+    // one shoved at the end. A Light Scout is parked by turns where it stands in the way of one point
+    // of the last leg and not of the other two: past its start, beside its middle, beyond its end.
+    const map = missionMapById(SEEDING_SECOND_SEEDING.mapId)!;
+    const match = new Match(map, { mission: SEEDING_SECOND_SEEDING, fauna: false, seed: 77 });
+    while (match.world.tick < T(0, 1)) match.update(STEP_MS);
+    const sower = nearest(match, UnitKind.Harvester, unit('the-sower'));
+    // Everything of the player's out of the ring, the bed as well, so that the leg is the whole one.
+    const others = [...defineQuery([Owner, Position])(match.world)].filter(
+      (eid) => Owner.slot[eid] === PLAYER && eid !== sower
+    );
+    others.forEach((eid, i) => {
+      Position.x[eid] = 400 + 90 * (i % 6);
+      Position.y[eid] = 600 + 90 * Math.floor(i / 6);
+    });
+    const from = { x: BED.x + 600, y: BED.y };
+    Position.x[sower] = from.x;
+    Position.y[sower] = from.y;
+    type Legs = { x: number; y: number }[] | null;
+    type At = { x: number; y: number };
+    type Runtime = { toneLegs(slot: number, eid: number, x: number, y: number, at: At): Legs };
+    const { missionRuntime } = match as unknown as { missionRuntime: Runtime };
+    const way = () => missionRuntime.toneLegs(PLAYER, sower, BED.x + 20, BED.y, from)!;
+    const [out, rest] = way();
+    assert.equal(Math.round(out!.x - rest!.x), 140, 'the premise: from 200 m out to 60');
+    const places = {
+      start: { x: out!.x + 50, y: out!.y },
+      middle: { x: (out!.x + rest!.x) / 2, y: out!.y + 60 },
+      end: { x: rest!.x - 50, y: rest!.y },
+    };
+    for (const [where, at] of Object.entries(places)) {
+      const parked = others.find((eid) => Unit.kind[eid] === UnitKind.LightScout)!;
+      const [x, y] = [Position.x[parked]!, Position.y[parked]!];
+      Position.x[parked] = at.x;
+      Position.y[parked] = at.y;
+      const [round] = way();
+      assert.ok(
+        Math.hypot(round!.x - out!.x, round!.y - out!.y) > 20,
+        `parked at its ${where}, and it goes the same way in`
+      );
+      Position.x[parked] = x;
+      Position.y[parked] = y;
     }
   });
 

@@ -14,7 +14,7 @@ headless plays of the same build, by the same clicks a player gives.
 | Mission | Obeyed as it read | Now |
 | --- | --- | --- |
 | [The Second Seeding](../../mission-second-seeding.md) | Three Corvettes sent to the lip's ring crowd each other out of the furrow: 1 of 141 plays sank one, and 8 left one with a fifth of its hull | *To the middle*: 73 plays, none below 392 of 420 |
-| | Sent as the sowing began, they hung over the furrow. The row read `MET 3 of 3`, and Teel said that they had come down | [The row says so](over-it.jpg), the same click [takes them down](down-in-it.jpg), and she speaks then |
+| | Sent as the sowing began, they hung over the furrow. The row read `MET 3 of 3`, and Teel said that they had come down | [The row says so](over-it.jpg), the same click [takes them down](down-in-it.jpg), and she speaks then. The two frames are two takes |
 | | A Sower clicked back into the ring lay bow off and sowed nothing, in 25 returns of 60 | [Sown by the first click](came-back.jpg), 60 of 60 |
 | | After 22:00 it asked for 60 s that were not left | [It says that it is too late](too-late.jpg) |
 | [Deep Furrow](../../mission-deep-furrow.md) | A day at the mouth too late to sow was told to keep out of the middle, and lay awake in the doorway: 9 plays of 60 lost all three | *Go silent where you are*: 60 plays, none lost |

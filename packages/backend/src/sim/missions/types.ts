@@ -1753,8 +1753,8 @@ export interface MissionDefinition extends MissionHeader {
   /**
    * The plain line under `silence owed`, for a mission with no row about its ceiling: what the
    * debt has taken, and how it is paid (docs/ui-ux.md §10.5, #2612). One whose row is the order
-   * says it there, in `debtGloss`. Attendance's first row is met by the time anybody owes, and The
-   * Dome's is saying where to be next (#2618).
+   * says it there, in `debtGloss`. Attendance's rows count what was heard, and The Dome's is saying
+   * where to be next (#2618).
    */
   debtNote?: string;
   /**

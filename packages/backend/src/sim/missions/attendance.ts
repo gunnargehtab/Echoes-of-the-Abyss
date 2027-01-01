@@ -223,7 +223,7 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
   debtCapS: 45,
   /** §12 — what it has taken and how it is paid: no row of this mission is about the ceiling (#2612). */
   debtNote:
-    'A Submersible went over SIG 25: the dome lends no hearing until all 4 have kept under it for as long.',
+    'A Submersible went over SIG 25: the dome lends no hearing until all 4 have kept under it for as long, 45 s at most.',
   /** No held freight here: the watch moves on its own orders, and pays for it. */
   escortRadiusM: 0,
 

@@ -91,9 +91,9 @@ export interface ToneLeg {
  * send it out and in again, and the twenty seconds began again with it.
  *
  * `clear` says whether the last leg can be run and lain at. Where it cannot, the hull goes to the
- * nearest side that has room, and farther out before it goes round: The Second Seeding has a bed in
- * the middle of its ring and the rest of its column round it, and a Sower shoved off either lay with
- * its bow turned and sowed nothing, in 25 plays of 60 (#2622).
+ * nearest side that has room, and farther out only where no side has any: The Second Seeding has a bed
+ * in the middle of its ring and the rest of its column round it, and a Sower shoved off either lay
+ * with its bow turned and sowed nothing, in 25 plays of 60 (#2622).
  */
 export function toneApproach(
   place: Pick<MissionSounding, 'x' | 'y' | 'radiusM'>,

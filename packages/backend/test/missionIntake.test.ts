@@ -1281,7 +1281,8 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
       [900],
       '§9: the call, at 15:00 and not with the transit'
     );
-    const WARNED = /out of the muster's ring by a plain move until T\+18:30/;
+    const WARNED =
+      /^By T\+17:20 send every Submersible out of the muster's ring by a plain move, until/;
     assert.match(warned.row('the-muster').gloss!, WARNED);
     const { x, y, radiusM } = warned.ring('the-muster')!;
     // For as long as it is in the ring, and the ring for as long as the line (#2622).
@@ -1375,26 +1376,28 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
 
   it('calls the year back off the walls in time for what it is asked, and loses nobody (#2622)', () => {
     // The row said only that a hull counts wherever it is, so a year that had hunted stayed at the
-    // walls. Asked at 19:00 for one at the ascent by 20:00, none could be there.
-    for (const back of [true, false]) {
+    // walls. Asked at 19:00 for one at the ascent by 20:00, none could be there. Nor can one from the
+    // south of the muster's own ring, which lies over the trench (#2631).
+    for (const backTo of [750, 1150, undefined]) {
       const match = intakeMatch();
       const wall = { x: 800, y: 1750 };
       const read = at(match, T(18, 31), (own) => {
         if (own.tick === T(15, 30)) click(own, match, wall);
       });
       const row = read.row('the-muster');
-      assert.match(row.gloss!, /bring the Submersibles back by T\+19:00/);
+      assert.match(row.gloss!, /bring the Submersibles back to its middle, .* at T\+19:00/);
       assert.equal(row.viaMarkerId, 'the-muster');
       const asked = at(match, T(19, 2), (own) => {
-        if (back && own.tick === T(18, 32)) click(own, match, { x: LINE_X, y: 750 });
+        if (backTo !== undefined && own.tick === T(18, 32))
+          click(own, match, { x: LINE_X, y: backTo });
       });
       const off = ({ x, y }: { x: number; y: number }) => Math.hypot(x - 2500, y - 125);
       const one = asked.own.units.reduce((a, b) => (off(a) < off(b) ? a : b));
       // One click in its ring, which follows the ground round the overhang and up the stair.
       click({ ...asked.own, units: [one] }, match, THE_ASCENT);
       const close = at(match, T(19, 58));
-      const entered = back ? ObjectiveStatus.Met : ObjectiveStatus.Pending;
-      assert.equal(close.row('the-finding').status, entered, `came back: ${back}`);
+      const entered = backTo === 750 ? ObjectiveStatus.Met : ObjectiveStatus.Pending;
+      assert.equal(close.row('the-finding').status, entered, `came back to y ${backTo}`);
       assert.equal(close.own.units.length, asked.own.units.length, 'nobody on the way');
     }
   });

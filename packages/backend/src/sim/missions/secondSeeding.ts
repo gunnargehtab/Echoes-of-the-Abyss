@@ -655,10 +655,11 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
           text: "It's planted. There's a furrow on the lip.",
           gloss: "The water in the lip's ring now holds a Corvette.",
         },
+        // True of one that is running as well, which was told that it was too late to begin (#2631).
         {
           when: { kind: 'endure', ticks: T(22) },
           text: "The lip's still bare.",
-          gloss: 'It is too late to begin a sowing of 60 s: the tide turns at T+23:00.',
+          gloss: 'A sowing begun after T+22:00 is not done by the tide, at T+23:00.',
         },
         {
           when: { kind: 'endure', ticks: RELEASE },
@@ -754,7 +755,7 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
     },
     {
       id: 'the-escorts',
-      text: "Juno's people are at the staging, guns struck. Once the basin's awake, the furrow will hold them.",
+      text: "Juno's three, guns struck. Once the basin's awake, the furrow holds them.",
       gloss: 'From T+20:30, send the 3 Corvettes to the middle of the sown lip.',
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rim-furrow',
@@ -776,6 +777,14 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
           when: { kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 3, sown: true },
           text: "They're over the furrow, not in it.",
           gloss: 'Send the 3 Corvettes to the seabed in the middle of the lip.',
+        },
+        // From the staging to the furrow's floor is a minute: sent at 21:55, they are not down by
+        // the tide (#2631).
+        {
+          when: { kind: 'survive', role: 'escort', count: 3 },
+          fromTick: T(21, 45),
+          text: "There isn't the time for the guns to come down.",
+          gloss: 'It is too late to send Corvettes to the lip; any on its way goes on.',
         },
       ],
       statesWhileOpen: true,

@@ -573,7 +573,7 @@ We'll say the count at home and we'll say where they were when we
 said it.* Three of the four seed hulls inside 1000, 3000, 500, 500, **once it is sown** (#2610). Ground
 that grants nothing counts nobody (`sown`): a furrow nobody planted is a rectangle on a chart, and an idle
 day read *at least three of the column stood in the furrow* under *nothing was planted*. **And it counts
-nobody who is over it** (`depthM`, #2622): in it is down in it, within 100 m of its floor. Three Corvettes sent
+nobody who is over it** (`depthM`, #2622): in it is down in it, within 200 m of its floor. Three Corvettes sent
 as the Sower began stopped at their own rating over bare rock, the lip was sown under them, and the row said
 they had come down while they hung 1,530 m above it. So did Teel. Both rows now say *They're over the furrow,
 not in it* to that, and send them down, and she says it when she has.
@@ -627,14 +627,15 @@ nearer. To make it something to do, a reviewer would count both returns: that ta
 from which `attendant-a` is a Classification and `attendant-b` a Bearing. The attendants' own readings assemble beneath the close, entered or gap, in the Commune's
 grammar (§12).
 
-**the-escorts.** Text: *Juno's people are at the staging, guns struck. Once the basin's awake, the furrow will hold them.* Met: *Three guns came down at seventy-two into the basin's noise and every
+**the-escorts.** Text: *Juno's three, guns struck. Once the basin's awake, the furrow holds them.* Met: *Three guns came down at seventy-two into the basin's noise and every
 navy on the rim heard the plateaus' army arrive, struck. That's the sentence the Directorate
 wrote in 205, and we've finished it for them.* Unmet: *Not all of Juno's three are in the furrow. The arrangement ends anyway, and it doesn't wait for a gun.* Right as an extract-at-reveal: the
 escorts are held at the staging until 20:30 and cannot be in the furrow before it, so the row latches
 only when they arrive, and only in a furrow: one click sends the three along the ground to the lip, where
 they hold at 1,470 m, the last depth they are rated for, and were read as *in the furrow* 1,600 m over bare
 rock (#2610). Non-terminal, with a reading, so that the ending is never
-decided by whether a gun came down.
+decided by whether a gun came down. From the staging to the furrow's floor is a minute and more: sent after
+21:54 they are not down by the tide, so from 21:45 the row says that it is too late to send one (#2631).
 
 **The count is hulls; the reading is people; nothing else is counted.** No `loaded` flag, no
 `deliver` row, no `survive` row: a plateau at 3,000 m under a bed on the concern's day is not
@@ -977,8 +978,10 @@ what the plateaus agreed under the bed, and the player learns to hear the ask in
 - *A garden with nobody in it is a claim. We'd like three of ours in the furrow when the tide turns.*
 - *What is heard of us today is in three accounts we'll never read.*
 - *There's something on the lip that isn't ours and isn't theirs. We'd like to hear it once.*
-- *Juno's people are at the staging, guns struck. Once the basin's awake, the furrow will hold them.* (It
-  read *We're not asking them down* until #1883, beside a row met only when they come down.)
+- *Juno's three, guns struck. Once the basin's awake, the furrow holds them.* (It read *We're not asking them
+  down* until #1883, beside a row met only when they come down, and *Juno's people are at the staging* until
+  #2631, over three that had come.)
+- *There isn't the time for the guns to come down.* — the same row from 21:45, where they have not.
 - *It's planted. There's a furrow on the lip.* — the first row, once the sowing is done.
 - *The lip's still bare.* — the first row from 20:30, where it is not.
 - *They're over the furrow, not in it.* — either furrow row, with its hulls inside the
@@ -1123,7 +1126,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | --- | --- |
 | `the-seeding` | Hold the Sower in the lip's ring for 60 s with Silent Running off: it is heard then, so choose an hour when few ears are near. |
 | `the-seeding`, from 20:30 | Hold the Sower in the lip's ring 60 s, Silent Running off. |
-| `the-seeding`, from 22:00 | It is too late to begin a sowing of 60 s: the tide turns at T+23:00. |
+| `the-seeding`, from 22:00 | A sowing begun after T+22:00 is not done by the tide, at T+23:00. |
 | `the-seeding`, once sown | The water in the lip's ring now holds a Corvette. |
 | `the-furrow` | Have any 3 of the Cruiser and Harvesters in the lip's ring, once sown. |
 | `the-furrow`, 3 over the furrow and not 3 in it | Send the Cruiser and the Harvesters to the seabed in the lip's ring. |
@@ -1131,6 +1134,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-returns` | Hear the sound on the lip once: your 2 Light Scouts are near enough. |
 | `the-escorts` | From T+20:30, send the 3 Corvettes to the middle of the sown lip. |
 | `the-escorts`, all 3 over the furrow and not all in it | Send the 3 Corvettes to the seabed in the middle of the lip. |
+| `the-escorts`, from 21:45 | It is too late to send Corvettes to the lip; any on its way goes on. |
 
 ---
 

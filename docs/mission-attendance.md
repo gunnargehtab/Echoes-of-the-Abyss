@@ -313,8 +313,7 @@ the channel's, comes back to none, and has attended no more than the seated watc
 ledger to show for it.
 
 That is the decision the mission is made of, and it is made once, at about eight minutes, in the
-quiet before arrival 6 is called. `missionAttendance.test.ts` plays the first two of those three
-watches.
+quiet before arrival 6 is called. `missionAttendance.test.ts` plays all three of those watches.
 
 ---
 
@@ -666,7 +665,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `cycle` | Hear all 9 for a complete result: a voice in the water calls each arrival 60 s before it sounds, and says when the seats cannot hear it. |
 | `cycle`, 08:40–10:00 | The sixth arrival sounds at T+09:40, too far from the seats: send 1 Submersible to the approach to hear it, and leave 3 seated. |
 | `cycle`, 12:00–13:20 | The eighth arrival sounds at T+13:00, farther still: have 1 Submersible at the approach to hear it, and leave 3 seated for the ninth. |
-| `silence owed`, under the rows | A Submersible went over SIG 25: the dome lends no hearing until all 4 have kept under it for as long. |
+| `silence owed`, under the rows | A Submersible went over SIG 25: the dome lends no hearing until all 4 have kept under it for as long, 45 s at most. |
 | `cycle`, once one is missed | An arrival went by unheard, so all 9 can no longer be heard and this watch cannot be complete. |
 
 ---
