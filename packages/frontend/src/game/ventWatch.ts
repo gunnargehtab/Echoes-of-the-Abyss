@@ -17,7 +17,15 @@
  * which is not a thing that can be done with either.
  */
 
-import { HAZARDS, HazardPhase, statsFor, type HazardState, type OwnUnit } from '@echoes/shared';
+import {
+  HAZARDS,
+  HazardPhase,
+  SIM,
+  statsFor,
+  type HazardState,
+  type OwnUnit,
+} from '@echoes/shared';
+import { STIR_NEWS_S } from '../audio/eruption.ts';
 
 /** The vent or the storm on a hull of the player's: the one to be heard, of several. */
 export interface VentUnder {
@@ -94,7 +102,7 @@ export class VentWatch {
   /** Read one snapshot. */
   read(hazards: readonly HazardState[], units: readonly OwnUnit[]): VentReport {
     const report: VentReport = { bursts: [], rows: [] };
-    let ventSaid = -1;
+    let ventSaid = -Infinity;
     let stormSaid = -1;
     this.readings++;
     for (const vent of hazards) {
@@ -157,11 +165,17 @@ export class VentWatch {
         if (watched.saidOn <= stormSaid) continue;
         stormSaid = watched.saidOn;
         report.storm = under;
-      } else if (watched.saidOn > ventSaid) {
-        ventSaid = watched.saidOn;
-        // The burst is the news of a vent that goes off. A storm has none, and breathes.
-        report.under = { ...under, news: news && !goesOff };
+        continue;
       }
+      // But one subsiding comes after any that is not, once its breath is over: the stir goes
+      // to nothing with it, and that is the all-clear, which the other has not given.
+      const sinceS = (this.readings - Math.floor(watched.saidOn)) / SIM.ECHO_HZ;
+      const spent = phase === HazardPhase.Decay && sinceS >= STIR_NEWS_S;
+      const turn = spent ? watched.saidOn - this.readings : watched.saidOn;
+      if (turn <= ventSaid) continue;
+      ventSaid = turn;
+      // The burst is the news of a vent that goes off. A storm has none, and breathes.
+      report.under = { ...under, news: news && !goesOff };
     }
     return report;
   }
