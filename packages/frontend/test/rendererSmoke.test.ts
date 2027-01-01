@@ -1252,8 +1252,13 @@ describe('renderer smoke test: input and teardown', () => {
     // the next order: `W` did nothing there, and nor did `0`, until the water was clicked.
     const world = await boot();
     const control = (kind: string) => {
-      const self: { closest(selector: string): unknown } = {
-        closest: (selector) => (selector.includes(kind) ? self : null),
+      const marks = new Set<string>();
+      const self = {
+        closest: (selector: string): unknown => (selector.includes(kind) ? self : null),
+        setAttribute: (name: string) => void marks.add(name),
+        removeAttribute: (name: string) => void marks.delete(name),
+        // What App.css reads to leave the focus ring off it.
+        pressed: () => marks.has('data-pressed'),
       };
       return self;
     };
@@ -1280,6 +1285,7 @@ describe('renderer smoke test: input and teardown', () => {
       assert.equal(armsOn(row), false, 'reached by Tab, the button keeps its keys');
       click(row);
       assert.equal(armsOn(row), true, 'clicked, it gives them back');
+      assert.equal(row.pressed(), true, 'and is marked, so that no ring says they are its own');
       assert.equal(armsOn(other), false, 'and one reached by Tab from there has its own');
       const before = silences();
       // A browser presses a button as Space comes up, unless both are taken from it.
@@ -1287,6 +1293,10 @@ describe('renderer smoke test: input and teardown', () => {
       assert.equal(silences(), before + 1, 'and is one order');
       press('Tab', row);
       assert.equal(armsOn(row), false, 'walked back to by Tab, it is the keyboard’s again');
+      assert.equal(row.pressed(), false, 'and wears its ring');
+      click(row);
+      click(other);
+      assert.deepEqual([row.pressed(), other.pressed()], [false, true], 'one at a time');
       click(field);
       assert.equal(armsOn(field), false, 'a text field keeps its keys however it was reached');
     } finally {

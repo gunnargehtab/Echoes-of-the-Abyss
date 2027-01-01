@@ -1127,9 +1127,11 @@ export interface MissionObjective {
     /**
      * Only while this hull is afloat, or one of these: *its guns reach 900 m*, over a sunk convoy
      * (docs/mission-the-dome.md §12, #2618). A beat's field, on its terms. The reading goes the
-     * moment the last of them does, and so tells the player: another party's hull may be named here
-     * only where nothing but the player's own guns will sink it. The player's own may always be, as
-     * an order to the two Submersibles is (docs/mission-shallow.md §8).
+     * moment the last of them does, and so tells the player: another party's hull, or an animal a
+     * beat puts in the water, may be named here only where nothing but the player's own guns will
+     * sink it. Trench Awakening's hunt goes to the next wall, and from the walls to what the trench
+     * brings, as they die (docs/mission-trench-awakening.md §8, #2634). The player's own may always
+     * be, as an order to the two Submersibles is (docs/mission-shallow.md §8).
      */
     whileAfloat?: MissionTag | readonly MissionTag[];
   }[];

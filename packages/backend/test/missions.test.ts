@@ -1746,6 +1746,14 @@ describe('the objectives', () => {
           // now: what is lost with them is `requiresAlive`'s to say, or another reading's
           // (docs/mission-shallow.md §12, #2626).
           for (const tag of [state.whileAfloat ?? []].flat()) {
+            // Or an animal a beat has put in the water by then (#2634): before it comes it reads as
+            // gone. What may kill it is the document's to say, since no field does.
+            const animal = mission.beats.find((b) => b.kind === 'creature' && b.tag === tag);
+            if (animal !== undefined) {
+              const at = `${mission.id}: "${objective.id}" reads until "${tag}" is gone`;
+              assert.ok((state.fromTick ?? 0) > animal.atTick, `${at}, and it has yet to come`);
+              continue;
+            }
             const party = mission.parties.find(({ units }) => units.some((u) => u.tag === tag));
             assert.ok(
               party !== undefined,

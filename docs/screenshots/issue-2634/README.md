@@ -55,5 +55,25 @@ After a reload the Record holds all five missions. The Orders fit at every readi
 headless. A second attempt opens on whole ground (#2637): after a guard's day had worn the yard's to 59, *Again*
 and a new descent from the board both opened it at 88.
 
+## After the first review
+
+An outside critic obeyed the rows in states the replay had not reached. Three were wrong:
+
+- **Two Choristers bought with the walls' 210 sent the row back to two empty walls.** It took the bank for the
+  walls. It reads by which animals are alive now, [whatever is bought](second-bought.jpg).
+- **A guard was told of the second animal, which six Choristers cannot kill by the close.** The line turns as the first
+  dies, at 16:11 and not 16:30, and names what is left. Forty seconds late at every line he had ended at 230. Now it is
+  265, in four plays of four.
+- **Who kept clear at home lay under the animal from 13:38, and lost a heavy hull to the order of 14:30,** in 5 of 12
+  homes. From 13:40 the row says to [stand off](second-stand-off.jpg): 0 of 12.
+
+Live, seed `7707`: both walls, two hulls bought, stood off at 13:46, attacked at 14:36. 430 banked, ten afloat,
+`MISSION COMPLETE`.
+
+A clicked control no longer wears the focus ring while its keys are the match's. `Tab` brings it back.
+
+## What is left
+
 The mission completes itself without an order, and waits nine minutes between its two halves. Both are in #2635,
-for the owner.
+for the owner. So is the strip's clock, which goes at this size once Biomass is banked, while the rows name hours
+(#2644).

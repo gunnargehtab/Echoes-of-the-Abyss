@@ -364,12 +364,12 @@ function withResult(current: Progression, result: MissionResultPayload): Progres
   for (const scene of result.scenes ?? []) scenes[scene] = true;
 
   // Last writing wins, which is the one place this record is not a merge —
-  // and has to be. §2 rule 5 says the map persists, so the ground a player
-  // leaves is the ground they return to, better or worse than last time; a
-  // "best of" here would let a replay launder a map they had wrecked. A
-  // re-delivered `missionOver` writes the identical grid, so the reconnect
-  // case stays the no-op the rest of this function is. What this mission had
-  // opened on is kept beside it, and is the same for each of its attempts.
+  // and has to be. §2 rule 5 says the map persists, so the next mission on it
+  // finds the ground the last attempt left, better or worse than the one
+  // before. A re-delivered `missionOver` writes the identical grid, so the
+  // reconnect case stays the no-op the rest of this function is. What this
+  // mission had opened on is kept beside it, and each attempt opens on that
+  // until another mission is played on the map (`openingGround`, #2637).
   const drift = { ...current.drift };
   const opened = { ...current.opened };
   if (result.driftCarry !== undefined) {

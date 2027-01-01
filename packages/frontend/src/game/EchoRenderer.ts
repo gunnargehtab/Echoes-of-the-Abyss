@@ -4694,12 +4694,12 @@ export class EchoRenderer {
     // was pressed for: the keys are the match's again (docs/ui-ux.md §11, #2633). One reached by
     // Tab keeps them, and so does this one once Tab has walked back to it. In capture, so that no
     // panel that stops the press hides it from here; a press on the water is no button's.
-    const onPress = (e: PointerEvent) => {
-      this.pressed = (e.target as HTMLElement | null)?.closest?.('button') ?? null;
-    };
+    const onPress = (e: PointerEvent) =>
+      this.pressControl((e.target as HTMLElement | null)?.closest?.('button') ?? null);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Tab') this.pressed = null;
+      // Tab takes up the keyboard where the press left it, and under a menu every key does.
+      if (e.code === 'Tab' || this.menuOpen) this.pressControl(null);
       // The menu owns the keyboard while it is up (§9.5). Its own Escape
       // handling lives in the DOM beside the buttons it closes.
       if (this.menuOpen) return;
@@ -5006,6 +5006,18 @@ export class EchoRenderer {
   }
 
   // --- Selection ------------------------------------------------------------
+
+  /**
+   * The button a pointer pressed last, marked for the page's own styles. It keeps the focus, and a
+   * browser draws its ring at the first key after a click: over a control whose keys are the match's
+   * (docs/ui-ux.md §11, #2633; `data-pressed` in App.css).
+   */
+  private pressControl(control: Element | null): void {
+    if (control === this.pressed) return;
+    this.pressed?.removeAttribute?.('data-pressed');
+    this.pressed = control;
+    control?.setAttribute?.('data-pressed', '');
+  }
 
   /** Whether this is Space, and the match's under the live bindings. */
   private spaceIsAnOrder(e: KeyboardEvent): boolean {
