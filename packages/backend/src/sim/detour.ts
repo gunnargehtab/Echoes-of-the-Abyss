@@ -84,6 +84,8 @@ export interface Seeker {
   packedM: number;
   /** From how far off its order that can be done, metres, or 0 where it has to come to it. */
   doneM: number;
+  /** Whether it has asked for a way from about here again and again, and has not got on it yet. */
+  stuck: boolean;
 }
 
 export class Detour {
@@ -476,15 +478,17 @@ export class Detour {
    * In a notch between two works the hull is on the edge of both, and what is open there is
    * a wedge that begins with no width at all. So it is taken straight out of it first, to
    * any place of a lattice about it (`setOutFrom`), past works that keep it off no farther
-   * than it is already, and on from there.
+   * than it is already, and on from there. Not by a little nearer where it is stuck: between two
+   * parked hulls in a gap 2 m too narrow for it, one pressed on for five minutes (#2547).
    */
   private startsAt(terrain: Terrain, works: Footprints, hull: Seeker, least: number): number[] {
     const { x: px, y: py, depthM } = hull;
     const { setOutFrom, open } = this;
+    const slackM = hull.stuck ? 0 : SET_OUT_SLACK_M;
     const asNear: number[] = [];
     for (let i = 0; i < works.length; i += 3) {
       const [x, y] = [works[i]!, works[i + 1]!];
-      asNear.push(x, y, Math.min(works[i + 2]!, Math.hypot(px - x, py - y)) - SET_OUT_SLACK_M);
+      asNear.push(x, y, Math.min(works[i + 2]!, Math.hypot(px - x, py - y)) - slackM);
     }
     setOutFrom.clear();
     // Nearest first, so that each cell is set out for by its shortest way.
@@ -605,8 +609,17 @@ function enters(
   return true;
 }
 
-/** Whether a line comes nearer one of `works` than it lets a hull, and nearer than it begins. */
-function hits(works: Footprints, x0: number, y0: number, x1: number, y1: number): boolean {
+/**
+ * Whether a line comes nearer one of `works` than it lets a hull, and nearer than it begins; or,
+ * with no second end to it, whether that place lies in one of them.
+ */
+export function hits(
+  works: Footprints,
+  x0: number,
+  y0: number,
+  x1: number = x0,
+  y1: number = y0
+): boolean {
   const dx = x1 - x0;
   const dy = y1 - y0;
   const len2 = dx * dx + dy * dy;

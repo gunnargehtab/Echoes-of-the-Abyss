@@ -61,7 +61,7 @@ import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
 import { inWayAbout, liesAtM, liesOnPlace, sharePlace, underWay } from './separation.ts';
 import { STATION_TOLERANCE_M } from './flight.ts';
-import { allWater, type Seeker } from '../detour.ts';
+import { allWater, hits, type Seeker } from '../detour.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -213,6 +213,7 @@ function steerPoint(
         noNearerTicks: 0,
         ends: false,
         leans: false,
+        clears: false,
         metWorks: [],
         metHulls: [],
         spotX: px,
@@ -427,10 +428,12 @@ function goRoundWorks(
   const { terrain } = world;
   const { wedged, waypoints, depths, detour } = plan;
   // One that is held by nothing now, and has been given room so far, keeps the way it is on.
-  const keeps = plan.held ? null : [...detour];
+  const { held, clears } = plan;
+  const keeps = held ? null : [...detour];
   plan.held = false;
   plan.wedged = false;
   plan.leans = false;
+  plan.clears = false;
   detour.length = 0;
   const legM = plan.routeDepthM;
   // Still on its way to the depth of its leg: it stands for that, and not for the building.
@@ -439,8 +442,8 @@ function goRoundWorks(
   // Every work that reaches into the square the search looks at.
   const squareM = (MOVEMENT.DETOUR_CELLS + 1) * terrain.cellM * Math.SQRT2;
   const aboutM = squareM + MAX_STRUCTURE_RADIUS_M + MAX_UNIT_RADIUS_M;
-  plan.tries++;
-  const heldFrom = plan.tries > MOVEMENT.NO_WAY_TRIES ? plan.spotTick : -Infinity;
+  const stuck = ++plan.tries > MOVEMENT.NO_WAY_TRIES;
+  const heldFrom = stuck ? plan.spotTick : -Infinity;
   const others = inWayAbout(world, eid, aboutM, heldFrom, works, hulls, moving, within);
   if (hasComponent(world, Craft, eid)) {
     const carrier = Craft.carrier[eid]!;
@@ -450,15 +453,19 @@ function goRoundWorks(
       works.push(Position.x[carrier]!, Position.y[carrier]!, keepM);
     }
   }
-  // As far as it is flown at one depth: the turns of this leg, and the order past the last.
+  // As far as it is flown at one depth: the turns of this leg, and the order past the last. But
+  // the last is a turn at which it climbs or dives as well, where its place asks another depth.
   ahead.length = 0;
+  const count = waypoints.length >> 1;
   let i = plan.index;
-  for (; i < waypoints.length >> 1 && (depths.length === 0 || depths[i] === legM); i++) {
+  for (; i < count && (depths.length === 0 || depths[i] === legM); i++) {
     ahead.push(waypoints[2 * i]!, waypoints[2 * i + 1]!);
   }
-  const toPlace = i === waypoints.length >> 1;
+  const nextM = i < count ? depths[i]! : liesAtM(world, eid, plan.targetX, plan.targetY);
+  const toPlace = i === count && !(Math.abs(nextM - legM) > DEPTH.ARRIVAL_EPSILON_M);
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
-  const mayEnd = toPlace ? besideSuits(world, eid, plan) : null;
+  // Those it has pushed onto its place make room as well: it moved them, and ended short of that.
+  const mayEnd = toPlace && !clears ? besideSuits(world, eid, plan) : null;
   const heldM = pastHeldM(plan, px, py);
   if (heldM === 0) [plan.heldX, plan.heldY] = [px, py];
   const way = others
@@ -472,12 +479,13 @@ function goRoundWorks(
           depthM,
           route: ahead,
           toPlace,
-          nextM: toPlace ? NaN : depths[i]!,
+          nextM,
           pastM: heldM,
           mayEnd,
           within,
           packedM: packAtPlace(world, eid),
           doneM: toPlace ? doneFromM(world, eid) : 0,
+          stuck,
         },
         detour
       )
@@ -504,8 +512,11 @@ function goRoundWorks(
     plan.noWay = 0;
     return;
   }
-  if (isSettled(world, eid, plan)) plan.noWay++;
+  // One that comes on as the others make room is not held by them.
+  if (!held) plan.noWay = 0;
+  else if (isSettled(world, eid, plan)) plan.noWay++;
   plan.leans = way === 'through';
+  plan.clears = plan.leans && (clears || !hits(hulls, plan.targetX, plan.targetY));
   // Those under way may yet sail on.
   const tries = moving.length > 0 ? MOVEMENT.WAIT_TRIES : MOVEMENT.NO_WAY_TRIES;
   if (plan.noWay >= tries || (wedged && way === 'none')) plan.ends = ends;

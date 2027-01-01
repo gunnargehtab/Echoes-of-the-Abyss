@@ -172,11 +172,10 @@ export interface PathPlan {
   ends: boolean;
   /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
-  /**
-   * What it has run into on this order of other navies': all a search may know of theirs. A
-   * building by its match-local id, since its entity's is given out again once it is gone.
-   */
-  metWorks: number[];
+  /** Whether its place was free as it began to lean: what lies on that now it has pushed there. */
+  clears: boolean;
+  /** What it has run into on this order of other navies': all a search may know of theirs. */
+  metWorks: MetWork[];
   metHulls: MetHull[];
   spotX: number;
   spotY: number;
@@ -204,6 +203,15 @@ export interface PathPlan {
   endsBeside: boolean;
   /** Which turn of its route the hull goes on to from the end of that way. */
   goesOnAt: number;
+}
+
+/** A building that a hull ran into: where and how deep it stands, its radius and its height. */
+export interface MetWork {
+  x: number;
+  y: number;
+  depthM: number;
+  radiusM: number;
+  heightM: number;
 }
 
 /** A hull that another ran into: which, where it lay then, how deep, and its radius. */

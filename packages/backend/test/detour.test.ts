@@ -44,7 +44,8 @@ describe('the search round buildings (#2399)', () => {
     const [x, y] = from as [number, number];
     const turns: number[] = [];
     const order = { route: to, toPlace: true, nextM: NaN, pastM: 0, mayEnd: null };
-    const hull = { x, y, depthM: 600, ...order, within: [], packedM: 0, doneM: 0, ...rest };
+    const sent = { within: [], packedM: 0, doneM: 0, stuck: false };
+    const hull = { x, y, depthM: 600, ...order, ...sent, ...rest };
     return { way: new Detour().find(ground, works, hulls, hull, turns), turns };
   }
   const open = new Terrain(9000, 9000, 250, { floorM: 1800 });

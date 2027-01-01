@@ -47,7 +47,7 @@ import {
   Velocity,
 } from '../components.ts';
 import { localIdOf, type SimWorld } from '../world.ts';
-import type { MetHull, PathPlan } from '../pathfinding.ts';
+import type { MetHull, MetWork, PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 
 const movable = defineQuery([Position, Unit]);
@@ -327,6 +327,11 @@ function noteMet({ metHulls }: PathPlan, eid: number, other: number): void {
   metHulls[at === -1 ? metHulls.length : at] = { eid: other, x, y, depthM, radiusM };
 }
 
+/** Whether building `s` is the one that a hull ran into: it stands at the same place. */
+function isAt(s: number, { x, y }: MetWork): boolean {
+  return Position.x[s] === x && Position.y[s] === y;
+}
+
 /** Whether a hull that another has run into is no longer where it lay then. */
 function hasLeft(world: SimWorld, { eid, x, y }: MetHull): boolean {
   if (!hasComponent(world, Position, eid)) return true;
@@ -437,10 +442,10 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       // rises. The depth system holds it clear until it is out (`holdOffWorks`).
       const side = volumetric ? sideOfWork(Position.depth[a]!, ra, s, stats.heightM) : 0;
       if (side !== 0 && orderSide(terrain, a, ra, s, stats.heightM, side) === side) continue;
-      if (Owner.slot[s] !== Owner.slot[a]) {
-        const met = MoveOrder.active[a] ? world.paths.get(a)?.metWorks : undefined;
-        const id = localIdOf(world, s)!;
-        if (met !== undefined && !met.includes(id)) met.push(id);
+      const met = MoveOrder.active[a] ? world.paths.get(a)?.metWorks : undefined;
+      if (met !== undefined && Owner.slot[s] !== Owner.slot[a] && !met.some((it) => isAt(s, it))) {
+        const { radiusM, heightM } = stats;
+        met.push({ x: sx, y: sy, depthM: Position.depth[s]!, radiusM, heightM });
       }
       const d = Math.sqrt(d2);
       const outM = side === 0 ? minD : Math.min(minD, d + SEPARATION.EASE_OUT_MPS * world.dt);
@@ -617,7 +622,7 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * it boards in its way.
  *
  * Its own navy's, and what it has run into of another's (`noteMet`), until it is beside where
- * that lay and finds it gone. A hull under way is gone by the time this one is there. But where
+ * that was and finds it gone. A hull under way is gone by the time this one is there. But where
  * this one has been about one spot since `heldFrom`, one that touches it and has been about its
  * own for as long is in its way too, and goes into `moving`: two that meet head-on in a gap each
  * wait for the other to clear it. One of a stream that passes is not.
@@ -651,7 +656,7 @@ export function inWayAbout(
   for (let i = 0; i < near.length; i++) {
     const s = near[i]!;
     if (!hasComponent(world, Structure, s)) continue;
-    if (Owner.slot[s] !== slot && !metWorks.includes(localIdOf(world, s)!)) continue;
+    if (Owner.slot[s] !== slot && !metWorks.some((it) => isAt(s, it))) continue;
     const { radiusM, heightM } = structureStatsFor(Structure.kind[s] as StructureKind);
     const side = world.volumetric ? sideOfWork(Position.depth[eid]!, ra, s, heightM) : 0;
     if (side !== 0 && orderSide(world.terrain, eid, ra, s, heightM, side) === side) continue;
@@ -659,6 +664,14 @@ export function inWayAbout(
     const goesTo = !toEdge && Math.hypot(toX - sx, toY - sy) < keepM;
     (goesTo ? within : works).push(sx, sy, keepM);
     there ||= goesTo && Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
+  }
+  for (let i = metWorks.length - 1; i >= 0; i--) {
+    const it = metWorks[i]!;
+    if (near.some((s) => hasComponent(world, Structure, s) && isAt(s, it))) continue;
+    const keepM = ra + it.radiusM;
+    const depthM = Position.depth[eid]!;
+    if (Math.hypot(x - it.x, y - it.y) < keepM + MOVEMENT.MET_BESIDE_M) metWorks.splice(i, 1);
+    else if (!world.volumetric || sideOf(depthM, ra, it) === 0) works.push(it.x, it.y, keepM);
   }
   // Only searched for once the ordinary slide has failed, on the detour's budget.
   const grid = world.unitGrid;
@@ -703,9 +716,13 @@ export function inWayAbout(
  * below one only where its footprint overhangs a pit. Depth is positive downward.
  */
 export function sideOfWork(depthM: number, ra: number, s: number, heightM: number): -1 | 0 | 1 {
-  const standsM = Position.depth[s]!;
-  if (depthM <= roofLineM(ra, standsM, heightM)) return -1;
-  return depthM >= footLineM(ra, standsM) ? 1 : 0;
+  return sideOf(depthM, ra, { depthM: Position.depth[s]!, heightM });
+}
+
+/** `sideOfWork`, of one that stands at a depth of its own. */
+function sideOf(depthM: number, ra: number, work: Pick<MetWork, 'depthM' | 'heightM'>): -1 | 0 | 1 {
+  if (depthM <= roofLineM(ra, work.depthM, work.heightM)) return -1;
+  return depthM >= footLineM(ra, work.depthM) ? 1 : 0;
 }
 
 /** The deepest a hull of radius `ra` is drawn clear over the roof of a work standing at `standsM`. */
@@ -800,7 +817,8 @@ function reachFootprintEdge(
  *
  * Where that is off the map, or in rock at the depth the hull is to lie at there, it is
  * the nearest round the edge that is not, and with none the hull stops where it is: sent
- * to such a point, it stood beside that under way for good (#2547).
+ * to such a point, it stood beside that under way for good (#2547). One told a depth goes
+ * to ground no shallower than that, if there is any about the work.
  */
 function nearestEdge(
   world: SimWorld,
@@ -841,17 +859,27 @@ function nearestEdge(
   }
   const reach = minD + MOVEMENT.ARRIVAL_EPSILON_M / 2;
   const { terrain } = world;
+  const told =
+    hasComponent(world, DepthOrder, eid) &&
+    DepthOrder.active[eid] === 1 &&
+    DepthOrder.follow[eid] !== 1;
+  let found = false;
+  edge.x = hx;
+  edge.y = hy;
   for (let i = 0; i < EDGE_PLACES; i++) {
     // 0, 1, -1, 2, -2 and so on, all the way round.
     const turn = ((i % 2 === 1 ? i + 1 : -i) * Math.PI) / EDGE_PLACES;
     const c = Math.cos(turn);
     const s = Math.sin(turn);
-    edge.x = sx + (wx * c - wy * s) * reach;
-    edge.y = sy + (wx * s + wy * c) * reach;
-    if (terrain.hasWater(edge.x, edge.y, liesAtM(world, eid, edge.x, edge.y))) return true;
+    const x = sx + (wx * c - wy * s) * reach;
+    const y = sy + (wx * s + wy * c) * reach;
+    const liesM = liesAtM(world, eid, x, y);
+    if (!terrain.hasWater(x, y, liesM)) continue;
+    const asTold = !told || liesM === DepthOrder.targetM[eid];
+    if (!found || asTold) [edge.x, edge.y] = [x, y];
+    if (asTold) break;
+    found = true;
   }
-  edge.x = hx;
-  edge.y = hy;
   return true;
 }
 
