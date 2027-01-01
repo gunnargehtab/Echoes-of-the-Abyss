@@ -109,7 +109,13 @@ import {
   faunaStatsFor,
 } from '@echoes/shared';
 
-import type { MissionBeat, MissionDefinition, MissionUnit } from './types.ts';
+import type {
+  MissionBeat,
+  MissionDefinition,
+  MissionObjective,
+  MissionPredicate,
+  MissionUnit,
+} from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -129,6 +135,8 @@ const STALLS = 2;
  * holds both halves of that sum to the roster.
  */
 const BAND = 260;
+/** §6, §8 — five of the walls' six hold 175, and the sixth pays 26 on worn ground: from here they are empty. */
+const WALLS = 180;
 /** §8, §12 — "Six of eight muster. The Undermarshalcy does not round up." */
 const MUSTER = 6;
 /**
@@ -239,6 +247,84 @@ const hollow = (ordinal: string, x: number, y: number, note: string): MissionBea
   note,
 });
 
+/** §5 — what is called cannot be harmed while it is driven, and nothing on the screen shows it. */
+const FIRST_RELEASED = T(14, 30);
+const SECOND_RELEASED = T(18, 30);
+const AFLOAT: MissionPredicate = { kind: 'survive', role: 'yard', count: 1 };
+type Reading = NonNullable<MissionObjective['states']>[number];
+/**
+ * §8 — what the band's row says next (#2634). It sent the row to two empty walls until the close, and
+ * called *the rest* what the log calls *something is coming*: a row that kept clear ended at 210. One
+ * that did not shot at it for three minutes and a half before anything could harm it. None of them
+ * says where the first is going: that is the mission's turn (§10).
+ */
+const WALLS_EMPTY: MissionPredicate = { kind: 'deliver', account: 'biomass', amount: WALLS };
+const BAND_BY_THE_HOUR: readonly Reading[] = [
+  {
+    // A row that stood under it by the grower is paid 195 for it, and is short by two of the walls'.
+    // Not before the second is in the water, which is the row's other turn.
+    when: AFLOAT,
+    fromTick: T(16, 30),
+    text: 'What the trench brought is rendered, or it is entered as having passed. What is short is still in the water.',
+    gloss:
+      'Attack-move at what came up the trench, in the ring at the Foundry; if it is dead, hunt the West Overhang and East Overhang, or the second from T+18:30.',
+    markerId: 'the-grower',
+    viaMarkerId: 'west-overhang',
+  },
+  {
+    when: AFLOAT,
+    fromTick: FIRST_RELEASED,
+    text: 'What the trench brought is in the row, and it is not steered. It is rendered now.',
+    gloss:
+      'Attack-move at what came up the trench with all your hulls, in the ring at the Foundry: guns harm it now, and it holds up to 260 Biomass.',
+    markerId: 'the-grower',
+  },
+  {
+    when: WALLS_EMPTY,
+    fromTick: T(10),
+    text: 'The trench is sounded. What answers is not rendered on its way.',
+    gloss:
+      'Keep clear of what comes up the trench to the head of the axis: no gun harms it before T+14:30, and from then on it holds up to 260 Biomass.',
+    markerId: 'the-axis-head',
+  },
+  {
+    when: AFLOAT,
+    fromTick: T(10),
+    text: 'The trench is sounded. What answers is not rendered on its way.',
+    gloss:
+      'Until T+14:30 hunt what is left on the West Overhang and East Overhang: no gun harms what comes up the trench before then.',
+    viaMarkerId: 'east-overhang',
+  },
+  {
+    when: WALLS_EMPTY,
+    text: 'The walls are rendered. What is short of the band is what the trench answers with.',
+    gloss:
+      'The walls are empty: at T+10:00 something comes up the trench to the head of the axis, and from T+14:30 guns can harm it, for up to 260 Biomass.',
+    markerId: 'the-axis-head',
+  },
+];
+/** Only once the band is banked: until then the first row has the same hulls somewhere else. */
+const BAND_BANKED: MissionPredicate = { kind: 'deliver', account: 'biomass', amount: BAND };
+const SECOND_BY_THE_HOUR: readonly Reading[] = [
+  {
+    when: BAND_BANKED,
+    fromTick: SECOND_RELEASED,
+    text: 'Two answered. The second is at the head of the axis, and it is rendered now.',
+    gloss:
+      'Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it.',
+    markerId: 'the-axis-head',
+  },
+  {
+    // From a wall it is out of reach by the close, and under it two were lost: so they wait near it.
+    when: BAND_BANKED,
+    fromTick: T(16, 30),
+    text: 'Two answered. The second is not rendered on its way.',
+    gloss:
+      'A second comes up the trench to the head of the axis: wait north of that ring until T+18:30, when guns can harm it, for up to 260 Biomass more.',
+    markerId: 'the-axis-head',
+  },
+];
+
 export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
   ...ATTENDING_TRENCH_AWAKENING_HEADER,
   doc: 'docs/mission-trench-awakening.md',
@@ -307,6 +393,24 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
       x: 4475,
       y: 1900,
       radiusM: 500,
+    },
+    // §5, §8 — where the two come to a stop, and where the first stands at last (#2634). A reading
+    // moves the row to it. An attack-move anywhere in either ring stops at gun range, out of reach.
+    {
+      id: 'the-grower',
+      label: 'The grower. Nothing in the row is louder.',
+      name: 'The Foundry',
+      x: 2750,
+      y: 920,
+      radiusM: 250,
+    },
+    {
+      id: 'the-axis-head',
+      label: 'The head of the axis. The row is not asked to hold it.',
+      name: 'The head of the axis',
+      x: 2500,
+      y: 1900,
+      radiusM: 300,
     },
   ],
 
@@ -421,7 +525,9 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
       id: 'the-band',
       text: 'The band is two hundred and sixty. It is rendered from what the trench brings, and this tide the trench is sounded.',
       gloss:
-        'Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold about 210, and what comes up the trench after T+10:00 holds the rest.',
+        'Bank 260 Biomass by hunting: 6 animals on the West Overhang and East Overhang hold 35 each, and what comes up the trench at T+10:00 holds up to 260.',
+      states: BAND_BY_THE_HOUR,
+      statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,
       // The nearer wall, and the one the shift's line names; the other is the
       // row's second place (§8, docs/ui-ux.md §10.5).
@@ -438,7 +544,7 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
     {
       id: 'the-row',
       text: 'Six of eight muster. The Undermarshalcy does not round up.',
-      gloss: 'Keep at least 6 of your 8 hulls afloat.',
+      gloss: 'Keep at least 6 of the 8 hulls you began with afloat: one you buy is not counted.',
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // §8 — a standing count over the eight hulls the mission seated,
@@ -450,7 +556,9 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
     {
       id: 'the-second',
       text: 'Nobody said how many would answer.',
-      gloss: 'Bank 400 Biomass in all.',
+      gloss: 'Have 400 Biomass banked at once: what you spend on hulls is off the count.',
+      states: SECOND_BY_THE_HOUR,
+      statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,
       // §8 — shown from 00:00, because a row that reads *nobody said how many
       // would answer* at the start of a tide and finds out at 16:30 has been
@@ -506,7 +614,7 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
       atTick: T(1),
       kind: 'say',
       speaker: 'The ground',
-      text: "The nearest of the row's living is on the west wall, and it is not coming. Nothing on this map comes to the row. The row goes out to the wall, and the wall is a kilometre and a half, and that is the shift.",
+      text: "The nearest of the row's living is on the west wall, and it is not coming. Nothing on the walls comes to the row. The row goes out to the wall, and the wall is a kilometre and a half, and that is the shift.",
       note: 'The mission opens on a walk, and the ground files the walk as a fact about water',
     },
 
@@ -654,7 +762,7 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
     {
       kind: 'say',
       speaker: 'The Cohort-Prime of the row',
-      text: 'Rendered. Thirty-five against the band, and the animal is entered too. The row is not being tested. It is a shift, and it will be one afterwards, and it was one before anybody was posted to it.',
+      text: 'Rendered. What it held is against the band, and the animal is entered too. The row is not being tested. It is a shift, and it will be one afterwards, and it was one before anybody was posted to it.',
       note: 'Thirty-five is the roster’s figure for a Hollow, and the condition reads it from the roster — docs/mission-intake.md §12’s line given to the people it was about',
       when: {
         kind: 'deliver',

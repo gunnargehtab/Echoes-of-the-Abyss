@@ -1445,10 +1445,16 @@ export const ATTENDING_TRENCH_AWAKENING_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold about 210, and what comes up the trench after T+10:00 holds the rest.',
+        'Bank 260 Biomass by hunting: 6 animals on the West Overhang and East Overhang hold 35 each, and what comes up the trench at T+10:00 holds up to 260.',
     },
-    { gloss: 'Keep at least 6 of your 8 hulls afloat.', form: ObjectiveForm.Rule },
-    { gloss: 'Bank 400 Biomass in all.', weight: ObjectiveWeight.Optional },
+    {
+      gloss: 'Keep at least 6 of the 8 hulls you began with afloat: one you buy is not counted.',
+      form: ObjectiveForm.Rule,
+    },
+    {
+      gloss: 'Have 400 Biomass banked at once: what you spend on hulls is off the count.',
+      weight: ObjectiveWeight.Optional,
+    },
   ],
   /**
    * Undermarshal Setha Korrin, assigning the band at the band —

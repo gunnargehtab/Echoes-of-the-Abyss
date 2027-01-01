@@ -401,6 +401,39 @@ it still goes out to listen for them. `the-second` shows from 00:00, because a r
 *nobody said how many would answer* at the start of a tide and finds out at 16:30 has been told
 something.
 
+**The row moves with the work** (#2634). It named the walls until the close, over six dead animals, and called
+what the trench brings *the rest*, while the log calls it *something is coming — get clear*. Three blind runs of
+the earned campaign read the two against each other. The one that believed the log kept clear, and ended at 210
+of 260. The other two shot at it, for thirty-five seconds and for three and a half minutes, before anything
+could harm it: a driven creature takes no weapon damage (§13), and nothing on the screen says so. So the row reads by
+the hour and by the bank, in place of its walls, and its ring goes where the work is (`markerId` on a `states`
+entry). It takes the first that holds:
+
+- **From 16:30** it adds where the rest is, if the animal is dead and the band is not answered. That is the row
+  that guards its grower. All eight at rest north of it wear that ground to Strained by 11:08, so the animal pays
+  195 (§3), and two of them are lost under it at 14:30. From there either wall answers the band by 18:54 with the
+  other six. Ground that earlier attempts have worn out pays less still ([campaign.md](campaign.md) §2), and then
+  the second is what answers it.
+- **From 14:30** it says to attack-move at it, in a ring at the Foundry. That stops a hull at gun range: in
+  eight plays from the row's seats to anywhere in the ring nobody was lost, and it was dead at most 68 s after it
+  could be harmed. From the far end of either wall it is dead by 16:27.
+  By a plain move the heavy hulls come to rest under it, and each of eight plays lost one.
+- **From 10:00** it says to wait until 14:30. With 180 banked the walls are empty, five animals of six being 175,
+  and it says to keep clear of the head of the axis. With less it says to hunt what is left. That also takes a row
+  that guards its grower off that ground, which then heals: four that left it at 10:00 or 12:00 banked 330, with
+  all eight afloat.
+- **With 180 banked before then** it says what comes, when, and from when guns can harm it.
+
+None of them says where the animal goes at 13:00. That the yard calls a thing and it goes to the yard is the
+mission's turn (§10), and the row names the Foundry only once the grower is spent.
+
+`the-second` is read only once 260 is banked, so the two rows never order the same hulls to two places. From 16:30
+it has them wait north of the ring, which cost nobody at any distance, where its west side cost two. From a wall
+it is out of reach by the close. From 18:30 it is the same attack-move, dead by 19:41 from the yard and by 19:46
+from 800 m off on any side, where a plain move lost fourteen hulls in eight plays. Every promise is *up to* 260,
+because worn ground pays less, and what the ground keeps is still said by nobody (§10). The other two lines say
+what does not count: a hull that was bought, and Biomass that was spent on one.
+
 **`the-band` is a floor that latches.** An objective is monotone unless it is standing and only
 `quiet` and `survive` are standing, so the first pass on which the stockpile reaches 260 sets Met.
 A row that banks the first colossus may spend it afterwards; a row that spends as it goes must still
@@ -650,7 +683,10 @@ not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1886). *The West Overhang* and *The East Overhang* are printed with their
 markers' rings while `the-band` is open ([ui-ux.md](ui-ux.md) §10.5), so the walls the gloss sends
-the row to are on the screen and not only in the shift's lines (§8).
+the row to are on the screen and not only in the shift's lines (§8). Once the row has moved on (#2634) it is *The
+head of the axis*, a 300 m ring at 2500, 1900, which holds both places the two come to a stop on, 2500, 2040 and
+2500, 1790, and from 14:30 *The Foundry*, a 250 m ring at 2750, 920, which holds the grower and the ground north
+of it where the first stands at last.
 
 ---
 
@@ -683,16 +719,22 @@ The Directorate states conditions rather than issuing tasks, and every reading i
 or the impersonal:
 
 - *The band is two hundred and sixty. Rendered: thirty-five.*
+- *The walls are rendered. What is short of the band is what the trench answers with.* With a hundred and eighty banked, until 10:00.
+- *The trench is sounded. What answers is not rendered on its way.* From 10:00.
+- *What the trench brought is in the row, and it is not steered. It is rendered now.* From 14:30.
+- *What the trench brought is rendered, or it is entered as having passed. What is short is still in the water.* From 16:30.
 - *The band is answered.*
 - *Eight are mustered.*
 - *Six are mustered. The muster is met.*
 - *Nobody said how many would answer.*
+- *Two answered. The second is not rendered on its way.* From 16:30.
+- *Two answered. The second is at the head of the axis, and it is rendered now.* From 18:30.
 
 ### The voices in the water
 
 **The ground, on the row's channel — 01:00**
 
-> The nearest of the row's living is on the west wall, and it is not coming. Nothing on this map
+> The nearest of the row's living is on the west wall, and it is not coming. Nothing on the walls
 > comes to the row. The row goes out to the wall, and the wall is a kilometre and a half, and that
 > is the shift.
 
@@ -704,7 +746,7 @@ or the impersonal:
 
 **The Cohort-Prime of the row, on the first rendering — fired by the tally at thirty-five**
 
-> Rendered. Thirty-five against the band, and the animal is entered too. The row is not being
+> Rendered. What it held is against the band, and the animal is entered too. The row is not being
 > tested. It is a shift, and it will be one afterwards, and it was one before anybody was posted
 > to it.
 
@@ -770,9 +812,16 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-band` | Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold about 210, and what comes up the trench after T+10:00 holds the rest. |
-| `the-row` | Keep at least 6 of your 8 hulls afloat. |
-| `the-second` | Bank 400 Biomass in all. |
+| `the-band` | Bank 260 Biomass by hunting: 6 animals on the West Overhang and East Overhang hold 35 each, and what comes up the trench at T+10:00 holds up to 260. |
+| `the-band`, 180 banked, until 10:00 | The walls are empty: at T+10:00 something comes up the trench to the head of the axis, and from T+14:30 guns can harm it, for up to 260 Biomass. |
+| `the-band`, 180 banked, 10:00–14:30 | Keep clear of what comes up the trench to the head of the axis: no gun harms it before T+14:30, and from then on it holds up to 260 Biomass. |
+| `the-band`, less than that, 10:00–14:30 | Until T+14:30 hunt what is left on the West Overhang and East Overhang: no gun harms what comes up the trench before then. |
+| `the-band`, 14:30–16:30 | Attack-move at what came up the trench with all your hulls, in the ring at the Foundry: guns harm it now, and it holds up to 260 Biomass. |
+| `the-band`, from 16:30 | Attack-move at what came up the trench, in the ring at the Foundry; if it is dead, hunt the West Overhang and East Overhang, or the second from T+18:30. |
+| `the-row` | Keep at least 6 of the 8 hulls you began with afloat: one you buy is not counted. |
+| `the-second` | Have 400 Biomass banked at once: what you spend on hulls is off the count. |
+| `the-second`, 260 banked, 16:30–18:30 | A second comes up the trench to the head of the axis: wait north of that ring until T+18:30, when guns can harm it, for up to 260 Biomass more. |
+| `the-second`, 260 banked, from 18:30 | Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it. |
 
 ---
 

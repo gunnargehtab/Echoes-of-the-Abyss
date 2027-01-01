@@ -132,11 +132,12 @@ const words = (name: string): string[] =>
 const atWordBoundary = (name: string): RegExp =>
   new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
 
-/** Every place on the way a row may name, in any of its readings (docs/ui-ux.md §10.5). */
+/** Every place but its own a row may name, in any of its readings (docs/ui-ux.md §10.5). */
 const waysOf = (objective: MissionObjective): string[] =>
-  [objective.viaMarkerId, ...(objective.states ?? []).map((state) => state.viaMarkerId)].filter(
-    (id): id is string => id !== undefined
-  );
+  [
+    objective.viaMarkerId,
+    ...(objective.states ?? []).flatMap((state) => [state.viaMarkerId, state.markerId]),
+  ].filter((id): id is string => id !== undefined);
 
 /** What a row reads while somebody else stands on the ground it is about. */
 const holdReadings = (mission: MissionDefinition, { id }: MissionObjective): RowReading[] =>
@@ -2746,10 +2747,10 @@ describe('the words a player reads', () => {
             (gloss) => ({ gloss, ids: [objective.markerId, objective.viaMarkerId] })
           ),
           ...(objective.states ?? [])
-            .filter((state) => state.viaMarkerId !== undefined)
+            .filter((state) => state.viaMarkerId !== undefined || state.markerId !== undefined)
             .map((state) => ({
               gloss: state.gloss,
-              ids: [objective.markerId, state.viaMarkerId],
+              ids: [state.markerId ?? objective.markerId, state.viaMarkerId],
             })),
         ];
         for (const { gloss, ids } of readings) {

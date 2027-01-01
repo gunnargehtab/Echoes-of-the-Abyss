@@ -223,8 +223,10 @@ export function projectMissionView(
   for (const { markerId } of revealed(definition, own)) {
     if (markerId !== undefined) named.add(markerId);
   }
-  // The way in force, off the row: another reading's is not shipped before it stands.
-  for (const { viaMarkerId } of objectives) {
+  // The way in force, and the place a reading has moved its row to, off the row: another
+  // reading's is not shipped before it stands.
+  for (const { markerId, viaMarkerId } of objectives) {
+    if (markerId !== undefined) named.add(markerId);
     if (viaMarkerId !== undefined) named.add(viaMarkerId);
   }
   // The live row's marker, and only that one. An objective carries a single
@@ -467,7 +469,8 @@ function objectiveView(
     // A count of sounds keeps its counter: what was heard is still what was heard (#2612).
     if (objective.gapped !== undefined) Object.assign(view, objective.gapped);
   }
-  if (objective.markerId !== undefined) view.markerId = objective.markerId;
+  const place = reading?.markerId ?? objective.markerId;
+  if (place !== undefined) view.markerId = place;
   // The place on the way, of the reading in force (types.ts, `states`), since its line names the
   // place the chart rings.
   const via = reading === undefined ? objective.viaMarkerId : reading.viaMarkerId;

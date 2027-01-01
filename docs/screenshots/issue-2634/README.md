@@ -1,0 +1,58 @@
+# Trench Awakening — the half of the band that is announced as *get clear*
+
+Two Submersibles and six Choristers, a plant, a dome and a grower. 260 Biomass have to be banked. The animals
+of the two walls hold 210. What comes up the trench at 10:00 holds the rest.
+
+![After: the row says to keep clear until 14:30, and rings the place where it has stopped](keep-clear.jpg)
+
+Scripted Chromium, 1280 × 720, master 0 %, 1 January 2027. The frames before are `6f0671b6e`. Both saves were
+earned from Title: the prologue, Attendance, Intake, The Dome and Shallow, one complete and one partial. No
+debug camera, save edits or privileged orders. A session-only clock held the server between decisions and ran
+waits faster, up to 40×. Every simulation step still ran. Times are mission times. This is an automated
+playthrough, not a human playtest.
+
+Before the first run I had read the briefing. From work on other missions I knew that the row names two walls,
+and that Biomass is paid on the kill.
+
+## Before the script
+
+| Seed | What I did | What happened |
+| --- | --- | --- |
+| `3303` | Both walls, all eight together | 210 at 05:32. The row went on [sending me to two empty walls](before-empty-walls.jpg). [35 s of fire](before-in-vain.jpg) on what came, for nothing. It took the grower, and I shot it there. Complete, 470 |
+| `4404` | Both walls at once, four to each | 210 at 02:25. At 10:00 the log said *something is coming — get clear*, and I did. [210 of 260](before-short.jpg) |
+| `5505` | Sat still, bought two hulls, pinged | Three and a half minutes of fire for nothing. Complete, 455, and *thirty-five against the band* said over an animal worth 260 |
+
+In none of them was a hull lost, and in none of them did a line say when the animal can be harmed. Measured
+headless afterwards:
+
+- No gun harms the first before 14:30, nor the second before 18:30. From then on all eight need about a minute.
+- By attack-move they stop at gun range and lose nobody. By a plain move the two heavies come to rest under it.
+- All eight at rest north of the grower wear that ground out by 11:08. The animal then pays 195, not 260.
+
+## What changed
+
+No hull, price, gun, animal or hour moved.
+
+- **The row reads by the hour and by the bank.** [The walls are empty](walls-empty.jpg), and what comes, and when
+  it can be harmed. Keep clear until 14:30. Then attack-move at it, at the Foundry. Each place has its ring.
+- **It does not say that the animal goes to the grower.** That is the mission's turn, at 13:38.
+- **A row that guards its grower** is [sent to the walls](the-guard.jpg) at 10:00. One that stayed is told
+  [where the rest is](worn-ground.jpg).
+- **The second animal** is read only once 260 is banked, and has the hulls [wait north of it](the-second.jpg).
+- The other lines say, [in the briefing](the-orders.jpg) too, that a bought hull is not counted and that Biomass
+  spent is off the count. Two voices no longer say what is not so.
+- After a click on an order's line [the keys work](the-keys.jpg) (#2633).
+
+## Replay, on the words alone
+
+| Seed | What I did | Result |
+| --- | --- | --- |
+| `3303` | Both walls, kept clear, attacked at 14:32 | 470 at 16:40, eight afloat |
+| `6606` | Guarded the grower, went to the west wall at 10:06, then the first and the second | 330, then 590. [`MISSION COMPLETE`](complete.jpg), eight afloat |
+| `5505` | Guarded the grower, and stayed under it | Two lost, 195 for the animal. At 16:32 to the west wall: 265 at 18:28. [`MISSION COMPLETE`](complete-short.jpg), six afloat |
+
+After a reload the Record holds all five missions. The Orders fit at every reading. The tests run the same days
+headless, and one on ground that earlier attempts wore out.
+
+The mission completes itself without an order, and waits nine minutes between its two halves. Both are in #2635,
+for the owner.

@@ -1461,7 +1461,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   ([map-visuals.md](map-visuals.md) §5, rung 6): it is the player's own orders drawn on the
   ground, in the interface's cyan, and like every rung-6 mark it ends at the rim. A row's other
   readings may each name a place on the way of their own, and the chart draws the one in force:
-  Baffle's plant is sent to its north station, then its south, then the yard (#2568). The scope
+  Baffle's plant is sent to its north station, then its south, then the yard (#2568). One may also
+  move the row's own place, where the work itself has moved: Trench Awakening's from its two walls,
+  once they are empty, to where the trench's animal stands (#2634). The scope
   draws none: §5 keeps it a scope. A marker without a name would be a camera jump and nothing
   more, so every marker carries one since #1617 and `missions.test.ts` fails one without. A
   newcomer told to hold *at the arch* stood under it for ten minutes without knowing

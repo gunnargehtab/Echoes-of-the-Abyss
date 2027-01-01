@@ -1111,6 +1111,11 @@ export interface MissionObjective {
      */
     viaMarkerId?: string;
     /**
+     * In place of the row's own `markerId` while this reading stands, where its work has moved on:
+     * Trench Awakening's walls, once they are empty (docs/mission-trench-awakening.md §8, #2634).
+     */
+    markerId?: string;
+    /**
      * Only while this hull is afloat, or one of these: *its guns reach 900 m*, over a sunk convoy
      * (docs/mission-the-dome.md §12, #2618). A beat's field, on its terms. The reading goes the
      * moment the last of them does, and so tells the player: it is for a hull that only their own
