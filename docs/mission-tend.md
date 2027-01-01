@@ -82,7 +82,15 @@ mission, no lobby — a mission seats its own parties ([mission-sorrowgate.md](m
 **Each hull goes by its name on the selection card**: *Tender One*, *Tender Two* and *Tender
 Three*, *Watch One* and *Watch Two* ([ui-ux.md](ui-ux.md) §9, "The card names a mission's
 hull"). Two loads ride one named hull each, so a gloss has to be able to say which: the
-jellies are Watch One's to move, and the gift is Tender Three's to carry (§9, 08:30).
+jellies are Watch One's to move, and the gift is Tender Three's to carry (§9, 10:35).
+
+**Each says where its work stands.** A share load is ninety seconds of standing still in the
+Gardens, and nothing about the hull changes while it runs. So its card, its row and the hint say
+whether the work is running and until when, what has stopped it, and when the load is aboard
+([ui-ux.md](ui-ux.md) §10.5, "A load says where it stands"). Three tenders used to stand their
+ninety seconds under `0 of 3` and `FOLLOWING FLOOR`, and one in Silent Running stood them for
+nothing, unsaid (#2587). The share's three loads are counted by name. Tender Three at the Holdfast
+with only Teel's bread aboard has brought no share in, and until #2587 it counted as a load.
 
 ### What the force does not carry
 
@@ -104,7 +112,8 @@ dredge, the toggle costs a Commune hull a little speed and nothing else, and a t
 cost teaches nothing ([mission-sorrowgate.md](mission-sorrowgate.md) §4). A tender is the hull
 where the cost arrives: Silent Running **stops the work** — cannot mine, build or repair
 ([systems-echo.md](systems-echo.md) §6) — so going silent spends the day itself. SIG falls to
-single digits, the share stops accruing, and the tide does not wait. Quiet, which the player
+single digits, the share stops accruing, and the tide does not wait. The key says so before the press,
+`stops the load`, while a hull in hand is working one. Quiet, which the player
 has had all mission for the price of being Commune, turns out to have an absolute form with a
 real invoice, and the mission presents the invoice twice (§9).
 
@@ -204,10 +213,27 @@ Nobody is wrong, which is the campaign rule, load-bearing as ever
 Mechanically the sweep is a scripted transit with ears. While either corvette can resolve a
 player hull or a fresh work-mark above the plateau's ambient, the mission counts it — quietly,
 without interrupting anything — and the pair's course bends a few degrees toward what it
-heard, which is the only feedback the player gets and the only feedback the fiction permits.
+heard, which is the only feedback the player gets before the tide ends and the only feedback the
+fiction permits. The stillness has a row of its own (§12). During the tide it says whether the
+plateau is still, never whether it was heard.
 The plateau's answer, practised for two centuries, is the **stillness**: work stops early,
 hulls drift, and the hum decays before the instruments arrive. Nobody orders it. The briefing
 tells the player to watch how everybody does it anyway.
+
+**The four minutes are real.** The watch calls at 06:00 and the pair sets out at 10:00. Its ears
+count while it is on the lane and no longer: 10:00 to 10:35, and 11:40 to 12:05 on the way back.
+The way back starts at 11:30, and the ten seconds are for a player who sees the pair move, because
+one press stills a plateau. Between the passes and after them the pair lies at the lane's end and
+files nothing. Until #2587 it set out on the call with its ears already open, and they stayed open
+for minutes after it had stopped. A plateau at work was filed two to four seconds after it was told
+to be still, and a hull at Teel's landing in none.
+
+**What it hears, on this ground.** A Harvester idling at SIG 18 from about 1,900 m, which takes in
+the Gardens and the Holdfast. A Light Scout idling at SIG 6 from about 1,100 m, which takes in the
+West Lane. A silent Harvester, at SIG 4.5, from about 1,000 m on the terrace and 1,140 m on the
+drop, which takes in Teel's landing, where the pair waits. So the stillness is every hull in Silent
+Running and none within 1,200 m, and the row asks for both. It used to ask for SIG 20 and for the
+Harvesters alone, and a player who did that to the letter read `KEPT` and was filed (#2587).
 
 The pair runs the lane at 300 m, the plateau's own water, so §1's depth rule keeps the
 instrument out of the pack's reach as it keeps the gardens. At 550 m the pack below the lane
@@ -256,9 +282,13 @@ unfiled.**
 
 The first three are the work, and they are genuinely completable by an unhurried player. The
 fourth is the lesson, and it is graded by everything §6 counts: the day ends **unfiled** if the
-sweep resolved no working hull and no fresh mark on either pass, and **filed** otherwise.
+sweep resolved no working hull and no fresh mark on either pass, and **filed** otherwise. On the
+card the stillness's own row reads `KEPT` or `BROKEN` by that same count, so the row and the
+reading beside it cannot disagree.
 
-**The tide ends at 16:00, and the day is read as it stands.** This is a conclusion, not a
+**The tide ends at 16:00, and the day is read as it stands**, whether or not the work is done. A
+day with everything in used to close at 15:50, ten seconds short of the one sentence Marr should
+not say aloud and does (§12, #2587). This is a conclusion, not a
 timer failure — [glossary.md](glossary.md), *Mission Outcome*: a partial outcome is an outcome,
 read as what it is, never scored as a soft failure the player is asked to replay. Work not
 done is share not brought in, and the reading says so without punishing it, because the
@@ -281,11 +311,14 @@ and it depends on progression tracking that does not exist (§13).
 | Result | Condition | Marr's reading |
 | --- | --- | --- |
 | **The day held** | Share in, jellies seated, gift landed, unfiled | "The day came back the way we lent it — quiet, fed, unfiled. We'd like you to remember what that felt like. We think you're going to need it." |
+| **The day held, and was heard** | Share in, jellies seated, gift landed, filed | "Everything the tide had in it came home: the share, the jellies, Teel's bread. We'd like you to remember that it did." Then the filed reading |
 | **The day was spent** | Work incomplete, unfiled | "Less came in than the bloom offered, and the quiet is where it went. We've paid that price on purpose for two hundred years. We're still not sure the concern understands it *is* a price." |
 | **Filed** | The sweep resolved the gardens on either pass | "The sweep heard us. Nobody was hurt, and we'd rather you didn't learn to think of it that way. A ledger is patient. We will be meeting that entry again." |
 
 Filed and unfiled cross with the work freely — a filed day with the share in is read with both
-sentences, and the mission does not pretend one cancels the other. The Commune closes nothing
+sentences, and the mission does not pretend one cancels the other. Only the word *unfiled* is kept
+for a day that was: the card used to read *quiet, fed, unfiled. The sweep heard us* (#2587). The
+Commune closes nothing
 ([culture.md](culture.md) §3); its readings are positions, still turning.
 
 ---
@@ -302,11 +335,11 @@ sentences, and the mission does not pretend one cancels the other. The Commune c
 | 00:00–04:00 | The share. Tenders work the garden nodes at 18; the watch drifts the drop's edge and the whole Shelf comes in through it. Nothing happens, on purpose — the prologue's empty first movement, inherited, with the dread swapped for a morning |
 | 04:30 | **The jelly lift.** Ninety seconds at the working figure of a Standard cut — 45, [economy.md](economy.md) §3's own number — and for ninety seconds the world goes away. The inversion, taught by contrast, on the player's own schedule, with nothing hunting them. The lane is quieter for every day after |
 | 06:00 | **The watch calls the sweep** — two contacts on the drop lane, four minutes out, climbing the chart northward. Teel's day, east, goes still first |
-| 06:30–07:00 | **The stillness.** The plateau stops early, because the hum must die before the instruments arrive (§4). Silent Running is taught here: the button, the single digits, the share not accruing, the tide not waiting |
-| 08:00 | **First pass.** The pair runs the lane, charting the face at the drop's midpoint. If the plateau is still, they pass. If something is working, the course bends toward it, and the mission counts |
-| 08:30 | Work resumes. The gift is loaded — Tender Three, bread that remembers being grain |
-| 10:00 | The gift run east along the drop's shoulder toward Teel's landing — the day's longest exposure, taken for a reason no ledger prices |
-| **11:30** | **Second pass, early, opposite direction.** The sweep meets the gift run mid-lane. The second invoice: hold silent at the Commune's −20% crawl with the landing in hearing, or keep way and be the one sound on a charted lane. The mission's single decision, and the player makes it with a loaf of bread |
+| 06:00–10:00 | **The stillness.** Four minutes, and they are the player's to spend: finish a load, or stop early, because the hum must die before the instruments arrive (§4). Silent Running is taught here: the button, the single digits, the share not accruing, the tide not waiting |
+| 10:00 | **First pass.** The pair runs the lane, charting the face at the drop's midpoint, and is at its west end by 10:35. If the plateau is still, they pass. If something is working, the course bends toward it, and the mission counts |
+| 10:35 | Work resumes. The gift is loaded — Tender Three, bread that remembers being grain |
+| 11:00 | The gift run east along the drop's shoulder toward Teel's landing — the day's longest exposure, taken for a reason no ledger prices |
+| **11:30** | **Second pass, early, opposite direction**, heard from 11:40. The sweep meets the gift run mid-lane. The second invoice: hold silent at the Commune's −20% crawl with the landing in hearing, or keep way and be the one sound on a charted lane. The mission's single decision, and the player makes it with a loaf of bread. The pair is at the east end by 12:05 |
 | 13:00 | The gift lands. Teel receives it, and says the thing she came into this campaign to say (§12) |
 | 14:00 | The tenders come home; the share is counted as it stands |
 | **15:00** | **The turning arrives** — a call carried plateau to plateau, low and patient, the Commune's own voice travelling its own quiet: *the plateaus are asked to turn a second seeding.* Nothing attacks the player in this mission. This is what arrives instead |
@@ -457,6 +490,9 @@ the player learns to hear the ask inside them:
   hour.*
 - *Teel's landing is short of bread. We're not asking. We're saying it's short.*
 - *The sweep is on the drop. The plateaus are going still now.*
+- *The sweep's lying off the west end. There's tide left, if anybody wants it.* (10:35, between the passes)
+- *It's coming back down the drop. The plateaus are going still again.* (11:30)
+- *That's the sweep gone by. What it heard is its own to say.* (12:05, and on the card)
 - *That's the turning, arriving. Nobody has to answer tonight.*
 
 ### The voices on the water
@@ -500,8 +536,27 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `share` | Hold each Harvester in the Gardens west of the Holdfast for 90 s to load, then bring all three back to the Holdfast. |
 | `jellies` | Hold Watch One, a Light Scout, on the West Lane for 90 s to move the jellies, loudly, at SIG 45. |
 | `gift` | Pass Tender Three, a Harvester, by the ovens beside the Holdfast to pick up the bread, then take it to Teel's landing. |
-| `stillness` | From T+06:00 to the end, keep every Harvester at SIG 20 or less. |
-| `turning` | Nothing more is asked; the tide ends when the countdown does. |
+| `stillness` | Run every hull silent from T+10:00 to T+10:35, 1,200 m clear of it. |
+| `stillness`, between the passes | Work now; when the sweep moves again, run every hull silent. |
+| `stillness`, from 11:30 | Run every hull silent from T+11:40 to T+12:05, 1,200 m clear of it. |
+| `stillness`, from 12:05 | Both passes are over and nothing listens; the tide ends at T+16:00. |
+| `turning` | Nothing more is asked; the tide ends at T+16:00. |
+
+The stillness reads `OPEN` until the plateau is still and `KEPT` while it is, and counts the hulls
+that are, `4 of 5`, because the one that is forgotten is the one off the screen. The count is also
+what says how quiet *silent* is: a hull is in it at SIG 5 or less. It reads `BROKEN` only while the
+sweep is on the lane, and a clock beside it counts down to the first pass from the watch's
+call, and to the end of each pass while it runs. Between the passes there is no clock: nobody on the
+plateau is told when the pair will turn. After the second it is `OPEN` until the card, which reads it
+off what the sweep heard (§8).
+
+A hull at its work, in the words its card and its row use ([ui-ux.md](ui-ux.md) §10.5, §12.5):
+
+| Load | While it runs | Once it is done |
+| --- | --- | --- |
+| A share load | Loading | Loaded |
+| The jellies | Moving the jellies | Jellies moved |
+| The gift | — (it is aboard the moment somebody comes for it) | Bread aboard |
 
 ---
 
@@ -513,13 +568,13 @@ one mission at a time, what it was missing.
 
 | Requirement | Status |
 | --- | --- |
-| The mission format — beats, predicates, registry, private rooms | **Built** (#190). `extract` carries the share loads and the gift; `quiet` is the budget's shape; `creature`, `say`, `objective` and `resolve` cover §9's schedule |
+| The mission format — beats, predicates, registry, private rooms | **Built** (#190). `extract` carries the share loads and the gift; `quiet` is the stillness, binding only while the sweep is on the lane (#2587); `creature`, `say`, `objective` and `resolve` cover §9's schedule |
 | Silent Running, with the cannot-mine price | **Built** — `SILENT_RUNNING` in shared constants, and the work stoppage is [systems-echo.md](systems-echo.md) §6 as written |
 | The Draymaw pack, held at depth by its pursuit band | **Built** ([bestiary.md](bestiary.md), Implementation Status) — the mission leans on the band being a leash on chasing, which is exactly what shipped |
 | Echo Marks and the industrial hum the stillness must outwait | **Built** ([systems-echo.md](systems-echo.md) §7; [economy.md](economy.md) §5) |
 | The map, its seven regions, trench paint on the drop | **Built** — `marr-plateau`, one row of the literal per row of §11's table, bloom nodes in the Gardens included, in the mission registry beside the others. The mission definition itself is `seeding-tend`, transcribing this document whole |
 | **Bloom-share** — continuous income anchored to held plateau nodes | **Built** (#243). The tithe's idea anchored to ground, exactly as this row asked: a node pays while a live Commune hull, neither silent nor engine-off, tends it and stops the tick it is untended — held is tended, not possessed (§4) — and the nodes are authored map data on Shelf ground, because the exposure is the mechanic ([systems-echo.md](systems-echo.md) §10). **The tender's own depth is read too** (#577): the share goes to a hull in the Shelf band and to nobody below it, since a bed may spread past its plateau's rim and a gardener hanging in the deep water there was not paying the exposure the guard-rail charges. This mission's three beds are wholly on the Gardens' 250–320 m ground, so nothing here moved for it either. **The account it pays into changed** (#568): a bloom node is a kelp bed and what it yields is Biomass, bounded by what the bed regrows ([systems-flora.md](systems-flora.md) §2). Re-read against this mission when it landed, and nothing here moved: the objectives are scripted work-loads rather than account thresholds, a full bed lists no PF modifier so the sweep hears what §6 says it hears, and kelp does not drag on the Commune — the tenders are still at 18 under §4's ceiling of 20, in gardens that are now literally gardens |
-| **The sweep's listening as an outcome** — filed / unfiled | **Built** — a mission-side table, not a predicate: the sweep's tags, its two pass windows, and the filed reading. The runtime resolves the listeners' hearing server-side at the Echo cadence over the same propagation model as everything else, latches *filed*, bends the pair's course toward what it heard, and appends the reading to whatever the count earned. **The bend is a bend and not a re-aim**, which it was not always: the runtime used to order the pair *to* the sound, and [mission-nineteen.md](mission-nineteen.md) §13 is where that was caught and what it cost there. §6's "a few degrees" is now `MISSION.SWEEP_BEND_DEG`, and the pair's next authored beat restores the chart — both sentences, per §8. Nothing crosses the wire before the tide |
+| **The sweep's listening as an outcome** — filed / unfiled | **Built** — a mission-side table, not a predicate: the sweep's tags, its two pass windows, the filed reading, the reading that stands in for *unfiled* on a day that was not, and the row the count judges at the close (#2587). The runtime resolves the listeners' hearing server-side at the Echo cadence over the same propagation model as everything else, latches *filed*, bends the pair's course toward what it heard, and appends the reading to whatever the count earned. **The bend is a bend and not a re-aim**, which it was not always: the runtime used to order the pair *to* the sound, and [mission-nineteen.md](mission-nineteen.md) §13 is where that was caught and what it cost there. §6's "a few degrees" is now `MISSION.SWEEP_BEND_DEG`, and the pair's next authored beat restores the chart — both sentences, per §8. Nothing crosses the wire before the tide |
 | **The gift as cargo** — a load carried point to point | **Built** (#239), exactly as this row predicted: the hold-and-cut lift with the cut time at zero, and the `extract` predicate naming its load so the gift reaching the landing is a fact about the bread rather than about the hull being loaded at all |
 | The stillness as culture — Teel's day going quiet ahead of the sweep | Ambient authoring, `say` and mix work; no new mechanism |
 | Filed → *Thin Water* briefing variant | **Built** (#378), and it turned out to be two variants rather than one: [mission-thin-water.md](mission-thin-water.md) §12 and [mission-convocation.md](mission-convocation.md) §12 both read this day's filing. What this mission contributes is the **scene** — `marr-plateau-filed`, latched by the sweep on the same condition as §8's filed reading, so the id a client stores is exactly the sentence it was just shown. A day that came home unfiled writes nothing, which is why the record is keyed by scene and not by mission: *Tend* completed in silence witnessed nothing, and both later briefings stay as authored |

@@ -54,13 +54,20 @@ const BUDGET: Words = {
 const formOf = (objective: ObjectiveView): ObjectiveForm => objective.form ?? ObjectiveForm.Task;
 
 /**
+ * A rule that does not bind just now, and is not met: nobody has broken it, and it is still
+ * there to keep (#2587). The close judges it whenever it binds.
+ */
+const standsDown = (objective: ObjectiveView, closed: boolean): boolean =>
+  objective.standsDown === true && !closed && objective.status === ObjectiveStatus.Pending;
+
+/**
  * The status word, lower-case; the panel's type sets the case. `closed` is the
  * mission's close, where a row read at the close finally says met or not.
  */
 export function statusWord(objective: ObjectiveView, closed = false): string {
   switch (formOf(objective)) {
     case ObjectiveForm.Rule:
-      return RULE[objective.status];
+      return standsDown(objective, closed) ? 'open' : RULE[objective.status];
     case ObjectiveForm.Budget:
       return BUDGET[objective.status];
     // A count the document grades in neither direction: named, never judged.
@@ -96,6 +103,7 @@ export function statusClass(objective: ObjectiveView, closed = false): StatusCla
     return objective.status === ObjectiveStatus.Met ? 'met' : 'failed';
   }
   if (form === ObjectiveForm.Rule) {
+    if (standsDown(objective, closed)) return 'pending';
     return objective.status === ObjectiveStatus.Met ? 'kept' : 'failed';
   }
   if (objective.status === ObjectiveStatus.Pending) return 'pending';

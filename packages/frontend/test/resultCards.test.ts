@@ -330,6 +330,26 @@ describe('the mission result: a partial run is a result', () => {
     }
   });
 
+  it('judges at the close a rule that had stood down, either way (#2587)', async () => {
+    // docs/mission-tend.md §8: the stillness binds while the sweep is on the lane, and its last
+    // pass is over by the close. The card still says whether it was kept.
+    for (const [status, word] of [
+      [ObjectiveStatus.Met, 'kept'],
+      [ObjectiveStatus.Pending, 'broken'],
+    ] as const) {
+      const row = { id: 'stillness', text: 'The sweep has gone by.', status, standsDown: true };
+      const { view } = await missionResult(
+        payload({ objectives: [{ ...row, standsDown: true, form: ObjectiveForm.Rule }] })
+      );
+      try {
+        assert.ok(view.shows(word));
+        assert.ok(!view.shows('open'));
+      } finally {
+        await view.unmount();
+      }
+    }
+  });
+
   it('keeps the other two readings distinct from it', async () => {
     for (const [outcome, heading, ink] of [
       [MissionOutcome.Complete, 'Mission complete', 'var(--neon-teal)'],

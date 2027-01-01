@@ -330,7 +330,9 @@ export type MissionPredicate =
    * driven through the gate. A lift id instead of `true` counts only the hull
    * carrying *that* load — Tend's third tender brings a share load home and
    * then carries the gift, and "the gift reached the landing" is a fact about
-   * the load, not about the hull being loaded at all. Own-force information
+   * the load, not about the hull being loaded at all. Several ids count the
+   * hulls carrying any of those loads: that tender home with only the bread
+   * is no share load, and under `true` it was one (#2587). Own-force information
    * either way: a lift id is authored mission data naming an authored load on
    * a player-party hull, never an identity the wall protects. `callsign`
    * narrows a role to the named hull on the player's own selection card.
@@ -340,7 +342,7 @@ export type MissionPredicate =
       role: MissionRole;
       region: string;
       count: number;
-      loaded?: true | string;
+      loaded?: true | string | readonly string[];
       callsign?: string;
     }
   | { kind: 'survive'; role: MissionRole; count: number }
@@ -391,7 +393,15 @@ export type MissionPredicate =
    * the counter and never a status.
    */
   | { kind: 'walk'; count: number }
-  | { kind: 'quiet'; role: MissionRole; ceilingSig: number }
+  /**
+   * Every hull of a role at or under a ceiling, now; with no role, every hull the player has.
+   *
+   * `during` is when the rule binds, for a mission whose quiet is asked for while something
+   * listens (docs/mission-tend.md §6, #2587). Outside those passes a loud hull breaks nothing,
+   * and once the last is over the row claims nothing either way: what it was for is somebody
+   * else's hearing, and the close reads that (`MissionSweep.rowId`).
+   */
+  | { kind: 'quiet'; role?: MissionRole; ceilingSig: number; during?: readonly MissionPass[] }
   | { kind: 'endure'; ticks: number }
   /**
    * Ticks the observer's own force has stood at `tier` or better in somebody
@@ -529,6 +539,12 @@ export interface MissionLift {
   cutTicks: number;
   /** The stated loudness while the cut runs. A floor, never a replacement. */
   cutSig: number;
+  /**
+   * What the hull's card and its row say of it while it runs and once it is done, off the
+   * mission's §12 table (docs/ui-ux.md §10.5, #2587). Absent, *Loading* and *Loaded*.
+   */
+  doing?: string;
+  done?: string;
   note: string;
 }
 
@@ -1345,6 +1361,15 @@ export type MissionConditionalBeat = Exclude<MissionBeatEffect, { kind: 'resolve
   choiceGroup?: string;
 };
 
+/** A span in which something listens, and what the player is told of it beforehand. */
+export interface MissionPass {
+  /** When the player is told it is coming, which for a pass nobody announces is when it starts. */
+  calledAtTick: number;
+  /** When hearing begins to count, and when it stops. */
+  fromTick: number;
+  untilTick: number;
+}
+
 /**
  * A scripted listener whose hearing is an outcome — the sweep of
  * docs/mission-tend.md §6 and §8, and the row its §13 added to the format.
@@ -1370,6 +1395,16 @@ export interface MissionSweep {
   windows: readonly { fromTick: number; untilTick: number }[];
   /** Appended to the count's reading when the day is filed. Authored, in-register. */
   filedReading: string;
+  /**
+   * What stands in for an outcome's reading on a filed day, where that reading says the day was
+   * not: *quiet, fed, unfiled* beside *The sweep heard us* is a card that denies itself (#2587).
+   */
+  filedEpilogue?: Partial<Record<MissionOutcome, string>>;
+  /**
+   * The `quiet` row this hearing is the point of: read at the close as kept or broken by whether
+   * the day was filed, and by nothing before it, since nothing tells the player until then.
+   */
+  rowId?: string;
   /**
    * The scene id latched alongside that reading — docs/campaign.md §1, and
    * `MissionBriefingVariant` in `@echoes/shared` for what a scene is.

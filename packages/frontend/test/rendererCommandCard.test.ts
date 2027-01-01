@@ -34,6 +34,8 @@ import {
   type MovementHold,
   type ObjectiveView,
   type OwnUnit,
+  SIM,
+  type MissionView,
 } from '@echoes/shared';
 import { priceWords } from '../src/game/price.ts';
 import {
@@ -1315,6 +1317,143 @@ describe('the casting on the hint line and the card (#2576)', () => {
       barge.silentRunning = true;
       show({ phase: 'paused', remainingS: 45 });
       assert.match(hint(), /drive on and Silent Running off/);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+/**
+ * docs/ui-ux.md §10.5, "A load says where it stands" (#2587). Three tenders stood ninety seconds in
+ * Tend's Gardens as `FOLLOWING FLOOR`, and one in Silent Running stood there for nothing.
+ */
+describe('a mission’s loads on the card, the hint and the keys that stop them (#2587)', () => {
+  type Load = NonNullable<MissionView['loads']>[number];
+  async function gardens() {
+    const world = await boot();
+    const snapshot = cannedSnapshot();
+    world.chart.setNodes([]);
+    world.chart.applySnapshot(snapshot);
+    world.conn.applySnapshot(snapshot);
+    const tender = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
+    const watch = snapshot.units.find((unit) => unit.kind === UnitKind.LightScout)!;
+    Object.assign(tender, { callsign: 'Tender One', followFloor: true });
+    Object.assign(watch, { callsign: 'Watch One' });
+    const load = (over: Partial<Load>): Load => ({
+      unitId: tender.id,
+      kind: UnitKind.Harvester,
+      callsign: 'Tender One',
+      objectiveId: 'share',
+      doing: 'Loading',
+      done: 'Loaded',
+      at: 'The Gardens',
+      to: 'The Holdfast',
+      phase: 'waiting',
+      ...over,
+    });
+    const show = (...loads: Load[]) => {
+      world.chart.applySnapshot(snapshot);
+      world.chart.setMissionMarkers({
+        missionId: 'seeding-tend',
+        tick: snapshot.tick,
+        markers: [],
+        objectives: [],
+        locks: [],
+        held: [],
+        loads,
+        sigBudget: 20,
+        debtS: 0,
+      });
+      world.frame(1);
+      const chart = world.chart as unknown as {
+        hintLine(): string;
+        cardStateWords: Text;
+        cardStateGloss: Text;
+        barButtons: { label: string; warn?: string }[];
+      };
+      return {
+        hint: chart.hintLine(),
+        card: `${chart.cardStateWords.text}${chart.cardStateGloss.text}`,
+        stops: chart.barButtons
+          .filter(({ warn }) => warn === 'stops the load')
+          .map(({ label }) => label),
+      };
+    };
+    return { world, snapshot, tender, watch, load, show };
+  }
+
+  it('says what starts it, how long is left, what stopped it and where to take it', async () => {
+    const { world, snapshot, tender, load, show } = await gardens();
+    try {
+      selectHull(world, tender);
+      const at74 = snapshot.tick + 74 * SIM.TICK_HZ;
+      for (const [stands, card, hint] of [
+        [
+          {},
+          /^FOLLOWING FLOOR/,
+          /^Tender One {2}· {2}RMB inside the ring at the Gardens to begin {2}·/,
+        ],
+        [
+          { phase: 'working', endsAtTick: at74 },
+          /^LOADING — 74 s to go$/,
+          /^Tender One {2}· {2}Loading, 74 s to go {2}· {2}Stay inside the ring at the Gardens {2}·/,
+        ],
+        [
+          { phase: 'stopped', by: 'silent', leftS: 66 },
+          /^STOPPED — Silent Running stops a load, 66 s left$/,
+          /^Tender One stopped {2}· {2}A load needs drive on and Silent Running off {2}·/,
+        ],
+        [
+          { phase: 'stopped', by: 'drive', leftS: 66 },
+          /^STOPPED — its drive is off, 66 s left$/,
+          /^Tender One stopped {2}· {2}A load needs drive on/,
+        ],
+        [
+          { phase: 'away', leftS: 66 },
+          /^PAUSED — 66 s left at the Gardens$/,
+          /^Tender One {2}· {2}RMB inside the ring at the Gardens to begin/,
+        ],
+        [
+          { phase: 'aboard' },
+          /^LOADED — for the Holdfast$/,
+          /^Tender One {2}· {2}Loaded {2}· {2}RMB inside the ring at the Holdfast {2}·/,
+        ],
+      ] as const) {
+        const said = show(load(stands));
+        assert.match(said.card, card);
+        assert.match(said.hint, hint);
+        // The silence is the work's price, so the two keys that spend it say so, and only then.
+        const working = 'phase' in stands && stands.phase === 'working';
+        assert.deepEqual(said.stops, working ? ['SILENT', 'DRIVE OFF'] : []);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('counts a squad’s, and speaks of the load a hull is at before the one it carries', async () => {
+    const { world, tender, watch, load, show } = await gardens();
+    try {
+      const bread = load({ objectiveId: 'gift', done: 'Bread aboard', to: "Teel's landing" });
+      const jellies = load({
+        unitId: watch.id,
+        kind: UnitKind.LightScout,
+        callsign: 'Watch One',
+        doing: 'Moving the jellies',
+        phase: 'working',
+        endsAtTick: 0,
+      });
+      selectHull(world, tender);
+      const both = show(
+        { ...bread, phase: 'aboard' },
+        load({ phase: 'stopped', by: 'silent', leftS: 9 })
+      );
+      assert.match(both.card, /^STOPPED/);
+      assert.match(show({ ...bread, phase: 'aboard' }).card, /^BREAD ABOARD — for Teel's landing$/);
+      selectHull(world, watch, true);
+      const squad = show({ ...bread, phase: 'aboard' }, jellies);
+      assert.match(squad.hint, /^2 hulls {2}· {2}1 at work {2}· {2}1 done {2}·/);
+      assert.deepEqual(squad.stops, ['SILENT', 'DRIVE OFF'], 'one hull at work is enough');
     } finally {
       world.teardown();
     }
