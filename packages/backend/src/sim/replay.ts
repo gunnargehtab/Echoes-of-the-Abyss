@@ -46,15 +46,16 @@ import { eidOfLocalId } from './world.ts';
  * each pair below 4, where it had been appended, which read as the numbers
  * having gone backwards. They did not; they were shared.
  *
- * 37: hulls go round each other another way (#2547). One that others hold searches for a way
+ * 38: hulls go round each other another way (#2547). One that others hold searches for a way
  * round them, has those at rest make room where there is none, and stops beside its place where
- * that is taken. The file layout is unchanged. A v36 recording diverges soon after two hulls
- * first touch, and that would be reported as a fault in determinism. The moves of 27, 30 and 31
- * December had changed under version 35 already, with no number of their own: ways through the
- * depths and round buildings (#2399, #2405, #2408, #2409), where a fleet stops (#2400), a pocket
- * that a hull only crosses (#2419), silent hulls on a level route (#2385), the ground a move
- * ends over (#2428), and hulls at rest, which others no longer push along (#2545). So some files
- * that say 35 were made under other rules than the last build that wrote it.
+ * that is taken. A v37 recording diverges soon after two hulls first touch, and that would be
+ * reported as a fault in determinism. The file layout is unchanged.
+ *
+ * 37: a hull boards its transport by the water between the two hulls, and never through
+ * rock (#2498, docs/units.md "The transports"). It was by the distance between their
+ * middles, so a v36 recording with a boarding in it diverges there. Other changes to how
+ * hulls move went in since 35 without a bump, #2416, #2511 and #2546 among them. The file
+ * layout is unchanged.
  *
  * 36: an order ends the silence it finds once, and a silence asked for since is
  * kept (#2573, docs/systems-depth.md §2). Each dive of an order used to end it, so
@@ -357,7 +358,7 @@ import { eidOfLocalId } from './world.ts';
  * map would produce a divergence report about determinism when the real fault
  * was the replay's own age.
  */
-export const REPLAY_FORMAT_VERSION = 37;
+export const REPLAY_FORMAT_VERSION = 38;
 
 /** `unit`, `node` and `structure` are match-local ids — see the note above. */
 export type ReplayCommand =
