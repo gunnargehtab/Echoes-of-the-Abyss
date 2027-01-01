@@ -59,6 +59,7 @@ import {
   Heading,
   Health,
   Ordnance,
+  Spared,
   StaticEmitter,
   Owner,
   Position,
@@ -1890,6 +1891,9 @@ export class EchoLayer {
             // hull, so it is no sooner told from an army than anything else is.
             contact.place = world.placeNames[StaticEmitter.place[eid]! - 1]!;
           }
+          // This player's own standing order about it, and not a reading of it: their guns
+          // hold on a party its mission spares until somebody fires (`Spared`, #2596).
+          if (hasComponent(world, Spared, eid)) contact.gunsHold = true;
           // To the metre (#1294): a phantom's depth is a whole metre, and a
           // true one beside it at f32 precision was a tell. Floored, so a
           // depth keeps its band: 399.6 m is still the Shelf.

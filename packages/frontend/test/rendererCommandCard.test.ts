@@ -29,6 +29,7 @@ import {
   structureStatsFor,
   UNIT_STATS,
   UnitKind,
+  type Contact,
   type EchoSnapshot,
   type MissionAbility,
   type MovementHold,
@@ -1800,6 +1801,97 @@ describe('the Sorrowgate rescue on the hint line', () => {
     } finally {
       world.teardown();
     }
+  });
+});
+
+/**
+ * docs/ui-ux.md §7: a party its mission spares holds its fire, and every gun of the player's holds
+ * on it. An attack-move came to rest beside one and did nothing, and the click that ends it for
+ * all of them read `RMB move` (#2596).
+ */
+describe('a right click that opens fire on a party that has held its own (#2596)', () => {
+  /** What the line says with the pointer on a contact, and these hulls in hand. */
+  async function over(
+    contact: Partial<Contact>,
+    kind: UnitKind,
+    patch: Partial<OwnUnit> = {},
+    with_: (world: Booted) => void = () => {}
+  ): Promise<string> {
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      const hull = snapshot.units.find((unit) => unit.kind === kind)!;
+      Object.assign(hull, patch);
+      const at = { x: hull.x + 250, y: hull.y, depth: hull.depth };
+      snapshot.contacts = [
+        {
+          id: 900,
+          tier: ResolutionTier.Track,
+          kind: UnitKind.Corvette,
+          faction: Faction.Bathyarch,
+          tick: snapshot.tick,
+          ...at,
+          ...contact,
+        },
+      ];
+      const show = () => {
+        world.chart.applySnapshot(snapshot);
+        world.conn.applySnapshot(snapshot);
+        world.frame(1);
+      };
+      show();
+      selectHull(world, hull);
+      with_(world);
+      world.conn.setReducedMotion(true);
+      world.chart.focusOn(at.x, at.y);
+      world.frame(2);
+      show();
+      const point = world.conn.projectInWater(at.x, at.y, at.depth);
+      world.app.canvas.dispatch('pointermove', {
+        clientX: point.x,
+        clientY: point.y,
+        buttons: 0,
+        pointerId: 1,
+        pointerType: 'mouse',
+      });
+      world.frame(1);
+      return (world.chart as unknown as { hintLine(): string }).hintLine();
+    } finally {
+      world.teardown();
+    }
+  }
+  const OPENS =
+    /^RMB opens fire: every hull of theirs then fires back {2}\u00b7 {2}your guns hold until you do {2}\u00b7 {2}1 selected/;
+
+  it('is said over the hull, before the press', async () => {
+    const line = await over({ gunsHold: true }, UnitKind.Corvette);
+    assert.match(line, OPENS);
+    assert.doesNotMatch(line, /RMB move/, 'one click, and two things it does');
+  });
+
+  it('and not over a hull the guns fire on by themselves, nor with no gun in hand', async () => {
+    for (const [why, contact, kind, patch] of [
+      ['anybody’s hull in a skirmish', {}, UnitKind.Corvette, {}],
+      ['a hull with no gun', { gunsHold: true }, UnitKind.Harvester, {}],
+      ['a hull seated cold', { gunsHold: true }, UnitKind.Corvette, { weaponsCold: true }],
+    ] as const) {
+      assert.doesNotMatch(await over(contact, kind, patch), /opens fire/, why);
+    }
+  });
+
+  it('is said in the prompt of an armed ENGAGE, which passes such a hull by', async () => {
+    const armed = async (contact: Partial<Contact>) => {
+      const line = await over(contact, UnitKind.Corvette, {}, () =>
+        dispatchWindow('keydown', { code: 'KeyW' })
+      );
+      dispatchWindow('keyup', { code: 'KeyW' });
+      return line;
+    };
+    assert.match(
+      await armed({ gunsHold: true }),
+      /^ATTACK-MOVE armed: click the water {2}\u00b7 {2}your guns hold on this hull: RMB opens fire on it/
+    );
+    assert.match(await armed({}), /^ATTACK-MOVE armed: click the water {2}\u00b7 {2}SHIFT queues/);
   });
 });
 

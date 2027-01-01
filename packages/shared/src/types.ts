@@ -400,6 +400,17 @@ export interface Contact {
    * heard (#2585). It carries no `hp`, because it is nobody to shoot.
    */
   place?: string;
+  /**
+   * Set while none of the observer's guns will volunteer fire on this hull or structure, at Tier 3+
+   * only: its mission spares the party, and nobody has fired on it (docs/systems-combat.md §4).
+   * Absent rather than false.
+   *
+   * It is the observer's own standing order and not a reading of the other side, which is why it
+   * may be told where a cold gun of somebody else's may not (`OwnUnit.weaponsCold`). Without it an
+   * attack-move came to rest beside a hull and did nothing, unsaid, and the click that would open
+   * fire read as a move (docs/ui-ux.md §7, #2596).
+   */
+  gunsHold?: true;
   /** Only known at Tier 4 (track). */
   hp?: number;
   maxHp?: number;

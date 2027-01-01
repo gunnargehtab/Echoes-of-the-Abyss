@@ -297,6 +297,23 @@ describe("a mission's named markers on the chart (#1611)", () => {
     }
   });
 
+  it('draws every place a row is about at once, and none of them once it is met (#2596)', async () => {
+    // Every bell rung, and each row left to turn is live. The chart rang one of five.
+    const drawn = async (status: ObjectiveStatus) => {
+      const row = { id: 'walk', text: 'Every bell.', status, markerId: 'arch' };
+      const { world, names } = await charted((at) =>
+        view({
+          objectives: [{ ...row, alsoMarkerIds: ['service-lock'] }],
+          markers: [ARCH(at), LOCK(at)],
+        })
+      );
+      world.teardown();
+      return names.sort();
+    };
+    assert.deepEqual(await drawn(ObjectiveStatus.Pending), ['The arch', 'The service lock']);
+    assert.deepEqual(await drawn(ObjectiveStatus.Met), []);
+  });
+
   // #1594: a loaded tender wears its escort radius, cyan while an escort is
   // inside it and magenta while the hold keeps it for want of one.
   async function eared(held: boolean) {

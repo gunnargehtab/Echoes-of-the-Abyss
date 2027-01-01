@@ -659,11 +659,13 @@ export interface MissionWalkRow {
  * over the observer's own force and cannot be otherwise; this is not a
  * predicate. It is authored map data resolved server-side, and the union's
  * standing rule survives it because of what the player is *shown*: the
- * objective's counter does not advance and its reading changes to
- * `stallText` — *this row is not turning* — never *a Corvette is at 780,
- * 1,410*. No position, no party, no count of anybody else's hulls, and no way
- * for an author to ask for one, because the shape that could ask is a rectangle
- * and a radius the mission wrote down before the match started.
+ * objective's counter does not advance and its reading is one of the authored
+ * `stands` — *another party's hull is in the ring* — never *a Corvette is at
+ * 780, 1,410*. No position, no party, no count of anybody else's hulls, and no
+ * way for an author to ask for one, because the shape that could ask is a
+ * rectangle and a radius the mission wrote down before the match started. It
+ * says no more than the player has: a row that will not turn round a quiet hull
+ * of their own has somebody else's in it (#2596).
  *
  * docs/mission-convocation.md §13 asks the row that adds this to say so in its
  * comment, because the union has held that line on every previous addition.
@@ -713,6 +715,29 @@ export interface MissionWalk {
     depthM: number;
   };
   note: string;
+}
+
+/**
+ * How the walk stands on this pass, for the row that counts it — docs/mission-convocation.md §12
+ * (#2596). `waiting` is the row's own reading; the rest are authored (`MissionObjective.stands`).
+ */
+export type WalkStand =
+  /** Nobody is in the live ring. */
+  | 'waiting'
+  /** The same, since the walk started over: no row has turned again yet. */
+  | 'again'
+  | 'turning'
+  /** Stalled by a hull of the player's over the ceiling. Told first, as theirs to put right. */
+  | 'loud'
+  /** Stalled by another party's hull. */
+  | 'taken'
+  /** Every bell has rung, and each row left turns by itself. */
+  | 'rung';
+
+/** A reading and the plain line that goes with it. */
+export interface RowReading {
+  text: string;
+  gloss: string;
 }
 
 /**
@@ -774,6 +799,12 @@ export interface MissionHold {
    * runs its length.
    */
   closes?: true;
+  /**
+   * What the objective reads while somebody else stands there, beside the clock that ends it
+   * (docs/ui-ux.md §10.5, #2596). The row otherwise reads the same on the last second of a lost
+   * day as on any other.
+   */
+  reading: RowReading;
   note: string;
 }
 
@@ -922,35 +953,27 @@ export interface MissionObjective {
    * that these are two readings of **one rule** and the ask has not changed,
    * so the sentence describing the ask still describes it.
    *
-   * `stallText` and `states` have no paired field for the same reason stated
-   * the other way round: no mission authors a gloss for either yet, and a slot
-   * nobody fills is a claim that something has been thought about. When one
-   * does, it is added here beside its reading, exactly as this was.
+   * `stands` and `states` carry theirs inside each reading.
    */
   debtGloss?: string;
   /**
-   * The same rule as the plateau states it while the walk is stalled —
-   * docs/mission-convocation.md §12 lists both readings under "Objective
-   * readings, in play": *The walk's on the second row. It wants somebody
-   * standing there and it wants it quiet* and, stalled, *That's still turning.
-   * It'll come round again — we've lost the walk, not the question.*
+   * The same rule as the plateau states it while the walk stands some other way than waiting —
+   * docs/mission-convocation.md §12 lists them under "Objective readings, in play" (#2596).
    *
-   * `debtText`'s arrangement exactly, with the condition moved from the
-   * silence ledger to the walk. Two readings of one rule, and the reason it is
-   * not a second objective is `debtText`'s: the ask has not changed.
+   * `debtText`'s arrangement, with the condition moved from the silence ledger to the walk, and
+   * its clock beside it: a turning row's, or the one that ends in the walk starting over. Until
+   * #2596 there was one, for a stall, and it said neither why nor for how long. A player's own
+   * guard, a stranger on the row and a row that was turning all along looked the same.
    *
-   * **It says the walk is not turning and never why.** The stall's cause may
-   * be a hull of another party standing on the row, and naming that would put
-   * somebody else's position inside a sentence the player is shown — which is
-   * exactly the line `MissionWalk` is careful not to cross.
+   * `taken` names nobody. `MissionWalk` says why it may be said at all.
    */
-  stallText?: string;
+  stands?: Readonly<Record<Exclude<WalkStand, 'waiting'>, RowReading>>;
   /**
-   * The plain line for the stalled reading, `debtGloss`'s pairing (#1883). It
-   * is bound by `stallText`'s rule above and says what the stall does, never
-   * what caused it.
+   * The objective that has to be met before this one counts, by id. The seventh row hands the
+   * count to the edge (docs/mission-convocation.md §4): a watch hull already standing there has
+   * read nothing yet, and reads it as the walk closes (#2596).
    */
-  stallGloss?: string;
+  after?: string;
   /**
    * A tolerance this mission's document reads as a fact rather than a budget
    * (#1883): Item Nine's choice, and the counts on the rim that fill by design.
@@ -1007,7 +1030,7 @@ export interface MissionObjective {
   /**
    * The rule's other readings, keyed on the player's own force — the
    * "Objective readings, in play" a document lists that are neither the
-   * silence ledger's (`debtText`) nor the walk's (`stallText`).
+   * silence ledger's (`debtText`) nor the walk's (`stands`).
    *
    * The first entry whose predicate holds is shown in place of `text`, judged
    * by the same `isMet` an objective is, so a reading can key on exactly what
@@ -1078,6 +1101,13 @@ export type MissionBeat = MissionBeatEffect & {
    * alone: a conditional one says when it is true already.
    */
   unlessMet?: string;
+  /**
+   * Dropped the same way once the commander's act is spent: *there's a bell for all of this*, over
+   * a bell that has rung (docs/mission-convocation.md §9, #2596).
+   */
+  unlessSpent?: true;
+  /** And once this scripted hull is gone: *the heavy's off the row line*, over a sunk one. */
+  whileAfloat?: MissionTag;
 };
 
 /**
@@ -1643,6 +1673,12 @@ export interface MissionDefinition extends MissionHeader {
   conditionalBeats?: readonly MissionConditionalBeat[];
   /** The mission's reading of each result. Authored, in-register, not a score. */
   epilogue: Record<MissionOutcome, string>;
+  /**
+   * What stands in for an outcome's reading once the player has fired on a spared party
+   * (`MissionParty.spared`), where that reading says nobody did: *they did that without firing*
+   * was read over nine sunk hulls (docs/mission-convocation.md §8, #2596).
+   */
+  firedEpilogue?: Partial<Record<MissionOutcome, string>>;
   /** The people the close says out loud. Omitted is none. See `MissionHeadcount`. */
   headcount?: MissionHeadcount;
   /** A count that waits for whoever can still come. Omitted closes on the last terminal row. */

@@ -61,6 +61,7 @@ import {
   Health,
   Owner,
   Position,
+  Spared,
   StaticEmitter,
   Unit,
 } from '../src/sim/components.ts';
@@ -161,7 +162,7 @@ const WALK_MISSION: MissionDefinition = {
           depthM: PLATEAU_DEPTH_M,
           role: 'tender',
           pressureRating: 1,
-          note: 'Under the ceiling standing still and moving alike',
+          note: 'Under the ceiling standing still, and over it on its way',
         },
         {
           tag: 'loud',
@@ -196,7 +197,13 @@ const WALK_MISSION: MissionDefinition = {
     {
       id: 'walk',
       text: 'The walk wants somebody standing on it, and it wants it quiet.',
-      stallText: "That's still turning.",
+      stands: {
+        turning: { text: 'Turning.', gloss: 'Stay.' },
+        loud: { text: 'One of ours is louder.', gloss: 'Quiet it.' },
+        taken: { text: "They're on the row.", gloss: 'Move them.' },
+        again: { text: "That's still turning.", gloss: 'From the first row.' },
+        rung: { text: 'Every bell.', gloss: 'All of them.' },
+      },
       initial: ObjectiveStatus.Pending,
       terminal: true,
       predicate: { kind: 'walk', count: 2 },
@@ -235,6 +242,7 @@ const HOLD_MISSION: MissionDefinition = {
       ticks: HOLD_S * SIM.TICK_HZ,
       objectiveId: 'holdfast',
       closes: true,
+      reading: { text: "They're on it.", gloss: 'Get them off.' },
       note: 'Standing on the ground is the attack',
     },
   ],
@@ -372,7 +380,7 @@ describe('the walk, as docs/mission-convocation.md §4 states it', () => {
     assert.equal(h.progress('walk'), 0, 'the row turned with a Corvette standing on it');
     assert.equal(
       h.view()?.objectives.find((o) => o.id === 'walk')?.text,
-      "That's still turning.",
+      'One of ours is louder.',
       'the panel did not read the stall back to the player'
     );
 
@@ -462,6 +470,111 @@ describe('the walk, as docs/mission-convocation.md §4 states it', () => {
       MissionOutcome.Complete,
       'the remaining row did not turn'
     );
+  });
+
+  it('says how the row stands, and runs the clock it stands under (#2596)', () => {
+    // Three runs of the real mission were lost under one line. A row that was turning read like one
+    // nobody was on, and a player's own guard read like a stranger, with no clock on either.
+    const row = (h: Harness) => h.view()!.objectives.find((o) => o.id === 'walk')!;
+    const leftS = (h: Harness) => (row(h).endsAtTick! - h.match.world.tick) / SIM.TICK_HZ;
+
+    const alone = harness({ ...WALK_MISSION, commanderAbility: undefined });
+    alone.settle(0.5);
+    assert.equal(row(alone).text, 'Turning.');
+    const turnsAt = row(alone).endsAtTick!;
+    while (alone.progress('walk') === 0) alone.step();
+    const offS = (alone.match.world.tick - turnsAt) / SIM.TICK_HZ;
+    assert.ok(Math.abs(offS) <= 0.2, `the row turned ${offS} s off its clock`);
+    // Handed on to a row nobody is on: its own reading, and nothing to count down to.
+    assert.equal(row(alone).text, WALK_MISSION.objectives[0]!.text);
+    assert.equal(row(alone).endsAtTick, undefined);
+
+    // The player's own noise, and then a stranger, each with the time there is to end it.
+    const loud = harness(CEILING_MISSION);
+    loud.settle(1);
+    assert.equal(row(loud).text, 'One of ours is louder.');
+    assert.ok(leftS(loud) > 2 && leftS(loud) < STALL_S, `${leftS(loud)} s`);
+
+    const taken = harness(STALL_MISSION);
+    taken.settle(HOLD_S + 1);
+    assert.equal(row(taken).text, "They're on the row.", 'nobody of the plateau’s is there');
+    const restartsAt = row(taken).endsAtTick!;
+    while (taken.progress('walk') === 1) taken.step();
+    const lateS = (taken.match.world.tick - restartsAt) / SIM.TICK_HZ;
+    assert.ok(Math.abs(lateS) <= 0.2, `the walk started over ${lateS} s off its clock`);
+    // The tender left standing on the first row is turning it again. Away from it, the row says
+    // that the walk has started over, until one turns.
+    assert.equal(row(taken).text, 'Turning.');
+    taken.driveTo('quiet', OFF_ROW.x, OFF_ROW.y, 12);
+    assert.equal(row(taken).text, "That's still turning.");
+    assert.equal(row(taken).endsAtTick, undefined);
+  });
+
+  it('tells the player their own noise before anybody else’s hull (#2596)', () => {
+    // It is theirs to put right, and the other is told only where a quiet row would have told it.
+    const both = harness({
+      ...CEILING_MISSION,
+      parties: CEILING_MISSION.parties.map((party) =>
+        party.slot === PLAYER
+          ? party
+          : { ...party, units: party.units.map((u) => ({ ...u, x: ROW_A.x - 90, y: ROW_A.y })) }
+      ),
+    });
+    const text = () => both.view()!.objectives.find((o) => o.id === 'walk')!.text;
+    both.settle(1);
+    assert.equal(text(), 'One of ours is louder.');
+    both.driveTo('loud', OFF_ROW.x, OFF_ROW.y, 12);
+    assert.equal(text(), "They're on the row.");
+  });
+
+  it('rings every row left once the bell has rung, and counts down to the next (#2596)', () => {
+    const h = harness(MARKED_MISSION);
+    const row = () => h.view()!.objectives.find((o) => o.id === 'walk')!;
+    const rings = () => h.view()!.markers.map((marker) => marker.id);
+    h.settle(0.5);
+    assert.deepEqual(rings(), ['a'], 'the circuit is not on the wire before the act');
+    h.match.commanderAbility(PLAYER);
+    h.settle(0.5);
+    assert.deepEqual(rings(), ['a', 'b'], 'every row at once, and one of them drawn');
+    // And named by the row, since the chart draws no ring that no open row names.
+    assert.deepEqual([row().markerId, row().alsoMarkerIds], ['a', ['b']]);
+    assert.equal(row().text, 'Every bell.');
+    const turnsAt = row().endsAtTick!;
+    while (h.progress('walk') === 0) h.step();
+    assert.ok(Math.abs(h.match.world.tick - turnsAt) <= 0.2 * SIM.TICK_HZ);
+    assert.deepEqual(rings(), ['b'], 'a row that has turned is no longer asked for');
+    assert.equal(row().endsAtTick, undefined, 'and nobody stands on the other');
+  });
+
+  it('reads no count before there is one (#2596)', () => {
+    // The seventh row hands the count to the edge (§4). A watch hull already there counted from
+    // 00:20, and the card said the count was read over a walk with two rows turned.
+    const h = harness({
+      ...WALK_MISSION,
+      runsItsLength: true,
+      regions: [{ id: 'edge', x: 3500, y: 250, widthM: 250, heightM: 250, note: '' }],
+      objectives: [
+        ...WALK_MISSION.objectives,
+        {
+          id: 'count',
+          text: 'The count goes to the edge.',
+          after: 'walk',
+          initial: ObjectiveStatus.Pending,
+          terminal: true,
+          predicate: { kind: 'extract', role: 'guns', region: 'edge', count: 1 },
+        },
+      ],
+    });
+    h.settle(HOLD_S + 1);
+    const loud = h.own()!.units.find(({ id }) => id === h.eidOf('loud'))!;
+    assert.ok(loud.x >= 3500 && loud.y >= 250, 'the premise: it stands at the edge already');
+    assert.equal(h.status('count'), ObjectiveStatus.Pending);
+    assert.equal(h.progress('count'), 0);
+    // Placed rather than sailed: arriving is loud for longer than these shortened clocks allow.
+    [Position.x[h.eidOf('quiet')], Position.y[h.eidOf('quiet')]] = [ROW_B.x, ROW_B.y];
+    h.settle(HOLD_S + 1);
+    assert.equal(h.progress('walk'), 2);
+    assert.equal(h.status('count'), ObjectiveStatus.Met, 'and is read as the walk closes');
   });
 
   it('sends the camera to the row the walk is standing on, and only that one', () => {
@@ -655,6 +768,31 @@ describe('the Holdfast, as docs/mission-convocation.md §8 states it', () => {
       'an unmet keystone did not read the count as Lost'
     );
   });
+
+  it('says so for the whole minute, with the minute’s own clock (#2596)', () => {
+    // campaign.md §10 wants a failure told sixty seconds out. The row read the same on the last
+    // second of a lost day as on any other, and its only clock was the tide's.
+    const h = harness(HOLD_MISSION);
+    const row = () => h.view()!.objectives.find((o) => o.id === 'holdfast')!;
+    h.settle(0.5);
+    const tide = row().endsAtTick;
+    while (row().text !== "They're on it.") {
+      if (h.match.world.tick % 60 === 0)
+        h.match.orderMove(CONCERN, concernEid(h), 2625, 500, false);
+      h.step();
+      assert.equal(h.match.missionOver, null, 'the Holdfast fell, and nothing had said so');
+    }
+    assert.equal(row().gloss, 'Get them off.');
+    const fallsAt = row().endsAtTick!;
+    assert.ok(fallsAt - h.match.world.tick > (HOLD_S - 0.5) * SIM.TICK_HZ);
+    // Off it again, and the row is its own, with the tide's clock.
+    Position.x[concernEid(h)] = FAR.x;
+    Position.y[concernEid(h)] = FAR.y;
+    h.match.orderStop(CONCERN, concernEid(h));
+    h.settle(0.5);
+    assert.equal(row().text, 'Home is behind you.');
+    assert.equal(row().endsAtTick, tide);
+  });
 });
 
 /**
@@ -814,5 +952,174 @@ describe('the assertion, left alone — docs/mission-convocation.md §5, §6 (#1
       0,
       `${hurt.length} hulls or creatures were hurt or lost by the close`
     );
+  });
+});
+
+describe('the tide, played on its own words (#2596)', () => {
+  const ROW = new Set(SEEDING_CONVOCATION.walk!.rows.map(({ markerId }) => markerId));
+  const isRow = (marker: { id: string }): boolean => ROW.has(marker.id);
+
+  /** The authored mission, and a player who is handed the panel, the chart and the contacts. */
+  function played(
+    play: (at: {
+      match: Match;
+      own: EchoSnapshot;
+      view: MissionView;
+      row: (id: string) => MissionView['objectives'][number];
+      send: (id: number, x: number, y: number) => void;
+      hulls: (kind: UnitKind) => EchoSnapshot['units'];
+    }) => void,
+    until = T_END
+  ) {
+    const map = missionMapById(SEEDING_CONVOCATION.mapId)!;
+    const match = new Match(map, { mission: SEEDING_CONVOCATION, fauna: false, seed: 77 });
+    const said: string[] = [];
+    let view: MissionView | null = null;
+    while (match.world.tick < until && match.missionOver === null) {
+      const own = match.update(STEP_MS)?.get(PLAYER);
+      view = match.takeMissionView() ?? view;
+      for (const { text } of match.takeMissionLines()) said.push(text);
+      if (own === undefined || view === null || match.missionOver !== null) continue;
+      const seen = view;
+      play({
+        match,
+        own,
+        view: seen,
+        row: (id) => seen.objectives.find((o) => o.id === id)!,
+        send: (id, x, y) => match.orderMove(PLAYER, id, x, y, false),
+        hulls: (kind) => own.units.filter((unit) => unit.kind === kind),
+      });
+    }
+    return { match, said, over: match.missionOver };
+  }
+
+  /** Sinks a scripted hull, or the player's own, without a shot. */
+  const sink = (match: Match, slot: number, kind: UnitKind): void => {
+    for (const eid of movers(match.world)) {
+      if (Owner.slot[eid] === slot && Unit.kind[eid] === kind) Health.hp[eid] = 0;
+    }
+  };
+
+  it('is won by a player who does what the rows say, as they say it', () => {
+    // A quiet hull to each ring as it is drawn, the bell when a row is taken, the count once there
+    // is one, and the Corvettes onto whoever stands on the Holdfast. Three plays without these
+    // words were lost at 14:32, and so was one that had turned every row.
+    const sent = new Map<number, string>();
+    const { said, over } = played(({ match, own, view, row, send, hulls }) => {
+      const walk = row('walk');
+      if (/^They're on the row/.test(walk.text) && view.ability?.available) {
+        match.commanderAbility(PLAYER);
+      }
+      const rings = view.markers.filter(isRow);
+      const quiet = [...hulls(UnitKind.Harvester), ...hulls(UnitKind.LightScout)];
+      if (walk.status === ObjectiveStatus.Pending) {
+        const busy = new Set(
+          rings.flatMap(({ id }) => quiet.find((u) => sent.get(u.id) === id)?.id ?? [])
+        );
+        for (const ring of rings) {
+          if (quiet.some(({ id }) => sent.get(id) === ring.id)) continue;
+          const offM = (u: { x: number; y: number }) => Math.hypot(u.x - ring.x, u.y - ring.y);
+          const next = quiet.filter(({ id }) => !busy.has(id)).sort((a, b) => offM(a) - offM(b))[0];
+          if (next === undefined) continue;
+          busy.add(next.id);
+          sent.set(next.id, ring.id);
+          send(next.id, ring.x, ring.y);
+        }
+      } else if (row('count').status === ObjectiveStatus.Pending) {
+        const edge = view.markers.find(({ id }) => id === 'watch-edge')!;
+        const [scout] = hulls(UnitKind.LightScout);
+        if (scout !== undefined && sent.get(scout.id) !== edge.id) {
+          sent.set(scout.id, edge.id);
+          send(scout.id, edge.x, edge.y);
+        }
+      }
+      if (!/^They're on the Holdfast/.test(row('holdfast').text)) return;
+      const home = view.markers.find(({ id }) => id === 'holdfast')!;
+      const there = own.contacts.find(
+        (c) => c.kind !== undefined && Math.hypot(c.x - home.x, c.y - home.y) <= home.radiusM + 150
+      );
+      for (const { id } of there === undefined ? [] : hulls(UnitKind.Corvette)) {
+        match.orderAttackContact(PLAYER, id, there!.id);
+      }
+    });
+    assert.ok(over !== null, 'the tide turned');
+    assert.equal(over.outcome, MissionOutcome.Complete, over.epilogue);
+    assert.match(over.epilogue, /The count was read at the edge/);
+    assert.match(over.epilogue, /we had to fire to arrange that/);
+    // The bell was rung and the walk had closed, so nobody offers the one or asks for the other.
+    assert.ok(said.some((text) => /^I'm not going to argue/.test(text)));
+    for (const late of [
+      /Ring it or don't/,
+      /^There's a bell for all of this/,
+      /take it to the edge/,
+    ]) {
+      assert.ok(!said.some((text) => late.test(text)), `said anyway: ${late}`);
+    }
+  });
+
+  it('reads a day somebody fired on as one where somebody fired', () => {
+    // Nine hulls were sunk in the first play of it, and the card said that nobody was hurt and that
+    // it was done without firing. Every gun on the terrace holds until one is ordered to fire.
+    let fired = false;
+    let held = 0;
+    let after = 0;
+    const { over } = played(({ match, own, hulls }) => {
+      const theirs = own.contacts.filter(({ faction }) => faction === Faction.Bathyarch);
+      assert.ok(
+        theirs.every(({ tier }) => tier >= 3),
+        'the premise: named is classified'
+      );
+      if (!fired) held += theirs.filter(({ gunsHold }) => gunsHold).length;
+      else if (match.world.tick > 5 * 60 * SIM.TICK_HZ) {
+        after += theirs.length;
+        assert.ok(
+          theirs.every(({ gunsHold }) => gunsHold === undefined),
+          'it woke them all'
+        );
+      }
+      assert.ok(own.contacts.every((c) => c.gunsHold === undefined || c.tier >= 3));
+      if (match.world.tick < 4 * 60 * SIM.TICK_HZ || fired) return;
+      const [nearest] = theirs.filter(({ kind }) => kind === UnitKind.Corvette);
+      if (nearest === undefined) return;
+      for (const { id } of hulls(UnitKind.Corvette)) {
+        match.orderAttackContact(PLAYER, id, nearest.id);
+      }
+      fired = [...movers(match.world)].some(
+        (eid) => Owner.slot[eid] === CONCERN && !hasComponent(match.world, Spared, eid)
+      );
+      // And then nobody is left to keep the Cruiser off the Holdfast.
+      if (fired) sink(match, PLAYER, UnitKind.Corvette);
+    });
+    assert.ok(held > 0 && after > 0, `${held} held on, and ${after} seen after`);
+    assert.equal(over?.outcome, MissionOutcome.Lost);
+    assert.match(over.epilogue, /^They're on the Holdfast, and we fired first\./);
+    assert.doesNotMatch(over.epilogue, /[Nn]obody was hurt|without firing/);
+  });
+
+  it('says nothing of a hull that is gone, and offers a bell while there is one', () => {
+    const HEAVY = [/^That's the big one over the lip/, /^The heavy's off the row line/];
+    const idle = played(() => {});
+    assert.equal(idle.over?.outcome, MissionOutcome.Lost);
+    assert.match(
+      idle.over.epilogue,
+      /^They're on the Holdfast\. Nobody was hurt/,
+      'and nobody was'
+    );
+    for (const line of HEAVY)
+      assert.ok(
+        idle.said.some((text) => line.test(text)),
+        `${line}`
+      );
+
+    const sunk = played(({ match }) => {
+      if (match.world.tick > 8 * 60 * SIM.TICK_HZ) sink(match, CONCERN, UnitKind.Cruiser);
+    });
+    for (const line of HEAVY) assert.ok(!sunk.said.some((text) => line.test(text)), `${line}`);
+    for (const line of [/Ring it or don't/, /^There's a bell for all of this/]) {
+      assert.ok(
+        sunk.said.some((text) => line.test(text)),
+        `unrung, and not offered: ${line}`
+      );
+    }
   });
 });

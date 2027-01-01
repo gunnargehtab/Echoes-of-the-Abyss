@@ -44,6 +44,8 @@ import type {
   MissionRegion,
   MissionRole,
   MissionWalkRow,
+  RowReading,
+  WalkStand,
 } from './types.ts';
 
 /** A sounding still to be taken: the marker that rings it, and the own hull it waits for. */
@@ -60,6 +62,12 @@ export interface LoadStands {
   unitId: number;
   phase: LoadView['phase'];
   by?: LoadView['by'];
+}
+
+/** What a row reads while somebody else stands on the ground it is about, and when that ends. */
+export interface HoldStands {
+  reading: RowReading;
+  endsAtTick: number;
 }
 
 /** The hulls with any load aboard, with one, or with any of several (`LoadedIds`). */
@@ -102,14 +110,14 @@ export interface MissionState {
   /**
    * The walk, when the mission authors one — see `MissionWalk`.
    *
-   * Three numbers and a flag, and not one of them is a fact about anybody else.
-   * `turned` is how far the plateau's own question has got, `rowIndex` says
-   * which authored row is live, and `stalled` says *this row is not turning* —
-   * never why, and never who. The cause may be another party's hull inside the
-   * radius, and that is precisely the sentence this field is shaped to be
-   * unable to carry.
+   * `turned` is how far the plateau's own question has got, `live` says which authored rows it is
+   * on, one until every bell has rung, and `stand` how it stands there, with the tick that ends
+   * it. `stand` can say that somebody else's hull is in the ring. It cannot say whose, what or
+   * where: there is no field here for it.
    */
-  walk?: { turned: number; rowIndex: number; stalled: boolean };
+  walk?: { turned: number; live: number[]; stand: WalkStand; endsAtTick?: number };
+  /** The rows whose ground somebody else is standing on, by objective (`MissionHold.reading`). */
+  holding?: ReadonlyMap<string, HoldStands>;
   /** The commander's one act, when the mission grants one — see `CommanderAbilityView`. */
   ability?: CommanderAbilityView;
   /**
@@ -214,9 +222,11 @@ export function projectMissionView(
   // named the way every other marker is — but shipping all seven would put the
   // whole authored circuit on the wire at 01:00, which is the same leak
   // `revealAtTick` exists to prevent one objective at a time. The plateau
-  // knows where its own question is; it does not know where it will be.
-  const walkRow = liveRow(definition, state);
-  if (walkRow?.markerId !== undefined) named.add(walkRow.markerId);
+  // knows where its own question is; it does not know where it will be. Once
+  // every bell has rung it is on every row left, and each ships (#2596).
+  for (const { markerId } of liveRows(definition, state)) {
+    if (markerId !== undefined) named.add(markerId);
+  }
   // The soundings still to be taken, while the row that counts them is open. The row points
   // at one place and they are several, so each ships its own, with the hull it waits for.
   const counting = revealed(definition, own).some(
@@ -449,8 +459,9 @@ function objectiveView(
   // field over. A mission that authors both keeps its own for the rows it
   // named and gains the row's while the walk is running.
   if (objective.predicate.kind === 'walk') {
-    const row = liveRow(definition, state);
-    if (row?.markerId !== undefined) view.markerId = row.markerId;
+    const [first, ...rest] = liveRows(definition, state).flatMap(({ markerId }) => markerId ?? []);
+    if (first !== undefined) view.markerId = first;
+    if (rest.length > 0) view.alsoMarkerIds = rest;
   }
   // A hold says when it ends — docs/ui-ux.md §10.5, #1611. The end, not the
   // time left: `rebuildView` resends on a changed JSON, and a figure moving
@@ -459,6 +470,10 @@ function objectiveView(
   if (objective.predicate.kind === 'endure' && view.status === ObjectiveStatus.Pending) {
     view.endsAtTick = (state.startedAt.get(objective.id) ?? 0) + objective.predicate.ticks;
   }
+  // What ends first is what the clock is for: the row turning or the walk starting over, and the
+  // minute somebody has to be got off the player's own ground in (#2596).
+  const now = standing(objective, state);
+  if (now?.endsAtTick !== undefined) view.endsAtTick = now.endsAtTick;
   // A rule that binds part of the time says when that next changes, once the mission has said
   // that it will: to the pass it has called, and then to that pass's end (#2587).
   if (objective.predicate.kind === 'quiet' && objective.predicate.during !== undefined) {
@@ -480,6 +495,8 @@ function objectiveView(
     const progress = judge(objective.predicate);
     const short = metForGood(objective, view.status) && progress.done < progress.of;
     if (short) progress.done = progress.of;
+    // A hull waiting where a count will be read has read nothing (types.ts, `after`).
+    if (view.status === ObjectiveStatus.Pending && waits(objective, state)) progress.done = 0;
     // A depleted seam can pay a fractional last load. A short shift must
     // never show a full quota, even one fraction below the last nodule.
     if (objective.predicate.kind === 'deliver' && objective.predicate.account === 'nodules')
@@ -598,11 +615,12 @@ function textFor(
   holds: (predicate: MissionPredicate) => boolean
 ): string {
   if (objective.debtText !== undefined && state.debtS > 0) return objective.debtText;
-  // The plateau's second reading of the same rule, while the walk is stalled —
+  // The plateau's other readings of the same rule, by how the walk stands —
   // docs/mission-convocation.md §12. `debtText`'s arrangement, and checked
   // after it for the same reason it is checked at all: a mission authors at
   // most one of the two, and no mission authors both.
-  if (objective.stallText !== undefined && state.walk?.stalled === true) return objective.stallText;
+  const now = standing(objective, state);
+  if (now !== undefined) return now.reading.text;
   // The readings keyed on the player's own force (types.ts, `states`): the
   // first whose predicate holds, in authored order, judged as an objective is.
   for (const reading of objective.states ?? []) {
@@ -655,13 +673,13 @@ export function objectiveCodes(objective: MissionObjective): {
 /**
  * The gloss that goes with whichever reading is live.
  *
- * Picked in `textFor`'s order and on its conditions — the debt, then a stalled
- * walk, then the first `states` reading that holds — so a sentence explaining
- * the rule can never sit under a *different* sentence stating it, which is
- * what makes invariants row 24 true over every mission. Each alternate reading
- * authors its own gloss (`debtGloss`, `stallGloss`, a state's `gloss`), and
- * `missions.test.ts` refuses an objective that authors one without the other
- * (#1883).
+ * Picked in `textFor`'s order and on its conditions — the debt, then how the
+ * ground stands (`standing`), then the first `states` reading that holds — so a
+ * sentence explaining the rule can never sit under a *different* sentence
+ * stating it, which is what makes invariants row 24 true over every mission.
+ * Each alternate reading authors its own gloss (`debtGloss`, and inside each of
+ * `stands`, a hold's `reading` and `states`), and `missions.test.ts` refuses an
+ * objective that authors one without the other (#1883).
  *
  * The row's own reading has one more choice under it: the gloss for the hulls
  * the campaign has lost (`spentGlosses`, #2475). `spent` is fixed when the
@@ -677,9 +695,8 @@ function glossFor(
   // The same order `textFor` picks its reading in, so the two halves of a row
   // always describe one state.
   if (objective.debtText !== undefined && state.debtS > 0) return objective.debtGloss;
-  if (objective.stallText !== undefined && state.walk?.stalled === true) {
-    return objective.stallGloss;
-  }
+  const now = standing(objective, state);
+  if (now !== undefined) return now.reading.gloss;
   for (const reading of objective.states ?? []) {
     if (holds(reading.when)) return reading.gloss;
   }
@@ -751,10 +768,34 @@ function counts(objective: MissionObjective): boolean {
   );
 }
 
-/** The row the walk is standing on, or undefined in a mission without one. */
-function liveRow(definition: MissionDefinition, state: MissionState): MissionWalkRow | undefined {
-  if (state.walk === undefined) return undefined;
-  return definition.walk?.rows[state.walk.rowIndex];
+/** The rows the walk is standing on, the first of them first. None in a mission without one. */
+function liveRows(definition: MissionDefinition, state: MissionState): MissionWalkRow[] {
+  const rows = definition.walk?.rows ?? [];
+  return (state.walk?.live ?? []).flatMap((index) => rows[index] ?? []);
+}
+
+/**
+ * What an open row reads instead of itself because of who stands on its ground, and when that
+ * ends: another party on ground the player may lose, or the walk anywhere but waiting
+ * (docs/ui-ux.md §10.5, #2596). Undefined is the row's own reading.
+ */
+function standing(
+  objective: MissionObjective,
+  state: MissionState
+): { reading: RowReading; endsAtTick?: number } | undefined {
+  const status = state.statuses.get(objective.id) ?? objective.initial;
+  if (status !== ObjectiveStatus.Pending) return undefined;
+  const hold = state.holding?.get(objective.id);
+  if (hold !== undefined) return hold;
+  if (objective.stands === undefined || state.walk === undefined) return undefined;
+  const { stand, endsAtTick } = state.walk;
+  if (stand === 'waiting') return undefined;
+  return { reading: objective.stands[stand], endsAtTick };
+}
+
+/** Whether a row still waits for the one it comes after (types.ts, `after`). */
+function waits({ after }: MissionObjective, state: MissionState): boolean {
+  return after !== undefined && state.statuses.get(after) !== ObjectiveStatus.Met;
 }
 
 function regionById(definition: MissionDefinition, id: string): MissionRegion | undefined {

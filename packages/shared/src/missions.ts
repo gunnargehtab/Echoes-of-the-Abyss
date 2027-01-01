@@ -950,9 +950,12 @@ export const SEEDING_CONVOCATION_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Keep a hull on the marked row for 60 s with every hull there at SIG 26 or less; then the walk moves to the next row.',
+        'Stop a Harvester or a Light Scout inside the marked ring for 60 s, with your Corvettes out of it; then the next row is marked.',
     },
-    { gloss: "Take a Light Scout into the watch's edge, on the bare slope." },
+    {
+      gloss:
+        "Once all 7 rows have turned, take a Light Scout into the watch's edge, on the bare slope.",
+    },
     {
       gloss:
         "If another party's hulls stand on the Holdfast for 60 s before T+18:45, the mission ends lost.",
@@ -2467,6 +2470,12 @@ export interface ObjectiveView {
    * a named lift before loading, to `markerId` otherwise.
    */
   viaMarkerId?: string;
+  /**
+   * The rest of the places the row is about, where it is about several at once: Convocation's
+   * rows, every one left to turn being live once every bell has rung (#2596). The chart draws
+   * each while the row is open. Absent is none.
+   */
+  alsoMarkerIds?: string[];
 }
 
 /**

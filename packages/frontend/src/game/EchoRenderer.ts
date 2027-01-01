@@ -1043,6 +1043,9 @@ export const SILENT_WARN = 'silent running';
 
 /** The same warning for the dive no key gives: a right click under a silent hull (§7, #2573). */
 const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
+/** And over a hull whose side has held its fire, as every gun of the player's has (#2596). */
+const FIRE_CLICK_WARN =
+  'RMB opens fire: every hull of theirs then fires back  \u00b7  your guns hold until you do';
 
 /**
  * A posture key's light and its line, read over the whole selection (docs/ui-ux.md §7, #2573):
@@ -8281,7 +8284,7 @@ export class EchoRenderer {
     const open = new Set(
       view.objectives
         .filter((row) => row.status === ObjectiveStatus.Pending)
-        .flatMap((row) => [row.markerId, row.viaMarkerId])
+        .flatMap((row) => [row.markerId, row.viaMarkerId, ...(row.alsoMarkerIds ?? [])])
         .filter((id) => id !== undefined)
     );
     // A place one hull is to hold a tone at is named by no row of its own: it is sent while the
@@ -15306,10 +15309,13 @@ export class EchoRenderer {
   private attackMovePrompt(): string | null {
     if (!this.pendingAttackMove) return null;
     // Its click is a move at the depth under the pointer, so it can be a dive as well (#2573).
-    const silent = this.silentAndFree(this.selectedUnits());
+    const crew = this.selectedUnits();
+    const silent = this.silentAndFree(crew);
     const dive = this.pointerOverWater && !this.menuOpen && this.pointerDives(silent);
     return [
       'ATTACK-MOVE armed: click the water',
+      // It passes such a hull by, and nothing else on the screen would say so.
+      ...(this.clickOpensFire(crew) ? ['your guns hold on this hull: RMB opens fire on it'] : []),
       ...(dive ? ['a dive here: breaks silent running'] : []),
       'SHIFT queues',
       'ESC cancels',
@@ -15430,7 +15436,33 @@ export class EchoRenderer {
       const also = loud ? 'breaks silent running and ' : '';
       return `RMB here is a loud dive: it ${also}counts toward the 2 s  \u00b7  ${line}`;
     }
-    return loud ? `${DIVE_CLICK_WARN}  \u00b7  ${line}` : line;
+    if (loud) return `${DIVE_CLICK_WARN}  \u00b7  ${line}`;
+    // An armed ENGAGE says it in its own prompt.
+    const fires = !this.pendingAttackMove && this.clickOpensFire(crew);
+    return fires ? `${FIRE_CLICK_WARN}  \u00b7  ${line}` : line;
+  }
+
+  /**
+   * Whether the right click under the pointer is the one that opens fire on a party its mission
+   * spares (docs/systems-combat.md §4, #2596). No gun volunteers on such a hull, so an attack-move
+   * comes to rest beside it and does nothing, and this one click ends that for all of them. Read
+   * in the press's own order: a harvest and a boarding come before a contact.
+   */
+  private clickOpensFire(crew: readonly OwnUnit[]): boolean {
+    // Most matches have no such party, and the line is read every frame.
+    if (![...this.tracked.values()].some(({ contact }) => contact.gunsHold === true)) return false;
+    if (!this.pointerOverWater || this.menuOpen || this.missionLock('weapons') !== null)
+      return false;
+    const { ids } = movableIn(
+      this.missionHolds,
+      crew.map((unit) => unit.id)
+    );
+    // A hull with a gun to fire is a hull with a suite (`carriesDecoy`).
+    if (!crew.some((unit) => ids.includes(unit.id) && carriesDecoy(unit))) return false;
+    const { x, y } = this.pointerClient;
+    if (this.nearestContactAt(x, y)?.gunsHold !== true) return false;
+    const mines = crew.some((unit) => unit.throttle !== undefined);
+    return this.carrierAt(x, y) === undefined && !(mines && this.nearestNodeAt(x, y) !== null);
   }
 
   /**
@@ -15632,7 +15664,8 @@ export class EchoRenderer {
       // First, because the bar trims from its end in a narrow window.
       `${choice}${this.selected.size} selected  ·  ` +
         this.unlockedHints([
-          'RMB move (SHIFT queue)',
+          // Over a hull the click would fire on, it is no move, and the line has said so.
+          ...(this.clickOpensFire(crew) ? [] : ['RMB move (SHIFT queue)']),
           ...(this.atSorrowgate ? ['Following the floor down is a loud dive'] : []),
           'L+R drag depth',
           // The `W` handler refuses on `weapons`, so the bar asks the same.

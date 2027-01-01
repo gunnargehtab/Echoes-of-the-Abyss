@@ -76,6 +76,7 @@ import type {
   MissionObjective,
   MissionPredicate,
   MissionSounding,
+  RowReading,
 } from '../src/sim/missions/index.ts';
 
 /**
@@ -132,6 +133,10 @@ const waysOf = (objective: MissionObjective): string[] =>
   [objective.viaMarkerId, ...(objective.states ?? []).map((state) => state.viaMarkerId)].filter(
     (id): id is string => id !== undefined
   );
+
+/** What a row reads while somebody else stands on the ground it is about. */
+const holdReadings = (mission: MissionDefinition, { id }: MissionObjective): RowReading[] =>
+  (mission.holds ?? []).filter((hold) => hold.objectiveId === id).map(({ reading }) => reading);
 
 /** Every tag a mission places in the water, unit and structure alike. */
 function authoredTags(mission: MissionDefinition): Set<string> {
@@ -951,7 +956,8 @@ describe('the objectives', () => {
         const glosses = [
           objective.gloss,
           objective.debtGloss,
-          objective.stallGloss,
+          ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
+          ...holdReadings(mission, objective).map((reading) => reading.gloss),
           objective.requiresAlive?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
@@ -1000,20 +1006,16 @@ describe('the objectives', () => {
             `${mission.id}: "${objective.id}" glosses a debt reading it does not author`
           );
         }
-        if (objective.stallGloss !== undefined) {
-          assert.ok(
-            objective.stallText !== undefined,
-            `${mission.id}: "${objective.id}" glosses a stall reading it does not author`
-          );
-        }
         // And the converse, which is what makes invariants row 24 true as
         // written rather than true of one case. `glossFor` pairs a gloss to
-        // `debtText` and to nothing else, so an objective that authors a gloss
-        // *and* a `stallText` or `states` reading would show the base sentence
-        // explaining the rule underneath a different sentence stating it — the
-        // two halves of the row describing different states, which is the whole
-        // thing the pairing prevents. Adding the paired field is a two-line
-        // change; shipping the mismatch is silent, so the gate is here.
+        // `debtText` by a field of its own and to `states` by an optional one,
+        // so an objective that authors a gloss *and* such a reading without its
+        // pair would show the base sentence explaining the rule underneath a
+        // different sentence stating it — the two halves of the row describing
+        // different states, which is the whole thing the pairing prevents.
+        // Adding the paired field is a two-line change; shipping the mismatch
+        // is silent, so the gate is here. The walk's readings and a hold's are
+        // typed with both (`RowReading`), which leaves nothing to forget.
         if (glosses.length > 0) {
           // Every alternate reading a glossed objective authors needs its own
           // gloss, `debtText` included — this one is the near miss, because
@@ -1025,13 +1027,6 @@ describe('the objectives', () => {
               objective.debtGloss !== undefined,
               `${mission.id}: "${objective.id}" is glossed and authors a debt reading with ` +
                 `no gloss of its own, so the row would explain the ceiling while stating the debt`
-            );
-          }
-          if (objective.stallText !== undefined) {
-            assert.ok(
-              objective.stallGloss !== undefined,
-              `${mission.id}: "${objective.id}" is glossed and authors a stall reading with ` +
-                `no \`stallGloss\`, so the row would explain the walk while stating the stall`
             );
           }
           for (const state of objective.states ?? []) {
@@ -1448,9 +1443,11 @@ describe('the objectives', () => {
       const map = missionMapById(mission.mapId)!;
       const seats = mission.parties.find((party) => party.slot === mission.playerSlot)!.units;
       for (const objective of mission.objectives) {
-        const { predicate, markerId, revealAtTick } = objective;
+        const { predicate, markerId, revealAtTick, after } = objective;
         if (predicate.kind !== 'extract' || markerId === undefined) continue;
         if (predicate.loaded !== undefined || revealAtTick !== undefined) continue;
+        // Nobody is counted at Convocation's edge until its walk has closed (#2596).
+        if (after !== undefined) continue;
         const ring = mission.markers.find((marker) => marker.id === markerId)!;
         const region = mission.regions.find(({ id }) => id === predicate.region)!;
         const way = [
@@ -1787,6 +1784,45 @@ describe('the objectives', () => {
     assert.ok(dropped > 0, 'the control: Tolerance authors one');
   });
 
+  it('drops a beat for a hull it seats and an act it grants, and never the close (#2596)', () => {
+    // The same two mistakes for the other two gates: a tag nobody seats drops its beat on every
+    // run, and so does an act nobody can spend keep its own.
+    let dropped = 0;
+    for (const mission of MISSIONS) {
+      for (const beat of mission.beats) {
+        const where = `${mission.id}: a beat at tick ${beat.atTick}`;
+        if (beat.whileAfloat === undefined && beat.unlessSpent === undefined) continue;
+        dropped++;
+        assert.notEqual(beat.kind, 'resolve', `${where} is a close that can be dropped`);
+        if (beat.whileAfloat !== undefined) {
+          const scripted = mission.parties
+            .filter(({ slot }) => slot !== mission.playerSlot)
+            .flatMap(({ units }) => units.map(({ tag }) => tag));
+          assert.ok(scripted.includes(beat.whileAfloat), `${where}: "${beat.whileAfloat}"`);
+        }
+        if (beat.unlessSpent) assert.ok(mission.commanderAbility !== undefined, where);
+      }
+    }
+    assert.ok(dropped > 0, 'the control: Convocation authors both');
+  });
+
+  it('counts a row after one it lists above it, and reads a fired day only where one can be (#2596)', () => {
+    // A row that waits for one below it would be met a pass late, and one that waits for a row
+    // nobody authored could never be met. A day is fired on only where a party is spared.
+    let waiting = 0;
+    for (const mission of MISSIONS) {
+      mission.objectives.forEach(({ id, after }, index) => {
+        if (after === undefined) return;
+        waiting++;
+        const above = mission.objectives.slice(0, index).map((row) => row.id);
+        assert.ok(above.includes(after), `${mission.id}: "${id}" waits for "${after}"`);
+      });
+      const spares = mission.parties.some(({ spared }) => spared === true);
+      assert.ok(mission.firedEpilogue === undefined || spares, mission.id);
+    }
+    assert.ok(waiting > 0, 'the control: Convocation’s count waits for its walk');
+  });
+
   it('seats the sweep on a scripted party, listening in windows that exist', () => {
     // The sweep's tags are the roles' rule from the other side: its hearing is
     // computed over the player's force, so a *player* hull among the listeners
@@ -2057,13 +2093,14 @@ describe("the walk, the holds and the commander's act", () => {
             `and the circuit has ${mission.walk?.rows.length ?? 0}`
         );
       }
-      // The stall reading is the walk's second sentence, so a mission with no
-      // walk that authored one would show a line that can never appear.
+      // How the walk stands is said on the row that counts it, in every way it can stand but
+      // waiting: a mission with no walk would author lines that can never appear, and a walk
+      // with no lines would stop without a word (#2596).
       for (const objective of mission.objectives) {
-        if (objective.stallText === undefined) continue;
-        assert.ok(
-          mission.walk !== undefined,
-          `${mission.id}: "${objective.id}" reads a stall in a mission with nothing to stall`
+        assert.equal(
+          objective.stands !== undefined,
+          objective.predicate.kind === 'walk',
+          `${mission.id}: "${objective.id}" and the readings of a walk`
         );
       }
     }
@@ -2263,6 +2300,8 @@ const AUTHORING_KEYS = new Set([
   'silencedByLift',
   'silencedByObjective',
   'unlessMet',
+  'whileAfloat',
+  'after',
   'species',
   'pattern',
   'faction',
@@ -2339,7 +2378,8 @@ describe('the words a player reads', () => {
         const glosses = [
           objective.gloss,
           objective.debtGloss,
-          objective.stallGloss,
+          ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
+          ...holdReadings(mission, objective).map((reading) => reading.gloss),
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);
