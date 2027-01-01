@@ -2,12 +2,11 @@
 // Abyssal Rift Corridor, asleep, gathering and standing. The phase is read from the client's own
 // probe, so a frame is named for what the storm was doing and not for the clock.
 //
-//   VIEW_W=1280 VIEW_H=760 SETTINGS_JSON='{"graphicsQuality":"low"}' \
+//   VIEW_W=1280 VIEW_H=760 \
 //     node .claude/skills/run-game/scripts/drive.mjs --out <dir> --faction 1 \
 //     --url 'http://localhost:5173/?map=abyssal-rift-corridor' \
 //     --steps docs/screenshots/issue-2489/frames.mjs
-//
-// Low quality, because a software rasteriser takes seconds over a frame at High.
+
 // The probe answers for the first simulated hazard, which on this map is that storm.
 const STORM = { x: 600, z: 600 };
 // Each phase, and the seconds it has left at most when the shot is asked for. The gathering is

@@ -322,7 +322,7 @@ The implemented pair was chosen to exercise opposite ends of the framework:
 
 **Eruptions damage hulls and give them away.** A hull caught in the plume takes damage, is thrown outward, *and* is spiked to SIG 55 through the ordinary acoustic path — so being hurt and being found are the same moment. That is this game's thesis applied to weather, and it is why an eruption is an acoustic event rather than a damage zone.
 
-**Storms attack information.** A storm multiplies PropagationFactor inside its area, which reaches detection as a write to the per-cell array the Echo Layer already reads on every path integral. No new code path, and biome and storm compose for free. Modifiers are **recomputed from the biome rather than inverted**, so overlapping storms are exact and a long match cannot drift. They take hull as well, slowly: a hull passing through pays a little, and a whole storm takes 408, more than a harvester has.
+**Storms attack information.** A storm multiplies PropagationFactor inside its area, which reaches detection as a write to the per-cell array the Echo Layer already reads on every path integral. No new code path, and biome and storm compose for free. Modifiers are **recomputed from the biome rather than inverted**, so overlapping storms are exact and a long match cannot drift. They take hull as well, 12 a second while one stands, so the price is the time spent inside: a harvester that sails straight across the middle of a 900 m storm is lost on the way, and a corvette pays about 254 of its 420.
 
 ### Faction interactions
 

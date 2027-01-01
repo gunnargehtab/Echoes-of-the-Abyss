@@ -497,8 +497,8 @@ describe("a mission's named markers on the chart (#1611)", () => {
 /**
  * Red warns you, cyan tells you — docs/hazards.md, "Readability" (#2489). A
  * storm was drawn in cyan, and its comment said it would not kill. What takes
- * hull is read from the simulation's own numbers, so a hazard that starts or
- * stops taking it turns this red until its ink is decided again.
+ * hull is read from the simulation's own `DAMAGE_PER_S`, so a hazard given one,
+ * or whose own goes to nothing, fails here until its ink is decided again.
  */
 describe('a live hazard is red if it takes hull, and cyan if it does not (#2489)', () => {
   // Keyed by the numbers, so a fifth simulated hazard does not compile until it is here.
@@ -544,7 +544,9 @@ describe('a live hazard is red if it takes hull, and cyan if it does not (#2489)
       let tick = 1000;
       for (const key of Object.keys(SIMULATED) as (keyof typeof HAZARDS)[]) {
         const kind = SIMULATED[key];
-        const ink = 'DAMAGE_PER_S' in HAZARDS[key] ? UI.threat : UI.accent;
+        const numbers: object = HAZARDS[key];
+        const hullPerS = 'DAMAGE_PER_S' in numbers ? Number(numbers.DAMAGE_PER_S) : 0;
+        const ink = hullPerS > 0 ? UI.threat : UI.accent;
         for (const phase of PHASES) {
           tick += 12;
           world.chart.applySnapshot({

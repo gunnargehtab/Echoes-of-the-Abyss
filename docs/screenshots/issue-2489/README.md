@@ -11,5 +11,4 @@ rule is [hazards.md](../../hazards.md), "Readability". Before is `EchoRenderer.t
 | `gathering.jpg` | The warning, its rim up. The closing ring is still outside the frame |
 | `standing.jpg` | The storm standing: the rim, the inner rings and the fill |
 
-Taken headless at Low quality, 1,280 × 760, and cropped to the water, so the frames are the software
-rasteriser's.
+Taken headless at 1,280 × 760 and cropped to the water, so the frames are the software rasteriser's.
