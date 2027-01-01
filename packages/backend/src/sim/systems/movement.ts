@@ -423,8 +423,8 @@ function doneFromM(world: SimWorld, eid: number): number {
  * searches have brought it no farther, one under way that touches it and has stood for as long
  * is gone round like those at rest, or waited for a while (docs/systems-depth.md §2, #2547).
  *
- * Where the turn at which its route climbs or dives is shut, it goes on with that from as near as
- * it gets (#2391). In a notch with no way round the move ends (#1361), and so it does anywhere
+ * Where the turn at which its route climbs or dives is shut, or the last of one that stops short of
+ * its order, it goes on with that from as near as it gets (#2391). In a notch with no way round the move ends (#1361), and so it does anywhere
  * else once a few searches in a row found none: but not with a climb or a dive to finish, since
  * there can be a way at the depth it ends at.
  */
@@ -473,8 +473,12 @@ function goRoundWorks(
   for (; i < count && (depths.length === 0 || depths[i] === legM); i++) {
     ahead.push(waypoints[2 * i]!, waypoints[2 * i + 1]!);
   }
-  const nextM = i < count ? depths[i]! : liesAtM(world, eid, plan.targetX, plan.targetY);
-  const toPlace = i === count && !(Math.abs(nextM - legM) > DEPTH.ARRIVAL_EPSILON_M);
+  let nextM = i < count ? depths[i]! : liesAtM(world, eid, plan.targetX, plan.targetY);
+  // And where its route stops short of the order, which has no water at this depth: it gets on with
+  // its climb from there.
+  const endsShort = plan.exhausted && plan.index < count;
+  if (endsShort) nextM = Math.min(plan.risesToM, depthM);
+  const toPlace = !endsShort && i === count && !(Math.abs(nextM - legM) > DEPTH.ARRIVAL_EPSILON_M);
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
   // Those it has pushed onto its place make room as well: it moved them, and ended short of that.
   const mayEnd = toPlace && !clears ? besideSuits(world, eid, plan) : null;
@@ -515,8 +519,9 @@ function goRoundWorks(
   plan.goesOnAt = plan.index + world.detour.passes;
   // One that is sent afresh has no move to end.
   const ends = !sentAfresh(world, eid);
-  // As near as it gets to a turn where it climbs or dives, it goes on with that.
-  if (!toPlace && (way === 'there' || way === 'none')) {
+  // As near as it gets to a turn where it climbs or dives, it goes on with that. But one whose route
+  // stops short has no way there, and its next route may have one.
+  if (!toPlace && (way === 'there' || (way === 'none' && !endsShort))) {
     goOnAt(plan, i);
     plan.climbs = true;
     return;

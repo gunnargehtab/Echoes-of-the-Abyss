@@ -1343,6 +1343,42 @@ describe('a climb or a dive goes on past a building on its way (#2547)', () => {
     assert.ok(seconds > 300 && seconds < 400, `it ended after ${seconds.toFixed(0)} s`);
   });
 
+  it('that covers the end of a route that stops short of its order, and not under the roof beside', () => {
+    // At 1,770 m the shelf is rock to it. It has to climb first, as near by that end as it can.
+    const match = water((terrain) => {
+      terrain.fillGround(5000, 0, 4000, 9000, { floorM: 700 });
+      terrain.fillGround(4750, 3250, 250, 500, { floorM: 1800, ceilingM: 900 });
+    });
+    work(match, OWN, Slipway, [4875, 3100]);
+    const eid = hull(match, OWN, [UnitKind.Corvette, 3800, 3125], 1770);
+    match.orderMove(0, eid, 5100, 3125, false, 300, 0, true);
+    assert.ok(untilEnded(match, [eid], 150) < 150, 'still under way after 150 s');
+    assert.ok(offM(eid, [5100, 3125]) < 10, `${offM(eid, [5100, 3125]).toFixed(0)} m short`);
+  });
+
+  it('nor gives up such a route for finding no way just now, since the next one may have one', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(4000, 3750, 250, 250, SOLID);
+      for (const [x, y] of [
+        [3500, 3250],
+        [3750, 4000],
+        [4000, 4250],
+        [4250, 4500],
+        [4500, 3750],
+        [4500, 4250],
+        [4750, 4000],
+      ]) {
+        terrain.fillGround(x!, y!, 250, 250, { floorM: 700 });
+      }
+    });
+    work(match, OWN, Refinery, [4500, 3850]);
+    hull(match, THEIRS, [UnitKind.LightScout, 4280, 3780], 1770);
+    const eid = hull(match, OWN, [UnitKind.LightScout, 4750, 4200], 1350);
+    match.orderMove(0, eid, 3650, 3480);
+    untilEnded(match, [eid], 30);
+    assert.ok(offM(eid, [3650, 3480]) < 150, `${offM(eid, [3650, 3480]).toFixed(0)} m off`);
+  });
+
   /** The crater, whose routes are searched again five times a second, with a building that hangs at 600 m. */
   function crater(whose: typeof OWN, kind: StructureKind, [x, y]: Place): Match {
     const match = new Match(FREE_WATER_SLICE, { fauna: false, seed: 3 });

@@ -227,9 +227,11 @@ it stood beside the rock with its order open.
 rise to a depth keeps to its level route and rises on it. Where its order is out of reach
 until it is up, the route ends at the nearest place it can get on with the climb, for the
 straight line from there: not under a roof no higher than the hull, nor behind one from a
-wall's top it would clear. Led there by the foot of a wall, or shoved under by its fleet, it
-can come to a roof all the same. A second later its route is searched again, and ends at
-such a place or else in the nearest water with less of a roof, where it climbs on.
+wall's top it would clear. Where a building or another hull covers that place it does so from as
+near as it can get, as at a turn of a route through the depths. Led there by the foot of a wall,
+or shoved under by its fleet, it can come to a roof all the same. A second later its route is
+searched again, and ends at such a place or else in the nearest water with less of a roof, where
+it climbs on.
 
 ### Round buildings, and into a crowd
 
