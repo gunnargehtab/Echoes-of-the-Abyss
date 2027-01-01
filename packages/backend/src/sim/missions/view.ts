@@ -43,6 +43,7 @@ import type {
   MissionPredicate,
   MissionRegion,
   MissionRole,
+  MissionTag,
   MissionWalkRow,
   RowReading,
   WalkStand,
@@ -163,6 +164,8 @@ export interface MissionState {
    * of this observer's hulls, struck under a rule the mission authored.
    */
   struck?: ReadonlySet<number>;
+  /** The hulls a reading waits on that are gone (types.ts, `states`, `whileAfloat`). */
+  sunk?: ReadonlySet<MissionTag>;
   /** The minute before an early count, while it runs (types.ts, `MissionLastCall`). */
   calling?: { words: RowReading; readsAtTick: number };
   /** What the failing ground last said — the `complaint` beat's own two fields. */
@@ -428,7 +431,7 @@ function objectiveView(
       state.walk?.turned ?? 0,
       state.paired
     );
-  const reading = statesOf(objective, state, own.tick).find(({ when }) => {
+  const reading = statesOf(definition, objective, state, own.tick).find(({ when }) => {
     const { done, of } = judge(when);
     return done >= of;
   });
@@ -651,16 +654,28 @@ function textFor(
 type StateReading = NonNullable<MissionObjective['states']>[number];
 
 /**
- * The `states` of a row that may speak now: none before its tick, and none that say what to do next
- * over a row that is settled or a mission that has been read.
+ * The `states` of a row that may speak now: none before its tick, none about a hull that is gone,
+ * and none that say what to do next over a row that is settled, in the minute after which nothing
+ * can change any more, or once the mission has been read.
  */
-function statesOf(objective: MissionObjective, state: MissionState, tick: number): StateReading[] {
+function statesOf(
+  definition: MissionDefinition,
+  objective: MissionObjective,
+  state: MissionState,
+  tick: number
+): StateReading[] {
   const status = state.statuses.get(objective.id) ?? objective.initial;
-  // A rule is never settled before the close: it is kept now, and can be broken yet (#2616).
-  const settled =
-    (status !== ObjectiveStatus.Pending && !isStanding(objective.predicate)) || state.read === true;
+  // A rule is never settled before the close: it is kept now, and can be broken yet (#2616). Nor is
+  // a count that is taken at it (`standing`, #2618).
+  const kept = isStanding(objective.predicate) || objective.standing === true;
+  const over = state.calling !== undefined && state.calling.words === definition.overCall;
+  const settled = (status !== ObjectiveStatus.Pending && !kept) || over || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
-  return (objective.states ?? []).filter(({ fromTick = 0 }) => tick >= fromTick);
+  return (objective.states ?? []).filter(
+    ({ fromTick = 0, whileAfloat }) =>
+      tick >= fromTick &&
+      (whileAfloat === undefined || [whileAfloat].flat().some((tag) => !state.sunk?.has(tag)))
+  );
 }
 
 /**

@@ -1450,7 +1450,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   The row that names it going met or failed takes it off the chart, so the chart says where
   the mission is sending the player now, never where it once did. A rule that is kept is not done:
   a place its reading names for now stays ringed, as the muster does while Intake's year is to be out
-  of it (#2616). The ring is an instrument
+  of it (#2616). Nor is a count that is taken at the close. It reads *OPEN* until then however many
+  are there, and its ring stands as long (#2618). The ring is an instrument
   ([map-visuals.md](map-visuals.md) §5, rung 6): it is the player's own orders drawn on the
   ground, in the interface's cyan, and like every rung-6 mark it ends at the rim. A row's other
   readings may each name a place on the way of their own, and the chart draws the one in force:

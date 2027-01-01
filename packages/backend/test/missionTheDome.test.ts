@@ -67,6 +67,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { defineQuery } from 'bitecs';
 import {
   ACTIVE_SONAR,
   Biome,
@@ -108,11 +109,15 @@ import {
   LEDGER_BAFFLE,
   type MissionDefinition,
 } from '../src/sim/missions/index.ts';
+import { Health, Owner, Position, Unit } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { shapeContains } from '../src/sim/terrain.ts';
 
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
 const STEP_MS = 1000 / SIM.TICK_HZ;
+const hulls = defineQuery([Unit, Owner]);
+/** Between two reads of the rows, in ticks. */
+const ECHO_PASS = SIM.TICK_HZ / SIM.ECHO_HZ;
 const PLAYER = ATTENDING_THE_DOME.playerSlot;
 
 const TRENCH_PF = PROPAGATION_FACTOR[Biome.AbyssalTrench];
@@ -600,7 +605,7 @@ describe('the ground the tide stands on — §11, drawn in shapes (#1143, #1154)
         assert.deepEqual(groundAt(x, y), ['The Trench', 1700], `the mouth at ${x},${y}`);
       }
     }
-    assert.equal(cells, 4, '§11: the trench’s last half-kilometre above the yard');
+    assert.equal(cells, 6, '§11: the trench’s last three quarters of a kilometre above the yard');
   });
 
   it('walls the pipe, so the trench is the only road from the staging south', () => {
@@ -1210,8 +1215,8 @@ describe('the count, as docs/mission-the-dome.md §6 takes it', () => {
     const region = ATTENDING_THE_DOME.regions.find((r) => r.id === 'the-mouth')!;
     assert.deepEqual(
       [region.x, region.y, region.widthM, region.heightM],
-      [1250, 3500, 500, 500],
-      "§11: the trench's last half-kilometre above the yard"
+      [1250, 3250, 500, 750],
+      "§11: the trench's last three quarters of a kilometre above the yard"
     );
     assert.equal(region.pressureBonus, undefined, 'nothing here manufactures habitable water');
     // §11: "a hull at (1500, 3550) is 950 m from the berth and outside a
@@ -1223,7 +1228,7 @@ describe('the count, as docs/mission-the-dome.md §6 takes it', () => {
     const marker = ATTENDING_THE_DOME.markers[0]!;
     assert.deepEqual(
       [marker.id, marker.x, marker.y, marker.radiusM],
-      ['mouth', 1500, 3625, 125],
+      ['mouth', 1500, 3375, 125],
       '§11'
     );
     // §11, §9: the array, 950 m south of the berth, is fifty metres outside it.
@@ -1401,16 +1406,18 @@ describe('the objective, as docs/mission-the-dome.md §8 chooses it', () => {
     // §8: 180 sim ticks is "three seconds, the exact length of an active-sonar
     // reveal", and that identity is the reason for the number.
     assert.equal(180 / SIM.TICK_HZ, ACTIVE_SONAR.REVEAL_DURATION_S);
-    assert.equal(objective('the-picket').debtText, 'The picket owes the stalls a silence.', '§12');
+    // §12: the debt's line is under its clock, and the row goes on saying where to be (#2618).
+    assert.equal(objective('the-picket').debtText, undefined);
+    assert.match(ATTENDING_THE_DOME.debtNote!, /over SIG 30, so the dome's ears are withdrawn/);
   });
 
-  it('reveals the mouth with the stalls’ count, over a watch already seated in it', () => {
+  it('reveals the mouth as the stalls ask for it, over a watch already seated in it', () => {
     const mouth = objective('the-mouth');
-    assert.equal(mouth.revealAtTick, T(19), '§9: revealed with the stalls’ beat');
+    assert.equal(mouth.revealAtTick, T(17), '§9: revealed with the stalls’ beat');
     assert.equal(mouth.markerId, 'mouth');
     assert.ok(
-      beatsAt(T(19)).some((b) => b.kind === 'say'),
-      '§9: the stalls call the count on the same tick'
+      beatsAt(T(17)).some((b) => b.kind === 'say'),
+      '§9: the stalls ask for it on the same tick'
     );
     // §8's own reason, as geometry: latched, it would be met at 00:00
     // by the second watch sitting in its own seat.
@@ -1432,7 +1439,7 @@ describe('the objective, as docs/mission-the-dome.md §8 chooses it', () => {
 
   it('reads the mouth at the whistle, so a watch that leaves it after the reveal has not attended', () => {
     // §8 (#1886): `the-mouth` is authored `standing`. Latched, two hulls in
-    // the mouth on the 19:00 reveal would meet it for good, and the close
+    // the mouth on the 17:00 reveal would meet it for good, and the close
     // would read "attended at the whistle" over an empty mouth.
     const mouth = ATTENDING_THE_DOME.regions.find((r) => r.id === 'the-mouth')!;
     let sent = false;
@@ -1457,24 +1464,19 @@ describe('the objective, as docs/mission-the-dome.md §8 chooses it', () => {
     assert.equal(objective('the-mouth').standing, true, '§8: read at the close');
   });
 
-  it('runs its length, which §13 says it does not — and this is the minute at stake', () => {
+  it('runs its length, which §13 says it does not — and these are the minutes at stake', () => {
     // The correction the literal makes to its own document, measured. §13's
     // definition row lists "no `runsItsLength`"; both terminal rows can be Met
     // on the pass `the-mouth` is revealed, so without the flag the runtime
-    // closes at 19:00 and the last minute of §9's table never happens.
+    // closes at 17:00 and the last three minutes of §9's table never happen.
     assert.equal(ATTENDING_THE_DOME.runsItsLength, true);
     const withFlag = runOut(peaceable(true));
     const without = runOut(peaceable(false));
     assert.equal(withFlag.closedAtTick, T(20), '§9: the whistle at 20:00');
     assert.equal(
       without.closedAtTick,
-      T(19),
-      'without the flag, a minute early, on the reveal itself'
-    );
-    assert.equal(
-      T(20) - T(19),
-      MISSION.FAILURE_TELEGRAPH_S * SIM.TICK_HZ,
-      'and the minute is the telegraph'
+      T(17),
+      'without the flag, three minutes early, on the reveal itself'
     );
     for (const run of [withFlag, without]) {
       assert.equal(run.outcome, MissionOutcome.Complete, 'both terminal rows Met either way');
@@ -1588,11 +1590,11 @@ describe('the beats, as docs/mission-the-dome.md §9 clocks them', () => {
       berth.map((b) => (b.kind === 'move' ? [b.tag, b.x, b.y, b.depthM] : [])),
       [
         ['flagship', 1500, 4500, 1650],
-        ['corvette-1', 1400, 4450, 1650],
-        ['corvette-2', 1600, 4450, 1650],
-        ['plant-barge', 1500, 4550, 1650],
+        ['corvette-1', 1350, 4450, 1650],
+        ['corvette-2', 1650, 4450, 1650],
+        ['plant-barge', 1500, 4650, 1650],
       ],
-      '§5: and the barge closes to (1500, 4550) at the berth'
+      '§5: the escorts stand off at the berth, to let the flagship between them'
     );
     // §11: the yard's floor is the one place a hull is seated on the bottom.
     const yard = FOURTH_FOOT.regions.find((r) => r.floorM === 1650)!;
@@ -1680,11 +1682,14 @@ describe('the beats, as docs/mission-the-dome.md §9 clocks them', () => {
     assert.deepEqual(said, [
       [0, 'First Cantor Vehl Ossary'],
       [0, 'Undermarshal Setha Korrin'],
+      [90, 'The stalls'],
       [90, 'Lift Foreman Dessa Vail, on the concern’s open channel'],
       [240, 'Picket-Speaker, Fourth Trench Cohort'],
+      [540, 'The stalls'],
       [720, 'The stalls'],
       [780, 'First Cantor Vehl Ossary'],
       [780, 'Picket-Speaker, Fourth Trench Cohort'],
+      [1020, 'The stalls'],
       [1050, 'Yardmaster Brann Holt, on the yard channel'],
       [1050, 'Mara Tessen, 4th Trench Cohort, from the freight galleries'],
       [1140, 'The stalls'],
@@ -1751,6 +1756,249 @@ describe('the beats, as docs/mission-the-dome.md §9 clocks them', () => {
       first >= TIER_THRESHOLD_MULTIPLIER.TRACK && second >= TIER_THRESHOLD_MULTIPLIER.TRACK,
       '§13: both Track'
     );
+  });
+});
+
+describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12 say it (#2618)', () => {
+  type Ids = readonly number[];
+  /** An order at a tick, to those still afloat of the first watch and of the second. */
+  type Order = readonly [atTick: number, give: (match: Match, first: Ids, second: Ids) => void];
+
+  const mouth = ATTENDING_THE_DOME.markers.find((m) => m.id === 'mouth')!;
+  const down: Order = [
+    T(0, 20),
+    (match, first) => match.orderMoves(PLAYER, [...first], 1500, 3600, false),
+  ];
+  const up = (match: Match, ...watches: Ids[]): void => {
+    for (const id of watches.flat()) match.orderDepth(PLAYER, id, 600);
+  };
+  /** By attack-move and not silent, as the briefing and the row have it. */
+  const engage = (match: Match, y: number, ...watches: Ids[]): void => {
+    for (const id of watches.flat()) {
+      match.setSilentRunning(PLAYER, id, false);
+      match.orderAttackMove(PLAYER, id, 1500, y, false);
+    }
+  };
+  const gunsOf = (match: Match): number[] =>
+    hulls(match.world).filter(
+      (eid) =>
+        Owner.slot[eid] === 2 &&
+        [UnitKind.Cruiser, UnitKind.Corvette].includes(Unit.kind[eid] as UnitKind)
+    );
+
+  /** The tide on a list of orders, with what each row said of itself on every pass. */
+  function played(orders: readonly Order[], watching?: (match: Match) => void) {
+    const left = [...orders];
+    const said: { tick: number; id: string; gloss: string; status: ObjectiveStatus }[] = [];
+    let seats: number[] | undefined;
+    const run = runOut(ATTENDING_THE_DOME, (own, match) => {
+      const subs = own.units.filter((u) => u.kind === UnitKind.AbyssalSubmersible);
+      seats ??= [...subs].sort((a, b) => a.y - b.y).map(({ id }) => id);
+      const afloat = (ids: Ids): number[] => ids.filter((id) => subs.some((u) => u.id === id));
+      while (left[0] !== undefined && left[0][0] <= own.tick) {
+        left.shift()![1](match, afloat(seats.slice(0, 2)), afloat(seats.slice(2)));
+      }
+      for (const { id, gloss, status } of match.missionView?.objectives ?? []) {
+        said.push({ tick: own.tick, id, gloss: gloss ?? '', status });
+      }
+      watching?.(match);
+    });
+    const row = (id: string, atTick: number) =>
+      said.find((entry) => entry.id === id && entry.tick >= atTick);
+    return { ...run, row, left: run.losses[run.losses.length - 1]!.alive };
+  }
+
+  it('says where to be before each leg, and keeps all four of a picket that does it', () => {
+    const tide = played([down, [T(5), up]]);
+    const says = (atTick: number, line: RegExp): void =>
+      assert.match(tide.row('the-picket', atTick)!.gloss, line, `at ${atTick / SIM.TICK_HZ}s`);
+    says(T(0, 5), /at T\+02:30.* reach 900 m, silent or not: bring them down to the southern two/);
+    says(T(3), /^At T\+10:00 .*all four 600 m deep.* or attack-move at it together, not silent/);
+    says(
+      T(12),
+      /^Until T\+17:00 .* across: keep all four 600 m deep, or attack-move at it together/
+    );
+    says(
+      T(18),
+      /south of the mouth until the close: pass it 600 m deep all the way, since a move sent/
+    );
+    assert.match(tide.row('the-mouth', T(18))!.gloss, /in its ring or 600 m deep/);
+    assert.equal(tide.left, 4, 'nobody is lost by doing as the rows say');
+    assert.equal(tide.outcome, MissionOutcome.Complete);
+    // Both legs are called a full minute ahead (docs/campaign.md §10).
+    const calls = tide.lines.filter(({ text }) => text.startsWith('The convoy gives its'));
+    assert.deepEqual(
+      calls.map(({ tick, speaker }) => [Math.round(tick / SIM.TICK_HZ), speaker]),
+      [
+        [90, 'The stalls'],
+        [540, 'The stalls'],
+      ]
+    );
+  });
+
+  it('sinks the convoy with all four, and is told nothing more about it', () => {
+    let sunkAt = 0;
+    const during = new Set<string>();
+    const tide = played(
+      [
+        [
+          T(0, 20),
+          (match, first, second) =>
+            match.orderMoves(PLAYER, [...first, ...second], 1500, 3550, false),
+        ],
+        [T(6), (match, first, second) => engage(match, 1350, first, second)],
+        [
+          T(17, 5),
+          (match, first, second) =>
+            match.orderMoves(PLAYER, [...first, ...second], mouth.x, mouth.y, false),
+        ],
+      ],
+      (match) => {
+        if (sunkAt === 0 && gunsOf(match).length === 0) sunkAt = match.world.tick;
+        if (sunkAt > 0 || match.world.tick <= T(6)) return;
+        for (const row of match.missionView!.objectives) during.add(row.gloss ?? '');
+      }
+    );
+    assert.ok(sunkAt > T(6) && sunkAt < T(8), `the guns went at ${sunkAt / SIM.TICK_HZ}s`);
+    assert.ok(tide.left >= 3, `${tide.left} of four came through it`);
+    for (const line of during) assert.doesNotMatch(line, /bring them down/, 'in the middle of it');
+    assert.equal(tide.outcome, MissionOutcome.Complete);
+    for (const [id, atTick] of [
+      ['the-picket', sunkAt + ECHO_PASS],
+      ['the-picket', T(12)],
+      ['the-picket', T(18)],
+      ['the-mouth', T(18)],
+    ] as const) {
+      assert.equal(tide.row(id, atTick)!.gloss, objective(id).gloss, `${id} at ${atTick}`);
+    }
+    for (const line of [
+      /^The convoy gives its next leg/,
+      /^Yard to convoy/,
+      /^The yard can hear/,
+    ]) {
+      assert.ok(!tide.lines.some(({ text }) => line.test(text)), `${line} over a sunk convoy`);
+    }
+  });
+
+  it('leaves the convoy its guns on a tide with no order, so no row tells of a sinking', () => {
+    // types.ts, `states`: a reading that ends with a hull tells the player the moment it goes, so
+    // it may only name one that nothing but the player's own guns will sink.
+    let guns = 0;
+    played([], (match) => (guns = gunsOf(match).length));
+    assert.equal(guns, 3);
+  });
+
+  it('berths the flagship where §9 seats it, with no point of the ring under its gun', () => {
+    const away: Order = [
+      T(0, 20),
+      (match, first, second) => match.orderMoves(PLAYER, [...first, ...second], 600, 5300, false),
+    ];
+    const pickets: [string, Order[]][] = [
+      ['seated', []],
+      ['away to the south-west', [away]],
+      ['above', [down, [T(5), up]]],
+    ];
+    for (const [name, orders] of pickets) {
+      const match = new Match(missionMapById(ATTENDING_THE_DOME.mapId)!, {
+        mission: { ...ATTENDING_THE_DOME, overCall: undefined },
+        fauna: false,
+        seed: 3,
+      });
+      const left = [...orders];
+      let seats: number[] | undefined;
+      while (match.world.tick < T(18)) {
+        const own = match.update(STEP_MS)?.get(PLAYER);
+        if (own === undefined) continue;
+        const subs = own.units.filter((u) => u.kind === UnitKind.AbyssalSubmersible);
+        seats ??= [...subs].sort((a, b) => a.y - b.y).map(({ id }) => id);
+        while (left[0] !== undefined && left[0][0] <= own.tick) {
+          left.shift()![1](match, seats.slice(0, 2), seats.slice(2));
+        }
+      }
+      const flagship = gunsOf(match).find((eid) => Unit.kind[eid] === UnitKind.Cruiser)!;
+      const at = { x: Position.x[flagship]!, y: Position.y[flagship]! };
+      assert.ok(dist(at, BERTH) < 10, `${name}: it lies ${Math.round(dist(at, BERTH))} m off`);
+      const reach = dist(at, { x: mouth.x, y: mouth.y }) - mouth.radiusM;
+      assert.ok(reach > CRUISER.attackRangeM, `${name}: the ring is ${Math.round(reach)} m off`);
+    }
+  });
+
+  it('lets any number of the four be sent down into the ring, and shoots none of them', () => {
+    for (const n of [2, 4]) {
+      for (const [x, y] of [
+        [mouth.x, mouth.y],
+        [mouth.x, mouth.y + mouth.radiusM - 5],
+      ] as const) {
+        const tide = played([
+          down,
+          [T(5), up],
+          [
+            T(17, 30),
+            (match, first, second) =>
+              match.orderMoves(
+                PLAYER,
+                [...first, ...second].slice(0, n),
+                x,
+                y,
+                false,
+                FOOT.floorAt(x, y)
+              ),
+          ],
+        ]);
+        assert.equal(tide.left, 4, `${n} sent to ${x}, ${y}`);
+        assert.equal(tide.outcome, MissionOutcome.Complete, `${n} sent to ${x}, ${y}`);
+      }
+    }
+  });
+
+  it('asks for the mouth as the convoy leaves it, and not of a picket that is gone', () => {
+    const asked = objective('the-mouth');
+    const tide = played([down, [T(5), up]]);
+    const first = tide.row('the-mouth', 0)!.tick;
+    assert.ok(Math.abs(first - T(17)) <= ECHO_PASS, `it came at ${first / SIM.TICK_HZ}s`);
+    assert.ok(
+      tide.lines.some(({ tick, text }) => tick <= T(17, 1) && /whistle is in three/.test(text))
+    );
+    // One hull left: the row is there, and says it is past saving.
+    const alone = played([
+      down,
+      [T(5), up],
+      [
+        T(16, 30),
+        (_, one, two) => {
+          for (const id of [...one, ...two].slice(1)) Health.hp[id] = 0;
+        },
+      ],
+    ]);
+    const lost = alone.row('the-mouth', T(17))!;
+    assert.equal(lost.status, ObjectiveStatus.Failed);
+    assert.equal(lost.gloss, asked.requiresAlive!.gloss);
+  });
+
+  it('waits for the whistle while two are left to hold the mouth, and not after', () => {
+    // The count of three is broken for good, and the mouth can still be held, or left.
+    const sink = (ids: Ids): void => ids.forEach((id) => (Health.hp[id] = 0));
+    const two = played([down, [T(5), up], [T(6), (_, first) => sink(first)]]);
+    assert.equal(two.closedAtTick, T(20));
+    assert.equal(two.outcome, MissionOutcome.Partial);
+  });
+
+  it('reads a picket past saving a minute later, and no sound that has not begun', () => {
+    // Left in its seats the third is lost at 10:47, and the Call is not sounded until 13:00.
+    const tide = played([]);
+    const third = tide.losses.find(({ alive }) => alive === 1)!.tick;
+    assert.ok(third < T(11), `the third went at ${third / SIM.TICK_HZ}s`);
+    assert.ok(
+      Math.abs(tide.closedAtTick - third - T(1)) <= 2 * ECHO_PASS,
+      `read at ${tide.closedAtTick / SIM.TICK_HZ}s`
+    );
+    assert.equal(tide.outcome, MissionOutcome.Lost);
+    assert.match(tide.epilogue, /Entered: the yard's plant/);
+    assert.doesNotMatch(tide.epilogue, /the Call|The count is short/);
+    assert.ok(tide.lines.some(({ text }) => /two are not left\. The count is read/.test(text)));
+    // No order can change it any more, so no row gives one meanwhile.
+    assert.equal(tide.row('last-call', 0)!.gloss, ATTENDING_THE_DOME.overCall!.gloss);
+    assert.equal(tide.row('the-picket', third + ECHO_PASS)!.gloss, objective('the-picket').gloss);
   });
 });
 

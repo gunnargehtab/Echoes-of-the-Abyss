@@ -2691,13 +2691,24 @@ export class MissionRuntime {
    */
   private objectiveReadings(): string[] {
     const lines: string[] = [];
+    const coming = this.definition.parties.some((party) =>
+      (party.emitters ?? []).some((e) => e.reading !== undefined && this.hasNotBegun(e))
+    );
     for (const objective of this.definition.objectives) {
       if (objective.reading === undefined) continue;
+      const isMet = this.statuses.get(objective.id) === ObjectiveStatus.Met;
+      // A count of sounds that still had one coming is not short of it (#2618).
+      if (!isMet && objective.predicate.kind === 'attend' && coming) continue;
       const { met, unmet, metFired } = objective.reading;
       const kept = this.fired ? (metFired ?? met) : met;
-      lines.push(this.statuses.get(objective.id) === ObjectiveStatus.Met ? kept : unmet);
+      lines.push(isMet ? kept : unmet);
     }
     return lines;
+  }
+
+  /** A sound the day was read before (docs/mission-the-dome.md §8, #2618). */
+  private hasNotBegun({ fromTick = 0 }: MissionEmitter): boolean {
+    return (this.lastWorld?.tick ?? 0) < fromTick;
   }
 
   /**
@@ -2707,13 +2718,13 @@ export class MissionRuntime {
    * authors them, each of them the emitter's own `entered` or `gap`. Nothing
    * is templated and nothing is counted into a sentence: the close reads back
    * which arrivals were entered because the mission wrote both readings for
-   * each of them, and the run picks.
+   * each of them, and the run picks. One that had not begun was neither heard nor missed.
    */
   private transcript(): string[] {
     const lines: string[] = [];
     for (const party of this.definition.parties) {
       for (const emitter of party.emitters ?? []) {
-        if (emitter.reading === undefined) continue;
+        if (emitter.reading === undefined || this.hasNotBegun(emitter)) continue;
         lines.push(
           this.attendedTags.has(emitter.tag) ? emitter.reading.entered : emitter.reading.gap
         );
@@ -2999,6 +3010,11 @@ export class MissionRuntime {
     );
   }
 
+  /** A `survive` row with too few left: no hull comes back, and the row says so with its count. */
+  private isShortForGood({ predicate }: MissionObjective): boolean {
+    return predicate.kind === 'survive' && this.idsFor(predicate.role).size < predicate.count;
+  }
+
   /**
    * A day nothing can change any more, read a minute later and not at its end (types.ts,
    * `overCall`; #2600). One with every row met is the whole day it came for, and runs its length.
@@ -3012,7 +3028,8 @@ export class MissionRuntime {
     // One not shown yet is asked too, since it will be as lost when it is. A met row that is asked
     // again on every pass is not met for good.
     const standing = this.definition.objectives.some(
-      (o) => o.terminal === true && !open.includes(o) && isStanding(o.predicate)
+      (o) =>
+        o.terminal === true && !open.includes(o) && (isStanding(o.predicate) || o.standing === true)
     );
     const out = call.notWhile;
     const home = this.definition.regions.find((region) => region.id === out?.outside);
@@ -3024,7 +3041,7 @@ export class MissionRuntime {
       open.length > 0 &&
       !standing &&
       !coming &&
-      open.every((o) => this.cannotBeMet(world, own, o))
+      open.every((o) => this.cannotBeMet(world, own, o) || this.isShortForGood(o))
     ) {
       this.giveMinute(world, own, call, call);
     } else if (this.calling?.words === call && world.tick >= this.calling.readsAtTick) {
@@ -3170,6 +3187,16 @@ export class MissionRuntime {
     this.view = next;
   }
 
+  /** The hulls some reading waits on that are gone by now (types.ts, `states`, `whileAfloat`). */
+  private sunkTags(): ReadonlySet<MissionTag> {
+    const world = this.lastWorld;
+    if (world === null) return new Set();
+    const named = this.definition.objectives
+      .flatMap(({ states }) => states ?? [])
+      .flatMap(({ whileAfloat }) => whileAfloat ?? []);
+    return new Set(named.filter((tag) => this.eidOf(world, tag) === 0));
+  }
+
   /** All loaded carriers, or the one carrying a named lift — see `LoadedIds`. */
   private loadedFor(lift?: string | readonly string[]): ReadonlySet<number> {
     return carriersOf(this.loadedIds, this.loadedByLift, lift);
@@ -3195,6 +3222,7 @@ export class MissionRuntime {
       held: this.held,
       ears: this.ears,
       struck: this.struckIds,
+      sunk: this.sunkTags(),
       ...(this.calling === null ? {} : { calling: this.calling }),
       // Lifted by the close, whichever way it came. The room sends the view of the
       // deciding tick after the result, and re-sends it to a client that comes back

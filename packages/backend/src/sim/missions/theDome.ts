@@ -33,8 +33,8 @@
  *   is not a standing predicate and latches Met on the first pass it is true
  *   (`predicates.ts`, `isStanding`), so `the-mouth` is authored `standing`
  *   and read at 20:00 (§8, #1886). Latched, it would be met at 00:00 by the
- *   second watch sitting in its own seat, or at 19:00 by two hulls that then
- *   fled the pack. It is revealed at 19:00, with the stalls' beat.
+ *   second watch sitting in its own seat, or at 17:00 by two hulls that then
+ *   fled the pack. It is revealed at 17:00, as the stalls ask for it (#2618).
  *
  * And three authoring findings against the document, stated here rather than
  * discovered, in the manner `intake.ts` states its own:
@@ -44,12 +44,12 @@
  *    can be Met on the very pass `the-mouth` is revealed: `the-picket` is
  *    `survive` at three of four and is trivially true from tick zero, and
  *    `the-mouth` reads Met the moment the second watch is found in its own seat
- *    at 19:00 — which is exactly where §11 seats `watch-three` and
- *    `watch-four`, inside the region's north half. Without the flag
- *    `deriveObjectives` resolves at T(19) and the mission closes a minute
- *    early, taking the pack's last sixty seconds, Korrin's line and the
- *    document's own "the close at 20:00 is not a conclusion" with it. The flag
- *    is authored; §13's row is the thing that is wrong.
+ *    at 17:00 — which is exactly where §11 seats `watch-three` and
+ *    `watch-four`. Without the flag `deriveObjectives` resolves at T(17) and the
+ *    mission closes three minutes early, taking the yard's two voices, the
+ *    pack, Korrin's line and the document's own "the close at 20:00 is not a
+ *    conclusion" with it. The flag is authored; §13's row is the thing that is
+ *    wrong.
  * 2. **The basin does not hold 2,300 m, and the document's own §13 is why.**
  *    §7 puts the Sounder at (2000, 5875) at 2,300 m and prices the dome's 35
  *    at 625 m off it; §13 asks for Intake's idiom — `driveTo` at its own spawn
@@ -120,6 +120,23 @@ const CALL = 4;
 
 /** §3, §11 — the two standing watches, across the trench at 1,600 m. */
 const WATCH_DEPTH_M = 1600;
+/** §5 — the convoy's three guns. The barge carries none, and nobody waits out of its reach. */
+const GUNS = ['flagship', 'corvette-1', 'corvette-2'] as const;
+/** §12 — what the picket's row says ahead of the convoy's second leg, with all four and with fewer. */
+const COMES_ON = {
+  when: { kind: 'survive', role: 'watch', count: 4 },
+  whileAfloat: GUNS,
+  text: 'The second watch is seated where the convoy will stand next. It may engage, or the water may be yielded.',
+  gloss:
+    "At T+10:00 the convoy comes on south: by then have all four 600 m deep, out of its guns' reach, or attack-move at it together, not silent.",
+} as const;
+const COMES_ON_FOR_FEWER = {
+  when: { kind: 'survive', role: 'watch', count: 1 },
+  whileAfloat: GUNS,
+  text: 'The second watch is seated where the convoy will stand next. The water may be yielded.',
+  gloss:
+    "At T+10:00 the convoy comes on south: by then have every Submersible 600 m deep, out of its guns' reach.",
+} as const;
 /** §11 — the array and the dome on the last bench, over a 2,400 m floor. */
 const FOOT_DEPTH_M = 2300;
 /** §4, §11 — the Call stands in the Fan, 350 m above the array that is under it. */
@@ -277,30 +294,41 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
   silenceRole: 'watch',
   /** §4 — thirty seconds, so one exchange cannot black out the rest of the tide. */
   debtCapS: 30,
+  /** §12 — under its clock: the picket's own row is saying where to be next (#2618). */
+  debtNote:
+    "A Submersible went over SIG 30, so the dome's ears are withdrawn until the debt pays itself off.",
   /** §3 — nothing here is freight. */
   escortRadiusM: 0,
 
   /**
-   * §11 — one mission region. The map paints eleven; this is the only one a
-   * predicate or a marker addresses, and its geometry is the whole objective:
-   * a hull at (1500, 3550) is 950 m from the berth and outside a Cruiser's
-   * gun, and one on the southern edge is 500 m from it and inside.
+   * §11 — two mission regions. The mouth's geometry is the whole objective: a
+   * hull at (1500, 3550) is 950 m from the berth and outside a Cruiser's gun,
+   * and one on the southern edge is 500 m from it and inside. The other is where
+   * the convoy stands until 10:00, and only the picket's own row reads it.
    */
   regions: [
     {
       id: 'the-mouth',
       x: 1250,
-      y: 3500,
+      y: 3250,
       widthM: 500,
-      heightM: 500,
-      note: "The mouth — the trench's last half-kilometre above the yard. The count is taken in the north half or it is taken under fire",
+      heightM: 750,
+      note: "The mouth — the trench's last three quarters of a kilometre above the yard. The count is taken on its north lip, or from 600 m deep, or it is taken under fire",
+    },
+    {
+      id: 'the-northern-halts',
+      x: 1250,
+      y: 750,
+      widthM: 500,
+      heightM: 2250,
+      note: 'The trench down to y 3,000 — the first watch is seated in it, and every halt the convoy makes before 10:00 has a gun on most of it',
     },
   ],
 
   /**
-   * One marker, shipped only while `the-mouth` is revealed — so the mouth is
-   * pointed at for the last minute and never before, which is Intake's
-   * arrangement and the same withholding.
+   * One marker, shipped only while `the-mouth` is revealed: three minutes, from
+   * the convoy's leaving it. The ring is the north lip (§11), and wherever in it
+   * the four are sent, the flagship at its berth reaches none of them (#2618).
    */
   markers: [
     {
@@ -308,7 +336,7 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       label: 'The mouth. The trench is closed while the inquiry is open.',
       name: 'The mouth',
       x: 1500,
-      y: 3625,
+      y: 3375,
       radiusM: 125,
     },
   ],
@@ -535,11 +563,26 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       initial: ObjectiveStatus.Pending,
       terminal: true,
       markerId: 'mouth',
-      // §9 — revealed with the stalls' beat at 19:00.
-      revealAtTick: T(19),
+      // §9 — revealed as the convoy leaves it, with the stalls' beat (#2618).
+      revealAtTick: T(17),
+      states: [
+        {
+          when: { kind: 'survive', role: 'watch', count: 2 },
+          whileAfloat: GUNS,
+          text: 'The mouth is attended at the whistle, from its north lip.',
+          gloss:
+            "Have 2 of your Submersibles inside the mouth at T+20:00, in its ring or 600 m deep: the convoy's guns reach the rest of it.",
+        },
+      ],
+      statesWhileOpen: true,
+      requiresAlive: {
+        minimums: [{ role: 'watch', count: 2 }],
+        text: 'The mouth cannot be attended. A watch is two hulls, and two are not left.',
+        gloss: 'Fewer than 2 Submersibles are left, so the mouth cannot be attended.',
+      },
       // §8 — read at the whistle and not latched. `extract` is not a standing
       // predicate, so latched it would be met by two hulls that stood in the
-      // mouth at 19:00 and fled the pack before 20:00, and the close would
+      // mouth at 17:00 and fled the pack before 20:00, and the close would
       // read "attended at the whistle" over an empty mouth (#1886).
       standing: true,
       predicate: { kind: 'extract', role: 'watch', region: 'the-mouth', count: 2 },
@@ -548,10 +591,47 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       id: 'the-picket',
       text: 'Three of four attend. The Undermarshalcy does not round up.',
       gloss: 'Keep at least 3 of your 4 Submersibles afloat.',
-      debtGloss:
-        "A Submersible went over SIG 30, so the dome's ears are withdrawn until the debt pays itself off.",
-      // §12 — the second reading of the same rule, while the ledger stands.
-      debtText: 'The picket owes the stalls a silence.',
+      // §12 — by the hour, what the convoy's guns reach and the way out of it (#2618). Latest
+      // first: the first that holds is read.
+      states: [
+        {
+          when: { kind: 'survive', role: 'watch', count: 1 },
+          fromTick: T(17),
+          whileAfloat: GUNS,
+          text: "The convoy lies in the yard, and the yard is not the inquiry's.",
+          gloss:
+            'The convoy lies south of the mouth until the close: pass it 600 m deep all the way, since a move sent to the seabed goes down through its guns.',
+        },
+        {
+          when: { kind: 'survive', role: 'watch', count: 4 },
+          fromTick: T(10),
+          whileAfloat: GUNS,
+          text: 'The convoy stands in the trench. It may be engaged there, or the water above it may be attended.',
+          gloss:
+            "Until T+17:00 the convoy's guns reach 900 m, up as well as across: keep all four 600 m deep, or attack-move at it together, not silent.",
+        },
+        {
+          when: { kind: 'survive', role: 'watch', count: 1 },
+          fromTick: T(10),
+          whileAfloat: GUNS,
+          text: 'The convoy stands in the trench. It does not stand above it.',
+          gloss:
+            "Until T+17:00 the convoy's guns reach 900 m from where it stands, up as well as across: keep every Submersible 600 m deep.",
+        },
+        // Whoever is up there by now has gone to the convoy, and is not to be called off it.
+        { ...COMES_ON, fromTick: T(3) },
+        { ...COMES_ON_FOR_FEWER, fromTick: T(3) },
+        {
+          when: { kind: 'extract', role: 'watch', region: 'the-northern-halts', count: 1 },
+          whileAfloat: GUNS,
+          text: 'The first watch is seated where the convoy will stand. It is not required to remain there.',
+          gloss:
+            'The convoy stops where your northern Submersibles stand at T+02:30, and its guns reach 900 m, silent or not: bring them down to the southern two.',
+        },
+        COMES_ON,
+        COMES_ON_FOR_FEWER,
+      ],
+      statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // §8 — `survive` and therefore standing, re-derived every tick: it reads
@@ -616,6 +696,15 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
     note: 'What its instruments hear, its ledgers keep — and a picket that stands in a gate is closed on as well as written down',
   },
 
+  /** §8 — a picket that can attend nothing and muster nobody is read a minute later (#2618). */
+  overCall: {
+    graceTicks: T(1),
+    speaker: 'The stalls',
+    line: 'A watch is two hulls, and two are not left. The count is read in one minute, as it stands.',
+    text: 'A watch is two hulls, and two are not left.',
+    gloss: 'No order can change the result any more: the count is read when this clock ends.',
+  },
+
   /**
    * §9's beat table, in its order. Twenty minutes, closing at the whistle and
    * **not** as a conclusion: the trench is still closed and the plant still
@@ -640,7 +729,7 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       atTick: 0,
       kind: 'say',
       speaker: 'Undermarshal Setha Korrin',
-      text: 'Four hulls stand the two watches. They are seated where the watches have always been seated, and they are not required to move. Six of the cohort are at the foot, under the dome, and are not the picket. Three of four attend. The Undermarshalcy does not round up.',
+      text: 'Four hulls stand the two watches. They are seated where the watches have always been seated, and they are not required to move, or to remain. The convoy’s guns reach nine hundred metres, in depth as in distance, and they do not wait to hear what they reach. Six of the cohort are at the foot, under the dome, and are not the picket. Three of four attend. The Undermarshalcy does not round up.',
       note: 'The assignment, from §12. The whole of it is the briefing; these are the sentences that seat the picket',
     },
 
@@ -678,6 +767,15 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       note: 'What deep basins hold. The loudest silence on the map, and the answer to a ping the mission never once asks for',
     },
 
+    // 01:30 — the convoy's descent, a minute ahead of it and off its own channel
+    // (§9, #2618). Until then the first warning of a gun was the gun.
+    {
+      atTick: T(1, 30),
+      kind: 'say',
+      speaker: 'The stalls',
+      text: 'The convoy gives its descent on its own channel, one minute from now. It will stand where the first watch is seated.',
+      note: 'Sixty seconds, as Attendance called every arrival',
+    },
     // 01:30 — Vail, on the concern's open channel, heard down the trench
     // because the picket hears everything (§12). *Baffle*'s line, from the
     // other side of it.
@@ -753,6 +851,16 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       y: 1950,
       depthM: 1650,
       note: '',
+    },
+
+    // 09:00 — and its second leg, a minute ahead (§9, #2618).
+    {
+      atTick: T(9),
+      kind: 'say',
+      speaker: 'The stalls',
+      text: "The convoy gives its next leg on its own channel, one minute from now. It will stand within a gun's reach of the second watch's seat.",
+      note: 'Said of a gun, so not once all three are sunk',
+      whileAfloat: GUNS,
     },
 
     // 10:00 — the second leg, tracked the whole way.
@@ -881,16 +989,25 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       depthM: 1650,
       note: "The berth, and the yard's floor at 1,650 m is the one place in the mission where a hull is seated on the bottom rather than over it — `terrain.admits` is inclusive at the floor",
     },
-    { atTick: T(17), kind: 'move', tag: 'corvette-1', x: 1400, y: 4450, depthM: 1650, note: '' },
-    { atTick: T(17), kind: 'move', tag: 'corvette-2', x: 1600, y: 4450, depthM: 1650, note: '' },
+    // The escorts are in first, and two hundred metres apart they stopped the flagship between them
+    // at y 4,415, with its gun on the lip (§5, #2618).
+    { atTick: T(17), kind: 'move', tag: 'corvette-1', x: 1350, y: 4450, depthM: 1650, note: '' },
+    { atTick: T(17), kind: 'move', tag: 'corvette-2', x: 1650, y: 4450, depthM: 1650, note: '' },
     {
       atTick: T(17),
       kind: 'move',
       tag: 'plant-barge',
       x: 1500,
-      y: 4550,
+      y: 4650,
       depthM: 1650,
-      note: 'The barge closes to the berth (§5)',
+      note: 'A hundred and fifty astern, as on every other leg (§5)',
+    },
+    {
+      atTick: T(17),
+      kind: 'say',
+      speaker: 'The stalls',
+      text: 'The mouth is attended at the whistle, and the whistle is in three minutes.',
+      note: '`the-mouth` and its marker appear with this line',
     },
 
     // 17:30 — the concern prices its own noise as the plan working, and the
@@ -902,7 +1019,8 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       speaker: 'Yardmaster Brann Holt, on the yard channel',
       voice: 'concern',
       text: 'Yard to convoy: we can hear you. We have been able to hear you for ten minutes. Nobody down here is calling that a defect in the plan.',
-      note: '',
+      note: 'Said to a convoy, so to one hull of it at the least (#2618)',
+      whileAfloat: [...GUNS, 'plant-barge'],
     },
     {
       atTick: T(17, 30),
@@ -910,6 +1028,7 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       speaker: 'Mara Tessen, 4th Trench Cohort, from the freight galleries',
       text: 'The yard can hear us. It has always been able to. Nobody down here calls that a defect either.',
       note: 'Born at 2,900 m, in the galleries cut into the fan’s east wall (habitats.md §6)',
+      whileAfloat: [...GUNS, 'plant-barge'],
     },
 
     // 18:30 — the pack. *Baffle*'s three beats, inherited whole: driven up the
@@ -961,7 +1080,7 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       kind: 'say',
       speaker: 'The stalls',
       text: 'The count is taken at the whistle. The mouth is attended from its north lip, and the plant is entered as it is.',
-      note: 'Said once. `the-mouth` and its marker appear with this line',
+      note: 'The last minute',
     },
 
     // 20:00 — the whistle. Korrin reads the count, and then says one sentence

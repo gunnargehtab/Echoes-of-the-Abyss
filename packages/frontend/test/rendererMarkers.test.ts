@@ -335,6 +335,32 @@ describe("a mission's named markers on the chart (#1611)", () => {
     assert.deepEqual(await drawn(undefined, Met), []);
   });
 
+  it('rings the place of a count taken at the close until then, however it stands (#2618)', async () => {
+    // §10.5: The Dome's mouth reads OPEN at two of two for three minutes, and its ring is where the
+    // two are to be when it is read.
+    const drawn = async (status: ObjectiveStatus) => {
+      const { world, names } = await charted((at) =>
+        view({
+          objectives: [
+            {
+              id: 'the-mouth',
+              text: 'The mouth is attended.',
+              form: ObjectiveForm.Close,
+              status,
+              markerId: 'arch',
+            },
+          ],
+          markers: [ARCH(at)],
+        })
+      );
+      world.teardown();
+      return names;
+    };
+    assert.deepEqual(await drawn(ObjectiveStatus.Pending), ['The arch']);
+    assert.deepEqual(await drawn(ObjectiveStatus.Met), ['The arch']);
+    assert.deepEqual(await drawn(ObjectiveStatus.Failed), []);
+  });
+
   // #1594: a loaded tender wears its escort radius, cyan while an escort is
   // inside it and magenta while the hold keeps it for want of one.
   async function eared(held: boolean) {

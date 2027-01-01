@@ -1665,6 +1665,15 @@ describe('the objectives', () => {
             `${mission.id}: "${objective.id}" has a blank reading`
           );
           check(state.when, `a reading of "${objective.id}"`);
+          // One that ends with a hull names somebody else's, in the water from the start. What is
+          // lost with the player's own is `requiresAlive`'s to say (#2618).
+          for (const tag of [state.whileAfloat ?? []].flat()) {
+            const party = mission.parties.find(({ units }) => units.some((u) => u.tag === tag));
+            assert.ok(
+              party !== undefined && party.slot !== mission.playerSlot,
+              `${mission.id}: "${objective.id}" reads until "${tag}" is gone`
+            );
+          }
         }
         if (objective.wornOut !== undefined) {
           check({ kind: 'worn', ...objective.wornOut }, `"${objective.id}", worn out,`);
@@ -1845,8 +1854,9 @@ describe('the objectives', () => {
       );
       assert.equal(mission.lastCall, undefined, `${mission.id}: two rules for one early reading`);
       assert.ok(mission.overCall.graceTicks >= 60 * SIM.TICK_HZ, `${mission.id}: no minute given`);
-      for (const { id, terminal, requiresAlive } of mission.objectives) {
-        if (terminal !== true) continue;
+      for (const { id, terminal, requiresAlive, predicate } of mission.objectives) {
+        // A muster says it with its own count: no hull comes back (docs/mission-the-dome.md §8).
+        if (terminal !== true || predicate.kind === 'survive') continue;
         assert.ok(requiresAlive !== undefined, `${mission.id}: "${id}" can never say it is lost`);
       }
     }

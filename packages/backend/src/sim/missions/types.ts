@@ -1103,11 +1103,19 @@ export interface MissionObjective {
      * station, then the next, then the yard (docs/mission-baffle.md §11).
      */
     viaMarkerId?: string;
+    /**
+     * Only while this hull is afloat, or one of these: *its guns reach 900 m*, over a sunk convoy
+     * (docs/mission-the-dome.md §12, #2618). A beat's field, on its terms. The reading goes the
+     * moment the last of them does, and so tells the player: it is for a hull that only their own
+     * guns will sink.
+     */
+    whileAfloat?: MissionTag | readonly MissionTag[];
   }[];
   /**
-   * Its `states` say what to do next, and so nothing once the row is settled or the mission read:
-   * the row's own reading is back with `MET`, and on the result. Omitted, they say how things stand
-   * now, whatever the status.
+   * Its `states` say what to do next, and so nothing once the row is settled, once no order can
+   * change the day (`overCall`) or once the mission is read: the row's own reading is back with
+   * `MET`, in that last minute and on the result. Omitted, they say how things stand now, whatever
+   * the status.
    */
   statesWhileOpen?: true;
   /**
@@ -1738,7 +1746,8 @@ export interface MissionDefinition extends MissionHeader {
   /**
    * The plain line under `silence owed`, for a mission with no row about its ceiling: what the
    * debt has taken, and how it is paid (docs/ui-ux.md §10.5, #2612). One whose row is the order
-   * says it there, in `debtGloss`. Attendance's first row is met by the time anybody owes.
+   * says it there, in `debtGloss`. Attendance's first row is met by the time anybody owes, and The
+   * Dome's is saying where to be next (#2618).
    */
   debtNote?: string;
   /**
@@ -1804,8 +1813,8 @@ export interface MissionDefinition extends MissionHeader {
   /**
    * The minute before a mission that runs its length is read early, because nothing the player
    * does can change its result (docs/mission-deep-furrow.md §8, #2600): each row it counts is met
-   * for good or has lost the hulls it needs (`requiresAlive`), one not yet shown included, and not
-   * every one is met. Omitted runs on.
+   * for good or has lost the hulls it needs (`requiresAlive`, or a `survive` short of its own
+   * count), one not yet shown included, and not every one is met. Omitted runs on.
    */
   overCall?: MissionLastCallWords & {
     graceTicks: number;
