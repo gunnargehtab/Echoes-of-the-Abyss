@@ -870,14 +870,20 @@ export const SEEDING_THIN_WATER_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Bring at least 6 of your 10 Harvesters to the Holdfast Gate; each moves only with a Corvette within 450 m.',
+        'Bring at least 6 of 10 Harvesters by the south road, clear of the guns on the closed line, to the Holdfast Gate; each moves only within 450 m of a Corvette.',
     },
     {
-      gloss: 'Get at least 1 Harvester across the corridor, the closed line, to the Holdfast Gate.',
+      gloss:
+        'Get at least 1 Harvester to the Holdfast Gate, over the closed line at its west end, where the corridor is ringed.',
     },
-    { gloss: 'All 10 Harvesters at the Holdfast Gate.', weight: ObjectiveWeight.Optional },
     {
-      gloss: 'Keep both Corvettes afloat.',
+      gloss:
+        'All 10 Harvesters at the Holdfast Gate: with 6 in, the count still waits for any that can come.',
+      weight: ObjectiveWeight.Optional,
+    },
+    {
+      gloss:
+        'Keep both Corvettes afloat: 1 leads the column and 1 closes it, and no Harvester moves without one.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },

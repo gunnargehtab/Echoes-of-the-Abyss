@@ -157,6 +157,11 @@ its hull, and the ring of a selected tender is the heavier line (#2476). So the 
 together when it is sent as one, and the hulls say which tenders the escorts have left behind
 when they turn to face the corridor.
 
+**One escort starts at the column's head and one at its tail** (#2591), and between them all ten
+tenders have ears at the load-out. Both used to start at the head. The two rearmost tenders could
+not move from the first second, and whoever sent the column round by several legs lost the tail of
+it again at each one, because the escorts arrive first and go on.
+
 That single rule produces the mission's four decisions, none of which is scripted:
 
 1. **How far forward to put the escorts.** Forward buys the column bearing-quality
@@ -338,17 +343,37 @@ where this one asks them to give up a *hull with people in it*, and rule 4's fir
 should ask the harder question, because the other two rule-4 missions will inherit whichever
 one it asks.
 
-**Terminal at six, and the outcome ladder falls out.** `MissionOutcome.Partial` already carries
+**Six is the column, and the outcome ladder falls out.** `MissionOutcome.Partial` already carries
 the rung this mission needs — "Some of it. Not a failure — a result, and the mission says so
 out loud" — so no new predicate and no new outcome is required, and this document reports that
 it agrees with the format rather than asking it to move.
+
+### When the count is read
+
+**As soon as nobody else can come, and at 14:00 at the latest** (#2591). It was read on the sixth
+tender, with four still sailing. Nobody could bring in all ten, the decision this section is about
+was taken away at the moment it was first worth anything, and Marr mourned people who were a few
+hundred metres off.
+
+- **Every tender still in the count is at the gate.** It is read at once.
+- **Six are in, and the rest cannot move:** each is held for want of ears and no escort is under way.
+  Marr says so (§12), a row with a clock says so, and it is read a minute later. An escort sent back
+  stops the clock. So whoever goes back has the time, and whoever will not is not kept waiting.
+- **Six are not in, and nobody else can come:** no escort is left, or no tender is left outside. Marr
+  says so, and it is read a minute later on whatever is at the gate. Both escorts lost used to leave
+  held hulls, rows that read `OPEN`, and twelve minutes of nothing.
+- **Past the closure** it is read at 14:00, as below.
+
+Hulls sent to the gate together come to rest in a crowd, and one of them counts where it was sent
+([ui-ux.md](ui-ux.md) §10.5, #2595).
 
 ### Results
 
 | Result | Condition | Marr's reading |
 | --- | --- | --- |
 | **The column is home** | Six tenders at the gate, exactly | "Six was the number and six is what you brought us. We're going to say the count out loud tonight, all of it, the ones who came back and the ones who didn't, because a plateau that only reads the good half of a count has started owning things." |
-| **The column is home** | More than six | "Six was the number and you brought us more than the number. We're going to say the count out loud tonight, all of it, the ones who came back and the ones who didn't, because a plateau that only reads the good half of a count has started owning things." |
+| **The column is home** | Seven to nine | "Six was the number and you brought us more than the number. We're going to say the count out loud tonight, all of it, the ones who came back and the ones who didn't, because a plateau that only reads the good half of a count has started owning things." |
+| **The column is home** | All ten | "Six was the number and you brought us all ten. We're going to say the count out loud tonight anyway, every name in it, because a plateau that only says its numbers when they hurt has started owning things." |
 | **Some of the column** | One to five | "Fewer than we agreed. We agreed the number in daylight so that nobody had to be the one who said it out here, and it still fell to somebody, and we're sorry it was you. This is a result. We're not going to let anybody call it a failure and we're not going to let anybody call it enough." |
 | **Nothing came back** | No tender at the gate | "The count is nobody. We're not turning that tonight. We'd like somebody to sit with the names until morning and then we'll begin." |
 
@@ -379,9 +404,10 @@ earned, in the arrangement [mission-shift-change.md](mission-shift-change.md) §
   counted. The rest of the count is a list of names and the list is read at the tide, not
   here."
 - **The escorts** — `{ kind: 'survive'; role: 'escort'; count: 2 }`, and the unmet reading is
-  the one the campaign is actually about: "We grew two hulls that could shoot and we spent them
-  both in eleven minutes buying a crossing. Sefa is going to say what that means and she's going
-  to be right, and we would like a night before she says it."
+  the one the campaign is actually about: "We grew two hulls that could shoot and we didn't bring
+  both of them home. Sefa is going to say what that means and she's going to be right, and we would
+  like a night before she says it." (It read *we spent them both in eleven minutes buying a crossing*
+  until #2591, over one lost as over two, and over two lost in the first minute with nobody across.)
 
 The watch is in no objective at all. Two Light Scouts sent east to be heard is a legitimate and
 unhinted solution (§4), and the mission declines to grade it in either direction.
@@ -420,8 +446,9 @@ decision taken four more times.
 | Time | Beat |
 | --- | --- |
 | 00:00 | The load-out at the Kell face, last kelp, the bloom aboard. The spur already sounding, seven housings east to west. Marr speaks the briefing from home and agrees the number (§12) |
-| 01:30 | **Idris Kell reads the count: ten hulls, sixty-eight aboard.** The only time the number is said before the close, and it is said as a fact about people, not as a target |
-| 02:30 | **The column clears the last kelp.** The watch says what that means, once, in one sentence, and the player's own exposure readout says it again in a number ([systems-echo.md](systems-echo.md) §9) |
+| 00:10 | **The watch says how far the frame's guns reach, and that there is a road round them.** Posted with the closure, like everything the concern does. Until #2591 nothing said so, and a straight click on either ring took the column under the frame: first hull lost at 00:57 |
+| 00:30 | **Idris Kell reads the count: ten hulls, sixty-eight aboard.** The only time the number is said before the close, and it is said as a fact about people, not as a target. Before any hull can be lost, because it is a fact |
+| *(as the first tender leaves it)* | **The column clears the last kelp.** The watch says what that means, once, in one sentence, and the player's own exposure readout says it again in a number ([systems-echo.md](systems-echo.md) §9) |
 | 04:00 | **The works order.** The corridor arrives as noise — the tension frame, the escort standing off it at 60-plus, four minutes of Klaxon telegraph in front of anything at all |
 | *(fired by exposure, not the clock)* | **The challenge.** Rell asks a bearing for an asset number. The condition is the column standing at Tier 2 in the corridor's ears — the player's own exposure tally, not a trigger volume (§13) |
 | 06:30 | **The first pass.** Two Corvettes commit. The escorts answer, and ten tenders stop moving, because that is what the escort hold does (§4). The lesson lands here and it lands as a UI event, not as a line of dialogue |
@@ -446,7 +473,7 @@ an action with a cost, that the cost is paid in the thing you are leaving with, 
 faction which loses every fight it did not choose has to be *good at this* or it has nothing.
 
 It lands in four places across §9: the escort hold discovered at 06:30, the order of march
-priced from 01:30 onward, the wrong button available and useless the whole way (§3), and the
+priced from 00:30 onward, the wrong button available and useless the whole way (§3), and the
 crossing itself, where the system is load-bearing.
 
 **And it teaches the last mission again, backwards.** Tend's dividend is spent here in three
@@ -489,8 +516,16 @@ everywhere in the Rift.
 | The Holdfast Gate | 250, 0, 1000, 250 | Kelp Forest | 260 | **The extraction region.** The count is taken here |
 
 One spawn, at the Kell face: 4375, 2125. No nodule fields, no crystal, nothing to build, no
-hazard sites — the load is already aboard and the weather is other people. Two markers: the
-gate, and the crossing.
+hazard sites — the load is already aboard and the weather is other people. Three markers: the
+gate, the crossing, and the south road.
+
+**The south road goes round the frame's guns** (#2591). A turret reaches 700 m and the two stand at
+1850 and 2150, 1500, so anything that runs west along the corridor, or straight for the gate, passes
+under both. The road's ring is at 1150, 2400, on the bare shoulder south-west of them. A straight
+run to it keeps the column 800 m off the frame, and from there the corridor's west end and the gate
+are a straight run each. It is the longer way, and the vent field lies under part of it. The ring is
+small, 150 m, because a click at its near edge already costs a scout. The crossing's ring is 300 m
+about 750, 1250, and was 500 m: its east side was within the frame's reach.
 
 The regions are painted in the order the table reads, per [maps.md](maps.md)'s "How a map is
 written", and every rectangle lands on the 250 m cell grid and paints exactly the metres it
@@ -500,8 +535,8 @@ housings are authored emitters with staggered end-ticks (§7, §13).
 **The Kell Shoulder is a mission map and is not in the public catalogue.** One seat, not
 balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
-**Named on the chart** (#1617). *The Holdfast Gate* and *The corridor* are printed with their
-markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The crossing's line
+**Named on the chart** (#1617). *The Holdfast Gate*, *The corridor* and *The south road* are printed
+with their markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The crossing's line
 says the short way home crosses the corridor, so its name is the corridor it crosses. The crossing's
 row counts at the gate, so the gate is its own marker and the corridor the place on its way.
 Until #1971 the row sent the camera to the corridor, the one ring a hull is never counted in. The
@@ -581,6 +616,15 @@ which is the point:
   (It read *The escorts are yours to spend* until #1883, beside a row met only if both survive.)
 - *That's the third one gone quiet. Somebody's walking west along the pipe.*
 
+And when the ask can no longer be met as it was made (#2591):
+
+- *Six was the column, and it won't be six now.*
+- *Nobody crosses it now.*
+- *It won't be ten. We'd like everybody who can still come.*
+
+A row of its own stands while a minute is being given (§8): *That's the column. We'll give the rest of
+you a minute*, or *Nobody else is coming in. We'll read the count.*
+
 The fourth line is the hardest sentence in the document and it is the one that makes this
 briefing work. It is not an order to sacrifice the escorts and it is not permission — it is the
 Commune saying what is true about a resource and declining to tell anyone what to do with it,
@@ -588,12 +632,18 @@ which is the register doing its job at the moment it is most inconvenient.
 
 ### The voices on the water
 
-**Bloomwright Idris Kell, reading the count — 01:30**
+**The watch, at the load-out — 00:10**
+
+> Two turrets on that frame, and their reach is posted with them, seven hundred metres. They post
+> everything. We'd go round by the south road, outside of that, and cross at the corridor's west
+> end. It's longer. That's all that's wrong with it.
+
+**Bloomwright Idris Kell, reading the count — 00:30**
 
 > Ten hulls. Sixty-eight aboard, and I've got them by household, not by berth, so if anybody
 > asks you later how many that is you say sixty-eight and you don't round it.
 
-**The watch, clearing the last kelp — 02:30**
+**The watch, as the first tender clears the last kelp**
 
 > That's the last of the green. You'll want to know that the number on your hull just went up
 > without you doing anything. It didn't. The water did.
@@ -613,6 +663,18 @@ which is the register doing its job at the moment it is most inconvenient.
 
 > The corridor is closed and the order is discharged. Whatever entered it is a matter for the
 > registry now, and the registry is patient.
+
+**Tidespeaker Ysolde Marr, a minute before an early count** (§8, #2591)
+
+With six in, and the rest unable to move:
+
+> That's the column. We could read the count now, and there's still some of you out there that can't
+> move on your own. We'll give it a minute. If a Corvette goes back for them, we'll wait for it.
+
+With fewer, and nobody left who can come:
+
+> Nobody else is coming in. We'll give it a minute, because somebody always asks for one, and then
+> we'll read the count.
 
 **Bloomwright Sefa Anholt, at the count — 14:00**
 
@@ -642,10 +704,15 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `column` | Bring at least 6 of your 10 Harvesters to the Holdfast Gate; each moves only with a Corvette within 450 m. |
-| `crossing` | Get at least 1 Harvester across the corridor, the closed line, to the Holdfast Gate. |
-| `all-ten` | All 10 Harvesters at the Holdfast Gate. |
-| `escorts` | Keep both Corvettes afloat. |
+| `column` | Bring at least 6 of 10 Harvesters by the south road, clear of the guns on the closed line, to the Holdfast Gate; each moves only within 450 m of a Corvette. |
+| `column`, once six cannot come | Fewer than 6 Harvesters can still come: too few are left, or no Corvette is left to move them. |
+| `crossing` | Get at least 1 Harvester to the Holdfast Gate, over the closed line at its west end, where the corridor is ringed. |
+| `crossing`, once nobody can | No Harvester can cross now: none is left, or no Corvette is left to move one. |
+| `all-ten` | All 10 Harvesters at the Holdfast Gate: with 6 in, the count still waits for any that can come. |
+| `all-ten`, once one is lost | Not all 10 Harvesters can come now; each one that still comes to the Holdfast Gate counts. |
+| `escorts` | Keep both Corvettes afloat: 1 leads the column and 1 closes it, and no Harvester moves without one. |
+| the last call, with six in | Send a Corvette back within 450 m of the Harvesters still out, or the count is read when this clock ends. |
+| the last call, with fewer | No Harvester still out can reach the Holdfast Gate: the count is read when this clock ends. |
 
 ---
 
@@ -661,9 +728,10 @@ campaigns" row carries where the queue stands now.
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190). `extract` carries the count; `survive` carries the escorts; `creature`, `say`, `objective`, `move` and `resolve` cover §9's schedule |
 | **The escort hold** — a tender that moves only while an escort is near | **Built** — `MissionDefinition.escortRadiusM`, authored for Sorrowgate's deaf freight and priced again in [mission-asset-recovery.md](mission-asset-recovery.md) §3. This mission asks nothing new of it and hangs its whole teaching load on it (§4) |
-| **`souls`, authored per hull and read at the close** | **Built** — the field and its comment ("read out at the close. 'Nine are out.'") predate this mission by three documents. §8 is the first document to make the close's arithmetic depend on which hulls carried whom. The close itself said no number until #2471: 31 people and 50 read alike. `MissionDefinition.headcount` is the count and the sentence it is said in, and this mission is the only one that authors it |
+| **`souls`, authored per hull and read at the close** | **Built** — the field and its comment ("read out at the close. 'Nine are out.'") predate this mission by three documents. §8 is the first document to make the close's arithmetic depend on which hulls carried whom. The close itself said no number until #2471: 31 people and 50 read alike. `MissionDefinition.headcount` is the count and the sentence it is said in, and this mission is the only one that authors it. All ten home have a reading of their own since #2591, because the shared one mourns whoever did not come back |
 | **The pump housings** — a countdown made of sounds stopping | **Built** — `MissionEmitter` with `untilTick`, the window [mission-attendance.md](mission-attendance.md) §13 asked for, used here for seven emitters with staggered ends rather than for one arrival. The sixty-second telegraph is an emitter going quiet, which is [campaign.md](campaign.md) §10 satisfied without a new mechanism |
 | **The challenge, fired by being heard** | **Built and authored** — a conditional beat on `{ kind: 'tolerance'; ticks; tier }` at four minutes of Tier 2, the exposure tally of [mission-aptitude.md](mission-aptitude.md) §5 and the condition-fired beat of its §13. **The caveat this table used to carry was wrong and is corrected here.** It read that the literal is honest "only because the corridor's escort is the only listener authored on this map", and it never could have been: §5 stands two Sentinel Turrets on the tension frame, structures are granted an acoustic component when they are placed, and the Echo Layer's listener set is every owned thing with one — so structures listen. Measured through PF 1.0, a loaded tender at 18 stands at Tier 2 to a turret's HYD 55 out to 1,663 m against a Corvette's 1,566 m and the Cruiser's 1,846 m, which means the frame hears the column *before* the hulls standing off it do. What makes the literal honest is not that there is one listener but that **every listener authored on this map is the corridor's** — the works party, the escort and the second element are one closure under one order, so "heard" and "heard by the corridor" are the same fact, and the mission's tests hold the map to that. A mission that wanted "heard **by this party**" would still be asking for a predicate that does not exist and, per the union's own information-safety note, probably should not |
+| **The count that waits** | **Built** (#2591) — `MissionDefinition.lastCall`, §8's rule. The mission closed on the sixth tender until then, so no run could bring in ten. `missionThinWater.test.ts`, "when the count is read", plays the column home by a click in each of the three rings, sends one escort back for three, leaves four, and loses both escorts |
 | **One closure, one slot** | **Built** (#1269). The works party, the corridor escort and the second element sit on one slot, because §13 calls them "one closure under one order" and hostility is the slot: on three, they took each other for enemies, and in an idle run the element and the corridor's second Corvette were dead by 00:10 and the corridor and the frame's turrets had fought out the rest by 04:45. The element is also marked spared ([systems-combat.md](systems-combat.md) §4), since §5 says it is never engaged: unmarked, it killed a tender and the watch from 08:00 of an idle run before the column's escorts killed it. The mark holds its own guns too, so at 13:00 the crossing is open unless the player fires first, which is why §8's closure is a strike from the count rather than guns at the west end (#1281). `missionThinWater.test.ts` holds the closure whole and unhurt to 13:00 |
 | **The closure's strike** — tenders behind the closure leave the count | **Built** (#1281). A `strike` beat at 13:00 takes every tender in `behind-the-closure` (the spur and the shoulder south of it) out of its role, so no `extract` counts it, and the mission view lists the struck hulls for the inspector. §5 keeps one Cruiser. `missionThinWater.test.ts` puts an idle column at the gate after 13:00 and reads nobody, and the same column before 13:00 and reads it home |
 | **The exposure the challenge reads, in a live match** | **Built** (#323), and it was a runtime gap rather than a gap in this document. A mission seated only the player's slot, and the Echo Layer materialised exposure for seated slots alone, so it never resolved *for* a scripted party and `EchoSnapshot.exposure` stayed at Tier 0 however close the corridor got — which held every `tolerance` conditional in [mission-aptitude.md](mission-aptitude.md) and [mission-tolerance.md](mission-tolerance.md) shut as well. `Match` now hands the Echo pass an observer list — the seated roster plus the mission's scripted parties — while `slots` keeps meaning seated commanders for victory, elimination and snapshot production. **Closing it moved one hull of this literal.** The second element waited at the north-east corner, 1,945 m from the muster's western Corvette, and an idle Corvette at 28 is Bearing to HYD 50 out to 2,065 m through PF 1.0, so the moment its ears were real it held the column at Tier 2 from the first pass and §9's "a column that never moves is never challenged" was false at rest. It now waits north of the spur mid-map, 2,250 m and further off every hull of the column; §5 pins neither position, and the 07:30 drop onto the spur's east end is a twenty-eight-second transit against the ninety before the first housing goes quiet. At rest the muster reads Tier 1 to the corridor's Cruiser from 2,600 m, which §6 prices as free, and `missionThinWater.test.ts` now holds both halves: the tally's tick arithmetic at the runtime, and the challenge fired off the frame's own ears in a live match |

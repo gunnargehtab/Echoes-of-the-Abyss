@@ -1639,6 +1639,40 @@ export interface MissionDefinition extends MissionHeader {
   epilogue: Record<MissionOutcome, string>;
   /** The people the close says out loud. Omitted is none. See `MissionHeadcount`. */
   headcount?: MissionHeadcount;
+  /** A count that waits for whoever can still come. Omitted closes on the last terminal row. */
+  lastCall?: MissionLastCall;
+}
+
+/**
+ * When a count of hulls is read — docs/mission-thin-water.md §8, "as soon as nobody else can
+ * come" (#2591).
+ *
+ * A mission closes the moment its last terminal row is met, which for a count of six out of ten
+ * is on the sixth, with four still sailing. This closes it on the hulls instead: at once when
+ * everyone still in the count is at the place, and `graceTicks` after saying so when nobody still
+ * out can move. What stands still is the escort rule's to say (`escortRadiusM`), so a mission
+ * with no such rule has no use for it.
+ *
+ * A strike ends it: past one, who is in the count is settled, and the `resolve` beat reads it.
+ */
+export interface MissionLastCall {
+  /** Whose hulls are counted, and where: the same as the terminal `extract` rows. */
+  role: MissionRole;
+  region: string;
+  /** Between the last call and the count: docs/campaign.md §10's sixty seconds. */
+  graceTicks: number;
+  speaker: string;
+  /** Every terminal row is met, and those still out cannot move. */
+  met: MissionLastCallWords;
+  /** One is not, and nobody else can come. */
+  short: MissionLastCallWords;
+}
+
+/** What is said once as the minute begins, and the row that carries its clock while it runs. */
+export interface MissionLastCallWords {
+  line: string;
+  text: string;
+  gloss: string;
 }
 
 /**
@@ -1664,6 +1698,6 @@ export interface MissionHeadcount {
   manyHulls: string;
   /** What follows the number of people. Ends the sentence. */
   people: string;
-  /** Read in place of the Complete reading when exactly this many hulls were counted. */
-  exactly?: { hulls: number; reading: string };
+  /** Read in place of the Complete reading when exactly so many hulls were counted. */
+  exactly?: readonly { hulls: number; reading: string }[];
 }

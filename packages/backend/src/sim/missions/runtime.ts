@@ -52,6 +52,8 @@ import {
   type MissionAbility,
   type MissionLine,
   type MissionView,
+  type MissionSpeaker,
+  type MissionVoice,
   type MovementHold,
   type ObjectiveView,
   type OwnUnit,
@@ -69,11 +71,13 @@ import {
   MoveOrder,
   Owner,
   Position,
+  Posture,
   Pressure,
   SilentRunning,
   StaticEmitter,
   Structure,
   Unit,
+  Weapon,
 } from '../components.ts';
 import {
   ambientBandFor,
@@ -86,6 +90,7 @@ import {
   spawnUnit,
   type SimWorld,
 } from '../world.ts';
+import { pressesAtItsPlace } from '../systems/movement.ts';
 import { postureStopsWork } from '../systems/work.ts';
 import { accrueSounding, soundingAnswers, soundingHolds, toneApproach } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
@@ -101,7 +106,15 @@ import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
 import { headcountLine, inWords } from './headcount.ts';
-import { exposedAtLeast, inRegion, isMet, isStanding, peakSigOf } from './predicates.ts';
+import {
+  exposedAtLeast,
+  inRegion,
+  isMet,
+  isStanding,
+  peakSigOf,
+  standsIn,
+  type OwnForce,
+} from './predicates.ts';
 import { pairedNodesOf } from '../systems/standingWave.ts';
 import { spare } from '../systems/spared.ts';
 import { rebuildPropagation } from '../systems/hazards.ts';
@@ -285,6 +298,13 @@ export class MissionRuntime {
    */
   private readonly struckTags = new Set<MissionTag>();
   private readonly struckIds = new Set<number>();
+  /** The player's hulls that have come to where they were sent, and that point. */
+  private readonly cameTo = new Map<number, { x: number; y: number }>();
+  /** Those a Stop or a Hold took off their way, until they are sent again. */
+  private readonly stoppedShort = new Set<number>();
+  /** The minute before an early count, while it runs, and the lines said at one. */
+  private calling: { met: boolean; readsAtTick: number } | null = null;
+  private readonly called = new Set<string>();
   /** Who is at the gate on this pass (see `applyHeadcount`). */
   private heads = { hulls: 0, people: 0 };
   /**
@@ -891,6 +911,7 @@ export class MissionRuntime {
     this.holdCommitments(world);
     this.applyTransits(world, sink);
     this.resolveRoleIds(world);
+    this.noteArrivals(world, own);
     this.pairedIds = pairedNodesOf(world, this.definition.playerSlot);
     this.applyLifts(world);
     this.applySoundings(world);
@@ -904,11 +925,12 @@ export class MissionRuntime {
     this.applySweep(world, sink);
     this.applyMovementHolds(world, own);
     this.applySilenceLedger(world, own);
-    this.fireConditionalBeats(world, sink, own);
-    this.applyHeadcount(world, own);
-    this.deriveObjectives(world, own);
-    if (this.resolveRequested) this.resolve(own);
-    this.rebuildView(own);
+    const sent: OwnForce = { ...own, sentTo: this.cameTo };
+    this.fireConditionalBeats(world, sink, sent);
+    this.applyHeadcount(world, sent);
+    this.deriveObjectives(world, sent);
+    if (this.resolveRequested) this.resolve(sent);
+    this.rebuildView(sent);
 
     const cost = performance.now() - started;
     if (cost > this.worstMs) this.worstMs = cost;
@@ -1035,7 +1057,7 @@ export class MissionRuntime {
    * per pass, over a list a mission writes by hand, and each beat leaves the
    * list for good the moment it fires.
    */
-  private fireConditionalBeats(world: SimWorld, sink: MissionCommandSink, own: EchoSnapshot): void {
+  private fireConditionalBeats(world: SimWorld, sink: MissionCommandSink, own: OwnForce): void {
     const beats = this.definition.conditionalBeats;
     if (beats === undefined) return;
     const due = dueConditionalBeats(beats, this.firedConditions, (beat, index) => {
@@ -1077,7 +1099,7 @@ export class MissionRuntime {
    */
   private meets(
     predicate: MissionConditionalBeat['when'],
-    own: EchoSnapshot,
+    own: OwnForce,
     startedTick: number
   ): boolean {
     return isMet(
@@ -1272,14 +1294,7 @@ export class MissionRuntime {
         this.complaint = { level: beat.level, text: beat.text };
         return;
       case 'say': {
-        const voice = beat.voice ?? voiceOf(this.definition.playerFaction);
-        this.lines.push({
-          tick: world.tick,
-          speaker: beat.speaker,
-          text: beat.text,
-          voice,
-          speakerId: beat.speakerId ?? speakerOf(beat.speaker, voice),
-        });
+        this.speak(world, beat.speaker, beat.text, beat.voice, beat.speakerId);
         if (beat.scene !== undefined) this.heardScenes.add(beat.scene);
         return;
       }
@@ -1292,6 +1307,17 @@ export class MissionRuntime {
         this.resolveRequested = true;
         return;
     }
+  }
+
+  /** One line on the channel, in the speaker's register and, where the string names one, as them. */
+  private speak(
+    world: SimWorld,
+    speaker: string,
+    text: string,
+    voice: MissionVoice = voiceOf(this.definition.playerFaction),
+    speakerId: MissionSpeaker = speakerOf(speaker, voice)
+  ): void {
+    this.lines.push({ tick: world.tick, speaker, text, voice, speakerId });
   }
 
   /**
@@ -1542,9 +1568,52 @@ export class MissionRuntime {
    */
   dropHeldRoute(eid: number): void {
     const tag = this.tagOfTender(eid);
-    if (tag === null) return;
-    const saved = this.suspended.get(tag);
+    const saved = tag === null ? undefined : this.suspended.get(tag);
+    // Taken off its way, it is where it lies and not where it was going (`noteArrivals`).
+    if (MoveOrder.active[eid] === 1 || (saved?.move ?? null) !== null) this.stoppedShort.add(eid);
     if (saved !== undefined) saved.move = null;
+  }
+
+  /**
+   * Which of the player's hulls have come to the point they were sent to, or to rest in the crowd
+   * round it — docs/ui-ux.md §10.5 (#2595). Hulls sent to one point push each other off it, and an
+   * order ends there all the same (`crowdedOut`, movement.ts). Not one that is on its way, held on
+   * it, taken off it, or stopped to fight: that one is where it is. One that has come stays come
+   * until it is sent somewhere else, though the crowd may carry it some way round while it looks
+   * for a place to lie.
+   */
+  private noteArrivals(world: SimWorld, own: EchoSnapshot): void {
+    const gone = new Set(this.cameTo.keys());
+    for (const { id } of own.units) {
+      if (!hasComponent(world, MoveOrder, id)) continue;
+      const to = { x: MoveOrder.x[id]!, y: MoveOrder.y[id]! };
+      const offM = Math.hypot(to.x - Position.x[id]!, to.y - Position.y[id]!);
+      const came = this.cameTo.get(id);
+      const stays = came !== undefined && came.x === to.x && came.y === to.y;
+      if (MoveOrder.active[id] === 1) this.stoppedShort.delete(id);
+      const comes = stays
+        ? offM <= 2 * MISSION.SENT_REACH_M
+        : offM <= MISSION.SENT_REACH_M && this.comesToRest(world, id);
+      if (!comes) continue;
+      this.cameTo.set(id, to);
+      gone.delete(id);
+    }
+    for (const id of gone) this.cameTo.delete(id);
+  }
+
+  /** Whether a hull's last order has brought it as near its point as it will come. */
+  private comesToRest(world: SimWorld, eid: number): boolean {
+    if (MoveOrder.active[eid] === 1) {
+      return pressesAtItsPlace(world, eid) && !world.orderQueues.has(eid);
+    }
+    const tag = this.tagOfTender(eid);
+    const paused = tag !== null && (this.suspended.get(tag)?.move ?? null) !== null;
+    const fights =
+      (hasComponent(world, Posture, eid) && Posture.engage[eid] === 1) ||
+      (hasComponent(world, Weapon, eid) && Weapon.orderedTargetEid[eid] !== 0);
+    // Both nothing on a hull nobody has sent anywhere.
+    const sent = MoveOrder.x[eid] !== 0 || MoveOrder.y[eid] !== 0;
+    return sent && !paused && !fights && !this.stoppedShort.has(eid);
   }
 
   /**
@@ -1681,7 +1750,9 @@ export class MissionRuntime {
       this.loadStands.set(lift.id, { unitId: eid, phase: begun ? 'away' : 'waiting' });
       const region = this.definition.regions.find((candidate) => candidate.id === lift.region);
       if (region === undefined) continue;
-      if (!inWater(world, eid) || !inRegion(region, Position.x[eid]!, Position.y[eid]!)) continue;
+      if (!inWater(world, eid)) continue;
+      const unit = { id: eid, x: Position.x[eid]!, y: Position.y[eid]! };
+      if (!standsIn(region, unit, this.cameTo)) continue;
       const worked = this.liftProgress.get(lift.id)?.ticks ?? 0;
       if (worked >= lift.cutTicks) {
         this.loadedLifts.add(lift.id);
@@ -2498,15 +2569,15 @@ export class MissionRuntime {
    * on *some of the column* with the gate empty again, and then no number is said: the
    * tender that was there may since have been struck, or lost with everybody aboard.
    */
-  private applyHeadcount(world: SimWorld, own: EchoSnapshot): void {
+  private applyHeadcount(world: SimWorld, own: OwnForce): void {
     const { headcount } = this.definition;
     if (headcount === undefined) return;
     const region = this.definition.regions.find((candidate) => candidate.id === headcount.region);
     if (region === undefined) return;
     const ids = this.idsFor(headcount.role);
     const there = new Set<number>();
-    for (const { id, x, y } of own.units) {
-      if (ids.has(id) && inRegion(region, x, y)) there.add(id);
+    for (const unit of own.units) {
+      if (ids.has(unit.id) && standsIn(region, unit, own.sentTo)) there.add(unit.id);
     }
     let people = 0;
     for (const party of this.definition.parties) {
@@ -2524,12 +2595,11 @@ export class MissionRuntime {
     const epilogue = { ...this.definition.epilogue, ...(this.filed ? sweep?.filedEpilogue : {}) };
     const { hulls, people } = this.heads;
     if (headcount === undefined || hulls === 0) return epilogue[outcome];
-    const { exactly } = headcount;
-    const reading =
-      outcome === MissionOutcome.Complete && exactly?.hulls === hulls
-        ? exactly.reading
-        : epilogue[outcome];
-    return `${reading} ${headcountLine(headcount, hulls, people)}`;
+    const exactly =
+      outcome === MissionOutcome.Complete
+        ? headcount.exactly?.find((count) => count.hulls === hulls)
+        : undefined;
+    return `${exactly?.reading ?? epilogue[outcome]} ${headcountLine(headcount, hulls, people)}`;
   }
 
   /**
@@ -2595,7 +2665,7 @@ export class MissionRuntime {
    * nothing here has to be replayed — there is no remembered progress to get
    * out of step.
    */
-  private deriveObjectives(world: SimWorld, own: EchoSnapshot): void {
+  private deriveObjectives(world: SimWorld, own: OwnForce): void {
     for (const objective of this.definition.objectives) {
       const status = this.statuses.get(objective.id) ?? objective.initial;
       // The predicate's own nature, or the author's say-so (types.ts,
@@ -2641,15 +2711,60 @@ export class MissionRuntime {
     // A terminal objective ends the mission the moment it is met: the court
     // does not keep sitting once everybody is out. Unless the document says
     // the shift runs its length (types.ts, `runsItsLength`), in which case
-    // only the `resolve` beat closes it.
+    // only the `resolve` beat closes it, or its count waits (`lastCall`).
     if (this.definition.runsItsLength === true) return;
+    const met = this.terminalMet();
+    if (this.definition.lastCall !== undefined) this.applyLastCall(world, own, met);
+    else if (met) this.resolve(own);
+  }
+
+  /** Whether every row the result counts is met, in a mission that has one. */
+  private terminalMet(): boolean {
     const terminal = this.definition.objectives.filter((o) => o.terminal === true);
-    if (
-      terminal.length > 0 &&
-      terminal.every((o) => this.statuses.get(o.id) === ObjectiveStatus.Met)
-    ) {
-      this.resolve(own);
+    return (
+      terminal.length > 0 && terminal.every((o) => this.statuses.get(o.id) === ObjectiveStatus.Met)
+    );
+  }
+
+  /**
+   * The count, read as soon as nobody else can come (types.ts, `MissionLastCall`; #2591).
+   *
+   * Nobody can while every hull still out is held for want of ears and no escort is on its way
+   * anywhere. With the count short that alone is a fleet standing still, so there it takes more:
+   * no escort afloat, or nobody left outside to fetch.
+   */
+  private applyLastCall(world: SimWorld, own: OwnForce, met: boolean): void {
+    const call = this.definition.lastCall!;
+    const region = this.definition.regions.find(({ id }) => id === call.region);
+    if (region === undefined || this.struckTags.size > 0) {
+      this.calling = null;
+      return;
     }
+    const ids = this.idsFor(call.role);
+    const out = own.units.filter((unit) => ids.has(unit.id) && !standsIn(region, unit, own.sentTo));
+    if (met && out.length === 0) {
+      this.resolve(own);
+      return;
+    }
+    const escorts = [...this.idsFor('escort')];
+    const sailing = escorts.some((eid) => MoveOrder.active[eid] === 1 && !this.cameTo.has(eid));
+    const deaf = new Set(
+      this.held
+        .filter(({ reason }) => reason === MovementHoldReason.Unescorted)
+        .map(({ unitId }) => unitId)
+    );
+    const still = !sailing && out.every(({ id }) => deaf.has(id));
+    if (met ? !still : escorts.length > 0 && out.length > 0) {
+      this.calling = null;
+      return;
+    }
+    if (this.calling === null || this.calling.met !== met) {
+      this.calling = { met, readsAtTick: world.tick + call.graceTicks };
+      const { line } = met ? call.met : call.short;
+      // Once each: an escort that sets out and turns back does not have it said again.
+      if (!this.called.has(line)) this.speak(world, call.speaker, line);
+      this.called.add(line);
+    } else if (world.tick >= this.calling.readsAtTick) this.resolve(own);
   }
 
   /**
@@ -2659,7 +2774,7 @@ export class MissionRuntime {
    * (docs/mission-sorrowgate.md §8) — it is not a soft failure and the player
    * is not asked to replay it.
    */
-  private resolve(own: EchoSnapshot): void {
+  private resolve(own: OwnForce): void {
     if (this.resolution !== null) return;
     const { sweep } = this.definition;
     if (sweep?.rowId !== undefined) {
@@ -2760,7 +2875,7 @@ export class MissionRuntime {
    * is the serialised view itself, which is the same trick `GameClient` uses to
    * keep a 5 Hz schema from re-rendering a lobby.
    */
-  private rebuildView(own: EchoSnapshot): void {
+  private rebuildView(own: OwnForce): void {
     const next = projectMissionView(this.definition, this.state(), own);
     // Keyed on everything *except* the tick it was resolved beside. The tick
     // is stamped on the payload so a client can place it against the rest of
@@ -2803,6 +2918,7 @@ export class MissionRuntime {
       held: this.held,
       ears: this.ears,
       struck: this.struckIds,
+      ...(this.calling === null ? {} : { calling: this.calling }),
       // Lifted by the close, whichever way it came. The room sends the view of the
       // deciding tick after the result, and re-sends it to a client that comes back
       // to an ended room, and neither may start the ground up again under a result

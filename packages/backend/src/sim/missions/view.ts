@@ -31,6 +31,8 @@ import {
   isStanding,
   progressOf,
   quietOf,
+  standsIn,
+  type OwnForce,
   type PairedIds,
 } from './predicates.ts';
 import type {
@@ -145,6 +147,8 @@ export interface MissionState {
    * of this observer's hulls, struck under a rule the mission authored.
    */
   struck?: ReadonlySet<number>;
+  /** The minute before an early count, while it runs (types.ts, `MissionLastCall`). */
+  calling?: { met: boolean; readsAtTick: number };
   /** What the failing ground last said — the `complaint` beat's own two fields. */
   complaint?: GroundComplaint;
   debtS: number;
@@ -169,7 +173,7 @@ function revealed(definition: MissionDefinition, own: EchoSnapshot): MissionObje
 export function objectiveViews(
   definition: MissionDefinition,
   state: MissionState,
-  own: EchoSnapshot
+  own: OwnForce
 ): ObjectiveView[] {
   return revealed(definition, own).map((objective) =>
     objectiveView(definition, objective, state, own)
@@ -179,9 +183,23 @@ export function objectiveViews(
 export function projectMissionView(
   definition: MissionDefinition,
   state: MissionState,
-  own: EchoSnapshot
+  own: OwnForce
 ): MissionView {
   const objectives = objectiveViews(definition, state, own);
+  // First, because it is the one thing there is a minute to do something about. A row of the
+  // panel's alone: the card is what it was the last call for.
+  if (state.calling !== undefined && definition.lastCall !== undefined) {
+    const { text, gloss } = state.calling.met ? definition.lastCall.met : definition.lastCall.short;
+    objectives.unshift({
+      id: 'last-call',
+      text,
+      gloss,
+      status: ObjectiveStatus.Pending,
+      form: ObjectiveForm.Task,
+      weight: ObjectiveWeight.Required,
+      endsAtTick: state.calling.readsAtTick,
+    });
+  }
   const named = new Set<string>();
   for (const { markerId } of revealed(definition, own)) {
     if (markerId !== undefined) named.add(markerId);
@@ -318,11 +336,7 @@ function markerIn(
  * Nor one that no row counts, as a seed aboard from the first tick: where it goes, and that it has
  * gone, are the mission's to say, and *Loaded* would outlive the sowing.
  */
-function loadViews(
-  definition: MissionDefinition,
-  state: MissionState,
-  own: EchoSnapshot
-): LoadView[] {
+function loadViews(definition: MissionDefinition, state: MissionState, own: OwnForce): LoadView[] {
   return (definition.lifts ?? []).flatMap((lift) => {
     const stands = state.loadStands?.get(lift.id);
     const hull = own.units.find(({ id }) => id === stands?.unitId);
@@ -354,7 +368,7 @@ function loadViews(
       const wanted = row.predicate.kind === 'extract' ? row.predicate.region : lift.region;
       const to = markerIn(definition, row, wanted);
       const region = regionById(definition, wanted);
-      if (stands.phase === 'aboard' && region && inRegion(region, hull.x, hull.y))
+      if (stands.phase === 'aboard' && region && standsIn(region, hull, own.sentTo))
         view.there = true;
       if (at !== undefined) view.at = at;
       if (to !== undefined && to !== at) view.to = to;
@@ -374,7 +388,7 @@ function objectiveView(
   definition: MissionDefinition,
   objective: MissionObjective,
   state: MissionState,
-  own: EchoSnapshot
+  own: OwnForce
 ): ObjectiveView {
   // One judgement, shared by the counter and by the readings that key on a
   // predicate: the same arguments, so a reading and a status cannot disagree

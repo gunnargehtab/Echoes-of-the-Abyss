@@ -260,6 +260,16 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       note: 'The Holdfast Gate — the extraction region. The count is taken here',
     },
     {
+      // Not one of §11's rows either: everything west of the face, where the watch's line about
+      // the last of the green is true (§9).
+      id: 'past-the-green',
+      x: 0,
+      y: 0,
+      widthM: 3750,
+      heightM: 3000,
+      note: 'Past the face — the water the column leaves the kelp into',
+    },
+    {
       /**
        * Not one of §11's rows: the water the 13:00 strike reads (§8, #1281).
        * Everything not yet across the corridor — the spur itself and the
@@ -277,8 +287,12 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
   ],
 
   /**
-   * §11 — two markers, and no more. §8 declines to grade the watch, so
+   * §11 — three markers, and no more. §8 declines to grade the watch, so
    * nothing points east.
+   *
+   * The south road is the way the ground already had and nothing said: a turret
+   * reaches 700 m, and a straight click on either of the other two rings takes
+   * the column under both (#2591).
    */
   markers: [
     {
@@ -291,11 +305,19 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
     },
     {
       id: 'crossing',
-      label: 'The short way home crosses the corridor.',
+      label: 'The west end of the corridor. The road home crosses it here.',
       name: 'The corridor',
       x: 750,
       y: 1250,
-      radiusM: 500,
+      radiusM: 300,
+    },
+    {
+      id: 'south-road',
+      label: 'Round by the south, outside the reach of the guns on the frame.',
+      name: 'The south road',
+      x: 1150,
+      y: 2400,
+      radiusM: 150,
     },
   ],
 
@@ -466,7 +488,9 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
          *
          * Placed with the column rather than forward of it: §4's first
          * decision is how far forward to put them, and a literal that had
-         * already made it would have answered the mission's own question.
+         * already made it would have answered the mission's own question. One
+         * at its head and one at its tail (#2591), so every tender has ears at
+         * the load-out, and the one that arrives last still has them after it.
          */
         {
           tag: 'escort-one',
@@ -483,8 +507,8 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
         {
           tag: 'escort-two',
           kind: UnitKind.Corvette,
-          x: 4150,
-          y: 2200,
+          x: 4850,
+          y: 2125,
           depthM: 260,
           role: 'escort',
           armed: true,
@@ -681,9 +705,19 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       id: 'column',
       text: 'Six of you home would be the column. We agreed that at the load-out.',
       gloss:
-        'Bring at least 6 of your 10 Harvesters to the Holdfast Gate; each moves only with a Corvette within 450 m.',
+        'Bring at least 6 of 10 Harvesters by the south road, clear of the guns on the closed line, to the Holdfast Gate; each moves only within 450 m of a Corvette.',
       initial: ObjectiveStatus.Pending,
       markerId: 'holdfast-gate',
+      viaMarkerId: 'south-road',
+      requiresAlive: {
+        minimums: [
+          { role: 'tender', count: 6 },
+          { role: 'escort', count: 1 },
+        ],
+        text: "Six was the column, and it won't be six now.",
+        gloss:
+          'Fewer than 6 Harvesters can still come: too few are left, or no Corvette is left to move them.',
+      },
       // §8 — no `loaded` flag and no `deliver` row. A tender that arrives
       // empty is a tender that arrived, and what the column banked is a fact
       // the close may state and is never a rung on the ladder.
@@ -693,8 +727,17 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
     {
       id: 'crossing',
       text: "The line above Kell is closed and we don't have the paper they want.",
-      gloss: 'Get at least 1 Harvester across the corridor, the closed line, to the Holdfast Gate.',
+      gloss:
+        'Get at least 1 Harvester to the Holdfast Gate, over the closed line at its west end, where the corridor is ringed.',
       initial: ObjectiveStatus.Pending,
+      requiresAlive: {
+        minimums: [
+          { role: 'tender', count: 1 },
+          { role: 'escort', count: 1 },
+        ],
+        text: 'Nobody crosses it now.',
+        gloss: 'No Harvester can cross now: none is left, or no Corvette is left to move one.',
+      },
       // The gate is where the row counts, so it is the row's own ring; the
       // corridor is the place on its way (docs/ui-ux.md §10.5, #1971). It
       // was the row's own until #1971, which sent the camera to the one ring
@@ -712,9 +755,16 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
     {
       id: 'all-ten',
       text: "We'd like all ten. We're saying it because it's true, not because it's the number.",
-      gloss: 'All 10 Harvesters at the Holdfast Gate.',
+      gloss:
+        'All 10 Harvesters at the Holdfast Gate: with 6 in, the count still waits for any that can come.',
       initial: ObjectiveStatus.Pending,
       markerId: 'holdfast-gate',
+      requiresAlive: {
+        minimums: [{ role: 'tender', count: 10 }],
+        text: "It won't be ten. We'd like everybody who can still come.",
+        gloss:
+          'Not all 10 Harvesters can come now; each one that still comes to the Holdfast Gate counts.',
+      },
       // §8 — revealed at 00:00 and unmet in almost every run. Non-terminal:
       // it prints beneath whichever row the count earned and never decides it.
       predicate: { kind: 'extract', role: 'tender', region: 'holdfast-gate', count: 10 },
@@ -727,7 +777,8 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
     {
       id: 'escorts',
       text: "The escorts are ours too. We'd like both of them home, and we'd understand if they weren't.",
-      gloss: 'Keep both Corvettes afloat.',
+      gloss:
+        'Keep both Corvettes afloat: 1 leads the column and 1 closes it, and no Harvester moves without one.',
       initial: ObjectiveStatus.Pending,
       predicate: { kind: 'survive', role: 'escort', count: 2 },
       reading: {
@@ -736,7 +787,7 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
         // campaign is actually about.
         met: 'Both of them came home and we are not going to make a thing of it tonight. Somebody will want to know how, and the honest answer is that you did not have to find out.',
         unmet:
-          'We grew two hulls that could shoot and we spent them both in eleven minutes buying a crossing. Sefa is going to say what that means and she’s going to be right, and we would like a night before she says it.',
+          'We grew two hulls that could shoot and we didn’t bring both of them home. Sefa is going to say what that means and she’s going to be right, and we would like a night before she says it.',
       },
     },
   ],
@@ -751,24 +802,24 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
    * when.
    */
   beats: [
-    // 01:30 — the only time the number is said before the close, and it is
-    // said as a fact about people rather than as a target.
+    // 00:10 — the road round the guns, and why there is one (#2591).
     {
-      atTick: T(1, 30),
+      atTick: T(0, 10),
+      kind: 'say',
+      speaker: 'The watch',
+      text: "Two turrets on that frame, and their reach is posted with them, seven hundred metres. They post everything. We'd go round by the south road, outside of that, and cross at the corridor's west end. It's longer. That's all that's wrong with it.",
+      note: 'Posted with the closure, as Marr’s briefing says everything of theirs is',
+    },
+
+    // 00:30 — the only time the number is said before the close, and it is
+    // said as a fact about people rather than as a target. So it comes before
+    // any hull can be lost: at 01:30 it was said over three (#2591).
+    {
+      atTick: T(0, 30),
       kind: 'say',
       speaker: 'Bloomwright Idris Kell',
       text: "Ten hulls. Sixty-eight aboard, and I've got them by household, not by berth, so if anybody asks you later how many that is you say sixty-eight and you don't round it.",
       note: 'Hailed and read — the say channel since #381',
-    },
-
-    // 02:30 — the column clears the last kelp, and the exposure readout says
-    // the same thing in a number a beat later (systems-echo.md §9).
-    {
-      atTick: T(2, 30),
-      kind: 'say',
-      speaker: 'The watch',
-      text: "That's the last of the green. You'll want to know that the number on your hull just went up without you doing anything. It didn't. The water did.",
-      note: 'The mission, in two sentences, four minutes before anything happens',
     },
 
     // 04:00 — the works order. The corridor closes on the frame and arrives as
@@ -938,6 +989,16 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
    * challenged early.
    */
   conditionalBeats: [
+    // The column clears the last kelp, and the exposure readout says the same
+    // thing in a number a beat later (systems-echo.md §9). On the column and
+    // not on the clock: at 02:30 a direct one was back in the green (#2591).
+    {
+      kind: 'say',
+      speaker: 'The watch',
+      text: "That's the last of the green. You'll want to know that the number on your hull just went up without you doing anything. It didn't. The water did.",
+      note: 'The mission, in two sentences',
+      when: { kind: 'extract', role: 'tender', region: 'past-the-green', count: 1 },
+    },
     {
       kind: 'say',
       speaker: 'Corridor Warden Anse Rell, on the open channel',
@@ -950,7 +1011,7 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
   /**
    * §8's Results, verbatim — Marr's reading of each, with the two objective
    * readings above printing beneath whichever row the run earned. Complete here
-   * is more than six; exactly six is `headcount.exactly` below.
+   * is seven to nine; exactly six, and all ten, are `headcount.exactly` below.
    *
    * `Partial` is a rung and not a soft failure: "This is a result. We're not
    * going to let anybody call it a failure and we're not going to let anybody
@@ -968,7 +1029,7 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
   /**
    * §8's number, said after the reading: "Six tenders at the gate and thirty-one people
    * aboard, and we don't round it." The count is `column`'s own role and region, and the
-   * reading for exactly six is the table's first row.
+   * readings for exactly six and for all ten are the table's own rows.
    */
   headcount: {
     role: 'tender',
@@ -976,10 +1037,38 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
     oneHull: 'tender at the gate and',
     manyHulls: 'tenders at the gate and',
     people: "people aboard, and we don't round it.",
-    exactly: {
-      hulls: 6,
-      reading:
-        "Six was the number and six is what you brought us. We're going to say the count out loud tonight, all of it, the ones who came back and the ones who didn't, because a plateau that only reads the good half of a count has started owning things.",
+    exactly: [
+      {
+        hulls: 6,
+        reading:
+          "Six was the number and six is what you brought us. We're going to say the count out loud tonight, all of it, the ones who came back and the ones who didn't, because a plateau that only reads the good half of a count has started owning things.",
+      },
+      // Nobody did not come back, so nobody is read out as one who did not (#2591).
+      {
+        hulls: 10,
+        reading:
+          "Six was the number and you brought us all ten. We're going to say the count out loud tonight anyway, every name in it, because a plateau that only says its numbers when they hurt has started owning things.",
+      },
+    ],
+  },
+
+  /** §8 — read as soon as nobody else can come, and a minute after saying so (#2591). */
+  lastCall: {
+    role: 'tender',
+    region: 'holdfast-gate',
+    graceTicks: T(1),
+    speaker: 'Tidespeaker Ysolde Marr',
+    met: {
+      line: "That's the column. We could read the count now, and there's still some of you out there that can't move on your own. We'll give it a minute. If a Corvette goes back for them, we'll wait for it.",
+      text: "That's the column. We'll give the rest of you a minute.",
+      gloss:
+        'Send a Corvette back within 450 m of the Harvesters still out, or the count is read when this clock ends.',
+    },
+    short: {
+      line: "Nobody else is coming in. We'll give it a minute, because somebody always asks for one, and then we'll read the count.",
+      text: "Nobody else is coming in. We'll read the count.",
+      gloss:
+        'No Harvester still out can reach the Holdfast Gate: the count is read when this clock ends.',
     },
   },
 };

@@ -34,6 +34,7 @@ import {
   FaunaSpecies,
   MISSION,
   ObjectiveForm,
+  ObjectiveStatus,
   ObjectiveWeight,
   ambientBandsFor,
   faunaStatsFor,
@@ -67,7 +68,7 @@ import { dueConditionalBeats } from '../src/sim/missions/conditional.ts';
 import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
-import { Position } from '../src/sim/components.ts';
+import { MoveOrder, Position } from '../src/sim/components.ts';
 import type { SimWorld } from '../src/sim/world.ts';
 import type {
   MissionConditionalBeat,
@@ -1305,10 +1306,11 @@ describe('the objectives', () => {
     // place with no marker is one the chart never shows. Asset Recovery's face
     // and Tend's gardens were each glossed as "load there" with nothing on the
     // screen there, so a newcomer had a distance to read and no ring to steer
-    // at. The rule, over every lift: its region's centre lies inside the ring
-    // of a marker some objective names. A lift whose carrier is seated inside
-    // its region already is exempt, because nobody is sent anywhere: Deep
-    // Furrow's seed and Second Chord's cache rig on the first pass.
+    // at. The rule, over every lift: a marker some objective names has its
+    // ring wholly on the region, as Tend's West Lane has at the lane's head, or
+    // round the region's centre. A lift whose carrier is seated inside its
+    // region already is exempt, because nobody is sent anywhere: Deep Furrow's
+    // seed and Second Chord's cache rig on the first pass.
     let ringed = 0;
     for (const mission of MISSIONS) {
       const named = new Set(
@@ -1329,8 +1331,10 @@ describe('the objectives', () => {
         const cx = region.x + region.widthM / 2;
         const cy = region.y + region.heightM / 2;
         const ring = mission.markers.find(
-          (marker) =>
-            named.has(marker.id) && Math.hypot(marker.x - cx, marker.y - cy) <= marker.radiusM
+          ({ id, x, y, radiusM }) =>
+            named.has(id) &&
+            (Math.hypot(x - cx, y - cy) <= radiusM ||
+              (inside(x - radiusM, y - radiusM) && inside(x + radiusM, y + radiusM)))
         );
         assert.ok(
           ring !== undefined,
@@ -1431,6 +1435,68 @@ describe('the objectives', () => {
       }
     }
     assert.ok(checked >= 40, `only ${checked} delivery rows were checked, so the walk is broken`);
+  });
+
+  it('counts a hull sent anywhere inside a counted ring once it has come to rest there (#2595)', () => {
+    // docs/ui-ux.md §10.5. Hulls sent to one point push each other off it, by up to 225 m for
+    // fourteen of them, and a ring is drawn right up to its region's edge: a column clicked into
+    // the lower half of Thin Water's gate lay with six of its ten past the line. Each row's hull
+    // lies 240 m out from the point of the rim nearest an edge, sent to lie there and then to
+    // the rim, so only where it was sent can tell the two apart.
+    let checked = 0;
+    for (const mission of MISSIONS) {
+      const map = missionMapById(mission.mapId)!;
+      const seats = mission.parties.find((party) => party.slot === mission.playerSlot)!.units;
+      for (const objective of mission.objectives) {
+        const { predicate, markerId, revealAtTick } = objective;
+        if (predicate.kind !== 'extract' || markerId === undefined) continue;
+        if (predicate.loaded !== undefined || revealAtTick !== undefined) continue;
+        const ring = mission.markers.find((marker) => marker.id === markerId)!;
+        const region = mission.regions.find(({ id }) => id === predicate.region)!;
+        const way = [
+          { dx: -1, dy: 0, roomM: ring.x - region.x },
+          { dx: 1, dy: 0, roomM: region.x + region.widthM - ring.x },
+          { dx: 0, dy: -1, roomM: ring.y - region.y },
+          { dx: 0, dy: 1, roomM: region.y + region.heightM - ring.y },
+        ]
+          .map(({ dx, dy, roomM }) => {
+            const rim = {
+              x: ring.x + dx * ring.radiusM * 0.95,
+              y: ring.y + dy * ring.radiusM * 0.95,
+            };
+            return { roomM, rim, lies: { x: rim.x + dx * 240, y: rim.y + dy * 240 } };
+          })
+          .filter(({ lies: { x, y } }) => x > 0 && y > 0 && x < map.widthM && y < map.heightM)
+          .sort((p, q) => p.roomM - q.roomM)[0]!;
+        if (way.roomM > ring.radiusM + 250) continue;
+        const match = new Match(map, { mission, fauna: false, seed: 3 });
+        const seat = seats.find(
+          (unit) =>
+            unit.role === predicate.role &&
+            (predicate.callsign === undefined || callsignOf(unit) === predicate.callsign)
+        )!;
+        const fromSeat = (u: { x: number; y: number }): number =>
+          Math.hypot(u.x - seat.x, u.y - seat.y);
+        let hull = 0;
+        const counted = (to?: { x: number; y: number }): number => {
+          for (let tick = 0; tick < SIM.TICK_HZ / 2; tick++) {
+            const own = match.update(1000 / SIM.TICK_HZ)?.get(mission.playerSlot);
+            hull ||= [...(own?.units ?? [])].sort((p, q) => fromSeat(p) - fromSeat(q))[0]?.id ?? 0;
+            if (to === undefined || hull === 0) continue;
+            [Position.x[hull], Position.y[hull]] = [way.lies.x, way.lies.y];
+            [MoveOrder.x[hull], MoveOrder.y[hull], MoveOrder.active[hull]] = [to.x, to.y, 0];
+          }
+          const row = match.missionView!.objectives.find(({ id }) => id === objective.id)!;
+          return row.status === ObjectiveStatus.Met ? predicate.count : (row.progress?.done ?? 0);
+        };
+        counted();
+        const before = counted(way.lies);
+        if (before >= predicate.count) continue;
+        assert.equal(counted(way.rim), before + 1, `${mission.id}: "${objective.id}"`);
+        checked++;
+      }
+    }
+    assert.ok(checked >= 12, `only ${checked} counted rings were checked, so the walk is broken`);
   });
 
   it('asks for no more hulls in a role than the mission places', () => {

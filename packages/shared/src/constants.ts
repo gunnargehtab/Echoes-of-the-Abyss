@@ -3037,6 +3037,11 @@ export const MISSION = {
   TONE_SHORT_M: 60,
   /** SPEC — the same: where that last leg begins, whatever way the hull came to it. */
   TONE_OUT_M: 200,
+  /**
+   * SPEC — docs/ui-ux.md §10.5: a hull at rest counts where it was sent while it lies this near
+   * the point. Hulls sent to one point push each other off it, the furthest of fourteen by 225 m.
+   */
+  SENT_REACH_M: 250,
 } as const;
 
 /**

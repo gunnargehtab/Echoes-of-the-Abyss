@@ -48,6 +48,15 @@ export function boundBy(
 export type RegionById = (id: string) => MissionRegion | undefined;
 
 /**
+ * The player's own hulls that have come to rest in the crowd round the point they were sent to,
+ * and that point (docs/ui-ux.md §10.5, #2595). Own-force state: an order the player gave.
+ */
+export type SentTo = ReadonlyMap<number, { x: number; y: number }>;
+
+/** The player's snapshot as the rows count it. */
+export type OwnForce = EchoSnapshot & { sentTo?: SentTo };
+
+/**
  * The player's own hulls currently carrying a completed lift, by id exactly as
  * `own.units` reports it — all of them for no argument, the carriers of the
  * loads named for a lift id or several. A function like `RoleIds`, for its reason: the caller
@@ -92,7 +101,7 @@ export type PairedIds = ReadonlySet<number>;
 
 export function progressOf(
   predicate: MissionPredicate,
-  own: EchoSnapshot,
+  own: OwnForce,
   roleIds: RoleIds,
   regionById: RegionById,
   startedTick: number,
@@ -117,7 +126,7 @@ export function progressOf(
           ids.has(u.id) &&
           (predicate.callsign === undefined || u.callsign === predicate.callsign) &&
           (loaded === undefined || loaded.has(u.id)) &&
-          inRegion(region, u.x, u.y)
+          standsIn(region, u, own.sentTo)
       );
       // Capped, so a third hull arriving cannot render "2 of 1". The count
       // is what the court reads out, and a court does not over-count.
@@ -126,7 +135,11 @@ export function progressOf(
     case 'beyond': {
       const { role, x, y, radiusM, count } = predicate;
       const ids = roleIds(role);
-      const out = own.units.filter((u) => ids.has(u.id) && Math.hypot(u.x - x, u.y - y) > radiusM);
+      const past = (at: { x: number; y: number }): boolean =>
+        Math.hypot(at.x - x, at.y - y) > radiusM;
+      const out = own.units.filter(
+        (u) => ids.has(u.id) && past(u) && past(own.sentTo?.get(u.id) ?? u)
+      );
       return { done: Math.min(out.length, count), of: count };
     }
     case 'survive': {
@@ -214,7 +227,7 @@ export function progressOf(
 
 export function isMet(
   predicate: MissionPredicate,
-  own: EchoSnapshot,
+  own: OwnForce,
   roleIds: RoleIds,
   regionById: RegionById,
   startedTick: number,
@@ -302,6 +315,21 @@ export function exposedAtLeast(byTier: readonly number[], tier: ResolutionTier):
   let total = 0;
   for (let t = Math.max(0, tier); t < byTier.length; t++) total += byTier[t] ?? 0;
   return total;
+}
+
+/**
+ * Whether a hull is in a region as a row counts it: it lies there, or it has come to rest in the
+ * crowd round a point of the region it was sent to (docs/ui-ux.md §10.5, #2595).
+ */
+export function standsIn(
+  region: MissionRegion,
+  unit: { id: number; x: number; y: number },
+  sentTo?: SentTo
+): boolean {
+  const sent = sentTo?.get(unit.id);
+  return (
+    inRegion(region, unit.x, unit.y) || (sent !== undefined && inRegion(region, sent.x, sent.y))
+  );
 }
 
 /** Inclusive of the edges: a hull on the concourse line is on the concourse. */

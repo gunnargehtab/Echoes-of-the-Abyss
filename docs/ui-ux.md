@@ -1457,6 +1457,19 @@ something new, and a log role would re-announce the whole panel every time a cou
   reached past their rectangle, and 75% of First Arrival's terraces ring lay outside it;
   `missions.test.ts` holds every row. Rim Deposits' *The faces* was the last exception, a ring
   round the cut rather than the staging, and since #1923 it is the first load row's second marker.
+- **A hull counts where it was sent, once it has come to rest there** (#2595). Hulls sent together to
+  one point push each other off it: fourteen come to lie up to 225 m out. The ring is drawn right up
+  to its region's edge, so a column clicked into the lower half of Thin Water's gate lay with six of
+  its ten past the line, and the row read `4 of 10` over a full gate. So a row counts a hull whose
+  last order was to a point in the region, from when it has stopped or has pressed at the crowd for a
+  second without getting nearer, while it lies within 250 m of that point. It stays counted until it
+  is sent somewhere else. One on its way, held on it, stopped short of it or fighting is where it is.
+  Of the 45 counted rings, seven fell short of their count on a click inside them.
+- **A count that waits says until when** (#2591). A mission that counts more hulls than it needs reads
+  the count when nobody else can come ([mission-thin-water.md](mission-thin-water.md) §8), and gives
+  a minute where somebody still might. For that minute it has a row of its own at the top of the
+  panel: what would stop the clock, and the clock. It is not on the card, since it is what the card
+  was waiting for.
 - **A place that sounds is no target** (#2567). A mission may send the player to somewhere they
   can hear: Baffle's yard by its failing plant, Tolerance's sector by its breach alarm. Such a
   sound is no hull, structure or creature, so Classification names nothing
