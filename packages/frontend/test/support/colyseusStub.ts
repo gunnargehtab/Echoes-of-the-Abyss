@@ -218,6 +218,7 @@ export class StubRoom {
   readonly sessionId: string;
   readonly roomId: string;
   reconnectionToken = 'token-0';
+  private tokensIssued = 0;
   readonly state = new StubState();
 
   /** Every `send` this room received, oldest first. */
@@ -426,10 +427,18 @@ export class StubRoom {
     for (const handler of [...this.dropHandlers]) handler(1006);
   }
 
-  /** Restore a dropped room, as the SDK's automatic retry does. */
+  /**
+   * Restore a dropped room, as the SDK's automatic retry does.
+   *
+   * The server issues a new token with every reconnection, and the SDK (0.18.4,
+   * `Room.ts`, the `JOIN_ROOM` branch) writes it down only after these handlers
+   * have run. A handler that reads the token here reads the one just spent.
+   */
   reconnect(): void {
     this.connection.isOpen = true;
     for (const handler of [...this.reconnectHandlers]) handler();
+    this.tokensIssued += 1;
+    this.reconnectionToken = `token-${this.tokensIssued}`;
   }
 
   /** Permanently leave after a drop or an intentional disconnect. */

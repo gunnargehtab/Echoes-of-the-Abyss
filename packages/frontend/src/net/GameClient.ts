@@ -653,7 +653,7 @@ export class GameClient {
     room.onReconnect(() => {
       if (this.leaving || room !== this.room) return;
       this.echoLast = null;
-      rememberToken(room.reconnectionToken, this.missionId);
+      this.parkNewToken(room);
       this.handlers.onStatus('connected');
       this.watchSignal(room);
       this.pushLobby();
@@ -672,6 +672,22 @@ export class GameClient {
     this.watchSignal(room);
     this.pushLobby();
     return true;
+  }
+
+  /**
+   * Park the token a reconnection brought, for the next page reload (#2537).
+   *
+   * The server issues a new token with every reconnection and honours no older
+   * one. The SDK (0.18.4) calls `onReconnect` before it writes that token down,
+   * so inside the handler `room.reconnectionToken` is still the one just spent.
+   * It writes it later in the same call, which a microtask waits out. The guard
+   * is asked again because a player who leaves in between has cleared the token.
+   */
+  private parkNewToken(room: MatchRoom): void {
+    queueMicrotask(() => {
+      if (this.leaving || room !== this.room) return;
+      rememberToken(room.reconnectionToken, this.missionId);
+    });
   }
 
   /**
