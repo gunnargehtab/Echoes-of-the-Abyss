@@ -59,7 +59,15 @@ import {
 } from '../components.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
-import { inWayAbout, liesAtM, liesOnPlace, orderedTo, sharePlace, underWay } from './separation.ts';
+import {
+  inWayAbout,
+  keepToLeg,
+  liesAtM,
+  liesOnPlace,
+  orderedTo,
+  sharePlace,
+  underWay,
+} from './separation.ts';
 import { STATION_TOLERANCE_M } from './flight.ts';
 import { allWater, hits, type Seeker } from '../detour.ts';
 import type { PathPlan } from '../pathfinding.ts';
@@ -413,7 +421,8 @@ function doneFromM(world: SimWorld, eid: number): number {
  *
  * Where the turn at which its route climbs or dives is shut, it goes on with that from as near as
  * it gets (#2391). In a notch with no way round the move ends (#1361), and so it does anywhere
- * else once a few searches in a row found none, with no climb or dive to finish.
+ * else once a few searches in a row found none: but not with a climb or a dive to finish, since
+ * there can be a way at the depth it ends at.
  */
 function goRoundWorks(
   world: SimWorld,
@@ -434,7 +443,8 @@ function goRoundWorks(
   plan.clears = false;
   detour.length = 0;
   const legM = plan.routeDepthM;
-  // Still on its way to the depth of its leg: it stands for that, and not for the building.
+  // Short of the depth of its leg it looks for none yet, since that is mostly what it stands for.
+  // One that a building above it keeps from that depth ends with the clock (`givesUp`).
   if (Math.abs(depthM - legM) > DEPTH.ARRIVAL_EPSILON_M) return;
 
   // Every work that reaches into the square the search looks at.
@@ -510,14 +520,15 @@ function goRoundWorks(
     plan.noWay = 0;
     return;
   }
+  const settled = isSettled(world, eid, plan);
   // One that comes on as the others make room is not held by them.
   if (!held) plan.noWay = 0;
-  else if (isSettled(world, eid, plan)) plan.noWay++;
+  else if (settled) plan.noWay++;
   plan.leans = way === 'through';
   plan.clears = plan.leans && (clears || !hits(hulls, plan.targetX, plan.targetY));
   // Those under way may yet sail on.
   const tries = moving.length > 0 ? MOVEMENT.WAIT_TRIES : MOVEMENT.NO_WAY_TRIES;
-  if (plan.noWay >= tries || (wedged && way === 'none')) plan.ends = ends;
+  if (plan.noWay >= tries || (wedged && settled && way === 'none')) plan.ends = ends;
 }
 
 /** Let a hull steer at the turn `index` of its route, or past the last at its order. */
@@ -738,32 +749,6 @@ function wayThroughDepths(
   plan.throughDepths = true;
   const ratedM = ratedToM(eid);
   plan.exhausted = !reaches(ratedM) && (depthM <= ratedM || !reaches(depthM));
-}
-
-/**
- * A hull on its way to the depth of a leg stays in water that has room for that depth.
- *
- * A leg is searched at its own depth, and may pass the corner of a cell that refuses it
- * there. Still on the dive, the hull is not refused: it sailed into that cell, was sent
- * back out by its next search, and in again, for good (#2409). So the step it takes is one
- * it could take at the leg's depth as well, or none.
- */
-function keepToLeg(
-  world: SimWorld,
-  eid: number,
-  fromX: number,
-  fromY: number,
-  toX: number,
-  toY: number
-): void {
-  const { terrain } = world;
-  const legM = world.paths.get(eid)?.routeDepthM ?? NaN;
-  if (Number.isNaN(legM) || terrain.admits(step.x, step.y, legM)) return;
-  if (!terrain.admits(fromX, fromY, legM)) return;
-  terrain.resolveStep(fromX, fromY, toX, toY, legM, step);
-  if (terrain.admits(step.x, step.y, Position.depth[eid]!)) return;
-  step.x = fromX;
-  step.y = fromY;
 }
 
 /**
@@ -1364,15 +1349,10 @@ export function movementSystem(world: SimWorld): void {
     // a slide is a graze off a route's edge now, not a fleet pinned in a bay —
     // but the AI still has no depth command, so ground that merely blocked
     // would still strand every hull that met it below a plateau.
-    world.terrain.resolveStep(
-      fromX,
-      fromY,
-      fromX + nx * travel,
-      fromY + ny * travel,
-      Position.depth[eid]!,
-      step
-    );
-    keepToLeg(world, eid, fromX, fromY, fromX + nx * travel, fromY + ny * travel);
+    const toX = fromX + nx * travel;
+    const toY = fromY + ny * travel;
+    world.terrain.resolveStep(fromX, fromY, toX, toY, Position.depth[eid]!, step);
+    keepToLeg(world, eid, toX, toY, step);
     Position.x[eid] = step.x;
     Position.y[eid] = step.y;
     Velocity.x[eid] = nx * speed;

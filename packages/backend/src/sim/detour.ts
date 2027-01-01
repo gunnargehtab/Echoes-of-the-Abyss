@@ -294,7 +294,7 @@ export class Detour {
    * The nearest water a hull can get to from which its order can be done, or null where that is
    * done at its place alone. Asked of its route and no more, a hauler shoved off a ship that lay
    * on its own side of its field (#2547). Places 8 m apart, and not the middles of cells, of
-   * which no more than twenty lie within reach of a field.
+   * which some twenty lie within reach of a field.
    */
   private doneFrom(terrain: Terrain, inWay: Footprints, hull: Seeker): Goal | null {
     const [toX, toY] = [hull.route.at(-2)!, hull.route.at(-1)!];

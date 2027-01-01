@@ -1045,6 +1045,25 @@ describe('a climb or a dive goes on past a building on its way (#2547)', () => {
       60,
     ],
     [
+      'and is not pushed onto the top of a wall before it is as deep as it goes on',
+      'kelp-labyrinth',
+      [[Bastion, 2825, 2625]],
+      [UnitKind.Corvette, 3400, 1900],
+      [2600, 2400],
+      60,
+    ],
+    [
+      'nor ends in the notch between two of them while it dives to where there is a way',
+      'kelp-labyrinth',
+      [
+        [Foundry, 5495, 3990],
+        [Refinery, 5775, 4240],
+      ],
+      [UnitKind.Cruiser, 5680, 4860],
+      [5800, 3910],
+      150,
+    ],
+    [
       'and then along the route it was on, which knows no buildings where it is searched again',
       'ventfront-divide',
       [[Slipway, 2850, 5280]],

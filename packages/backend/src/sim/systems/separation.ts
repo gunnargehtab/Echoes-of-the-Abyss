@@ -90,10 +90,44 @@ const settled = { x: 0, y: 0 };
  * map edge alike, and a hull is only ever inside ground the ground closed
  * over it.
  */
-function settle(terrain: Terrain, eid: number, toX: number, toY: number): void {
-  terrain.resolveStep(Position.x[eid]!, Position.y[eid]!, toX, toY, Position.depth[eid]!, settled);
+function settle(world: SimWorld, eid: number, toX: number, toY: number): void {
+  const [x, y, depthM] = [Position.x[eid]!, Position.y[eid]!, Position.depth[eid]!];
+  world.terrain.resolveStep(x, y, toX, toY, depthM, settled);
+  // Nor is one that dives to a leg pushed onto ground too shallow for that: along a building it slid
+  // onto a wall's top, could get no deeper there, went back, and slid up there again (#2547).
+  if (legDepthM(world, eid) > depthM) keepToLeg(world, eid, toX, toY, settled);
   Position.x[eid] = settled.x;
   Position.y[eid] = settled.y;
+}
+
+/** The depth of the leg a hull is on, or NaN where that has none of its own. */
+function legDepthM(world: SimWorld, eid: number): number {
+  return world.paths.get(eid)?.routeDepthM ?? NaN;
+}
+
+/**
+ * A hull on its way to the depth of a leg stays in water that has room for that depth: `to` is
+ * where its step towards (toX, toY) takes it.
+ *
+ * A leg is searched at its own depth, and may pass the corner of a cell that refuses it
+ * there. Still on the dive, the hull is not refused: it sailed into that cell, was sent
+ * back out by its next search, and in again, for good (#2409). So the step it takes is one
+ * it could take at the leg's depth as well, or none.
+ */
+export function keepToLeg(
+  world: SimWorld,
+  eid: number,
+  toX: number,
+  toY: number,
+  to: { x: number; y: number }
+): void {
+  const { terrain } = world;
+  const [x, y] = [Position.x[eid]!, Position.y[eid]!];
+  const legM = legDepthM(world, eid);
+  if (Number.isNaN(legM) || terrain.admits(to.x, to.y, legM)) return;
+  if (!terrain.admits(x, y, legM)) return;
+  terrain.resolveStep(x, y, toX, toY, legM, to);
+  if (!terrain.admits(to.x, to.y, Position.depth[eid]!)) [to.x, to.y] = [x, y];
 }
 
 function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
@@ -112,7 +146,7 @@ function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
 }
 
 function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boolean): void {
-  const { terrain, volumetric, unitGrid: grid, separationBuffer: buffer } = world;
+  const { volumetric, unitGrid: grid, separationBuffer: buffer } = world;
   for (let i = 0; i < units.length; i++) {
     const a = units[i]!;
     if (underWay(a) !== movingA) continue;
@@ -203,12 +237,12 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       // oscillate against.
       const craft = ownCraftOf(world, a, b);
       if (craft === b) {
-        settle(terrain, b, bx + nx * overlap, by + ny * overlap);
+        settle(world, b, bx + nx * overlap, by + ny * overlap);
         notePutOut(world, b, false);
         continue;
       }
       if (craft === a) {
-        settle(terrain, a, ax - nx * overlap, ay - ny * overlap);
+        settle(world, a, ax - nx * overlap, ay - ny * overlap);
         notePutOut(world, a, false);
         continue;
       }
@@ -231,7 +265,7 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
         const { fromX, fromY } = world.paths.get(b) ?? { fromX: bx, fromY: by };
         const layInM = clearD - Math.hypot(fromX - ax, fromY - ay);
         const outM = overlap - Math.max(0, layInM - SEPARATION.EASE_OUT_MPS * world.dt);
-        if (outM > 0) settle(terrain, b, bx + nx * outM, by + ny * outM);
+        if (outM > 0) settle(world, b, bx + nx * outM, by + ny * outM);
         if (orderBeyond(b, ax, ay, clearD)) slideOffAxis(world, b, ax, ay);
         continue;
       }
@@ -246,11 +280,11 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
         if (closing > 0) {
           const perSpeed = Math.min(world.dt, overlap / closing);
           if (intoA > 0) {
-            settle(terrain, a, ax - nx * intoA * perSpeed, ay - ny * intoA * perSpeed);
+            settle(world, a, ax - nx * intoA * perSpeed, ay - ny * intoA * perSpeed);
             if (orderBeyond(a, bx, by, clearD)) slideOffAxis(world, a, bx, by);
           }
           if (intoB > 0) {
-            settle(terrain, b, bx + nx * intoB * perSpeed, by + ny * intoB * perSpeed);
+            settle(world, b, bx + nx * intoB * perSpeed, by + ny * intoB * perSpeed);
             if (orderBeyond(b, ax, ay, clearD)) slideOffAxis(world, b, ax, ay);
           }
           overlap -= closing * perSpeed;
@@ -260,8 +294,8 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       // Where one lay deep in the other as it began to lean, they part at that ease as well.
       const mostM = movingA === movingB ? Infinity : SEPARATION.EASE_OUT_MPS * world.dt;
       const push = Math.min(overlap * SEPARATION.STIFFNESS * 0.5, mostM);
-      settle(terrain, a, Position.x[a]! - nx * push, Position.y[a]! - ny * push);
-      settle(terrain, b, Position.x[b]! + nx * push, Position.y[b]! + ny * push);
+      settle(world, a, Position.x[a]! - nx * push, Position.y[a]! - ny * push);
+      settle(world, b, Position.x[b]! + nx * push, Position.y[b]! + ny * push);
     }
   }
 }
@@ -457,7 +491,7 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
           firstX = 1;
           firstY = 0;
         } else wedged ||= wedgedBetween(a, firstX, firstY, 1, 0);
-        settle(terrain, a, sx + outM, Position.y[a]!);
+        settle(world, a, sx + outM, Position.y[a]!);
         if (!boundClear(world, a, ra, s, stats.heightM)) reachFootprintEdge(world, a, sx, sy, minD);
         continue;
       }
@@ -482,7 +516,7 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       // footprint just outside it: only a point that was beyond it to begin
       // with is one the hull has to get round to.
       const beyond = orderBeyond(a, sx, sy, minD);
-      settle(terrain, a, sx + (dx / d) * outM, sy + (dy / d) * outM);
+      settle(world, a, sx + (dx / d) * outM, sy + (dy / d) * outM);
       if (!boundClear(world, a, ra, s, stats.heightM)) reachFootprintEdge(world, a, sx, sy, minD);
       if (beyond) slideOffAxis(world, a, sx, sy);
     }
@@ -957,5 +991,5 @@ function slideOffAxis(world: SimWorld, eid: number, sx: number, sy: number): voi
   const turn = ((cross < 0 ? -1 : 1) * arc) / r;
   const c = Math.cos(turn);
   const s = Math.sin(turn);
-  settle(world.terrain, eid, sx + rx * c - ry * s, sy + rx * s + ry * c);
+  settle(world, eid, sx + rx * c - ry * s, sy + rx * s + ry * c);
 }
