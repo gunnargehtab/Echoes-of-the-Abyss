@@ -1695,8 +1695,9 @@ describe('the tide, run out', () => {
     });
     assert.equal(run.outcome, MissionOutcome.Lost, '§8: the rim is what it was');
     assert.equal(mine(run.match, UnitKind.Corvette).length, 0, '§13: dead before the tide');
-    // And the row does not read met: nobody reached a furrow, for there is none (#2610).
-    assert.equal(status(run, 'the-escorts'), ObjectiveStatus.Pending);
+    // And the row does not read met: nobody reached a furrow, for there is none (#2610). It fails
+    // with the first of them, since the furrow is to hold all three (§12, #2631).
+    assert.equal(status(run, 'the-escorts'), ObjectiveStatus.Failed);
     assert.match(run.epilogue, /Not all of Juno's three are in the furrow/);
     assert.ok(!run.lines.some((line) => /we didn't strike anybody/.test(line)), 'nor is it said');
     assert.doesNotMatch(run.epilogue, /when we plant/, '§8: nothing was');
