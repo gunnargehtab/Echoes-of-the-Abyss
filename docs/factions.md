@@ -169,8 +169,9 @@ fine with that.
   has the Veil classified sees the 1,200 m it will fill.
 - **Effect:** the cloud fills **1,200 m** for **15 s**, and every hydrophone inside it — friend
   and foe — is capped at **Tier 1**. You know something is there. You do not know where, what, or
-  how many, and a gun without a bearing has no solution. The cloud is light, not sound, so its
-  edge is public and drawn for every player, exactly.
+  how many, and without a bearing there is no torpedo to launch and no attack to order. A gun
+  still fires on what comes into its range ([systems-combat.md](systems-combat.md) §4). The cloud
+  is light, not sound, so its edge is public and drawn for every player, exactly.
 - **Price:** the Veil is consumed, and with it the 350 m of concealment it was giving. The
   Commune's own hulls inside are as deaf as anyone's. The floor on a second Surge is a second Veil:
   110 s and 450 nodules.
@@ -308,8 +309,9 @@ for it in crystal.
 - **Effect:** the corridor's own water — the line between the nodes, **600 m** either side of it
   and 600 m past each end, the radius the Spires already grant across — for **12 s**. Every
   hydrophone inside, friend and foe, is capped at **Tier 1**; a torpedo seeker inside loses its
-  lock; a gun without a bearing has no solution. Not Tier 0: you know they are coming, and you
-  do not know from where.
+  lock; without a bearing there is no torpedo to launch and no attack to order, and a gun still
+  fires on what comes into its range. Not Tier 0: you know they are coming, and you do not know
+  from where.
 - **Price:** both nodes are destroyed, the corridor is gone, and — in the Fields, where the Order
   builds — the cells the corridor had un-scattered scatter again ([systems-echo.md](systems-echo.md)
   §3). The Collapse hands the water back to the crystal. A second Collapse is two more Spires,

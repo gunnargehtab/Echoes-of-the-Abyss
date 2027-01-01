@@ -95,9 +95,14 @@ are things a player caused and can watch happen.
 The basic weapon of the game: hitscan, cooldown-cycled, endless ammo. Every combat hull
 carries one. This is the class the prototype already implements, and its rules stand:
 
-- **In range implies heard.** Gun ranges (400–900 m) sit far inside the distances at which
-  any combat hull is passively audible, so guns need no resolution-tier gate — if you can
-  shoot it, you have already heard it.
+- **A gun fires on what is in its range, heard or not** (#2505). No gun asks what tier its side
+  holds on a target. In open water the question seldom arises: nearly every hull at idle is heard
+  from farther off than the gun reaches. A hull running silent, in a Thermal Vein or across the
+  layer may not be, and it is shot all the same: a Corvette hears a silent Light Scout in a Vein
+  from 440 m and shoots it from 550. **Silence hides a hull from ears, and never from a gun it is
+  already in range of**, so the way past a gun is round it, or below it (§8). Below Bearing the
+  shooter's owner sees the shot drawn with no bearing on what it was fired at
+  ([art-direction.md](art-direction.md#ui-fx)).
 - **Range is measured in three dimensions**, unlike detection. The Echo Layer resolves on
   horizontal distance alone, because depth is a commitment timer in the acoustic model —
   but a gun is not a hydrophone, and §8's claim that a hull below you is safe from guns is
@@ -396,14 +401,16 @@ asked for it, is in §5: a mine dropped astern is the hull-sized answer to a see
 ## 7. Firing Solutions
 
 The information system terminates in the weapon system: **what you know about a target is
-literally how well you can shoot it.**
+literally how well you can shoot it.** The gun is the exception, and its column says so: it
+fires on what is in its range at every tier, and at none (§4, #2505).
 
-| Tier held on target | Guns | Torpedoes / depth charges |
+| Tier held on target | Guns, in range | Torpedoes / depth charges |
 | --- | --- | --- |
 | **4 — Track** | fire | Launch with a full solution: the seeker is handed the live track |
 | **3 — Classification** | fire | Launch at the estimate; seeker must confirm in the cone |
-| **2 — Bearing** | fire (in range implies heard) | **Bearing-only launch**: aims at the ghost, which lies by up to ±15% of range; the seeker must find the truth on the way |
-| **1 — Contact** | no fire | no launch |
+| **2 — Bearing** | fire | **Bearing-only launch**: aims at the ghost, which lies by up to ±15% of range; the seeker must find the truth on the way |
+| **1 — Contact** | fire | no launch |
+| **0 — Silent** | fire | no launch |
 
 There is no accuracy percentage — the error is *physical*. A bearing-only launch swims at
 where the blurred blob claims the target is, and either the seeker acquires en route or
@@ -695,8 +702,9 @@ What it costs the other player is the thing the whole design is about. Firing is
 Breaking silence is +40. A descent floors at 72. A harvester on Overburden sits at 68 and a
 refinery hums at 55–75. So a Derrick's shell goes to the hull that just fired, the one that
 just crossed the layer, the one that is mining — and never to the scout closest to it. It is
-the one gun in the game that a player can *decline* by being quiet, and the Klaxon is the
-navy that should own it: "a Consortium fight happens next to the Consortium, on purpose."
+the one gun in the game that a player can *decline* by being quieter than somebody else in its
+range, and the Klaxon is the navy that should own it: "a Consortium fight happens next to the
+Consortium, on purpose."
 
 **Paid by the target — the Order's Responsory.** SPEC. Damage is multiplied by **1.5 against a
 target whose perceived loudness is over 60**, and is ordinary against anything under it. The
@@ -741,7 +749,7 @@ still telling on everyone who was in it.
 | Torpedo spam deletes every heavy | Magazines of 2, rearm at base, point defence, noisemakers — and a running torpedo is the loudest thing its owner has, announcing the ambush it came from |
 | Minefields fossilise the map | Caps and lifetimes; mines cannot hear silence, so scouts always pass; a ping sweeps a field for the standard price |
 | Bearing-only launch makes pinging pointless | The ghost lies by ±15% of range — speculative torpedoes genuinely miss, and each miss is a fifth of your magazine swimming away |
-| TTK too fast to feel fair | Rule 2 of §1: torpedoes are audible their whole run, gun range implies mutual audibility, depth charges are heard falling. Nothing lethal is silent — only patient. And §9.5 counts the snapshots: every band that is not a mine has a verb inside it |
+| TTK too fast to feel fair | Rule 2 of §1: torpedoes are audible their whole run, a gun is loud at every shot, depth charges are heard falling. Nothing lethal is silent — only patient. And §9.5 counts the snapshots: every band that is not a mine has a verb inside it |
 | A mine astern makes torpedoes pointless | It needs 480 m of separation and 3 s of construction-grade noise; from a launch inside that it fails, and from one outside it the torpedo was going to run dry on a running hull anyway. A mine spent on a torpedo is a mine not in the wall, and the drop tells everyone where you ran |
 | Point defence trivialises torpedoes | PD is a gun choosing targets; saturation volleys, simultaneous bearings, and every cycle it spends on ordnance is free for the launcher |
 | Noisemakers make seekers useless | A noisemaker is real SIG 70 at your real position: it saves the hull by feeding every other listener on the map |
@@ -781,8 +789,8 @@ One craft leaves the deck at a time, at most one every 4 s, when all of these ho
 
 - the carrier is alive, built, and not inside a hold;
 - a craft is aboard;
-- there is a live enemy within the **tether**, 1,200 m of the carrier — the same licence §4's
-  auto-acquire runs on, that at the ranges a gun reaches, in range implies heard;
+- there is a live enemy within the **tether**, 1,200 m of the carrier, heard or not, as
+  §4's guns fire;
 - the carrier is not running silent or spared (§4), **unless** the player ordered the attack.
   A launch is loud and a silent hull volunteers nothing, which is §4's rule for guns applied
   to the one hull that has no gun. An order overrides it, as an order always does;
