@@ -4730,7 +4730,8 @@ export class EchoRenderer {
         this.controlGroup(digit, e.ctrlKey || e.metaKey, e.shiftKey);
         return;
       }
-      // `0` is the tenth group nobody has to assign: every hull that fights.
+      // `0` is the tenth group nobody has to assign: every hull that fights
+      // and takes orders.
       if (e.code === 'Digit0') {
         e.preventDefault();
         if (e.repeat) return;
@@ -5111,12 +5112,13 @@ export class EchoRenderer {
    * The members of a control group still in the player's hands, which is what
    * its digit recalls and its key on the fleet card counts. A hull in a hold is
    * not gone, as the selection's own prune says: the group keeps it, and has it
-   * in hand again when it lands (#1337).
+   * in hand again when it lands (#1337). A craft is never one: it can only carry
+   * the id of a member that sank, since the server hands freed ids out again.
    */
   private livingGroup(group: number): number[] {
     return (this.controlGroups.get(group) ?? []).filter(
       (id) =>
-        this.units.some((u) => u.id === id) ||
+        this.units.some((u) => u.id === id && !isCraft(u)) ||
         this.cargo.some((u) => u.id === id) ||
         this.structures.some((st) => st.id === id)
     );
@@ -8666,7 +8668,9 @@ export class EchoRenderer {
 
     // Drop selections and motion history for entities that no longer exist.
     const alive = new Set<number>();
-    for (const unit of this.units) alive.add(unit.id);
+    // A craft is never in hand (docs/ui-ux.md §9), and the server hands freed ids
+    // out again: one may carry the id of a hull that sank in hand (#2495).
+    for (const unit of this.units) if (!isCraft(unit)) alive.add(unit.id);
     // A hull in a hold is alive and still the player's: a control group that
     // sailed aboard a Freighter is the same group when it lands.
     for (const unit of this.cargo) alive.add(unit.id);

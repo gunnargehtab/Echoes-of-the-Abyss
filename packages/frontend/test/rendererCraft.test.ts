@@ -204,10 +204,34 @@ describe('a craft is ordered through its carrier (docs/ui-ux.md §9, #2495)', ()
     }
   });
 
+  it('leaves out a craft launched on the id of a hull that sank', async () => {
+    // The server hands freed ids out again, and a group keeps a sunk hull's id
+    // until it is recalled.
+    const own = fleet();
+    const world = await afloat(own);
+    try {
+      const { escort, near, farsCraft } = own;
+      click(world, drawnAt(world, own, escort));
+      click(world, drawnAt(world, own, near), { shiftKey: true });
+      dispatchWindow('keydown', { code: 'Digit1', ctrlKey: true });
+      const spark = own.units.find((unit) => unit.id === farsCraft)!;
+      const units = own.units
+        .filter((unit) => unit.id !== escort)
+        .map((unit) => (unit === spark ? { ...spark, id: escort } : unit));
+      world.chart.applySnapshot({ ...cannedSnapshot(303), units, structures: [] });
+      assert.deepEqual(inHand(world), [near], 'the selection');
+      dispatchWindow('keydown', { code: 'Digit1' });
+      assert.deepEqual(inHand(world), [near], 'the group, recalled');
+    } finally {
+      world.teardown();
+    }
+  });
+
   /**
-   * The issue's own condition. Every way in, over every hull and craft pair,
-   * then every key and the two right clicks: what is sent names only hulls the
-   * match will serve (`Match.owns`).
+   * The issue's own condition. `0` or a click, then a Shift-click, over every
+   * pair of hulls and craft, a group assigned and recalled over each, then every
+   * letter, `Space` and two right clicks: what is sent names only hulls the match
+   * will serve (`Match.owns`).
    */
   it('sends no order for a craft from any key or right click, however it was picked', async () => {
     const own = fleet();
@@ -225,6 +249,8 @@ describe('a craft is ordered through its carrier (docs/ui-ux.md §9, #2495)', ()
           else click(world, drawnAt(world, own, first), {}, 0, 1);
           // On the same hull twice, this is the double click.
           click(world, drawnAt(world, own, second), { shiftKey: true }, 0, 1);
+          dispatchWindow('keydown', { code: 'Digit1', ctrlKey: true });
+          dispatchWindow('keydown', { code: 'Digit1' });
           world.log.calls.length = 0;
           for (const code of ['Space', ...letters]) {
             dispatchWindow('keydown', { code });
