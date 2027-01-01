@@ -2700,6 +2700,8 @@ export class EchoRenderer {
   private readonly pointerClient = { x: 0, y: 0 };
   private pointerOverWater = false;
   private readonly arrowsDown = new Set<string>();
+  /** The button of the page a pointer pressed last, which does not keep the keys (#2633). */
+  private pressed: Element | null = null;
   private readonly flightKeys = new Set<FlightAction>();
   private navigating = false;
   private flightSpeed: number = FLIGHT_CAMERA.SPEED_M_S;
@@ -4687,7 +4689,16 @@ export class EchoRenderer {
       this.conn?.zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.1 : 1 / 1.1);
     };
 
+    // The button a pointer pressed last. It takes the focus with the press, and it has done what it
+    // was pressed for: the keys are the match's again (docs/ui-ux.md §11, #2633). One reached by
+    // Tab keeps them, and so does this one once Tab has walked back to it. In capture, so that no
+    // panel that stops the press hides it from here; a press on the water is no button's.
+    const onPress = (e: PointerEvent) => {
+      this.pressed = (e.target as HTMLElement | null)?.closest?.('button') ?? null;
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code === 'Tab') this.pressed = null;
       // The menu owns the keyboard while it is up (§9.5). Its own Escape
       // handling lives in the DOM beside the buttons it closes.
       if (this.menuOpen) return;
@@ -4733,9 +4744,12 @@ export class EchoRenderer {
         }
       }
       const target = e.target as HTMLElement | null;
-      const focusedControl = target?.closest?.(
+      const control = target?.closest?.(
         'input, textarea, select, button, [contenteditable="true"]'
       );
+      const focusedControl = this.pressed !== null && control === this.pressed ? null : control;
+      // Space is the match's here and not the button's as well, which it would press again.
+      if (control && !focusedControl && this.spaceIsAnOrder(e)) e.preventDefault();
       // A bound key with Ctrl or Cmd held is the browser's shortcut and no command (docs/ui-ux.md
       // §9): Ctrl + C over a selected hull copied a log line and dropped a depth charge (#2383).
       // Neither can be bound itself (`RESERVED_CODES`), and Alt, the ping preview's, is no
@@ -4937,6 +4951,9 @@ export class EchoRenderer {
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      // A browser presses a button as Space is let go, so the release is taken with the press.
+      const up = (e.target as HTMLElement | null)?.closest?.('button') ?? null;
+      if (up !== null && up === this.pressed && this.spaceIsAnOrder(e)) e.preventDefault();
       this.arrowsDown.delete(e.code);
       const action = actionFor(this.bindings, e.code, true);
       if (action !== null && isFlightAction(action)) this.flightKeys.delete(action);
@@ -4956,6 +4973,7 @@ export class EchoRenderer {
     canvas.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('pointerdown', onPress, true);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     const onBlur = () => this.clearCameraInput();
@@ -4975,6 +4993,7 @@ export class EchoRenderer {
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointerdown', onPress, true);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
@@ -4985,6 +5004,11 @@ export class EchoRenderer {
   }
 
   // --- Selection ------------------------------------------------------------
+
+  /** Whether this is Space, and the match's under the live bindings. */
+  private spaceIsAnOrder(e: KeyboardEvent): boolean {
+    return e.code === 'Space' && actionFor(this.bindings, e.code) !== null;
+  }
 
   /** Screen-space rect, normalised so x0/y0 is always the top-left corner. */
   private static normalise(box: { x0: number; y0: number; x1: number; y1: number }) {
