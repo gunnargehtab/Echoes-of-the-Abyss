@@ -92,6 +92,7 @@ import {
   Health,
   Hold,
   LandingGrant,
+  Laying,
   Magazine,
   MineMagazine,
   MoveOrder,
@@ -3681,6 +3682,10 @@ export class Match {
       // owner's own (docs/units.md, the Spinner).
       if (hasComponent(this.world, MineMagazine, eid)) {
         unit.mines = MineMagazine.mines[eid]!;
+      }
+      // The clock `layMine` refuses on, whichever the hull lays from.
+      if (hasComponent(this.world, Laying, eid) && Laying.remainingS[eid]! > 0) {
+        unit.layingS = Laying.remainingS[eid]!;
       }
       if (at !== eid) unit.aboard = at;
       if (hasComponent(this.world, Embarking, eid)) unit.embarking = Embarking.carrier[eid]!;
