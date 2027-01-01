@@ -16,11 +16,14 @@ import {
   HIGH_GRAPHICS,
   ACTIVE_SONAR,
   Faction,
+  HAZARDS,
+  HazardPhase,
   MovementHoldReason,
   ResolutionTier,
   StructureKind,
   UnitKind,
   ObjectiveStatus,
+  type HazardKind,
   type MissionView,
   type OwnUnit,
 } from '@echoes/shared';
@@ -509,6 +512,77 @@ describe("a mission's named markers on the chart (#1611)", () => {
     try {
       assert.equal(traced.length, 0, 'a met row has no way left to show');
       assert.deepEqual(names, []);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+/**
+ * Red warns you, cyan tells you — docs/hazards.md, "Readability" (#2489). A
+ * storm was drawn in cyan, and its comment said it would not kill. What takes
+ * hull is read from the simulation's own `DAMAGE_PER_S`, so a hazard given one,
+ * or whose own goes to nothing, fails here until its ink is decided again.
+ */
+describe('a live hazard is red if it takes hull, and cyan if it does not (#2489)', () => {
+  // Keyed by the numbers, so a fifth simulated hazard does not compile until it is here.
+  const SIMULATED: Record<keyof typeof HAZARDS, HazardKind> = {
+    ERUPTION: 'geothermal-eruption',
+    STORM: 'resonance-storm',
+    COLD_SHOCK: 'cold-shock',
+    KELP: 'kelp-entanglement',
+  };
+  const PHASES = [
+    HazardPhase.Dormant,
+    HazardPhase.Warning,
+    HazardPhase.Active,
+    HazardPhase.Decay,
+  ] as const;
+
+  it('in every phase, and in every line and fill of it', async () => {
+    const world = await boot();
+    try {
+      const chart = world.chart as unknown as { drawHazards(g: Graphics): void };
+      const inks: number[] = [];
+      const drawHazards = chart.drawHazards.bind(chart);
+      chart.drawHazards = (g) => {
+        // Only what this pass draws: the layer carries the rest of the chart too.
+        inks.length = 0;
+        const { stroke, fill } = g;
+        const noting = (draw: typeof g.stroke | typeof g.fill) =>
+          ((style: { color: number }) => {
+            inks.push(style.color);
+            return (draw as (style: object) => Graphics).call(g, style);
+          }) as never;
+        g.stroke = noting(stroke);
+        g.fill = noting(fill);
+        try {
+          drawHazards(g);
+        } finally {
+          g.stroke = stroke;
+          g.fill = fill;
+        }
+      };
+      const snapshot = cannedSnapshot();
+      const { x, y } = snapshot.units[0]!;
+      let tick = 1000;
+      for (const key of Object.keys(SIMULATED) as (keyof typeof HAZARDS)[]) {
+        const kind = SIMULATED[key];
+        const numbers: object = HAZARDS[key];
+        const hullPerS = 'DAMAGE_PER_S' in numbers ? Number(numbers.DAMAGE_PER_S) : 0;
+        const ink = hullPerS > 0 ? UI.threat : UI.accent;
+        for (const phase of PHASES) {
+          tick += 12;
+          world.chart.applySnapshot({
+            ...cannedSnapshot(tick),
+            hazards: [{ id: tick, kind, x, y, radiusM: 400, phase, progress: 0.5, remainingS: 5 }],
+          });
+          world.frame(2);
+          const at = `${kind}, ${HazardPhase[phase]}`;
+          assert.ok(inks.length > 0, `the premise: ${at} is drawn`);
+          assert.deepEqual([...new Set(inks)], [ink], at);
+        }
+      }
     } finally {
       world.teardown();
     }
