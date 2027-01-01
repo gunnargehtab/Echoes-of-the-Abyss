@@ -1385,11 +1385,21 @@ export const ATTENDING_SHALLOW_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hear 5 of the 10 plateau sounds; each counts once your contact log shows it with a bearing.',
+        "Hear 5 of the 10 plateau sounds from the strip's west end and east end; each counts once your contact log shows it with a bearing.",
     },
     {
-      gloss: 'How long your hulls have been classified; keep it under 60 s.',
-      form: ObjectiveForm.Budget,
+      gloss:
+        "Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00: until T+16:00 they are safe, silent, where they began.",
+      form: ObjectiveForm.Close,
+    },
+    {
+      gloss:
+        "Have 2 of your 3 listeners, the Submersibles and the Cruiser, on the Kell Slope, the map's southern 500 m, at T+19:00.",
+      form: ObjectiveForm.Close,
+    },
+    {
+      gloss: 'How long your hulls have been classified: a dive fills it fast.',
+      form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
     { gloss: "Hear 8 of the 10, the Holdfast's among them.", weight: ObjectiveWeight.Optional },

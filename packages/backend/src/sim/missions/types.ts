@@ -1097,6 +1097,8 @@ export interface MissionObjective {
    */
   states?: readonly {
     when: MissionPredicate;
+    /** And this beside it: the same place asks something else once five are heard (#2626). */
+    also?: MissionPredicate;
     /** Only from this tick: the same place asks something else later in the day (#2600). */
     fromTick?: number;
     text: string;
@@ -1131,9 +1133,9 @@ export interface MissionObjective {
    */
   wornOut?: { callsign: string; underHp: number; text: string; gloss: string };
   /**
-   * An `attend` row past saving: too few sounds are left to make its count, and it fails under
-   * these words. Attendance's *hear all 9* stood open to the end over one that had gone by at
-   * 10:00 (docs/mission-attendance.md §12, #2612).
+   * An `attend` row past saving: too few sounds are left to make its count, or nobody to hear them
+   * (docs/mission-shallow.md §8, #2626), and it fails under these words. Attendance's *hear all 9*
+   * stood open to the end over one that had gone by at 10:00 (docs/mission-attendance.md §12, #2612).
    */
   gapped?: { text: string; gloss: string };
   /**

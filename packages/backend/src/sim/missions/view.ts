@@ -431,10 +431,13 @@ function objectiveView(
       state.walk?.turned ?? 0,
       state.paired
     );
-  const reading = statesOf(definition, objective, state, own.tick).find(({ when }) => {
-    const { done, of } = judge(when);
+  const holds = (predicate: MissionPredicate): boolean => {
+    const { done, of } = judge(predicate);
     return done >= of;
-  });
+  };
+  const reading = statesOf(definition, objective, state, own.tick).find(
+    ({ when, also }) => holds(when) && (also === undefined || holds(also))
+  );
   const view: ObjectiveView = {
     id: objective.id,
     text: textFor(objective, state, reading),

@@ -1667,13 +1667,22 @@ describe('the objectives', () => {
             `${mission.id}: "${objective.id}" has a blank reading`
           );
           check(state.when, `a reading of "${objective.id}"`);
-          // One that ends with a hull names somebody else's, in the water from the start. What is
-          // lost with the player's own is `requiresAlive`'s to say (#2618).
+          if (state.also !== undefined) check(state.also, `a reading of "${objective.id}"`);
+          // One that ends with a hull names one that is in the water from the start (#2618). With
+          // the player's own it is an order to those hulls, and says so: what is lost with them is
+          // `requiresAlive`'s to say, or the row's own line's (docs/mission-shallow.md §12, #2626).
           for (const tag of [state.whileAfloat ?? []].flat()) {
             const party = mission.parties.find(({ units }) => units.some((u) => u.tag === tag));
             assert.ok(
-              party !== undefined && party.slot !== mission.playerSlot,
+              party !== undefined,
               `${mission.id}: "${objective.id}" reads until "${tag}" is gone`
+            );
+            if (party.slot !== mission.playerSlot) continue;
+            const kind = statsFor(party.units.find((u) => u.tag === tag)!.kind).name;
+            const noun = kind.split(' ').at(-1)!;
+            assert.ok(
+              state.gloss?.includes(noun) === true || /too late/.test(state.gloss ?? ''),
+              `${mission.id}: "${objective.id}" ends with a ${noun} it never speaks to`
             );
           }
         }
@@ -1689,6 +1698,8 @@ describe('the objectives', () => {
             .find(
               (earlier) =>
                 JSON.stringify(earlier.when) === JSON.stringify(state.when) &&
+                (earlier.also === undefined ||
+                  JSON.stringify(earlier.also) === JSON.stringify(state.also)) &&
                 (earlier.fromTick ?? 0) <= (state.fromTick ?? 0)
             );
           assert.equal(
@@ -1856,10 +1867,12 @@ describe('the objectives', () => {
       );
       assert.equal(mission.lastCall, undefined, `${mission.id}: two rules for one early reading`);
       assert.ok(mission.overCall.graceTicks >= 60 * SIM.TICK_HZ, `${mission.id}: no minute given`);
-      for (const { id, terminal, requiresAlive, predicate } of mission.objectives) {
+      for (const { id, terminal, requiresAlive, gapped, predicate } of mission.objectives) {
         // A muster says it with its own count: no hull comes back (docs/mission-the-dome.md §8).
         if (terminal !== true || predicate.kind === 'survive') continue;
-        assert.ok(requiresAlive !== undefined, `${mission.id}: "${id}" can never say it is lost`);
+        // And a transcript with its gaps, and with nobody left to hear the rest (#2626).
+        const says = predicate.kind === 'attend' ? gapped : requiresAlive;
+        assert.ok(says !== undefined, `${mission.id}: "${id}" can never say it is lost`);
       }
     }
     assert.ok(called > 0, 'the control: some mission is read early');
@@ -2006,7 +2019,7 @@ describe('the objectives', () => {
       const asks = [
         ...mission.objectives.flatMap(({ predicate, states = [] }) => [
           predicate,
-          ...states.map(({ when }) => when),
+          ...states.flatMap(({ when, also }) => [when, ...(also === undefined ? [] : [also])]),
         ]),
         ...(mission.conditionalBeats ?? []).map(({ when }) => when),
       ];

@@ -3008,7 +3008,11 @@ export class MissionRuntime {
     { predicate, requiresAlive, wornOut, gapped }: MissionObjective
   ): boolean {
     if (gapped !== undefined && predicate.kind === 'attend') {
-      if (this.attendedTags.size + this.soundsLeft(world) < predicate.count) return true;
+      // With nobody left to hear them, what is still to sound counts for nothing
+      // (docs/mission-shallow.md §8, #2626).
+      const heard = own.units.length > 0 || own.structures.some(({ deaf }) => deaf !== true);
+      const left = heard ? this.soundsLeft(world) : 0;
+      if (this.attendedTags.size + left < predicate.count) return true;
     }
     if (wornOut !== undefined) {
       const { callsign, underHp } = wornOut;
