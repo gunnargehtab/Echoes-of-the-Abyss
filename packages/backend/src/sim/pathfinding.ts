@@ -200,9 +200,9 @@ export interface PathPlan {
   edgeTicks: number;
   /** Turns of the way round what holds it, x/y interleaved, steered at before the route's. */
   detour: number[];
-  /** Whether that way ends the move, others lying on its place (`Detour`'s 'beside'). */
+  /** Whether that way ends beside where it was to lead (`Detour`'s 'beside'). */
   endsBeside: boolean;
-  /** The turn of its route it goes on at once it has been round. */
+  /** Which turn of its route the hull goes on to from the end of that way. */
   goesOnAt: number;
 }
 

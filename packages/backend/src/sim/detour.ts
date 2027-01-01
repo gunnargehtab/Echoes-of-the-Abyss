@@ -51,10 +51,10 @@ const STEPS = [-SIDE, -1, 1, SIDE];
 const AS_NEAR = 2 * STRAIGHT;
 
 /**
- * What a search found: a way on; a way to water beside the hull's place where its move ends,
- * others lying on that, or where its order can be done; that the hull is there; a way that only
- * hulls which lie about shut, and that leads on through them; or none, because ground or
- * buildings shut it.
+ * What a search found: a way on; a way to water beside the hull's place, where its move ends, others
+ * lying on that, or where its order can be done, or beside a turn at which it climbs or dives; that
+ * the hull is there; a way that only hulls which lie about shut, and that leads on through them;
+ * or none, because ground or buildings shut it.
  */
 export type Way = 'on' | 'beside' | 'there' | 'through' | 'none';
 /** Where a way leads, and how many turns of the hull's route lie before that on it. */

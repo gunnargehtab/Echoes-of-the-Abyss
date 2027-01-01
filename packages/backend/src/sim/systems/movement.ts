@@ -585,7 +585,7 @@ function pastHeldM(plan: PathPlan, px: number, py: number): number {
   return pastM;
 }
 
-/** Whether a hull is at the end of a way to the free water beside its place. */
+/** Whether a hull is at the end of a way to free water beside its place, or beside a turn. */
 function atLastTurnBeside(plan: PathPlan, px: number, py: number): boolean {
   const { detour, endsBeside } = plan;
   if (!endsBeside || detour.length !== 2) return false;
@@ -606,7 +606,7 @@ function steerRound(
   depthM: number
 ): void {
   const { detour } = plan;
-  // Beside its place it stays until it is told whether that is as near as it gets.
+  // There it stays until it is told whether that is as near as it gets.
   const waits = atLastTurnBeside(plan, px, py);
   plan.held ||= waits;
   while (detour.length > 0) {
