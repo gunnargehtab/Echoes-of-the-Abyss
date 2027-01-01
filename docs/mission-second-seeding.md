@@ -982,6 +982,7 @@ what the plateaus agreed under the bed, and the player learns to hear the ask in
   down* until #1883, beside a row met only when they come down, and *Juno's people are at the staging* until
   #2631, over three that had come.)
 - *There isn't the time for the guns to come down.* — the same row from 21:45, where they have not.
+- *Juno's three aren't three any more.* — the same row, once one of them is lost (#2623).
 - *It's planted. There's a furrow on the lip.* — the first row, once the sowing is done.
 - *The lip's still bare.* — the first row from 20:30, where it is not.
 - *They're over the furrow, not in it.* — either furrow row, with its hulls inside the

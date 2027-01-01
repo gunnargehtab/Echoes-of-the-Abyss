@@ -155,10 +155,12 @@ const downIn = (region: string, count: number): MissionPredicate => ({
 /** §11 — the trench's northern half, and the pocket beside it, which a watch may step into. */
 const NORTHERN = ['the-northern-halts', 'lay-by-one'] as const;
 const atTheFirstSeats = (count: number) => downIn('the-first-seats', count);
+/** §9 — the convoy comes down into the trench. Before that there is nothing in it to engage. */
+const CONVOY_IS_DOWN = T(2, 30);
 /**
- * §12 — from here nobody at the southern seats is offered a fight (#2627): at 10:00 the row sends every
+ * §12 — from here nobody is offered a fight from the southern seats (#2627): at 10:00 the row sends every
  * hull up. One begun before it takes 44 to 87 s and is told to go on, since the first hull is on its
- * way before the row can know. None is offered from 600 m down either: the four arrive one at a time (§6).
+ * way before the row can know.
  */
 const LAST_FIGHT = T(8, 30);
 /** §12 — later than this a second watch on its way up arrives after the guns have (#2627). */
@@ -187,12 +189,24 @@ const COME_SOUTH = {
 };
 /**
  * With four afloat it offers the fight as well, and from the southern seats alone: two sent from where
- * they stopped and two from there arrive as two and then two (§6).
+ * they stopped and two from there arrive as two and then two (§6). The first of a fight that came from
+ * there are in the north before the others, so it says that a fight goes on, and so does the next.
  */
 const COME_SOUTH_OR_ENGAGE = {
   text: COME_SOUTH.text,
   gloss:
-    'The convoy stays in the north until T+10:00: bring your northern Submersibles along the seabed to the southern seats, and attack-move only from there, all four.',
+    'Bring every Submersible on the northern seabed along it to the southern seats; attack-move only from there, all four; a fight already begun goes on.',
+  ...SOUTH,
+};
+/**
+ * §6 — four win it and three do not: sent at the convoy from half way, a picket of three was short on 46
+ * days of 63, and sent south from there on none. Three of four fare no better, and the fourth is not with
+ * them. A fight in which one is lost is three in the north as well, and that one is not broken off.
+ */
+const THREE_IN_THE_NORTH = {
+  text: 'Three are stood into, and three are not a watch and a second. The water may be yielded.',
+  gloss:
+    'Three do not win this fight: bring every Submersible in the north along the seabed to the southern seats; a fight already begun goes on.',
   ...SOUTH,
 };
 const ENGAGE_IN_THE_NORTH =
@@ -205,8 +219,7 @@ const PICKET_BY_THE_HOUR: readonly Reading[] = [
       "Until T+20:00 keep every Submersible no deeper than 600 m and send none to the seabed: the convoy's guns reach 900 m, up as well as across.",
   }),
 
-  // One at the first seats and one still on its way up to them: two fight, and then two. Nobody sent
-  // from the southern seats is ever at the first ones while a gun is afloat.
+  // One at the first seats and one still on its way up to them: two fight, and then two.
   reads(
     LAST_GATHERING,
     atTheFirstSeats(1),
@@ -218,19 +231,20 @@ const PICKET_BY_THE_HOUR: readonly Reading[] = [
     },
     downIn('the-way-up', 1)
   ),
-  reads(T(2, 30), atTheFirstSeats(3), {
+  reads(CONVOY_IS_DOWN, atTheFirstSeats(4), {
     text: ENGAGE_IN_THE_NORTH,
     gloss:
       'Attack-move at the convoy with every Submersible in the north together, and not silent: a silent one holds its fire.',
   }),
   // On the way to a fight, and not called off it. Or on the way out of one that came too soon, and not
   // called back: where they are says nothing of which way they go, and they can see it.
-  reads(T(2, 30), downIn('the-northern-halts', 3), {
+  reads(CONVOY_IS_DOWN, downIn('the-northern-halts', 4), {
     text: ENGAGE_IN_THE_NORTH,
     gloss:
       'If every Submersible in the north is together on the seabed, attack-move at the convoy, not silent; if not, bring them all along it to the southern seats.',
     ...SOUTH,
   }),
+  reads(CONVOY_IS_DOWN, downIn('the-northern-halts', 3), THREE_IN_THE_NORTH),
   reads(0, atTheFirstSeats(4), {
     text: ENGAGE_IN_THE_NORTH,
     gloss:
@@ -243,21 +257,25 @@ const PICKET_BY_THE_HOUR: readonly Reading[] = [
     reads(T(3), downIn(place, 1), COME_SOUTH),
     reads(0, downIn(place, 1), STOOD_INTO),
   ]),
+  // A pair may wait above the north, and the other is in its seats, where the convoy comes at 10:00:
+  // both are spoken to from here on. It read the next line until the convoy had started.
+  reads(LAST_FIGHT, afloat(1), COMES_ON),
   // Nobody down there, and somebody above it. To come down is to dive through the guns (§6).
   ...NORTHERN.map((region) =>
     reads(
       0,
       { kind: 'extract', role: 'watch', region, count: 1 },
       {
-        text: 'The convoy stands in the trench. It does not stand above it.',
+        text: 'The convoy is to stand in the trench, and not above it.',
         gloss:
           "The convoy stands under your northern Submersibles from T+02:30: keep them no deeper than 600 m until T+20:00, out of its guns' reach.",
       }
     )
   ),
 
-  reads(LAST_FIGHT, afloat(1), COMES_ON),
-  reads(0, afloat(4), {
+  // Offered from the hour there is something to fight: before it, the line to a hull that stood into the
+  // north called back every fight this one had sent.
+  reads(CONVOY_IS_DOWN, afloat(4), {
     text: 'The second watch is seated where the convoy will stand next. It may engage, or the water may be yielded.',
     gloss:
       "At T+10:00 the convoy comes on south: by then have all four no deeper than 600 m, out of its guns' reach, or gather them and attack-move at it, not silent.",
@@ -428,10 +446,11 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
   escortRadiusM: 0,
 
   /**
-   * §11 — two mission regions. The mouth's geometry is the whole objective: a
+   * §11 — five mission regions. The mouth's geometry is the whole objective: a
    * hull at (1500, 3550) is 950 m from the berth and outside a Cruiser's gun,
-   * and one on the southern edge is 500 m from it and inside. The other is where
-   * the convoy stands until 10:00, and only the picket's own row reads it.
+   * and one on the southern edge is 500 m from it and inside. The others are
+   * where the convoy stands until 10:00, the pocket beside it and two parts of
+   * it, and only the picket's own row reads them.
    */
   regions: [
     {
@@ -456,7 +475,7 @@ export const ATTENDING_THE_DOME: MissionDefinition = {
       y: 1750,
       widthM: 250,
       heightM: 250,
-      note: 'The pocket beside it, the only quiet water on the map, and where the flagship stands from 08:30',
+      note: 'The pocket beside it, one of the two quiet waters on the map, and the flagship is at its edge from 08:30',
     },
     {
       id: 'the-first-seats',

@@ -1282,7 +1282,7 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
       '§9: the call, at 15:00 and not with the transit'
     );
     const WARNED =
-      /^By T\+17:10 send every Submersible out of the muster's ring by a plain move, until/;
+      /^By T\+17:00 send every Submersible out of the muster's ring by a plain move, until/;
     assert.match(warned.row('the-muster').gloss!, WARNED);
     const { x, y, radiusM } = warned.ring('the-muster')!;
     // For as long as it is in the ring, and the ring for as long as the line (#2622).
@@ -1335,7 +1335,7 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
 
   it('loses nobody of a year sent just past the ring by the hour named, from any side (#2622, #2631)', () => {
     // docs/invariants.md row 90. Twelve sent to one place push each other off it. Past a 300 m ring,
-    // 23 plays of 120 had pushed somebody back onto the line, and by 17:12 it is there already.
+    // 23 plays of 120 had pushed somebody back onto the line, and it enters this one at 17:30.
     const { x, y, radiusM } = ATTENDING_INTAKE.markers.find(({ id }) => id === 'the-muster')!;
     const named = ATTENDING_INTAKE.objectives
       .find(({ id }) => id === 'the-muster')!
@@ -1361,6 +1361,23 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
           `at ${leaves / SIM.TICK_HZ}s, towards ${degrees} degrees`
         );
       }
+    }
+    // The two clicks that lost somebody while the hour was 17:10, ten and seven seconds before it:
+    // twelve metres past the rim and thirty-nine, on its south side, where the line goes on.
+    for (const to of [
+      { x: 2395, y: 1228 },
+      { x: 2419, y: 1205 },
+    ]) {
+      const past = Math.hypot(to.x - x, to.y - y) - radiusM;
+      assert.ok(past > 0 && past < 40, `${past.toFixed(0)} m past the rim`);
+      const match = intakeMatch();
+      let sent = false;
+      const own = at(match, T(18, 31), (now) => {
+        if (sent || now.tick < last) return;
+        sent = true;
+        click(now, match, to);
+      }).own;
+      assert.equal(own.units.length, 12, `to ${to.x}, ${to.y} at ${last / SIM.TICK_HZ}s`);
     }
   });
 

@@ -111,6 +111,7 @@ import {
 } from '../src/sim/missions/index.ts';
 import { Health, Owner, Position, Unit } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
+import { objectiveViews, type MissionState } from '../src/sim/missions/view.ts';
 import { shapeContains } from '../src/sim/terrain.ts';
 
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -1901,10 +1902,14 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     );
     assert.ok(sunkAt > T(6) && sunkAt < T(8), `the guns went at ${sunkAt / SIM.TICK_HZ}s`);
     assert.ok(tide.left >= 3, `${tide.left} of four came through it`);
-    // On its way up the first of them is in the north before the rest, and is not called back.
+    // On its way up the first of them is in the north before the rest, and is not called back: every
+    // line that sends a hull south or up says that a fight goes on.
     const calledOff = [...during].filter(
-      (line) => /\b(bring|600 m)\b/.test(line) && !/attack-move/i.test(line)
+      (line) =>
+        /\b(bring|600 m)\b/i.test(line) &&
+        !/a fight already begun goes on|If every .* attack-move|or gather them/.test(line)
     );
+    assert.ok(during.size >= 2, `${during.size} lines were read in the middle of it`);
     assert.deepEqual(calledOff, [], 'in the middle of it');
     assert.equal(tide.outcome, MissionOutcome.Complete);
     for (const [id, atTick] of [
@@ -1959,23 +1964,24 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
   const SEATS = 'southern-seats';
 
   it('reads by where each of them is, how deep, the hour and how many, over the whole table', () => {
-    // §12's table, one cell at a time: the hulls are set down in the place, and the row is read a
-    // pass later. A reading moved up or down the list, an hour moved or a count changed fails here.
-    const LINES = {
-      A: /^The convoy stops where your four stand at T\+02:30/,
-      B: /^The convoy stops where your northern Submersibles stand at T\+02:30/,
-      S: /^Your Submersibles are apart/,
-      C: /^Attack-move at the convoy with every Submersible in the north together/,
-      K: /^If every Submersible in the north is together on the seabed, attack-move/,
-      D: /^The convoy stays in the north .* and attack-move only from there, all four\.$/,
-      E: /^The convoy stays in the north until T\+10:00, and its guns reach 900 m/,
-      U: /^The convoy stands under your northern Submersibles/,
-      G: /^At T\+10:00 .* have all four .* or gather them and attack-move/,
-      F: /^At T\+10:00 .* have every Submersible .* a fight already begun goes on/,
-      I: /^Until T\+20:00 keep every Submersible no deeper than 600 m/,
-      // Nobody is left to attend the mouth with it, and the count is read early (§8).
-      '-': /^Keep at least 3 of your 4 Submersibles afloat\.$/,
-    } as const;
+    // §12's table, one cell at a time. The row is a function of the mission, its state and the
+    // player's own hulls, so a cell is a state, read at the first and the last tick of its hours and
+    // with its ring. A reading moved up or down the list, an hour moved or a count changed fails here.
+    type Said = readonly [words: RegExp, ring: string | undefined];
+    const LINES: Record<string, Said> = {
+      A: [/^The convoy stops where your four stand at T\+02:30/, SEATS],
+      B: [/^The convoy stops where your northern Submersibles stand at T\+02:30/, SEATS],
+      S: [/^Your Submersibles are apart/, SEATS],
+      C: [/^Attack-move at the convoy with every Submersible in the north/, undefined],
+      K: [/^If every Submersible in the north is together on the seabed, attack-move/, SEATS],
+      T: [/^Three do not win this fight: bring every .* already begun goes on\.$/, SEATS],
+      D: [/^Bring every Submersible on the northern seabed .* begun goes on\.$/, SEATS],
+      E: [/^The convoy stays in the north until T\+10:00, and its guns reach 900 m/, SEATS],
+      U: [/^The convoy stands under your northern Submersibles/, undefined],
+      G: [/^At T\+10:00 .* have all four .* or gather them and attack-move/, undefined],
+      F: [/^At T\+10:00 .* have every Submersible .* begun goes on\.$/, undefined],
+      I: [/^Until T\+20:00 keep every Submersible no deeper than 600 m/, undefined],
+    };
     type At = readonly [x: number, y: number, depthM?: number];
     const south: At[] = [
       [1400, 3750],
@@ -1987,91 +1993,162 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       [1400, 1150],
       [1600, 1200],
     ];
-    const places: Record<string, readonly At[]> = {
-      'as seated': [...seat, ...south.slice(0, 2)],
-      'gathered at the first seats': [...seat, [1420, 1300], [1580, 1320]],
-      'the second on its way up': [...seat, [1420, 2200], [1580, 2230]],
-      'four half way': [
-        [1400, 2100],
-        [1600, 2130],
-        [1400, 2300],
-        [1600, 2330],
-      ],
-      'two stopped short': [[1400, 2400], [1600, 2430], ...south.slice(0, 2)],
-      'two in the pocket': [[1080, 1800], [1180, 1950], ...south.slice(0, 2)],
-      'two above the north': [[1400, 1500, 600], [1600, 1530, 600], ...south.slice(0, 2)],
-      'all at the southern seats': south,
-      'three, and one stopped short': [[1400, 2400], ...south.slice(0, 2)],
-      'three at the southern seats': south.slice(0, 3),
-      'two at the southern seats': south.slice(0, 2),
-      'one at the southern seats': south.slice(0, 1),
-    };
-    //                                  01:00 02:08 02:20 02:40 03:30 08:20 08:40 09:10 12:00
-    const TABLE: Record<string, string> = {
-      'as seated': /*               */ 'B B B B D D D E I',
-      'gathered at the first seats': ' A A A C C C C C I',
-      'the second on its way up': /**/ 'B B S S S S S S I',
-      'four half way': /*           */ 'B B B K K K K K I',
-      'two stopped short': /*       */ 'B B B B D D D E I',
-      'two in the pocket': /*       */ 'B B B B D D D E I',
-      'two above the north': /*     */ 'U U U U U U U U I',
-      'all at the southern seats': /**/ 'G G G G G G F F I',
-      'three, and one stopped short': 'B B B B E E E E I',
-      'three at the southern seats': ' F F F F F F F F I',
-      'two at the southern seats': /**/ 'F F F F F F F F I',
-      'one at the southern seats': /**/ '- - - - - - - - -',
-    };
-    const hours = [
-      T(1),
-      T(2, 8),
-      T(2, 20),
-      T(2, 40),
-      T(3, 30),
-      T(8, 20),
-      T(8, 40),
-      T(9, 10),
-      T(12),
+    const gathered: At[] = [...seat, [1420, 1300], [1580, 1320]];
+    const halfWay: At[] = [
+      [1400, 2100],
+      [1600, 2130],
+      [1400, 2300],
+      [1600, 2330],
     ];
-    for (const afloat of [4, 3, 2, 1]) {
-      const match = new Match(FOURTH_FOOT, { mission: ATTENDING_THE_DOME, fauna: false, seed: 3 });
-      const { missionRuntime } = match as unknown as {
-        missionRuntime: { eidOf(world: unknown, tag: string): number };
-      };
-      const step = (ticks: number): void => {
-        for (let i = 0; i < ticks; i++) match.update(1000 / SIM.TICK_HZ);
-      };
-      step(SIM.TICK_HZ);
-      const picket = ['one', 'two', 'three', 'four'].map((nth) =>
-        missionRuntime.eidOf(match.world, `watch-${nth}`)
-      );
-      for (const eid of picket.slice(afloat)) Health.hp[eid] = 0;
-      const guns = gunsOf(match).map((eid) => [eid, Health.hp[eid]!] as const);
-      /** Set down whole, and the convoy mended: nothing here is about who shoots whom. */
-      const set = (at: readonly At[]): void => {
-        for (const [eid, hp] of guns) Health.hp[eid] = hp;
-        at.forEach(([x, y, depthM = 1640], i) => {
-          const eid = picket[i]!;
-          Position.x[eid] = x;
-          Position.y[eid] = y;
-          Position.depth[eid] = depthM;
-          Health.hp[eid] = SUB.maxHp;
-        });
-      };
-      for (const [column, tick] of hours.entries()) {
-        while (match.world.tick < tick) {
-          set(south.slice(0, afloat));
-          step(Math.min(SIM.TICK_HZ, tick - match.world.tick));
-        }
-        for (const [place, cells] of Object.entries(TABLE)) {
-          if (places[place]!.length !== afloat) continue;
-          set(places[place]!);
-          step(2 * ECHO_PASS);
-          const { gloss } = match.missionView!.objectives.find(({ id }) => id === 'the-picket')!;
-          const code = cells.trim().split(' ')[column]! as keyof typeof LINES;
-          assert.match(gloss!, LINES[code], `${place} at ${tick / SIM.TICK_HZ}s: not ${code}`);
+    const deep = (at: readonly At[], depthM: number): At[] =>
+      at.map(([x, y]) => [x, y, depthM] as const);
+    // The hours a reading turns at: to 2:10, 2:30, 3:00, 8:30, 9:00, 10:00 and the close.
+    const TURNS = [T(0, 1), T(2, 10), T(2, 30), T(3), T(8, 30), T(9), T(10), T(20)];
+    const TABLE: [place: string, at: readonly At[], cells: string][] = [
+      ['as seated', [...seat, ...south.slice(0, 2)], 'B B B D D E I'],
+      ['gathered at the first seats', gathered, 'A A C C C C I'],
+      ['the second on its way up', [...seat, [1420, 2200], [1580, 2230]], 'B S S S S S I'],
+      ['four half way', halfWay, 'B B K K K K I'],
+      ['two stopped short', [[1400, 2400], [1600, 2430], ...south.slice(0, 2)], 'B B B D D E I'],
+      ['two in the pocket', [[1080, 1800], [1180, 1950], ...south.slice(0, 2)], 'B B B D D E I'],
+      [
+        'two above, two seated',
+        [...deep(halfWay.slice(0, 2), 600), ...south.slice(0, 2)],
+        'U U U U F F I',
+      ],
+      [
+        'one above, three seated',
+        [...deep(halfWay.slice(0, 1), 600), ...south.slice(0, 3)],
+        'U U U U F F I',
+      ],
+      [
+        'two above, two short',
+        [...deep(halfWay.slice(0, 2), 600), ...halfWay.slice(2)],
+        'B B B D D E I',
+      ],
+      ['four above', deep(gathered, 600), 'U U U U F F I'],
+      ['all at the southern seats', south, 'F F G G F F I'],
+      ['all above the southern seats', deep(south, 600), 'F F G G F F I'],
+      [
+        'three at the first seats',
+        [...gathered.slice(0, 3), ...south.slice(0, 1)],
+        'B B T T T T I',
+      ],
+      ['three half way', [...halfWay.slice(0, 3), ...south.slice(0, 1)], 'B B T T T T I'],
+      [
+        'three there, and one on its way',
+        [...gathered.slice(0, 3), ...halfWay.slice(0, 1)],
+        'B S S S S S I',
+      ],
+      [
+        'one there, and one on its way',
+        [[1400, 1150], [1420, 2200], ...south.slice(0, 2)],
+        'B S S S S S I',
+      ],
+      // §11: the first seats end at y 1,400 and the north at 3,000, and *down* is 1,350 m.
+      ['at the edge of the first seats', [...gathered.slice(0, 3), [1500, 1400]], 'A A C C C C I'],
+      ['a metre past it', [...gathered.slice(0, 3), [1500, 1401]], 'B B K K K K I'],
+      ['one at y 3,000', [[1500, 3000], ...south.slice(0, 3)], 'B B B D D E I'],
+      ['one a metre past it', [[1500, 3001], ...south.slice(0, 3)], 'F F G G F F I'],
+      ['four 1,350 m down', deep(gathered, 1350), 'A A C C C C I'],
+      ['four a metre higher', deep(gathered, 1349), 'U U U U F F I'],
+      ['of three, all at the first seats', gathered.slice(0, 3), 'B B T T T T I'],
+      ['of three, all half way', halfWay.slice(0, 3), 'B B T T T T I'],
+      ['of three, one stopped short', [[1400, 2400], ...south.slice(0, 2)], 'B B B E E E I'],
+      ['of three, one above', [[1400, 2400, 600], ...south.slice(0, 2)], 'U U U U F F I'],
+      ['of three, all at the southern seats', south.slice(0, 3), 'F F F F F F I'],
+      ['of two, both at the first seats', seat, 'B B B E E E I'],
+      ['of two, both at the southern seats', south.slice(0, 2), 'F F F F F F I'],
+      // One alone is not told where to be: nobody is left to attend the mouth with it, and the count is
+      // read early (§8).
+    ];
+
+    let first: EchoSnapshot | undefined;
+    const match = new Match(FOURTH_FOOT, { mission: ATTENDING_THE_DOME, fauna: false, seed: 3 });
+    while (first === undefined) first = match.update(1000 / SIM.TICK_HZ)?.get(PLAYER);
+    const own = first;
+    const picket = own.units.filter(({ kind }) => kind === UnitKind.AbyssalSubmersible);
+    assert.equal(picket.length, 4);
+    const none = new Array<number>(ResolutionTier.Track + 1).fill(0);
+    const state = {
+      statuses: new Map(ATTENDING_THE_DOME.objectives.map(({ id, initial }) => [id, initial])),
+      startedAt: new Map(),
+      roleIds: new Map([['watch', new Set(picket.map(({ id }) => id))]]),
+      loadedIds: new Set(),
+      loadedByLift: new Map(),
+      attended: 0,
+      sounded: 0,
+      exposedByTier: none,
+      hullsByTier: none,
+      paired: new Set(),
+      held: [],
+      // The convoy's guns, all three afloat: the readings are off the row once they are not.
+      sunk: new Set(),
+      debtS: 0,
+    } as unknown as MissionState;
+    for (const [place, at, cells] of TABLE) {
+      const units = at.map(([x, y, depth = 1640], i) => ({ ...picket[i]!, x, y, depth }));
+      for (const [i, code] of cells.split(' ').entries()) {
+        for (const tick of [TURNS[i]!, TURNS[i + 1]! - 1]) {
+          const force = { ...own, tick, units };
+          const row = objectiveViews(ATTENDING_THE_DOME, state, force as never).find(
+            ({ id }) => id === 'the-picket'
+          )!;
+          const [words, ring] = LINES[code]!;
+          const where = `${place} at ${(tick / SIM.TICK_HZ).toFixed(1)} s`;
+          assert.match(row.gloss!, words, `${where}: not ${code}`);
+          assert.equal(row.viaMarkerId, ring, `${where}: its ring`);
         }
       }
     }
+  });
+
+  it('takes three in the north south, where the same three sent at the convoy are short', () => {
+    // §6: the line to four was read to three, and three do not win it: short on 46 days of 63.
+    const lost: Order = [T(0, 20), (_, __, second) => void (Health.hp[second[0]!] = 0)];
+    const line = /^Three do not win this fight: bring every Submersible in the north along the sea/;
+    for (const at of [T(3, 20), T(4)]) {
+      const halfWay: Order = [
+        T(0, 30),
+        (match, first, second) => send(match, 1500, 2300, first, second),
+      ];
+      const south = played([
+        lost,
+        halfWay,
+        [at, (match, first, second) => into(match, SEATS, first, second)],
+        [T(8), up],
+      ]);
+      assert.match(south.row('the-picket', T(3, 5))!.gloss, line);
+      assert.equal(south.row('the-picket', T(3, 5))!.ring, SEATS);
+      assert.equal(south.left, 3, `at ${at / SIM.TICK_HZ} s`);
+      const fights = played([
+        lost,
+        halfWay,
+        [at, (match, first, second) => engage(match, 1150, first, second)],
+      ]);
+      assert.ok(
+        fights.left < 3,
+        `the premise: ${fights.left} came through it at ${at / SIM.TICK_HZ} s`
+      );
+    }
+  });
+
+  it('has the second watch up by ten o’clock while the first waits above the north', () => {
+    // §6: the line to those above stood until the convoy had started, and nothing spoke to the two in
+    // its way. Read half a minute late, *by then* was past: a hull lost in thirty days of forty-one.
+    const above: Order[] = [
+      [T(0, 20), (match, first) => send(match, 1500, 2100, first)],
+      [T(1), (match, first) => up(match, first)],
+    ];
+    const told = played([...above, [T(8, 55), up]]);
+    assert.match(told.row('the-picket', T(8, 29))!.gloss, /^The convoy stands under your northern/);
+    assert.match(
+      told.row('the-picket', T(8, 31))!.gloss,
+      /^At T\+10:00 the convoy comes on south: by then have every Submersible no deeper than 600 m/
+    );
+    assert.equal(told.left, 4);
+    const late = played([...above, [T(10, 35), up]]);
+    assert.ok(late.left < 4, 'the premise: half a minute after it has started is too late');
   });
 
   it('brings a watch that stopped short to the other two, and offers the fight from there', () => {
@@ -2079,7 +2156,7 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     // offered the fight to a picket of two and two, which is how two and then two arrive (#2627).
     const short = (y: number): Order => [T(1), (match, first) => send(match, 1500, y, first)];
     const line =
-      /^The convoy stays in the north until T\+10:00: bring .* only from there, all four\.$/;
+      /^Bring every Submersible on the northern seabed along it to the southern seats; attack-move only/;
     for (const y of [2100, 2400]) {
       let guns = 3;
       const count = (match: Match): void => void (guns = Math.min(guns, gunsOf(match).length));
@@ -2141,10 +2218,14 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     const line =
       /^The convoy stands under your northern Submersibles from T\+02:30: keep them no deeper/;
     const stays = played(over);
-    for (const at of [T(2), T(4), T(9)]) {
+    for (const at of [T(2), T(4), T(8, 29)]) {
       assert.match(stays.row('the-picket', at)!.gloss, line);
       assert.equal(stays.row('the-picket', at)!.ring, undefined, 'and rings nowhere to go');
     }
+    // From there on with the pair in its seats, which has to be as high by ten: it is so already.
+    const nine = stays.row('the-picket', T(9))!;
+    assert.match(nine.gloss, /^At T\+10:00 .* by then have every Submersible no deeper than 600 m/);
+    assert.equal(nine.ring, undefined);
     assert.equal(stays.left, 4);
     const dives = played([
       ...over,
@@ -2154,8 +2235,8 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
   });
 
   it('sends nobody off the seabed at the first seats, where the staging has a gun on the water', () => {
-    // The convoy waits at 1,000 m, 850 m north of them: 1,040 m off a hull at 1,600, and 894 off one
-    // at 1,276, which is three presses of RISE.
+    // The convoy waits at 1,000 m, 850 m north of them: 1,045 m off the nearer of the two in its seat,
+    // and 869 off it at 1,150, where three presses of RISE leave it.
     const rises = played([
       [T(0, 12), (match, first) => first.forEach((id) => match.offsetDepth(PLAYER, id, -450))],
     ]);
@@ -2166,13 +2247,13 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     assert.match(rises.row('the-picket', T(0, 5))!.gloss, /bring them along the seabed/);
   });
 
-  it('reads Lay-by One as the north, which the flagship stands in from 08:30', () => {
+  it('reads Lay-by One as the north, which the flagship stands beside from 08:30', () => {
     const pocket: Order = [T(0, 30), (match, first) => send(match, 1125, 1875, first)];
     const stays = played([pocket]);
     for (const at of [T(1, 30), T(2, 29), T(3, 1)]) {
       assert.match(
         stays.row('the-picket', at)!.gloss,
-        /bring .* along the seabed to the southern seats/
+        /bring .* (along the seabed|seabed along it) to the southern seats/i
       );
     }
     assert.ok(stays.left < 4, 'the premise: no gun misses it');

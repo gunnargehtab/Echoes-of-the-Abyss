@@ -38,7 +38,7 @@ No hull, creature or price moved.
 - **At 18:30 it [calls the year back](called-back.jpg)**, for 19:00 (#2622). From either wall nobody can be at the
   ascent in the last minute, and a hunt ends at the walls. Since that frame the line says *to its middle* (#2631):
   from the south of the ring, which lies over the trench, 14 years of 80 could enter nobody. And the hour to be out
-  by is 17:10.
+  by is 17:00, which a click on the ring's south side needs: one at 17:07 was too late for two hulls.
 - **The call is heard at 15:00** (#2503), a minute before the thing moves. It came with it, at 16:00.
 - **The finding is asked and not ordered.** [The row](the-finding.jpg) is a `RECORD`. It says what each answer
   files, and [what will be entered](entered.jpg), until the close and no sooner. It was `OPEN`, *Bring 1

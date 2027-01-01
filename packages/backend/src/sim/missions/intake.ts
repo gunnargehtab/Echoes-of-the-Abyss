@@ -379,7 +379,7 @@ export const ATTENDING_INTAKE: MissionDefinition = {
           fromTick: T(15),
           text: 'The muster is on its line. Nine of twelve is still a muster.',
           gloss:
-            "By T+17:10 send every Submersible out of the muster's ring by a plain move, until T+18:30: what crosses it kills whatever stops to shoot it.",
+            "By T+17:00 send every Submersible out of the muster's ring by a plain move, until T+18:30: what crosses it kills whatever stops to shoot it.",
           viaMarkerId: 'the-muster',
         },
       ],

@@ -346,14 +346,21 @@ player never stood on this side of it, is the arithmetic. Here it is, and it is 
   forty-four were lost whole. So the briefing says *gathered*, and the row reads by where
   each of the four is, and how deep (§12). Two that stopped short on their way south go to the other two before a
   fight is offered them. A second watch still on its way up at 02:10 is called back with the first. At the
-  southern seats the fight is offered until 08:30, and one begun before that goes on. Fought by its words from
-  there in 240 plays, with up to 25 s of delay at each line, the guns were sunk in 238, and three or more came
-  through 231.
+  southern seats the fight is offered from 02:30, when there is something to fight, until 08:30. One begun goes
+  on, and every line that sends a hull south says so, since the first of four on their way are in the north
+  before the others. Fought by its words from there in 240 plays, with up to 25 s of delay at each line, the guns
+  were sunk in 238, and three or more came through 231.
+- **It takes four.** The line to four was read to three as well. Sent at the convoy from half way, a picket that had
+  lost one was short of three on 46 days of 63, and all lost on ten. Sent south from there it was whole on all 63.
+  Three of four at the first seats, with the fourth in the south, were short on 36 days of 46. So three down in the
+  north are told that three do not win it. A fight in which one is lost is three in the north as well, and goes on.
 - **Above the convoy is a place to stay, and not one to come down from.** Six hundred metres deep over the
   northern berths no gun reaches a hull, and a dive from there goes through all of them. So a watch that waits
-  there is told to stay until 20:00. Going up from the first seats before 02:30 is the same dive the other way:
-  the convoy stages at 1,000 m, 850 m north of them, which is 1,040 m off a hull in its seat and 863 m off one
-  that has pressed `RISE` three times. So the row says *along the seabed*.
+  there is told to stay until 20:00, and from 08:30 it reads the line to the watch that is still in its seats, which
+  has to be as high by 10:00. Until #2627's third review nothing spoke to those two before the convoy had started:
+  read 25 to 40 s late, that lost a hull on thirty days of 41. Going up from the first seats before 02:30 is the
+  same dive the other way. The convoy stages at 1,000 m, 850 m north of them: 1,045 m off `watch-one` in its seat,
+  and 869 m off it at 1,150, where three presses of `RISE` leave it. So the row says *along the seabed*.
 - **South has an end** (#2627). The basin's Sounder lies 2,100 m down the trench from the second watch's seats, and
   four that waited past the yard lost their day to it. So every line that sends a hull south names the seats,
   and the chart rings them.
@@ -691,8 +698,9 @@ rectangles.
 **Mission regions and markers.** Five mission regions. `the-mouth` — 1250, 3250, 500, 750 — is the trench's
 last three quarters of a kilometre above the yard. `the-northern-halts` — 1250, 750, 500, 2250 — is the trench
 down to y 3,000, where the convoy stands until 10:00, and `lay-by-one` — 1000, 1750, 250, 250 — is the pocket
-beside it: while one of the watch is in either, the row says where to go (§12, #2618). The pocket is the only
-quiet water on the map, so a watch may well step into it, and the flagship stands there from 08:30 (#2627).
+beside it: while one of the watch is in either, the row says where to go (§12, #2618). The pocket is one of the
+two quiet waters on the map, so a watch may well step into it, and from 08:30 the flagship lies at its mouth, at
+about (1309, 2052) (#2627).
 Two more are parts of the northern half, and only the picket's row reads them: `the-first-seats` — 1250, 750,
 500, 650 — where the first watch is seated and four are gathered to engage, and `the-way-up` — 1250, 1750,
 500, 1250 — where a hull is not yet with them. Two markers. `southern-seats` at (1500, 3765), 200 m, holds
@@ -825,12 +833,14 @@ passive or the impersonal:
 - *The mouth cannot be attended. A watch is two hulls, and two are not left.* (with fewer than two hulls)
 - *Three of four attend. The Undermarshalcy does not round up.*
 - *The first watch is seated where the convoy will stand. It is not required to remain there.* (until 03:00, while one of the four is down in the trench's northern half)
-- *The first watch is stood into, and the second is with it. It may engage.* (all four down at the first seats; from 02:30 to 10:00 three of them anywhere down in the north)
+- *The first watch is stood into, and the second is with it. It may engage.* (all four down at the first seats; from 02:30 to 10:00 all four anywhere down in the north)
+- *Three are stood into, and three are not a watch and a second. The water may be yielded.* (02:30 to 10:00, three of them down in the north)
 - *The first watch is stood into, and the second is not with it.* (from 02:10, one down at the first seats and one on the way up to them)
 - *The northern half of the trench is the convoy's until it comes south.* (03:00 to 10:00, with one or two down there)
-- *The second watch is seated where the convoy will stand next. It may engage, or the water may be yielded.* (until 08:30, all four clear of the north)
-- *The second watch is seated where the convoy will stand next. The water may be yielded.* (the same with fewer than four, and with four from 08:30 to 10:00)
-- *The convoy stands in the trench. It does not stand above it.* (from 10:00, and before it over a watch that waits above the northern half)
+- *The second watch is seated where the convoy will stand next. It may engage, or the water may be yielded.* (02:30 to 08:30, all four clear of the north)
+- *The second watch is seated where the convoy will stand next. The water may be yielded.* (the same with fewer than four, with four before 02:30, and wherever they are clear of the northern seabed from 08:30 to 10:00)
+- *The convoy is to stand in the trench, and not above it.* (until 08:30, over a watch that waits above the northern half)
+- *The convoy stands in the trench. It does not stand above it.* (from 10:00)
 - *What enters is counted. What is heard is entered.*
 - *Entered: the yard's plant, missing its beat.*
 - *Not entered: the Call. The stalls heard their own voice as nothing.*
@@ -956,13 +966,14 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-picket`, until 03:00, one or more down in the north | The convoy stops where your northern Submersibles stand at T+02:30, with guns that reach 900 m: bring them along the seabed to the southern seats. |
 | `the-picket`, until 02:30, all four down at the first seats | The convoy stops where your four stand at T+02:30: attack-move at it together then, not silent, or by then bring them along the seabed to the southern seats. |
 | `the-picket`, 02:10 to 10:00, one down at the first seats and one on the way up to them | Your Submersibles are apart, and the convoy's guns reach 900 m, silent or not: bring every one in the north along the seabed to the southern seats. |
-| `the-picket`, 02:30 to 10:00, three or four down at the first seats | Attack-move at the convoy with every Submersible in the north together, and not silent: a silent one holds its fire. |
-| `the-picket`, 02:30 to 10:00, three or four down in the north otherwise | If every Submersible in the north is together on the seabed, attack-move at the convoy, not silent; if not, bring them all along it to the southern seats. |
-| `the-picket`, 03:00 to 09:00, one or two down in the north and four afloat | The convoy stays in the north until T+10:00: bring your northern Submersibles along the seabed to the southern seats, and attack-move only from there, all four. |
+| `the-picket`, 02:30 to 10:00, all four down at the first seats | Attack-move at the convoy with every Submersible in the north together, and not silent: a silent one holds its fire. |
+| `the-picket`, 02:30 to 10:00, all four down in the north otherwise | If every Submersible in the north is together on the seabed, attack-move at the convoy, not silent; if not, bring them all along it to the southern seats. |
+| `the-picket`, 02:30 to 10:00, three down in the north | Three do not win this fight: bring every Submersible in the north along the seabed to the southern seats; a fight already begun goes on. |
+| `the-picket`, 03:00 to 09:00, one or two down in the north and four afloat | Bring every Submersible on the northern seabed along it to the southern seats; attack-move only from there, all four; a fight already begun goes on. |
 | `the-picket`, 03:00 to 10:00, one or two down in the north otherwise | The convoy stays in the north until T+10:00, and its guns reach 900 m: bring your northern Submersibles along the seabed to the southern seats. |
-| `the-picket`, until 10:00, one or more over the north and none down in it | The convoy stands under your northern Submersibles from T+02:30: keep them no deeper than 600 m until T+20:00, out of its guns' reach. |
-| `the-picket`, until 08:30, none in the north and four afloat | At T+10:00 the convoy comes on south: by then have all four no deeper than 600 m, out of its guns' reach, or gather them and attack-move at it, not silent. |
-| `the-picket`, until 10:00, none in the north otherwise | At T+10:00 the convoy comes on south: by then have every Submersible no deeper than 600 m, out of its guns' reach; a fight already begun goes on. |
+| `the-picket`, until 08:30, one or more over the north and none down in it | The convoy stands under your northern Submersibles from T+02:30: keep them no deeper than 600 m until T+20:00, out of its guns' reach. |
+| `the-picket`, 02:30 to 08:30, none in the north and four afloat | At T+10:00 the convoy comes on south: by then have all four no deeper than 600 m, out of its guns' reach, or gather them and attack-move at it, not silent. |
+| `the-picket`, until 10:00, none down in the north otherwise | At T+10:00 the convoy comes on south: by then have every Submersible no deeper than 600 m, out of its guns' reach; a fight already begun goes on. |
 | `the-picket`, from 10:00 | Until T+20:00 keep every Submersible no deeper than 600 m and send none to the seabed: the convoy's guns reach 900 m, up as well as across. |
 | `the-count` | Hear both sounds below the mouth; each counts once your contact log shows it with a bearing. |
 | `the-record` | How long a Submersible has been tracked exactly; a ping or a volley fills it fast. |
@@ -1015,7 +1026,7 @@ Drift Health and the mix are the other two, and neither is this mission's to bui
 | The map, eleven regions, seven of them another mission's to the metre | **Built** (#392, registered in `MISSION_MAPS` in #393). `fourth-foot` is one row of the literal per row of §11's table, in the document's paint order; rows 2–8 are `fourthTrench.ts`'s unchanged — asserted against that literal itself rather than against §11's numbers — and row 1 is its Margin run a thousand metres south. Drawn in shapes since #1143 and #1154 (§11); no new biome, no hazard site, no resource node, and nothing repaints mid-tide: this mission authors no `ground` beat at all. Two things the verifier corrected are the literal's and not this document's: the header said *Baffle*'s chart stopped a thousand metres below the berths, where in fact that chart's last 250 m are the head of the Fan here; and the two lay-bys state `ceilingM: 0`, which clears the metre of rock ceiling the wall painted over them (#1105) — `fourth-trench`'s own arrangement |
 | The mission definition `attending-the-dome` | **Built** (#394), **and it carries one flag this row said it did not need.** Four parties on slots 0, 2, 3 and 4 with slot 1 the empty court; ten player hulls in two roles plus one structure; `sigBudget: 28`, `arrayTag: 'dome'`, `silenceRole: 'watch'`, `silenceCeilingSig: 30`, `debtCapS: 30`, `escortRadiusM: 0`, `fauna: false` and no `startingNodules` — all as written. What this row got wrong is the last field: it asked for **no** `runsItsLength`, and the literal authors `runsItsLength: true`. Both terminal rows can be Met on the very pass `the-mouth` is revealed — `the-picket` is `survive` at three of four and true from tick zero, and `the-mouth` reads Met the moment `watch-three` and `watch-four` are found in the seats §11 already gives them — so without the flag the runtime resolves on the reveal, at T(17) since #2618, and closes the mission three minutes early, taking the yard's two voices, the pack, Korrin's 20:00 line and §8's "the close at 20:00 is **not** a conclusion" with it. The document is the side that moved; the literal records the correction in its own header where a reviewer can overrule it, and the test plays the tide with the flag and without it so the minutes are visible rather than argued |
 | **What the guns reach, said before they do** | **Built** (#2618), after a blind play of the earned campaign lost the day by sitting still, by engaging and by yielding. No hull or price moved. The briefing gives the reach and the silent hull's held fire, the stalls call both legs, and `the-picket` reads by the hour and by where the watch is (`states`, §12). `the-mouth` is asked for at 17:00 and fails with fewer than two hulls to attend it. What did move is where three hulls berth at 17:00 (§5), so that the flagship reaches the seat §9 gives it, and the ring (§11) |
-| **The same lines, obeyed to the letter** | **Built** (#2627), after two reviews did so. The row reads by where each of the four is and how deep. It offers the fight where the four are together, from the first seats or from the southern ones, and lets one begun before 08:30 go on. It rings the southern seats for every hull it sends there, and leaves one that waits above the northern half where it is. The mouth is asked for from 600 m deep and nowhere else |
+| **The same lines, obeyed to the letter** | **Built** (#2627), after three reviews did so. The row reads by where each of the four is and how deep. It offers the fight where the four are together, from the first seats or from the southern ones, and to nobody else, and lets one that is begun go on. It rings the southern seats for every hull it sends there, and leaves one that waits above the northern half where it is. The mouth is asked for from 600 m deep and nowhere else |
 | **A reading that ends with the hull it is about** | **Built** (#2618): `whileAfloat` on a `states` entry, a beat's own field and terms. Said over a sunk convoy, *its guns reach 900 m* is false. It goes the moment the last of the named hulls does, which tells the player so: it is for hulls that only the player's guns sink, and the test holds an untouched tide to all three afloat at the close |
 | **A count read early, with a sound still to come** | **Built** (#2618) out of Deep Furrow's `overCall` ([mission-deep-furrow.md](mission-deep-furrow.md) §8). A `survive` row that is short is lost for good, since no hull comes back, and needs no `requiresAlive` to say so. An emitter that has not begun has no line in the transcript, and a count of sounds that still had one coming has no reading |
 | Cross-mission Drift Health | **Built** (#379) — a map's damage carries to the next mission on it, which is [campaign.md](campaign.md) §2 rule 5 finally spent. It is the second of the three sibling keys `Progression` was shaped to receive (`packages/frontend/src/progression/store.ts`), after the seen-scene set and before a spent roster that has not landed, and the room now writes and reads it. Nothing is asked of this document: §11 states what this mission leaves behind, the mission itself still reads no cell — and the row two above corrects *which side* leaves it |
