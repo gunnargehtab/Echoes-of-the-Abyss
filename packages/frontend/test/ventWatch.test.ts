@@ -20,6 +20,7 @@ import { lcg } from '../src/audio/menuBed.ts';
 import { VentWatch, type VentReport } from '../src/game/ventWatch.ts';
 
 const { WARNING_S, ACTIVE_S, DECAY_S } = HAZARDS.ERUPTION;
+const ENDS_S = WARNING_S + ACTIVE_S + DECAY_S;
 const RADIUS_M = 700;
 
 const [corvette] = cannedSnapshot().units;
@@ -285,13 +286,88 @@ describe('the vent under a hull', () => {
     }
   });
 
-  it('is the vent going off first, where hulls stand over two', () => {
+  /** Two vents, the second `lag` seconds behind, with hulls in and out of each as they please. */
+  const two = (lag: number, inFirst: (s: number) => boolean, inSecond: (s: number) => boolean) => {
     const watch = new VentWatch();
-    const other = (s: number): HazardState => at(s, { id: 2, x: 6000 });
-    const { under } = watch.read([at(3), other(9)], [hull(1, 300), hull(2, 1900)]);
-    assert.equal(under?.x, 6000);
-    const later = watch.read([at(WARNING_S + 1), other(20)], [hull(1, 300), hull(2, 1900)]);
-    assert.equal(later.under?.x, 4000, 'and one that is going off before either');
+    const out = [];
+    for (let i = -5; i <= (ENDS_S + lag + 2) * SIM.ECHO_HZ; i++) {
+      const s = i / SIM.ECHO_HZ;
+      const hazards = [at(s), at(s - lag, { id: 2, x: 6000 })];
+      const units = [hull(1, inFirst(s) ? 300 : 950), hull(2, inSecond(s) ? 1900 : 1050)];
+      out.push({ s, ...watch.read(hazards, units) });
+    }
+    return out;
+  };
+  const always = (): boolean => true;
+
+  it('is the one last said, where hulls stand over two, so that each row has its sound (#2491)', () => {
+    const heard = two(10, always, always);
+    assert.deepEqual(
+      heard.filter(({ under }) => under?.news).map(({ s, under }) => [s, under!.x]),
+      [
+        [0, 4000],
+        [10, 6000],
+      ]
+    );
+    const at4000 = (s: number): boolean => heard.find((r) => r.s === s)!.under!.x === 4000;
+    assert.ok(!at4000(20), 'it stays with the one it told of');
+    assert.ok(at4000(WARNING_S) && at4000(WARNING_S + 3), 'until the other goes off');
+    assert.ok(!at4000(ENDS_S), 'and has subsided');
+    // And goes back to the first when the second is clear.
+    const left = two(10, always, (s) => s < 15);
+    assert.equal(left.find(({ s }) => s === 16)!.under!.x, 4000);
+  });
+
+  it('is the one going off sooner, of two said on one snapshot, and stays with it', () => {
+    const watch = new VentWatch();
+    const units = [hull(1, 300), hull(2, 1900)];
+    for (let s = 3; s < 10; s += 0.2) {
+      const { under } = watch.read([at(s), at(s + 6, { id: 2, x: 6000 })], units);
+      assert.deepEqual([under?.x, under?.news], [6000, s === 3]);
+    }
+  });
+
+  it('is the one that wakes as another goes off, which has its burst', () => {
+    // In either order of the two: the snapshot's is nobody's.
+    for (const turned of [false, true]) {
+      const watch = new VentWatch();
+      const units = [hull(1, 300), hull(2, 1900)];
+      const read = (s: number): VentReport => {
+        const hazards = [at(s), at(s - WARNING_S, { id: 2, x: 6000 })];
+        return watch.read(turned ? hazards.reverse() : hazards, units);
+      };
+      read(WARNING_S - 0.2);
+      const { rows, under, bursts } = read(WARNING_S);
+      assert.equal(rows.length, 2);
+      assert.deepEqual([under?.x, under?.news], [6000, true]);
+      assert.deepEqual(
+        bursts.map(({ x, caught }) => [x, caught]),
+        [[4000, true]]
+      );
+      assert.equal(read(WARNING_S + 0.2).under?.x, 6000, 'and the breath is not cut short');
+    }
+  });
+
+  it('writes no row without its breath or its burst, however hulls come and go over two', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const chance = lcg(seed);
+      const legs = [1, 2].map(() => Array.from({ length: 8 }, () => chance() * 2 * ENDS_S));
+      const inside = (i: number) => (s: number) =>
+        legs[i]!.filter((turn) => turn <= s).length % 2 === 1;
+      // To the tick, so that some wake as the other goes off.
+      const lag = Math.round(chance() * ENDS_S * SIM.ECHO_HZ) / SIM.ECHO_HZ;
+      for (const { s, rows, under, bursts } of two(lag, inside(0), inside(1))) {
+        const breathed = rows.filter(({ x }) => !bursts.some((burst) => burst.x === x));
+        const where = `seed ${seed}, ${s} s`;
+        assert.equal(under?.news === true, breathed.length > 0, where);
+        // Two told of on one snapshot are one breath, and it is from one of them.
+        if (breathed.length > 0)
+          assert.ok(
+            breathed.some(({ x }) => x === under!.x),
+            where
+          );
+      }
+    }
   });
 
   it('never calls a vent that was already going off a burst', () => {

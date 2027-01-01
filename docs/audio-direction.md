@@ -226,7 +226,7 @@ A vent takes hull from whatever stands over it, and gives twenty-five seconds' w
 
 **It is the hull that is told of, and not the vent.** A vent wakes every minute and a half, which was about 28 warnings a match for each commander counted. One is the player's business when they have a hull over it, and nothing else of theirs counts: a building cannot leave, and a deck's craft is not theirs to move. What a vent takes of either is a loss like any other, or the carrier's to build again.
 
-**One vent is heard at a time.** With hulls over two of them it is the one that goes off first, and the log has a row for each.
+**One vent is heard at a time, and it is the one last told of.** So with hulls over two of them each row in the log has its breath or its burst, on its own side. The stir stays with that vent until there is news of another, or its hulls are clear, or it has subsided. It was the one going off first until #2491, and a hull that sailed over the later one had a row and no sound. Two told of on one snapshot are one breath, from the one going off sooner, and two that go off on one are one burst. One that wakes as another goes off is the one that breathes, because the other has its burst.
 
 **It follows the phase the snapshot carries** and keeps no clock of its own. A Knight is told six seconds early ([hazards.md](hazards.md) §1), so the stir is theirs for thirty-one.
 
@@ -247,7 +247,7 @@ A resonance storm takes hull too ([hazards.md](hazards.md) §5): 12 a second for
 
 **A storm with nobody in it is silent.** An eruption near the ear is heard as weather because it is an event. A storm with none of the player's hulls in it stays a place on the chart, and the ring says so.
 
-**One storm is heard at a time, and it is the one last told of.** With vents it is the one going off first. A storm has no burst, and half a minute of one that stands would hide the whole warning of another. So each row in the log has its breath, on its own side, and the sound stays with that storm until there is news of another or its hulls are clear. Two told of on one snapshot are one breath (§5).
+**One storm is heard at a time, and it is the one last told of,** as with vents. Half a minute of one that stands would hide the whole warning of another. So each row in the log has its breath, on its own side, and the sound stays with that storm until there is news of another or its hulls are clear. Two told of on one snapshot are one breath (§5).
 
 **No other hazard is voiced.** A current and a kelp bed take no hull.
 
