@@ -27,6 +27,7 @@ import {
 } from '@echoes/shared';
 import { FOCUS_STEP_M, HOME_DOLLY_M, HOME_PITCH_DEG } from '../src/game/PerspectiveView.ts';
 import { depthToWorldY } from '../src/game/perspectiveTerrain.ts';
+import { homeKeyBox } from '../src/game/consoleLayout.ts';
 import { swayAt } from '../src/game/cameraSway.ts';
 import type { MovePreviewReading } from '../src/game/movePreview.ts';
 import { dispatchWindow, fireResizeObservers, textContents } from './support/headless.ts';
@@ -1450,6 +1451,254 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
       assert.ok(Math.abs(world.conn.frame.xM - hull.x) < 1e-6, 'a followed hull is held at once');
     } finally {
       clock.mock.restore();
+      world.teardown();
+    }
+  });
+
+  /** The hint line as drawn, and the parts of the renderer that put words on it first. */
+  const hints = (world: Booted) =>
+    world.chart as unknown as {
+      selectionLabel: { text: string };
+      hintCapsule: object | null;
+      pendingAttackMove: boolean;
+      pendingBuild: StructureKind | null;
+      refuse(reason: string): void;
+      refusal: object | null;
+      scopeButtons: Array<{ x: number; y: number; w: number; h: number }>;
+      minimapRect(): { x: number; y: number; size: number };
+    };
+  const PAUSE = 'Pause before releasing to stop  \u00b7  Home restores north and floor';
+  const LET_GO = 'Stops when you let go  \u00b7  Home restores north and floor';
+
+  it('says how to stop a turn while it is held and while it coasts, behind a refusal and an armed order', async () => {
+    // docs/ui-ux.md §9, "A turn of the view says how to stop it" (#2477).
+    for (const button of [2, 1] as const) {
+      const world = await boot({ cameraFeel: true });
+      const chart = hints(world);
+      // With no hull silent, the line is the selection's wherever the pointer rests. Under a
+      // silent one it also warns of a dive, and a drag ends over other water (§7, #2573).
+      const { tick, ...canned } = cannedSnapshot();
+      const units = canned.units.map((unit) => ({ ...unit, silentRunning: false }));
+      world.chart.applySnapshot({ ...canned, tick: tick + 1, units });
+      let now = 10_000;
+      const clock = mock.method(performance, 'now', () => now);
+      const drag = (type: string, x: number, buttons: number) =>
+        world.app.canvas.dispatch(type, {
+          button,
+          buttons,
+          clientX: x,
+          clientY: 360,
+          pointerId: 1,
+          shiftKey: button === 1,
+        });
+      const held = button === 2 ? 2 : 4;
+      const frames = (count: number) => {
+        for (let i = 0; i < count; i++) {
+          now += 16;
+          world.frame();
+        }
+      };
+      try {
+        dispatchWindow('keydown', { code: 'Digit0' });
+        frames(1);
+        const before = chart.selectionLabel.text;
+        assert.match(before, /RMB move/, 'the premise: a selection says what it can do');
+        world.log.calls.length = 0;
+        drag('pointerdown', 600, held);
+        for (let i = 1; i <= 5; i++) {
+          now += 16;
+          drag('pointermove', 600 + i * 12, held);
+        }
+        world.frame();
+        assert.equal(chart.selectionLabel.text, PAUSE);
+        assert.equal(chart.hintCapsule, null, 'bare on its row: it asks for no click');
+        chart.refuse('No torpedoes left');
+        world.frame();
+        assert.equal(chart.selectionLabel.text, 'No torpedoes left', 'a refusal first');
+        chart.refusal = null;
+        chart.pendingAttackMove = true;
+        world.frame();
+        assert.match(chart.selectionLabel.text, /^ATTACK-MOVE armed/, 'and an armed order');
+        assert.notEqual(chart.hintCapsule, null);
+        chart.pendingAttackMove = false;
+        chart.pendingBuild = StructureKind.Refinery;
+        world.frame();
+        assert.match(chart.selectionLabel.text, /^placing /, 'a structure to place too');
+        chart.pendingBuild = null;
+        // Let go moving: the line outlives the drag by as long as the view turns.
+        drag('pointerup', 660, 0);
+        const released = world.conn.frame.yawDeg;
+        frames(1);
+        assert.notEqual(world.conn.frame.yawDeg, released, 'the premise: it coasts');
+        assert.equal(chart.selectionLabel.text, PAUSE);
+        chart.pendingAttackMove = true;
+        world.frame();
+        assert.match(chart.selectionLabel.text, /^ATTACK-MOVE armed/, 'first through the coast');
+        chart.pendingAttackMove = false;
+        chart.pendingBuild = StructureKind.Refinery;
+        world.frame();
+        assert.match(chart.selectionLabel.text, /^placing /);
+        chart.pendingBuild = null;
+        frames(200);
+        assert.equal(chart.selectionLabel.text, before, 'and the selection has its line back');
+        // Held still first, the turn ends with the drag, and so does the line.
+        drag('pointerdown', 600, held);
+        now += 16;
+        drag('pointermove', 660, held);
+        now += CAMERA_FEEL.COAST_STILL_MS + 20;
+        drag('pointerup', 660, 0);
+        world.frame();
+        assert.equal(chart.selectionLabel.text, before);
+        assert.equal(orders(world), 0, 'and no drag gave an order');
+      } finally {
+        clock.mock.restore();
+        world.teardown();
+      }
+    }
+  });
+
+  it('promises no coast where a drag has none: under reduced motion, and in flight', async () => {
+    for (const where of ['reduced motion', 'flight'] as const) {
+      const world = await boot({ controlsStudy: true, cameraFeel: true });
+      try {
+        world.conn.setReducedMotion(where === 'reduced motion');
+        world.frame();
+        if (where === 'flight') world.chart.toggleNavigation();
+        press(world, 'pointerdown', 2, 600, 360);
+        press(world, 'pointermove', 2, 640, 360);
+        world.frame();
+        assert.equal(world.conn.flying, where === 'flight');
+        assert.equal(hints(world).selectionLabel.text, LET_GO, where);
+        press(world, 'pointerup', 2, 640, 360);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('turns the view home from the key beside the scope, keeping place and zoom and ordering nothing', async () => {
+    // docs/ui-ux.md §5, "Home's key stands in the scope's corner" (#2477).
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    const frames = (count: number) => {
+      for (let i = 0; i < count; i++) {
+        now += 16;
+        world.frame();
+      }
+    };
+    try {
+      dispatchWindow('keydown', { code: 'Digit0' });
+      world.conn.focusWorld(2000, 2200, 900);
+      world.conn.stepFocusBy(300);
+      world.conn.orbitBy(270, -60);
+      frames(120);
+      const turned = world.conn.frame;
+      assert.ok(Math.abs(turned.yawDeg) > 20 && turned.pitchDeg !== HOME_PITCH_DEG);
+      assert.notEqual(world.conn.raisedFocusDepthM(), null);
+      world.log.calls.length = 0;
+      const [key] = hints(world).scopeButtons;
+      assert.ok(key !== undefined);
+      const [x, y] = [key.x + key.w / 2, key.y + key.h / 2];
+      // Resting on it says what it does.
+      world.app.canvas.dispatch('pointermove', { button: -1, buttons: 0, clientX: x, clientY: y });
+      frames(1);
+      assert.ok(hints(world).selectionLabel.text.startsWith('HOME  \u00b7  Home key'));
+      // A right click there is no order either (#2375).
+      press(world, 'pointerdown', 2, x, y);
+      press(world, 'pointerup', 2, x, y);
+      frames(60);
+      assert.equal(world.conn.frame.yawDeg, turned.yawDeg, 'and only the left button presses it');
+      press(world, 'pointerdown', 0, x, y);
+      press(world, 'pointerup', 0, x, y);
+      frames(60);
+      const home = world.conn.frame;
+      assert.ok(Math.abs(home.yawDeg) < 1e-6, `north: ${home.yawDeg}`);
+      assert.ok(Math.abs(home.pitchDeg - HOME_PITCH_DEG) < 1e-6);
+      assert.equal(world.conn.raisedFocusDepthM(), null, 'on the seabed');
+      for (const part of ['xM', 'yM', 'distanceM'] as const) {
+        assert.ok(Math.abs(home[part] - turned[part]) < 1e-6, part);
+      }
+      assert.equal(orders(world), 0);
+      assert.ok(selection(world).length > 0, 'the selection stands');
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
+  it('keeps what the player still holds through a press on the key, as the Home key does', async () => {
+    // docs/ui-ux.md §5: "a press does what `Home` does", and in a match that lets go of nothing.
+    const world = await boot({ cameraFeel: true });
+    const held = world.chart as unknown as { previewPing: boolean; arrowsDown: Set<string> };
+    try {
+      dispatchWindow('keydown', { code: 'Digit0' });
+      world.frame();
+      dispatchWindow('keydown', { code: 'AltLeft' });
+      dispatchWindow('keydown', { code: 'ArrowLeft' });
+      const [key] = hints(world).scopeButtons;
+      assert.ok(key !== undefined);
+      const [x, y] = [key.x + key.w / 2, key.y + key.h / 2];
+      for (const way of ['the Home key', 'the needle']) {
+        if (way === 'the Home key') dispatchWindow('keydown', { code: 'Home' });
+        else {
+          press(world, 'pointerdown', 0, x, y);
+          press(world, 'pointerup', 0, x, y);
+        }
+        assert.equal(held.previewPing, true, `${way}: the ping preview`);
+        assert.deepEqual([...held.arrowsDown], ['ArrowLeft'], `${way}: the arrow`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('leaves the whole of the scope’s map to the map, in every navy’s dress', async () => {
+    for (const faction of [0, 1, 2, 3] as const) {
+      const world = await boot();
+      try {
+        world.chart.setIdentity(0, faction);
+        world.frame();
+        const map = hints(world).minimapRect();
+        const [key] = hints(world).scopeButtons;
+        assert.ok(key !== undefined);
+        assert.ok(key.w >= 44 && key.h >= 44, '§11’s floor');
+        assert.ok(key.x > map.x + map.size || key.y + key.h < map.y, `navy ${faction}`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('points the needle in Home’s key at the north of the view', async () => {
+    // docs/ui-ux.md §5 (#2477): with the eye turned east of its focus, the view looks west.
+    const world = await boot();
+    const chart = world.chart as unknown as {
+      homeKeyG: Graphics;
+      consoleBlocks(): Parameters<typeof homeKeyBox>[0];
+    };
+    try {
+      for (const [yawDeg, x, y] of [
+        [0, 0, -1],
+        [90, 1, 0],
+        [180, 0, 1],
+        [270, -1, 0],
+      ] as const) {
+        world.conn.setFrame({ ...world.conn.frame, yawDeg });
+        world.frame();
+        const { face } = homeKeyBox(chart.consoleBlocks());
+        const [mx, my] = [face.x + face.w / 2, face.y + face.h / 2];
+        const filled = chart.homeKeyG.context.instructions.find((each) => each.action === 'fill');
+        assert.ok(filled !== undefined);
+        const { bounds } = (filled.data as { path: GraphicsPath }).path;
+        // The filled half reaches from the middle to its tip, and no farther the other way.
+        const tip = [(bounds.minX + bounds.maxX) / 2 - mx, (bounds.minY + bounds.maxY) / 2 - my];
+        assert.ok(tip[0]! * x + tip[1]! * y > 3, `${yawDeg}°: ${tip}`);
+        const drawn = chart.homeKeyG.getLocalBounds();
+        assert.ok(drawn.left > face.x && drawn.right < face.x + face.w, `${yawDeg}°`);
+        assert.ok(drawn.top > face.y && drawn.bottom < face.y + face.h, `${yawDeg}°`);
+      }
+    } finally {
       world.teardown();
     }
   });

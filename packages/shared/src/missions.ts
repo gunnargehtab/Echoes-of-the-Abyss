@@ -14,7 +14,8 @@
  */
 
 import { DRIFT, SIM } from './constants.js';
-import { Faction } from './types.js';
+import { Faction, type UnitKind } from './types.js';
+import type { PlanPoint } from './world.js';
 
 /**
  * Campaign keys, from the campaign titles rather than the faction names —
@@ -397,6 +398,13 @@ export interface MissionHeader {
   /** Already public: the room sends the map on join either way. */
   mapId: string;
   /**
+   * Where the player's own force starts, in the map's metres, for a mission on a map whose spawn is
+   * another mission's: a launch's travel ends there and not on the spawn (docs/world-map.md §7.6,
+   * #2605). The middle of it and no list, so it says no more than the first frame of the match.
+   * Omitted is the spawn.
+   */
+  musterAt?: PlanPoint;
+  /**
    * Who reads the briefing — docs/ui-ux.md §14, "Who is speaking".
    *
    * On the public header and never on the room, because the briefing is read
@@ -598,11 +606,12 @@ export const LEDGER_BAFFLE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Order the plant Harvester and an escort within 450 m to the Deep Yard together, before the plant fails at T+20:00.',
+        'Behind your escorts, bring the plant Harvester to the north station with one of them within 450 m, then on to the Deep Yard by T+20:00.',
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'Bring your Cruiser and both Corvettes to the Deep Yard as well.',
+      gloss:
+        'Send your Cruiser and both Corvettes by ENGAGE, a station at a time (a plain move never fires back), to the Deep Yard before the plant, which ends the mission.',
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -650,7 +659,7 @@ export const LEDGER_EXPOSURE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Take your Corvettes near the worked ground until 4 of its 6 sounds show in your contact log with a bearing.',
+        'Dive your Corvettes near the worked ground (a dive is loud), then run them silent until 4 of its 6 sounds show in your contact log with a bearing.',
     },
     {
       gloss:
@@ -696,16 +705,16 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
   lengthBandS: [960, 1080],
   orders: [
     {
-      gloss: 'Hold the casting Harvester in the casting yard for 90 s to pour the casting.',
+      gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
       weight: ObjectiveWeight.Optional,
     },
     {
       gloss:
-        'Carry the casting to the root aperture; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Casting Barge 4 hull a second, and it seals only one aperture.',
     },
     {
       gloss:
-        "Or carry it to Sector Vayle's frame instead: there is one casting, so only one of the two can be sealed.",
+        "Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
     },
   ],
   /**
@@ -738,17 +747,18 @@ export const LEDGER_PROSPECT_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Each Corvette reads the faces of the terraces on its side: within 400 m, facing the face, 20 s out of Silent Running; any 4 faces prove the field.',
+        'Send West reader and East reader down into the face rings on their own side of the terraces, Silent Running off, 20 s at each; any 4 prove the field.',
     },
     {
       gloss:
-        'Have 3 of your 4 hulls back in the staging, at the north edge, when the mission closes at T+22:00.',
+        'Once 4 faces are read, bring 3 of your 4 hulls back to the staging, at the north edge, which ends the mission; T+22:00 ends it wherever they are.',
       form: ObjectiveForm.Close,
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'How long your column has been classified; keep it under 60 s.',
-      form: ObjectiveForm.Budget,
+      gloss:
+        'How long your column has been classified; the Cruiser lying still, every dive and every tone add to it, so it fills.',
+      form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -788,7 +798,7 @@ export const LEDGER_ITEM_NINE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Your choice: if your hulls are classified for 2 s in all, by pinging or by moving loudly, Item Nine is read into the open record.',
+        'Your choice until T+12:30: 2 s classified in all, by pinging or by moving loudly, reads Item Nine into the open record; otherwise it stays sealed.',
       form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
@@ -868,14 +878,20 @@ export const SEEDING_THIN_WATER_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Bring at least 6 of your 10 Harvesters to the Holdfast Gate; each moves only with a Corvette within 450 m.',
+        'Leave by T+05:00 and bring at least 6 of 10 Harvesters by the south road to the Holdfast Gate; each moves only within 450 m of a Corvette.',
     },
     {
-      gloss: 'Get at least 1 Harvester across the corridor, the closed line, to the Holdfast Gate.',
+      gloss:
+        'Get at least 1 Harvester to the Holdfast Gate, over the closed line at its west end, where the corridor is ringed.',
     },
-    { gloss: 'All 10 Harvesters at the Holdfast Gate.', weight: ObjectiveWeight.Optional },
     {
-      gloss: 'Keep both Corvettes afloat.',
+      gloss:
+        'All 10 Harvesters at the Holdfast Gate: with 6 in, the count still waits for any that can come.',
+      weight: ObjectiveWeight.Optional,
+    },
+    {
+      gloss:
+        'Keep both Corvettes afloat: 1 leads the column and 1 closes it, and no Harvester moves without one.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },
@@ -942,9 +958,12 @@ export const SEEDING_CONVOCATION_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Keep a hull on the marked row for 60 s with every hull there at SIG 26 or less; then the walk moves to the next row.',
+        'Stop a Harvester or a Light Scout inside the marked ring for 60 s, with your Corvettes out of it; then the next row is marked.',
     },
-    { gloss: "Take a Light Scout into the watch's edge, on the bare slope." },
+    {
+      gloss:
+        "Once all 7 rows have turned, take a Light Scout into the watch's edge, on the bare slope.",
+    },
     {
       gloss:
         "If another party's hulls stand on the Holdfast for 60 s before T+18:45, the mission ends lost.",
@@ -964,7 +983,7 @@ export const SEEDING_CONVOCATION_HEADER: MissionHeader = {
     "Anholt asks us to turn a second seeding. We're turning it. It opens on the east gardens and it goes row to row, and it comes back when it comes back with nothing new in it. We can't make that faster. We've never been able to, and most tides that's been the best thing about us.",
     "The concern is coming up the drop this morning to read something at us. We think they mean to stand on the rows while they do it. They won't fire on a garden \u2014 a garden's worth nothing to them burnt, and we'd rather you heard that from us than worked it out.",
     "A row turns when there's somebody on it and it's quiet enough to hear itself. Juno's brought hulls. We didn't vote on that either. They're loud, so they can't be where the question is \u2014 the question has to be able to hear itself, and a corvette at twenty-eight is two rows of nothing.",
-    "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying *rather*.",
+    "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying \"rather\".",
   ],
   /**
    * docs/mission-convocation.md §12, "Already seen: a filed plateau" — §1's
@@ -983,9 +1002,9 @@ export const SEEDING_CONVOCATION_HEADER: MissionHeader = {
       briefing: [
         "We rang it off-tide. You'll have heard. Everyone will have heard — Anholt's people, Teel's, and the lane. That's not a slip. A plateau that convenes says so, out loud, and stops working while it does.",
         "Anholt asks us to turn a second seeding. We're turning it. It opens on the east gardens and it goes row to row, and it comes back when it comes back with nothing new in it. We can't make that faster. We've never been able to, and most tides that's been the best thing about us.",
-        "The concern is coming up the drop this morning to read something at us, and we know roughly what. They have had our numbers since the sweep came up the lane and heard the gardens working, so when they say *this survey year* they will mean ours, and the figures will be right. That is the part worth sitting with before they get here. It isn't a claim they are inventing on the way up. We think they mean to stand on the rows while they read it. They won't fire on a garden — a garden's worth nothing to them burnt, and we'd rather you heard that from us than worked it out.",
+        "The concern is coming up the drop this morning to read something at us, and we know roughly what. They have had our numbers since the sweep came up the lane and heard the gardens working, so when they say \"this survey year\" they will mean ours, and the figures will be right. That is the part worth sitting with before they get here. It isn't a claim they are inventing on the way up. We think they mean to stand on the rows while they read it. They won't fire on a garden — a garden's worth nothing to them burnt, and we'd rather you heard that from us than worked it out.",
         "A row turns when there's somebody on it and it's quiet enough to hear itself. Juno's brought hulls. We didn't vote on that either. They're loud, so they can't be where the question is — the question has to be able to hear itself, and a corvette at twenty-eight is two rows of nothing.",
-        "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying *rather*.",
+        "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying \"rather\".",
       ],
     },
   ],
@@ -1008,7 +1027,7 @@ export const SEEDING_DEEP_FURROW_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hold the sower Harvester within 250 m of the second furrow, facing it, out of Silent Running, for 60 s; bare rock costs it 4 hull a second, 75 s in all.',
+        'Take the Sower down the middle to the garden, then alone onto the second furrow for 60 s, not silent: on bare rock it loses 4 hull a second and lasts 75 s.',
     },
     {
       gloss: 'Keep all 3 Harvesters afloat.',
@@ -1027,7 +1046,7 @@ export const SEEDING_DEEP_FURROW_HEADER: MissionHeader = {
    */
   briefing: [
     "We're not going to tell you what to do down there. We couldn't if we wanted to, and past the layer we won't be able to hear whether you did.",
-    "The garden's ten years old and one furrow wide. Sefa's people have tended it since the proof, whatever the plateaus were turning at the time, and it holds. We're saying *holds* the way we'd say it of a row: a hull of ours that isn't rated for that water sits on that ground and pays nothing for it, and the water over it takes sound the way the rows at home take it. Everything else at that depth is bare rock and carries like a trench. That's the whole of what a garden is, down there. It's the only kind of ground the plateaus have ever made.",
+    "The garden's ten years old and one furrow wide. Sefa's people have tended it since the proof, whatever the plateaus were turning at the time, and it holds. We're saying \"holds\" the way we'd say it of a row: a hull of ours that isn't rated for that water sits on that ground and pays nothing for it, and the water over it takes sound the way the rows at home take it. Everything else at that depth is bare rock and carries like a trench. That's the whole of what a garden is, down there. It's the only kind of ground the plateaus have ever made.",
     "The second furrow wants sowing, and the seed is Kell seed, and it's aboard. Sixty seconds on the rock at the working figure, bow on, and not quiet — a sowing needs a hull that isn't still. Bare rock at that depth takes four points of hull a second off a tender, and a tender has seventy-five of them. We're saying both numbers here, in daylight, so nobody has to do the sum on the rock. Sixty and seventy-five. A hold that breaks starts again at nothing, and the hull doesn't.",
     "The cleft's the only way down and the walls have a schedule. Nothing on them moves for a quiet hull. They move for a loud one, and there's no quiet way down — a dive is the loudest thing we own short of the button. We'd rather the diving happened at the mouth, where there's room, and the rest was done slowly, down the middle. We're saying rather.",
     "There's something at the sill. It's been there since the letter, and we've never heard it, because from here nobody can. You will. It will have heard you first, and it won't do anything about it, and we'd like you to notice that it doesn't have to.",
@@ -1044,6 +1063,7 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
   premise:
     'Three beds grown over the households, a dome that hears the whole garden, and a doorway held at the layer.',
   mapId: 'anholt-furrow',
+  musterAt: { x: 1980, y: 2050 },
   speaker: 'marr',
   spokenBy:
     'Tidespeaker Ysolde Marr, on the lane at the cleft’s mouth, the tide the dome was heard',
@@ -1052,11 +1072,17 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
   // docs/mission-deep-furrow.md — §11's reuse, region for region.
   lengthBandS: [900, 1020],
   orders: [
-    { gloss: 'Bring all 3 Harvesters, which carry the 16, to the Foot, above the layer.' },
-    { gloss: 'Get at least 1 Harvester to the Foot.' },
     {
       gloss:
-        'How long your hulls have been classified; keep it under 30 s, and a hull under a bed cannot be heard.',
+        "Bring the Harvesters, silent, into the last bed's ring and wait there until this line says the doorway to the Foot is empty.",
+    },
+    {
+      gloss:
+        "Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty.",
+    },
+    {
+      gloss:
+        'How long any hull of yours has been classified: keep it under 30 s, silent on the north side of a standing bed until you go.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
@@ -1082,7 +1108,7 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
    */
   briefing: [
     "We're not going to tell you what to do down there. We couldn't be heard if we tried, and we'd rather that stayed the arrangement even now.",
-    "Nine years ago the Undermarshalcy wrote to us. We've had it read out once, so everyone's heard it, and we'll say it again here the way they said it, because it's theirs. *\"What was proved at twenty-two hundred metres in the year 204 has been heard, and it is entered. A second seeding of the band will be attended as what it is, and answered as what it is. This is stated in writing because the plateaus keep none, so that it is kept somewhere.\"* It's in Sefa's seed-store, on the dry shelf, next to the seed. That's the only answer we ever gave it, and we're not giving another today.",
+    "Nine years ago the Undermarshalcy wrote to us. We've had it read out once, so everyone's heard it, and we'll say it again here the way they said it, because it's theirs. \"What was proved at twenty-two hundred metres in the year 204 has been heard, and it is entered. A second seeding of the band will be attended as what it is, and answered as what it is. This is stated in writing because the plateaus keep none, so that it is kept somewhere.\" It's in Sefa's seed-store, on the dry shelf, next to the seed. That's the only answer we ever gave it, and we're not giving another today.",
     "There's a dome in the garden. The watch heard it built. It listens at the furrow the way the galleries listen at the Mouth, and the furrow is us. Three beds are grown over the households, and under a bed nobody hears anything and nobody is heard — theirs or ours, it's the same cloud. The beds won't last. We'd guess they'll go from the west, one at a time, on somebody's clock and not ours, and what's under a bed that's gone is at its own figure again.",
     "The cleft's the only road and the doorway's held. There's a stretch in the tide when it isn't. We'd like sixteen over the layer, and we're saying sixteen here, at the top, so that nobody at the bottom has to be the one who says a smaller number first.",
     "Juno went down with the families when the dome was heard. She brought three guns and they're struck, and that's hers, not a vote. Nothing is struck under a bed. We'd like that heard once, down there, so it's been said.",
@@ -1106,11 +1132,12 @@ export const SEEDING_RADICALS_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Get the barge Cruiser and all 3 Harvesters into the far water; they follow their own route, and an order of yours holds them for 30 s.',
+        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, under everything that hunts: an order of yours takes them off it for 30 s.',
     },
-    { gloss: 'At least 2 of those 4 hulls in the far water.' },
+    { gloss: 'Get at least 2 of the 4 column hulls into the far water.' },
     {
-      gloss: 'Keep all 3 Corvettes afloat; they may fire and be loud.',
+      gloss:
+        'Keep all 3 Corvettes afloat: firing or a ping can wake what hunts here, and it goes for the loudest hull it hears.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },
@@ -1149,6 +1176,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
   premise:
     "The plateaus were on the rim before anybody, under a bed, with the Kell seed and a garden's whole argument. Today the concern comes down loud to read six faces, and somebody has to plant.",
   mapId: 'mouth-rim',
+  musterAt: { x: 1250, y: 3300 },
   speaker: 'anholt',
   spokenBy: 'Bloomwright Sefa Anholt, aboard the barge, under the bed, on the western lip',
   // The tide turns at 23:00 (docs/mission-second-seeding.md §9) — Prospect's
@@ -1160,7 +1188,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hold the sower Harvester within 250 m of the lip, facing it, out of Silent Running, for 60 s.',
+        "Hold the Sower in the lip's ring for 60 s with Silent Running off: it is heard then, so choose an hour when few ears are near.",
       weight: ObjectiveWeight.Critical,
     },
     {
@@ -1169,12 +1197,11 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'Get near enough that a sound on the lip shows in your contact log with a bearing.',
+      gloss: 'Hear the sound on the lip once: your 2 Light Scouts are near enough.',
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss:
-        "Bring the 3 Corvettes from the staging into the lip's furrow once they are released at T+20:30.",
+      gloss: "From T+20:30, send the 3 Corvettes to the lip's ring, once sown.",
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -1197,7 +1224,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
     "The lip wants sowing. Sixty seconds, bow on, at the working figure, under the bed — and there are three navies on this rim with ears, and we're not going to tell you when. We're saying they walk. The watch comes west along the lip in the morning and goes home in the afternoon; the readers come to the western faces and go east. A bed takes most of a sound and all of a hearing, ours and theirs the same, and a sowing under it is eighteen on the loudest water in the Rift, which is a whisper from here and a name from a kilometre and a half.",
     "Nobody's hull pays for this water. The four of us are rated for it and so are the two on the terraces, and there has never been a seventh. Juno's people aren't: they're at the staging with their guns struck, and the staging is as deep as a gun of ours goes. Once the lip is a furrow it will hold a hull the deep never rated — that's the whole of what a garden is — and then it will hold them. They're not coming until the basin's awake, and it wakes when the concern leaves.",
     "The button's on the panel. The rim answers a ping before it should, the Directorate has never asked it anything, and neither have we. It's on the panel.",
-    "Three of ours in the furrow when the tide turns is a garden. Fewer is a claim, and we said we'd never make one. We're saying *said*.",
+    'Three of ours in the furrow when the tide turns is a garden. Fewer is a claim, and we said we\'d never make one. We\'re saying "said".',
   ],
 };
 
@@ -1345,6 +1372,7 @@ export const ATTENDING_SHALLOW_HEADER: MissionHeader = {
   premise:
     'Marr has rung. The plateaus are turning a second seeding, garden by garden, and a cohort is on the Kell shoulder at three hundred and forty metres to hear which of them rings next.',
   mapId: 'kell-shoulder',
+  musterAt: { x: 3525, y: 2240 },
   speaker: 'korrin',
   spokenBy: 'Undermarshal Setha Korrin, from Sufficiency, to a column she cannot join',
   // The tide turns at 19:00 (docs/mission-shallow.md §9), inside campaign.md
@@ -1589,6 +1617,7 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
   premise:
     'The rim, the tide after the concern’s survey went home. The slowest hulls in the Rift are on it before the armies, and the returns on the lip are still there to be entered.',
   mapId: 'mouth-rim',
+  musterAt: { x: 5540, y: 3400 },
   speaker: 'korrin',
   spokenBy:
     'Undermarshal Setha Korrin, from Sufficiency, on the channel the column carries down the Ninth',
@@ -2271,6 +2300,12 @@ export interface MovementHold {
   /** The hull, by the id the player's own snapshot reports it under. */
   unitId: number;
   reason: MovementHoldReason;
+  /**
+   * The hull was on its way when the hold took it, and goes on by itself when
+   * the hold ends (docs/ui-ux.md §10.5, #2568). Absent when it has no route to
+   * go back to: an order given during a hold is refused and never queued.
+   */
+  resumes?: true;
 }
 
 /**
@@ -2307,6 +2342,14 @@ export interface MissionMarker {
   x: number;
   y: number;
   radiusM: number;
+  /**
+   * The one own hull that holds a tone here, on a place the mission still wants sounded
+   * (docs/ui-ux.md §10.5, #2581), and how deep the place lies where its reach is measured
+   * through the water. Gone with the marker once the tone is held. Absent on every other
+   * marker, which is for any hull the player sends. `doing` is the work, where the mission's word
+   * for it is not a tone (`OwnUnit.sounding`, #2600).
+   */
+  taker?: { unitId: number; depthM?: number; doing?: string };
 }
 
 /** The player's own muster. No audit verdict crosses with the watch. */
@@ -2315,6 +2358,41 @@ export interface WatchView {
   souls: number;
   releaseTick: number;
   phase: 'held' | 'ready' | 'berthed' | 'lost';
+}
+
+/**
+ * A load a mission gives one of the player's own hulls, and where it stands — docs/ui-ux.md
+ * §10.5, "A load says where it stands" (#2587). Own-force state: a lift is authored on a hull
+ * of the player's, and every word here is about that hull and the work it is doing.
+ */
+export interface LoadView {
+  unitId: number;
+  /** What a hull with no name of its own goes by. */
+  kind: UnitKind;
+  callsign?: string;
+  /** The open row that counts it, where one does. */
+  objectiveId?: string;
+  /** What the hull is doing while it runs, and what it is once done: *Loading*, *Loaded*. */
+  doing: string;
+  done: string;
+  /** The row counts this load and no other, by the literal: one of two whose other is lost is not. */
+  alone?: true;
+  /**
+   * Where it runs and where it is wanted, by the names of the row's own markers there. Absent
+   * where no ring of the row's lies wholly on the place, because *inside the ring* would be wrong
+   * for some of it.
+   */
+  at?: string;
+  to?: string;
+  /** It is aboard, and its hull is already where the row wants it. */
+  there?: true;
+  phase: 'waiting' | 'working' | 'stopped' | 'away' | 'aboard';
+  /** What has stopped it, while it is `stopped`. */
+  by?: 'silent' | 'drive';
+  /** When it will be done, while it runs: an end, for `ObjectiveView.endsAtTick`'s reason. */
+  endsAtTick?: number;
+  /** Seconds of work still to do, while it does not. */
+  leftS?: number;
 }
 
 export interface ObjectiveView {
@@ -2376,6 +2454,11 @@ export interface ObjectiveView {
   /** Critical or optional; absent is required. See `ObjectiveWeight`. */
   weight?: ObjectiveWeight;
   /**
+   * A rule that does not bind at this tick, so a hull over it has broken nothing:
+   * docs/ui-ux.md §10.5, "A rule can bind part of the time" (#2587).
+   */
+  standsDown?: true;
+  /**
    * INVARIANT: `done` and `of` are computed exclusively from the observer's own
    * resolved snapshot. A counter over anything else is a maphack in a numeral —
    * "three of five hostiles remaining" is enemy state written as arithmetic —
@@ -2384,8 +2467,10 @@ export interface ObjectiveView {
   progress?: { done: number; of: number };
   /**
    * The tick an open hold ends on, for the countdown beside its reading
-   * (docs/ui-ux.md §10.5, #1611). Only on a running cut or an `endure` objective still
-   * pending; a met row has nothing left to count.
+   * (docs/ui-ux.md §10.5, #1611). Only on running work (a cut, a sounding being held, a row of
+   * the walk), an `endure` objective still pending, ground somebody else is taking, or a rule that
+   * binds part of the time, where it is the next change: when the rule begins to bind, or when it
+   * lets go (#2587). A met task has nothing left to count.
    *
    * The end rather than the time left, because the runtime resends the view
    * only when its JSON changes (`rebuildView`): a figure that moved every
@@ -2405,6 +2490,12 @@ export interface ObjectiveView {
    * a named lift before loading, to `markerId` otherwise.
    */
   viaMarkerId?: string;
+  /**
+   * The rest of the places the row is about, where it is about several at once: Convocation's
+   * rows, every one left to turn being live once every bell has rung (#2596). The chart draws
+   * each while the row is open. Absent is none.
+   */
+  alsoMarkerIds?: string[];
 }
 
 /**
@@ -2489,6 +2580,11 @@ export interface MissionView {
    * which is every mission but one.
    */
   struck?: readonly number[];
+  /**
+   * The mission's loads on the player's own hulls: each one that is begun or aboard, and each
+   * still to begin that an open row names. Absent while there is none to speak of.
+   */
+  loads?: readonly LoadView[];
   /** docs/campaign.md §10 metadata, labelled as a budget and never as a ceiling (ui-ux.md §10.5). */
   sigBudget: number;
   /** Seconds of silence-debt owed. 0 while compliant (docs/mission-sorrowgate.md §4). */

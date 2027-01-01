@@ -920,12 +920,14 @@ describe('the objective, as §8 chooses it', () => {
       role: 'seed',
       region: 'the-rim-furrow',
       count: 3,
+      sown: true,
     });
     assert.deepEqual(byId('the-escorts').predicate, {
       kind: 'extract',
       role: 'escort',
       region: 'the-rim-furrow',
       count: 3,
+      sown: true,
     });
     assert.deepEqual(byId('the-returns').predicate, { kind: 'attend', count: 1 });
     // §8: three of the four seed hulls, and the mission places four.
@@ -1009,7 +1011,7 @@ describe('the objective, as §8 chooses it', () => {
     assert.match(byId('the-furrow').text, /A garden with nobody in it is a claim/);
     assert.match(byId('the-ledger').text, /three accounts we'll never read/);
     assert.match(byId('the-returns').text, /isn't ours and isn't theirs/);
-    assert.match(byId('the-escorts').text, /Once the basin's awake they can come down/);
+    assert.match(byId('the-escorts').text, /Once the basin's awake, the furrow will hold them/);
     // The attendants' own readings, in the Commune's grammar: the first faction
     // in the campaign whose entry declines to file.
     assert.match(emitter('attendant-a').reading!.entered, /we're not going to say what it was/);
@@ -1018,9 +1020,9 @@ describe('the objective, as §8 chooses it', () => {
   });
 
   it('counts one return of two, and bounds it with the pair’s own legs', () => {
-    // §8: "a return resolved at Bearing or better by the player's own hulls
-    // while it sounds, once … A pair that walks the table's legs meets it; a
-    // pair held at its seat all day does not." Both halves, in ratios.
+    // §8: a return resolved at Bearing or better by the player's own hulls while it sounds, once.
+    // The second scout's seat does it on the day's first pass, which the document had priced for the
+    // first scout alone (#2610).
     const attendable = SEEDING_SECOND_SEEDING.parties
       .flatMap((p) => p.emitters ?? [])
       .filter((e) => e.reading !== undefined);
@@ -1029,6 +1031,14 @@ describe('the objective, as §8 chooses it', () => {
     near(fromSeat(AT.attendantA), 1.47, 0.02, '§8: under a Bearing from the seat');
     near(fromSeat(AT.attendantB), 0.79, 0.02, '§8: and the far one at nothing');
     assert.ok(fromSeat(AT.attendantA) < TIER_THRESHOLD_MULTIPLIER.BEARING);
+    const fromSecond = ratio(24, AT.attendantA, unit('chart-b'), SCOUT.hyd);
+    near(fromSecond, 1.69, 0.02, '§7: and a Bearing from the other one, 151 m nearer');
+    assert.ok(fromSecond >= TIER_THRESHOLD_MULTIPLIER.BEARING);
+    assert.match(
+      byId('the-returns').gloss!,
+      /your 2 Light Scouts are near enough/,
+      '§12: and it says so'
+    );
     near(ratio(24, AT.attendantA, AT.pairLegTwo, SCOUT.hyd), 3.76, 0.02, '§8: a Classification');
     near(ratio(24, AT.attendantB, AT.pairLegTwo, SCOUT.hyd), 2.0, 0.02, '§8: and a Bearing');
     near(ratio(24, AT.attendantA, AT.pairHome, SCOUT.hyd), 1.76, 0.02, '§8: a Bearing from home');
@@ -1186,27 +1196,33 @@ describe('the beats, as §9 schedules them', () => {
     );
   });
 
-  it('hangs four beats on a condition and gives none of them a group', () => {
+  it('hangs five beats on a condition and gives none of them a group', () => {
     // §9's second table, plus the row that is not in it: the grant, fired by
     // the sowing rather than by the clock.
     const conditionals = SEEDING_SECOND_SEEDING.conditionalBeats ?? [];
-    assert.equal(conditionals.length, 4);
+    assert.equal(conditionals.length, 5);
     assert.deepEqual(
       conditionals.map((beat) => beat.kind),
-      ['ground', 'say', 'say', 'say']
+      ['ground', 'say', 'say', 'say', 'say']
     );
     for (const beat of conditionals) {
       assert.equal(beat.choiceGroup, undefined, '§9: none shares a group; none retires another');
     }
     assert.deepEqual(conditionals[0]!.when, { kind: 'sound', count: 1 });
     assert.deepEqual(conditionals[1]!.when, { kind: 'sound', count: 1 });
-    assert.deepEqual(conditionals[2]!.when, {
+    const waits = { kind: 'beyond', role: 'escort', x: 500, y: 400, radiusM: 500, count: 1 };
+    assert.deepEqual(conditionals[2]!.when, waits, '§9: her hulls leaving, and not 20:35');
+    for (const tag of ['escort-one', 'escort-two', 'escort-three']) {
+      assert.ok(away(unit(tag), { x: waits.x, y: waits.y }) < waits.radiusM, `${tag} starts there`);
+    }
+    assert.deepEqual(conditionals[3]!.when, {
       kind: 'extract',
       role: 'escort',
       region: 'the-rim-furrow',
       count: 1,
+      sown: true,
     });
-    assert.deepEqual(conditionals[3]!.when, {
+    assert.deepEqual(conditionals[4]!.when, {
       kind: 'tolerance',
       ticks: T(1),
       tier: ResolutionTier.Track,
@@ -1267,11 +1283,11 @@ describe('the beats, as §9 schedules them', () => {
     const said = beatsOf('say').map((beat) => (beat.kind === 'say' ? beat : null)!);
     assert.deepEqual(
       said.map((beat) => beat.atTick),
-      [0, T(0, 30), T(2, 30), T(5, 30), T(8), T(11), T(14), T(20, 35), T(21)],
-      "§9's nine spoken beats"
+      [0, T(0, 30), T(2, 30), T(5, 30), T(8), T(11), T(14), T(21)],
+      "§9's eight spoken beats"
     );
     // §12's own headings, in §12's order — the speaker as well as the line,
-    // because five of these nine are the player's *own* charting pair and the
+    // because five of these eight are the player's *own* charting pair and the
     // one thing a `say` beat can get wrong without failing anything is whose
     // voice it is. The watch is a Directorate party on this water (§5), and a
     // pair line filed under it would have the plateaus' own hulls reported as
@@ -1279,13 +1295,12 @@ describe('the beats, as §9 schedules them', () => {
     // being heard can say.
     const script: [string, RegExp][] = [
       ['The charting pair, on the terraces', /which is the bed working/],
-      ['Bloomwright Sefa Anholt', /We'd like you to notice we said \*planting\*/],
+      ['Bloomwright Sefa Anholt', /We'd like you to notice we said "planting"/],
       ['The charting pair, on the descent', /They've never once come any other way/],
-      ['The charting pair, for the plateaus', /We'd ask you to notice the \*yet\*/],
+      ['The charting pair, for the plateaus', /We'd ask you to notice the "yet"/],
       ['Watch-Speaker, for those below', /against a debt that is not stated/],
       ['Voice of the reconnaissance, for the Order', /discourteous to the crystal/],
       ['The charting pair, as the quiet window opens', /Those below had one for the bed/],
-      ['Warden Juno Teel', /we're coming down struck/],
       ['The charting pair, on the riser', /we're not going anywhere/],
     ];
     assert.equal(said.length, script.length);
@@ -1293,7 +1308,7 @@ describe('the beats, as §9 schedules them', () => {
       assert.equal(said[index]!.speaker, speaker, `§12: the voice at beat ${index}`);
       assert.match(said[index]!.text, line, `§12: the line at beat ${index}`);
     }
-    // The three conditional lines carry §12's other three headings, and the
+    // The four conditional lines carry §12's other four headings, and the
     // ledger's is the pair's for the reason above: it is the sentence about
     // what was heard *of* the plateaus, said by the plateaus.
     assert.deepEqual(
@@ -1302,10 +1317,11 @@ describe('the beats, as §9 schedules them', () => {
         .map((beat) => (beat.kind === 'say' ? beat.speaker : '')),
       [
         'Bloomwright Sefa Anholt, as the lip turns',
+        'Warden Juno Teel',
         'Warden Juno Teel, in the furrow',
         'The charting pair, on the ledger',
       ],
-      "§12: the three lines fired by a condition, in §9's order"
+      "§12: the four lines fired by a condition, in §9's order"
     );
     // Nothing the player owns speaks in another navy's name: every Commune
     // line is Anholt's, Teel's or the pair's, and the two that are not are the
@@ -1521,20 +1537,22 @@ describe('the tide, run out', () => {
 
   it('reads an idle day as the rim exactly as it was, and closes on the keystone', () => {
     // §8's Lost row: "the-seeding unmet — whatever else came home". The column
-    // never moved, so the furrow reads met on the reveal and the count still
-    // reads Lost, which is the keystone doing the one thing it is for.
+    // never moved, and there is no furrow for it to be in (#2610): the card said
+    // that three of it stood in one, two lines under *nothing was planted*.
     const run = play();
     assert.equal(run.closedAtTick, CLOSE, '§9: the tide turns at 23:00 and not before');
     assert.equal(run.outcome, MissionOutcome.Lost);
     assert.match(run.epilogue, /^Nothing was planted\./);
     assert.equal(status(run, 'the-seeding'), ObjectiveStatus.Pending);
-    assert.equal(status(run, 'the-furrow'), ObjectiveStatus.Met, '§8: the residual, stated');
+    assert.equal(status(run, 'the-furrow'), ObjectiveStatus.Pending, '§8: nobody is in a furrow');
+    assert.doesNotMatch(run.epilogue, /stood in the furrow|count was met/);
     assert.equal(status(run, 'the-escorts'), ObjectiveStatus.Pending, 'nobody was asked down');
+    assert.ok(!run.lines.some((line) => /We're coming down now/.test(line)), 'and nobody says so');
     // §8, §13: the bed is a Classification all day and the ledger is at Track,
     // so a day in which the player did nothing careless is a day nobody had
     // the column exact. This is the finding, run.
     assert.equal(status(run, 'the-ledger'), ObjectiveStatus.Pending);
-    assert.match(run.epilogue, /Nobody had the column exact/);
+    assert.match(run.epilogue, /Nobody had us exact for a whole minute/);
     // And §8's other half: a pair that walks the table's own legs hears the lip
     // breathing, from the second leg, without the player giving an order.
     assert.equal(status(run, 'the-returns'), ObjectiveStatus.Met);
@@ -1666,16 +1684,131 @@ describe('the tide, run out', () => {
     });
     assert.equal(run.outcome, MissionOutcome.Lost, '§8: the rim is what it was');
     assert.equal(mine(run.match, UnitKind.Corvette).length, 0, '§13: dead before the tide');
-    // And the row still reads met, because §8 counts an arrival and not a
-    // survival: "Three guns came down at seventy-two into the basin's noise."
-    // They did. Nothing in this mission counts what it lost, and the count is
-    // Lost anyway, on the keystone.
-    assert.equal(status(run, 'the-escorts'), ObjectiveStatus.Met);
+    // And the row does not read met: nobody reached a furrow, for there is none (#2610).
+    assert.equal(status(run, 'the-escorts'), ObjectiveStatus.Pending);
+    assert.match(run.epilogue, /Not all of Juno's three are in the furrow/);
+    assert.ok(!run.lines.some((line) => /we didn't strike anybody/.test(line)), 'nor is it said');
+    assert.doesNotMatch(run.epilogue, /when we plant/, '§8: nothing was');
     assert.equal(status(run, 'the-ledger'), ObjectiveStatus.Met, '§8: somebody had us exact');
     assert.match(run.epilogue, /Somebody had us exact for a minute/);
     assert.ok(
       run.lines.some((line) => /We'd like to know whose ears, and we never will/.test(line)),
       '§9, §12: the watch, on the ledger'
     );
+  });
+
+  /** A click on the ground there, which is what a player gives: along the floor, and no crush. */
+  const click = (match: Match, eids: number[], x: number, y: number): void => {
+    const depthM = Math.min(match.world.terrain.floorAt(x, y), DEPTH.MAX_M);
+    match.orderMoves(PLAYER, eids, x, y, false, depthM);
+  };
+
+  it('takes the guns down in a furrow by one click, and holds them over bare rock', () => {
+    // #2610: they hung at 1,470 m, 1,600 m over a lip nobody had sown, and the row read 3 of 3.
+    for (const sown of [true, false]) {
+      const run = play((match, at) => {
+        if (sown) sowFrom(T(2))(match, at);
+        if (at === RELEASE + 1) click(match, mine(match, UnitKind.Corvette), BED.x, BED.y);
+      });
+      const teel = mine(run.match, UnitKind.Corvette);
+      assert.deepEqual(
+        teel.map((eid) => Health.hp[eid]),
+        [CORVETTE.maxHp, CORVETTE.maxHp, CORVETTE.maxHp],
+        '§13: following the ground crushes nobody on the way'
+      );
+      for (const eid of teel) {
+        assert.ok(inRegion(furrow, Position.x[eid]!, Position.y[eid]!));
+        if (sown) near(Position.depth[eid]!, DEPTH.MAX_M, 3, 'on its floor');
+        else assert.ok(Position.depth[eid]! < 1800, `${Position.depth[eid]} m`);
+      }
+      assert.ok(
+        run.lines.some((line) => /We're coming down now/.test(line)),
+        '§12: and she says it as they go'
+      );
+      const met = sown ? ObjectiveStatus.Met : ObjectiveStatus.Pending;
+      assert.equal(status(run, 'the-escorts'), met);
+      assert.equal(
+        run.lines.some((line) => /we didn't strike anybody/.test(line)),
+        sown
+      );
+    }
+  });
+
+  it('counts the column as soon as there is a furrow under it, and not before', () => {
+    // Sown late, at 21:30: the row stands open from 20:30 over a column that never moved.
+    let before: ObjectiveStatus | undefined;
+    const run = play((match, at) => {
+      sowFrom(T(21, 30))(match, at);
+      const row = () => match.missionView!.objectives.find(({ id }) => id === 'the-furrow');
+      if (at === T(22, 25)) before = row()?.status;
+    });
+    assert.equal(before, ObjectiveStatus.Pending);
+    assert.equal(run.outcome, MissionOutcome.Complete);
+    assert.equal(status(run, 'the-furrow'), ObjectiveStatus.Met);
+  });
+
+  it('sows on the lip and not over it, and brings its own hull down by one click', () => {
+    const run = play((match, at) => {
+      const sower = nearest(match, UnitKind.Harvester, unit('the-sower'));
+      if (at === T(1)) match.orderDepth(PLAYER, sower, 1500);
+      if (at === T(3)) match.setSilentRunning(PLAYER, sower, false);
+      if (at === T(5)) {
+        const row = match.missionView!.objectives.find(({ id }) => id === 'the-seeding')!;
+        assert.equal(row.status, ObjectiveStatus.Pending, '§8: 1,500 m over the lip sows nothing');
+        click(match, [sower], BED.x + 60, BED.y - 40);
+      }
+    });
+    assert.equal(status(run, 'the-seeding'), ObjectiveStatus.Met);
+    // And back into the ring from outside it, over a floor deeper than an order may be.
+    let sower = 0;
+    const back = play((match, at) => {
+      sower ||= nearest(match, UnitKind.Harvester, unit('the-sower'));
+      if (at === T(1)) match.setSilentRunning(PLAYER, sower, false);
+      if (at === T(1, 5)) click(match, [sower], BED.x - 450, BED.y);
+      if (at === T(2)) click(match, [sower], BED.x, BED.y);
+    });
+    assert.equal(status(back, 'the-seeding'), ObjectiveStatus.Met);
+  });
+
+  it('says no more of who had it exact than the count does', () => {
+    // Forty seconds of sowing under the watch, broken off, and then a whole one in the afternoon.
+    let held = 0;
+    const run = play((match, at) => {
+      const sower = nearest(match, UnitKind.Harvester, unit('the-sower'));
+      if (at === T(10) || at === T(14, 45)) match.setSilentRunning(PLAYER, sower, false);
+      if (at === T(10, 40) || at === T(16)) match.setSilentRunning(PLAYER, sower, true);
+      const row = match.missionView?.objectives.find(({ id }) => id === 'the-ledger');
+      held = row?.progress?.done ?? held;
+    });
+    assert.ok(held > 35 && held < 60, `the premise: exact for ${held} s of 60`);
+    assert.equal(run.outcome, MissionOutcome.Complete);
+    assert.match(run.epilogue, /Nobody had us exact for a whole minute/);
+    assert.doesNotMatch(run.epilogue, /Nobody had the column exact/);
+  });
+
+  it('names the hull that sows, rings the lip for it, and says when it is done', () => {
+    const map = missionMapById(SEEDING_SECOND_SEEDING.mapId)!;
+    const match = new Match(map, { mission: SEEDING_SECOND_SEEDING, fauna: false, seed: 77 });
+    let own = match.update(STEP_MS)?.get(PLAYER);
+    const step = (to: number): void => {
+      while (match.world.tick < to) own = match.update(STEP_MS)?.get(PLAYER) ?? own;
+    };
+    step(T(0, 1));
+    const names = own!.units.filter(({ kind }) => kind === UnitKind.Harvester);
+    assert.deepEqual(
+      names.map(({ callsign }) => callsign),
+      ['Sower', 'Tender Two', 'Tender Three']
+    );
+    const [sower] = names;
+    const mark = () => match.missionView!.markers.find(({ id }) => id === 'the-rim-furrow')!;
+    const row = () => match.missionView!.objectives.find(({ id }) => id === 'the-seeding')!;
+    assert.deepEqual(mark().taker, { unitId: sower!.id, depthM: DEPTH.MAX_M, doing: 'sowing' });
+    match.setSilentRunning(PLAYER, sower!.id, false);
+    step(T(0, 10));
+    assert.equal(own!.units.find(({ id }) => id === sower!.id)!.sounding?.doing, 'sowing');
+    step(T(1, 5));
+    assert.equal(row().status, ObjectiveStatus.Met);
+    assert.match(row().text, /^It's planted\./);
+    assert.equal(mark().taker, undefined, 'and the ring is any hull’s again');
   });
 });

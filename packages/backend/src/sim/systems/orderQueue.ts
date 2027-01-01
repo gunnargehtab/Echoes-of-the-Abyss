@@ -20,6 +20,7 @@
 import { hasComponent } from 'bitecs';
 import { defineQuery } from '../query.ts';
 import {
+  DepthOrder,
   Harvester,
   HarvestMode,
   Health,
@@ -50,10 +51,15 @@ export type QueuedOrder =
    * slot and the leg under way is still using it. Server-side only: the
    * snapshot copies a queued leg's place and depth and nothing else.
    */
-  | { kind: 'move'; x: number; y: number; depth?: number; pace?: number; fixedDepth?: boolean }
-  | { kind: 'attackMove'; x: number; y: number; depth?: number }
-  | { kind: 'attack'; x: number; y: number; target: number }
-  | { kind: 'harvest'; x: number; y: number; node: number };
+  (
+    | { kind: 'move'; x: number; y: number; depth?: number; pace?: number; fixedDepth?: boolean }
+    | { kind: 'attackMove'; x: number; y: number; depth?: number }
+    | { kind: 'attack'; x: number; y: number; target: number }
+    | { kind: 'harvest'; x: number; y: number; node: number }
+  ) & {
+    /** The hull was told to run silent after this leg was queued (`keepSilence`). */
+    keepsSilence?: true;
+  };
 
 /**
  * Is this hull still working on something?
@@ -92,9 +98,16 @@ function busy(world: SimWorld, eid: number): boolean {
 
 /** Start an order that has reached the front of the queue. */
 function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
+  // An order as an unqueued one is, and as old as its click. Said where a leg is taken up and not
+  // before: one that is moot orders nothing, and armed the break all the same, so that the landing
+  // of the order before it ended a silence asked for since (docs/systems-depth.md §2, #2573).
+  const taken = (): void => {
+    DepthOrder.breaksSilence[eid] = order.keepsSilence === true ? 0 : 1;
+  };
   switch (order.kind) {
     case 'move':
       if (order.fixedDepth && !fixedDepthFits(world, order.x, order.y, order.depth)) return;
+      taken();
       MoveOrder.x[eid] = order.x;
       MoveOrder.y[eid] = order.y;
       MoveOrder.active[eid] = 1;
@@ -117,6 +130,7 @@ function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
         orderDepthAt(world, eid, order.x, order.y, order.depth, order.fixedDepth);
       break;
     case 'attackMove':
+      taken();
       MoveOrder.x[eid] = order.x;
       MoveOrder.y[eid] = order.y;
       MoveOrder.active[eid] = 1;
@@ -138,6 +152,7 @@ function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
         // leg went after it, so the queue sorted the lies from the truth
         // (#1264, docs/systems-echo.md §3). It begins as the unqueued order
         // does: a move to where the contact was reported, and it finds water.
+        taken();
         orderTarget(eid, 0, order.x, order.y, false);
         MoveOrder.x[eid] = order.x;
         MoveOrder.y[eid] = order.y;
@@ -156,11 +171,13 @@ function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
         // was queued, until a pass shows it again (#1247). Unheard until then:
         // the anchor is an old fix, and a leg that reaches it with nothing
         // newer ends there, as a phantom's does (#1381).
+        taken();
         orderTarget(eid, order.target, order.x, order.y, false);
       }
       break;
     case 'harvest':
       if (hasComponent(world, ResourceNode, order.node)) {
+        taken();
         Harvester.nodeEid[eid] = order.node;
         Harvester.mode[eid] = HarvestMode.ToNode;
         Harvester.idleReason[eid] = 0;
@@ -199,6 +216,15 @@ export function queueView(world: SimWorld, eid: number): QueuedOrder[] | undefin
   return queue !== undefined && queue.length > 0 ? queue : undefined;
 }
 
+/**
+ * A silence asked for now is newer than the order under way and than every leg behind it, so
+ * no dive of theirs ends it (docs/systems-depth.md §2, #2573).
+ */
+export function keepSilence(world: SimWorld, eid: number): void {
+  DepthOrder.breaksSilence[eid] = 0;
+  for (const order of world.orderQueues.get(eid) ?? []) order.keepsSilence = true;
+}
+
 /** Drop everything pending. Any unqueued order replaces the whole plan. */
 export function clearQueue(world: SimWorld, eid: number): void {
   world.orderQueues.delete(eid);
@@ -213,6 +239,16 @@ export function enqueue(world: SimWorld, eid: number, order: QueuedOrder): void 
 
 /** A plan longer than this is a misclick, not an intention. */
 export const MAX_QUEUED_ORDERS = 24;
+
+/** Where a hull will be once its plan is done, as far as the plan says: where a new leg starts. */
+export function planEnd(world: SimWorld, eid: number): { x: number; y: number } {
+  const last = world.orderQueues.get(eid)?.at(-1);
+  if (last !== undefined) return orderAnchor(last);
+  const moving = MoveOrder.active[eid] === 1;
+  return moving
+    ? { x: MoveOrder.x[eid]!, y: MoveOrder.y[eid]! }
+    : { x: Position.x[eid]!, y: Position.y[eid]! };
+}
 
 /** Where a queued order pointed, for drawing. */
 export function orderAnchor(order: QueuedOrder): { x: number; y: number } {

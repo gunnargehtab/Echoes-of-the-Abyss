@@ -23,7 +23,9 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { remaining, stamp } from './clock.ts';
+import { castingFate, castingGloss } from './casting.ts';
 import { liftGloss } from './recovery.ts';
+import { loadsGloss } from './loads.ts';
 import { auditPlan, watchOrder } from './shiftWatch.ts';
 import { fitPanel, forgetFoot, tellFoot } from './panelFit.ts';
 import {
@@ -37,6 +39,7 @@ import { statusIcon } from './statusIcon.tsx';
 import {
   LEDGER_ASSET_RECOVERY_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
+  LEDGER_TOLERANCE_HEADER,
   ObjectiveForm,
   ObjectiveStatus,
   ObjectiveWeight,
@@ -223,7 +226,11 @@ export function MissionPanel({
 
   const markerFor = (objective: ObjectiveView) => {
     const phase = objective.lift?.phase;
-    const loading = phase === 'waiting' || phase === 'cutting' || phase === 'paused';
+    const loading =
+      phase === 'waiting' ||
+      phase === 'cutting' ||
+      phase === 'paused' ||
+      view.loads?.some((load) => load.objectiveId === objective.id && load.phase !== 'aboard');
     const id = loading ? (objective.viaMarkerId ?? objective.markerId) : objective.markerId;
     return view.markers.find((marker) => marker.id === id);
   };
@@ -286,9 +293,13 @@ export function MissionPanel({
         {view.objectives.length === 0 && <p className="objectives-empty">no orders</p>}
         {view.objectives.map((objective) => {
           const marker = markerFor(objective);
-          const gloss = objective.lift
-            ? liftGloss(objective.lift, objective.gloss)
-            : objective.gloss;
+          const { lift } = objective;
+          const gloss =
+            lift === undefined
+              ? (loadsGloss(objective, view.loads) ?? objective.gloss)
+              : view.missionId === LEDGER_TOLERANCE_HEADER.id
+                ? castingGloss(lift, castingFate(view.objectives), objective.gloss)
+                : liftGloss(lift, objective.gloss);
           const cls = statusClass(objective);
           const className = `objectives-row ${cls}`;
           const weight = weightWord(objective);

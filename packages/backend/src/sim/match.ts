@@ -27,6 +27,7 @@ import {
   CRYSTAL,
   DEPTH,
   ECONOMY_ACCOUNTS,
+  FOLLOW_FLOOR,
   Faction,
   HarvestThrottle,
   type HarvestIdleReason,
@@ -58,6 +59,7 @@ import {
   LossCause,
   OrdnanceKind,
   depthBandFor,
+  onTheGround,
   depthChargeCarries,
   mineCapFor,
   ResolutionTier,
@@ -127,7 +129,14 @@ import {
   setDepthTarget,
 } from './systems/depth.ts';
 import { separationSystem } from './systems/separation.ts';
-import { clearQueue, enqueue, orderQueueSystem, queueView } from './systems/orderQueue.ts';
+import {
+  clearQueue,
+  enqueue,
+  keepSilence,
+  orderQueueSystem,
+  planEnd,
+  queueView,
+} from './systems/orderQueue.ts';
 import {
   canBoard,
   cancelEmbark,
@@ -161,6 +170,7 @@ import { MissionRuntime } from './missions/runtime.ts';
 import { fieldDefinition } from './missions/roster.ts';
 import type { MissionDefinition } from './missions/types.ts';
 import type { MissionLine, MissionResolution } from './missions/runtime.ts';
+import type { ToneLeg } from './missions/sounding.ts';
 import { countFauna, countFaunaOf, DRIFT_SLOT, faunaSystem } from './systems/fauna.ts';
 import {
   dormantSecondsFor,
@@ -574,12 +584,13 @@ export class Match {
     // hull is no more claimable than it is seated.
     if (fielded !== undefined) {
       this.echo.seatOrderOfBattle(
-        fielded.parties.flatMap((party) =>
+        fielded.parties.flatMap((party, index) =>
           party.units.map((unit) => ({
             slot: party.slot,
             faction: party.faction,
             kind: unit.kind,
             depthM: unit.depthM,
+            ...(party.spared === true ? { truce: index } : {}),
           }))
         )
       );
@@ -794,7 +805,6 @@ export class Match {
     // the same road: a creature the beat has just put in the water cannot resolve
     // until the next pass, and docs/audio-direction.md §5 has the call come first.
     if (this.world.sounderCalls.delete(runtime.definition.playerSlot)) own.sounderCall = true;
-    runtime.tellSoundings(own);
     // And the plateau's own bells, which no contact will ever carry to it (#2464).
     const bells = runtime.takeBells();
     if (bells !== null) own.bells = bells;
@@ -1334,10 +1344,11 @@ export class Match {
   /**
    * One move given to several hulls at once — the room's `move`, which names
    * every hull the player had selected. The same as `orderMove` on each, with
-   * one addition: a hull sent with a mission's tender keeps the tender's pace
+   * two additions. A hull sent with a mission's tender keeps the tender's pace
    * (docs/mission-sorrowgate.md §8, #1594), which only a move that knows its
    * whole party can decide. Decided once, before any of them is applied, so
-   * the answer does not depend on which hull was ordered first.
+   * the answer does not depend on which hull was ordered first. And a hull
+   * clicked inside its own tone ring goes to hold the tone (`toneLegs`).
    */
   orderMoves(
     slot: number,
@@ -1350,8 +1361,39 @@ export class Match {
   ): void {
     const pace = this.missionRuntime?.paceFor(slot, eids) ?? 0;
     for (const eid of eids) {
-      this.orderMove(slot, eid, x, y, queued, depthM, eid === pace ? 0 : pace, fixedDepth);
+      const own = eid === pace ? 0 : pace;
+      const legs = this.toneLegs(slot, eid, x, y, queued, depthM, fixedDepth);
+      if (legs === null) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
+      legs?.forEach(({ x, y, dives }, i) => {
+        // No deeper than an order may be, as a click there is (`onTheGround`): over the lip's 3,100 m
+        // the leg was refused and the hull lay where it was (docs/mission-second-seeding.md, #2610).
+        const floorM = this.world.terrain.floorAt(x, y);
+        const downM = dives ? floorM - FOLLOW_FLOOR.CLEARANCE_M : floorM;
+        const toM = Math.min(downM, DEPTH.MAX_M);
+        this.orderMove(slot, eid, x, y, queued || i > 0, toM, own, dives);
+      });
     }
+  }
+
+  /**
+   * Where a click on the ground inside a hull's own tone ring sends it (`MissionRuntime.toneLegs`),
+   * or null for any other click. Settled here, before the order is recorded, so a replay plays the
+   * legs the hull was given and needs no rule of its own. A click into open water names a depth
+   * the player chose, and is left alone.
+   */
+  private toneLegs(
+    slot: number,
+    eid: number,
+    x: number,
+    y: number,
+    queued: boolean,
+    depthM: number | undefined,
+    fixedDepth: boolean
+  ): ToneLeg[] | null {
+    if (this.missionRuntime === null || fixedDepth || !this.owns(slot, eid)) return null;
+    if (depthM === undefined || !onTheGround(this.world.terrain.floorAt(x, y), depthM)) return null;
+    const from = queued ? planEnd(this.world, eid) : { x: Position.x[eid]!, y: Position.y[eid]! };
+    return this.missionRuntime.toneLegs(slot, eid, x, y, from);
   }
 
   /**
@@ -1441,8 +1483,7 @@ export class Match {
       );
       return;
     }
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     MoveOrder.x[eid] = x;
     MoveOrder.y[eid] = y;
     MoveOrder.active[eid] = 1;
@@ -1457,6 +1498,16 @@ export class Match {
     }
     cancelEmbark(this.world, eid);
     if (depthM !== undefined) orderDepthAt(this.world, eid, x, y, depthM);
+  }
+
+  /**
+   * An unqueued order replaces the whole plan, its route with it. It is newer than the silence
+   * the hull is in too, so its first dive ends that one (docs/systems-depth.md §2, #2573).
+   */
+  private replacePlan(eid: number): void {
+    clearQueue(this.world, eid);
+    this.world.paths.delete(eid);
+    DepthOrder.breaksSilence[eid] = 1;
   }
 
   /**
@@ -1594,8 +1645,7 @@ export class Match {
     MoveOrder.paceY[eid] = y;
 
     // An unqueued order replaces the whole plan, not just its current leg.
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     MoveOrder.x[eid] = x;
     MoveOrder.y[eid] = y;
     MoveOrder.active[eid] = 1;
@@ -1641,8 +1691,7 @@ export class Match {
 
     // Replaces the plan the way a move does: the harvest loop, the chase,
     // the posture and the queue all end, and the closing begins.
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     Posture.engage[eid] = 0;
     Posture.hold[eid] = 0;
     if (hasComponent(this.world, Weapon, eid)) Weapon.orderedTargetEid[eid] = 0;
@@ -1764,8 +1813,7 @@ export class Match {
       enqueue(this.world, eid, { kind: 'attack', x: shown!.x, y: shown!.y, target: target! });
       return;
     }
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     if (phantom !== undefined) orderTarget(eid, 0, phantom.x, phantom.y, false);
     else orderTarget(eid, target!, shown!.x, shown!.y, true);
     cancelEmbark(this.world, eid);
@@ -1986,8 +2034,7 @@ export class Match {
       });
       return;
     }
-    clearQueue(this.world, eid);
-    this.world.paths.delete(eid);
+    this.replacePlan(eid);
     Harvester.nodeEid[eid] = nodeEid;
     Harvester.mode[eid] = HarvestMode.ToNode;
     Harvester.idleReason[eid] = 0;
@@ -2026,9 +2073,11 @@ export class Match {
   private applySilent(slot: number, eid: number, active: boolean): void {
     if (!this.owns(slot, eid) || !hasComponent(this.world, SilentRunning, eid)) return;
     SilentRunning.active[eid] = active ? 1 : 0;
+    if (!active) return;
     // Exclusive postures (docs/systems-echo.md §6): a hull told to run silent
     // is being told to run.
-    if (active) EngineOff.active[eid] = 0;
+    EngineOff.active[eid] = 0;
+    keepSilence(this.world, eid);
   }
 
   /** Cut or restart the drive. docs/systems-echo.md §6, "Engine off". */
@@ -2101,6 +2150,7 @@ export class Match {
     if (!depthInMap(depthM)) return false;
     // A depth alone ends floor-following, as a move into open water does: the
     // newer instruction is the player's current mind (docs/systems-depth.md §2).
+    DepthOrder.breaksSilence[eid] = 1;
     setDepthTarget(this.world, eid, depthM);
     return true;
   }
@@ -3037,6 +3087,7 @@ export class Match {
       this.echo.forget(eid);
       clearQueue(this.world, eid);
       this.world.paths.delete(eid);
+      this.world.movedEnds.delete(eid);
       removeEntity(this.world, eid);
     }
 
@@ -3275,6 +3326,7 @@ export class Match {
       this.echo.forget(eid);
       clearQueue(this.world, eid);
       this.world.paths.delete(eid);
+      this.world.movedEnds.delete(eid);
       removeEntity(this.world, eid);
     }
   }

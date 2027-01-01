@@ -324,7 +324,8 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
             <span className="menu-toggle-label">Reduced motion</span>
             <span className="menu-toggle-note">
               The scope sweep, the exposure flash and the crush badge go still — each replaced by a
-              mark carrying the same thing it said.
+              mark carrying the same thing it said. The camera stops when you let go of it, and
+              jumps to a place instead of travelling there.
             </span>
           </label>
 

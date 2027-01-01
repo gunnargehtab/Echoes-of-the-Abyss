@@ -926,6 +926,28 @@ describe('a second placed mission, in the same world (#1598)', () => {
     sameFrame(inView(inPilot, SORROWGATE_REGION, BANDING_GROUND_REGION), home);
   });
 
+  it("ends In Writing's travel on its own force, and not on Deep Furrow's spawn (#2605)", async () => {
+    // None of the player's eight hulls was in the frame the mission opened on.
+    const { id, musterAt } = SEEDING_IN_WRITING_HEADER;
+    const board = await mountBackdrop({}, true, () => Promise.resolve());
+    const view = worldView.current!;
+    await board.update({ target: { kind: 'mission', missionId: id } });
+    await frameAt(1);
+    await frameAt(2_501);
+    const spawn = arrivalFrame(ANHOLT_FURROW_REGION)!;
+    assert.deepEqual([spawn.xM, spawn.yM], [2_000, 250], 'the premise: whose spawn it is');
+    sameFrame(
+      view.frame,
+      inView(
+        { ...spawn, xM: musterAt!.x, yM: musterAt!.y },
+        ANHOLT_FURROW_REGION,
+        SORROWGATE_REGION
+      )
+    );
+    await untilSettled(board, 1);
+    await board.unmount();
+  });
+
   it("travels from the pilot's board to the muster, and the session keeps the world", async () => {
     const board = await mountBackdrop({}, true, () => Promise.resolve());
     const view = worldView.current!;

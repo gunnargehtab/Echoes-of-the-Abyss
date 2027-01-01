@@ -208,6 +208,25 @@ describe('a held tone with the mix muted (docs/ui-ux.md §5)', () => {
     }
   });
 
+  it('says the mission’s own word for the work wherever it says a tone (#2600)', async () => {
+    const { chart, rows, strip, card, select, send } = await boot();
+    try {
+      select();
+      send({ heldS: 15.2, ofS: 60, sig: 45, doing: 'sowing' });
+      assert.match(strip(), /^SOWING 45 s/);
+      assert.equal(card(), 'SOWING — 45 s to go · turning away breaks it');
+      rows.length = 0;
+      send(undefined, { heldS: 12.6, ofS: 60, doing: 'sowing' });
+      send(undefined, { heldS: 60, ofS: 60, doing: 'sowing' });
+      assert.deepEqual(
+        rows.map(({ label }) => label.replace(/^.*? (?=stopped|finished)/, '')),
+        ['stopped sowing at 12 s of 60', 'finished sowing']
+      );
+    } finally {
+      chart.destroy();
+    }
+  });
+
   it('hands the mix the tone, and the plant of the hulls that are not holding', async () => {
     const { chart, heard, send } = await boot();
     try {

@@ -35,9 +35,12 @@ import {
   UnitKind,
   statsFor,
   type EchoSnapshot,
+  type MissionLine,
+  type MissionView,
+  type OwnUnit,
 } from '@echoes/shared';
 import { defineQuery, hasComponent } from 'bitecs';
-import { Owner, Pressure, Unit, Weapon } from '../src/sim/components.ts';
+import { Health, Owner, Position, Pressure, Unit, Weapon } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { MOUTH_RIM, missionMapById, terrainFor } from '../src/sim/maps/index.ts';
@@ -166,8 +169,11 @@ function ascent(plan: 'rim' | 'home' | 'last-face') {
   const player = LEDGER_PROSPECT.playerSlot;
   const staging = LEDGER_PROSPECT.regions.find((region) => region.id === 'staging')!;
   const faces = new Map((LEDGER_PROSPECT.soundings ?? []).map((s) => [s.id, s]));
-  const toFace = (id: number, face: string) =>
-    match.orderMove(player, id, faces.get(face)!.x, faces.get(face)!.y);
+  // A right click on the face's own ground, which takes the reader down to it (§6, #2581).
+  const toFace = (id: number, face: string) => {
+    const { x, y } = faces.get(face)!;
+    match.orderMove(player, id, x, y, false, match.world.terrain.floorAt(x, y));
+  };
   let column: { flagship: number; bunkerage: number; west: number; east: number } | null = null;
   let last: EchoSnapshot | undefined;
   let read = 0;
@@ -231,6 +237,261 @@ function ascent(plan: 'rim' | 'home' | 'last-face') {
     statusAtClose: (id: string) => over.objectives.find((o) => o.id === id)?.status,
   };
 }
+
+describe('what the writ shows a first survey (#2581)', () => {
+  /** A match on its first orders, and the two readers. `step` keeps the last of each told. */
+  function sail() {
+    const map = missionMapById(LEDGER_PROSPECT.mapId)!;
+    const match = new Match(map, { mission: LEDGER_PROSPECT, fauna: false, seed: 11 });
+    const player = LEDGER_PROSPECT.playerSlot;
+    const told = {} as { own: EchoSnapshot; view: MissionView };
+    const lines: MissionLine[] = [];
+    const step = (seconds: number, until: () => boolean = () => false) => {
+      const end = match.world.tick + seconds * SIM.TICK_HZ;
+      while (match.world.tick < end && match.missionOver === null && !until()) {
+        told.own = match.update(STEP_MS)?.get(player) ?? told.own;
+        told.view = match.takeMissionView() ?? told.view;
+        lines.push(...match.takeMissionLines());
+      }
+    };
+    step(1);
+    const named = (name: string) => told.own.units.find((unit) => unit.callsign === name)!;
+    const floorAt = (x: number, y: number) => match.world.terrain.floorAt(x, y);
+    /** A right click on the ground there, or in the water over it where a depth is given. */
+    const send = (unit: OwnUnit, x: number, y: number, depthM?: number, queued = false) =>
+      match.orderMoves(player, [unit.id], x, y, queued, depthM ?? floorAt(x, y));
+    /** To that very point, as no click inside its own ring sends a reader (#2581). */
+    const park = (unit: OwnUnit, x: number, y: number) =>
+      match.orderMove(player, unit.id, x, y, false, floorAt(x, y));
+    const field = () => told.view.objectives.find((row) => row.id === 'the-field')!;
+    const ascent = () => told.view.objectives.find((row) => row.id === 'the-ascent')!;
+    const rings = () => told.view.markers.filter((marker) => marker.taker !== undefined);
+    return { match, told, lines, step, named, send, park, field, ascent, rings };
+  }
+  const face = (id: string) => LEDGER_PROSPECT.soundings!.find((sounding) => sounding.id === id)!;
+
+  it('rings each face for the reader that takes it, until it is read or the survey is done', () => {
+    const { told, step, named, send, field, rings } = sail();
+    const [west, east] = [named('West reader'), named('East reader')];
+    assert.ok(west !== undefined && east !== undefined, 'the card names them by their bank');
+    assert.deepEqual(
+      rings().map(({ name, taker }) => [name, taker!.unitId]),
+      [1, 2, 3]
+        .map((n) => [`West face ${n}`, west.id])
+        .concat([1, 2, 3].map((n) => [`East face ${n}`, east.id]))
+    );
+    assert.ok(rings().every((ring) => ring.radiusM === 400 && ring.taker!.depthM === 2600));
+
+    send(west, face('face-three').x, face('face-three').y);
+    step(120, () => field().progress!.done === 1);
+    assert.deepEqual(
+      rings().map((ring) => ring.name),
+      ['West face 1', 'West face 2', 'East face 1', 'East face 2', 'East face 3'],
+      'a face that is read is not one to go to'
+    );
+    for (const [reader, id] of [
+      [west, 'face-two'],
+      [west, 'face-one'],
+      [east, 'face-four'],
+    ] as const) {
+      const before = field().progress!.done;
+      send(reader, face(id).x, face(id).y);
+      step(120, () => field().progress!.done > before);
+    }
+    assert.equal(field().status, ObjectiveStatus.Met);
+    step(1);
+    assert.deepEqual(rings(), [], 'four prove it, and the survey asks for no more');
+    assert.ok(
+      told.view.markers.some((marker) => marker.id === 'return'),
+      'and the way home stands'
+    );
+  });
+
+  it('rings nothing for a reader that is lost', () => {
+    const { step, named, rings } = sail();
+    Health.hp[named('West reader').id] = 0;
+    step(1);
+    assert.deepEqual(
+      rings().map((ring) => ring.name),
+      ['East face 1', 'East face 2', 'East face 3']
+    );
+  });
+
+  it('reads no face from over the terraces, and reads it from down with it', () => {
+    // §6: four hundred metres through the water. From the staging's own 1,400 m a survey
+    // read four faces and was home by 01:28, and never made the trip the mission is.
+    const { step, named, send, field, told } = sail();
+    const west = named('West reader');
+    const { x, y } = face('face-three');
+    send(west, x, y, 1400);
+    step(60);
+    const there = told.own.units.find((unit) => unit.id === west.id)!;
+    assert.ok(Math.hypot(there.x - x, there.y - y) < 50, 'the premise: it stands over the face');
+    assert.equal(there.sounding, undefined);
+    assert.equal(field().progress!.done, 0);
+    send(west, x, y);
+    step(60, () => field().progress!.done === 1);
+    assert.equal(field().progress!.done, 1);
+  });
+
+  it('reads a face for a click anywhere in its ring, from the staging', () => {
+    // docs/ui-ux.md §10.5. A hull lies the way it last travelled, and no order turns one: a click
+    // ten metres off the middle, four pixels on the chart, read the face one time in three.
+    for (const sounding of LEDGER_PROSPECT.soundings!) {
+      for (const [offM, angle] of [
+        [10, 1.5],
+        [40, 3.1],
+        [390, 4.7],
+        [390, 0.2],
+      ] as const) {
+        const { step, named, send, field } = sail();
+        const reader = named(sounding.tag === 'reader-west' ? 'West reader' : 'East reader');
+        send(reader, sounding.x + Math.cos(angle) * offM, sounding.y + Math.sin(angle) * offM);
+        step(110, () => field().progress!.done === 1);
+        assert.equal(field().progress!.done, 1, `${sounding.id}, ${offM} m off at ${angle}`);
+      }
+    }
+  });
+
+  it('turns a reader that lies in its ring bow away, and one that lies on the face itself', () => {
+    const { x, y } = face('face-three');
+    for (const [dx, dy] of [
+      [140, 40],
+      [90, -120],
+      [6, 0],
+    ] as const) {
+      const { step, named, send, park, field, told } = sail();
+      const west = named('West reader');
+      park(west, x + 300, y);
+      step(60);
+      // Travelling away from the face's middle, and stopping with it astern.
+      park(west, x + 400, y + 1);
+      step(10);
+      const hull = () => told.own.units.find((unit) => unit.id === west.id)!;
+      Position.x[west.id] = x + dx;
+      Position.y[west.id] = y + dy;
+      step(1);
+      assert.equal(hull().sounding, undefined, 'the premise: bow away');
+      assert.equal(field().progress!.done, 0);
+      // The same click each time: ten metres beside the middle.
+      send(west, x + 10, y + 3);
+      step(50, () => field().progress!.done === 1);
+      assert.equal(field().progress!.done, 1, `from ${dx},${dy} the click did not turn it`);
+    }
+  });
+
+  it('reads a face from the lip below it, whatever way the route up comes in', () => {
+    // A route is laid round the ground, so the last stretch of one leg straight at the face came
+    // in on any bearing: of 120 clicks from the lip 71 read, and of 60 from the lip inside West
+    // face 2's own ring, none. The lip's floor is past a reader's rating, so it lies at 3,000 m.
+    for (const [id, x, y] of [
+      ['face-one', 1400, 3600],
+      ['face-one', 900, 3150],
+      ['face-two', 1700, 3150],
+      ['face-two', 1800, 3060],
+      ['face-five', 4300, 3150],
+    ] as const) {
+      const { step, named, send, field, told } = sail();
+      const reader = named(face(id).tag === 'reader-west' ? 'West reader' : 'East reader');
+      send(reader, x, y, 3000);
+      step(110);
+      const at = told.own.units.find((unit) => unit.id === reader.id)!;
+      assert.ok(Math.hypot(at.x - x, at.y - y) < 60, `the premise: on the lip at ${x}, ${y}`);
+      assert.equal(field().progress!.done, 0);
+      send(reader, face(id).x + 20, face(id).y - 30);
+      step(120, () => field().progress!.done === 1);
+      assert.equal(field().progress!.done, 1, `${id} from ${x}, ${y}`);
+    }
+  });
+
+  it('keeps the tone a reader is holding through the same click again', () => {
+    // A player whose ring has not gone yet clicks it again. That sent the reader 200 m out and
+    // back, and the twenty seconds with it: a face clicked every few seconds was never read.
+    const { x, y } = face('face-three');
+    for (const [dx, dy] of [
+      [10, 3],
+      [-300, 200],
+    ] as const) {
+      const { step, named, send, field, told } = sail();
+      const west = named('West reader');
+      const held = () => told.own.units.find(({ id }) => id === west.id)!.sounding?.heldS ?? 0;
+      send(west, x + dx, y + dy);
+      step(90, () => held() >= 10);
+      assert.ok(held() >= 10, 'the premise: it is holding the tone');
+      // The row counts it down too, in every mission that sounds (docs/ui-ux.md §10.5, #2600).
+      const endsAt = told.view.objectives.find(({ id }) => id === field().id)!.endsAtTick;
+      assert.equal(endsAt, told.own.tick + (20 - held()) * SIM.TICK_HZ);
+      for (let click = 0; click < 4; click++) {
+        send(west, x + dx, y + dy);
+        step(2);
+      }
+      step(4, () => field().progress!.done === 1);
+      assert.equal(field().progress!.done, 1, 'the tone began again');
+    }
+  });
+
+  it('sends only the hull a ring waits for, only while it waits, and only for the ground', () => {
+    const { match, step, named, send, field, told } = sail();
+    const [west, east] = [named('West reader'), named('East reader')];
+    const { x, y } = face('face-three');
+    const from = (unit: OwnUnit, px: number, py: number) => {
+      const hull = told.own.units.find(({ id }) => id === unit.id)!;
+      return Math.round(Math.hypot(hull.x - px, hull.y - py));
+    };
+    // One click with both in hand, 200 m east of the middle of a western face.
+    match.orderMoves(
+      LEDGER_PROSPECT.playerSlot,
+      [west.id, east.id],
+      x + 200,
+      y,
+      false,
+      match.world.terrain.floorAt(x + 200, y)
+    );
+    step(70);
+    assert.ok(from(east, x + 200, y) < 60, 'the other reader went where the click said');
+    assert.ok(from(west, x, y) < 90, 'and the reader it waits for went to hold its tone');
+    assert.equal(field().progress!.done, 1);
+    send(west, x - 250, y);
+    step(20);
+    assert.ok(from(west, x - 250, y) < 60, 'a face that is read is ground like any other');
+    // A click into open water names a depth, and is a move to it.
+    const near = face('face-two');
+    send(west, near.x + 200, near.y, 1500);
+    step(60);
+    assert.ok(from(west, near.x + 200, near.y) < 60, 'and a depth in open water is a place');
+  });
+
+  it('holds the last of a queue of clicks with the bow on, from where the plan before it ends', () => {
+    const { step, named, send, field, rings } = sail();
+    const west = named('West reader');
+    const [first, last] = [face('face-one'), face('face-three')];
+    send(west, first.x + 30, first.y + 30);
+    step(1);
+    send(west, last.x + 30, last.y - 30, undefined, true);
+    step(150, () => field().progress!.done === 1);
+    assert.ok(!rings().some(({ name }) => name === 'West face 3'), 'the last face was not read');
+  });
+
+  it('orders the shift as it begins, and not once it is down', () => {
+    const { lines } = sail();
+    assert.deepEqual(
+      lines.map((line) => line.speaker),
+      ['Foreman Corwin Osk']
+    );
+    assert.match(lines[0]!.text, /^Works order for the shift: go down loud/);
+  });
+
+  it('asks nobody to bring home a column that is down to two', () => {
+    const { match, told, step, ascent } = sail();
+    assert.equal(ascent().status, ObjectiveStatus.Met, 'the premise: it is seated at home');
+    for (const unit of told.own.units.slice(0, 2)) Health.hp[unit.id] = 0;
+    step(1);
+    assert.equal(ascent().status, ObjectiveStatus.Failed);
+    assert.equal(ascent().text, 'There is no column left to bring off the rim.');
+    assert.match(ascent().gloss!, /^Fewer than 3 hulls are left, .* T\+22:00\.$/);
+    assert.equal(match.missionOver, null, 'the writ still turns on the clock');
+  });
+});
 
 describe('The Rim, as docs/mission-prospect.md §11 draws it (#1146)', () => {
   // The map is drawn in shapes since #1146, and a reshape is new content,
@@ -339,7 +600,7 @@ describe('The Rim, as docs/mission-prospect.md §11 draws it (#1146)', () => {
       }
     }
     assert.deepEqual(counts, {
-      'ledger-prospect': 37,
+      'ledger-prospect': 43,
       'seeding-second-seeding': 59,
       'attending-first-arrival': 48,
       'chord-rim-deposits': 65,

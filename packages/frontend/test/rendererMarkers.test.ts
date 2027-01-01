@@ -16,11 +16,14 @@ import {
   HIGH_GRAPHICS,
   ACTIVE_SONAR,
   Faction,
+  HAZARDS,
+  HazardPhase,
   MovementHoldReason,
   ResolutionTier,
   StructureKind,
   UnitKind,
   ObjectiveStatus,
+  type HazardKind,
   type MissionView,
   type OwnUnit,
 } from '@echoes/shared';
@@ -224,6 +227,30 @@ describe("a mission's named markers on the chart (#1611)", () => {
     }
   });
 
+  it('rings a place one hull is to hold a tone at, which no row names itself (#2581)', async () => {
+    // The row that counts Prospect's six faces points at the terraces, and each face is a place.
+    const ring = { label: 'A face.', radiusM: 300 };
+    const { world, traced, names } = await charted((at) =>
+      view({
+        objectives: [{ id: 'the-field', text: 'Read the faces.', status: ObjectiveStatus.Pending }],
+        markers: [
+          { ...ring, id: 'face-2', name: 'West face 2', ...at, taker: { unitId: 1 } },
+          // And one that waits for no hull is still only its row's to draw.
+          { ...ring, id: 'face-3', name: 'West face 3', ...at, radiusM: 400 },
+        ],
+      })
+    );
+    try {
+      assert.deepEqual(
+        traced.map((circle) => circle.radiusM),
+        [300]
+      );
+      assert.deepEqual(names, ['West face 2']);
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('draws nothing for a marker the mission did not name', async () => {
     const { world, traced, names } = await charted((at) =>
       view({ objectives: [station(ObjectiveStatus.Pending)], markers: [ARCH(at, null)] })
@@ -268,6 +295,23 @@ describe("a mission's named markers on the chart (#1611)", () => {
     } finally {
       world.teardown();
     }
+  });
+
+  it('draws every place a row is about at once, and none of them once it is met (#2596)', async () => {
+    // Every bell rung, and each row left to turn is live. The chart rang one of five.
+    const drawn = async (status: ObjectiveStatus) => {
+      const row = { id: 'walk', text: 'Every bell.', status, markerId: 'arch' };
+      const { world, names } = await charted((at) =>
+        view({
+          objectives: [{ ...row, alsoMarkerIds: ['service-lock'] }],
+          markers: [ARCH(at), LOCK(at)],
+        })
+      );
+      world.teardown();
+      return names.sort();
+    };
+    assert.deepEqual(await drawn(ObjectiveStatus.Pending), ['The arch', 'The service lock']);
+    assert.deepEqual(await drawn(ObjectiveStatus.Met), []);
   });
 
   // #1594: a loaded tender wears its escort radius, cyan while an escort is
@@ -485,6 +529,77 @@ describe("a mission's named markers on the chart (#1611)", () => {
     try {
       assert.equal(traced.length, 0, 'a met row has no way left to show');
       assert.deepEqual(names, []);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+/**
+ * Red warns you, cyan tells you — docs/hazards.md, "Readability" (#2489). A
+ * storm was drawn in cyan, and its comment said it would not kill. What takes
+ * hull is read from the simulation's own `DAMAGE_PER_S`, so a hazard given one,
+ * or whose own goes to nothing, fails here until its ink is decided again.
+ */
+describe('a live hazard is red if it takes hull, and cyan if it does not (#2489)', () => {
+  // Keyed by the numbers, so a fifth simulated hazard does not compile until it is here.
+  const SIMULATED: Record<keyof typeof HAZARDS, HazardKind> = {
+    ERUPTION: 'geothermal-eruption',
+    STORM: 'resonance-storm',
+    COLD_SHOCK: 'cold-shock',
+    KELP: 'kelp-entanglement',
+  };
+  const PHASES = [
+    HazardPhase.Dormant,
+    HazardPhase.Warning,
+    HazardPhase.Active,
+    HazardPhase.Decay,
+  ] as const;
+
+  it('in every phase, and in every line and fill of it', async () => {
+    const world = await boot();
+    try {
+      const chart = world.chart as unknown as { drawHazards(g: Graphics): void };
+      const inks: number[] = [];
+      const drawHazards = chart.drawHazards.bind(chart);
+      chart.drawHazards = (g) => {
+        // Only what this pass draws: the layer carries the rest of the chart too.
+        inks.length = 0;
+        const { stroke, fill } = g;
+        const noting = (draw: typeof g.stroke | typeof g.fill) =>
+          ((style: { color: number }) => {
+            inks.push(style.color);
+            return (draw as (style: object) => Graphics).call(g, style);
+          }) as never;
+        g.stroke = noting(stroke);
+        g.fill = noting(fill);
+        try {
+          drawHazards(g);
+        } finally {
+          g.stroke = stroke;
+          g.fill = fill;
+        }
+      };
+      const snapshot = cannedSnapshot();
+      const { x, y } = snapshot.units[0]!;
+      let tick = 1000;
+      for (const key of Object.keys(SIMULATED) as (keyof typeof HAZARDS)[]) {
+        const kind = SIMULATED[key];
+        const numbers: object = HAZARDS[key];
+        const hullPerS = 'DAMAGE_PER_S' in numbers ? Number(numbers.DAMAGE_PER_S) : 0;
+        const ink = hullPerS > 0 ? UI.threat : UI.accent;
+        for (const phase of PHASES) {
+          tick += 12;
+          world.chart.applySnapshot({
+            ...cannedSnapshot(tick),
+            hazards: [{ id: tick, kind, x, y, radiusM: 400, phase, progress: 0.5, remainingS: 5 }],
+          });
+          world.frame(2);
+          const at = `${kind}, ${HazardPhase[phase]}`;
+          assert.ok(inks.length > 0, `the premise: ${at} is drawn`);
+          assert.deepEqual([...new Set(inks)], [ink], at);
+        }
+      }
     } finally {
       world.teardown();
     }

@@ -268,6 +268,9 @@ export function hashWorld(world: SimWorld): number {
     if (hasComponent(world, DepthOrder, eid)) {
       h = mixU32(h, DepthOrder.active[eid]!);
       h = mixFloat(h, DepthOrder.targetM[eid]!);
+      // Whether the next dive ends the hull's silence: two runs that disagree about it
+      // agree on everything else until the ground falls away (#2573).
+      h = mixU32(h, DepthOrder.breaksSilence[eid]!);
     }
     if (hasComponent(world, Harvester, eid)) {
       h = mixU32(h, Harvester.mode[eid]!);
@@ -501,6 +504,8 @@ export function hashWorld(world: SimWorld): number {
         h = mixU32(h, ordinalOf.get(order.pace ?? 0) ?? -1);
         h = mixU32(h, order.fixedDepth ? 1 : 0);
       }
+      // And whether a silence asked for since outlasts its dives (#2573).
+      h = mixU32(h, order.keepsSilence ? 1 : 0);
     }
   }
 
@@ -604,7 +609,11 @@ export type CoveredWorldState =
   | 'flights'
   /** Through `hazards`. A bloom node *is* a bed, held by reference into that
    * same list rather than copied, precisely so the two cannot drift apart. */
-  | 'blooms';
+  | 'blooms'
+  /** Through `Health` in the entity walk: a truce ends on the tick a blow lands
+   * on a hull of the party, and its hit points are mixed. The tag that goes
+   * with it, `Spared`, is left out for the same reason (`systems/spared.ts`). */
+  | 'truces';
 
 /**
  * Fields that are not simulation state, and why.
@@ -618,8 +627,9 @@ export type CoveredWorldState =
  * that it is believed.
  */
 export type DerivedWorldState =
-  // Fixed before the first step: chosen by map id and built identically on
-  // both sides of a replay.
+  // Fixed before the first step: chosen by map id, or for `placeNames` by
+  // mission id, and built identically on both sides of a replay.
+  | 'placeNames'
   | 'ambientBands'
   | 'volumetric'
   | 'volumetricRoutes'
@@ -641,6 +651,8 @@ export type DerivedWorldState =
   | 'pathfinder'
   | 'detour'
   | 'paths'
+  | 'movedEnds'
+  | 'hullsHeldAt'
   | 'draw'
   | 'driftNoise'
   // Per-tick scratch: written and read inside one step, cleared at the top of

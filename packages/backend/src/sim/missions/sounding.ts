@@ -17,7 +17,7 @@
  * aim it.
  */
 
-import { Biome, DIRECTIONAL_SIGNATURE, directionalFactor } from '@echoes/shared';
+import { Biome, DIRECTIONAL_SIGNATURE, MISSION, directionalFactor } from '@echoes/shared';
 
 import type { Terrain } from '../terrain.ts';
 import type { MissionSounding } from './types.ts';
@@ -36,18 +36,60 @@ import type { MissionSounding } from './types.ts';
  * A hull sitting exactly on the point is bow-on whatever its heading — the
  * sector arithmetic answers CONE for a zero vector — which is the right answer
  * to a degenerate question and never one an authored 400 m radius asks.
+ *
+ * The radius is asked in plan, and through the water where the place authors a
+ * depth of its own: a survey's faces lie on a floor, and a hull 1,200 m over one
+ * is not within four hundred metres of it (docs/mission-prospect.md §6, #2581).
  */
 export function soundingHolds(
   sounding: MissionSounding,
   headingRad: number,
   hullX: number,
-  hullY: number
+  hullY: number,
+  hullDepthM: number
 ): boolean {
-  if (Math.hypot(sounding.x - hullX, sounding.y - hullY) > sounding.radiusM) return false;
+  const overM = sounding.depthM === undefined ? 0 : sounding.depthM - hullDepthM;
+  if (Math.hypot(sounding.x - hullX, sounding.y - hullY, overM) > sounding.radiusM) return false;
   return (
     directionalFactor(headingRad, hullX, hullY, sounding.x, sounding.y) ===
     DIRECTIONAL_SIGNATURE.CONE
   );
+}
+
+/**
+ * A leg of the way in to hold a tone. One that `dives` takes the hull down to the place, where
+ * following the floor would stop at the hull's rating (docs/mission-deep-furrow.md §4, #2600).
+ */
+export interface ToneLeg {
+  x: number;
+  y: number;
+  dives: boolean;
+}
+
+/**
+ * The legs that bring a hull to rest in reach of a ringed place with its bow on it —
+ * docs/ui-ux.md §10.5, "A right click inside such a ring is the order to hold the tone there"
+ * (#2581).
+ *
+ * A hull lies the way it last travelled and no order turns one, so a move to the place, or past
+ * it, or beside it, ends with the place anywhere but ahead. The last leg is what turns it: in from
+ * `TONE_OUT_M` on the hull's own side to `TONE_SHORT_M`, straight at the middle. It is a leg of its
+ * own however far off the hull starts, because a route is laid round the ground and may come in on
+ * any bearing: up from a lip, one leg straight to the place left the bow off it two times in five.
+ *
+ * A hull that already `holds` the tone stays where it is. The same click a second time used to
+ * send it out and in again, and the twenty seconds began again with it.
+ */
+export function toneApproach(
+  place: Pick<MissionSounding, 'x' | 'y'>,
+  hull: { x: number; y: number; holds: boolean }
+): { x: number; y: number }[] {
+  if (hull.holds) return [{ x: hull.x, y: hull.y }];
+  const bearing = Math.atan2(hull.y - place.y, hull.x - place.x);
+  return [MISSION.TONE_OUT_M, MISSION.TONE_SHORT_M].map((m) => ({
+    x: place.x + Math.cos(bearing) * m,
+    y: place.y + Math.sin(bearing) * m,
+  }));
 }
 
 /**

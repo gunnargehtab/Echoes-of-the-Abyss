@@ -83,6 +83,9 @@ the chair.
 | The chair's barge | 1 | Harvester hull, state fit · SIG 18 idle · HYD 30 · PR-2 ([units.md](units.md)) | The seat, the array, and the decision |
 | Corvette | 2 | SIG 28 / 28 · HYD 50 · PR-2 | The flight — ears for the barge, standing for the office |
 
+The selection card names the barge **Chair's barge** ([ui-ux.md](ui-ux.md) §9). It is a Harvester hull
+with nothing to mine, and it read as a miner until #2585.
+
 ### What the flight does not carry
 
 1. **No weapons.** Struck at the chamber door: *struck — no weapon has entered the Underway
@@ -93,7 +96,11 @@ the chair.
 3. **The array, carried, live, and the entire mission.** Unlocked, unfenced, and previewed
    by every instrument the interface owns, because this is the one mission in the campaign
    where the ping must never, ever be an accident ([systems-echo.md](systems-echo.md) §9 —
-   and the reason that rule exists is a mission like this one).
+   and the reason that rule exists is a mission like this one). While the choice is open the
+   `PING` key and the hint both say what it does here (#2585). From anywhere in the rail's ring it
+   reads Item Nine into the open record. From off it it may: half the chamber's water is heard by
+   its arrays and half is not, and nothing tells a player which half a hull is in. So there they say
+   that it may, and never that it is a ping like any other.
 
 ---
 
@@ -111,6 +118,15 @@ face the player at once, in a quiet room:
    two seconds of Classification *is* the record: the chamber does not distinguish a
    transmission from a shove. The ping is merely the only way to do it on purpose, from the
    rail, in one breath.
+
+   The commonest shove is not meant as one. The flight is seated 70 m over its own floor station, so
+   the first right click on the ground is a dive, and each costs one of the two seconds, 15 m away as
+   much as 600. So while the choice is open the hint says so before the press: *RMB here is a loud
+   dive: it counts toward the 2 s* (#2585). A level move is not heard.
+
+   Holding the rail is asked and never graded (§8). With a hull off it the row says so, in play and
+   on the close, and the session runs its length all the same. Until #2585 a flight that had left for
+   the whole sitting closed on *MET · Hold the flight at the rail*. Off the rail is out of its ring.
 2. **The items are attended.** Nine items, read and struck in sequence, each audible from
    the rail as patterned strikes on the old hull — the Underway's own procedure, older than
    microphones, kept because it cannot be falsified after the fact. What the flight resolves
@@ -145,7 +161,10 @@ is not tuned against the player. It is tuned against the chair, and she is not p
 ## 6. The Items
 
 Nine items, each an authored arrival with an entered and a gap reading, windowed in sequence
-down the session — the minutes, assembling by being heard. Items One through Eight are the
+down the session — the minutes, assembling by being heard. Each is named in the contact log as it is
+classified, *Item One* to *Item Nine*: they are the concern's own sounds, on an agenda the notice has
+already read out (#2585). Until then all nine were *contact*, and the player who
+was to sit through items they recognise had nothing to recognise them by. Items One through Eight are the
 year the player has already lived: the Vein's closure accounts, the Fivewell consolidation,
 the trench inquiry's fee schedule, the Underworks file read into record without discussion,
 the Division's bounded model under seal, the rim field's registration, the refit
@@ -221,14 +240,17 @@ of [campaign.md](campaign.md) §10's 12–25, because a decision does not improv
 
 | Time | Beat |
 | --- | --- |
-| 00:00 | The flight stands at the rail. The chamber's water is old and occluded, and carries everything a little, and nothing well |
-| 00:30 | The Clerk opens the session (§12) |
+| 00:00 | The flight stands at the rail. The chamber's water is old and occluded, and carries everything a little, and nothing well. The Clerk opens the session (§12) |
 | 01:00 | Varr-Kest, from the chair (§12). The items begin: struck, patterned, in sequence, roughly seventy seconds apiece |
 | 06:00 | Tull's model is read into record, under seal, with its one open column noted (§12) |
-| 10:20 | **The Clerk calls the ninth item** (§12) |
+| 10:20 | **The Clerk calls the ninth item** (§12), unless the chair has read it in already |
 | *(fired by the record, not the clock)* | **If the chair transmits** — at any point in the sitting: the registry answers, and the chair says the only version of the item the campaign will ever quote (§12) |
 | 11:30 | The items end. The minutes are what the flight attended; the record is what the chair did |
 | 12:30 | The chamber empties. The close reads the ending (§8) |
+
+The Clerk opened at 00:30 until #2585. The choice stands open from the first second, and a ping at
+00:15 had the chair answer a session that had not begun. He also asked her at 10:20 for the motion on
+an item she had read into the record ten minutes before.
 
 ---
 
@@ -320,12 +342,14 @@ defined in [culture.md](culture.md) §3.
 ### Objective readings, in play
 
 - *Hold the flight at the rail. A sitting is listened to, and the chamber knows a shove when it hears one.*
+  - With a hull off the rail: *The session runs its length, with the rail unheld.* (#2585)
 - *Attend the items. What is heard is entered; the minutes hold the gaps too.*
 - *Item Nine is on the agenda. What the chair does with it is the chair's.*
+  - Once it is made: *Item Nine is in the open record. That is what the chair did with it.* (#2585)
 
 ### The voices on the channel
 
-**The Clerk of the Ninth Board — 00:30**
+**The Clerk of the Ninth Board — 00:00**
 
 > The Board is in session. Nine items stand. The chamber is listening; the courtesy is old,
 > and it is not a courtesy.
@@ -343,7 +367,7 @@ defined in [culture.md](culture.md) §3.
 > column I could not close from field data. The Division's note states where the data is.
 > The note is also under seal. Filed, B.T.
 
-**The Clerk — 10:20**
+**The Clerk — 10:20, unless the chair has transmitted**
 
 > Item Nine. Classified by continuance one hundred and twenty-six years. The chair is asked
 > for the annual motion.
@@ -370,8 +394,10 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-session` | Keep the flight at the rail of the chamber until the session closes at T+12:30. |
+| `the-session` with a hull off the rail | Bring every hull back to the rail of the chamber; the session closes at T+12:30 either way, but a hull that moves loudly can be classified. |
 | `the-minutes` | The 9 items sound one after another; each counts once your contact log shows it with a bearing. |
-| `the-record` | Your choice: if your hulls are classified for 2 s in all, by pinging or by moving loudly, Item Nine is read into the open record. |
+| `the-record` once it is made | The choice is made: Item Nine is in the open record, and nothing seals it again. |
+| `the-record` | Your choice until T+12:30: 2 s classified in all, by pinging or by moving loudly, reads Item Nine into the open record; otherwise it stays sealed. |
 
 `the-record` is authored `record` (#1883): the chair's choice, which §8 grades in neither direction, so the panel and the result card count its seconds under
 *RECORD* and grade nothing, where a budget would read *SPENT* in amber.
@@ -389,6 +415,8 @@ have kept since Face Six.
 | The items — windowed arrivals with entered/gap readings, assembling the minutes | **Built** (#240, #257 — the windowed emitter and the transcript, at their third and last Ledger table) |
 | The decision — the tolerance as a latch, and the chair's words fired by it | **Built** (#272; #282's conditional beats, [mission-exposure.md](mission-exposure.md) §13). The ping's three-second self-reveal at the chamber's ranges holds the flight at Classification for longer than the record needs, which the mission's own tests state against the shared model rather than assume |
 | The two endings, unranked — one outcome, two records | **Built** on readings-per-objective ([mission-shift-change.md](mission-shift-change.md) §13): the session's close is a single conclusion outcome, and the ending is the record's own line beneath it — neither branch graded, exactly as [campaign.md](campaign.md) §9 requires |
+| The items by name, and the barge by hers | **Built** (#2585) — `called` on an emitter, for a sound of the player's own navy that is no place of its own, and a callsign on the barge |
+| What `PING` does here, on the key and in the hint | **Built** (#2585), in the shell, while the record is open |
 | A conclusion close with no failure state | **Built** (#252's arrangement — Tend's carve-out, stated in `missions.test.ts`) |
 | Campaign progression — this ending recorded anywhere after the room empties | **Built** as [witnessed conclusions](ui-ux.md#witnessed-conclusions). The Record keeps each distinct full closing reading under this mission, so the unsealing and the continuance remain separately readable without ranking either. This is a record of what was witnessed, not a change carried into another mission's world or roster |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line. The chair's transmission line was hailed in the concern's beat and read, and in a *voice* it was the row's largest unpaid item. **Paid** (#403): [audio-direction.md](audio-direction.md) §13's cast signs every line with its speaker, and the chair's is one particular machine — the concern's beat at 54 Hz and 3.2 syllables a second, the lowest and slowest in the register ([characters.md](characters.md)) — so when the chair transmits, the ear is told *the chair* before the log is read. The Registry's *Entered.* that follows is the grid's plain hail, which is what a registry is |

@@ -242,6 +242,10 @@ describe('resolving a stored table', () => {
     assert.match(orbit.label, /orbit/i);
     assert.match(orbit.why, /right click still orders/);
     assert.match(orbit.why, /Shift \+ middle drag/, 'and the way that needs no right button');
+    // #2477: the coast, and the two ways home from it.
+    assert.match(orbit.why, /coasts on: pause first to stop it/);
+    const home = FIXED_CONTROLS.find((fixed) => fixed.keys === 'Home');
+    assert.match(home!.why, /beside the scope/);
     const follows = FIXED_CONTROLS.filter((fixed) => /^Follow/.test(fixed.label));
     assert.deepEqual(
       follows.map((fixed) => fixed.keys),

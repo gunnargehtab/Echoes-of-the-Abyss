@@ -18,6 +18,7 @@ import { describe, it } from 'node:test';
 import { createElement } from 'react';
 import type { ReactTestInstance } from 'react-test-renderer';
 import {
+  LEDGER_TOLERANCE_HEADER,
   MovementHoldReason,
   ObjectiveForm,
   ObjectiveStatus,
@@ -28,6 +29,7 @@ import {
   type CommanderAbilityView,
   type MissionView,
   type ObjectiveView,
+  UnitKind,
 } from '@echoes/shared';
 import { clearStorage, installStorage } from './support/headless.ts';
 import { click, render, type Rendered } from './support/screen.ts';
@@ -622,6 +624,28 @@ describe('the objectives panel: whose words these are', () => {
     }
   });
 
+  it('fails a row read at the close as soon as it cannot be met (#2574)', async () => {
+    // §10.5. It read OPEN to the close whatever had happened: Exposure's return stood OPEN
+    // over a sentence saying that no Corvette was left to make it.
+    const { rendered } = await panel(
+      missionView({
+        objectives: [
+          objective({ id: 'c1', form: ObjectiveForm.Close, status: ObjectiveStatus.Failed }),
+          objective({ id: 't1', status: ObjectiveStatus.Failed }),
+        ],
+        markers: [],
+      })
+    );
+    try {
+      const words = rendered.allByClass('objectives-status').map((s) => s.props.children);
+      assert.deepEqual(words, ['failed', 'failed']);
+      const rows = rendered.allByClass('objectives-row').map((row) => row.props.className);
+      assert.equal(rows[0], rows[1], 'and it is drawn as any lost row is');
+    } finally {
+      await rendered.unmount();
+    }
+  });
+
   it('says which rows decide the result, and leaves the required ones plain', async () => {
     // §10.5 (#1883): a keystone is CRITICAL and a row the result does not count
     // is OPTIONAL. Required is the plain case and carries no word.
@@ -805,6 +829,173 @@ describe('the objectives panel: where a row may send the camera', () => {
         assert.equal(rendered.shows('NOW'), active);
         assert.ok(rendered.shows('T+11:00'));
         assert.ok(rendered.shows('at close'));
+      } finally {
+        await rendered.unmount();
+      }
+    }
+  });
+
+  it('words the pour of Tolerance’s casting, and not Face Six’s lifts (#2576)', async () => {
+    // docs/mission-tolerance.md §12: the first row reads the pour's live state.
+    for (const [lift, said, set = ObjectiveStatus.Pending] of [
+      [{ phase: 'waiting' }, /^Hold the Casting Barge/],
+      [
+        { phase: 'cutting', sig: 70 },
+        /^Casting pouring at SIG 70 — keep it in the casting yard\.$/,
+      ],
+      [{ phase: 'paused', remainingS: 45 }, /^Pour paused, 45 s left — .*Silent Running off\.$/],
+      [{ phase: 'delivered' }, /^Casting aboard — it seals the root aperture or .*, not both\.$/],
+      [
+        { phase: 'delivered' },
+        /^Casting set — the yard pours no second one\.$/,
+        ObjectiveStatus.Met,
+      ],
+      [{ phase: 'lost' }, /^Casting lost — the writ closes at T\+17:00\.$/],
+      // Poured, and then gone with its barge: the pour's own row stays met.
+      [{ phase: 'delivered' }, /^Casting lost — the writ closes at .*$/, ObjectiveStatus.Failed],
+    ] as const) {
+      const { rendered } = await panel(
+        missionView({
+          missionId: LEDGER_TOLERANCE_HEADER.id,
+          objectives: [
+            objective({
+              gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
+              lift: { callsign: 'Casting Barge', ...lift },
+            }),
+            objective({ id: 'the-root', status: set }),
+          ],
+          markers: [],
+        })
+      );
+      try {
+        assert.match(deepText(rendered.byClass('objectives-gloss')).trim(), said);
+      } finally {
+        await rendered.unmount();
+      }
+    }
+  });
+
+  it('says where each of a row’s loads stands, hull by hull, once one is begun (#2587)', async () => {
+    // docs/ui-ux.md §10.5. Stamps and no countdown: the panel is a live region.
+    const load = (unitId: number, over: object) =>
+      ({
+        unitId,
+        kind: UnitKind.Harvester,
+        callsign: `Tender ${['One', 'Two', 'Three'][unitId]}`,
+        objectiveId: 'share',
+        doing: 'Loading',
+        done: 'Loaded',
+        at: 'The Gardens',
+        to: 'The Holdfast',
+        phase: 'waiting',
+        ...over,
+      }) as NonNullable<MissionView['loads']>[number];
+    const until = { phase: 'working', endsAtTick: 126 * SIM.TICK_HZ };
+    const silent = { phase: 'stopped', by: 'silent', leftS: 66 };
+    const aboard = { phase: 'aboard' };
+    // The one load its row counts, and one the chart rings no place for.
+    const alone = { alone: true };
+    const unringed = { ...alone, at: undefined, to: undefined };
+    const OWN = 'Hold each Harvester in the Gardens for 90 s to load.';
+    for (const [loads, said] of [
+      [[load(0, {}), load(1, {})], OWN],
+      [
+        [load(0, until), load(1, { phase: 'aboard' }), load(2, silent)],
+        'Loading at the Gardens: Tender One until T+02:06, Tender Two loaded, Tender Three stopped by Silent Running.',
+      ],
+      [
+        [load(0, { phase: 'away', leftS: 30 }), load(1, {})],
+        'Loading at the Gardens: Tender One 30 s short, Tender Two not begun.',
+      ],
+      [[load(0, aboard), load(1, aboard)], 'Both Harvesters loaded: bring them to the Holdfast.'],
+      [
+        [load(0, aboard), load(1, aboard), load(2, aboard)],
+        'All 3 Harvesters loaded: bring them to the Holdfast.',
+      ],
+      // Nobody is sent where it is: not one of several, nor the last of two whose other is lost.
+      [
+        [load(0, { ...aboard, there: true }), load(1, aboard)],
+        'Tender Two loaded: bring it to the Holdfast.',
+      ],
+      [[load(0, aboard)], 'Tender One loaded: bring it to the Holdfast.'],
+      [[load(0, { ...aboard, there: true })], OWN],
+      [
+        [load(0, { ...until, ...alone })],
+        'Tender One — loading: keep it inside the ring at the Gardens.',
+      ],
+      [
+        [load(0, { ...silent, ...alone })],
+        'Tender One has stopped with 66 s left: the work needs drive on and Silent Running off.',
+      ],
+      [[load(0, { ...aboard, ...alone })], 'Tender One — loaded: take it to the Holdfast.'],
+      // With no ring on its place, the row's own sentence is the one that says where that is.
+      [[load(0, { ...until, ...unringed })], OWN],
+      [[load(0, { phase: 'away', leftS: 30, ...unringed })], OWN],
+      [[load(0, { ...aboard, ...unringed })], OWN],
+      [
+        [load(0, { ...silent, ...unringed })],
+        'Tender One has stopped with 66 s left: the work needs drive on and Silent Running off.',
+      ],
+      [[load(0, { ...until, at: undefined }), load(1, { at: undefined })], OWN],
+      // Another row's load is no business of this one's.
+      [[load(0, { ...until, objectiveId: 'gift' })], OWN],
+    ] as const) {
+      const { rendered } = await panel(
+        missionView({ loads, objectives: [objective({ id: 'share', gloss: OWN })], markers: [] })
+      );
+      try {
+        assert.equal(deepText(rendered.byClass('objectives-gloss')).trim(), said);
+      } finally {
+        await rendered.unmount();
+      }
+    }
+  });
+
+  it('reads a rule that does not bind just now as open, and never as broken (#2587)', async () => {
+    // docs/ui-ux.md §10.5, "A rule can bind part of the time".
+    for (const [standsDown, status, word] of [
+      [true, ObjectiveStatus.Pending, 'open'],
+      [true, ObjectiveStatus.Met, 'kept'],
+      [undefined, ObjectiveStatus.Pending, 'broken'],
+      [undefined, ObjectiveStatus.Met, 'kept'],
+    ] as const) {
+      const { rendered } = await panel(
+        missionView({
+          objectives: [objective({ form: ObjectiveForm.Rule, status, standsDown })],
+        })
+      );
+      try {
+        assert.equal(deepText(rendered.byClass('objectives-status')), word);
+      } finally {
+        await rendered.unmount();
+      }
+    }
+  });
+
+  it('looks at where a row’s loads are worked until every one of them is aboard (#2587)', async () => {
+    const gardens = { ...CONCOURSE, id: 'gardens', x: 1125, y: 625 };
+    for (const phase of ['waiting', 'aboard'] as const) {
+      const { rendered, calls } = await panel(
+        missionView({
+          markers: [gardens, CONCOURSE],
+          objectives: [objective({ markerId: CONCOURSE.id, viaMarkerId: gardens.id })],
+          loads: [
+            {
+              unitId: 1,
+              kind: UnitKind.Harvester,
+              objectiveId: 'get-them-out',
+              doing: 'Loading',
+              done: 'Loaded',
+              phase,
+            },
+          ],
+        })
+      );
+      try {
+        const row = rendered.byClass('objectives-row');
+        await rendered.act(() => (row.props as { onClick: () => void }).onClick());
+        const expected = phase === 'waiting' ? gardens : CONCOURSE;
+        assert.deepEqual(calls.focused, [[expected.x, expected.y]]);
       } finally {
         await rendered.unmount();
       }

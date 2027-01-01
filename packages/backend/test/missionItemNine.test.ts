@@ -23,11 +23,14 @@ import assert from 'node:assert/strict';
 import {
   Biome,
   MissionOutcome,
+  ObjectiveStatus,
   ResolutionTier,
   SIM,
   detectionRatio,
   thermoclineFactor,
   tierFromRatio,
+  type EchoSnapshot,
+  type MissionView,
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
@@ -130,9 +133,9 @@ describe('the ground the sitting stands on — §11, drawn in shapes (#1147)', (
     }
     // One spawn and its Foundry, the rail, the flight's three hulls, nine
     // items and the watch's two: §2, §5, §6, §11. Nothing else is placed —
-    // no beat carries a position, and the mission authors no region.
+    // no region, no structure, and no beat that carries a position.
     assert.equal(stands.length, 2 + 1 + 3 + 9 + 2, 'every authored point is asked');
-    assert.equal(LEDGER_ITEM_NINE.regions.length, 0);
+    assert.deepEqual(LEDGER_ITEM_NINE.regions, []);
     for (const [what, x, y, region, depthM] of stands) {
       assert.deepEqual(at(x, y), REGIONS[region], `${what} at ${x},${y} stands in ${region}`);
       if (depthM !== undefined) assert.ok(ground.admits(x, y, depthM), `${what} at ${depthM} m`);
@@ -239,5 +242,108 @@ describe('the sitting, sat — docs/mission-item-nine.md §3, §8', () => {
     assert.match(result.epilogue, /Item One is entered/);
     assert.match(result.epilogue, /Item Six: the rim field/);
     assert.match(result.epilogue, /Classified by continuance one hundred and twenty-six years/);
+  });
+});
+
+describe('what the sitting tells the one who sits it (#2585)', () => {
+  /** A sitting: `step` runs to a second of it, and every line said so far is kept with its second. */
+  function sit() {
+    const map = missionMapById(LEDGER_ITEM_NINE.mapId)!;
+    const match = new Match(map, { mission: LEDGER_ITEM_NINE, fauna: false, seed: 9 });
+    const player = LEDGER_ITEM_NINE.playerSlot;
+    const told = {} as { own: EchoSnapshot; view: MissionView };
+    const lines: [number, string, string][] = [];
+    /** The names heard since the last `to`: a struck item is in the water one second of five. */
+    const named = new Set<string>();
+    const to = (seconds: number) => {
+      named.clear();
+      while (match.world.tick < seconds * SIM.TICK_HZ && match.missionOver === null) {
+        told.own = match.update(STEP_MS)?.get(player) ?? told.own;
+        for (const { place } of told.own?.contacts ?? []) if (place) named.add(place);
+        told.view = match.takeMissionView() ?? told.view;
+        for (const line of match.takeMissionLines()) {
+          lines.push([Math.round(match.world.tick / SIM.TICK_HZ), line.speaker, line.text]);
+        }
+      }
+    };
+    const row = (id: string) => told.view.objectives.find((objective) => objective.id === id)!;
+    return { match, player, told, lines, to, row, named };
+  }
+  const ITEMS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+
+  it('names each item as it is struck, in its turn, and none before', () => {
+    const { to, named } = sit();
+    to(55);
+    assert.deepEqual([...named], [], 'nothing has been struck before 01:00');
+    for (const [i, ordinal] of ITEMS.entries()) {
+      // A minute of its seventy seconds, clear of the one before.
+      to(60 + i * 70 + 5);
+      to(60 + i * 70 + 65);
+      assert.deepEqual([...named], [`Item ${ordinal}`]);
+    }
+  });
+
+  it('opens the session before it can be answered, and asks only what is open', () => {
+    const quiet = sit();
+    quiet.to(640);
+    const clerk = (run: ReturnType<typeof sit>) =>
+      run.lines.filter(([, who]) => who === 'The Clerk of the Ninth Board').map(([at]) => at);
+    assert.deepEqual(clerk(quiet), [0, 620], 'the positive control: asked at 10:20');
+
+    const early = sit();
+    early.to(15);
+    early.match.activeSonar(early.player, early.told.own.units[0]!.id);
+    early.to(640);
+    assert.equal(early.row('the-record').status, ObjectiveStatus.Met);
+    const chair = early.lines.find(([, , text]) => /motion is not moved/.test(text))!;
+    assert.ok(chair[0] > 0 && chair[0] < 20, `the chair answers at ${chair[0]} s`);
+    assert.deepEqual(clerk(early), [0], 'and is not asked for it again at 10:20');
+  });
+
+  it('offers the choice until it is made, and then says that it is', () => {
+    const { match, player, told, to, row } = sit();
+    to(5);
+    assert.match(row('the-record').gloss!, /^Your choice until T\+12:30/);
+    match.activeSonar(player, told.own.units[0]!.id);
+    to(15);
+    assert.match(row('the-record').text, /^Item Nine is in the open record\./);
+    assert.match(row('the-record').gloss!, /^The choice is made: .*nothing seals it again\.$/);
+    to(760);
+    const closed = match.missionOver!.objectives.find((o) => o.id === 'the-record')!;
+    assert.match(closed.text, /^Item Nine is in the open record\./);
+  });
+
+  it('says so while a hull is off the rail, and closes on its length all the same', () => {
+    const { match, player, told, to, row } = sit();
+    to(5);
+    const held = row('the-session').text;
+    assert.match(held, /^Hold the flight at the rail/);
+    for (const unit of told.own.units) {
+      assert.ok(unit.callsign === undefined || unit.callsign === "Chair's barge");
+    }
+    assert.ok(told.own.units.some((unit) => unit.callsign === "Chair's barge"));
+    // Each way off it, one hull at a time, and back.
+    for (const [x, y] of [
+      [900, 1900],
+      [2000, 900],
+      [2800, 1900],
+      [2000, 2420],
+      // Out of the ring by a corner of the square round it, which read as held.
+      [2330, 2230],
+    ] as const) {
+      const now = match.world.tick / SIM.TICK_HZ;
+      match.orderMove(player, told.own.units[1]!.id, x, y);
+      to(now + 40);
+      assert.equal(row('the-session').text, 'The session runs its length, with the rail unheld.');
+      assert.match(row('the-session').gloss!, /^Bring every hull back to the rail/);
+      match.orderMove(player, told.own.units[1]!.id, 1880, 1950);
+      to(now + 80);
+      assert.equal(row('the-session').text, held, `back from ${x}, ${y}`);
+    }
+    match.orderMove(player, told.own.units[1]!.id, 900, 1900);
+    to(760);
+    assert.equal(match.missionOver!.outcome, MissionOutcome.Complete, 'nothing here is lost');
+    const closed = match.missionOver!.objectives.find((o) => o.id === 'the-session')!;
+    assert.equal(closed.text, 'The session runs its length, with the rail unheld.');
   });
 });

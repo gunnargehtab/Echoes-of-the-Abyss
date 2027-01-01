@@ -54,22 +54,44 @@ const BUDGET: Words = {
 const formOf = (objective: ObjectiveView): ObjectiveForm => objective.form ?? ObjectiveForm.Task;
 
 /**
- * The status word, lower-case; the panel's type sets the case. `closed` is the
- * mission's close, where a row read at the close finally says met or not.
+ * A rule that does not bind just now, and is not met: nobody has broken it, and it is still
+ * there to keep (#2587). The close judges it whenever it binds.
  */
-export function statusWord(objective: ObjectiveView, closed = false): string {
+const standsDown = (objective: ObjectiveView, closed: boolean): boolean =>
+  objective.standsDown === true && !closed && objective.status === ObjectiveStatus.Pending;
+
+/**
+ * A task the result counted and nobody finished, on the card of a mission that was lost: it is
+ * what lost it, and *open* said it could still be done (#2581).
+ */
+const lostBy = (objective: ObjectiveView, lost: boolean): boolean =>
+  lost &&
+  formOf(objective) === ObjectiveForm.Task &&
+  objective.status === ObjectiveStatus.Pending &&
+  objective.weight !== ObjectiveWeight.Optional;
+
+/**
+ * The status word, lower-case; the panel's type sets the case. `closed` is the
+ * mission's close, where a row read at the close finally says met or not, and
+ * `lost` is whether it closed on a loss.
+ */
+export function statusWord(objective: ObjectiveView, closed = false, lost = false): string {
+  if (lostBy(objective, lost)) return 'failed';
   switch (formOf(objective)) {
     case ObjectiveForm.Rule:
-      return RULE[objective.status];
+      return standsDown(objective, closed) ? 'open' : RULE[objective.status];
     case ObjectiveForm.Budget:
       return BUDGET[objective.status];
     // A count the document grades in neither direction: named, never judged.
     case ObjectiveForm.Record:
       return 'record';
-    // Its hulls may start in the region, so it claims nothing until the close.
+    // Its hulls may start in the region, so it claims nothing until the close,
+    // but for a loss that no close can undo. At the close it is met or it has
+    // failed: *open* stood on the card of a mission this row had lost (#2581).
     case ObjectiveForm.Close:
-      if (objective.watches && !closed) return 'at close';
-      return closed ? TASK[objective.status] : 'open';
+      if (objective.status === ObjectiveStatus.Failed) return 'failed';
+      if (closed) return objective.status === ObjectiveStatus.Met ? 'met' : 'failed';
+      return objective.watches ? 'at close' : 'open';
     case ObjectiveForm.Task:
       return TASK[objective.status];
   }
@@ -82,14 +104,19 @@ export function statusWord(objective: ObjectiveView, closed = false): string {
  */
 export type StatusClass = 'pending' | 'met' | 'kept' | 'failed' | 'budget' | 'spent' | 'record';
 
-export function statusClass(objective: ObjectiveView, closed = false): StatusClass {
+export function statusClass(objective: ObjectiveView, closed = false, lost = false): StatusClass {
+  if (lostBy(objective, lost)) return 'failed';
   const form = formOf(objective);
   if (form === ObjectiveForm.Record) return 'record';
   if (form === ObjectiveForm.Budget) {
     return objective.status === ObjectiveStatus.Pending ? 'budget' : 'spent';
   }
-  if (form === ObjectiveForm.Close && !closed) return 'pending';
+  if (form === ObjectiveForm.Close && objective.status !== ObjectiveStatus.Failed) {
+    if (!closed) return 'pending';
+    return objective.status === ObjectiveStatus.Met ? 'met' : 'failed';
+  }
   if (form === ObjectiveForm.Rule) {
+    if (standsDown(objective, closed)) return 'pending';
     return objective.status === ObjectiveStatus.Met ? 'kept' : 'failed';
   }
   if (objective.status === ObjectiveStatus.Pending) return 'pending';
