@@ -501,6 +501,7 @@ Not a map with markers on it. A scope.
 - **Returns** — same tier fidelity as the world view, scaled down. A Tier-1 haze on the scope is a large soft smear, and a player must not be able to click one to select it.
 - **Echo Marks** — a separate dimmer layer, drawn beneath returns, in a colder hue. Past and present must never share an ink.
 - **The camera box is the compass.** The scope stays north-up, always; the world camera does not ([free-camera.md](free-camera.md)). So the box — the view's true ground footprint, a trapezoid — turns with the camera, and its far edge is drawn heavier to say which way that is. A view that runs past the map's edge is cut there as a polygon, never clamped corner by corner, so the box keeps its true sides and stops at the frame; when the far edge is off the map, the heavy edge is the box's side on the rim the view leaves by (#1558). This is where the correspondence the old yaw lock enforced now lives: the player reads their heading off the instrument built for measuring, rather than off a frame that can no longer be assumed. Where a view looks up past the ground (#2370) there is no footprint to draw, so the eye and the way it faces are marked instead.
+- **Home's key stands in the scope's corner** (#2477). `Home` was the only way back from a turned view, and a hand on the mouse had none. So a round key 26 units across stands in the corner the disc leaves at the head of its block, on glass of its own, and a press does what `Home` does: north, 55° and the seabed, with the place and the zoom kept ([free-camera.md](free-camera.md) §4). It gives no order. Its needle points where north is in the view, the end toward north filled, so a glance says whether there is anything to put right; the camera box above says it on the map. The control round it is §11's 44 units each way and stops short of the map's square, so a press on the map is still a press on the map; it stands 11 over the console, as a tab's stands 6. The hint line reads `HOME · Home key · turns the view back to north and 55°, its focus on the seabed · keeps your place and zoom` while the pointer rests on it. The plate VI card, whose square block leaves no corner, has none.
 - **The section scope is the study's second reading.** In the free-water study only, a vertical slice along the camera's heading stands beside this scope, in the same ink rules: the plan scope picks a position, the section picks a depth (§9, "Vertical command").
 - **No fog.** There is no explored/unexplored state anywhere in this game. Terrain is always fully drawn; what is hidden is *occupancy*, and occupancy is drawn only as returns. Any "unexplored black" would be the wrong game. §4.5's acoustic veil is not a counter-example and is not drawn here: it is present tense rather than memory, it drains the ground rather than withholding it, and it stays in the world view — this instrument's promise is own force at full clarity, and a mark's own size already says how much to trust it.
 
@@ -701,7 +702,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Double click | Select every visible unit of that class (`Alt`-click does the same). It also glides to the hull clicked and follows it, until a pan or a focus step lets go ([free-camera.md](free-camera.md) §4, "The camera's feel") |
 | Right click | Context order — move, attack a contact, or work a field — given on release. None on the console, the scope included (below). A move lands at a depth as well as a place (below), and a hull on one does not stop to fight or fire back ([systems-combat.md](systems-combat.md) §4). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
 | `Shift` + right click | Queue the order behind the unit's current plan |
-| Right drag | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #2370**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above |
+| Right drag | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #2370**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above. Let go while moving, the view coasts on; the hint line says how to stop it (below) |
 | `W`, then click | Attack-move: go there, and stop to fight whatever is met on the way, then carry on. The one order that advances a force into water it cannot hear — which is most of it. `Esc` disarms; `Shift` + click queues it |
 | `X` | Stop: drop the plan, the route, the chase and the posture, and stand. Depth is a commitment and is left alone, floor-following included |
 | `S` / `D` | Rise / dive the selected hulls by 150 m, without moving the camera or cancelling their horizontal orders. The SQUAD card offers the same two controls |
@@ -714,7 +715,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Wheel | Zoom about the cursor |
 | `Shift` + middle drag | Orbit the camera — horizontal yaws, vertical pitches, within 10°–88°, and on up to −60° from a focus off the seabed ([free-camera.md](free-camera.md) §4) |
 | `Shift` + wheel | Raise / sink the camera's focus through the water column, 150 m a notch: the one-button route beside the left + right drag. **This gesture zoomed before the camera was freed**, and the reassignment is written down here because a mouse interaction that silently changes meaning is the one thing §9 will not do |
-| `Home` | Home the camera — north, 55°, focus back on the seabed. The frame every match opens on, one press away from anywhere |
+| `Home` | Home the camera — north, 55°, focus back on the seabed. The frame every match opens on, one press away from anywhere. The needle beside the scope does the same for the mouse (§5) |
 | `Space` | Toggle Silent Running for the selection |
 | `Q` | Toggle Engine Off — cut the drive. Quieter than silence and stopped ([systems-echo.md](systems-echo.md) §6) |
 | `P` | Active sonar ping from the first selected unit |
@@ -722,6 +723,16 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | `N` / `M` / `C` | Noisemaker, mine, depth charge — a decoy, laid at the hull, dropped into the band below |
 | `R` / `F` / `T` / `G` / `B` | Arm a Refinery / Foundry / Turret / Vent Tap / faction structure |
 | Hold `Alt` | Ping-cost preview rings, and what the click under the cursor would cost (§8) |
+
+**A turn of the view says how to stop it** (#2477). A quick right drag let go while moving
+coasts on, by just over half a turn at most, and a player who meant to stop there had nothing on
+screen saying that a pause first prevents it. So while an orbit is held, and while the view it let
+go still turns, the hint line reads `Pause before releasing to stop · Home restores north and floor` in place of what the
+selection can do. A refusal and an armed order's prompt still come first (§2), since each is about
+an order, and once the drag is let go so do the words of a control the pointer rests on. The line stays through the coast because a flick is over before it can be read. Under
+reduced motion, and in the study's flight, nothing coasts, and it opens `Stops when you let go`.
+It stands bare on its row and takes no capsule: nothing was refused, and no click is waited on.
+The coast itself is as it was: its length is the camera's weight, and the words are tried first.
 
 Still planned: a repeat-last-order binding, and ping-at-cursor — which needs a key that is
 not `F`, since that arms the Foundry.
@@ -829,7 +840,7 @@ the press's modifiers. What the click asked for is drawn where it asked (§12): 
 acknowledges it closes on the point at its depth, with a plumb line to the ground below it.
 
 **A right click on the console gives no order** (#2375), with `Shift` or `Ctrl` or without: not
-on a card, not on `MENU`, not on the space between the cards and not on the scope. An order to
+on a card, not on `MENU` or Home's key, not on the space between the cards and not on the scope. An order to
 the water behind them is one nobody aimed. The water beside `MENU` is the player's (§2) and
 takes the order. On the scope a click is the left button's, and moves the view: a place there
 has no depth to give a move, and a move reads its depth off the click. The press decides, so one
@@ -3242,7 +3253,7 @@ the screen, not a technology.
 | Visual-first | toggle | Removes the §1.3 fade-in delay so marks arrive at ≤ 30 ms (§11) |
 | Colour vision | standard · deuteranopia · protanopia · tritanopia | The four palettes in [style-neon-noir.md](style-neon-noir.md); tier *shape* never moves, only its ink (§11) |
 | UI scale | 75–200% | One factor on the HUD layer and the DOM panels, never on the world, held where the window is too short for it (§11) |
-| Reduced motion | toggle | Static equivalents for the scope sweep, the exposure flash and the crush badge — same information, no movement (§11) |
+| Reduced motion | toggle | Static equivalents for the scope sweep, the exposure flash and the crush badge — same information, no movement (§11). The camera stops when it is let go and cuts where it would glide ([free-camera.md](free-camera.md) §4), and the row says so |
 | Acoustic veil | 0–100% | How cold the ground goes where nothing of yours is listening (§4.5). Reaches off, because the veil dims no mark and withholds nothing — a player who cannot read a drained chart gives up no information by turning it down |
 | Water density | 0–100% | How much the water hides with distance, and how much marine snow drifts through it (art-direction.md, "Reading the Water"). Reaches off, because distance hides only your own force and the ground it stands on — turning it down reveals, never withholds. The depth ramp does not move |
 | Edge scrolling | toggle | The camera pans while the pointer rests on an edge of the water (§9). On by default; off for the trackpad player whose pointer lands there by accident. The arrows and the middle button pan either way |

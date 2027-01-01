@@ -234,6 +234,7 @@ import {
 } from './verticalCommand.ts';
 import {
   consoleBlocks,
+  homeKeyBox,
   menuBox,
   shareTabs,
   TAB_GAP,
@@ -1368,6 +1369,17 @@ const MENU = {
   capRight: 14,
 } as const;
 
+/** The needle in Home's key, from its middle to a point and to a side, HUD px. */
+const HOME_NEEDLE = { long: 8, wide: 3.5 } as const;
+
+/** What a press on Home's key does, for the hint line, its key second as MENU's is. */
+const HOME_KEY_HINT = [
+  'HOME',
+  'Home key',
+  'turns the view back to north and 55°, its focus on the seabed',
+  'keeps your place and zoom',
+].join('  \u00b7  ');
+
 /** How a pooled word is set: its face, size, weight, letter-spacing and ink. */
 interface WordLook {
   /** The title face has one weight a navy, its dress's, so `weight` is the other two's. */
@@ -2434,8 +2446,17 @@ export class EchoRenderer {
   /** Which band the meter was in last frame, for §3's one flash on entry. */
   private sigBandWasRed = false;
   private sigFlashAt = 0;
+  /**
+   * True while a drag is orbiting rather than panning: a middle drag's is
+   * decided at press, because a modifier picked up mid-drag would swap the
+   * gesture under the player's hand. A field, and not `attachInput`'s own as
+   * the pan and the chord are, since the hint line says how to stop it (#2477).
+   */
+  private orbiting = false;
   /** Last frame's button layout, hit-tested by pressBarButton. */
   private barButtons: BarButton[] = [];
+  /** Home's key beside the scope (`drawHomeKey`), hit-tested with them. */
+  private scopeButtons: BarButton[] = [];
   private activeTab: CommandTab = 'build';
   /**
    * Which yard's page the production side of the card is showing. Flat, a
@@ -2448,6 +2469,8 @@ export class EchoRenderer {
   /** Sonar scope. Terrain cached; overlay redrawn per frame. */
   private readonly minimapTerrainG = new Graphics();
   private readonly minimapOverlayG = new Graphics();
+  /** Home's needle: a layer of its own, since all the overlay's ink stays inside the scope (#1086). */
+  private readonly homeKeyG = new Graphics();
   private minimapCachedSize = 0;
   /**
    * The study's section scope beside it (#1753): the slice's ground and
@@ -3301,6 +3324,7 @@ export class EchoRenderer {
       this.ribbonGraphics,
       this.minimapTerrainG,
       this.minimapOverlayG,
+      this.homeKeyG,
       this.sectionTerrainG,
       this.sectionG,
       this.infoGraphics,
@@ -3672,6 +3696,16 @@ export class EchoRenderer {
     this.leaveNavigation();
     this.conn?.home();
     this.publishFlight();
+  }
+
+  /**
+   * What a press of `Home` does, by its key or by the needle beside the scope
+   * (docs/ui-ux.md §5). Only the controls study has a mode to leave first, and
+   * leaving it lets go of every held key, which a match's press must not.
+   */
+  private pressHome(): void {
+    if (this.controlsStudy) this.homeCamera();
+    else this.conn?.home();
   }
 
   setFlightSpeed(speed: number): void {
@@ -4203,10 +4237,6 @@ export class EchoRenderer {
     // Shift + wheel and the left + right drag move the focus through the
     // column, Home puts the frame back.
     let panning = false;
-    /** True while a middle drag is orbiting rather than panning — decided at
-     * press, because a modifier picked up mid-drag would swap the gesture
-     * under the player's hand. */
-    let orbiting = false;
     /**
      * True from the moment the left and the right button are both down until
      * the last of them comes up: the pointer is the camera (§9). Either may
@@ -4254,7 +4284,7 @@ export class EchoRenderer {
       minimapPress = null;
       sectionDrag = false;
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
       chord = false;
       pendingRight = null;
       pendingAim = null;
@@ -4300,7 +4330,7 @@ export class EchoRenderer {
       minimapPress = null;
       sectionDrag = false;
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
       chord = false;
       pendingRight = null;
       pendingAim = null;
@@ -4322,7 +4352,7 @@ export class EchoRenderer {
     const beginChord = (e: PointerEvent) => {
       chord = true;
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
       pendingRight = null;
       pendingAim = null;
       rightPress = null;
@@ -4367,8 +4397,8 @@ export class EchoRenderer {
         // §9's rule is that a mouse interaction may not quietly change meaning
         // mid-gesture, and a modifier sampled per move event would do exactly
         // that to a player who reached for Shift to queue an order.
-        orbiting = e.shiftKey;
-        panning = !orbiting;
+        this.orbiting = e.shiftKey;
+        panning = !this.orbiting;
         lastX = e.clientX;
         lastY = e.clientY;
         dragSpeed.begin(eventMs(e), e.clientX, e.clientY);
@@ -4452,12 +4482,12 @@ export class EchoRenderer {
       // keeps up with the whole of the hand's travel (rule 1).
       if (
         rightPress !== null &&
-        !orbiting &&
+        !this.orbiting &&
         (e.buttons & 2) !== 0 &&
         Math.hypot(e.clientX - rightPress.x, e.clientY - rightPress.y) > DRAG_SLOP_PX
       ) {
         pendingRight = null;
-        orbiting = true;
+        this.orbiting = true;
         lastX = rightPress.x;
         lastY = rightPress.y;
         dragSpeed.begin(rightPress.atMs, rightPress.x, rightPress.y);
@@ -4485,7 +4515,7 @@ export class EchoRenderer {
         return;
       }
 
-      if (orbiting) {
+      if (this.orbiting) {
         this.conn?.orbitBy(e.clientX - lastX, e.clientY - lastY);
         lastX = e.clientX;
         lastY = e.clientY;
@@ -4557,13 +4587,13 @@ export class EchoRenderer {
 
       // A pan or an orbit let go while moving carries on (rule
       // 2); held still first, it stops where it is.
-      if (orbiting || panning) {
+      if (this.orbiting || panning) {
         const speed = dragSpeed.release(eventMs(e));
-        if (released && orbiting) this.conn?.coastOrbit(speed.x, speed.y);
+        if (released && this.orbiting) this.conn?.coastOrbit(speed.x, speed.y);
         else if (released) this.conn?.coastPan(speed.x, speed.y);
       }
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -4641,7 +4671,7 @@ export class EchoRenderer {
       if (this.controlsStudy) {
         if (e.code === 'Home') {
           e.preventDefault();
-          if (!e.repeat) this.homeCamera();
+          if (!e.repeat) this.pressHome();
           return;
         }
       }
@@ -4723,7 +4753,7 @@ export class EchoRenderer {
       if (e.code === 'Home') {
         e.preventDefault();
         if (e.repeat) return;
-        this.conn?.home();
+        this.pressHome();
         return;
       }
 
@@ -5120,8 +5150,8 @@ export class EchoRenderer {
   /**
    * Whether a client point is the console's and not the water's: on its band,
    * dead space and all, or on a control that stands over it. Those are MENU, on
-   * the water at its far end, and the head of each tab's control; the water
-   * beside them is the player's (docs/ui-ux.md §2).
+   * the water at its far end, and the head of each tab's control and of Home's
+   * key by the scope; the water beside them is the player's (docs/ui-ux.md §2).
    */
   private overConsole(clientX: number, clientY: number): boolean {
     const rect = this.app.canvas.getBoundingClientRect();
@@ -5133,13 +5163,13 @@ export class EchoRenderer {
 
   /**
    * The command, fleet or production card's control under a client point, or
-   * null. One hit test for press and hover.
+   * Home's key beside the scope, or null. One hit test for press and hover.
    */
   private barButtonAt(clientX: number, clientY: number): BarButton | null {
     const rect = this.app.canvas.getBoundingClientRect();
     const x = (clientX - rect.left) / this.uiScale;
     const y = (clientY - rect.top) / this.uiScale;
-    for (const list of [this.barButtons, this.fleetButtons, this.yardButtons]) {
+    for (const list of [this.barButtons, this.scopeButtons, this.fleetButtons, this.yardButtons]) {
       for (const button of list) {
         if (
           x >= button.x &&
@@ -9666,6 +9696,8 @@ export class EchoRenderer {
       // the hint's lit faintly in asks.
       const capsule = { round: true, small: true, plain: true } as const;
       panes.push({ key: 'menu', ...this.menuBox(), ...capsule });
+      // Home's key stands on the water beside the scope, so it is glass too (§5).
+      panes.push({ key: 'home', ...homeKeyBox(this.consoleBlocks()).face, ...capsule });
       if (this.readoutCapsule !== null) {
         panes.push({
           key: 'readout',
@@ -13737,6 +13769,7 @@ export class EchoRenderer {
    * chart data every commander holds (docs/art-direction.md "HUD Layout").
    */
   private drawMinimap(): void {
+    this.drawHomeKey();
     const { x, y, size } = this.minimapRect();
     const terrain = this.terrain;
     const k = this.minimapScale(size);
@@ -13987,6 +14020,49 @@ export class EchoRenderer {
           .stroke({ width: 1, color: UI.text });
       }
     }
+  }
+
+  /**
+   * Home's key (docs/ui-ux.md §5, #2477): a needle that points where north is in
+   * the view, so it shows what a press puts right. It is the `Home` key's own
+   * verb for a hand on the mouse, and orders nothing. Drawn each frame, since it
+   * turns with the camera. None on the plate VI card, whose square block leaves
+   * no corner for it.
+   */
+  private drawHomeKey(): void {
+    const g = this.homeKeyG.clear();
+    if (this.scopeDisc() === null || this.conn === null) {
+      this.scopeButtons = [];
+      return;
+    }
+    const { face, control } = homeKeyBox(this.consoleBlocks());
+    this.scopeButtons = [
+      {
+        ...control,
+        label: 'HOME',
+        hover: HOME_KEY_HINT,
+        enabled: true,
+        active: false,
+        action: () => this.pressHome(),
+      },
+    ];
+    const cx = face.x + face.w / 2;
+    const cy = face.y + face.h / 2;
+    // Clockwise from up the screen: with the eye turned east of its focus the
+    // view looks west, and north is to the right.
+    const north = this.conn.headingRad;
+    const [ux, uy] = [Math.sin(north), -Math.cos(north)];
+    const { long, wide } = HOME_NEEDLE;
+    const half = (tip: number): number[] => [
+      cx + ux * tip,
+      cy + uy * tip,
+      cx - uy * wide,
+      cy + ux * wide,
+      cx + uy * wide,
+      cy - ux * wide,
+    ];
+    g.poly(half(long)).fill({ color: CHROME.text });
+    g.poly(half(-long)).stroke({ width: 1, color: CHROME.textDim });
   }
 
   // --- The study's vertical command instruments (#1753) ----------------------
@@ -15231,6 +15307,20 @@ export class EchoRenderer {
     ].join('  \u00b7  ');
   }
 
+  /**
+   * How to stop a turn of the view and how to undo one (docs/ui-ux.md §9,
+   * #2477). A drag let go while moving coasts (docs/free-camera.md §4, rule 2),
+   * and nothing else on screen says that holding still first prevents it. Where
+   * none coasts, under reduced motion and in flight, it says that instead.
+   */
+  private orbitHint(): string {
+    const stop =
+      this.conn?.releaseCoasts === true
+        ? 'Pause before releasing to stop'
+        : 'Stops when you let go';
+    return `${stop}  \u00b7  Home restores north and floor`;
+  }
+
   private hintLine(): string {
     // A key that did nothing answers for itself first, ahead of every other
     // hint: the player just pressed something and is owed the reason
@@ -15238,6 +15328,11 @@ export class EchoRenderer {
     // account a price fell short in.
     if (this.refusal !== null && performance.now() - this.refusal.atMs < REFUSAL_MS) {
       return this.refusal.reason;
+    }
+    // A turn of the view under the hand comes next, ahead of what the pointer
+    // passes over on its way, and behind an order still waiting on its click.
+    if (this.orbiting) {
+      return this.placementPrompt() ?? this.attackMovePrompt() ?? this.orbitHint();
     }
     // Then what the pointer is resting on. A code and a price are all a cell
     // has room for, and a newcomer met `BAF 600+120c` with nothing saying what
@@ -15256,6 +15351,9 @@ export class EchoRenderer {
     }
     const prompt = this.placementPrompt();
     if (prompt !== null) return prompt;
+    // A flick is over before its hint can be read, so the line stays while the
+    // view it let go still turns.
+    if (this.conn?.orbitCoasting === true) return this.attackMovePrompt() ?? this.orbitHint();
     // The build keys are not advertised where they will not work. A hint bar
     // naming a binding the mission refuses is the same silent lie as a dead
     // button (§7) — worse, because a hint reads as instruction.

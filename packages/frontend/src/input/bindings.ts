@@ -344,7 +344,7 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
   {
     label: 'Orbit the camera',
     keys: 'Right drag',
-    why: 'Across turns, up and down tilts, and no order is given. A right click still orders. Or Shift + middle drag',
+    why: 'Across turns, up and down tilts, and no order is given; a right click still orders. Let go while moving and the view coasts on: pause first to stop it. Or Shift + middle drag',
   },
   {
     label: 'Follow a hull',
@@ -364,7 +364,7 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
   {
     label: 'Home the camera',
     keys: 'Home',
-    why: 'North, 55°, focus back on the seabed. Keeps your zoom and your place',
+    why: 'North, 55°, focus back on the seabed. Keeps your zoom and your place. Or the needle beside the scope',
   },
   {
     label: 'Pan',
