@@ -1775,8 +1775,8 @@ export class Match {
     } else {
       if (!hasComponent(this.world, Owner, target) || Owner.slot[target] === slot) return;
       if (!hasComponent(this.world, Health, target) || Health.hp[target]! <= 0) return;
-      // docs/systems-combat.md §7: no fire below Bearing, the torpedo path's
-      // gate and for its reason — a Tier-1 smudge is reported at the
+      // docs/systems-combat.md §7: no attack order below Bearing, the torpedo
+      // path's gate and for its reason — a Tier-1 smudge is reported at the
       // listener's own position, so there is nowhere honest to send the hull.
       // A handle the slot no longer resolves at all is refused the same way:
       // its target is wherever it went since, which the slot was never told
@@ -3727,6 +3727,7 @@ export class Match {
       }
       if (at !== eid) unit.aboard = at;
       if (hasComponent(this.world, Embarking, eid)) unit.embarking = Embarking.carrier[eid]!;
+      if (hasComponent(this.world, Craft, eid)) unit.launchedBy = Craft.carrier[eid]!;
       if (hasComponent(this.world, Hold, eid)) {
         unit.hold = { berths: Hold.berths[eid]!, used: Hold.used[eid]! };
       }

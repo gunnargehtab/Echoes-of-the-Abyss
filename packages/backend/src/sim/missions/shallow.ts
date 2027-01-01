@@ -925,7 +925,7 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
        * §5 — Thin Water's frame, left armed on a tensioned spur, seated where
        * `thinWater.ts` seats it. A Sentinel Turret *listens*: HYD 55 holds a
        * cruising Chorister at Bearing out to 1,990 m and a silent one out to
-       * 683, and guns fire at Tier 2 or better — so seven hundred metres
+       * 683, and its gun fires on what is in range, heard or not — so seven hundred metres
        * either side of the frame is a turret's water. Nobody has taken them
        * down, because nobody takes a closure down.
        */

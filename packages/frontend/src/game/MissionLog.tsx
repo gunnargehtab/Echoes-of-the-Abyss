@@ -13,9 +13,10 @@
  * speech is audio, and the screen owes a mute player every word of it.
  */
 
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
 import { SIM } from '@echoes/shared';
 import type { MissionLine } from '../net/GameClient.ts';
+import { useLogTail } from './logTail.ts';
 import { PanelFoldButton, foldedOut, usePanelFold } from './panelFold.tsx';
 import { GlassBacking } from './GlassBacking.tsx';
 
@@ -37,37 +38,9 @@ export interface MissionLogProps {
 }
 
 export function MissionLog({ lines }: MissionLogProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const pinnedToBottom = useRef(true);
-  /** The box's height as its observer last read it, or null where nothing observes. */
-  const boxHeight = useRef<number | null>(null);
   const [folded, toggleFold] = usePanelFold('missionLog');
+  const { listRef, onScroll } = useLogTail(lines, folded);
   const listId = useId();
-
-  // Follow the tail unless the player scrolled up to re-read something. A
-  // line spoken at 09:00 is worth going back to at 10:40, and yanking them
-  // away from it would be the same failure the contact log guards against.
-  useEffect(() => {
-    const list = listRef.current;
-    if (list === null || !pinnedToBottom.current) return;
-    list.scrollTop = list.scrollHeight;
-  }, [lines, folded]);
-
-  // And follow it when the box itself changes. In a narrow window the orders
-  // panel takes height from this one as it grows (docs/ui-ux.md §2, #2341), and
-  // a box that shrinks keeps its `scrollTop`, so its newest line, the one a
-  // mute player is reading, went under the foot until the next was spoken.
-  useEffect(() => {
-    const list = listRef.current;
-    // The headless test runner may have no ResizeObserver, and lays nothing out.
-    if (list === null || typeof ResizeObserver === 'undefined') return;
-    const size = new ResizeObserver(() => {
-      boxHeight.current = list.clientHeight;
-      if (pinnedToBottom.current) list.scrollTop = list.scrollHeight;
-    });
-    size.observe(list);
-    return () => size.disconnect();
-  }, []);
 
   return (
     <section className={folded ? 'mission-log folded' : 'mission-log'} aria-label="Mission log">
@@ -86,14 +59,7 @@ export function MissionLog({ lines }: MissionLogProps) {
         ref={listRef}
         role="log"
         aria-live="polite"
-        onScroll={(event) => {
-          const el = event.currentTarget;
-          // Only a scroll in a box that kept its size is the player's. A line's own
-          // scroll event comes before the observer hears of a shrink, and in the
-          // smaller box its place reads as scrolled up.
-          if (boxHeight.current !== null && boxHeight.current !== el.clientHeight) return;
-          pinnedToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-        }}
+        onScroll={onScroll}
       >
         {lines.map((line, index) => {
           // A line spoken while the log is folded is its newest row, so it is

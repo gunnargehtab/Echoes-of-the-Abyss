@@ -25,9 +25,13 @@ export function dredgeStruck(unit: OwnUnit): boolean {
   return unit.kind === UnitKind.Harvester && unit.throttle === undefined;
 }
 
-/** In `0`'s army and lights ENGAGE (docs/ui-ux.md §9): never a Harvester hull. */
+/**
+ * In `0`'s army and lights ENGAGE (docs/ui-ux.md §9): never a Harvester hull,
+ * and never a deck's craft, which fights and takes no order. Its carrier is in
+ * the army and takes them (#2495).
+ */
 export function fights(unit: OwnUnit): boolean {
-  return unit.kind !== UnitKind.Harvester;
+  return unit.kind !== UnitKind.Harvester && !isCraft(unit);
 }
 
 /**
@@ -44,28 +48,27 @@ export function carriesDecoy(unit: OwnUnit): boolean {
   return statsFor(unit.kind).attackDamage > 0 && unit.weaponsCold !== true && !isCraft(unit);
 }
 
-/** Launched from a carrier's deck rather than built in a yard. */
-function isCraft(unit: OwnUnit): boolean {
+/**
+ * Launched from a carrier's deck rather than built in a yard. The server refuses
+ * one every order (`Match.owns`), so the selection never holds one.
+ */
+export function isCraft(unit: OwnUnit): boolean {
   return statsFor(unit.kind).launchedFrom !== undefined;
 }
 
 /**
  * The hint bar's words for a DECOY, a MINE or a CHARGE that no selected hull can
  * serve though one of them has a gun (docs/ui-ux.md §7): its mission seated it
- * weapons-cold, or it is a craft. Null where neither is so. Its own reason: *no
- * armed hull selected* sends the player looking for a gun, and the hull in hand
- * is of a class that has one.
+ * weapons-cold. Null where that is not so. Its own reason: *no armed hull
+ * selected* sends the player looking for a gun, and the hull in hand is of a
+ * class that has one.
  */
 export function gunRefusal(
   order: 'DECOY' | 'MINE' | 'CHARGE',
   units: readonly OwnUnit[]
 ): string | null {
-  if (units.some((unit) => unit.weaponsCold === true)) {
-    return `${order}: no hull selected is armed in this mission`;
-  }
-  // Not "its carrier does": no carrier has a gun, so it refuses these three too.
-  return units.some(isCraft)
-    ? `${order}: a craft takes no orders, and its carrier has no gun`
+  return units.some((unit) => unit.weaponsCold === true)
+    ? `${order}: no hull selected is armed in this mission`
     : null;
 }
 

@@ -327,6 +327,37 @@ describe('the craft — the three bounds §15 puts on one', () => {
     );
   });
 
+  it('tells its owner which carrier launched each craft', () => {
+    // docs/ui-ux.md §9 (#2495): a click on a craft picks its carrier, and two
+    // decks of a class are in the water, so the kind does not say which. A
+    // kilometre apart, and both inside their tethers of the one enemy.
+    for (const carrier of CARRIERS) {
+      const faction = carrier.faction!;
+      const enemy = faction === Faction.Directorate ? Faction.Bathyarch : Faction.Directorate;
+      const match = water(faction, enemy);
+      const decks = [5500, 6500].map((x) => hull(match, 0, faction, carrier.kind, x, 6000));
+      hull(match, 1, enemy, UnitKind.Corvette, 6000, 6600);
+      // The Offertory launches only into its bow's cone.
+      for (const eid of decks) {
+        Heading.rad[eid] = Math.atan2(6600 - Position.y[eid]!, 6000 - Position.x[eid]!);
+      }
+      const seen = advance(match, 3)!;
+      const { units } = seen.get(0)!;
+      const craft = units.filter((unit) => unit.kind === carrier.flight!.craft);
+      assert.deepEqual(
+        [...new Set(craft.map((unit) => unit.launchedBy))].sort((a, b) => a! - b!),
+        decks,
+        `${carrier.name}: both decks opened, and each is named`
+      );
+      for (const unit of units) {
+        const owner = decks.find((eid) => flightOf(match, eid).includes(unit.id));
+        assert.equal(unit.launchedBy, owner, `${statsFor(unit.kind).name} ${unit.id}`);
+      }
+      // The enemy is told nothing of it (docs/systems-echo.md §3).
+      assert.ok(!JSON.stringify(seen.get(1)!.contacts).includes('launchedBy'));
+    }
+  });
+
   it('takes no order of its own, whoever gives it', () => {
     const match = water(Faction.Bathyarch);
     const gantry = hull(match, 0, Faction.Bathyarch, UnitKind.Gantry, 6000, 6000);

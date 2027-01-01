@@ -258,6 +258,7 @@ import {
   dredgeStruck,
   fights,
   gunRefusal,
+  isCraft,
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
 import { castingCard, castingFate, castingHint, type CastingFate } from './casting.ts';
@@ -1243,10 +1244,10 @@ function decoyOrder(units: readonly OwnUnit[]): {
  * The server's own tests (`layMine`): a hull with a gun lays from its rack, and
  * a grown magazine while it has a mine left; neither lays while it is still
  * laying the last one; and the navy holds `cap` mines at most, of which `live`
- * are in the water. A mission's weapons-cold hull has no rack, and a craft
- * takes no order; each says so (#2218, #2283). The cell once asked only who
- * carries mines, so it stayed lit at the cap and while a hull was laying, and
- * the server dropped the order without a word (#2494).
+ * are in the water. A mission's weapons-cold hull has no rack, and says so
+ * (#2218). The cell once asked only who carries mines, so it stayed lit at the
+ * cap and while a hull was laying, and the server dropped the order without a
+ * word (#2494).
  *
  * The server takes the hulls in the order sent, so near the cap the first ones
  * lay and the rest are not sent. The reason is the one that stays longest: an
@@ -4801,7 +4802,8 @@ export class EchoRenderer {
         this.controlGroup(digit, e.ctrlKey || e.metaKey, e.shiftKey);
         return;
       }
-      // `0` is the tenth group nobody has to assign: every hull that fights.
+      // `0` is the tenth group nobody has to assign: every hull that fights
+      // and takes orders.
       if (e.code === 'Digit0') {
         e.preventDefault();
         if (e.repeat) return;
@@ -5051,7 +5053,7 @@ export class EchoRenderer {
         Math.hypot(box.x0 - this.lastClick.x, box.y0 - this.lastClick.y) < DRAG_SLOP_PX * 2;
       this.lastClick = { at: now, x: box.x0, y: box.y0 };
 
-      const hit = this.nearestOwnEntityAt(box.x0, box.y0);
+      const hit = this.pickedBy(this.nearestOwnEntityAt(box.x0, box.y0));
 
       if (hit === null) {
         if (!add && !subtract) this.selected.clear();
@@ -5065,11 +5067,13 @@ export class EchoRenderer {
         const kind = this.units.find((u) => u.id === hit)?.kind;
         if (kind !== undefined) {
           if (!add) this.selected.clear();
+          // The hull picked as well: a craft's carrier may be off the screen.
+          this.selected.add(hit);
           for (const unit of this.unitsOnScreen()) {
             if (unit.kind === kind) this.selected.add(unit.id);
           }
           this.onSelectionChanged();
-          // A double-click also follows the hull it landed on
+          // A double-click also follows the hull it picked
           // (docs/free-camera.md §4, decision 2); Alt-click only selects.
           if (doubled) this.conn?.follow([hit]);
           return;
@@ -5090,9 +5094,12 @@ export class EchoRenderer {
     // selection makes the command panel meaningless. Inclusion is judged on
     // each hull's *drawn* position — projected at its depth — because the box
     // the player dragged was around what they saw, not around seabed plumbs.
+    // A craft is passed over too. It takes no order, and its carrier, which
+    // does, may be a kilometre behind the escorts the box was drawn round.
     const canvasRect = this.app.canvas.getBoundingClientRect();
     const inside: number[] = [];
     for (const unit of this.units) {
+      if (isCraft(unit)) continue;
       const d = this.drawnPosition(unit);
       const p = this.projectInWater(d.x, d.y, d.depth);
       if (p === null || !p.visible) continue;
@@ -5110,6 +5117,17 @@ export class EchoRenderer {
       for (const id of inside) this.selected.add(id);
     }
     this.onSelectionChanged();
+  }
+
+  /**
+   * What a click on this entity picks: itself, or for a deck's craft the carrier
+   * that launched it. The server refuses a craft every order (`Match.owns`), so
+   * in hand it lit keys that did nothing (docs/ui-ux.md §9, #2495). The flight
+   * is ordered through its carrier, and dies with it.
+   */
+  private pickedBy(id: number | null): number | null {
+    const unit = this.units.find((each) => each.id === id);
+    return unit !== undefined && isCraft(unit) ? (unit.launchedBy ?? null) : id;
   }
 
   private unitsOnScreen(): OwnUnit[] {
@@ -5176,12 +5194,13 @@ export class EchoRenderer {
    * The members of a control group still in the player's hands, which is what
    * its digit recalls and its key on the fleet card counts. A hull in a hold is
    * not gone, as the selection's own prune says: the group keeps it, and has it
-   * in hand again when it lands (#1337).
+   * in hand again when it lands (#1337). A craft is never one: it can only carry
+   * the id of a member that sank, since the server hands freed ids out again.
    */
   private livingGroup(group: number): number[] {
     return (this.controlGroups.get(group) ?? []).filter(
       (id) =>
-        this.units.some((u) => u.id === id) ||
+        this.units.some((u) => u.id === id && !isCraft(u)) ||
         this.cargo.some((u) => u.id === id) ||
         this.structures.some((st) => st.id === id)
     );
@@ -7660,7 +7679,7 @@ export class EchoRenderer {
     return best;
   }
 
-  /** `0`: every hull that fights, wherever it is (§9). */
+  /** `0`: every hull that fights and takes orders, wherever it is (§9). */
   private selectArmy(): void {
     // By kind, not by a missing throttle: a struck dredge is no gun (#1283).
     const army = this.units.filter(fights);
@@ -8787,7 +8806,9 @@ export class EchoRenderer {
 
     // Drop selections and motion history for entities that no longer exist.
     const alive = new Set<number>();
-    for (const unit of this.units) alive.add(unit.id);
+    // A craft is never in hand (docs/ui-ux.md §9), and the server hands freed ids
+    // out again: one may carry the id of a hull that sank in hand (#2495).
+    for (const unit of this.units) if (!isCraft(unit)) alive.add(unit.id);
     // A hull in a hold is alive and still the player's: a control group that
     // sailed aboard a Freighter is the same group when it lands.
     for (const unit of this.cargo) alive.add(unit.id);

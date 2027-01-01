@@ -23,7 +23,7 @@
  *   leans on twice — the seat at 1,790 m is veiled exactly as the 2,200 m
  *   floor would be, and a scout cannot leave a cloud by climbing.
  * - **The line walks cold, and the beds die on the clock.** Fire control is
- *   tier-blind (`combat.ts`, "in range implies heard") and a structure is a
+ *   tier-blind (docs/systems-combat.md §4) and a structure is a
  *   live enemy, so an armed Chorister standing inside a cloud would have the
  *   bed itself 270 m inside its 450 m reach and every bed on this map down on
  *   the first stationary pass. §6 spends that finding: no `armed` flag on any
