@@ -176,6 +176,7 @@ import { HullHits, flashedGlow, hitStrength } from './hullHit.ts';
 import { Wrecks } from './hullWreck.ts';
 import { GunFire, isSiegeHull } from './gunFire.ts';
 import { hasGoneOff, OwnBlasts } from './ownBlast.ts';
+import { Storms } from './storm.ts';
 import { SiltPlume, plumeStrength, type PlumeSource } from './siltPlume.ts';
 import { WorkLights } from './workLight.ts';
 import { EnvironmentLayer, type StudySwitches } from './environmentLayer.ts';
@@ -1157,6 +1158,9 @@ export class PerspectiveView {
   readonly ordnanceMotion = new OwnMotion();
   /** Own mines and depth charges going off (ownBlast.ts, #2512). */
   private readonly blasts = new OwnBlasts();
+  /** #2643's mock-up. */
+  private storms = new Storms();
+  private standStorms: (() => void) | null = null;
   /** Every own hull's cavitation wake, one draw call (hullWake.ts, #1508). */
   private readonly wake = new HullWake();
   /** The wake's per-hull inputs, reused frame to frame: nothing allocated. */
@@ -1513,6 +1517,7 @@ export class PerspectiveView {
       this.hits.points,
       this.gunFire.points,
       this.blasts.matter.bubbles,
+      this.storms.world,
       this.plume.points,
       this.workLights.group,
       this.structureGroup,
@@ -2292,6 +2297,18 @@ export class PerspectiveView {
     if (before !== null) this.raiseRock(before, late);
   }
 
+  /** #2643's mock-up: take the look again from a module edited since. */
+  swapStorm(edited: { Storms: typeof Storms; STORM_LIGHT_GLSL: string }): void {
+    this.scene.remove(this.storms.world);
+    this.storms.dispose();
+    this.storms = new edited.Storms();
+    this.scene.add(this.storms.world);
+    this.standStorms?.();
+    this.storms.hear(this.lastHazards, performance.now());
+    this.high.swapStorm(edited.STORM_LIGHT_GLSL);
+  }
+  private lastHazards: EchoSnapshot['hazards'] = [];
+
   applySnapshot(snapshot: EchoSnapshot): void {
     // What each struck entity held before this tick, read before the arrays
     // are replaced: the blow's size is the difference (hullHit.ts).
@@ -2330,6 +2347,8 @@ export class PerspectiveView {
     if (struck !== null) this.throwHits(struck);
     this.fireGuns(snapshot);
     this.hearBlasts(snapshot.ordnance, arrivedAt);
+    this.lastHazards = snapshot.hazards;
+    this.storms.hear(snapshot.hazards, arrivedAt);
     // The veil is a 5 Hz fact about where the fleet's ears are, so it moves
     // with the snapshot rather than with the frame (docs/ui-ux.md §4.5).
     this.refreshVeil();
@@ -4425,6 +4444,15 @@ export class PerspectiveView {
       })),
       ...this.environment.worldLightSites(terrain),
     ];
+    this.standStorms = () =>
+      this.storms.stand(
+        this.lightSites.filter(({ family }) => family === 'crystal'),
+        groundY,
+        terrain.cols * terrain.cellM,
+        terrain.rows * terrain.cellM
+      );
+    this.standStorms();
+    (window as unknown as { __view?: unknown }).__view = this;
     this.landmarkLamps = this.environment.lampPositions();
     const lights = [...this.siteLights(), ...lampLights(this.landmarkLamps)];
     this.worldLights = lights;
@@ -7335,6 +7363,14 @@ export class PerspectiveView {
           : 0,
       glow: FACTION_PALETTE[this.faction].glow,
     });
+    this.storms.tick(now, {
+      camera: this.camera,
+      heightPx: renderer.getContext().drawingBufferHeight,
+      reachM:
+        this.scene.fog instanceof FogExp2 && this.scene.fog.density > 0
+          ? 1 / this.scene.fog.density
+          : 0,
+    });
     this.syncPlumes(now);
     // Programs still linking (`precompile`): no pass draws, so none waits on
     // them, and the canvas keeps its last frame until they are ready.
@@ -7418,6 +7454,7 @@ export class PerspectiveView {
             columnDensity: this.waterColumn,
             dust: this.environment.dust,
             blasts: this.blasts.matter,
+            storms: this.storms,
           })
         );
       } else if (this.charting) {

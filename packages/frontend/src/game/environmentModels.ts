@@ -44,6 +44,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { mergeByMaterial } from './rosterModels.ts';
 import { swayWeight, type PropSpec } from './environment.ts';
+import { installStormShake } from './storm.ts';
 import { installPropSurface, type WorldLook } from './tutorialLook.ts';
 import { keepGlowOutsideToneMapping } from './modelLighting.ts';
 import { installPropVeil } from './veilShading.ts';
@@ -513,6 +514,8 @@ export function buildTemplate(
     }
     // Last: it wraps the glow's surface term (veilShading.ts).
     installPropVeil(material);
+    // #2643's mock-up: only a crystal stand's parts glow in the crystal's own token.
+    if (worldLit === 'stand' && scene.userData.storm === true) installStormShake(material);
     // The arch study's distance grade (§11) on the prologue's props, after
     // the fog it extends; the landmark's templates never come through here. The
     // chart's alone: in a match the water takes the far ground, and its props
@@ -573,7 +576,11 @@ export function envTemplate(
   waiting.set(key, listeners);
   const started = generation;
   load
-    .then((scene) => buildTemplate(scene, footprintM, swayM, look, worldLit))
+    .then((scene) => {
+      // #2643's mock-up: the crystals shake in a storm.
+      scene.userData.storm = slug === 'env-resonance-crystal';
+      return buildTemplate(scene, footprintM, swayM, look, worldLit);
+    })
     .then(
       (template) => {
         if (started !== generation) return;

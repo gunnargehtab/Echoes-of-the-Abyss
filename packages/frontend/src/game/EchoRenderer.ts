@@ -38,6 +38,7 @@
  * `inverseScale = 1 / pxPerM`.
  */
 
+import { stagedHazards, stormHook } from './storm.ts';
 import {
   Application,
   CanvasTextMetrics,
@@ -10418,7 +10419,10 @@ export class EchoRenderer {
    * it, so the ladder weighs the two together.
    */
   private drawHazards(g: Graphics): void {
-    for (const hazard of this.hazards) {
+    for (const hazard of stagedHazards(this.hazards)) {
+      // #2643's mock-up: what a way leaves of the ring.
+      const stays = hazard.kind === 'resonance-storm' && stormHook().v > 0 ? stormHook().ring : 2;
+      if (stays === 0) continue;
       const style = HAZARD_STYLE[hazard.phase];
       // Red warns you, cyan tells you (docs/style-neon-noir.md, "The neons").
       // An eruption and a storm take hull, and a whole storm takes more than a
@@ -10475,7 +10479,10 @@ export class EchoRenderer {
         }
       }
 
-      if (hazard.phase === HazardPhase.Active || hazard.phase === HazardPhase.Decay) {
+      if (
+        stays === 2 &&
+        (hazard.phase === HazardPhase.Active || hazard.phase === HazardPhase.Decay)
+      ) {
         const heat = hazard.phase === HazardPhase.Active ? 1 : 1 - hazard.progress;
         this.fillCircle(g, hazard.x, hazard.y, hazard.radiusM, null, {
           color,
