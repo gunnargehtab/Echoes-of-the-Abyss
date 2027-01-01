@@ -786,6 +786,25 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     );
   });
 
+  it('and the last of a fleet, shut in where that lies packed, pushes the first off it no more', () => {
+    const match = water((terrain) => terrain.fillGround(0, 0, 4500, 9000, { floorM: 700 }));
+    const fleet = (
+      [
+        [5390, 4960],
+        [5180, 5070],
+        [5520, 4990],
+        [5000, 5310],
+        [5250, 5170],
+        [5460, 4880],
+        [5430, 4780],
+      ] as const
+    ).map(([x, y]) => hull(match, OWN, [UnitKind.Tender, x, y], 1770));
+    match.orderMoves(0, fleet, 4500, 4500, false, 1800);
+    assert.ok(untilEnded(match, fleet, 60) < 60, 'one is still under way after 60 s');
+    const nearM = Math.min(...fleet.map((eid) => offM(eid, [4500, 4500])));
+    assert.ok(nearM < 10, `none lies nearer than ${nearM.toFixed(0)} m`);
+  });
+
   it('but on the place itself, once an enemy’s ship that it ran into there has left it', () => {
     const match = water();
     const foe = hull(match, THEIRS, [UnitKind.Freighter, 5000, 5000]);

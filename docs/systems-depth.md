@@ -290,12 +290,12 @@ its fleet passes through is held by none of them, and keeps its turn.
 
 **Where others lie on its place, a move ends beside them**: at the free water nearest the place
 that the hull can get to, and of what is about as near at the side it came from. For one of a
-fleet, all water in the disk the fleet fills when packed (below) is as near. It has to come to lie
-there as deep as over the place: on the same ground where it follows the floor, or at the depth
-it was told. On volumetric ground ([free-water-slice.md](free-water-slice.md) §9) a hull that is
-drawn clear over the place or under it does not lie on it. No move ends so at a turn of its route,
-or with a climb or a dive of the route still to come, which can take it clear of them. There the
-others make room.
+fleet, all water in the disk the fleet fills when packed (below) is as near, and shut in there by
+the others it makes none of them move. It has to come to lie as deep as over the place: on the
+same ground where it follows the floor, or at the depth it was told. On volumetric ground
+([free-water-slice.md](free-water-slice.md) §9) a hull that is drawn clear over the place or under
+it does not lie on it. No move ends so at a turn of its route, or with a climb or a dive of the
+route still to come, which can take it clear of them. There the others make room.
 
 **A way round shows a player nothing they have not met.** It is made of the hull's own navy's
 buildings and hulls, and of what the hull has run into since its order. Another navy's ship or
