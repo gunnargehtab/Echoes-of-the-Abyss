@@ -4991,7 +4991,7 @@ export class EchoRenderer {
             if (unit.kind === kind) this.selected.add(unit.id);
           }
           this.onSelectionChanged();
-          // A double-click also follows the hull it landed on
+          // A double-click also follows the hull it picked
           // (docs/free-camera.md §4, decision 2); Alt-click only selects.
           if (doubled) this.conn?.follow([hit]);
           return;
