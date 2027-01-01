@@ -67,9 +67,9 @@ export interface Seeker {
   depthM: number;
   /** The turns still ahead of it, x and y in turn, the order last. */
   route: readonly number[];
-  /** Whether it is the order that is last, to which a way may lead however near that is. */
+  /** Whether it is the order that is last, and not a turn at which its route climbs or dives. */
   toPlace: boolean;
-  /** Else how deep its route goes on from there, where it climbs or dives. */
+  /** How deep its route goes on from such a turn. */
   nextM: number;
   /**
    * How far along that route a place on it has to lie to be a way on: past where it leads by a
@@ -233,7 +233,7 @@ export class Detour {
    * before it will do: no way there could ever be found.
    */
   private wayOn(inWay: Footprints, hull: Seeker): Goal | null {
-    const { x: px, y: py, route, toPlace } = hull;
+    const { x: px, y: py, route } = hull;
     let goal: Goal | null = null;
     let before: Goal | null = null;
     let inSight = false;
@@ -253,8 +253,9 @@ export class Detour {
         const past = alongM + (legM * k) / samples >= hull.pastM;
         inSight ||= past;
         if (this.cost[cell]! < 0 || hits(inWay, x, y, x, y)) continue;
-        const place = toPlace && i + 2 === route.length && k === samples;
-        if (!place && Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
+        // To its end a way may lead however near that is.
+        const end = i + 2 === route.length && k === samples;
+        if (!end && Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
         if (past) goal = [x, y, i / 2];
         else before = [x, y, i / 2];
       }
@@ -269,17 +270,20 @@ export class Detour {
   /**
    * The water nearest the turn at which a route climbs or dives, of what the hull can get to and
    * can do that in as well, or null where there is none about that turn. Shut in by its fleet 2 km
-   * off, a hull would climb there, and be heard all the way (#2547).
+   * off, a hull would climb there, and be heard all the way (#2547). Its own place counts: held at
+   * a building it can be nearer than the middle of any cell it can get to.
    */
   private byTurn(terrain: Terrain, hull: Seeker): Goal | null {
     const [toX, toY] = [hull.route.at(-2)!, hull.route.at(-1)!];
     let best: Goal | null = null;
     let nearestM: number = MOVEMENT.BESIDE_TURN_M;
-    for (let cell = 0; cell < this.cost.length; cell++) {
-      if (this.cost[cell]! < 0) continue;
-      const [x, y] = [this.xOf(cell), this.yOf(cell)];
+    const asks = (x: number, y: number): void => {
       const offM = Math.hypot(x - toX, y - toY);
       if (offM < nearestM && terrain.admits(x, y, hull.nextM)) [best, nearestM] = [[x, y], offM];
+    };
+    asks(hull.x, hull.y);
+    for (let cell = 0; cell < this.cost.length; cell++) {
+      if (this.cost[cell]! >= 0) asks(this.xOf(cell), this.yOf(cell));
     }
     return best;
   }

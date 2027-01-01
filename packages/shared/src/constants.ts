@@ -4046,8 +4046,8 @@ export const MOVEMENT = {
    */
   DETOUR_CELLS: 6,
   /**
-   * How far from the hull a place on its route, short of its order, has to be for a way round
-   * to lead there, metres.
+   * How far from the hull a place on its route has to be for a way round to lead there, metres,
+   * but for its order and a turn at which it climbs or dives.
    */
   DETOUR_FARTHER_M: 60,
   /**

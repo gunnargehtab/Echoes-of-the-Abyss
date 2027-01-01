@@ -88,6 +88,14 @@ function untilEnded(match: Match, hulls: readonly number[], limitS: number): num
   return tick / SIM.TICK_HZ;
 }
 
+/** Until `done`, which has to be within a minute. */
+function until(match: Match, done: () => boolean): void {
+  for (let tick = 0; !done(); tick++) {
+    assert.ok(tick < 60 * SIM.TICK_HZ, 'the premise did not come about in a minute');
+    step(match);
+  }
+}
+
 const placeOf = (eid: number): Place => [Position.x[eid]!, Position.y[eid]!];
 const offM = (eid: number, [x, y]: Place): number =>
   Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y);
@@ -309,13 +317,23 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     advance(match, 60);
     assert.ok(hasComponent(match.world, Carried, eid), 'it never got aboard');
 
-    // A Bulwark cannot board one at all (#2498), and took it along 1.7 km as it tried.
-    const alone = water();
-    const lone = hull(alone, OWN, [UnitKind.Freighter, 5000, 6500]);
-    const bulwark = hull(alone, OWN, [UnitKind.Bulwark, 4600, 6500]);
-    alone.orderEmbark(0, bulwark, lone);
-    advance(alone, 60);
-    assert.ok(offM(lone, [5000, 6500]) < 1, 'it was pushed by the hull that boards it');
+    // A Bulwark cannot board one at all (#2498), and took it along 1.7 km as it tried. With a ring
+    // of others about the transport, those that it pushes aside press on that a little.
+    for (const [count, mostM] of [
+      [0, 1],
+      [6, 20],
+    ] as const) {
+      const other = water();
+      const transport = hull(other, OWN, [UnitKind.Freighter, 5000, 6500]);
+      for (const at of ring([5000, 6500], 147, count)) {
+        hull(other, OWN, [UnitKind.Cruiser, ...at]);
+      }
+      const bulwark = hull(other, OWN, [UnitKind.Bulwark, 4600, 6500]);
+      other.orderEmbark(0, bulwark, transport);
+      advance(other, 90);
+      const movedM = offM(transport, [5000, 6500]);
+      assert.ok(movedM < mostM, `it was pushed ${movedM.toFixed(0)} m by the hull that boards it`);
+    }
   });
 
   it('nor those by a transport, where another side of it is open', () => {
@@ -724,7 +742,7 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     const foe = hull(match, THEIRS, [UnitKind.Freighter, 5000, 5000]);
     const eid = hull(match, OWN, [UnitKind.Bulwark, 3800, 5000]);
     match.orderMove(0, eid, 5000, 5000);
-    while (!match.world.paths.get(eid)?.metHulls.length) step(match);
+    until(match, () => offM(eid, [5000, 5000]) < 156);
     advance(match, 0.5);
     match.orderMove(1, foe, 5000, 8000);
     assert.ok(untilEnded(match, [eid], 60) < 60, 'still under way after 60 s');
@@ -928,7 +946,18 @@ describe('a climb or a dive goes on past a building on its way (#2547)', () => {
       300,
     ],
     [
-      'though its route has other turns before that one',
+      'or from its own place by the building, where that is nearer still',
+      'abyssal-rift-corridor',
+      [
+        [Refinery, 6800, 3500],
+        [Slipway, 6950, 3085],
+      ],
+      [UnitKind.Freighter, 5900, 2400],
+      [6600, 3200],
+      215,
+    ],
+    [
+      'at once, though its route has other turns before that one',
       [
         [4250, 3750, 700],
         [4250, 4000, 700],
@@ -939,9 +968,9 @@ describe('a climb or a dive goes on past a building on its way (#2547)', () => {
         [Bastion, 4100, 4200],
         [Slipway, 4300, 4600],
       ],
-      [UnitKind.Bulwark, 3800, 5000],
+      [UnitKind.Cruiser, 3800, 5000],
       [4900, 3800],
-      200,
+      150,
     ],
     [
       'or from where it is, with no such water within 500 m of the turn',
@@ -1141,7 +1170,7 @@ describe('a move ends whatever is in its way (#2547)', () => {
       }
       const eid = hull(match, OWN, [kind, 1000, 1000]);
       match.orderMove(0, eid, 5000, 1000, false, 1500);
-      while (!match.world.paths.get(eid)?.detour.length) step(match);
+      until(match, () => (match.world.paths.get(eid)?.detour.length ?? 0) > 0);
       match.setEngineOff(0, eid, cutS > 0);
       advance(match, cutS);
       match.setEngineOff(0, eid, false);
@@ -1342,10 +1371,11 @@ describe('a move ends whatever is in its way (#2547)', () => {
     const prey = hull(match, THEIRS, [UnitKind.Clarion, 3400, 4500]);
     Health.hp[prey] = 1e9;
     let contact: number | undefined;
-    while (contact === undefined) {
+    for (let tick = 0; contact === undefined && tick < 60 * SIM.TICK_HZ; tick++) {
       const heard = match.update(1000 / SIM.TICK_HZ)?.get(0)?.contacts;
       contact = heard?.find(({ tier }) => tier >= ResolutionTier.Bearing)?.id;
     }
+    assert.ok(contact !== undefined, 'the premise: it is heard');
     match.orderAttackContact(0, eid, contact);
     match.orderMove(1, prey, 15500, 4500);
     advance(match, 110);
