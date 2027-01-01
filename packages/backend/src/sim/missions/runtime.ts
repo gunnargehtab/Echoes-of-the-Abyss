@@ -1185,6 +1185,8 @@ export class MissionRuntime {
       case 'move': {
         const eid = this.eidOf(world, beat.tag);
         if (eid === 0) return;
+        const there = this.definition.regions.find((region) => region.id === beat.unlessIn);
+        if (there !== undefined && inRegion(there, Position.x[eid]!, Position.y[eid]!)) return;
         sink.applyMove(Owner.slot[eid]!, eid, beat.x, beat.y, false);
         if (beat.depthM !== undefined) sink.applyDepth(Owner.slot[eid]!, eid, beat.depthM);
         return;
@@ -2876,6 +2878,7 @@ export class MissionRuntime {
     const met = this.terminalMet();
     if (this.definition.lastCall !== undefined) this.applyLastCall(world, own, met);
     else if (met) this.readEarly(world, own);
+    else this.applyOverCall(world, own);
   }
 
   /** Whether every row the result counts is met, in a mission that has one. */

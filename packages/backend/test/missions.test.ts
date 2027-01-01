@@ -1820,7 +1820,14 @@ describe('the objectives', () => {
       }
       if (mission.overCall === undefined) continue;
       called++;
-      assert.equal(mission.runsItsLength, true, `${mission.id}: it closes on its rows already`);
+      // A mission that closes on its rows has days that cannot, where one of several is lost
+      // (docs/mission-radicals.md §8, #2608). With a single row there is nothing left to read.
+      const rows = mission.objectives.filter(({ terminal }) => terminal === true).length;
+      assert.ok(
+        mission.runsItsLength === true || rows > 1,
+        `${mission.id}: it closes on its one row already`
+      );
+      assert.equal(mission.lastCall, undefined, `${mission.id}: two rules for one early reading`);
       assert.ok(mission.overCall.graceTicks >= 60 * SIM.TICK_HZ, `${mission.id}: no minute given`);
       for (const { id, terminal, requiresAlive } of mission.objectives) {
         if (terminal !== true) continue;
@@ -1901,6 +1908,20 @@ describe('the objectives', () => {
     assert.ok(dropped > 0, 'the control: Tolerance authors one');
   });
 
+  it('passes by only a hull that stands in a region its mission names (#2608)', () => {
+    // A misspelt region passes nobody by, and the order goes out as if the field were not there.
+    let passed = 0;
+    for (const mission of MISSIONS) {
+      const regions = new Set(mission.regions.map(({ id }) => id));
+      for (const beat of [...mission.beats, ...(mission.conditionalBeats ?? [])]) {
+        if (beat.kind !== 'move' || beat.unlessIn === undefined) continue;
+        passed++;
+        assert.ok(regions.has(beat.unlessIn), `${mission.id}: "${beat.unlessIn}" is no region`);
+      }
+    }
+    assert.ok(passed > 0, 'the control: Radicals authors eighty-eight');
+  });
+
   it('says the close’s own words on the close’s own tick, and nothing else early (#2604)', () => {
     // `atClose` is said as a day is read before its end. On a beat of any other tick it would be a
     // line said out of its time, and on a mission that is never read early it would say nothing.
@@ -1931,7 +1952,12 @@ describe('the objectives', () => {
         dropped++;
         assert.notEqual(beat.kind, 'resolve', `${where} is a close that can be dropped`);
         if (whileAfloat !== undefined) {
-          const seated = mission.parties.flatMap(({ units }) => units.map(({ tag }) => tag));
+          const seated = [
+            ...mission.parties.flatMap(({ units }) => units.map(({ tag }) => tag)),
+            ...mission.beats.flatMap((other) =>
+              other.kind === 'creature' && other.spawnAt !== undefined ? other.tag : []
+            ),
+          ];
           for (const tag of [whileAfloat].flat()) {
             assert.ok(seated.includes(tag), `${where}: "${tag}"`);
           }

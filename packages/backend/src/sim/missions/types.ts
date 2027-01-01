@@ -1193,6 +1193,12 @@ export type MissionBeatEffect =
       x: number;
       y: number;
       depthM?: number;
+      /**
+       * The region whose hulls this order passes by. Radicals' column is ordered a leg at a time, and
+       * a hull the player had brought across early was sent back to the leg its clock had reached
+       * (docs/mission-radicals.md §4, #2608).
+       */
+      unlessIn?: string;
       note: string;
     }
   | { kind: 'ping'; tag: MissionTag; note: string }
