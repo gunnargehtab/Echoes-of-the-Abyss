@@ -73,15 +73,17 @@ const SPAWN_PLACE: Readonly<Record<string, string>> = {
 /**
  * §7.6 step 2's destination: home, which is the spawn — §7.2's anchor for the
  * region, public as the whole table is — north, at the home pitch and dolly.
- * Undefined for a region the anchor table does not place.
+ * Or where this mission's own force musters, on a map whose spawn is another's
+ * (`MissionHeader.musterAt`, #2605). Undefined for a region the anchor table
+ * does not place.
  */
-export function arrivalFrame(region: WorldRegion): CameraFrame | undefined {
+export function arrivalFrame(region: WorldRegion, musterAt?: PlanPoint): CameraFrame | undefined {
   const id = SPAWN_PLACE[region.id];
   const spawn = id === undefined ? undefined : RIFT_PLACES.find((place) => place.id === id);
   if (spawn === undefined) return undefined;
   return {
-    xM: spawn.x - region.x,
-    yM: spawn.y - region.y,
+    xM: musterAt?.x ?? spawn.x - region.x,
+    yM: musterAt?.y ?? spawn.y - region.y,
     distanceM: HOME_DOLLY_M,
     yawDeg: 0,
     pitchDeg: HOME_PITCH_DEG,

@@ -15,6 +15,7 @@ import {
   type Loss,
   type SelfEvent,
 } from '@echoes/shared';
+import { cannedSnapshot } from './support/cannedMatch.ts';
 import { quietChart } from './support/quietChart.ts';
 
 async function boot() {
@@ -67,6 +68,28 @@ describe('a loss, on the screen (§5, §10)', () => {
       }
     } finally {
       world.chart.destroy();
+    }
+  });
+
+  it('calls a hull what its card did, so the row says which of several is gone (§9, #2600)', async () => {
+    const { chart, rows, send } = await quietChart();
+    try {
+      const units = cannedSnapshot().units.slice(0, 2);
+      const [sower, tender] = units.map((unit, i) => ({
+        ...unit,
+        kind: UnitKind.Harvester,
+        callsign: ['Sower', 'Tender Two'][i]!,
+      }));
+      send(1, { units: [sower!, tender!] });
+      rows.length = 0;
+      const loss = { kind: UnitKind.Harvester, cause: LossCause.Crush };
+      send(2, { units: [tender!], selfEvents: [lost(loss, sower!.id)] });
+      assert.deepEqual(
+        rows.map(({ label }) => label),
+        ['Sower lost — crushed']
+      );
+    } finally {
+      chart.destroy();
     }
   });
 

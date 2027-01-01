@@ -27,6 +27,7 @@ import {
   MissionOutcome,
   ObjectiveForm,
   ObjectiveStatus,
+  ObjectiveWeight,
   type LobbyPlayerView,
   type MissionResultPayload,
   type ObjectiveView,
@@ -330,6 +331,26 @@ describe('the mission result: a partial run is a result', () => {
     }
   });
 
+  it('judges at the close a rule that had stood down, either way (#2587)', async () => {
+    // docs/mission-tend.md §8: the stillness binds while the sweep is on the lane, and its last
+    // pass is over by the close. The card still says whether it was kept.
+    for (const [status, word] of [
+      [ObjectiveStatus.Met, 'kept'],
+      [ObjectiveStatus.Pending, 'broken'],
+    ] as const) {
+      const row = { id: 'stillness', text: 'The sweep has gone by.', status, standsDown: true };
+      const { view } = await missionResult(
+        payload({ objectives: [{ ...row, standsDown: true, form: ObjectiveForm.Rule }] })
+      );
+      try {
+        assert.ok(view.shows(word));
+        assert.ok(!view.shows('open'));
+      } finally {
+        await view.unmount();
+      }
+    }
+  });
+
   it('keeps the other two readings distinct from it', async () => {
     for (const [outcome, heading, ink] of [
       [MissionOutcome.Complete, 'Mission complete', 'var(--neon-teal)'],
@@ -407,22 +428,30 @@ describe('the mission result: a partial run is a result', () => {
   it('judges a row read at the close, and fails the one that lost the mission (#2581)', async () => {
     // docs/ui-ux.md §10.5: such a row is judged at the close and at no time before. Prospect
     // kept on the rim closed MISSION LOST over `OPEN 0 of 3`, on the critical row that lost it.
-    for (const [status, form, word] of [
-      [ObjectiveStatus.Pending, ObjectiveForm.Close, 'failed'],
-      [ObjectiveStatus.Met, ObjectiveForm.Close, 'met'],
-      // A task nobody finished is not one that went wrong, and keeps its word.
-      [ObjectiveStatus.Pending, undefined, 'open'],
+    const { Close, Rule } = ObjectiveForm;
+    const { Critical, Optional } = ObjectiveWeight;
+    const { Lost, Partial: Part } = MissionOutcome;
+    for (const [outcome, status, over, word] of [
+      [Lost, ObjectiveStatus.Pending, { form: Close }, 'failed'],
+      [Lost, ObjectiveStatus.Met, { form: Close }, 'met'],
+      // A task the result counts, unfinished, is what lost the mission too.
+      [Lost, ObjectiveStatus.Pending, {}, 'failed'],
+      [Lost, ObjectiveStatus.Pending, { weight: Critical }, 'failed'],
+      [Lost, ObjectiveStatus.Met, {}, 'met'],
+      // One it does not count lost nothing, and on a partial result nothing was lost.
+      [Lost, ObjectiveStatus.Pending, { weight: Optional }, 'open'],
+      [Part, ObjectiveStatus.Pending, {}, 'open'],
+      [Lost, ObjectiveStatus.Pending, { form: Rule }, 'broken'],
     ] as const) {
-      const row = { id: 'the-ascent', text: 'Bring the column off the rim.', status };
-      const objectives = [form === undefined ? row : { ...row, form }];
+      const row = { id: 'the-ascent', text: 'Bring the column off the rim.', status, ...over };
       const { view } = await missionResult(
-        payload({ outcome: MissionOutcome.Lost, objectives: objectives as ObjectiveView[] })
+        payload({ outcome, objectives: [row as ObjectiveView] })
       );
       try {
         assert.equal(String(view.byClass('mission-result-status').props.children), word);
         assert.equal(
           view.byClass('mission-result-objective').props.className,
-          `mission-result-objective ${word === 'open' ? 'pending' : word}`
+          `mission-result-objective ${{ open: 'pending', broken: 'failed' }[word as string] ?? word}`
         );
       } finally {
         await view.unmount();

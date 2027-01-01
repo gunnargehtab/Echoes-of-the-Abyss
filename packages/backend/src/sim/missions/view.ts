@@ -17,27 +17,68 @@ import type {
   CommanderAbilityView,
   EchoSnapshot,
   GroundComplaint,
+  LoadView,
   MissionMarker,
   MissionView,
   MovementHold,
   ObjectiveView,
 } from '@echoes/shared';
 
-import { exposedAtLeast, isStanding, progressOf, type PairedIds } from './predicates.ts';
+import {
+  boundBy,
+  exposedAtLeast,
+  inRegion,
+  isStanding,
+  progressOf,
+  quietOf,
+  standsIn,
+  type OwnForce,
+  type PairedIds,
+} from './predicates.ts';
 import type {
   AuthoredMarker,
   MissionDefinition,
+  MissionLift,
   MissionObjective,
   MissionPredicate,
   MissionRegion,
   MissionRole,
   MissionWalkRow,
+  RowReading,
+  WalkStand,
 } from './types.ts';
 
 /** A sounding still to be taken: the marker that rings it, and the own hull it waits for. */
 export interface TonePlace {
   markerId: string;
   taker: NonNullable<MissionMarker['taker']>;
+}
+
+/**
+ * Where a lift stands on this pass, on the player's own hull. A hull that is gone has none: its
+ * load went with it.
+ */
+export interface LoadStands {
+  unitId: number;
+  phase: LoadView['phase'];
+  by?: LoadView['by'];
+}
+
+/** What a row reads while somebody else stands on the ground it is about, and when that ends. */
+export interface HoldStands {
+  reading: RowReading;
+  endsAtTick: number;
+}
+
+/** The hulls with any load aboard, with one, or with any of several (`LoadedIds`). */
+export function carriersOf(
+  loaded: ReadonlySet<number>,
+  byLift: ReadonlyMap<string, number>,
+  lift?: string | readonly string[]
+): ReadonlySet<number> {
+  if (lift === undefined) return loaded;
+  const named = typeof lift === 'string' ? [lift] : lift;
+  return new Set(named.flatMap((id) => byLift.get(id) ?? []));
 }
 
 /**
@@ -58,23 +99,31 @@ export interface MissionState {
   loadedByLift: Map<string, number>;
   /** Banked work and the last Echo pass that advanced it, by own lift. */
   liftProgress?: ReadonlyMap<string, { ticks: number; lastTick: number }>;
+  /** Where each lift stands on this pass, by lift id. Every hull in it is the player's. */
+  loadStands?: ReadonlyMap<string, LoadStands>;
   /** How many authored arrivals this observer resolved — see `attend`. */
   attended: number;
+  /** The ratings its `ground` beats have granted, by region: what *sown* asks of one. */
+  granted?: ReadonlyMap<string, number>;
   /** How many authored soundings this observer's hulls finished — see `sound`. */
   sounded: number;
   /** The ringed soundings still to be taken, by own hull (#2581). Every id in it is one. */
   tonePlaces?: readonly TonePlace[];
+  /** When the first sounding to be finished of those held now will be, while one is held. */
+  soundsAtTick?: number;
+  /** The mission has been read: its rows are the card's now, and ask for nothing more. */
+  read?: true;
   /**
    * The walk, when the mission authors one — see `MissionWalk`.
    *
-   * Three numbers and a flag, and not one of them is a fact about anybody else.
-   * `turned` is how far the plateau's own question has got, `rowIndex` says
-   * which authored row is live, and `stalled` says *this row is not turning* —
-   * never why, and never who. The cause may be another party's hull inside the
-   * radius, and that is precisely the sentence this field is shaped to be
-   * unable to carry.
+   * `turned` is how far the plateau's own question has got, `live` says which authored rows it is
+   * on, one until every bell has rung, and `stand` how it stands there, with the tick that ends
+   * it. `stand` can say that somebody else's hull is in the ring. It cannot say whose, what or
+   * where: there is no field here for it.
    */
-  walk?: { turned: number; rowIndex: number; stalled: boolean };
+  walk?: { turned: number; live: number[]; stand: WalkStand; endsAtTick?: number };
+  /** The rows whose ground somebody else is standing on, by objective (`MissionHold.reading`). */
+  holding?: ReadonlyMap<string, HoldStands>;
   /** The commander's one act, when the mission grants one — see `CommanderAbilityView`. */
   ability?: CommanderAbilityView;
   /**
@@ -86,6 +135,8 @@ export interface MissionState {
    * been heard and cannot say by whom.
    */
   exposedByTier: readonly number[];
+  /** The same over the observer's hulls alone, for a `tolerance` that asks for those. */
+  hullsByTier: readonly number[];
   /**
    * The player's own nodes holding a Standing Wave interval — see `PairedIds`.
    * Empty in every mission that raises none, which is every mission but one.
@@ -112,6 +163,8 @@ export interface MissionState {
    * of this observer's hulls, struck under a rule the mission authored.
    */
   struck?: ReadonlySet<number>;
+  /** The minute before an early count, while it runs (types.ts, `MissionLastCall`). */
+  calling?: { words: RowReading; readsAtTick: number };
   /** What the failing ground last said — the `complaint` beat's own two fields. */
   complaint?: GroundComplaint;
   debtS: number;
@@ -136,7 +189,7 @@ function revealed(definition: MissionDefinition, own: EchoSnapshot): MissionObje
 export function objectiveViews(
   definition: MissionDefinition,
   state: MissionState,
-  own: EchoSnapshot
+  own: OwnForce
 ): ObjectiveView[] {
   return revealed(definition, own).map((objective) =>
     objectiveView(definition, objective, state, own)
@@ -146,9 +199,23 @@ export function objectiveViews(
 export function projectMissionView(
   definition: MissionDefinition,
   state: MissionState,
-  own: EchoSnapshot
+  own: OwnForce
 ): MissionView {
   const objectives = objectiveViews(definition, state, own);
+  // First, because it is the one thing there is a minute to do something about. A row of the
+  // panel's alone: the card is what it was the last call for.
+  if (state.calling !== undefined) {
+    const { text, gloss } = state.calling.words;
+    objectives.unshift({
+      id: 'last-call',
+      text,
+      gloss,
+      status: ObjectiveStatus.Pending,
+      form: ObjectiveForm.Task,
+      weight: ObjectiveWeight.Required,
+      endsAtTick: state.calling.readsAtTick,
+    });
+  }
   const named = new Set<string>();
   for (const { markerId } of revealed(definition, own)) {
     if (markerId !== undefined) named.add(markerId);
@@ -162,9 +229,11 @@ export function projectMissionView(
   // named the way every other marker is — but shipping all seven would put the
   // whole authored circuit on the wire at 01:00, which is the same leak
   // `revealAtTick` exists to prevent one objective at a time. The plateau
-  // knows where its own question is; it does not know where it will be.
-  const walkRow = liveRow(definition, state);
-  if (walkRow?.markerId !== undefined) named.add(walkRow.markerId);
+  // knows where its own question is; it does not know where it will be. Once
+  // every bell has rung it is on every row left, and each ships (#2596).
+  for (const { markerId } of liveRows(definition, state)) {
+    if (markerId !== undefined) named.add(markerId);
+  }
   // The soundings still to be taken, while the row that counts them is open. The row points
   // at one place and they are several, so each ships its own, with the hull it waits for.
   const counting = revealed(definition, own).some(
@@ -175,6 +244,14 @@ export function projectMissionView(
     (counting ? (state.tonePlaces ?? []) : []).map(({ markerId, taker }) => [markerId, taker])
   );
   for (const markerId of takers.keys()) named.add(markerId);
+  const loads = loadViews(definition, state, own);
+  // A row with one load is that load's clock, and a count beside it reads as no work done.
+  for (const row of objectives) {
+    const load = loads.find(({ objectiveId, alone }) => objectiveId === row.id && alone === true);
+    if (load === undefined || load.phase === 'waiting') continue;
+    delete row.progress;
+    if (load.endsAtTick !== undefined) row.endsAtTick = load.endsAtTick;
+  }
   return {
     missionId: definition.id,
     tick: own.tick,
@@ -220,6 +297,7 @@ export function projectMissionView(
     ...(state.struck === undefined || state.struck.size === 0
       ? {}
       : { struck: [...state.struck].sort((a, b) => a - b) }),
+    ...(loads.length === 0 ? {} : { loads }),
     sigBudget: definition.sigBudget,
     debtS: state.debtS,
     ...(state.ability === undefined ? {} : { ability: state.ability }),
@@ -227,11 +305,108 @@ export function projectMissionView(
   };
 }
 
+/** The rows that count a lift: the ones that name it, or else the ones any load of its role meets. */
+function rowsCounting(definition: MissionDefinition, lift: MissionLift): MissionObjective[] {
+  const unit = definition.parties
+    .flatMap((party) => party.units)
+    .find(({ tag }) => tag === lift.tag);
+  const counts = (by: (loaded: string | true | readonly string[]) => boolean): MissionObjective[] =>
+    definition.objectives.filter(
+      ({ predicate }) =>
+        predicate.kind === 'extract' &&
+        predicate.role === unit?.role &&
+        predicate.loaded !== undefined &&
+        by(predicate.loaded)
+    );
+  const naming = counts(
+    (loaded) =>
+      loaded !== true && (typeof loaded === 'string' ? [loaded] : loaded).includes(lift.id)
+  );
+  return naming.length > 0 ? naming : counts((loaded) => loaded === true);
+}
+
+/** The name of a ring the row points at that lies wholly on a region, so *inside it* is true. */
+function markerIn(
+  definition: MissionDefinition,
+  { markerId, viaMarkerId }: MissionObjective,
+  regionId: string
+): string | undefined {
+  const region = regionById(definition, regionId);
+  if (region === undefined) return undefined;
+  return definition.markers.find(
+    ({ id, x, y, radiusM }) =>
+      (id === markerId || id === viaMarkerId) &&
+      inRegion(region, x - radiusM, y - radiusM) &&
+      inRegion(region, x + radiusM, y + radiusM)
+  )?.name;
+}
+
+/**
+ * The mission's loads on the player's own hulls, each with where it stands — docs/ui-ux.md §10.5
+ * (#2587).
+ *
+ * A load still to begin is sent only while an open row the player has been given counts it: the
+ * place it waits is the mission's to name, and until then this would be the first thing to say
+ * so (`revealAtTick`). One that has begun is the hull's own business. A load whose rows are all
+ * met has been delivered, and is not spoken of again.
+ *
+ * Not the loads a row reports itself (`ObjectiveView.lift`): Asset Recovery's and Tolerance's.
+ * Nor one that no row counts, as a seed aboard from the first tick: where it goes, and that it has
+ * gone, are the mission's to say, and *Loaded* would outlive the sowing.
+ */
+function loadViews(definition: MissionDefinition, state: MissionState, own: OwnForce): LoadView[] {
+  return (definition.lifts ?? []).flatMap((lift) => {
+    const stands = state.loadStands?.get(lift.id);
+    const hull = own.units.find(({ id }) => id === stands?.unitId);
+    if (stands === undefined || hull === undefined) return [];
+    const rows = rowsCounting(definition, lift);
+    if (rows.length === 0) return [];
+    if (rows.some(({ predicate }) => predicate.kind === 'extract' && predicate.callsign)) return [];
+    const open = rows.filter(
+      ({ id, initial }) => (state.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
+    );
+    if (open.length === 0) return [];
+    const row = open.find((objective) => revealed(definition, own).includes(objective));
+    if (row === undefined && stands.phase === 'waiting') return [];
+    const view: LoadView = {
+      unitId: hull.id,
+      kind: hull.kind,
+      doing: lift.doing ?? 'Loading',
+      done: lift.done ?? 'Loaded',
+      phase: stands.phase,
+    };
+    if (hull.callsign !== undefined) view.callsign = hull.callsign;
+    if (row !== undefined) {
+      view.objectiveId = row.id;
+      const sharing = definition.lifts!.filter((other) =>
+        rowsCounting(definition, other).includes(row)
+      );
+      if (sharing.length === 1) view.alone = true;
+      const at = markerIn(definition, row, lift.region);
+      const wanted = row.predicate.kind === 'extract' ? row.predicate.region : lift.region;
+      const to = markerIn(definition, row, wanted);
+      const region = regionById(definition, wanted);
+      if (stands.phase === 'aboard' && region && standsIn(region, hull, own.sentTo))
+        view.there = true;
+      if (at !== undefined) view.at = at;
+      if (to !== undefined && to !== at) view.to = to;
+    }
+    if (stands.by !== undefined) view.by = stands.by;
+    if (stands.phase === 'aboard') return [view];
+    const left = lift.cutTicks - (state.liftProgress?.get(lift.id)?.ticks ?? 0);
+    // The pass that credits the last interval is not the one that finds the work done.
+    if (stands.phase === 'working') {
+      view.endsAtTick = own.tick + left + Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
+    } else view.leftS = Math.ceil(left / SIM.TICK_HZ);
+    return [view];
+  });
+}
+
 function objectiveView(
   definition: MissionDefinition,
   objective: MissionObjective,
   state: MissionState,
-  own: EchoSnapshot
+  own: OwnForce
 ): ObjectiveView {
   // One judgement, shared by the counter and by the readings that key on a
   // predicate: the same arguments, so a reading and a status cannot disagree
@@ -241,25 +416,22 @@ function objectiveView(
       predicate,
       own,
       (role) => state.roleIds.get(role) ?? NO_IDS,
-      (id) => regionById(definition, id),
+      (id) => regionById(definition, id, state.granted),
       state.startedAt.get(objective.id) ?? 0,
-      (lift) => {
-        if (lift === undefined) return state.loadedIds;
-        const carrier = state.loadedByLift.get(lift);
-        return carrier === undefined ? NO_IDS : new Set([carrier]);
-      },
+      (lift) => carriersOf(state.loadedIds, state.loadedByLift, lift),
       state.attended,
-      (tier) => exposedAtLeast(state.exposedByTier, tier),
+      (tier, hulls) => exposedAtLeast(hulls ? state.hullsByTier : state.exposedByTier, tier),
       state.sounded,
       state.walk?.turned ?? 0,
       state.paired
     );
+  const reading = statesOf(objective, state, own.tick).find(({ when }) => {
+    const { done, of } = judge(when);
+    return done >= of;
+  });
   const view: ObjectiveView = {
     id: objective.id,
-    text: textFor(objective, state, (predicate) => {
-      const { done, of } = judge(predicate);
-      return done >= of;
-    }),
+    text: textFor(objective, state, reading),
     status: state.statuses.get(objective.id) ?? objective.initial,
   };
   Object.assign(view, objectiveCodes(objective));
@@ -272,21 +444,22 @@ function objectiveView(
   // half of `ObjectiveView.gloss`'s anti-reveal rule the match can break; the
   // half an *author* can break is prose, and `missions.test.ts` is what holds
   // it.
-  const gloss = glossFor(objective, state, definition.spent, (predicate) => {
-    const { done, of } = judge(predicate);
-    return done >= of;
-  });
+  const gloss = glossFor(objective, state, definition.spent, reading);
   if (gloss !== undefined) view.gloss = gloss;
-  if (view.status === ObjectiveStatus.Failed && objective.requiresAlive) {
-    view.text = objective.requiresAlive.text;
-    view.gloss = objective.requiresAlive.gloss;
-    return view;
+  if (view.status === ObjectiveStatus.Failed) {
+    const { wornOut } = objective;
+    const afloat = own.units.some(({ callsign }) => callsign === wornOut?.callsign);
+    const why = wornOut !== undefined && afloat ? wornOut : objective.requiresAlive;
+    if (why !== undefined) {
+      view.text = why.text;
+      view.gloss = why.gloss;
+      return view;
+    }
   }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
-  const via = viaFor(objective, (predicate) => {
-    const { done, of } = judge(predicate);
-    return done >= of;
-  });
+  // The place on the way, of the reading in force (types.ts, `states`), since its line names the
+  // place the chart rings.
+  const via = reading === undefined ? objective.viaMarkerId : reading.viaMarkerId;
   if (via !== undefined) view.viaMarkerId = via;
   // The walk sends the camera to wherever the question currently is, which is
   // the one marker in this format that is not a constant. An objective carries
@@ -295,8 +468,9 @@ function objectiveView(
   // field over. A mission that authors both keeps its own for the rows it
   // named and gains the row's while the walk is running.
   if (objective.predicate.kind === 'walk') {
-    const row = liveRow(definition, state);
-    if (row?.markerId !== undefined) view.markerId = row.markerId;
+    const [first, ...rest] = liveRows(definition, state).flatMap(({ markerId }) => markerId ?? []);
+    if (first !== undefined) view.markerId = first;
+    if (rest.length > 0) view.alsoMarkerIds = rest;
   }
   // A hold says when it ends — docs/ui-ux.md §10.5, #1611. The end, not the
   // time left: `rebuildView` resends on a changed JSON, and a figure moving
@@ -305,10 +479,41 @@ function objectiveView(
   if (objective.predicate.kind === 'endure' && view.status === ObjectiveStatus.Pending) {
     view.endsAtTick = (state.startedAt.get(objective.id) ?? 0) + objective.predicate.ticks;
   }
+  // A sounding being held, which moves no count until it is done (#2600).
+  if (
+    objective.predicate.kind === 'sound' &&
+    view.status === ObjectiveStatus.Pending &&
+    state.soundsAtTick !== undefined
+  ) {
+    view.endsAtTick = state.soundsAtTick;
+  }
+  // What ends first is what the clock is for: the row turning or the walk starting over, and the
+  // minute somebody has to be got off the player's own ground in (#2596).
+  const now = standing(objective, state);
+  if (now?.endsAtTick !== undefined) view.endsAtTick = now.endsAtTick;
+  // A rule that binds part of the time says when that next changes, once the mission has said
+  // that it will: to the pass it has called, and then to that pass's end (#2587).
+  if (objective.predicate.kind === 'quiet' && objective.predicate.during !== undefined) {
+    const pass = objective.predicate.during.find(({ untilTick }) => own.tick <= untilTick);
+    const binds = pass !== undefined && own.tick >= pass.fromTick;
+    if (!binds) view.standsDown = true;
+    if (pass !== undefined && own.tick >= pass.calledAtTick) {
+      view.endsAtTick = binds ? pass.untilTick : pass.fromTick;
+    }
+    // Who is keeping it, while there is anything to keep: the hull that is not is rarely the one
+    // on the screen.
+    if (pass !== undefined) {
+      const { role, ceilingSig } = objective.predicate;
+      const bound = boundBy(role, own, (named) => state.roleIds.get(named) ?? NO_IDS);
+      view.progress = quietOf(own, bound, ceilingSig);
+    }
+  }
   if (counts(objective)) {
     const progress = judge(objective.predicate);
     const short = metForGood(objective, view.status) && progress.done < progress.of;
     if (short) progress.done = progress.of;
+    // A hull waiting where a count will be read has read nothing (types.ts, `after`).
+    if (view.status === ObjectiveStatus.Pending && waits(objective, state)) progress.done = 0;
     // A depleted seam can pay a fractional last load. A short shift must
     // never show a full quota, even one fraction below the last nodule.
     if (objective.predicate.kind === 'deliver' && objective.predicate.account === 'nodules')
@@ -316,7 +521,7 @@ function objectiveView(
     // A row with readings keyed on the player's force (`states`) says how things
     // stand now, so once met it can say neither number: Standing Wave's *One
     // voice* is wrong beside `2 of 2`, and MET is wrong beside `0 of 2`.
-    if (!short || objective.states === undefined) {
+    if (!short || objective.states === undefined || objective.statesWhileOpen === true) {
       view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
     }
   }
@@ -384,10 +589,11 @@ function objectiveView(
  *
  * Reaching the gate happened, whatever the tender does next, so a live recount
  * would put `0 of 1` beside MET. A rule and a row read at the close are judged
- * afresh every pass and count what is there now.
+ * afresh every pass and count what is there now, and so is one whose count waits
+ * (types.ts, `counted`).
  */
 function metForGood(objective: MissionObjective, status: ObjectiveStatus): boolean {
-  if (status !== ObjectiveStatus.Met) return false;
+  if (status !== ObjectiveStatus.Met || objective.counted === true) return false;
   const form = formOf(objective);
   return form !== ObjectiveForm.Rule && form !== ObjectiveForm.Close;
 }
@@ -423,20 +629,31 @@ function inSeconds(progress: { done: number; of: number }): { done: number; of: 
 function textFor(
   objective: MissionObjective,
   state: MissionState,
-  holds: (predicate: MissionPredicate) => boolean
+  reading: StateReading | undefined
 ): string {
   if (objective.debtText !== undefined && state.debtS > 0) return objective.debtText;
-  // The plateau's second reading of the same rule, while the walk is stalled —
+  // The plateau's other readings of the same rule, by how the walk stands —
   // docs/mission-convocation.md §12. `debtText`'s arrangement, and checked
   // after it for the same reason it is checked at all: a mission authors at
   // most one of the two, and no mission authors both.
-  if (objective.stallText !== undefined && state.walk?.stalled === true) return objective.stallText;
+  const now = standing(objective, state);
+  if (now !== undefined) return now.reading.text;
   // The readings keyed on the player's own force (types.ts, `states`): the
   // first whose predicate holds, in authored order, judged as an objective is.
-  for (const reading of objective.states ?? []) {
-    if (holds(reading.when)) return reading.text;
-  }
-  return objective.text;
+  return reading?.text ?? objective.text;
+}
+
+type StateReading = NonNullable<MissionObjective['states']>[number];
+
+/**
+ * The `states` of a row that may speak now: none before its tick, and none that say what to do next
+ * over a row that is settled or a mission that has been read.
+ */
+function statesOf(objective: MissionObjective, state: MissionState, tick: number): StateReading[] {
+  const status = state.statuses.get(objective.id) ?? objective.initial;
+  const settled = status !== ObjectiveStatus.Pending || state.read === true;
+  if (objective.statesWhileOpen === true && settled) return [];
+  return (objective.states ?? []).filter(({ fromTick = 0 }) => tick >= fromTick);
 }
 
 /**
@@ -483,13 +700,13 @@ export function objectiveCodes(objective: MissionObjective): {
 /**
  * The gloss that goes with whichever reading is live.
  *
- * Picked in `textFor`'s order and on its conditions — the debt, then a stalled
- * walk, then the first `states` reading that holds — so a sentence explaining
- * the rule can never sit under a *different* sentence stating it, which is
- * what makes invariants row 24 true over every mission. Each alternate reading
- * authors its own gloss (`debtGloss`, `stallGloss`, a state's `gloss`), and
- * `missions.test.ts` refuses an objective that authors one without the other
- * (#1883).
+ * Picked in `textFor`'s order and on its conditions — the debt, then how the
+ * ground stands (`standing`), then the first `states` reading that holds — so a
+ * sentence explaining the rule can never sit under a *different* sentence
+ * stating it, which is what makes invariants row 24 true over every mission.
+ * Each alternate reading authors its own gloss (`debtGloss`, and inside each of
+ * `stands`, a hold's `reading` and `states`), and `missions.test.ts` refuses an
+ * objective that authors one without the other (#1883).
  *
  * The row's own reading has one more choice under it: the gloss for the hulls
  * the campaign has lost (`spentGlosses`, #2475). `spent` is fixed when the
@@ -500,33 +717,16 @@ function glossFor(
   objective: MissionObjective,
   state: MissionState,
   spent: ReadonlySet<string> | undefined,
-  holds: (predicate: MissionPredicate) => boolean
+  reading: StateReading | undefined
 ): string | undefined {
   // The same order `textFor` picks its reading in, so the two halves of a row
   // always describe one state.
   if (objective.debtText !== undefined && state.debtS > 0) return objective.debtGloss;
-  if (objective.stallText !== undefined && state.walk?.stalled === true) {
-    return objective.stallGloss;
-  }
-  for (const reading of objective.states ?? []) {
-    if (holds(reading.when)) return reading.gloss;
-  }
+  const now = standing(objective, state);
+  if (now !== undefined) return now.reading.gloss;
+  if (reading !== undefined) return reading.gloss;
   // The row's own reading is live, so the only question left is who sailed.
   return (spent && spentGloss(objective.spentGlosses, spent)) ?? objective.gloss;
-}
-
-/**
- * The place on the way, of the reading in force (types.ts, `states`). The same
- * order `glossFor` picks its line in, since the line names the place the chart rings.
- */
-function viaFor(
-  objective: MissionObjective,
-  holds: (predicate: MissionPredicate) => boolean
-): string | undefined {
-  for (const reading of objective.states ?? []) {
-    if (holds(reading.when)) return reading.viaMarkerId;
-  }
-  return objective.viaMarkerId;
 }
 
 /**
@@ -579,12 +779,45 @@ function counts(objective: MissionObjective): boolean {
   );
 }
 
-/** The row the walk is standing on, or undefined in a mission without one. */
-function liveRow(definition: MissionDefinition, state: MissionState): MissionWalkRow | undefined {
-  if (state.walk === undefined) return undefined;
-  return definition.walk?.rows[state.walk.rowIndex];
+/** The rows the walk is standing on, the first of them first. None in a mission without one. */
+function liveRows(definition: MissionDefinition, state: MissionState): MissionWalkRow[] {
+  const rows = definition.walk?.rows ?? [];
+  return (state.walk?.live ?? []).flatMap((index) => rows[index] ?? []);
 }
 
-function regionById(definition: MissionDefinition, id: string): MissionRegion | undefined {
-  return definition.regions.find((region) => region.id === id);
+/**
+ * What an open row reads instead of itself because of who stands on its ground, and when that
+ * ends: another party on ground the player may lose, or the walk anywhere but waiting
+ * (docs/ui-ux.md §10.5, #2596). Undefined is the row's own reading.
+ */
+function standing(
+  objective: MissionObjective,
+  state: MissionState
+): { reading: RowReading; endsAtTick?: number } | undefined {
+  const status = state.statuses.get(objective.id) ?? objective.initial;
+  if (status !== ObjectiveStatus.Pending) return undefined;
+  const hold = state.holding?.get(objective.id);
+  if (hold !== undefined) return hold;
+  if (objective.stands === undefined || state.walk === undefined) return undefined;
+  const { stand, endsAtTick } = state.walk;
+  if (stand === 'waiting') return undefined;
+  return { reading: objective.stands[stand], endsAtTick };
+}
+
+/** Whether a row still waits for the one it comes after (types.ts, `after`). */
+function waits({ after }: MissionObjective, state: MissionState): boolean {
+  return after !== undefined && state.statuses.get(after) !== ObjectiveStatus.Met;
+}
+
+/** A region as the mission has it now: a grant a beat has switched on is in it (`granted`). */
+export function regionById(
+  definition: MissionDefinition,
+  id: string,
+  granted?: ReadonlyMap<string, number>
+): MissionRegion | undefined {
+  const region = definition.regions.find((candidate) => candidate.id === id);
+  const pressureBonus = granted?.get(id);
+  return region === undefined || pressureBonus === undefined
+    ? region
+    : { ...region, pressureBonus };
 }
