@@ -542,8 +542,9 @@ the full figures are written beside them. Embarking is an order given to the hul
 closes on its carrier and boards with 150 m of water or less between the two hulls, and
 within 100 m of its depth. The water is measured from hull to hull, half of each one's length
 off the distance between their middles, so no pair is too long to board
-([#2498](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2498)). Disembarking is
-an order given to the carrier, which lands its whole hold in a ring around itself, at its
+([#2498](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2498)). No hull boards
+through rock: it goes round until the straight way to its carrier is water, at its own depth or
+the carrier's. Disembarking is an order given to the carrier, which lands its whole hold in a ring around itself, at its
 own depth. Where rock or the map's edge is in the way of its place on the ring, a hull takes
 the nearest free one that has water all the way, so none is landed inside a wall or past one
 ([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)). In a corner too

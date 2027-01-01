@@ -21,8 +21,8 @@
  *   its carrier — a move order re-aimed as the carrier moves, and a depth
  *   order to the carrier's depth, because a Freighter loads shallow or not at
  *   all (`HOLD.BOARD_DEPTH_M`). Within `HOLD.BOARD_RANGE_M` of it, hull to
- *   hull, and that depth, with room in the hold, it boards: `Position` off,
- *   `Carried` on.
+ *   hull, and that depth, with water between them and room in the hold, it
+ *   boards: `Position` off, `Carried` on.
  * - **Landing.** A carrier ordered to disembark lands its whole hold in a
  *   ring around itself at its own depth. What the Antiphon lands carries the
  *   Spire's grant on a clock (`LandingGrant`, HULL_EFFECTS.ANTIPHON).
@@ -102,6 +102,20 @@ export function canBoard(world: SimWorld, carrier: number, eid: number): boolean
 function fits(carrier: number, eid: number): boolean {
   const berths = statsFor(Unit.kind[eid] as UnitKind).berths;
   return Hold.used[carrier]! + berths <= Hold.berths[carrier]!;
+}
+
+/**
+ * Whether the way between two hulls is water and not rock, which the longest reach could
+ * otherwise cross: 305 m, over cells of 250 m. At either one's depth, because the pair may
+ * board up to `HOLD.BOARD_DEPTH_M` apart, and a hull held against its carrier at a corner
+ * shut at the carrier's depth alone would never get aboard.
+ */
+function waterBetween(world: SimWorld, a: number, b: number): boolean {
+  const [ax, ay, bx, by] = [Position.x[a]!, Position.y[a]!, Position.x[b]!, Position.y[b]!];
+  return (
+    world.terrain.segmentAdmits(ax, ay, bx, by, Position.depth[b]!) ||
+    world.terrain.segmentAdmits(ax, ay, bx, by, Position.depth[a]!)
+  );
 }
 
 /** Drop a pending embark order, if there is one. Every other order does this. */
@@ -285,7 +299,11 @@ export function carryingSystem(world: SimWorld, boarded: number[]): void {
     const dz = cd - Position.depth[eid]!;
     // On top of the distance separation holds the pair at, or a long pair never gets there (#2498).
     const reachM = apart(carrier, eid) + HOLD.BOARD_RANGE_M;
-    if (dx * dx + dy * dy <= reachM * reachM && Math.abs(dz) <= HOLD.BOARD_DEPTH_M) {
+    if (
+      dx * dx + dy * dy <= reachM * reachM &&
+      Math.abs(dz) <= HOLD.BOARD_DEPTH_M &&
+      waterBetween(world, eid, carrier)
+    ) {
       if (fits(carrier, eid)) {
         board(world, carrier, eid);
         boarded.push(eid);

@@ -46,6 +46,12 @@ import { eidOfLocalId } from './world.ts';
  * each pair below 4, where it had been appended, which read as the numbers
  * having gone backwards. They did not; they were shared.
  *
+ * 36: a hull boards its transport by the water between the two hulls, and never through
+ * rock (#2498, docs/units.md "The transports"). It was by the distance between their
+ * middles, so a v35 recording with a boarding in it diverges there. Hulls under way also
+ * steer round each other rather than pushing (#2546), which went in without a bump. The
+ * file layout is unchanged.
+ *
  * 35: the Kelp Labyrinth is another ground, and spacing on volumetric ground has
  * changed (#2368, #2370). Its walls, terraces and arches are floors and roofs, and
  * hulls there hold clear of each other and of a work in depth; on the crater a work
@@ -341,7 +347,7 @@ import { eidOfLocalId } from './world.ts';
  * map would produce a divergence report about determinism when the real fault
  * was the replay's own age.
  */
-export const REPLAY_FORMAT_VERSION = 35;
+export const REPLAY_FORMAT_VERSION = 36;
 
 /** `unit`, `node` and `structure` are match-local ids — see the note above. */
 export type ReplayCommand =

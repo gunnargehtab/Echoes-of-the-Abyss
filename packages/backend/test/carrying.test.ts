@@ -197,6 +197,26 @@ describe('the hold — boarding and landing', () => {
     }
   });
 
+  it('boards no hull through a wall, and boards it once it is round (#2498)', () => {
+    // Either side of one closed cell, and nearer each other than this pair's reach.
+    const match = new Match(mapById('ventfront-divide'), { fauna: false, seed: 501 });
+    match.addPlayer(0, Faction.Bathyarch);
+    const { terrain } = match.world;
+    const [cx, cy, depth] = [2780, 2875, 600];
+    const freighter = hull(match, Faction.Bathyarch, UnitKind.Freighter, cx, cy, depth);
+    const bulwark = hull(match, Faction.Bathyarch, UnitKind.Bulwark, 2480, cy, depth);
+    const reachM =
+      unitRadiusM(UnitKind.Freighter) + unitRadiusM(UnitKind.Bulwark) + HOLD.BOARD_RANGE_M;
+    assert.ok(cx - 2480 < reachM, 'the premise: in reach');
+    assert.ok(!terrain.segmentAdmits(2480, cy, cx, cy, depth), 'the premise: a wall between');
+
+    match.orderEmbark(0, bulwark, freighter);
+    advance(match, 1);
+    assert.ok(!hasComponent(match.world, Carried, bulwark), 'not through the wall');
+    advance(match, 60);
+    assert.ok(hasComponent(match.world, Carried, bulwark), 'aboard, the long way round');
+  });
+
   it('lands the whole hold in a ring around the carrier, at the carrier’s depth, with no orders', () => {
     const match = water(Faction.Bathyarch);
     const freighter = hull(match, Faction.Bathyarch, UnitKind.Freighter, 6000, 6000, 600);
