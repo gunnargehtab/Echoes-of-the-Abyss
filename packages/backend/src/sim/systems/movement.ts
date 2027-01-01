@@ -529,8 +529,9 @@ function goRoundWorks(
   }
   if (way === 'there') {
     if (!ends || mayPass(world, eid, plan)) return;
-    // Who lies on its place may be about to leave: it presses on, and looks again a second later.
-    plan.ends = looked;
+    // Who lies on its place may be about to leave, so it stays there and looks again in a second.
+    if (looked) plan.ends = true;
+    else detour.push(px, py);
     plan.endsBeside = true;
     return;
   }

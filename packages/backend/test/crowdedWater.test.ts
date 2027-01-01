@@ -757,6 +757,30 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     });
   }
 
+  it('and stays where it is in the meantime: pressing on, it got in between them and pushed one', () => {
+    // A fleet of five to the edge of a shelf, where three lie, past a Refinery.
+    const match = water((terrain) => terrain.fillGround(0, 0, 4500, 9000, { floorM: 700 }));
+    work(match, OWN, StructureKind.Refinery, [4090, 4705]);
+    const lay = [
+      [UnitKind.Bulwark, 4354, 4296, 670],
+      [UnitKind.Bulwark, 4659, 4391, 1770],
+      [UnitKind.LightScout, 4420, 4401, 670],
+    ] as const;
+    const lie = lay.map(([kind, x, y, depth]) => hull(match, OWN, [kind, x, y], depth));
+    const from = [
+      [4006, 4965],
+      [4198, 5064],
+      [3988, 5233],
+      [3806, 5182],
+      [4337, 4808],
+    ] as const;
+    const fleet = from.map((at) => hull(match, OWN, [UnitKind.Bulwark, ...at], 670));
+    match.orderMoves(0, fleet, 4422, 4288, false, 700);
+    assert.ok(untilEnded(match, fleet, 200) < 200, 'still under way after 200 s');
+    const movedM = Math.max(...lie.map((eid, i) => offM(eid, [lay[i]![1], lay[i]![2]])));
+    assert.ok(movedM < 2, `one was moved ${movedM.toFixed(0)} m`);
+  });
+
   it('and right beside it, where the place is free but for some metres', () => {
     for (const to of [
       [3060, 3105],
