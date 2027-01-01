@@ -17,7 +17,15 @@
  * which is not a thing that can be done with either.
  */
 
-import { HAZARDS, HazardPhase, statsFor, type HazardState, type OwnUnit } from '@echoes/shared';
+import {
+  HAZARDS,
+  HazardPhase,
+  SIM,
+  statsFor,
+  type HazardState,
+  type OwnUnit,
+} from '@echoes/shared';
+import { STIR_NEWS_S } from '../audio/eruption.ts';
 
 /** The vent or the storm on a hull of the player's: the one to be heard, of several. */
 export interface VentUnder {
@@ -60,14 +68,18 @@ interface Watched {
   /** Hulls a row has named since the vent last slept: over it, and caught in it. */
   warned: Set<number>;
   caught: Set<number>;
-  /** The reading that last had news of it: of two storms, the later is heard. */
+  /** The reading that last had news of it, plus a vent's `first`. The latest is heard. */
   saidOn: number;
 }
 
-/** Which of two vents under two hulls is the one to be heard: going off, then going off soonest. */
-function urgency({ phase, remainingS }: HazardState): number {
-  if (phase === HazardPhase.Active) return Infinity;
-  return phase === HazardPhase.Warning ? 1000 - remainingS : 0;
+/**
+ * Which of two vents told of on one reading is heard, as a part of a reading: one already
+ * going off, then the one going off soonest. Less than one, so later news is always later,
+ * and kept with the reading, so the choice holds for as long as there is no more of it.
+ */
+function first({ phase, remainingS }: HazardState): number {
+  if (phase === HazardPhase.Active) return 0.9;
+  return phase === HazardPhase.Warning ? 1 / (2 + remainingS) : 0.01;
 }
 
 /** What a row says of a hull in the ring: the seconds it has, or what it is in. */
@@ -90,8 +102,8 @@ export class VentWatch {
   /** Read one snapshot. */
   read(hazards: readonly HazardState[], units: readonly OwnUnit[]): VentReport {
     const report: VentReport = { bursts: [], rows: [] };
-    let loudest = -1;
-    let lastSaid = -1;
+    let ventSaid = -Infinity;
+    let stormSaid = -1;
     this.readings++;
     for (const vent of hazards) {
       const storm = vent.kind === 'resonance-storm';
@@ -140,23 +152,30 @@ export class VentWatch {
       const news = unnamed.length > 0 && (goesOff || unnamed.length === over.length);
       if (news) {
         for (const unit of over) told.add(unit.id);
-        watched.saidOn = this.readings;
+        // A vent that goes off has its burst, so the breath is for another told of with it.
+        watched.saidOn = this.readings + (storm || goesOff ? 0 : first(vent));
         report.rows.push({ x, y, hulls: over, what: said(vent) });
       }
 
       if (over.length === 0) continue;
       const under = { phase, progress: vent.progress, x, y, news };
+      // The one last said, so that every row has its breath. Half a minute of a storm would
+      // hide another's whole warning, and a hull may sail over the later of two vents.
       if (storm) {
-        // The one last said, so that every row has its breath: a storm has no burst to be the
-        // news of its setting in, and half a minute of one would hide another's whole warning.
-        if (watched.saidOn <= lastSaid) continue;
-        lastSaid = watched.saidOn;
+        if (watched.saidOn <= stormSaid) continue;
+        stormSaid = watched.saidOn;
         report.storm = under;
-      } else if (urgency(vent) > loudest) {
-        loudest = urgency(vent);
-        // The burst is the news of a vent that goes off under a hull already warned.
-        report.under = { ...under, news: news && !goesOff };
+        continue;
       }
+      // But one subsiding comes after any that is not, once its breath is over: the stir goes
+      // to nothing with it, and that is the all-clear, which the other has not given.
+      const sinceS = (this.readings - Math.floor(watched.saidOn)) / SIM.ECHO_HZ;
+      const spent = phase === HazardPhase.Decay && sinceS >= STIR_NEWS_S;
+      const turn = spent ? watched.saidOn - this.readings : watched.saidOn;
+      if (turn <= ventSaid) continue;
+      ventSaid = turn;
+      // The burst is the news of a vent that goes off. A storm has none, and breathes.
+      report.under = { ...under, news: news && !goesOff };
     }
     return report;
   }
