@@ -641,6 +641,7 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
 - An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls with a gun for `ENGAGE`, the hulls that would drop one for `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull with a gun and no grown magazine, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a shot or a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
 - **The dive a player gives most has no key**: a right click on the ground below a silent hull. So the hint bar carries the warning. While the pointer is on water the click would take a silent hull in hand down to, the line opens `RMB here is a dive: breaks silent running`, ahead of what it says otherwise (#2573). An armed `ENGAGE` says it in its own prompt, `a dive here: breaks silent running`, since its click is a move as well. The hint reads the click as the press does. A harvest, an attack, and ground the hull is not rated for dive nobody, and so say nothing, unless the way to that ground is deeper and within the rating. One dive it cannot foresee: where no level way leads to shallower ground, the route itself may go down under a roof ([systems-depth.md](systems-depth.md) §2), and the client plans no routes. It used to say `RMB move`, and [Exposure](mission-exposure.md)'s survey went from SIG 5 to 72 on it.
 - **`SILENT` and `DRIVE OFF` read the whole selection.** The key is on when every selected hull is. While only some are it counts them, `2 of 3 silent`, and a press brings in the rest. Both read the first hull alone until #2573: a squad with one loud hull in it said `ON`, and a press took the silence off the others.
+- **Both stop a load, and say so before the press** (#2587). While a selected hull is working a mission's load (§10.5), `SILENT` and `DRIVE OFF` carry `stops the load` as their second line, in the asks ink. [Tend](mission-tend.md) is the mission the button was saved for, and its price there is the work: nothing on the key, the card or the row said the load had stopped.
 - **In [Item Nine](mission-item-nine.md) the ping is the choice** (#2585). Until it is made, `PING`
   carries `reads Item Nine` in place of its range, and the hint says what it reads it into. Nothing
   else on the screen said that one press of `P` ends the mission's only question.
@@ -1513,6 +1514,14 @@ something new, and a log role would re-announce the whole panel every time a cou
   how Sorrowgate's silence order read *met* twenty-one seconds in, and how thirteen missions
   greeted a spent classification budget with the colour of a success. The server sends the
   kind as a code (`ObjectiveForm`) read off the literal's own shape, and the shell words it.
+- **A rule can bind part of the time, and is broken only then** (#2587).
+  [Tend](mission-tend.md)'s stillness binds while the sweep is on the lane. Outside those spans it
+  reads `KEPT` while it is met and `OPEN` while it is not, and it counts the hulls that are keeping
+  it: `OPEN 4 of 5`, with the fifth forgotten on the far side of the map. From the tick the mission calls the next
+  span, a clock beside the word counts down to it, and once it binds, to its end. A span nobody has
+  called has no clock. Where the rule is for the sake of somebody else's hearing, nothing before the
+  close says whether they heard: after the last span the row is `OPEN`, and the card reads it
+  `KEPT` or `BROKEN` off what they did.
 - **The result card lists the rows the panel last showed.** Each row stands as it did on the
   tick that decided the mission: the same reading, status word and counter. So Item Nine's
   choice reads `RECORD` with its seconds whichever way the chair went, `0 of 2 s` or
@@ -1599,6 +1608,17 @@ something new, and a log role would re-announce the whole panel every time a cou
   lift's live work reading. Its clock is time left to load, not time left to deliver.
   The header calls out that SIG 65 is not a limit: a working lift exceeds it.
   [Tolerance](mission-tolerance.md)'s pour does the same, in words of its own (#2576).
+- **A load says where it stands** (#2587). A mission's load is work a hull does by being somewhere,
+  so nothing moved on the screen while it ran. Three tenders stood ninety seconds in
+  [Tend](mission-tend.md)'s Gardens under `0 of 3`, and one in Silent Running stood there for
+  nothing. From the moment one of a row's loads is begun, the row's gloss gives way to where each
+  of them stands, hull by hull: *Loading at the Gardens: Tender One until T+02:06, Tender Two
+  loaded, Tender Three stopped by Silent Running.* A row with one load carries its clock as well.
+  The times are stamps and not countdowns, because the panel is read aloud. The hull's card counts
+  down (§12.5), and the hint says what starts the load, what keeps it going and where to take it.
+  The places are their markers' names, and the two verbs are the mission's own where it authors
+  them: Tend's watch is `MOVING THE JELLIES`. Every mission with loads has this, but for the two in
+  the bullet above, which keep their own words.
 - **A gloss is one sentence, and the panel fits without one being cut.** §2's no-scroll rule
   binds here hardest, because this panel is the one that grows: a mission reveals objectives
   as it runs, a silence order adds a debt row, and every locked ability adds another. A gloss
@@ -2192,7 +2212,7 @@ warn, in amber, or threaten, in threat red:
 | Landed below its rating | `LANDED — +1 PR for 8 s` |
 | A tender | `HOLD 2/4 — empty`, or what is aboard |
 | A struck dredge | `DREDGE STRUCK` |
-| A mission's lift | where its work stands, in that mission's words: `LOADING — see Orders for time` in [Asset Recovery](mission-asset-recovery.md), `POURING — see Orders for time`, `PAUSED — 45 s left to pour`, `ABOARD — one casting, one aperture` and `SET — nothing left to carry` in [Tolerance](mission-tolerance.md) |
+| A mission's load | where its work stands (§10.5): `LOADING — 74 s to go`, `STOPPED — Silent Running stops a load, 74 s left` or `STOPPED — its drive is off, 74 s left` in amber, `PAUSED — 74 s left at the Gardens`, then `LOADED — for the Holdfast`. Two missions have words of their own: `LOADING — see Orders for time` in [Asset Recovery](mission-asset-recovery.md), `POURING — see Orders for time`, `PAUSED — 45 s left to pour`, `ABOARD — one casting, one aperture` and `SET — nothing left to carry` in [Tolerance](mission-tolerance.md) |
 | A hull over the floor, a Harvester aside | `FOLLOWING FLOOR` |
 | A Harvester, on a map with a field to work | `THROTTLE STANDARD — cargo 40 crystal` |
 | Otherwise | `SILENT RUNNING` or `SYSTEMS LIVE`, then what the player's own noise does to their hearing, as the strip's mix word says it (§3): `open · the world got louder` or `masking · your noise covers theirs`, or nothing |

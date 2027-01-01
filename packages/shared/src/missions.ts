@@ -14,7 +14,7 @@
  */
 
 import { DRIFT, SIM } from './constants.js';
-import { Faction } from './types.js';
+import { Faction, type UnitKind } from './types.js';
 
 /**
  * Campaign keys, from the campaign titles rather than the faction names —
@@ -2332,6 +2332,33 @@ export interface WatchView {
   phase: 'held' | 'ready' | 'berthed' | 'lost';
 }
 
+/**
+ * A load a mission gives one of the player's own hulls, and where it stands — docs/ui-ux.md
+ * §10.5, "A load says where it stands" (#2587). Own-force state: a lift is authored on a hull
+ * of the player's, and every word here is about that hull and the work it is doing.
+ */
+export interface LoadView {
+  unitId: number;
+  /** What a hull with no name of its own goes by. */
+  kind: UnitKind;
+  callsign?: string;
+  /** The open row that counts it, where one does. */
+  objectiveId?: string;
+  /** What the hull is doing while it runs, and what it is once done: *Loading*, *Loaded*. */
+  doing: string;
+  done: string;
+  /** Where it runs and where it is wanted, by the names of the row's own markers there. */
+  at?: string;
+  to?: string;
+  phase: 'waiting' | 'working' | 'stopped' | 'away' | 'aboard';
+  /** What has stopped it, while it is `stopped`. */
+  by?: 'silent' | 'drive';
+  /** When it will be done, while it runs: an end, for `ObjectiveView.endsAtTick`'s reason. */
+  endsAtTick?: number;
+  /** Seconds of work still to do, while it does not. */
+  leftS?: number;
+}
+
 export interface ObjectiveView {
   watches?: WatchView[];
   /** A named load on one of the player's own hulls, never its mineral cargo. */
@@ -2391,6 +2418,11 @@ export interface ObjectiveView {
   /** Critical or optional; absent is required. See `ObjectiveWeight`. */
   weight?: ObjectiveWeight;
   /**
+   * A rule that does not bind at this tick, so a hull over it has broken nothing:
+   * docs/ui-ux.md §10.5, "A rule can bind part of the time" (#2587).
+   */
+  standsDown?: true;
+  /**
    * INVARIANT: `done` and `of` are computed exclusively from the observer's own
    * resolved snapshot. A counter over anything else is a maphack in a numeral —
    * "three of five hostiles remaining" is enemy state written as arithmetic —
@@ -2399,8 +2431,9 @@ export interface ObjectiveView {
   progress?: { done: number; of: number };
   /**
    * The tick an open hold ends on, for the countdown beside its reading
-   * (docs/ui-ux.md §10.5, #1611). Only on a running cut or an `endure` objective still
-   * pending; a met row has nothing left to count.
+   * (docs/ui-ux.md §10.5, #1611). Only on a running cut, an `endure` objective still
+   * pending, or a rule that binds part of the time, where it is the next change: when the
+   * rule begins to bind, or when it lets go (#2587). A met task has nothing left to count.
    *
    * The end rather than the time left, because the runtime resends the view
    * only when its JSON changes (`rebuildView`): a figure that moved every
@@ -2504,6 +2537,11 @@ export interface MissionView {
    * which is every mission but one.
    */
   struck?: readonly number[];
+  /**
+   * The mission's loads on the player's own hulls: each one that is begun or aboard, and each
+   * still to begin that an open row names. Absent while there is none to speak of.
+   */
+  loads?: readonly LoadView[];
   /** docs/campaign.md §10 metadata, labelled as a budget and never as a ceiling (ui-ux.md §10.5). */
   sigBudget: number;
   /** Seconds of silence-debt owed. 0 while compliant (docs/mission-sorrowgate.md §4). */

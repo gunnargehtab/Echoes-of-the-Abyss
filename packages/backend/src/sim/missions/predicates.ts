@@ -36,12 +36,21 @@ export interface Progress {
  */
 export type RoleIds = (role: MissionRole) => ReadonlySet<number>;
 
+/** The hulls a `quiet` rule binds: a role's, or with none named every hull the player has. */
+export function boundBy(
+  role: MissionRole | undefined,
+  own: EchoSnapshot,
+  roleIds: RoleIds
+): ReadonlySet<number> {
+  return role === undefined ? new Set(own.units.map(({ id }) => id)) : roleIds(role);
+}
+
 export type RegionById = (id: string) => MissionRegion | undefined;
 
 /**
  * The player's own hulls currently carrying a completed lift, by id exactly as
- * `own.units` reports it — all of them for no argument, one named load's
- * carrier for a lift id. A function like `RoleIds`, for its reason: the caller
+ * `own.units` reports it — all of them for no argument, the carriers of the
+ * loads named for a lift id or several. A function like `RoleIds`, for its reason: the caller
  * cannot hand this file a table it has not filtered by owner. Own-force
  * information and nothing else: a lift is assigned to a player-party hull by
  * the literal (`missions.test.ts` holds it to that), so no set this returns
@@ -52,7 +61,7 @@ export type RegionById = (id: string) => MissionRegion | undefined;
  * gift reached the landing" is a fact about *that* load, not about the hull
  * being loaded at all (docs/mission-tend.md §5).
  */
-export type LoadedIds = (lift?: string) => ReadonlySet<number>;
+export type LoadedIds = (lift?: string | readonly string[]) => ReadonlySet<number>;
 
 /**
  * Sim ticks the observer's own force has spent resolved at a given tier *or
@@ -102,7 +111,7 @@ export function progressOf(
       const loaded =
         predicate.loaded === undefined
           ? undefined
-          : loadedIds(typeof predicate.loaded === 'string' ? predicate.loaded : undefined);
+          : loadedIds(predicate.loaded === true ? undefined : predicate.loaded);
       const inside = own.units.filter(
         (u) =>
           ids.has(u.id) &&
@@ -129,9 +138,10 @@ export function progressOf(
       // grant it (docs/mission-sorrowgate.md §4). Reading it would have the
       // court telling a faultless flight it was shoving, and then telling it
       // it had complied at the moment the colossus destroyed the array.
-      const ids = roleIds(predicate.role);
-      const peak = peakSigOf(own, ids);
-      return { done: peak <= predicate.ceilingSig ? 1 : 0, of: 1 };
+      const peak = peakSigOf(own, boundBy(predicate.role, own, roleIds));
+      // Past its last pass the row claims nothing: the close reads it (types.ts, `during`).
+      const over = predicate.during !== undefined && own.tick > predicate.during.at(-1)!.untilTick;
+      return { done: !over && peak <= predicate.ceilingSig ? 1 : 0, of: 1 };
     }
     case 'attend':
       // A count of the observer's own resolutions, handed in as a number for
@@ -264,6 +274,12 @@ export function peakSigOf(own: EchoSnapshot, ids: ReadonlySet<number>): number {
     if (ids.has(unit.id) && unit.sig > peak) peak = unit.sig;
   }
   return peak;
+}
+
+/** How many of a set of the player's own hulls are at or under a ceiling, out of those in it. */
+export function quietOf(own: EchoSnapshot, ids: ReadonlySet<number>, ceilingSig: number): Progress {
+  const bound = own.units.filter(({ id }) => ids.has(id));
+  return { done: bound.filter(({ sig }) => sig <= ceilingSig).length, of: bound.length };
 }
 
 /**

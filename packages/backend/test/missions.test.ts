@@ -67,6 +67,7 @@ import { dueConditionalBeats } from '../src/sim/missions/conditional.ts';
 import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
+import { Position } from '../src/sim/components.ts';
 import type {
   MissionConditionalBeat,
   MissionDefinition,
@@ -1196,6 +1197,45 @@ describe('the objectives', () => {
     assert.ok(named > 0, 'the control: some mission names a place by its sound');
   });
 
+  it('says where every load stands, on the hull that works it (#2587)', () => {
+    // A load is work a hull does by being somewhere, so nothing on the screen moves while it
+    // runs. Each carrier is set down where its load is and the view asked about it: in `loads`,
+    // or on the row's own `lift` in the two missions that have words of their own for it.
+    for (const mission of MISSIONS) {
+      const seats = mission.parties.find((party) => party.slot === mission.playerSlot)!.units;
+      for (const lift of mission.lifts ?? []) {
+        const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 3 });
+        const seat = seats.find((unit) => unit.tag === lift.tag)!;
+        const region = mission.regions.find(({ id }) => id === lift.region)!;
+        const fromSeat = (u: { x: number; y: number }): number =>
+          Math.hypot(u.x - seat.x, u.y - seat.y);
+        let carrier = 0;
+        for (let tick = 0; tick < SIM.TICK_HZ; tick++) {
+          const own = match.update(1000 / SIM.TICK_HZ)?.get(mission.playerSlot);
+          carrier ||= [...(own?.units ?? [])].sort((a, b) => fromSeat(a) - fromSeat(b))[0]?.id ?? 0;
+          if (carrier === 0) continue;
+          Position.x[carrier] = region.x + region.widthM / 2;
+          Position.y[carrier] = region.y + region.heightM / 2;
+        }
+        const view = match.missionView!;
+        const row = view.objectives.find((objective) => objective.lift?.callsign === seat.callsign);
+        const load = view.loads?.find(
+          ({ unitId, doing, done }) =>
+            unitId === carrier &&
+            doing === (lift.doing ?? 'Loading') &&
+            done === (lift.done ?? 'Loaded')
+        );
+        const phase = (seat.callsign === undefined ? undefined : row?.lift?.phase) ?? load?.phase;
+        assert.ok(
+          lift.cutTicks === 0
+            ? phase === 'aboard' || phase === 'loaded'
+            : phase === 'working' || phase === 'cutting',
+          `${mission.id}: ${lift.id} says ${phase ?? 'nothing'}`
+        );
+      }
+    }
+  });
+
   it('calls a sound by name only where it is the player’s own navy’s, and no marker’s (#2585)', () => {
     // The same wall as the rule above: naming another navy's sound would say whose it is, which
     // its tier does not. And a sound that is a place's voice has its name from the marker.
@@ -1417,15 +1457,10 @@ describe('the objectives', () => {
             `${mission.id}: ${where} names region "${predicate.region}"`
           );
         }
-        if (
-          predicate.kind === 'extract' ||
-          predicate.kind === 'survive' ||
-          predicate.kind === 'quiet'
-        ) {
-          assert.ok(
-            roles.has(predicate.role),
-            `${mission.id}: ${where} names role "${predicate.role}"`
-          );
+        // A `quiet` with no role binds every hull the player has (types.ts).
+        const role = 'role' in predicate ? predicate.role : undefined;
+        if (role !== undefined) {
+          assert.ok(roles.has(role), `${mission.id}: ${where} names role "${role}"`);
         }
       };
       for (const objective of mission.objectives) {
@@ -1668,7 +1703,7 @@ describe('the objectives', () => {
       const named = new Set<string>();
       for (const objective of mission.objectives) {
         const predicate = objective.predicate;
-        if ('role' in predicate) named.add(predicate.role);
+        if ('role' in predicate && predicate.role !== undefined) named.add(predicate.role);
       }
       if (mission.silenceRole !== undefined) named.add(mission.silenceRole);
       for (const role of named) {
@@ -2154,7 +2189,8 @@ describe('the words a player reads', () => {
     // - every one is the document's own sentence, from §12's *Plain lines in the
     //   panel* table, so the doc stays canonical (CLAUDE.md, "docs came first");
     // - a rule with no counter says its number: a silence order names `SIG n`,
-    //   and a hold says when it ends, because neither row prints a figure;
+    //   and a hold says when it ends, because neither row prints a figure. One
+    //   that binds part of the time counts the hulls keeping it (#2587);
     // - it fits the panel's row: one short line, not a paragraph.
     const MAX_GLOSS = 160;
     for (const mission of MISSIONS) {
@@ -2173,7 +2209,7 @@ describe('the words a player reads', () => {
           assert.ok(doc.includes(gloss), `${where}: "${gloss}" is not in ${mission.doc}`);
           assert.ok(gloss.length <= MAX_GLOSS, `${where}: a ${gloss.length}-character gloss`);
         }
-        if (objective.predicate.kind === 'quiet') {
+        if (objective.predicate.kind === 'quiet' && objective.predicate.during === undefined) {
           const sig = `SIG ${objective.predicate.ceilingSig}`;
           assert.ok(objective.gloss.includes(sig), `${where}: a silence row's gloss names ${sig}`);
         }
@@ -2855,8 +2891,9 @@ describe('a beat fired by a condition, as docs/mission-aptitude.md §13 asks for
             `${mission.id}: a condition on region "${when.region}"`
           );
         }
-        if (when.kind === 'extract' || when.kind === 'survive' || when.kind === 'quiet') {
-          assert.ok(roles.has(when.role), `${mission.id}: a condition on role "${when.role}"`);
+        const role = 'role' in when ? when.role : undefined;
+        if (role !== undefined) {
+          assert.ok(roles.has(role), `${mission.id}: a condition on role "${role}"`);
         }
       }
     }

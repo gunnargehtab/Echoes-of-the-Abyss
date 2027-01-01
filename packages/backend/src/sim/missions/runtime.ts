@@ -70,6 +70,7 @@ import {
   Owner,
   Position,
   Pressure,
+  SilentRunning,
   StaticEmitter,
   Structure,
   Unit,
@@ -88,7 +89,14 @@ import {
 import { postureStopsWork } from '../systems/work.ts';
 import { accrueSounding, soundingAnswers, soundingHolds } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
-import { objectiveViews, projectMissionView, type MissionState, type TonePlace } from './view.ts';
+import {
+  carriersOf,
+  objectiveViews,
+  projectMissionView,
+  type LoadStands,
+  type MissionState,
+  type TonePlace,
+} from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
@@ -120,9 +128,6 @@ export type HeardTier = (eid: number) => ResolutionTier;
 
 /** Simulation ticks between Echo passes — the cadence this runtime runs at. */
 const ECHO_TICK_INTERVAL = Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
-
-/** A named load nobody is carrying — shared so `loadedFor` allocates nothing for it. */
-const NO_CARRIER: ReadonlySet<number> = new Set();
 
 /** Seconds of simulation time one mission tick covers. */
 const TICK_DT_S = ECHO_TICK_INTERVAL / SIM.TICK_HZ;
@@ -443,6 +448,8 @@ export class MissionRuntime {
   private readonly loadedIds = new Set<number>();
   /** The same, keyed by lift id, for predicates that name their load. */
   private readonly loadedByLift = new Map<string, number>();
+  /** Where each lift stands on this pass, for the player it belongs to (`LoadStands`). */
+  private readonly loadStands = new Map<string, LoadStands>();
   private readonly statuses = new Map<string, ObjectiveStatus>();
   private readonly startedAt = new Map<string, number>();
   private readonly commitments: Commitment[] = [];
@@ -1622,16 +1629,20 @@ export class MissionRuntime {
     world.liftCutSig.clear();
     this.loadedIds.clear();
     this.loadedByLift.clear();
+    this.loadStands.clear();
     for (const lift of this.definition.lifts ?? []) {
       const eid = this.eidOf(world, lift.tag);
       if (this.loadedLifts.has(lift.id)) {
         if (eid !== 0) {
           this.loadedIds.add(eid);
           this.loadedByLift.set(lift.id, eid);
+          this.loadStands.set(lift.id, { unitId: eid, phase: 'aboard' });
         }
         continue;
       }
       if (eid === 0) continue;
+      const begun = this.liftProgress.has(lift.id);
+      this.loadStands.set(lift.id, { unitId: eid, phase: begun ? 'away' : 'waiting' });
       const region = this.definition.regions.find((candidate) => candidate.id === lift.region);
       if (region === undefined) continue;
       if (!inWater(world, eid) || !inRegion(region, Position.x[eid]!, Position.y[eid]!)) continue;
@@ -1640,6 +1651,7 @@ export class MissionRuntime {
         this.loadedLifts.add(lift.id);
         this.loadedIds.add(eid);
         this.loadedByLift.set(lift.id, eid);
+        this.loadStands.set(lift.id, { unitId: eid, phase: 'aboard' });
         continue;
       }
       // Silence stops the work — docs/systems-echo.md §6's cannot-work price,
@@ -1648,8 +1660,13 @@ export class MissionRuntime {
       // carrier in either neither accrues cut nor holds the authored floor, or
       // the stillness could not stop the work and going quiet would cost
       // nothing — the trade the button *is*.
-      if (postureStopsWork(world, eid)) continue;
+      if (postureStopsWork(world, eid)) {
+        const by = SilentRunning.active[eid] === 1 ? 'silent' : 'drive';
+        this.loadStands.set(lift.id, { unitId: eid, phase: 'stopped', by });
+        continue;
+      }
       this.liftProgress.set(lift.id, { ticks: worked + ECHO_TICK_INTERVAL, lastTick: world.tick });
+      this.loadStands.set(lift.id, { unitId: eid, phase: 'working' });
       world.liftCutSig.set(eid, lift.cutSig);
     }
   }
@@ -2466,7 +2483,9 @@ export class MissionRuntime {
 
   /** The outcome's own reading, with the number said after it where the mission asks for one. */
   private closeReading(outcome: MissionOutcome): string {
-    const { epilogue, headcount } = this.definition;
+    const { headcount, sweep } = this.definition;
+    // A day the sweep heard is not read out as one it did not (types.ts, `filedEpilogue`).
+    const epilogue = { ...this.definition.epilogue, ...(this.filed ? sweep?.filedEpilogue : {}) };
     const { hulls, people } = this.heads;
     if (headcount === undefined || hulls === 0) return epilogue[outcome];
     const { exactly } = headcount;
@@ -2607,6 +2626,10 @@ export class MissionRuntime {
   private resolve(own: EchoSnapshot): void {
     if (this.resolution !== null) return;
     const { sweep } = this.definition;
+    if (sweep?.rowId !== undefined) {
+      const heard = this.filed ? ObjectiveStatus.Pending : ObjectiveStatus.Met;
+      this.statuses.set(sweep.rowId, heard);
+    }
     // The panel's own rows, off the snapshot this pass's view is built from, so a
     // last-pass arrival is in them: the previous view can be one delivery behind.
     // The close wrote rows of its own until #2474, with no kind and no counter on
@@ -2723,10 +2746,8 @@ export class MissionRuntime {
   }
 
   /** All loaded carriers, or the one carrying a named lift — see `LoadedIds`. */
-  private loadedFor(lift?: string): ReadonlySet<number> {
-    if (lift === undefined) return this.loadedIds;
-    const carrier = this.loadedByLift.get(lift);
-    return carrier === undefined ? NO_CARRIER : new Set([carrier]);
+  private loadedFor(lift?: string | readonly string[]): ReadonlySet<number> {
+    return carriersOf(this.loadedIds, this.loadedByLift, lift);
   }
 
   private state(): MissionState {
@@ -2737,6 +2758,7 @@ export class MissionRuntime {
       loadedIds: this.loadedIds,
       loadedByLift: this.loadedByLift,
       liftProgress: this.liftProgress,
+      loadStands: this.loadStands,
       attended: this.attendedTags.size,
       exposedByTier: this.exposedByTier,
       sounded: this.soundedIds.size,

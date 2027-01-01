@@ -143,6 +143,7 @@ import {
   type EscortEars,
   type MissionAbility,
   type MissionMarker,
+  type LoadView,
   type MissionView,
   type MovementHold,
   type OwnOrdnance,
@@ -258,6 +259,7 @@ import {
 import { cardTitleParts } from './cardTitle.ts';
 import { castingCard, castingFate, castingHint, type CastingFate } from './casting.ts';
 import { convoyHint, heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
+import { foremostLoad, loadCard, loadHint } from './loads.ts';
 import { liftCard, liftHint } from './recovery.ts';
 import { shiftHint, watchLine } from './shiftWatch.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
@@ -2975,6 +2977,8 @@ export class EchoRenderer {
   private atUnderworks = false;
   private castingFate: CastingFate = 'carried';
   private liftRows: MissionView['objectives'] = [];
+  /** The mission's other loads on the player's hulls, off the same view (`loads.ts`, #2587). */
+  private missionLoads: readonly LoadView[] = [];
   private watches: readonly WatchView[] = [];
   /** The tenders among them the hold keeps for want of an escort: the ring that asks, the mark on the hull. */
   private missionEarsAsking: ReadonlySet<number> = new Set();
@@ -5509,11 +5513,15 @@ export class EchoRenderer {
       // The Glider alone keeps way on with its drive cut (docs/units.md).
       const glides = first !== undefined && statsFor(first.kind).glideSpeedFraction !== undefined;
       const slower = Math.round((1 - silentSpeedMultiplierFor(this.faction)) * 100);
+      // Both postures stop a mission's load (docs/systems-echo.md §6), and the
+      // work is the price of the silence: said on the key that spends it (#2587).
+      const stopsLoad = units.some((unit) => this.atWork(unit)) ? { warn: 'stops the load' } : {};
       buttons.push({
         label: 'SILENT',
         bound: 'silentRunning',
         enabled: units.length > 0,
         ...postureOf(silent.length, units.length, this.silentWord(), 'silent'),
+        ...stopsLoad,
         does: 'quiet, slower',
         hover: `SILENT: quieter, and ${slower}% slower  \u00b7  a ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
         action: () => this.commandToggleSilent(),
@@ -5535,6 +5543,7 @@ export class EchoRenderer {
           `ON \u2014 ${glides ? 'gliding' : 'stopped'}`,
           'off'
         ),
+        ...stopsLoad,
         does: 'cut the drive',
         hover: glides
           ? 'DRIVE OFF: cut the drive  \u00b7  it glides on at a third of its speed  \u00b7  quieter than silent running'
@@ -8253,6 +8262,7 @@ export class EchoRenderer {
     this.castingFate = this.atUnderworks ? castingFate(view.objectives) : 'carried';
     // A cut can stop or finish without changing a single marker.
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
+    this.missionLoads = view.loads ?? [];
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
     const open = new Set(
       view.objectives
@@ -8402,6 +8412,7 @@ export class EchoRenderer {
     this.atUnderworks = false;
     this.castingFate = 'carried';
     this.liftRows = [];
+    this.missionLoads = [];
     this.watches = [];
     this.missionStruck = [];
     this.refusal = null;
@@ -14955,6 +14966,8 @@ export class EchoRenderer {
       const row = this.liftRows.find((entry) => entry.lift?.callsign === unit.callsign);
       const watch = this.watches.find((entry) => entry.callsign === unit.callsign);
       const noTone = toneCard(unit, this.missionMarks, metres);
+      const load = foremostLoad(unit, this.missionLoads);
+      const loading = load === undefined ? null : loadCard(load, this.lastTick);
       // Its throttle and its load, where there is a field to work or a hold to fill.
       const mines = unit.throttle !== undefined && (this.nodes.length > 0 || this.atSorrowgate);
       if (unit.depthOrder !== undefined) {
@@ -15010,6 +15023,8 @@ export class EchoRenderer {
         [words, gloss] = this.atUnderworks
           ? castingCard(row.lift, this.castingFate)
           : liftCard(row.lift);
+      } else if (loading !== null) {
+        [words, gloss, warns] = loading;
       } else if (unit.followFloor === true && !mines) {
         words = 'FOLLOWING FLOOR';
       } else if (mines) {
@@ -15451,6 +15466,16 @@ export class EchoRenderer {
     );
   }
 
+  /** Whether a hull is working a load of the mission's, which a silence or a drive cut stops. */
+  private atWork(unit: OwnUnit): boolean {
+    return (
+      foremostLoad(unit, this.missionLoads)?.phase === 'working' ||
+      this.liftRows.some(
+        ({ lift }) => lift?.callsign === unit.callsign && lift?.phase === 'cutting'
+      )
+    );
+  }
+
   /** The hint line for hulls in hand: what each of the orders they take is on. */
   private crewHint(crew: readonly OwnUnit[]): string {
     const heldAll = this.heldSelection(crew);
@@ -15466,8 +15491,11 @@ export class EchoRenderer {
         })
       );
     }
-    const tone = heldAll === null ? toneHint(crew, this.missionMarks) : null;
-    if (tone !== null) return this.attackMovePrompt() ?? `${tone}  ·  ${this.standingHints()}`;
+    const work =
+      heldAll !== null
+        ? null
+        : (toneHint(crew, this.missionMarks) ?? loadHint(crew, this.missionLoads, this.lastTick));
+    if (work !== null) return this.attackMovePrompt() ?? `${work}  ·  ${this.standingHints()}`;
     const transport = this.units.find((u) => this.selected.has(u.id) && u.hold !== undefined);
     if (transport !== undefined && this.selected.size === 1) {
       const state = `transport [HOLD ${transport.hold!.used}/${transport.hold!.berths}]`;

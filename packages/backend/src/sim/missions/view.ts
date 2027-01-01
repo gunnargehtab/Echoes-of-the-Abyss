@@ -17,16 +17,26 @@ import type {
   CommanderAbilityView,
   EchoSnapshot,
   GroundComplaint,
+  LoadView,
   MissionMarker,
   MissionView,
   MovementHold,
   ObjectiveView,
 } from '@echoes/shared';
 
-import { exposedAtLeast, isStanding, progressOf, type PairedIds } from './predicates.ts';
+import {
+  boundBy,
+  exposedAtLeast,
+  inRegion,
+  isStanding,
+  progressOf,
+  quietOf,
+  type PairedIds,
+} from './predicates.ts';
 import type {
   AuthoredMarker,
   MissionDefinition,
+  MissionLift,
   MissionObjective,
   MissionPredicate,
   MissionRegion,
@@ -38,6 +48,27 @@ import type {
 export interface TonePlace {
   markerId: string;
   taker: NonNullable<MissionMarker['taker']>;
+}
+
+/**
+ * Where a lift stands on this pass, on the player's own hull. A hull that is gone has none: its
+ * load went with it.
+ */
+export interface LoadStands {
+  unitId: number;
+  phase: LoadView['phase'];
+  by?: LoadView['by'];
+}
+
+/** The hulls with any load aboard, with one, or with any of several (`LoadedIds`). */
+export function carriersOf(
+  loaded: ReadonlySet<number>,
+  byLift: ReadonlyMap<string, number>,
+  lift?: string | readonly string[]
+): ReadonlySet<number> {
+  if (lift === undefined) return loaded;
+  const named = typeof lift === 'string' ? [lift] : lift;
+  return new Set(named.flatMap((id) => byLift.get(id) ?? []));
 }
 
 /**
@@ -58,6 +89,8 @@ export interface MissionState {
   loadedByLift: Map<string, number>;
   /** Banked work and the last Echo pass that advanced it, by own lift. */
   liftProgress?: ReadonlyMap<string, { ticks: number; lastTick: number }>;
+  /** Where each lift stands on this pass, by lift id. Every hull in it is the player's. */
+  loadStands?: ReadonlyMap<string, LoadStands>;
   /** How many authored arrivals this observer resolved — see `attend`. */
   attended: number;
   /** How many authored soundings this observer's hulls finished — see `sound`. */
@@ -175,6 +208,14 @@ export function projectMissionView(
     (counting ? (state.tonePlaces ?? []) : []).map(({ markerId, taker }) => [markerId, taker])
   );
   for (const markerId of takers.keys()) named.add(markerId);
+  const loads = loadViews(definition, state, own);
+  // A row with one load is that load's clock, and a count beside it reads as no work done.
+  for (const row of objectives) {
+    const [load, second] = loads.filter(({ objectiveId }) => objectiveId === row.id);
+    if (load === undefined || second !== undefined || load.phase === 'waiting') continue;
+    delete row.progress;
+    if (load.endsAtTick !== undefined) row.endsAtTick = load.endsAtTick;
+  }
   return {
     missionId: definition.id,
     tick: own.tick,
@@ -220,11 +261,100 @@ export function projectMissionView(
     ...(state.struck === undefined || state.struck.size === 0
       ? {}
       : { struck: [...state.struck].sort((a, b) => a - b) }),
+    ...(loads.length === 0 ? {} : { loads }),
     sigBudget: definition.sigBudget,
     debtS: state.debtS,
     ...(state.ability === undefined ? {} : { ability: state.ability }),
     ...(state.complaint === undefined ? {} : { complaint: { ...state.complaint } }),
   };
+}
+
+/** The rows that count a lift: the ones that name it, or else the ones any load of its role meets. */
+function rowsCounting(definition: MissionDefinition, lift: MissionLift): MissionObjective[] {
+  const unit = definition.parties
+    .flatMap((party) => party.units)
+    .find(({ tag }) => tag === lift.tag);
+  const counts = (by: (loaded: string | true | readonly string[]) => boolean): MissionObjective[] =>
+    definition.objectives.filter(
+      ({ predicate }) =>
+        predicate.kind === 'extract' &&
+        predicate.role === unit?.role &&
+        predicate.loaded !== undefined &&
+        by(predicate.loaded)
+    );
+  const naming = counts(
+    (loaded) =>
+      loaded !== true && (typeof loaded === 'string' ? [loaded] : loaded).includes(lift.id)
+  );
+  return naming.length > 0 ? naming : counts((loaded) => loaded === true);
+}
+
+/** The name of the marker a row points at inside a region, so the words say what the chart draws. */
+function markerIn(
+  definition: MissionDefinition,
+  { markerId, viaMarkerId }: MissionObjective,
+  regionId: string
+): string | undefined {
+  const region = regionById(definition, regionId);
+  return definition.markers.find(
+    ({ id, x, y }) =>
+      (id === markerId || id === viaMarkerId) && region !== undefined && inRegion(region, x, y)
+  )?.name;
+}
+
+/**
+ * The mission's loads on the player's own hulls, each with where it stands — docs/ui-ux.md §10.5
+ * (#2587).
+ *
+ * A load still to begin is sent only while an open row the player has been given counts it: the
+ * place it waits is the mission's to name, and until then this would be the first thing to say
+ * so (`revealAtTick`). One that has begun is the hull's own business. A load whose rows are all
+ * met has been delivered, and is not spoken of again.
+ *
+ * Not the loads a row reports itself (`ObjectiveView.lift`): Asset Recovery's and Tolerance's.
+ */
+function loadViews(
+  definition: MissionDefinition,
+  state: MissionState,
+  own: EchoSnapshot
+): LoadView[] {
+  return (definition.lifts ?? []).flatMap((lift) => {
+    const stands = state.loadStands?.get(lift.id);
+    const hull = own.units.find(({ id }) => id === stands?.unitId);
+    if (stands === undefined || hull === undefined) return [];
+    const rows = rowsCounting(definition, lift);
+    if (rows.some(({ predicate }) => predicate.kind === 'extract' && predicate.callsign)) return [];
+    const open = rows.filter(
+      ({ id, initial }) => (state.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
+    );
+    if (rows.length > 0 && open.length === 0) return [];
+    const row = open.find((objective) => revealed(definition, own).includes(objective));
+    if (row === undefined && stands.phase === 'waiting') return [];
+    const view: LoadView = {
+      unitId: hull.id,
+      kind: hull.kind,
+      doing: lift.doing ?? 'Loading',
+      done: lift.done ?? 'Loaded',
+      phase: stands.phase,
+    };
+    if (hull.callsign !== undefined) view.callsign = hull.callsign;
+    if (row !== undefined) {
+      view.objectiveId = row.id;
+      const at = markerIn(definition, row, lift.region);
+      const wanted = row.predicate.kind === 'extract' ? row.predicate.region : lift.region;
+      const to = markerIn(definition, row, wanted);
+      if (at !== undefined) view.at = at;
+      if (to !== undefined && to !== at) view.to = to;
+    }
+    if (stands.by !== undefined) view.by = stands.by;
+    if (stands.phase === 'aboard') return [view];
+    const left = lift.cutTicks - (state.liftProgress?.get(lift.id)?.ticks ?? 0);
+    // The pass that credits the last interval is not the one that finds the work done.
+    if (stands.phase === 'working') {
+      view.endsAtTick = own.tick + left + Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
+    } else view.leftS = Math.ceil(left / SIM.TICK_HZ);
+    return [view];
+  });
 }
 
 function objectiveView(
@@ -243,11 +373,7 @@ function objectiveView(
       (role) => state.roleIds.get(role) ?? NO_IDS,
       (id) => regionById(definition, id),
       state.startedAt.get(objective.id) ?? 0,
-      (lift) => {
-        if (lift === undefined) return state.loadedIds;
-        const carrier = state.loadedByLift.get(lift);
-        return carrier === undefined ? NO_IDS : new Set([carrier]);
-      },
+      (lift) => carriersOf(state.loadedIds, state.loadedByLift, lift),
       state.attended,
       (tier) => exposedAtLeast(state.exposedByTier, tier),
       state.sounded,
@@ -304,6 +430,23 @@ function objectiveView(
   // `startedAt` (predicates.ts), so this is the tick its own predicate is met.
   if (objective.predicate.kind === 'endure' && view.status === ObjectiveStatus.Pending) {
     view.endsAtTick = (state.startedAt.get(objective.id) ?? 0) + objective.predicate.ticks;
+  }
+  // A rule that binds part of the time says when that next changes, once the mission has said
+  // that it will: to the pass it has called, and then to that pass's end (#2587).
+  if (objective.predicate.kind === 'quiet' && objective.predicate.during !== undefined) {
+    const pass = objective.predicate.during.find(({ untilTick }) => own.tick <= untilTick);
+    const binds = pass !== undefined && own.tick >= pass.fromTick;
+    if (!binds) view.standsDown = true;
+    if (pass !== undefined && own.tick >= pass.calledAtTick) {
+      view.endsAtTick = binds ? pass.untilTick : pass.fromTick;
+    }
+    // Who is keeping it, while there is anything to keep: the hull that is not is rarely the one
+    // on the screen.
+    if (pass !== undefined) {
+      const { role, ceilingSig } = objective.predicate;
+      const bound = boundBy(role, own, (named) => state.roleIds.get(named) ?? NO_IDS);
+      view.progress = quietOf(own, bound, ceilingSig);
+    }
   }
   if (counts(objective)) {
     const progress = judge(objective.predicate);
