@@ -234,6 +234,12 @@ const ONE_OVER = 'One of ours over the layer is a plateau that still has people 
 /** §8 — the second row's plain line from the first minute: one sent at once is one lost. */
 const ONE_BY_THE_BED =
   "Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty.";
+/**
+ * And while the row above can speak. It had its own hour, and from 13:30 it sent one out that the row
+ * above was keeping in: sunk in twelve plays of twelve (#2604's second review).
+ */
+const ONE_AS_ABOVE =
+  'Get at least 1 Harvester to the Foot, when and by the way the line above says.';
 
 /** §8 — the two terminal rows by the hour, the latest first: the first that holds is read. */
 const BY_THE_HOUR: NonNullable<MissionObjective['states']> = [
@@ -241,7 +247,7 @@ const BY_THE_HOUR: NonNullable<MissionObjective['states']> = [
     when: { kind: 'endure', ticks: T(15) },
     text: "The doorway's held again. Whoever's over the layer is over it.",
     gloss:
-      "The guns are back at the doorway: bring any Harvester short of the Foot back to the last bed's ring, silent, until the tide turns at T+16:00.",
+      "The guns are back at the doorway: a Harvester already past the way up goes on to the Foot; bring any other back to the last bed's ring, silent.",
     viaMarkerId: 'the-last-bed',
   },
   {
@@ -706,7 +712,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
           // The row above draws the ring while all three live.
           when: { kind: 'survive', role: 'tender', count: 3 },
           text: ONE_OVER,
-          gloss: ONE_BY_THE_BED,
+          gloss: ONE_AS_ABOVE,
         },
         ...BY_THE_HOUR,
       ],

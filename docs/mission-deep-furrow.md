@@ -530,8 +530,9 @@ On the rock the row goes by the sowing and not by the place. While the hold runs
 sower over the furrow and not sowing, because it is silent, or still above the rock, or outside the
 ring, is told that and what starts it: it was told to stay, paid four a second and was lost.
 
-**And it says when it is too late.** The Foot to a sown furrow is 2 min 40 s by the taught way, and from
-14:40 that way ends among the Hollows. So from 14:40 for a sower at the Foot, 15:00 for one in the
+**And it says when it is too late.** The Foot to a sown furrow is 2 min 40 s by the taught way, and at
+15:00 that way ends among the Hollows. A dive begun at 14:32 was still going on in the doorway when they
+came down to it. So from 14:20 for a sower at the Foot, 15:00 for one in the
 cleft and 16:30 for one in the garden, the row says there is no time and to keep out of the middle. One
 sent from the garden at 16:34 may pay the whole price of the sowing and not finish it.
 
@@ -550,7 +551,9 @@ From the reveal the row reads by where the tenders are. At the Foot it sends the
 the doorway it sends them to the wall first, silent; past it, down to the garden. Once two are on the
 wall's side it speaks to those two, whoever else is home: a day that sowed has one tender with 46 hull,
 and while it stayed at the Foot the row had no second step for the pair that went. Three tenders come through whole from anywhere in
-those rings, at any minute from 15:10. The ring is for three: five hulls at once spill out of it.
+those rings, at any minute from 15:10. The ring is for three: five hulls at once spill out of it. From
+16:50 there is no time for it: nobody sent from the Foot then is in the furrows at the tide, and the row
+says so.
 
 **The reveal is the row's whole honesty, and it is stated rather than tidied.** `extract` is
 not a standing predicate — `predicates.ts` lists `quiet` and `survive` and nothing else — and
@@ -1030,6 +1033,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `tended`, two tenders on the west wall's side | As *a tender past the doorway* reads below |
 | `tended`, a tender at the Foot | Bring 2 Harvesters into the furrows by the west wall, not the middle: let them finish diving there, then go silent down the wall to the garden. |
 | `tended`, a tender in the doorway | Bring 2 Harvesters into the furrows by the west wall: send them there first, silent, because what lived in the walls is in the middle now. |
+| `tended`, a tender at the Foot or in the doorway, from 16:50 | It is too late to reach the furrows by T+18:00: leave any Harvester still outside them where it is, silent, out of the middle. |
 | `tended`, a tender past the doorway | Once they have stopped diving, go silent and send 2 Harvesters down the west wall to the garden, which costs no hull and is one of the furrows. |
 | `tended`, once two are not left | Fewer than 2 Harvesters are left to bring into the furrows. |
 | `the-day` | Keep all 3 Harvesters afloat. |

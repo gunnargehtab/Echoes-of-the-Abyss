@@ -1717,11 +1717,21 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
 
   it('says when it is too late to sow, and sends nobody down the middle', () => {
     const d = day();
-    until(d, T(14, 39));
+    until(d, T(14, 19));
     assert.equal(d.row().viaMarkerId, 'the-mouth');
-    until(d, T(14, 41));
+    until(d, T(14, 21));
     assert.match(d.row().gloss!, /^It is too late to sow today, so keep out of the middle/);
     assert.equal(d.row().viaMarkerId, undefined);
+    // And the last second it asks is one that loses nobody. One asked at 14:39 was still diving in
+    // the doorway at 15:00, was told only to keep out of the middle, and lay in it.
+    const asked = day();
+    until(asked, T(14, 19));
+    asked.send(asked.ids(), MOUTH_RING.x, MOUTH_RING.y);
+    asked.settle();
+    asked.silent(asked.ids(), true);
+    asked.send(asked.ids(), GARDEN_RING.x, GARDEN_RING.y);
+    until(asked, T(18, 1));
+    assert.equal(asked.ids().length, 3);
     // In the cleft, where the way down ends between the Hollows from 15:00.
     const c = day();
     c.step(1);
@@ -1744,6 +1754,17 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     // The result is no place for a next step: it read *OPEN It holds*.
     const card = e.over()!.objectives.find(({ id }) => id === 'sown')!;
     assert.match(card.text, /^The second furrow wants sowing\./);
+  });
+
+  it('asks nobody for the night who cannot be there by the tide (#2600)', () => {
+    const d = day();
+    until(d, T(16, 49));
+    const night = () => d.match.missionView!.objectives.find(({ id }) => id === 'tended')!;
+    assert.match(night().gloss!, /by the west wall, not the middle/);
+    until(d, T(16, 51));
+    assert.match(night().gloss!, /^It is too late to reach the furrows by T\+18:00/);
+    assert.equal(night().viaMarkerId, undefined, 'and rings no way there');
+    assert.equal(night().status, ObjectiveStatus.Pending, 'for two of them may be down there');
   });
 
   it('brings a day back by the west wall that had gone home, from anywhere in the rings', () => {

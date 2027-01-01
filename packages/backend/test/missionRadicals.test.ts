@@ -1067,7 +1067,7 @@ describe('the objectives, as docs/mission-radicals.md §8 chooses them', () => {
     assert.match(SEEDING_RADICALS.epilogue[MissionOutcome.Complete], /^We asked you to see them/);
     assert.match(
       SEEDING_RADICALS.epilogue[MissionOutcome.Partial],
-      /^Some of the seed's in the basin/
+      /^Some of the seed's through and some of it isn't/
     );
     assert.match(SEEDING_RADICALS.epilogue[MissionOutcome.Lost], /^It didn't get there\./);
     // §8: none of the three is a rank, and the middle one is a result.
@@ -1201,6 +1201,94 @@ describe('the crossing, played', () => {
     ...own.units.filter(({ kind }) => kind === UnitKind.Harvester),
   ];
   const FAR_WATER = SEEDING_RADICALS.markers.find(({ id }) => id === 'the-far-water')!;
+
+  it('says to send on whoever is short once her last order is given, and it is so (#2608)', () => {
+    // Held through 11:00 and 11:30, and then left alone, as the row went on saying, it lay a hundred
+    // metres short until 15:00: lost, with all four whole.
+    for (const sent of [false, true]) {
+      const match = radicalsMatch();
+      const glosses = new Map<number, string>();
+      const run = runOut(match, (own) => {
+        const held = own.tick === T(11, 1) || own.tick === T(11, 31);
+        for (const { id, x, y } of held ? column(own) : [])
+          match.orderMove(PLAYER, id, x, y, false);
+        if (sent && own.tick === T(11, 45)) {
+          for (const { id } of column(own))
+            match.orderMove(PLAYER, id, FAR_WATER.x, FAR_WATER.y, false, 2400);
+        }
+        for (const at of [T(11, 30), T(11, 32)])
+          if (own.tick === at) glosses.set(at, match.missionView!.objectives[0]!.gloss!);
+      });
+      assert.match(glosses.get(T(11, 30))!, /an order of yours takes them off it for 30 s\.$/);
+      assert.match(glosses.get(T(11, 32))!, /send any of its hulls still short .* ring now\.$/);
+      assert.equal(run.outcome, sent ? MissionOutcome.Complete : MissionOutcome.Lost);
+    }
+  });
+
+  it('asks for two as a count, and never as an order to give (#2608)', () => {
+    // *Get at least 2 into the far water*, over a ring on the chart from 00:00: one click there by
+    // two hulls lost one in 22 plays of 80.
+    const seed = SEEDING_RADICALS.objectives.find(({ id }) => id === 'the-seed')!;
+    assert.match(seed.gloss!, /^At least 2 of the 4 column hulls in the far water/);
+    assert.equal(SEEDING_RADICALS.orders![1]!.gloss, seed.gloss);
+  });
+
+  it('gives Anholt no words, and nobody else any of hers, once her barge is gone (#2608)', () => {
+    const spoken = (lost: boolean) =>
+      runOut(radicalsMatch(), (own) => {
+        const barge = own.units.find(({ kind }) => kind === UnitKind.Cruiser);
+        if (lost && own.tick >= T(7) && barge !== undefined) Health.hp[barge.id] = 0;
+      });
+    const with_ = spoken(false);
+    const without = spoken(true);
+    const hers = (run: typeof with_) =>
+      run.lines.filter(({ speaker }) => speaker.startsWith('Bloomwright')).map(({ tick }) => tick);
+    assert.ok(hers(with_).includes(T(8, 30)), 'the control');
+    assert.deepEqual(hers(without), [T(0, 30)]);
+    assert.equal(without.outcome, MissionOutcome.Partial);
+    assert.doesNotMatch(without.epilogue, /Sefa/);
+  });
+
+  it('waits for a hull that is still out, and passes by any that is through (#2608)', () => {
+    // The barge lost, two through and one held at the Concourse: nothing it does changes the result,
+    // and it is waited for all the same, for it is people.
+    const match = radicalsMatch();
+    const north: number[] = [];
+    const run = runOut(match, (own) => {
+      const [barge, ...tenders] = column(own);
+      if (barge!.kind === UnitKind.Cruiser && own.tick >= T(6)) Health.hp[barge!.id] = 0;
+      const held = tenders.at(-1)!;
+      if (own.tick >= T(1)) match.orderMove(PLAYER, held.id, SEAT.x, SEAT.y, false);
+      // And one tender already across when the clock is on its sixth leg stays across.
+      if (own.tick === T(6, 20)) {
+        Position.x[tenders[0]!.id] = FAR_WATER.x;
+        Position.y[tenders[0]!.id] = FAR_WATER.y;
+        Position.depth[tenders[0]!.id] = 2300;
+        match.orderMove(PLAYER, tenders[0]!.id, FAR_WATER.x, FAR_WATER.y, false);
+      }
+      if (own.tick > T(6, 25) && own.tick < T(8)) north.push(tenders[0]!.y);
+    });
+    assert.ok(Math.min(...north) > FAR_WATER.y - 125, 'a tender is ordered back north');
+    assert.equal(run.outcome, MissionOutcome.Partial);
+    assert.equal(run.resolvedAtTick, T(15), 'read with one of them still at the Concourse');
+  });
+
+  it('has the watch say what it hears only while there is a watch (#2608)', () => {
+    const run = runOut(radicalsMatch(), (own, match) => {
+      for (const unit of own.units) {
+        if (unit.kind === UnitKind.LightScout && own.tick >= T(1)) Health.hp[unit.id] = 0;
+        if (
+          own.tick >= T(1) &&
+          (unit.kind === UnitKind.Cruiser || unit.kind === UnitKind.Harvester)
+        )
+          match.orderMove(PLAYER, unit.id, SEAT.x, SEAT.y, false);
+      }
+    });
+    assert.ok(run.resolvedAtTick >= T(15), 'the premise: the basin rises with the day still on');
+    assert.ok(!run.lines.some(({ text }) => /^It's (up|stopped)/.test(text)));
+    const escorts = SEEDING_RADICALS.objectives.find(({ id }) => id === 'the-escorts')!;
+    assert.equal(escorts.reading!.met, 'Three guns are still three.');
+  });
 
   it('leaves a hull that is through where it is, whatever leg its clock has reached (#2608)', () => {
     // A player led the barge across by 06:27. At 06:30 it was ordered north again, and it was lost.

@@ -1499,7 +1499,10 @@ describe('the day, played by its own words — docs/mission-in-writing.md §8, �
       out(d, T(14, 30));
       assert.match(d.row('the-people').gloss!, /^It is too late to set out/);
       d.until(T(15, 1));
-      assert.match(d.row('the-people').gloss!, /back to the last bed's ring, silent/);
+      assert.match(
+        d.row('the-people').gloss!,
+        /bring any other back to the last bed's ring, silent/
+      );
       const to = ring(obeys ? 'the-last-bed' : 'the-foot');
       d.send(to.x, to.y);
       d.until(T(16));
@@ -1508,11 +1511,58 @@ describe('the day, played by its own words — docs/mission-in-writing.md §8, �
     }
   });
 
+  it('lets those on that left on its word and are past the way up when the guns come back', () => {
+    // Three that waited there for each other are climbing out of the cleft at 15:00. The row called
+    // them all back, and obeyed it lost or stranded most of them.
+    const d = day();
+    d.until(T(0, 20));
+    d.send(ring('the-last-bed').x, ring('the-last-bed').y);
+    d.until(T(13, 25));
+    d.send(ring('the-way-up').x, ring('the-way-up').y);
+    d.settle();
+    d.send(ring('the-foot').x, ring('the-foot').y);
+    d.until(T(15, 1));
+    const way = ring('the-way-up');
+    const foot = ring('the-foot');
+    for (const { x, y } of d.tenders()) {
+      assert.ok(
+        y < way.y - way.radiusM,
+        `at ${x.toFixed(0)}, ${y.toFixed(0)}: not past the way up`
+      );
+      assert.ok(
+        Math.hypot(x - foot.x, y - foot.y) > foot.radiusM,
+        'the premise: short of the Foot'
+      );
+    }
+    assert.match(
+      d.row('the-people').gloss!,
+      /a Harvester already past the way up goes on to the Foot; bring any other back/
+    );
+    d.until(T(16));
+    assert.equal(d.over()?.outcome, MissionOutcome.Complete);
+  });
+
+  it('has one hour for both rows, and no second one under the first', () => {
+    // From 13:30 the first kept its Harvesters in and the second still sent one out: it was sunk.
+    const d = day();
+    d.until(T(0, 20));
+    d.send(ring('the-last-bed').x, ring('the-last-bed').y);
+    for (const at of [T(0, 21), T(9, 1), T(12, 31), T(13, 31), T(15, 1)]) {
+      d.until(at);
+      assert.equal(
+        d.row('the-crossing').gloss,
+        'Get at least 1 Harvester to the Foot, when and by the way the line above says.'
+      );
+      assert.equal(d.row('the-people').status, ObjectiveStatus.Pending, 'the line above');
+    }
+  });
+
   it('never asks for one at the Foot before the door is empty', () => {
     const d = day();
     d.until(T(0, 1));
-    const row = d.row('the-crossing');
-    assert.match(row.gloss!, /waiting silent in the last bed's ring until the doorway is empty/);
+    const order = SEEDING_IN_WRITING.orders![1]!.gloss;
+    assert.match(order, /waiting silent in the last bed's ring until the doorway is empty/);
+    assert.match(d.row('the-people').gloss!, /wait there until this line says/);
     assert.ok(d.match.missionView!.markers.some(({ id }) => id === 'the-last-bed'));
     // The control: what it said, *get at least 1 Harvester to the Foot*, obeyed at once.
     d.send(ring('the-foot').x, ring('the-foot').y, 'Sower');

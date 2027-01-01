@@ -1132,9 +1132,9 @@ export const SEEDING_RADICALS_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, under everything that hunts: an order of yours takes them off it for 30 s.',
+        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, past everything that hunts: an order of yours takes them off it for 30 s.',
     },
-    { gloss: 'Get at least 2 of the 4 column hulls into the far water.' },
+    { gloss: 'At least 2 of the 4 column hulls in the far water, by their own route.' },
     {
       gloss:
         'Keep all 3 Corvettes afloat: firing or a ping can wake what hunts here, and it goes for the loudest hull it hears.',
