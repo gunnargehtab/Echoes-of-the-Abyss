@@ -312,8 +312,8 @@ describe('exposure report', () => {
 
 /** The opaque handle slot 0 currently holds for `eid`, if it has one. */
 function contactHandleFor(match: Match): number {
-  // The ambusher is silent, so it fires only when ordered, and an attack order
-  // takes a contact handle: drive the match until slot 0 holds one and use it.
+  // The ambusher is about to run silent, and will fire only when ordered. An
+  // attack order takes a contact handle: drive the match until slot 0 holds one.
   for (let i = 0; i < SIM.TICK_HZ * 2; i++) {
     const snapshots = match.update(STEP_MS);
     if (snapshots === null) continue;
