@@ -277,21 +277,30 @@ it is allowed to select.
   daily roadmap republish moved to the same pair that day, from `claude-sonnet-5-5`.
   The two live in different places. The model is the trigger's. The effort is
   `.claude/settings.json`'s `modelSettings`, which a firing reads from its clone of
-  `main`. An environment variable could carry it too, but nobody can diff one. It is
-  keyed by model, so a trigger moved to a model without an entry there drops to that
-  model's default. That file is every session's, so an interactive session here on a
-  model it lists also starts at high, and `/effort` still moves it for that session.
-  Both are a person's settings, like the round cap.
+  `main`. A variable on the cloud environment could carry it too, but nobody can diff one
+  there. `modelSettings` is keyed by model, so a trigger moved to a model without an entry
+  there drops to that model's default. That file is every session's, so an interactive
+  session here on a model it lists also starts at high, and `/effort` still moves it for
+  that session. Both are a person's settings, like the round cap.
 
-  **The file cannot carry `max`.** Tried on 31 December with Claude Code 2.1.358,
-  `"effortLevel": "max"` ran at `medium`, with no error. `effort: max` in a skill's
-  frontmatter did run at `max`, its subagents too, but only until the turn ended, and a
-  firing that waits on background gates starts another turn: #2569's critic ran in its
-  second. What is left is the trigger's own form, which has
-  [an effort beside the model](https://code.claude.com/docs/en/routines#create-from-the-web).
-  This file said until 1 January that it had none. Only the owner can set it there, since
-  `update_trigger` has no field for it, and nobody can diff it, so a level set there is
-  recorded here. The 00:15 firing on 1 January still ran at high.
+  **`modelSettings` does not take `max`.** Tried on Claude Code 2.1.358,
+  `"effortLevel": "max"` there ran at `medium`, with no error. Three other lines would
+  carry it, each tried the same way, and none reaches this Routine alone:
+
+  - `"env": { "CLAUDE_CODE_EFFORT_LEVEL": "max" }` in `.claude/settings.json` reaches every
+    session here, on every model, and a session cannot lower it: `--effort low` still ran
+    at `max`.
+  - `effort: max` in a skill's frontmatter lasts until the turn ends, its subagents
+    included. A firing that waits on background gates starts another turn: #2569's critic
+    ran in its second.
+  - `effort: max` in an agent's frontmatter holds in any turn, but for that agent only, in
+    every session that spawns it.
+
+  The trigger's own form has
+  [an effort beside the model](https://code.claude.com/docs/en/routines#create-from-the-web),
+  for that trigger only. This file said until 1 January that it had none. Only the owner
+  can set it there, since `update_trigger` has no field for it, and nobody can diff it, so
+  a level set there is recorded here. The 00:15 firing on 1 January ran at high.
 
   Its prompt is 54 words since 26 September (`wc -w` on the trigger's prompt): it
   names the interval, invokes `/work-issue`, says the file wins any
