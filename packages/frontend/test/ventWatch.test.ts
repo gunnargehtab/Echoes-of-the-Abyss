@@ -327,6 +327,20 @@ describe('the vent under a hull', () => {
     }
   });
 
+  it('is the one already going off, where hulls sail into that and a waking one at once', () => {
+    for (const turned of [false, true]) {
+      const watch = new VentWatch();
+      const read = (s: number, units: OwnUnit[]): VentReport => {
+        const hazards = [at(s), at(s - 10, { id: 2, x: 6000 })];
+        return watch.read(turned ? hazards.reverse() : hazards, units);
+      };
+      read(WARNING_S + 1, []);
+      const { rows, under } = read(WARNING_S + 1.2, [hull(1, 300), hull(2, 1900)]);
+      assert.equal(rows.length, 2);
+      assert.deepEqual([under?.x, under?.news], [4000, true]);
+    }
+  });
+
   it('is the one that wakes as another goes off, which has its burst', () => {
     // In either order of the two: the snapshot's is nobody's.
     for (const turned of [false, true]) {
@@ -349,16 +363,19 @@ describe('the vent under a hull', () => {
   });
 
   it('writes no row without its breath or its burst, however hulls come and go over two', () => {
+    let together = 0;
     for (let seed = 1; seed <= 400; seed++) {
       const chance = lcg(seed);
       const legs = [1, 2].map(() => Array.from({ length: 8 }, () => chance() * 2 * ENDS_S));
       const inside = (i: number) => (s: number) =>
         legs[i]!.filter((turn) => turn <= s).length % 2 === 1;
-      // To the tick, so that some wake as the other goes off.
-      const lag = Math.round(chance() * ENDS_S * SIM.ECHO_HZ) / SIM.ECHO_HZ;
+      // In one of four the second wakes as the first goes off.
+      const any = Math.round(chance() * ENDS_S * SIM.ECHO_HZ) / SIM.ECHO_HZ;
+      const lag = seed % 4 === 0 ? WARNING_S : any;
       for (const { s, rows, under, bursts } of two(lag, inside(0), inside(1))) {
         const breathed = rows.filter(({ x }) => !bursts.some((burst) => burst.x === x));
         const where = `seed ${seed}, ${s} s`;
+        if (lag === WARNING_S && s === lag && rows.length === 2) together++;
         assert.equal(under?.news === true, breathed.length > 0, where);
         // Two told of on one snapshot are one breath, and it is from one of them.
         if (breathed.length > 0)
@@ -368,6 +385,7 @@ describe('the vent under a hull', () => {
           );
       }
     }
+    assert.ok(together > 10, `one woke under a hull as the other went off ${together} times`);
   });
 
   it('never calls a vent that was already going off a burst', () => {
