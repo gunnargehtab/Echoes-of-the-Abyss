@@ -62,6 +62,7 @@ import {
   drawInstructions,
   carryRasterised,
   HeadlessApplication,
+  pageSelection,
   textContents,
   textCount,
   textRasterisations,
@@ -1221,6 +1222,28 @@ describe('renderer smoke test: input and teardown', () => {
       assert.equal(locked.ordered, false, `${route}: armed an attack-move under a weapons lock`);
       assert.equal(locked.bar, null, `${route}: the bar announced a mode that should not arm`);
       assert.equal(locked.reason, reason, `${route}: the refused press never said why`);
+    }
+  });
+
+  it('lets go of the text a panel had selected, on any press on the water (#2623)', async () => {
+    // A browser answers Shift + click by carrying its selection on to there: with two hulls in hand
+    // the third turned every panel's text blue. It can carry on nothing that is not selected.
+    const world = await boot();
+    try {
+      for (const [button, shiftKey] of [
+        [0, false],
+        [0, true],
+        [2, true],
+      ] as const) {
+        pageSelection.rangeCount = 1;
+        const press = { button, shiftKey, pointerId: 1, pointerType: 'mouse', clientX: 640 };
+        world.app.canvas.dispatch('pointerdown', { ...press, clientY: 300 });
+        assert.equal(pageSelection.rangeCount, 0, `button ${button}, Shift ${shiftKey}`);
+        world.app.canvas.dispatch('pointerup', { ...press, clientY: 300 });
+      }
+    } finally {
+      world.teardown();
+      pageSelection.rangeCount = 0;
     }
   });
 

@@ -871,6 +871,10 @@ and can end over a panel, where Windows asks for that menu as the button comes u
 over the whole screen, it took with it copying a room code, an order or a log entry (§10) by the
 mouse; not held at all, it would open over the match.
 
+A press on the water lets go of any text the page has selected (#2623). Orders and log entries can be
+selected, for copying, and a browser answers Shift + click by carrying its selection on from wherever it
+last stood, over water or not: the third hull added to a selection turned the text of every panel blue.
+
 **Independent rise and dive (#1694).** Keeping depth only on the camera's focus is the
 smaller control scheme, but makes looking and commanding inseparable. The chosen first
 increment restores direct rise and dive alongside the existing click: `S` and `D`, also

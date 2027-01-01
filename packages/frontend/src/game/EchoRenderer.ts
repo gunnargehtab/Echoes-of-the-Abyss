@@ -4385,6 +4385,9 @@ export class EchoRenderer {
         endGesture(e);
         return;
       }
+      // Before the browser carries a text selection on to here, which is what it makes of Shift +
+      // click: every panel's text turned blue at the third hull (docs/ui-ux.md §9, #2623).
+      window.getSelection()?.removeAllRanges();
       // A browser that reports a second button as its own press lands here;
       // one that follows Pointer Events' chorded buttons lands in the move
       // handler instead. Either way the chord wins over the press.
