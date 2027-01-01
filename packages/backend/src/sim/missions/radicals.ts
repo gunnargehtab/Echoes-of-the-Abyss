@@ -139,7 +139,7 @@ const COLUMN = ['the-barge', 'seed-one', 'seed-two', 'seed-three'];
  * to be spent on, on herself, and declined in the same breath.
  */
 const MARR_AT_THE_CLOSE =
-  "Thirty years of not owning any of it, and tonight thirty-three people went where I said they shouldn't, with our guns beside them, and I find I'd like to own that. I'm not going to. I'd like it heard that I'd like to.";
+  "Thirty years of not owning any of it, and tonight thirty-three people went where I said they shouldn't, and we asked our guns to go with them, and I find I'd like to own that. I'm not going to. I'd like it heard that I'd like to.";
 
 /**
  * One leg of the column, on the Bloomwright's clock — four `move` beats at one
@@ -149,6 +149,9 @@ const MARR_AT_THE_CLOSE =
  * is §4.2's whole mechanic: a re-order to a depth already reached costs a
  * silent column nothing, and a column the player has brought up is dived again
  * at seventy-two for the difference.
+ *
+ * A hull that stands in the far water is passed by (#2608): it has crossed, and
+ * the leg its clock has reached is behind it.
  */
 const leg = (atTick: number, x: number, y: number, depthM: number, note: string): MissionBeat[] =>
   COLUMN.map((tag, i) => ({
@@ -158,6 +161,7 @@ const leg = (atTick: number, x: number, y: number, depthM: number, note: string)
     x,
     y,
     depthM,
+    unlessIn: 'the-far-water',
     note: i === 0 ? note : '',
   }));
 
@@ -390,7 +394,7 @@ export const SEEDING_RADICALS: MissionDefinition = {
       id: 'the-column',
       text: "Thirty-three are going south in four hulls, and we didn't turn it, and they're ours. We'd like four in the far water.",
       gloss:
-        'Get the barge Cruiser and all 3 Harvesters into the far water; they follow their own route, and an order of yours holds them for 30 s.',
+        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, under everything that hunts: an order of yours takes them off it for 30 s.',
       initial: ObjectiveStatus.Pending,
       markerId: 'the-far-water',
       terminal: true,
@@ -402,6 +406,11 @@ export const SEEDING_RADICALS: MissionDefinition = {
       // the tenders as fiction, and a tender that arrives is a tender that
       // arrived.
       predicate: { kind: 'extract', role: 'tender', region: 'the-far-water', count: 4 },
+      requiresAlive: {
+        minimums: [{ role: 'tender', count: 4 }],
+        text: "One of the four's gone. We'd agreed four.",
+        gloss: 'A column hull is lost, so not all 4 can reach the far water.',
+      },
       reading: {
         met: 'Four through. Thirty-three, by household, and one of them is Sefa.',
         unmet:
@@ -410,8 +419,13 @@ export const SEEDING_RADICALS: MissionDefinition = {
     },
     {
       id: 'the-seed',
-      text: 'Two hulls in the far water is a seeding that still has seed in it. We agreed two at the Concourse, the way we agreed six at Kell.',
-      gloss: 'At least 2 of those 4 hulls in the far water.',
+      text: 'Two in the far water is still a seeding. We agreed two at the Concourse, the way we agreed six at Kell.',
+      gloss: 'Get at least 2 of the 4 column hulls into the far water.',
+      requiresAlive: {
+        minimums: [{ role: 'tender', count: 2 }],
+        text: "There aren't two of them left to go through.",
+        gloss: 'Fewer than 2 column hulls are left to reach the far water.',
+      },
       initial: ObjectiveStatus.Pending,
       markerId: 'the-far-water',
       // §8 — the middle rung, in Thin Water's and Sorrowgate's arrangement: the
@@ -427,7 +441,8 @@ export const SEEDING_RADICALS: MissionDefinition = {
     {
       id: 'the-escorts',
       text: "Juno's three are yours to use, and so, this time, is the noise. We'd still like them home.",
-      gloss: 'Keep all 3 Corvettes afloat; they may fire and be loud.',
+      gloss:
+        'Keep all 3 Corvettes afloat: firing or a ping can wake what hunts here, and it goes for the loudest hull it hears.',
       initial: ObjectiveStatus.Pending,
       // §8 — non-terminal and standing, re-derived every pass (`isStanding`),
       // read at the close. The met reading cannot say *came home*: `survive`
@@ -435,7 +450,7 @@ export const SEEDING_RADICALS: MissionDefinition = {
       // basin at 15:00 is three and not home.
       predicate: { kind: 'survive', role: 'escort', count: 3 },
       reading: {
-        met: 'Three guns are still three. The basin never heard them as anything but weather.',
+        met: 'Three guns are still three.',
         unmet:
           "We spent a gun in the drowned city to be the loudest thing in it. Nobody's ever been able to say that about us before.",
       },
@@ -562,7 +577,7 @@ export const SEEDING_RADICALS: MissionDefinition = {
       atTick: 0,
       kind: 'say',
       speaker: 'The watch, at the Concourse',
-      text: "The arch is down and the lock's the way in. Fourteen came out through it in the spring, or fewer — the court read the count and we never had it. There's five off the Descent's edge at nine hundred, and we've got them at a name from here. We can't hear the basin from the seat. From the arch's row we could, at a third, and we'd rather that were us than nobody.",
+      text: "The arch is down and the lock's the way in. Fourteen came out through it in the spring, or fewer — the court read the count and we never had it. There's a Draymaw off the Descent's edge at nine hundred and we've got it at a name from here, and one Draymaw off the Descent means a pack and one of them loud enough to hear. We can't hear the basin from the seat. From the arch's row we could, at a third, and we'd rather that were us than nobody.",
       note: "A fact, a number and a guess, with which is which marked — the register's whole method (§12)",
     },
 
@@ -639,8 +654,9 @@ export const SEEDING_RADICALS: MissionDefinition = {
     {
       atTick: T(4, 30),
       kind: 'say',
+      whileAfloat: 'the-descent-pack',
       speaker: 'The watch, on the pack',
-      text: "Five off the Descent's edge to the east. They heard the dive and they didn't turn. They'd hear a ping — for three seconds, and three isn't four, and the fourth is whatever you do next. The next dive takes the column under them: fourteen seventy-five is a hundred and seventy-five under the floor of anything they'll chase, and a bite reaches a hundred and sixty.",
+      text: "One off the Descent's edge to the east, and whatever's with it. It heard the dive and it didn't turn. It'd hear a ping — for three seconds, and three isn't four, and the fourth is whatever you do next. The column's under it now: fourteen seventy-five is a hundred and seventy-five under the floor of anything that'll chase, and a bite reaches a hundred and sixty.",
       note: 'The ping priced as three seconds of a four-second dwell, before the basin teaches it',
     },
 
@@ -728,9 +744,10 @@ export const SEEDING_RADICALS: MissionDefinition = {
     {
       atTick: T(12, 15),
       kind: 'say',
-      speaker: "The watch, at the span's edge",
-      text: "It's up. It's crossing at twenty-three hundred, west to east, along the row the column was told to stand on at ten, and it's crossing where the lane is. We've got it at a track from here, calling, and there's nothing on the plateau that's ever had that at a track before.",
-      note: "Track at 1,718 m across the layer — the watch hears the mistake from the arch's row",
+      whileAfloat: ['watch-one', 'watch-two'],
+      speaker: 'The watch',
+      text: "It's up. It's crossing at twenty-three hundred, west to east, along the row the column was told to stand on at ten, and it's crossing where the lane is. We've got it from here, calling, and nobody on the plateau has ever heard that from this far off.",
+      note: 'A Bearing from the seat, 3,335 m across the layer — the watch is where the player left it',
     },
 
     // 13:30 — the drive expires and no second `creature` beat is authored:
@@ -740,6 +757,7 @@ export const SEEDING_RADICALS: MissionDefinition = {
     {
       atTick: T(13, 30),
       kind: 'say',
+      whileAfloat: ['watch-one', 'watch-two'],
       speaker: 'The watch',
       text: "It's stopped, east of the lane. It's the basin's again — it'll cool where it is and then it'll listen, and where it is, is seven hundred and eighty metres from the far water. Anything that arrives loud arrives in its hearing, and for the next minute it doesn't need four seconds.",
       note: 'Cooling re-commits on any Commit-loud sound with no dwell at all, for forty-five seconds',
@@ -766,7 +784,7 @@ export const SEEDING_RADICALS: MissionDefinition = {
     {
       kind: 'say',
       speaker: 'The watch, on the first hull in the far water',
-      text: "One's in the far water. We've got it at a bearing from the arch's row, and it hasn't got us at anything, and that's the right way round for once.",
+      text: "One's in the far water. That's one of ours on the other side of the basin, and that's the right way round for once.",
       note: 'Fired by the tally, on the pass the first seed hull crosses',
       when: { kind: 'extract', role: 'tender', region: 'the-far-water', count: 1 },
     },
@@ -796,13 +814,22 @@ export const SEEDING_RADICALS: MissionDefinition = {
    */
   epilogue: {
     [MissionOutcome.Complete]:
-      "We asked you to take them where we said they shouldn't go, and you took them, and you were louder than they were the whole way. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here. " +
+      "We asked you to see them through where we said they shouldn't go, and they're through. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here. " +
       MARR_AT_THE_CLOSE,
     [MissionOutcome.Partial]:
       "Some of the seed's in the basin and some of it's south of it, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Sefa will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list. " +
       MARR_AT_THE_CLOSE,
     [MissionOutcome.Lost]:
-      "The basin has the column. We never turned it and it went anyway and it didn't get there, and nobody on this plateau is going to be able to say which of those three things they're sorriest about. " +
+      "It didn't get there. We never turned it and it went anyway, and nobody on this plateau is going to be able to say which of those three things they're sorriest about. " +
       MARR_AT_THE_CLOSE,
+  },
+  /** §8 — read a minute after nobody else can come across, where not all of them have (#2608). */
+  overCall: {
+    graceTicks: T(1),
+    notWhile: { role: 'tender', outside: 'the-far-water' },
+    speaker: 'The watch',
+    line: "There's nobody else to come across. We'll give it a minute, and then the count's read as it stands.",
+    text: "There's nobody else to come across. We'll read the count.",
+    gloss: 'No column hull is still out: the count is read when this clock ends.',
   },
 };

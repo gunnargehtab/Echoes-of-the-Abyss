@@ -46,16 +46,21 @@ import { eidOfLocalId } from './world.ts';
  * each pair below 4, where it had been appended, which read as the numbers
  * having gone backwards. They did not; they were shared.
  *
- * 36: hulls go round each other (#2545, #2547). A hull at rest is no longer pushed along by
- * one that has a way round it. One that others hold searches for that way, has those at rest
- * make room where there is none, and stops beside its place where that is taken. The moves of
- * 27 and 30 December had changed under version 35 already, with no number of their own: ways
- * through the depths and round buildings (#2399, #2405, #2408, #2409), where a fleet stops
- * (#2400), a pocket that a hull only crosses (#2419), silent hulls on a level route (#2385)
- * and the ground a move ends over (#2428). So some files that say 35 were made under other
- * rules than the last build that wrote it. The file layout is unchanged. A v35 recording
- * diverges soon after two hulls first touch, and that would be reported as a fault in
- * determinism.
+ * 37: hulls go round each other another way (#2547). One that others hold searches for a way
+ * round them, has those at rest make room where there is none, and stops beside its place where
+ * that is taken. The file layout is unchanged. A v36 recording diverges soon after two hulls
+ * first touch, and that would be reported as a fault in determinism. The moves of 27, 30 and 31
+ * December had changed under version 35 already, with no number of their own: ways through the
+ * depths and round buildings (#2399, #2405, #2408, #2409), where a fleet stops (#2400), a pocket
+ * that a hull only crosses (#2419), silent hulls on a level route (#2385), the ground a move
+ * ends over (#2428), and hulls at rest, which others no longer push along (#2545). So some files
+ * that say 35 were made under other rules than the last build that wrote it.
+ *
+ * 36: an order ends the silence it finds once, and a silence asked for since is
+ * kept (#2573, docs/systems-depth.md §2). Each dive of an order used to end it, so
+ * a hull told to run silent on its way down was loud again at the next drop of the
+ * floor. The fingerprint mixes whether an order still has that to spend, and which
+ * queued legs a later silence outlives, so no v35 checkpoint matches, orders or none.
  *
  * 35: the Kelp Labyrinth is another ground, and spacing on volumetric ground has
  * changed (#2368, #2370). Its walls, terraces and arches are floors and roofs, and
@@ -352,7 +357,7 @@ import { eidOfLocalId } from './world.ts';
  * map would produce a divergence report about determinism when the real fault
  * was the replay's own age.
  */
-export const REPLAY_FORMAT_VERSION = 36;
+export const REPLAY_FORMAT_VERSION = 37;
 
 /** `unit`, `node` and `structure` are match-local ids — see the note above. */
 export type ReplayCommand =

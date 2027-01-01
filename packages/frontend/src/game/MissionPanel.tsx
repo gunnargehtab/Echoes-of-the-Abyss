@@ -25,6 +25,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { remaining, stamp } from './clock.ts';
 import { castingFate, castingGloss } from './casting.ts';
 import { liftGloss } from './recovery.ts';
+import { loadsGloss } from './loads.ts';
 import { auditPlan, watchOrder } from './shiftWatch.ts';
 import { fitPanel, forgetFoot, tellFoot } from './panelFit.ts';
 import {
@@ -225,7 +226,11 @@ export function MissionPanel({
 
   const markerFor = (objective: ObjectiveView) => {
     const phase = objective.lift?.phase;
-    const loading = phase === 'waiting' || phase === 'cutting' || phase === 'paused';
+    const loading =
+      phase === 'waiting' ||
+      phase === 'cutting' ||
+      phase === 'paused' ||
+      view.loads?.some((load) => load.objectiveId === objective.id && load.phase !== 'aboard');
     const id = loading ? (objective.viaMarkerId ?? objective.markerId) : objective.markerId;
     return view.markers.find((marker) => marker.id === id);
   };
@@ -291,7 +296,7 @@ export function MissionPanel({
           const { lift } = objective;
           const gloss =
             lift === undefined
-              ? objective.gloss
+              ? (loadsGloss(objective, view.loads) ?? objective.gloss)
               : view.missionId === LEDGER_TOLERANCE_HEADER.id
                 ? castingGloss(lift, castingFate(view.objectives), objective.gloss)
                 : liftGloss(lift, objective.gloss);

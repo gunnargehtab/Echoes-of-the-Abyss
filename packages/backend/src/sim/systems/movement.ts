@@ -59,7 +59,7 @@ import {
 } from '../components.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
-import { inWayAbout, liesAtM, liesOnPlace, sharePlace, underWay } from './separation.ts';
+import { inWayAbout, liesAtM, liesOnPlace, orderedTo, sharePlace, underWay } from './separation.ts';
 import { STATION_TOLERANCE_M } from './flight.ts';
 import { allWater, hits, type Seeker } from '../detour.ts';
 import type { PathPlan } from '../pathfinding.ts';
@@ -110,7 +110,7 @@ function steerPoint(
     const shiftX = plan.targetX - tx;
     const shiftY = plan.targetY - ty;
     const shift2 = shiftX * shiftX + shiftY * shiftY;
-    const toEdge = tx === plan.edgeX && ty === plan.edgeY;
+    const toEdge = orderedTo(world, eid).onWork;
     if (!toEdge && shift2 > MOVEMENT.ROUTE_RETARGET_M * MOVEMENT.ROUTE_RETARGET_M) {
       // A new order. Keep the object, drop everything it knew, except a depth
       // a route already owes: a retarget here is the hull's own order moving
@@ -179,8 +179,6 @@ function steerPoint(
       plan = {
         targetX: tx,
         targetY: ty,
-        edgeX: NaN,
-        edgeY: NaN,
         revision: 0,
         depthM,
         tick,
@@ -1099,6 +1097,20 @@ function speedMultiplier(world: SimWorld, eid: number): number {
   // as it was moving and is still silent.
   if (world.commanderSilentImmune.has(eid)) return driven;
   return driven * silentSpeedMultiplierFor(Owner.faction[eid] as Faction);
+}
+
+/**
+ * Whether a hull under way has pressed at the crowd round its place for a second and got no
+ * nearer. It may press on for seconds more, to climb onto the ground its place is on
+ * (`crowdedOut`). A mission counting who has come does not wait for that (docs/ui-ux.md §10.5).
+ */
+export function pressesAtItsPlace(world: SimWorld, eid: number): boolean {
+  const plan = world.paths.get(eid);
+  return (
+    plan !== undefined &&
+    world.tick - plan.crowdTick <= MOVEMENT.CROWD_JOSTLE_TICKS &&
+    world.tick - plan.nearestOrderTick >= MOVEMENT.ROUTE_STALL_TICKS
+  );
 }
 
 /**

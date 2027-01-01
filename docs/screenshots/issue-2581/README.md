@@ -5,7 +5,8 @@ The writ says the faces are charted. I went looking for them by eye.
 ![Before: the terraces, a reader in hand, and nothing to aim it at](nofaces.jpg)
 
 Scripted Chromium, 1280 × 720, master 0 %, 31 December 2026 and 1 January 2027. The frames before are
-`e1c481f9c`. The frames after add this fix. The save was earned from Title, to the state
+`e1c481f9c`. The frames after add this fix; `rings`, `bow` and `lostafter` add the answers to the
+review of it too. The save was earned from Title, to the state
 [Tolerance's page](../issue-2576/README.md) left. No debug camera, save edits or privileged orders. A
 session-only clock held the server between decisions and ran waits faster, up to 60×. Every simulation
 step still ran. Times are mission times. This is an automated playthrough, not a human playtest.
@@ -32,22 +33,29 @@ No hold, SIG, clock or hull moved.
 - Each face is ringed at its 400 m until it is read. The cards say `WEST READER` and `EAST READER`.
 - A reader at a face and reading nothing is told why: [the bow](bow.jpg), the depth, or
   [Silent Running](quiet.jpg).
+- A right click anywhere in a reader's ring sends it to hold its tone there, bow on. My first cure
+  was a click on the centre, and an outside review found that one ten metres off it failed two times
+  in three. My second came in straight, and the next review found it bow off from the lip two times in
+  five, and a tone broken by the same click again. Headless since: 120 of 120 clicks from the lip read,
+  and six faces of six with a click every two seconds.
 - The 400 m are measured through the water, as the document has it. The descent cannot be skipped.
-- Orders say how to keep the 60 s, and what ends the mission. Osk speaks at 00:00.
-- On the result card a row read at the close is `MET` or [`FAILED`](lostafter.jpg), in every mission.
+- Orders say what ends the mission. Osk speaks at 00:00.
+- The 60 s are a count and no longer a budget. I had Orders say that silence keeps them, and it does
+  not: of the thirty-six ways to choose four faces it does in none, unless the survey crosses silent
+  first and both readers go down in the same moment. Then it does in four, by two seconds.
+- On the result card a row read at the close is `MET` or [`FAILED`](lostafter.jpg), and on a lost
+  mission so is any row the result counts. Sixteen missions left idle closed lost over an `OPEN` one.
 - With fewer than three hulls left the way home reads `FAILED` at once.
 
 ## Replay
 
 | Seed | Route | Result |
 | --- | --- | --- |
-| `1149985224` | The same glow, the same mistake | The card said to turn the bow, the hint how. One click on the centre, and it read |
+| `1149985224` | The same glow, the same mistake, and every click 100 m and more off the middle | The card said to turn the bow, the hint how. Complete at 06:01 |
+| `1149985224` | Past the face, and stopped with it [astern](bow.jpg). Then the click the hint names, and the same click twice more in the middle of the tone | The tone ran on through both, and read at 01:02 |
 | `4242` | Silent first, then as the screen said | Complete at 03:30. The Record kept it through a reload, and Item Nine's briefing opened |
 | `7` | One face, then home | `PARTIAL RESULT` at 22:00: `OPEN 1 of 4`, `MET 3 of 3` |
-| `2026` | Four faces, and stay | `MISSION LOST` at 22:00: `FAILED 0 of 3` |
-
-On `4242` two of my own scripts overlapped and left a reader loud, so the 60 s were spent. The same
-plan headless keeps inside them: 58 or 59.
+| `2026` | Four faces, and stay | `MISSION LOST` at 22:00: `FAILED 2 of 3`, `RECORD 60 of 60 s` |
 
 ## What still waits on the owner
 

@@ -65,9 +65,6 @@ export interface PathPlan {
   /** The order the route was planned for; an order elsewhere invalidates it. */
   targetX: number;
   targetY: number;
-  /** Where a building that has its point has moved that to, which is no order elsewhere, or NaN. */
-  edgeX: number;
-  edgeY: number;
   /** The two facts passability depends on, at planning time. */
   revision: number;
   depthM: number;

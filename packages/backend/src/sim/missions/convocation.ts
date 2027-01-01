@@ -11,8 +11,9 @@
  * - **The walk is the mission** (§4). Seven rows in an order, a sixty-second
  *   hold, a ceiling of 26 measured at the row rather than a floor on the hull,
  *   and ninety seconds of stall that puts the circuit back at the first row.
- *   The ceiling sits two above a moving tender's 18 and two below a Corvette's
- *   28, which is why the guns hold the row *next door*.
+ *   The ceiling sits eight above a stopped tender's 18 and two below a
+ *   Corvette's 28, which is why the guns hold the row *next door*. The row
+ *   says how it stands and until when (`stands`, #2596).
  * - **The commander's one act exists now** (§4.4). Marr's Convocation, both
  *   halves: fifteen seconds of a quiet army at 1.25× within 2,000 m of the
  *   Holdfast, *and* every bell rung at once so the remaining rows turn
@@ -74,7 +75,7 @@ const CONCERN = 2;
 const ROW_RADIUS_M = 400;
 /** §4.1 — sixty seconds of a hull standing in a row's water, quiet. */
 const ROW_HOLD = T(1);
-/** §4.1 — two above a moving tender, two below a Corvette. The mission. */
+/** §4.1 — eight above a tender at rest, two below a Corvette. The mission. */
 const ROW_CEILING_SIG = 26;
 /** §4.2 — ninety seconds of stall and the walk returns altered. */
 const STALL_PATIENCE = T(1, 30);
@@ -236,7 +237,12 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
       ticks: T(1),
       objectiveId: 'holdfast',
       closes: true,
-      note: 'They are on the Holdfast. Nobody was hurt and nothing was taken, and by this evening the ground will have a number',
+      reading: {
+        text: "They're on the Holdfast. A minute of that, and the day is theirs.",
+        gloss:
+          "Another party's hull stands on the Holdfast: fire on it until it is gone, or the mission ends lost when this clock ends.",
+      },
+      note: 'By this evening the ground will have a number',
     },
   ],
 
@@ -249,7 +255,7 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     id: 'convocation',
     label: 'ring every bell',
     description:
-      'Every row at once. The circuit stops being a queue, and everything on the drop learns what we sound like when we agree.',
+      "Every row left turns at once, 60 s each with a quiet hull of yours there and nobody else's, and the walk cannot start over. Once only, and the whole drop hears it.",
     x: 2625,
     y: 375,
     depthM: PLATEAU_DEPTH_M,
@@ -279,8 +285,8 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
   /**
    * The seven rows and the edge, as §11's table names them. Row markers are
    * shipped one at a time — whichever row the walk is on — so the circuit is
-   * not on the wire at 01:00; the edge is named by its own objective and is
-   * public ground either way.
+   * not on the wire at 01:00, and together once every bell has rung; the edge
+   * is named by its own objective and is public ground either way.
    */
   markers: [
     {
@@ -364,8 +370,8 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
       note: "Marr Plateau with its work stopped: the rows, the watch, and — for the first time in this campaign — Warden Juno Teel's element, which has guns (§2)",
       units: [
         // The rows: four tenders, not tendering. They are not carrying share
-        // today; they are carrying the question, and 8 idle against a ceiling
-        // of 26 is what lets one hold a row while moving (§2, §3).
+        // today; they are carrying the question, and 18 at rest against a
+        // ceiling of 26 is what lets one hold a row once it has stopped (§2, §3).
         {
           tag: 'tender-one',
           kind: UnitKind.Harvester,
@@ -528,19 +534,52 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
   /**
    * §12's "Objective readings, in play", verbatim. The Commune cannot command,
    * so its objectives arrive as statements of what the tide holds — and the
-   * walk carries two of them, because a stalled row is the same ask read a
-   * second way (types.ts, `stallText`).
+   * walk carries six of them, one for each way it can stand (types.ts,
+   * `stands`).
    */
   objectives: [
     {
       id: 'walk',
       text: 'The walk wants somebody standing on it, and it wants it quiet.',
-      stallText:
-        "That's still turning. It'll come round again — we've lost the walk, not the question.",
       gloss:
-        'Keep a hull on the marked row for 60 s with every hull there at SIG 26 or less; then the walk moves to the next row.',
-      stallGloss:
-        'The row has stopped turning; after 90 s stalled, the walk starts over from the first row.',
+        'Stop a Harvester or a Light Scout inside the marked ring for 60 s, with your Corvettes out of it; then the next row is marked.',
+      stands: {
+        turning: {
+          text: "It's turning. It can hear itself.",
+          gloss:
+            'Keep one hull stopped in the ring, and every hull over SIG 26 out of it, until this clock ends and the row has turned.',
+        },
+        loud: {
+          text: "It can't hear itself. One of ours is louder than the question.",
+          gloss:
+            'A hull of yours in the ring is over SIG 26: move it out or silence it before this clock ends, or the walk starts over; a Harvester need only stop.',
+        },
+        taken: {
+          text: "They're on the row. They're just there, and that's the whole of it.",
+          gloss:
+            "Another party's hull in the ring stops this row: fire on it or ring every bell, or the walk starts over when this clock ends.",
+        },
+        again: {
+          text: "That's still turning. It'll come round again — we've lost the walk, not the question.",
+          gloss:
+            'The walk starts again from its first row: stop a Harvester or a Light Scout inside the marked ring for 60 s, with your Corvettes out of it.',
+        },
+        rung: {
+          text: "That's every bell. Wherever one of us is standing quiet and alone, it's turning.",
+          gloss:
+            "Every marked row now turns by itself: stop a quiet hull of yours in each ring for 60 s, with no hull of yours over SIG 26 and nobody else's in it.",
+        },
+        rungLoud: {
+          text: "That's every bell, and it still can't hear itself. One of ours is louder than the question.",
+          gloss:
+            'No marked row is turning: a hull of yours in one of the rings is over SIG 26, so move it out or silence it; a Harvester need only stop.',
+        },
+        rungTaken: {
+          text: "That's every bell, and they're still on the row. They're just there.",
+          gloss:
+            "No marked row is turning: another party's hull is in a ring with yours, so fire on it or wait for it to leave.",
+        },
+      },
       initial: ObjectiveStatus.Pending,
       terminal: true,
       predicate: { kind: 'walk', count: 7 },
@@ -548,8 +587,17 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     {
       id: 'count',
       text: 'The count goes to the edge, and the edge carries — everything on the drop is about to know what we sound like when we agree.',
-      gloss: "Take a Light Scout into the watch's edge, on the bare slope.",
+      gloss:
+        "Once all 7 rows have turned, take a Light Scout into the watch's edge, on the bare slope.",
       initial: ObjectiveStatus.Pending,
+      // §4 — the seventh row hands the count to the edge. Before it there is none to read.
+      after: 'walk',
+      requiresAlive: {
+        minimums: [{ role: 'escort', count: 1 }],
+        text: "There's nobody left on the watch to carry it.",
+        gloss:
+          "Both Light Scouts are lost, and nobody else can take the count to the watch's edge.",
+      },
       markerId: 'watch-edge',
       terminal: true,
       predicate: { kind: 'extract', role: 'escort', region: 'watch-edge', count: 1 },
@@ -574,9 +622,10 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
       markerId: 'holdfast',
       predicate: { kind: 'endure', ticks: T(18, 45) },
       reading: {
-        met: 'They did not get to stand on it, and we did not have to shoot anybody to arrange that.',
-        unmet:
-          "They're on the Holdfast. We'd like you to notice that they did that without firing.",
+        met: 'They did not get to keep the Holdfast, and we did not have to shoot anybody to arrange that.',
+        metFired:
+          "They did not get to keep the Holdfast, and we had to fire to arrange that. We didn't vote on that either.",
+        unmet: 'They stood on it for a minute, and a minute was all it took.',
       },
     },
   ],
@@ -650,6 +699,7 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     {
       atTick: T(2),
       kind: 'say',
+      unlessFired: true,
       speaker: 'The watch',
       text: 'Three on the lane, standing off. Two light and something heavy behind them, and none of them is climbing yet.',
       note: '',
@@ -661,6 +711,7 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     {
       atTick: T(3, 30),
       kind: 'say',
+      unlessFired: true,
       speaker: 'The assertion, read into the water',
       text: 'Asset assessment, north shoulder terraces, this survey year. An interest is asserted in the ground and yield of this terrace pending production of a decision by the holding party. The concern will hold the ground concerned while the assertion stands. Nothing is being taken. Nothing will be fired upon. This reading is the notice and the notice is complete.',
       note: 'A procedure heard in its own register, so it does not become a villain by default (§5)',
@@ -720,6 +771,7 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     {
       atTick: T(9),
       kind: 'say',
+      whileAfloat: 'assert-heavy',
       speaker: 'The watch',
       text: "That's the big one over the lip. You'll not need us to tell you where it is. You'll not need us to tell you where it is at any point today.",
       note: 'A bearing refused on the grounds that a bearing would be redundant (§12)',
@@ -761,6 +813,7 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     {
       atTick: T(13),
       kind: 'say',
+      whileAfloat: 'assert-heavy',
       speaker: 'The watch',
       text: "The heavy's off the row line. It's standing toward the Holdfast.",
       note: '',
@@ -772,8 +825,20 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
       atTick: T(15),
       kind: 'say',
       speaker: 'Warden Juno Teel',
-      text: "I'm not going to argue with you, Ysolde. I've stopped. I'll just say the thing and then I'll go and stand where you'd rather I didn't. You can refuse to fight. You cannot refuse to be fought. They've been on our rows for eleven minutes and nobody has broken a rule, and we are losing. Ring it or don't. But stop telling the young ones that not having a way to do this is the same as having decided not to.",
+      text: "I'm not going to argue with you, Ysolde. I've stopped. I'll just say the thing and then I'll go and stand where you'd rather I didn't. You can refuse to fight. You cannot refuse to be fought.",
       note: 'The imperative mood arriving in a Commune mouth and being apologised for in advance',
+    },
+    // The rest of it is about the bell, and is left out where there is none to ring (§9, #2596).
+    {
+      atTick: T(15),
+      kind: 'say',
+      unlessMet: 'walk',
+      unlessSpent: true,
+      // The two who have: the heavy came later, and somewhere else.
+      whileAfloat: ['assert-one', 'assert-two'],
+      speaker: 'Warden Juno Teel',
+      text: "They've been on our rows for eleven minutes without breaking a rule, and we are losing. Ring it or don't. But stop telling the young ones that not having a way to do this is the same as having decided not to.",
+      note: 'They broke none, whoever fired',
     },
 
     // 15:30 — the window in which emergency convocation is worth ringing. The
@@ -782,6 +847,8 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     {
       atTick: T(15, 30),
       kind: 'say',
+      unlessMet: 'walk',
+      unlessSpent: true,
       speaker: 'Tidespeaker Ysolde Marr',
       text: "There's a bell for all of this. Every row at once. We'd rather come home without ringing it. We're saying rather.",
       note: 'The window §9 puts the decision in. The decision is not authored',
@@ -792,6 +859,8 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
     {
       atTick: T(17),
       kind: 'say',
+      unlessMet: 'count',
+      whileAfloat: ['watch-one', 'watch-two'],
       speaker: 'Tidespeaker Ysolde Marr',
       text: "If it's come round with nothing new in it, somebody take it to the edge. Nobody speaks to the watch while the watch is at the edge; today is the exception we agreed to.",
       note: '',
@@ -828,5 +897,18 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
       "We're not refusing. We're still turning it. We've said that sentence to four generations of people who wanted an answer today, and it has never once been a lie. It has also never once been said with somebody standing on the fourth row.",
     [MissionOutcome.Lost]:
       "They're on the Holdfast. Nobody was hurt and nothing was taken, and by this evening the ground we're standing on will have a number. We'd like you to notice that they did that without firing.",
+  },
+  // §8 — *Held, and we fired first*. The reading above says nobody did.
+  firedEpilogue: {
+    [MissionOutcome.Lost]:
+      "They're on the Holdfast, and we fired first. By this evening the ground we're standing on will have a number, and the entry beside it will say why. We'd like to be able to say it's wrong.",
+  },
+  // §8 — *Closed, and not read*. The reading above has it still turning.
+  epilogueOnceMet: {
+    objectiveId: 'walk',
+    epilogue: {
+      [MissionOutcome.Partial]:
+        "It came back with nothing new in it, and that isn't a count until it's been read at the edge. We decided something today, and we're the only ones who know.",
+    },
   },
 };

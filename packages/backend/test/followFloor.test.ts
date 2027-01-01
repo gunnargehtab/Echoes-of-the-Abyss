@@ -11,7 +11,16 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, Faction, FOLLOW_FLOOR, SIM, StructureKind, UnitKind } from '@echoes/shared';
+import {
+  DEPTH,
+  Faction,
+  FOLLOW_FLOOR,
+  ResourceKind,
+  SIM,
+  StructureKind,
+  UnitKind,
+} from '@echoes/shared';
+import { removeEntity } from 'bitecs';
 import { Match } from '../src/sim/match.ts';
 import { SOLID, Terrain } from '../src/sim/terrain.ts';
 import { spawnResourceNode, spawnStructure, spawnUnit } from '../src/sim/world.ts';
@@ -1057,6 +1066,28 @@ describe('a silence asked for since the order holds through every dive it makes 
       passing(m, eid, 2700);
       assert.equal(SilentRunning.active[eid], kept, `${asked}: down the second`);
     }
+  });
+
+  it('and holds where the leg behind it has nothing left to do', () => {
+    // A moot leg orders nothing, so it is no newer order. It began as one, and the landing of
+    // the order before it went on with a silence to spend: here, a field mined out meanwhile.
+    const terrain = new Terrain(6000, 4000, 250, { floorM: 900 });
+    terrain.fillGround(1500, 0, 4000, 4000, { floorM: 1800 });
+    const m = plainMatch(terrain);
+    const barge = { ...crew, kind: UnitKind.Harvester };
+    const eid = spawnUnit(m.world, { ...barge, x: 1300, y: 1000, depth: 870 });
+    const field = spawnResourceNode(m.world, 2600, 1000, 100, ResourceKind.Nodule, 1800);
+    m.orderMove(0, eid, 1530, 1000, false, 1800);
+    for (let t = 0; t < 60 * SIM.TICK_HZ && DepthOrder.descending[eid] !== 1; t++) {
+      m.update(STEP_MS);
+    }
+    m.setSilentRunning(0, eid, true);
+    m.orderHarvest(0, eid, field, true);
+    removeEntity(m.world, field);
+    for (let t = 0; t < 60 * SIM.TICK_HZ && MoveOrder.active[eid] === 1; t++) m.update(STEP_MS);
+    assert.equal(DepthOrder.descending[eid], 1, 'the premise: it is over the place, still landing');
+    advance(m, 5);
+    assert.equal(SilentRunning.active[eid], 1, 'a leg to a field that is gone ended the silence');
   });
 
   it('and holds on the way to a carrier that goes deeper than the hull', () => {

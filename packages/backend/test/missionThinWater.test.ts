@@ -33,6 +33,7 @@ import {
   Biome,
   MISSION,
   MissionOutcome,
+  ObjectiveStatus,
   PROPAGATION_FACTOR,
   ResolutionTier,
   SIM,
@@ -41,13 +42,14 @@ import {
   type EchoSnapshot,
 } from '@echoes/shared';
 import { defineQuery, hasComponent } from 'bitecs';
-import { Health, Owner, Position, Structure, Unit } from '../src/sim/components.ts';
+import { Health, MoveOrder, Owner, Position, Structure, Unit } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { KELL_SHOULDER, mapById, missionMapById } from '../src/sim/maps/index.ts';
 import {
   MissionRuntime,
   SEEDING_THIN_WATER,
   type MissionCommandSink,
+  type MissionDefinition,
 } from '../src/sim/missions/index.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { createSimWorld } from '../src/sim/world.ts';
@@ -77,6 +79,12 @@ const THE_SOUTH_ROAD = [
  * condition-fired beat apart from the scheduled ones.
  */
 const CHALLENGER = 'Corridor Warden Anse Rell, on the open channel';
+
+/**
+ * The literal for a world with no hull in it, where the count would be read at once: there is
+ * nobody left who could come (§8).
+ */
+const UNATTENDED = { ...SEEDING_THIN_WATER, lastCall: undefined };
 
 /** Nothing on this mission's conditional list gives an order, so nothing lands here. */
 const SINK: MissionCommandSink = {
@@ -430,7 +438,12 @@ describe('the objective, as docs/mission-thin-water.md §8 chooses it', () => {
       assert.ok(objective.reading.met.trim().length > 0);
       assert.ok(objective.reading.unmet.trim().length > 0);
     }
-    assert.match(escorts.reading!.unmet, /eleven minutes/, '§8: the line the campaign is about');
+    // True of one lost as of two, whenever it was (#2591).
+    assert.match(
+      escorts.reading!.unmet,
+      /didn’t bring both of them home/,
+      '§8: the line it is about'
+    );
   });
 
   it('reads all three of Marr’s results, and never calls the middle one a failure', () => {
@@ -513,9 +526,11 @@ describe('the countdown, as docs/mission-thin-water.md §7 builds it', () => {
 
 describe('the challenge, and who is actually listening — §6, §9, §13', () => {
   it('is four minutes of Bearing, cumulative, and closes nothing', () => {
-    const conditionals = SEEDING_THIN_WATER.conditionalBeats ?? [];
-    assert.equal(conditionals.length, 1, '§9: one beat fired by exposure rather than by the clock');
-    const challenge = conditionals[0]!;
+    const heard = (SEEDING_THIN_WATER.conditionalBeats ?? []).filter(
+      ({ when }) => when.kind === 'tolerance'
+    );
+    assert.equal(heard.length, 1, '§9: one beat fired by exposure rather than by the clock');
+    const challenge = heard[0]!;
     assert.equal(challenge.kind, 'say', '§12: Rell asks a bearing for an asset number');
     assert.deepEqual(challenge.when, {
       kind: 'tolerance',
@@ -655,7 +670,7 @@ describe('the challenge, and who is actually listening — §6, §9, §13', () =
     // the last of them, not one pass late. The live-match half — that the
     // corridor's hearing reaches the tally at all — is the test above, and it
     // is a separate test because it was a separate bug (#323).
-    const runtime = new MissionRuntime(SEEDING_THIN_WATER);
+    const runtime = new MissionRuntime(UNATTENDED);
     const world = createSimWorld(Terrain.demo(), 1 / SIM.TICK_HZ, 3);
     const interval = SIM.TICK_HZ / SIM.ECHO_HZ;
     const passes = T(4) / interval;
@@ -683,7 +698,7 @@ describe('the challenge, and who is actually listening — §6, §9, §13', () =
     // §6 is precise that the corridor's reading is Tier 2 and that the
     // challenge is what a bearing inside a closure buys. A column the corridor
     // can hear and cannot place is not challenged.
-    const runtime = new MissionRuntime(SEEDING_THIN_WATER);
+    const runtime = new MissionRuntime(UNATTENDED);
     const world = createSimWorld(Terrain.demo(), 1 / SIM.TICK_HZ, 3);
     const interval = SIM.TICK_HZ / SIM.ECHO_HZ;
     for (let pass = 1; pass <= (T(4) / interval) * 2; pass++) {
@@ -729,14 +744,11 @@ describe('withdrawal under contact, run out — docs/mission-thin-water.md §4, 
     assert.equal(moved, 0, '§4: a tender moves only while an escort is within the radius');
   });
 
-  it('reads six home as the column, and closes the moment it is', () => {
+  it('reads the column home, and closes the moment the last of it is', () => {
     const run = runOut(thinWaterMatch(), shepherd([...THE_SOUTH_ROAD, THE_GATE]));
     assert.equal(run.outcome, MissionOutcome.Complete, '§8: six or more through the gate');
     assert.match(run.epilogue, /^Six was the number/);
-    assert.ok(
-      run.resolvedAtTick < T(14),
-      '§8: terminal at six — the count does not wait for 14:00'
-    );
+    assert.ok(run.resolvedAtTick < T(14), '§8: nobody else can come, so nobody waits for 14:00');
   });
 
   it('reads a short count as a result, on the Partial rung §8 names', () => {
@@ -764,7 +776,7 @@ describe('withdrawal under contact, run out — docs/mission-thin-water.md §4, 
     it(`says six tenders home were ${people} people`, () => {
       const run = runOut(thinWaterMatch(), shepherd([...THE_SOUTH_ROAD, THE_GATE], carry));
       assert.equal(run.outcome, MissionOutcome.Complete);
-      const { reading } = SEEDING_THIN_WATER.headcount!.exactly!;
+      const { reading } = SEEDING_THIN_WATER.headcount!.exactly!.find(({ hulls }) => hulls === 6)!;
       const line = `Six tenders at the gate and ${people} people aboard, and we don't round it.`;
       assert.ok(run.epilogue.startsWith(`${reading} ${line}\n`), run.epilogue);
       const doc = readFileSync(new URL('../../../docs/mission-thin-water.md', import.meta.url));
@@ -781,6 +793,299 @@ describe('withdrawal under contact, run out — docs/mission-thin-water.md §4, 
     // Even the empty count is a reading rather than a fail screen — the whole
     // reason the close is authored as a conclusion.
     assert.match(run.epilogue, /sit with the names until morning/);
+  });
+});
+
+/**
+ * The column laid out north of the corridor, clear of every gun, and what the player is told.
+ * `out` is how many tenders are left standing 1,500 m south of it, out of everybody’s ears and of the guns.
+ */
+function atTheGate(mission: MissionDefinition = SEEDING_THIN_WATER, out = 0) {
+  const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 11 });
+  const told = {} as { own: EchoSnapshot };
+  const lines: { atS: number; speaker: string; text: string }[] = [];
+  const run = (seconds: number) => {
+    const end = match.world.tick + seconds * SIM.TICK_HZ;
+    while (match.world.tick < end && match.missionOver === null) {
+      told.own = match.update(STEP_MS)?.get(PLAYER) ?? told.own;
+      match.takeMissionView();
+      for (const { speaker, text } of match.takeMissionLines()) {
+        lines.push({ atS: match.world.tick / SIM.TICK_HZ, speaker, text });
+      }
+    }
+  };
+  run(1);
+  const tenders = () => told.own.units.filter(({ kind }) => kind === UnitKind.Harvester);
+  const left = new Set(
+    tenders()
+      .slice(10 - out)
+      .map(({ id }) => id)
+  );
+  told.own.units.forEach((unit, i) => {
+    const [x, y] = left.has(unit.id) ? [700, 2250] : [570, 760];
+    Position.x[unit.id] = x + 60 * (i % 7);
+    Position.y[unit.id] = y + 90 * Math.floor(i / 7);
+  });
+  // A pass for the escort rule to see them there, or it refuses the order.
+  run(1);
+  const ids = told.own.units.map(({ id }) => id).filter((id) => !left.has(id));
+  const send = (x: number, y: number) =>
+    match.orderMoves(PLAYER, ids, x, y, false, match.world.terrain.floorAt(x, y));
+  const row = (id = 'all-ten') => match.missionView!.objectives.find((o) => o.id === id);
+  const escorts = () => told.own.units.filter(({ kind }) => kind === UnitKind.Corvette);
+  const over = () => match.missionOver;
+  return { match, told, lines, run, send, row, tenders, escorts, over };
+}
+
+describe('who is at the gate — docs/ui-ux.md §10.5 (#2595)', () => {
+  it('counts the whole column for a click anywhere in the gate’s ring', () => {
+    // The gate's water ends at y 250 and its ring at y 250. Fourteen hulls sent to one point
+    // lie round it, so a click in the ring's lower half left up to six of the ten uncounted.
+    for (const [x, y] of [
+      [750, 237],
+      [804, 215],
+      [662, 187],
+    ] as const) {
+      // To its length, so the close does not come between a hull and its being counted.
+      const { run, send, row, tenders } = atTheGate({ ...SEEDING_THIN_WATER, runsItsLength: true });
+      send(x, y);
+      run(45);
+      const past = tenders().filter((unit) => unit.y > 250).length;
+      assert.ok(past > 0, `the premise: some lie past the line for ${x}, ${y}`);
+      assert.equal(row()!.status, ObjectiveStatus.Met, `${x}, ${y}: ${past} lie past the line`);
+    }
+  });
+
+  it('counts nobody who is still on the way in, however close the column sails', () => {
+    const { match, run, send, row, tenders } = atTheGate({
+      ...SEEDING_THIN_WATER,
+      runsItsLength: true,
+    });
+    // Packed first, as it lies after any stop, so it sails hull to hull.
+    send(700, 1000);
+    run(30);
+    send(800, 180);
+    const sailing = () => tenders().every(({ id }) => MoveOrder.active[id] === 1);
+    let near = 0;
+    for (run(1); sailing(); run(0.2)) {
+      const inside = tenders().filter((unit) => unit.y <= 250).length;
+      near = Math.max(near, tenders().filter((u) => Math.hypot(u.x - 800, u.y - 180) < 250).length);
+      assert.equal(row()!.progress!.done, inside, `at ${match.world.tick / SIM.TICK_HZ} s`);
+    }
+    assert.ok(near > 1, 'the premise: some came within a crowd’s reach before anyone lay there');
+  });
+
+  it('counts nobody who was stopped short of it', () => {
+    const { match, run, send, row, tenders } = atTheGate();
+    send(750, 125);
+    while (tenders().every((unit) => unit.y > 340)) run(0.2);
+    for (const unit of tenders()) match.orderStop(PLAYER, unit.id);
+    run(3);
+    const near = tenders().filter(
+      (unit) => unit.y > 250 && Math.hypot(unit.x - 750, unit.y - 125) < 240
+    );
+    assert.ok(near.length > 0, 'the premise: some lie within a crowd’s reach of the point');
+    const inside = tenders().filter((unit) => unit.y <= 250).length;
+    assert.equal(row()!.progress!.done, inside);
+  });
+});
+
+describe('when the count is read — docs/mission-thin-water.md §8 (#2591)', () => {
+  const RINGS = ['south-road', 'crossing', 'holdfast-gate'].map((id) =>
+    SEEDING_THIN_WATER.markers.find((marker) => marker.id === id)!
+  );
+
+  it('brings the column home on its own three rings, wherever in them the clicks fall', () => {
+    // The way the Orders name: one selection, and a click in each ring in turn. A straight click on
+    // the gate or on the corridor lost the first hull at 00:57 and the last by 01:50. And by the
+    // time they name: until 06:30 the south road is under nobody's guns. South is a case of its
+    // own, since the Kell Slope starts there, and a click on it took both Corvettes 870 m down.
+    const SOUTH = Math.PI / 2;
+    for (const [angle, off, from] of [
+      [0, 0, T(0, 15)],
+      [0.8, 0.9, T(0, 15)],
+      [SOUTH, 0.98, T(0, 15)],
+      [2.4, 0.9, T(0, 15)],
+      [3.9, 0.9, T(0, 15)],
+      [5.5, 0.9, T(0, 15)],
+      [0, 0, T(5)],
+      [SOUTH, 0.98, T(5)],
+    ] as const) {
+      const match = thinWaterMatch();
+      let sent = false;
+      const run = runOut(match, (own) => {
+        if (sent || own.tick < from) return;
+        sent = true;
+        RINGS.forEach(({ x, y, radiusM }, leg) => {
+          const at = [
+            x + Math.cos(angle) * radiusM * off,
+            y + Math.sin(angle) * radiusM * off,
+          ] as const;
+          const ids = own.units.map(({ id }) => id);
+          match.orderMoves(PLAYER, ids, ...at, leg > 0, match.world.terrain.floorAt(...at));
+        });
+      });
+      const home = /^Six was the number and (six is|you brought)/;
+      assert.equal(run.outcome, MissionOutcome.Complete, `clicks ${off} r out at ${angle} rad`);
+      assert.match(run.epilogue, home);
+      assert.ok(run.resolvedAtTick < from + T(5), 'and nobody is kept waiting once it is home');
+    }
+  });
+
+  it('says how long the south road is clear, and when it is not', () => {
+    // Two Corvettes come down beside it at 06:30 and stay. A column that left at 05:45 lost seven.
+    const column = SEEDING_THIN_WATER.objectives.find(({ id }) => id === 'column')!;
+    assert.match(column.gloss!, /^Leave by T\+05:00 /);
+    const pass = SEEDING_THIN_WATER.beats.filter(
+      (beat) => beat.kind === 'move' && beat.atTick === T(6, 30)
+    );
+    assert.equal(pass.length, 2, 'the premise: the first pass is two hulls at 06:30');
+    const said = SEEDING_THIN_WATER.beats.filter(
+      (beat) => beat.kind === 'say' && /south road/.test(beat.text)
+    );
+    assert.deepEqual(
+      said.map(({ atTick }) => atTick),
+      [T(0, 10), T(6, 30)]
+    );
+  });
+
+  it('gives every tender ears at the load-out', () => {
+    const match = thinWaterMatch();
+    for (let tick = 0; tick < SIM.TICK_HZ; tick++) match.update(STEP_MS);
+    assert.deepEqual(match.missionView!.held, [], 'the last two could not move from the start');
+  });
+
+  it('waits a minute for those who cannot come, and for as long as somebody goes back', () => {
+    const { match, told, lines, run, send, row, escorts, tenders, over } = atTheGate(undefined, 3);
+    send(750, 125);
+    run(30);
+    assert.equal(over(), null, 'it was read on the sixth, with three still out');
+    const call = row('last-call');
+    assert.ok(call !== undefined, 'nobody says the count is about to be read');
+    assert.match(call.gloss!, /^Send a Corvette back within 450 m of the Harvesters still out/);
+    const leftS = () => (row('last-call')!.endsAtTick! - match.world.tick) / SIM.TICK_HZ;
+    assert.ok(leftS() > 20 && leftS() <= 60, `${leftS()} s are left`);
+    assert.equal(match.missionView!.objectives[0]!.id, 'last-call');
+    const marr = lines.filter(({ speaker }) => speaker === 'Tidespeaker Ysolde Marr');
+    assert.deepEqual(marr.length, 1);
+    assert.match(marr[0]!.text, /^That's the column\./);
+
+    // One Corvette goes back, and the clock goes with it: past the minute, and with no end.
+    const fetch = escorts()[0]!;
+    match.orderMoves(PLAYER, [fetch.id], 800, 2200, false, 310);
+    run(2);
+    assert.equal(row('last-call'), undefined, 'an escort on its way back stops the clock');
+    run(70);
+    assert.equal(over(), null);
+    const out = tenders().filter((unit) => unit.y > 1000);
+    assert.equal(out.length, 3);
+    assert.ok(out.every(({ id }) => !match.missionView!.held.some(({ unitId }) => unitId === id)));
+    const all = [fetch.id, ...out.map(({ id }) => id)];
+    match.orderMoves(PLAYER, all, 750, 1250, false, match.world.terrain.floorAt(750, 1250));
+    match.orderMoves(PLAYER, all, 750, 125, true, match.world.terrain.floorAt(750, 125));
+    run(90);
+    const read = over();
+    assert.ok(read !== null, 'and the last one in closes it');
+    assert.match(read.epilogue, /Ten tenders at the gate and sixty-eight people/);
+    assert.ok(!read.objectives.some(({ id }) => id === 'last-call'));
+    assert.equal(told.own.units.length, 14);
+  });
+
+  it('reads it after that minute when nobody goes', () => {
+    const { match, run, send, row, over } = atTheGate(undefined, 4);
+    send(750, 125);
+    run(30);
+    const readsAt = row('last-call')!.endsAtTick!;
+    run(75);
+    const read = over();
+    assert.ok(read !== null, 'whoever will not go back is kept waiting');
+    assert.ok(Math.abs(match.world.tick - readsAt) < SIM.TICK_HZ);
+    assert.match(read.epilogue, /^Six was the number and six is .*Six tenders at/s);
+    // The panel's last view and the card list the same rows (docs/invariants.md, 83).
+    assert.deepEqual(
+      match.missionView!.objectives.map(({ id }) => id),
+      read.objectives.map(({ id }) => id)
+    );
+  });
+
+  it('says who is at the gate now, and reads nobody home who has been called back out', () => {
+    // The column is still in the player's hand when the last call comes, so a click for the rest
+    // takes it out of the gate again. The row stayed `MET`, and the close read six home to nobody.
+    const { run, send, row, tenders, over } = atTheGate(undefined, 4);
+    send(750, 125);
+    run(30);
+    assert.equal(row('column')!.status, ObjectiveStatus.Met);
+    assert.ok(row('last-call') !== undefined, 'the premise: the count waits for the other four');
+    send(700, 1100);
+    run(60);
+    assert.equal(tenders().filter(({ y }) => y <= 250).length, 0, 'the premise: the gate is empty');
+    assert.equal(row('column')!.status, ObjectiveStatus.Pending, 'six are home, and none is there');
+    assert.equal(row('column')!.progress!.done, 0);
+    assert.equal(row('last-call'), undefined);
+    assert.equal(over(), null, 'it was read over an empty gate');
+    send(750, 125);
+    run(40);
+    assert.equal(row('column')!.status, ObjectiveStatus.Met, 'and six home again are six home');
+  });
+
+  it('asks nobody to go back where there is no Corvette to send', () => {
+    const { lines, run, send, row, escorts, over } = atTheGate(undefined, 3);
+    send(750, 125);
+    run(30);
+    assert.match(row('last-call')!.gloss!, /^Send a Corvette back/, 'the premise');
+    for (const { id } of escorts()) Health.hp[id] = 0;
+    run(2);
+    assert.match(row('last-call')!.text, /^Nobody else is coming in/);
+    assert.match(row('last-call')!.gloss!, /^No Harvester still out can reach/);
+    assert.match(lines.at(-1)!.text, /^Nobody else is coming in/);
+    assert.equal(row('all-ten')!.status, ObjectiveStatus.Failed);
+    run(65);
+    assert.equal(over()!.outcome, MissionOutcome.Complete, 'seven were home when it was read');
+  });
+
+  it('says that nobody else can come, and reads what there is, with both escorts lost', () => {
+    const { lines, run, send, row, escorts, over } = atTheGate(undefined, 8);
+    send(750, 125);
+    run(30);
+    for (const { id } of escorts()) Health.hp[id] = 0;
+    run(2);
+    for (const id of ['column', 'all-ten']) {
+      assert.equal(row(id)!.status, ObjectiveStatus.Failed, id);
+    }
+    assert.match(row('column')!.gloss!, /^Fewer than 6 Harvesters can still come/);
+    assert.match(row('last-call')!.text, /^Nobody else is coming in/);
+    assert.match(lines.at(-1)!.text, /^Nobody else is coming in/);
+    run(65);
+    const read = over();
+    assert.ok(read !== null, 'twelve minutes of held hulls, and nothing said so');
+    assert.equal(read.outcome, MissionOutcome.Partial);
+    assert.match(read.epilogue, /Two tenders at the gate/);
+  });
+
+  it('counts ten hulls while there are ten, and the last of the green where it is', () => {
+    const match = thinWaterMatch();
+    let sent = false;
+    let firstLoss = Infinity;
+    let past = Infinity;
+    const at = new Map<string, number>();
+    for (let tick = 0; tick < T(2); tick++) {
+      const own = match.update(STEP_MS)?.get(PLAYER);
+      match.takeMissionView();
+      for (const { text } of match.takeMissionLines()) at.set(text.slice(0, 12), tick);
+      if (own === undefined) continue;
+      if (!sent) {
+        const ids = own.units.map(({ id }) => id);
+        match.orderMoves(PLAYER, ids, THE_GATE.x, THE_GATE.y, false, 260);
+        sent = true;
+      }
+      const tenders = own.units.filter(({ kind }) => kind === UnitKind.Harvester);
+      if (tenders.length < 10) firstLoss = Math.min(firstLoss, tick);
+      if (tenders.some(({ x }) => x <= 3750)) past = Math.min(past, tick);
+    }
+    assert.ok(Number.isFinite(firstLoss), 'the premise: a straight run is under the guns');
+    assert.ok(at.get('Two turrets ')! < firstLoss, 'the reach of them is said first');
+    assert.ok(at.get('Ten hulls. S')! < firstLoss, 'ten hulls were counted over fewer');
+    assert.ok(Math.abs(at.get("That's the l")! - past) <= SIM.TICK_HZ, 'the green ended elsewhere');
   });
 });
 
@@ -889,8 +1194,11 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
     assert.equal(struck.length, 0, 'nothing is struck before 13:00');
     assert.equal(run.outcome, MissionOutcome.Complete);
     assert.ok(run.resolvedAtTick < T(13));
-    assert.match(run.epilogue, /^Six was the number and you brought us more than the number\./);
+    assert.match(run.epilogue, /^Six was the number and you brought us all ten\./);
     assert.match(run.epilogue, /Ten tenders at the gate and sixty-eight people aboard/);
+    assert.doesNotMatch(run.epilogue, /the ones who didn't/, 'nobody did not come back');
+    // §9: *today it cost us people in open water*, over a day that cost nobody.
+    assert.ok(!run.lines.includes('Bloomwright Sefa Anholt'));
   });
 
   /** Where a case puts a tender: 600 m south of the gate is across the corridor, never struck. */
@@ -915,6 +1223,62 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
       }
     });
   }
+
+  it('lets a minute already running at the closure run out', () => {
+    // Six home with both Corvettes at 12:40, so four are out of ears and the clock says 13:40. The
+    // strike took the row away at 13:00 without a word, and the count was read at 14:00.
+    const match = thinWaterMatch();
+    let placed = false;
+    let readsAt = 0;
+    const run = runOut(match, (own, m) => {
+      const call = m.missionView?.objectives.find(({ id }) => id === 'last-call');
+      if (call !== undefined) readsAt = call.endsAtTick!;
+      if (placed || own.tick < T(12, 40)) return;
+      placed = true;
+      const tenders = own.units.filter(({ kind }) => kind === UnitKind.Harvester).slice(0, 6);
+      const escorts = own.units.filter(({ kind }) => kind === UnitKind.Corvette);
+      for (const { id } of [...tenders, ...escorts]) {
+        Position.x[id] = THE_GATE.x;
+        Position.y[id] = THE_GATE.y;
+      }
+    });
+    assert.ok(readsAt > T(13) && readsAt < T(14), `the premise: the clock says ${readsAt}`);
+    assert.equal(run.outcome, MissionOutcome.Complete);
+    assert.ok(Math.abs(run.resolvedAtTick - readsAt) < SIM.TICK_HZ, `${run.resolvedAtTick}`);
+    // Her words at the count are said when it is read, and that was before 14:00 (#2604).
+    assert.equal(run.lines.filter((who) => who === 'Bloomwright Sefa Anholt').length, 1);
+  });
+
+  it('says what the day cost only over a day that cost somebody', () => {
+    // Six home at 05:00 and the other four where they lay, afloat and not yet cut off: *today it cost
+    // us people in open water*, over sixty-eight alive.
+    const match = thinWaterMatch();
+    let placed = false;
+    let afloat = 0;
+    const run = runOut(match, (own) => {
+      afloat = own.units.filter(({ kind }) => kind === UnitKind.Harvester).length;
+      if (placed || own.tick < T(5)) return;
+      placed = true;
+      const tenders = own.units.filter(({ kind }) => kind === UnitKind.Harvester).slice(0, 6);
+      const escorts = own.units.filter(({ kind }) => kind === UnitKind.Corvette);
+      for (const { id } of [...tenders, ...escorts]) {
+        Position.x[id] = THE_GATE.x;
+        Position.y[id] = THE_GATE.y;
+      }
+    });
+    assert.equal(run.outcome, MissionOutcome.Complete);
+    assert.ok(
+      run.resolvedAtTick < T(13) && afloat === 10,
+      'the premise: read early, and all afloat'
+    );
+    assert.ok(!run.lines.includes('Bloomwright Sefa Anholt'));
+    // And one lost is enough, with the rest of the ten home.
+    const short = placing([
+      { at: T(4), tender: 9, to: 'lost' },
+      ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((tender) => ({ at: T(5), tender, to: 'home' as const })),
+    ]);
+    assert.ok(short.lines.includes('Bloomwright Sefa Anholt'));
+  });
 
   it('leaves a struck tender’s people out of the number', () => {
     // The third, with 9 aboard, is home in time. The seventh, with 11, is struck first.

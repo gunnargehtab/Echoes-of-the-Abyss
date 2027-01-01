@@ -529,6 +529,36 @@ function notePutOut(world: SimWorld, eid: number, wedged: boolean): void {
   plan.wedged ||= wedged;
 }
 
+/** Where a move was ordered to, and whether a work stands there, so that it ends at the edge. */
+export interface OrderedEnd {
+  x: number;
+  y: number;
+  onWork: boolean;
+}
+
+/** An end the systems have put somewhere else, by where they put it. */
+export interface MovedEnd {
+  x: number;
+  y: number;
+  ordered: OrderedEnd;
+}
+
+/** Put a move's end at (x, y), the edge of a work that has it, remembering where it was ordered to. */
+function moveEnd(world: SimWorld, eid: number, x: number, y: number): void {
+  const ordered = { ...orderedTo(world, eid), onWork: true };
+  MoveOrder.x[eid] = x;
+  MoveOrder.y[eid] = y;
+  // Read back, since the component holds fewer digits than the sum that made the point.
+  world.movedEnds.set(eid, { x: MoveOrder.x[eid]!, y: MoveOrder.y[eid]!, ordered });
+}
+
+/** Where a hull's last move was ordered to, whatever a work has made of it since. */
+export function orderedTo(world: SimWorld, eid: number): OrderedEnd {
+  const [x, y] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
+  const moved = world.movedEnds.get(eid);
+  return moved?.x === x && moved.y === y ? moved.ordered : { x, y, onWork: false };
+}
+
 /** Add the level a work stands at and the height it is drawn to `levels`, once each. */
 function noteLevel(levels: number[], s: number): void {
   const standsM = Position.depth[s]!;
@@ -617,7 +647,7 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * What within `reachM` would put a hull out, as far as its navy knows: buildings into `works`,
  * and hulls at rest into `hulls`, where each is and how far off it keeps the hull's centre.
  * A work the hull's order lies in goes into `within`, since that is where the hull is going:
- * but not one that has the edge of another the order was moved to (`PathPlan.edgeX`). Through
+ * but not one that has the edge of another the order was moved to (`moveEnd`). Through
  * each of two such works in turn a way led to the edge of the other (#2547). Nor is the transport
  * it boards in its way.
  *
@@ -647,9 +677,9 @@ export function inWayAbout(
   const slot = Owner.slot[eid];
   const x = Position.x[eid]!;
   const y = Position.y[eid]!;
-  const { metWorks = [], metHulls = [], edgeX, edgeY } = world.paths.get(eid) ?? {};
+  const { metWorks = [], metHulls = [] } = world.paths.get(eid) ?? {};
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
-  const toEdge = toX === edgeX && toY === edgeY;
+  const toEdge = orderedTo(world, eid).onWork;
   const boards = hasComponent(world, Embarking, eid) ? Embarking.carrier[eid] : 0;
   let there = false;
   const near = world.structureGrid.queryRadius(x, y, reachM, world.separationBuffer);
@@ -784,10 +814,7 @@ function reachFootprintEdge(
     MoveOrder.active[eid] &&
     nearestEdge(world, eid, sx, sy, minD, MoveOrder.x[eid]!, MoveOrder.y[eid]!)
   ) {
-    MoveOrder.x[eid] = edge.x;
-    MoveOrder.y[eid] = edge.y;
-    const plan = world.paths.get(eid);
-    if (plan !== undefined) [plan.edgeX, plan.edgeY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
+    moveEnd(world, eid, edge.x, edge.y);
   }
   if (
     hasComponent(world, Posture, eid) &&

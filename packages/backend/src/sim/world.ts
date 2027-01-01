@@ -26,6 +26,7 @@ import {
   refittedPressureRating,
   torpedoMagazineFor,
   type AmbientBand,
+  type ResolutionTier,
   type DrawReport,
   type FaunaSpecies,
   type Stockpile,
@@ -81,6 +82,7 @@ import { SpatialHash } from './spatialHash.ts';
 import type { QueuedOrder } from './systems/orderQueue.ts';
 import { Detour } from './detour.ts';
 import { Pathfinder, type PathPlan } from './pathfinding.ts';
+import type { MovedEnd } from './systems/separation.ts';
 import { Terrain } from './terrain.ts';
 
 /**
@@ -467,6 +469,26 @@ export interface SimWorld extends IWorld {
    * same reason.
    */
   paths: Map<number, PathPlan>;
+  /**
+   * Where a move was ordered to, for a hull whose order a work has since ended at its edge
+   * (`separation.ts`). A mission counting who came asks where they were sent (docs/ui-ux.md §10.5,
+   * #2595), and a hull's route whether its point has moved or is another order's. Derived, like
+   * the route, and dropped with the entity like it.
+   */
+  movedEnds: Map<number, MovedEnd>;
+  /**
+   * The parties a mission spares that nobody has fired on yet, by their place in it
+   * (`systems/spared.ts`). Every hull of one carries `Spared`, and this outlives the last of them: a
+   * truce nobody broke is still one when the hulls are gone. Empty in a skirmish. Not hashed, as
+   * the tag is not.
+   */
+  truces: Set<number>;
+  /**
+   * The best tier anybody else holds on a hull of each slot, as of the last Echo pass: what
+   * `ExposureReport.tier` says with the buildings left out. Read by a mission's tally of who was
+   * heard (docs/mission-in-writing.md §8, #2604).
+   */
+  hullsHeldAt: Map<number, ResolutionTier>;
   /** One search's worth of scratch, sized to the terrain grid once. */
   pathfinder: Pathfinder;
   /** The way round what holds a hull (sim/detour.ts). Scratch, like the pathfinder. */
@@ -674,6 +696,9 @@ export function createSimWorld(
   world.fuseBuffer = [];
   world.orderQueues = new Map();
   world.paths = new Map();
+  world.movedEnds = new Map();
+  world.truces = new Set();
+  world.hullsHeldAt = new Map();
   world.pathfinder = new Pathfinder(terrain.cols, terrain.rows);
   world.detour = new Detour();
   world.selfEvents = [];
@@ -839,7 +864,7 @@ export interface SpawnEmitterOptions {
   onTicks: number;
   /** Authored durability — the chamber can be lost, and §8 prices that. */
   hp: number;
-  /** The place this is the voice of, as its marker names it. Absent for all others. */
+  /** The name it goes by: the place it is the voice of, or its own. Absent for all others. */
   place?: string;
 }
 
