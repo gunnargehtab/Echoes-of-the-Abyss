@@ -247,9 +247,9 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
         continue;
       }
 
-      const share = sharePlace(a, b, clearD);
-      if (share || liesOnPlace(a, b, clearD)) noteCrowd(world, a);
-      if (share || liesOnPlace(b, a, clearD)) noteCrowd(world, b);
+      const share = sharePlace(a, b, minD);
+      if (share || liesOnPlace(a, b, minD)) noteCrowd(world, a);
+      if (share || liesOnPlace(b, a, minD)) noteCrowd(world, b);
       noteHull(world, a, b, clearD);
       noteHull(world, b, a, clearD);
 

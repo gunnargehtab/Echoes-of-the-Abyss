@@ -4051,7 +4051,10 @@ export const MOVEMENT = {
    * climbs or dives there (#2428).
    */
   CROWD_EDGE_STALLS: 5,
-  /** For how many ticks a hull jostled clear of its crowd is still in it. */
+  /**
+   * For how many ticks a hull jostled clear of its crowd is still in it, and one that slides along
+   * another on its place may get no nearer that before it looks for the water beside (#2547).
+   */
   CROWD_JOSTLE_TICKS: 10,
   /**
    * How many cells of the map past its own a hull that a building holds looks for a way

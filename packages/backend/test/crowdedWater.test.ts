@@ -683,6 +683,24 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     });
   }
 
+  it('and right beside it, where the place is free but for some metres', () => {
+    for (const to of [
+      [3060, 3105],
+      [3000, 3120],
+      [3105, 3060],
+    ] as const) {
+      const lie = [[UnitKind.Cruiser, 3000, 3000]] as const;
+      const past = trip(water(), lie, OWN, [UnitKind.Cruiser, 1800, 3000], to);
+      assert.ok(past.ended && past.shortM < 15, `${past.shortM.toFixed(0)} m off ${to}`);
+    }
+  });
+
+  it('and round it, where the place is right behind it', () => {
+    const lie = [[UnitKind.Cruiser, 3000, 3000]] as const;
+    const past = trip(water(), lie, OWN, [UnitKind.Cruiser, 1800, 3000], [3120, 3000]);
+    assert.ok(past.ended && past.shortM < 65, `${past.shortM.toFixed(0)} m off`);
+  });
+
   it('by its way there and not as the crow flies, with a wall between', () => {
     // Sent there from its parked fleet, and so from where it does not see that place yet.
     const match = water((terrain) => terrain.fillGround(2750, 0, 250, 3500, SOLID));
@@ -1534,6 +1552,16 @@ describe('a move ends whatever is in its way (#2547)', () => {
     match.orderMove(0, eid, 4300, 900);
     assert.ok(untilEnded(match, [eid], 200) < 200, 'still under way after 200 s');
     assert.ok(offM(eid, [4300, 900]) < 10, `${offM(eid, [4300, 900]).toFixed(0)} m short`);
+  });
+
+  it('a corner of rock at which its way round turns, and that it slid back along for good', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(2000, 4500, 250, 250, SOLID);
+      terrain.fillGround(2750, 5000, 250, 250, SOLID);
+    });
+    work(match, OWN, StructureKind.Foundry, [1915, 4817]);
+    const past = trip(match, [], OWN, [UnitKind.Bulwark, 1360, 4541], [3469, 5024]);
+    assert.ok(past.ended && past.shortM < 10, `${past.shortM.toFixed(0)} m short`);
   });
 
   it('a dead end it was held in before', () => {

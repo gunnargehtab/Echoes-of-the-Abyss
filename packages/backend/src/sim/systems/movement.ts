@@ -540,19 +540,14 @@ function goOnAt(plan: PathPlan, index: number): void {
 }
 
 /**
- * Where a hull may end its move beside its place, others lying on that; null where it may not:
- * one that is sent afresh, or whose route has a climb or a dive to make still, which can take it
- * clear of them.
+ * Where a hull may end its move beside its place, others lying on that; null for one that is sent
+ * afresh, which has no move to end.
  *
  * Beside its place it has to come to lie as deep as over it: on the same ground where it follows
  * the floor, and else at the depth it was told.
  */
 function besideSuits(world: SimWorld, eid: number, plan: PathPlan): Seeker['mayEnd'] {
-  // Off a route's own depths that is NaN, and nothing is still to come.
-  const toGoM = Math.abs(plan.routeDepthM - owedDepthM(eid, plan.holdDepthM));
-  if (sentAfresh(world, eid) || (world.volumetricRoutes && toGoM > DEPTH.ARRIVAL_EPSILON_M)) {
-    return null;
-  }
+  if (sentAfresh(world, eid)) return null;
   const placeM = liesAtM(world, eid, plan.targetX, plan.targetY);
   return (x, y) => liesAtM(world, eid, x, y) === placeM;
 }
@@ -1154,9 +1149,10 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     if (onPlace && touches && !underWay(b)) {
       // Two alone touch outside the disk they fill when packed.
       if (share && pressing && distanceM <= contactM) return true;
-      // Where one it was not sent with lies there, it looks for the water beside at once, and
-      // does not slide round and round that one.
-      if (!share && !plan.leans) plan.held = true;
+      // Along one it was not sent with it slides on for as long as that brings it nearer, and then
+      // looks for the water beside. So it does not go round and round that one.
+      const gains = tick - plan.nearestOrderTick <= MOVEMENT.CROWD_JOSTLE_TICKS;
+      if (!share && !gains && !plan.leans) plan.held = true;
     }
     // One that lies farther off its place than this hull is not in its way.
     const nearer = Math.hypot(toX - Position.x[b]!, toY - Position.y[b]!) < distanceM;
