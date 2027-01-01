@@ -624,6 +624,24 @@ describe('the objectives panel: whose words these are', () => {
     }
   });
 
+  it('says what a count has and what it needs, where it has more (#2616)', async () => {
+    // §10.5: nine of a year of twelve are a muster, and the row read *12 of 9*.
+    const row = (id: string, done: number, form = ObjectiveForm.Rule) =>
+      objective({ id, form, status: ObjectiveStatus.Met, progress: { done, of: 9 } });
+    const { rendered } = await panel(
+      missionView({
+        objectives: [row('a', 12), row('b', 9), row('c', 8), row('d', 12, ObjectiveForm.Budget)],
+        markers: [],
+      })
+    );
+    try {
+      const counters = rendered.allByClass('objectives-progress').map((c) => reads(c));
+      assert.deepEqual(counters, ['12, 9 needed', '9 of 9', '8 of 9', '12 of 9 s']);
+    } finally {
+      await rendered.unmount();
+    }
+  });
+
   it('fails a row read at the close as soon as it cannot be met (#2574)', async () => {
     // §10.5. It read OPEN to the close whatever had happened: Exposure's return stood OPEN
     // over a sentence saying that no Corvette was left to make it.
@@ -1680,7 +1698,7 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
           undefined,
           'the counter is sized by its content, so only the row can clip it'
         );
-        assert.match(reads(counter), /^\d+ of \d+$/);
+        assert.match(reads(counter), /^\d+(?: of \d+|, \d+ needed)$/);
       }
     } finally {
       await rendered.unmount();

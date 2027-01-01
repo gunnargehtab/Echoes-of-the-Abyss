@@ -1448,7 +1448,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   A result lists only orders revealed by the deciding tick: an early finish must not
   introduce a later order as unfinished work.
   The row that names it going met or failed takes it off the chart, so the chart says where
-  the mission is sending the player now, never where it once did. The ring is an instrument
+  the mission is sending the player now, never where it once did. A rule that is kept is not done:
+  a place its reading names for now stays ringed, as the muster does while Intake's year is to be out
+  of it (#2616). The ring is an instrument
   ([map-visuals.md](map-visuals.md) §5, rung 6): it is the player's own orders drawn on the
   ground, in the interface's cyan, and like every rung-6 mark it ends at the rim. A row's other
   readings may each name a place on the way of their own, and the chart draws the one in force:
@@ -1569,7 +1571,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   seconds (`12 of 30 s`), and reads `SPENT` in amber once it is gone. A **record** is a
   tolerance the mission's document reads as a fact rather than a budget — Item Nine's choice,
   the counts on the rim that fill by design — authored `record` on the literal: it reads
-  `RECORD`, counts in seconds and grades nothing. All of these read `MET` until #1883, which is
+  `RECORD`, counts in seconds and grades nothing. A choice filed by where a hull stands can be one
+  too, with no counter at all: [Intake](mission-intake.md)'s finding read `OPEN 0 of 1`, and `MET`,
+  over an answer its document takes no side on (#2616). All of these read `MET` until #1883, which is
   how Sorrowgate's silence order read *met* twenty-one seconds in, and how thirteen missions
   greeted a spent classification budget with the colour of a success. The server sends the
   kind as a code (`ObjectiveForm`) read off the literal's own shape, and the shell words it.
@@ -1593,6 +1597,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   a receipt is delivered or it is not. Until #2474 the close sent no kind and no counter, so
   the card read every row as a task: keeping Item Nine's secret read `OPEN`, telling it read
   `MET`, and Sorrowgate's kept silence turned from `KEPT` to `MET`.
+- **A count that asks for fewer than there are says both.** `KEPT 12, 9 needed`, over a year of twelve
+  of whom nine are a muster. It read *12 of 9* (#2616). A count that falls short reads *8 of 9*, as any
+  other does.
 - **A row met for good keeps the count that met it.** A tender that reached the gate reads
   `MET 1 of 1` after it leaves, and a band that was banked stays full after it is spent, on
   the panel and on the result card. A recount read `MET 0 of 1` (#2474). Where the row's

@@ -149,6 +149,7 @@ import {
   type MovementHold,
   type OwnOrdnance,
   type OwnStructure,
+  type ObjectiveView,
   type OwnUnit,
   type PlanRect,
   type Price,
@@ -8282,12 +8283,15 @@ export class EchoRenderer {
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
     this.missionLoads = view.loads ?? [];
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
-    const open = new Set(
-      view.objectives
-        .filter((row) => row.status === ObjectiveStatus.Pending)
-        .flatMap((row) => [row.markerId, row.viaMarkerId, ...(row.alsoMarkerIds ?? [])])
-        .filter((id) => id !== undefined)
-    );
+    const named = (row: ObjectiveView) => {
+      if (row.status === ObjectiveStatus.Pending)
+        return [row.markerId, row.viaMarkerId, ...(row.alsoMarkerIds ?? [])];
+      // A rule that is kept is still in force, and so is the place its reading names for now: the
+      // ground Intake's year is to be out of was ringed only once it was too late (#2616).
+      const kept = row.form === ObjectiveForm.Rule && row.status === ObjectiveStatus.Met;
+      return kept ? [row.viaMarkerId] : [];
+    };
+    const open = new Set(view.objectives.flatMap(named).filter((id) => id !== undefined));
     // A place one hull is to hold a tone at is named by no row of its own: it is sent while the
     // mission wants it, and goes once the tone is held (#2581).
     const marks = view.markers.filter(

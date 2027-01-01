@@ -22,6 +22,7 @@ import {
   ResolutionTier,
   StructureKind,
   UnitKind,
+  ObjectiveForm,
   ObjectiveStatus,
   type HazardKind,
   type MissionView,
@@ -312,6 +313,26 @@ describe("a mission's named markers on the chart (#1611)", () => {
     };
     assert.deepEqual(await drawn(ObjectiveStatus.Pending), ['The arch', 'The service lock']);
     assert.deepEqual(await drawn(ObjectiveStatus.Met), []);
+  });
+
+  it('rings the place a rule names for now while the rule is kept, and no place of a task met (#2616)', async () => {
+    // §10.5: Intake's muster is KEPT until somebody is lost in it, and its ring is the warning.
+    const drawn = async (form: ObjectiveForm | undefined, status: ObjectiveStatus) => {
+      const row = { id: 'the-muster', text: 'Nine of twelve.', status, markerId: 'arch' };
+      const { world, names } = await charted((at) =>
+        view({
+          objectives: [{ ...row, viaMarkerId: 'service-lock', ...(form && { form }) }],
+          markers: [ARCH(at), LOCK(at)],
+        })
+      );
+      world.teardown();
+      return names.sort();
+    };
+    const { Met, Pending, Failed } = ObjectiveStatus;
+    assert.deepEqual(await drawn(ObjectiveForm.Rule, Met), ['The service lock']);
+    assert.deepEqual(await drawn(ObjectiveForm.Rule, Pending), ['The arch', 'The service lock']);
+    assert.deepEqual(await drawn(ObjectiveForm.Rule, Failed), []);
+    assert.deepEqual(await drawn(undefined, Met), []);
   });
 
   // #1594: a loaded tender wears its escort radius, cyan while an escort is

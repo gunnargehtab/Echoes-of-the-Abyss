@@ -1346,7 +1346,8 @@ export const ATTENDING_INTAKE_HEADER: MissionHeader = {
   lengthBandS: [1140, 1260],
   orders: [
     {
-      gloss: 'Bank 245 Biomass by hunting the animals on the walls; Biomass is paid on each kill.',
+      gloss:
+        'Bank 245 Biomass from the animals on the walls, 2 km west and east: send Submersibles in threes, by attack-move, since one that only moves holds its fire.',
     },
     { gloss: 'Keep at least 9 of your 12 Submersibles afloat.', form: ObjectiveForm.Rule },
   ],

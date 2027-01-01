@@ -39,7 +39,9 @@ import {
   FaunaSpecies,
   MISSION,
   MissionOutcome,
+  ObjectiveForm,
   ObjectiveStatus,
+  ObjectiveWeight,
   PROPAGATION_FACTOR,
   ResolutionTier,
   SIM,
@@ -60,6 +62,7 @@ import {
   MISSIONS,
   MissionRuntime,
   PROLOGUE_SORROWGATE,
+  type MissionBeat,
   type MissionCommandSink,
   type MissionDefinition,
 } from '../src/sim/missions/index.ts';
@@ -366,7 +369,8 @@ describe('the ground the intake stands on — §11, drawn in shapes (#1152)', ()
     }
     for (const marker of ATTENDING_INTAKE.markers ?? []) {
       const ascent = ['The Ascent', 'CoralRuins', 1500, 0];
-      points.push([`the ${marker.id} marker`, marker.x, marker.y, ascent]);
+      const on = marker.id === 'the-muster' ? MUSTERED : ascent;
+      points.push([`the ${marker.id} marker`, marker.x, marker.y, on]);
     }
     for (const beat of ATTENDING_INTAKE.beats) {
       if (beat.kind !== 'creature') continue;
@@ -387,7 +391,7 @@ describe('the ground the intake stands on — §11, drawn in shapes (#1152)', ()
       const { x, y } = beat.driveTo;
       points.push([`${beat.tag}'s drive at tick ${beat.atTick}`, x, y, placed(x, y)]);
     }
-    assert.equal(points.length, 34, 'the mission grew or lost a point');
+    assert.equal(points.length, 36, 'the mission grew or lost a point');
     for (const [what, x, y, expected] of points) {
       assert.deepEqual(groundAt(x, y), expected, `${what} at ${x},${y}`);
       assert.deepEqual(groundAt(x, y).slice(1), groundWas(x, y), `${what} moved off its ground`);
@@ -478,14 +482,18 @@ describe('the ground the intake stands on — §11, drawn in shapes (#1152)', ()
 
   it('routes the Sounder up the line and back the way it was routed in rectangles', () => {
     // The mission's only scripted moves are the Sounder's two legs; a Hollow
-    // is committed to its own spawn for no ticks. A partial route ends at the
+    // is committed to its own spawn for no ticks, and the Sounder to its own
+    // for the minute it calls in (#2503). A partial route ends at the
     // reachable cell nearest the goal, so each leg is asked from every 125 m
     // of its length at every 25 m of depth to the 1,900 m it runs at.
     for (const mission of missions) {
       const moves = mission.beats.filter((beat) => beat.kind === 'move');
       assert.equal(moves.length, 0, `${mission.id} grew a scripted move`);
       const drives = mission.beats.filter(
-        (beat) => beat.kind === 'creature' && beat.species !== FaunaSpecies.Hollow
+        (beat) =>
+          beat.kind === 'creature' &&
+          beat.species !== FaunaSpecies.Hollow &&
+          !(beat.spawnAt?.x === beat.driveTo.x && beat.spawnAt.y === beat.driveTo.y)
       );
       assert.equal(drives.length, 2, `${mission.id} drives the Sounder twice`);
     }
@@ -687,7 +695,11 @@ describe('the objective, as docs/mission-intake.md §8 chooses it', () => {
     assert.equal(finding.predicate.kind === 'extract' ? finding.predicate.count : NaN, 1);
     // §5's second guard: the entered hull keeps its role and is still counted.
     assert.equal(byId('the-muster').predicate.kind === 'survive' ? 'cohort' : '', 'cohort');
-    assert.equal(ATTENDING_INTAKE.markers.length, 1, '§5: nothing points at an animal');
+    assert.deepEqual(
+      ATTENDING_INTAKE.markers.map(({ id }) => id),
+      ['the-ascent', 'the-muster'],
+      '§11: nothing points at an animal'
+    );
   });
 
   it('reads all three of Korrin’s results, in the register', () => {
@@ -699,9 +711,9 @@ describe('the objective, as docs/mission-intake.md §8 chooses it', () => {
 });
 
 describe('the Sounder, as docs/mission-intake.md §6 authors it', () => {
-  const transit = ATTENDING_INTAKE.beats.find(
-    (beat) => beat.kind === 'creature' && beat.species === FaunaSpecies.Sounder
-  )!;
+  const [arrival, transit] = ATTENDING_INTAKE.beats.filter(
+    (beat) => beat.kind === 'creature' && beat.tag === 'sounder'
+  ) as [MissionBeat, MissionBeat];
   const call = ATTENDING_INTAKE.beats.find((beat) => beat.kind === 'say' && beat.atTick === T(15))!;
   const resolve = ATTENDING_INTAKE.beats.find((beat) => beat.kind === 'resolve')!;
 
@@ -709,11 +721,15 @@ describe('the Sounder, as docs/mission-intake.md §6 authors it', () => {
     assert.equal(call.kind, 'say');
     assert.match(call.kind === 'say' ? call.text : '', /not attending anything/, '§12, verbatim');
     assert.equal(transit.atTick, T(16), '§9: the transit begins at 16:00');
-    assert.equal(transit.kind === 'creature' ? transit.loud : false, true, '§6: the loud beat');
-    assert.equal(transit.kind === 'creature' ? transit.spawnAt?.x : NaN, LINE_X);
-    assert.ok(
-      transit.kind === 'creature' && transit.spawnAt!.y >= 3250,
-      '§11: the Sounder arrives through the throat'
+    // §9, #2503: the call is the creature's own, and it is in the throat at 15:00 to make it.
+    assert.ok(arrival.kind === 'creature' && arrival.loud, '§6: the loud beat');
+    assert.equal(arrival.atTick, T(15));
+    assert.equal(arrival.spawnAt?.x, LINE_X);
+    assert.ok(arrival.spawnAt!.y >= 3250, '§11: the Sounder arrives through the throat');
+    assert.deepEqual(
+      [arrival.driveTo.x, arrival.driveTo.y, arrival.untilTick],
+      [arrival.spawnAt!.x, arrival.spawnAt!.y, T(16)],
+      'and it stands there for the minute'
     );
     assert.equal(
       transit.kind === 'creature' ? transit.driveTo.x : NaN,
@@ -1167,7 +1183,7 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
     assert.equal(run.outcome, MissionOutcome.Partial, '§8: one of the two');
     assert.match(run.epilogue, /^You were sufficient/);
     assert.match(run.epilogue, /The band is short/);
-    assert.match(run.epilogue, /Nine are mustered\. The muster is met/);
+    assert.match(run.epilogue, /Nine or more are mustered\. The muster is met/);
     const finding = run.objectives.find((o) => o.id === 'the-finding')!;
     assert.equal(finding.status, ObjectiveStatus.Met, '§5: entered, at the close');
     assert.match(run.epilogue, /attended to personally/);
@@ -1183,6 +1199,144 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
       '19:The ground',
       '20:Undermarshal Setha Korrin',
     ]);
+  });
+
+  /** The panel's row and its chart as they stand, in a match driven to a tick. */
+  const at = (match: Match, tick: number, drive?: (own: EchoSnapshot) => void) => {
+    while (match.world.tick < tick && match.missionOver === null) {
+      const own = match.update(STEP_MS)?.get(PLAYER) as EchoSnapshot | undefined;
+      if (own !== undefined) {
+        last = own;
+        called.push(...(own.sounderCall === true ? [own.tick] : []));
+        drive?.(own);
+      }
+    }
+    const view = match.missionView!;
+    return {
+      row: (id: string) => view.objectives.find((each) => each.id === id)!,
+      ring: (id: string) => view.markers.find((marker) => marker.id === id),
+      own: last!,
+    };
+  };
+  let last: EchoSnapshot | undefined;
+  const called: number[] = [];
+
+  it('renders the walls in threes by attack-move, unhurt, as its plain line says to (#2616)', () => {
+    const band = ATTENDING_INTAKE.objectives.find(({ id }) => id === 'the-band')!;
+    assert.match(band.gloss!, /2 km west and east: send Submersibles in threes, by attack-move/);
+    const hollows = ATTENDING_INTAKE.beats.flatMap((beat) =>
+      beat.kind === 'creature' && beat.species === FaunaSpecies.Hollow ? [beat.spawnAt!] : []
+    );
+    const hunt = (byAttackMove: boolean) => {
+      const match = intakeMatch();
+      let sent = false;
+      return at(match, T(4), (own) => {
+        if (sent) return;
+        sent = true;
+        own.units.forEach(({ id }, i) => {
+          const team = Math.floor(i / 3);
+          for (const [leg, { x, y }] of [hollows[team * 2]!, hollows[team * 2 + 1]!].entries()) {
+            if (byAttackMove) match.orderAttackMove(PLAYER, id, x, y, leg > 0);
+            else match.orderMove(PLAYER, id, x, y, leg > 0);
+          }
+        });
+      }).own;
+    };
+    const threes = hunt(true);
+    assert.ok(threes.biomass >= 245, `${threes.biomass} banked`);
+    assert.deepEqual(
+      threes.units.map(({ hp, maxHp }) => hp >= Math.min(maxHp, SUBMERSIBLE.maxHp)),
+      new Array(12).fill(true)
+    );
+    // The control: sent by a plain order they sail into the strike with their guns held.
+    const sailed = hunt(false);
+    assert.ok(
+      sailed.units.length < 12 || sailed.units.some(({ hp }) => hp < SUBMERSIBLE.maxHp),
+      'a plain order costs nothing, and the line need not say how'
+    );
+  });
+
+  it('warns of the muster, where it kills, and of nowhere it does not (#2616, #2503)', () => {
+    called.length = 0;
+    const match = intakeMatch();
+    const before = at(match, T(14, 59));
+    assert.match(before.row('the-muster').gloss!, /^Keep at least 9 of your 12/);
+    assert.equal(before.ring('the-muster'), undefined);
+    const warned = at(match, T(15, 1));
+    assert.deepEqual(
+      called.map((tick) => Math.round(tick / SIM.TICK_HZ)),
+      [900],
+      '§9: the call, at 15:00 and not with the transit'
+    );
+    assert.match(warned.row('the-muster').gloss!, /out of the muster's ring until T\+18:20/);
+    const { x, y, radiusM } = warned.ring('the-muster')!;
+    const passed = at(match, T(18, 21));
+    assert.match(passed.row('the-muster').gloss!, /^The muster is clear of it now/);
+    assert.equal(passed.ring('the-muster'), undefined);
+
+    // Obeyed: twelve hulls put down just outside the ring and everywhere else along the line, on the
+    // ground a click puts them on. Nobody is touched, the bench included, which is all it used to name.
+    const spots = [
+      [x - radiusM - 20, y],
+      [x + radiusM + 20, y],
+      [x - radiusM - 20, y + 200],
+      [x + radiusM + 20, y - 200],
+      [LINE_X, 300],
+      [LINE_X, 1300],
+      [LINE_X, 1600],
+      [LINE_X, 2000],
+      [LINE_X + 60, 2400],
+      [LINE_X - 60, 2700],
+      [LINE_X, 3100],
+      [LINE_X, 3500],
+    ] as const;
+    const obeyed = intakeMatch();
+    let sent = false;
+    const clear = at(obeyed, T(19, 59), (own) => {
+      if (sent || own.tick < T(15, 5)) return;
+      sent = true;
+      own.units.forEach(({ id }, i) => {
+        const [px, py] = spots[i]!;
+        obeyed.orderMove(PLAYER, id, px, py, false, obeyed.world.terrain.floorAt(px, py));
+      });
+    });
+    assert.equal(clear.own.units.length, 12, 'a hull the warning put somewhere was lost there');
+  });
+
+  it('comes back to a muster that is clear of it, and can answer from there (#2616)', () => {
+    const match = intakeMatch();
+    const home = at(match, T(19, 5), (own) => {
+      if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
+      if (own.tick === T(18, 21)) sendAll(own, match, { x: LINE_X, y: 800 });
+    });
+    assert.equal(home.own.units.length, 12);
+    const nearest = home.own.units.reduce((a, b) => (a.y < b.y ? a : b));
+    file(match, nearest);
+    assert.equal(at(match, T(19, 58)).row('the-finding').status, ObjectiveStatus.Met);
+  });
+
+  it('takes no side on the finding: a record, both answers named, and what was entered (#2616)', () => {
+    // §5: "the mission never says one is better". It read OPEN, *Bring 1 Submersible to the
+    // ascent*, and then MET.
+    const match = intakeMatch();
+    const asked = at(match, T(19, 1), (own) => {
+      if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
+    }).row('the-finding');
+    assert.equal(asked.form, ObjectiveForm.Record);
+    assert.equal(asked.weight, ObjectiveWeight.Optional);
+    assert.equal(asked.progress, undefined, 'one of one is a goal');
+    assert.match(asked.gloss!, /to enter one of the year on the shallow-band roll/);
+    assert.match(asked.gloss!, /with none there, none is entered\.$/);
+    const own = last!;
+    file(
+      match,
+      own.units.reduce((a, b) =>
+        Math.hypot(a.x - 2500, a.y) < Math.hypot(b.x - 2500, b.y) ? a : b
+      )
+    );
+    const filed = at(match, T(19, 58)).row('the-finding');
+    assert.equal(filed.text, 'Entered: one of Intake 11, on the shallow-band roll.');
+    assert.equal(filed.form, ObjectiveForm.Record);
   });
 
   it('shrugs off twelve live guns at the muster, and grinds the line — §13, settled', () => {

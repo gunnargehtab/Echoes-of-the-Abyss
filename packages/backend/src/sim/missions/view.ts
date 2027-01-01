@@ -656,7 +656,9 @@ type StateReading = NonNullable<MissionObjective['states']>[number];
  */
 function statesOf(objective: MissionObjective, state: MissionState, tick: number): StateReading[] {
   const status = state.statuses.get(objective.id) ?? objective.initial;
-  const settled = status !== ObjectiveStatus.Pending || state.read === true;
+  // A rule is never settled before the close: it is kept now, and can be broken yet (#2616).
+  const settled =
+    (status !== ObjectiveStatus.Pending && !isStanding(objective.predicate)) || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
   return (objective.states ?? []).filter(({ fromTick = 0 }) => tick >= fromTick);
 }
@@ -664,7 +666,8 @@ function statesOf(objective: MissionObjective, state: MissionState, tick: number
 /**
  * What kind of sentence a row is, read off the literal (#1883).
  *
- * A tolerance is a budget unless its document reads it as a record. A rule is
+ * A tolerance is a budget unless its document reads it as a record, and so is a
+ * choice the mission does not grade (`record`, #2616). A rule is
  * one of `isStanding`'s predicates — a ceiling or a muster, true now and able
  * to stop being true, which the runtime returns to Pending rather than to
  * Failed. A row authored `standing` on any other predicate is read at the
@@ -672,9 +675,8 @@ function statesOf(objective: MissionObjective, state: MissionState, tick: number
  * Everything else is a task, met once and kept.
  */
 export function formOf(objective: MissionObjective): ObjectiveForm {
-  if (objective.predicate.kind === 'tolerance') {
-    return objective.record === true ? ObjectiveForm.Record : ObjectiveForm.Budget;
-  }
+  if (objective.record === true) return ObjectiveForm.Record;
+  if (objective.predicate.kind === 'tolerance') return ObjectiveForm.Budget;
   if (isStanding(objective.predicate)) return ObjectiveForm.Rule;
   if (objective.standing === true) return ObjectiveForm.Close;
   return ObjectiveForm.Task;
@@ -744,7 +746,8 @@ function glossFor(
  */
 function counts(objective: MissionObjective): boolean {
   return (
-    objective.predicate.kind === 'extract' ||
+    // But not a choice nobody is asked to make: *0 of 1* beside it is an ask (#2616).
+    (objective.predicate.kind === 'extract' && objective.record !== true) ||
     objective.predicate.kind === 'survive' ||
     // The attended count is the one number the Directorate's whole rite is
     // about, and the instrument carries it from the first arrival — which is

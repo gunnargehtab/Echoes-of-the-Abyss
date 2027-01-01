@@ -1017,7 +1017,11 @@ export interface MissionObjective {
   /**
    * A tolerance this mission's document reads as a fact rather than a budget
    * (#1883): Item Nine's choice, and the counts on the rim that fill by design.
-   * The panel counts its seconds and grades nothing. Only on a `tolerance`.
+   * The panel counts its seconds and grades nothing.
+   *
+   * Or an `extract` that files a choice the mission takes no side on: Intake's finding, which read
+   * `OPEN` until a hull was sent and `MET` after, as an order does (docs/mission-intake.md §5,
+   * #2616). It has no counter, for one of one is a goal. On no other predicate.
    */
   record?: true;
   initial: ObjectiveStatus;

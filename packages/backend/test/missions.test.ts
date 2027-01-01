@@ -2716,7 +2716,8 @@ describe('the words a player reads', () => {
     // docs/ui-ux.md §10.5 (#1883). Exposure carries three kinds: the readings
     // are a task, the return is read at the close and is the keystone, and
     // classification is a budget no result counts. Item Nine's choice is a
-    // record, which its document grades in neither direction.
+    // record, which its document grades in neither direction, and so is the
+    // finding Intake files (#2616), which no result may count either.
     const match = new Match(missionMapById(LEDGER_EXPOSURE.mapId)!, {
       mission: LEDGER_EXPOSURE,
       fauna: false,
@@ -2735,11 +2736,11 @@ describe('the words a player reads', () => {
     for (const mission of MISSIONS) {
       for (const objective of mission.objectives) {
         if (objective.record === true) {
-          assert.equal(
-            objective.predicate.kind,
-            'tolerance',
-            `${mission.id}: a record is a tolerance`
+          assert.ok(
+            ['tolerance', 'extract'].includes(objective.predicate.kind),
+            `${mission.id}: a record is a tolerance, or a choice filed by where a hull stands`
           );
+          assert.notEqual(objective.terminal, true, `${mission.id}: a record decides a result`);
         }
       }
     }

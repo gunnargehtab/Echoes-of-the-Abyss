@@ -118,7 +118,7 @@ import {
   faunaStatsFor,
 } from '@echoes/shared';
 
-import type { MissionBeat, MissionDefinition, MissionUnit } from './types.ts';
+import type { MissionBeat, MissionDefinition, MissionPredicate, MissionUnit } from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -137,6 +137,8 @@ const COURT = 1;
 const BAND = 245;
 /** §8, §12 — "Nine of twelve is a muster. The Undermarshalcy does not round up." */
 const MUSTER = 9;
+/** True while any of the year is afloat. For a reading that goes by the clock. */
+const YEAR: MissionPredicate = { kind: 'survive', role: 'cohort', count: 1 };
 /** §11 — the year's working depth at the muster, and the hulls' own. */
 const MUSTER_DEPTH_M = 1900;
 /** §6, §11 — the Sounder's line: the throat, the bench and the muster share this x. */
@@ -249,9 +251,10 @@ export const ATTENDING_INTAKE: MissionDefinition = {
   ],
 
   /**
-   * One marker, and it is revealed with the finding at 19:00 — a marker ships
-   * only while an objective naming it is shown, so the ascent is pointed at
-   * for the last minute and never before. Nothing points at an animal.
+   * The ascent is revealed with the finding at 19:00 — a marker ships only
+   * while an objective naming it is shown, so it is pointed at for the last
+   * minute and never before — and the muster while the transit is on it or
+   * about to be. Nothing points at an animal.
    */
   markers: [
     {
@@ -261,6 +264,15 @@ export const ATTENDING_INTAKE: MissionDefinition = {
       x: 2500,
       y: 125,
       radiusM: 125,
+    },
+    {
+      // §6 — the year's own ground, ringed as a place to be out of while the transit is on it.
+      id: 'the-muster',
+      label: 'The muster. It is on the line of what is coming up the Ninth.',
+      name: 'The muster',
+      x: LINE_X,
+      y: 750,
+      radiusM: 300,
     },
   ],
 
@@ -317,7 +329,8 @@ export const ATTENDING_INTAKE: MissionDefinition = {
     {
       id: 'the-band',
       text: 'The band is two hundred and forty-five. It is rendered from what lives on the walls, and it will not come to you.',
-      gloss: 'Bank 245 Biomass by hunting the animals on the walls; Biomass is paid on each kill.',
+      gloss:
+        'Bank 245 Biomass from the animals on the walls, 2 km west and east: send Submersibles in threes, by attack-move, since one that only moves holds its fire.',
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // §8 — Biomass banked, read off the player's own economy record. The
@@ -339,15 +352,47 @@ export const ATTENDING_INTAKE: MissionDefinition = {
       // tick, so a hull the Sounder took at 18:00 is a hull the muster is
       // short at 20:00.
       predicate: { kind: 'survive', role: 'cohort', count: MUSTER },
+      // §6 — where the thing at 15:00 kills, which is the one place the year was told is its own, and
+      // when that is over (#2616).
+      states: [
+        {
+          when: YEAR,
+          fromTick: T(18, 20),
+          text: 'It has crossed the muster, and leaves by the way it came.',
+          gloss:
+            'The muster is clear of it now, and is called at T+19:00: have the Submersibles back there by then, to answer.',
+        },
+        {
+          when: YEAR,
+          fromTick: T(15),
+          text: 'The muster is on its line. Nine of twelve is still a muster.',
+          gloss:
+            "Keep every Submersible out of the muster's ring until T+18:20: what no gun can stop crosses it from T+17:30.",
+          viaMarkerId: 'the-muster',
+        },
+      ],
+      statesWhileOpen: true,
       reading: {
-        met: 'Nine are mustered. The muster is met.',
+        met: 'Nine or more are mustered. The muster is met.',
         unmet: 'Fewer than nine are mustered. The muster is short, and it is entered as short.',
       },
     },
     {
       id: 'the-finding',
       text: 'At the close the ground files what it heard. It is not asked for a number. It is asked what it heard.',
-      gloss: 'Bring 1 Submersible to the ascent, at the north edge, before the close at T+20:00.',
+      gloss:
+        'Have 1 Submersible at the ascent, at the north edge, by T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered.',
+      // §5 — neither asked for nor graded: the panel's word for it is a record's, and both answers are
+      // on its plain line (#2616).
+      record: true,
+      states: [
+        {
+          when: { kind: 'extract', role: 'cohort', region: 'the-ascent', count: 1 },
+          text: 'Entered: one of Intake 11, on the shallow-band roll.',
+          gloss:
+            'It stands, and that Submersible may leave the ascent: it stays armed, and is counted with the rest.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       // §9 — revealed when the muster is called, because the last minute is
       // the only one in which the finding can be filed, and the mission does
@@ -428,12 +473,25 @@ export const ATTENDING_INTAKE: MissionDefinition = {
 
     // 15:00 — the Sounder calls. SIG 100, heard everywhere, once: the loud
     // beat the close's telegraph is measured from, sixty seconds before the
-    // transit and three hundred before the close (§6, §8).
+    // transit and three hundred before the close (§6, §8). It is in the throat
+    // to do it, and stands there for the minute: the call is a creature's, and
+    // it came with the transit until #2503.
+    {
+      atTick: T(15),
+      kind: 'creature',
+      tag: 'sounder',
+      species: FaunaSpecies.Sounder,
+      spawnAt: { x: THROAT.x, y: THROAT.y, depthM: MUSTER_DEPTH_M },
+      driveTo: { ...THROAT, depthM: MUSTER_DEPTH_M },
+      untilTick: T(16),
+      loud: true,
+      note: 'In the throat, calling, and not moving yet',
+    },
     {
       atTick: T(15),
       kind: 'say',
       speaker: 'The ground',
-      text: 'One is coming up the Ninth and it is not attending anything. Its line is the bench. The ground is not asked to hold the bench.',
+      text: 'One is coming up the Ninth and it is not attending anything. Its line is the bench and the muster. The ground is not asked to hold either.',
       note: 'The call. An Abyssal Submersible holds SIG 100 at contact from three times the width of the map, and there is no place to stand where it is faint',
     },
 
@@ -445,11 +503,9 @@ export const ATTENDING_INTAKE: MissionDefinition = {
       atTick: T(16),
       kind: 'creature',
       tag: 'sounder',
-      species: FaunaSpecies.Sounder,
-      spawnAt: { x: THROAT.x, y: THROAT.y, depthM: MUSTER_DEPTH_M },
       driveTo: { ...MUSTER_NORTH, depthM: MUSTER_DEPTH_M },
       untilTick: T(18),
-      loud: true,
+      loud: false,
       note: 'Up the Ninth at the roster’s 30 m/s, at the year’s own depth: across the bench, across the muster, and at its north edge by 17:52',
     },
 
@@ -532,6 +588,6 @@ export const ATTENDING_INTAKE: MissionDefinition = {
     [MissionOutcome.Partial]:
       'You were sufficient. One column is filled and one is short, and a short column is entered as a short column. The Undermarshalcy has never asked a ground for two.',
     [MissionOutcome.Lost]:
-      'No band and no muster. That is not a failure of yours; it is a ground that was worked and did not answer, and it is entered as one. The year is re-shifted and attends again.',
+      'No band and no muster. That is not a failure of yours; it is a ground that did not answer, and it is entered as one. The year is re-shifted and attends again.',
   },
 };

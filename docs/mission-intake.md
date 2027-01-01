@@ -243,6 +243,11 @@ and it is arithmetic rather than a claim. Standing off is still not fenced. It i
 nothing; a pair renders for nothing only at the gun's full reach; a lone hull pays in hull for every
 animal it takes.
 
+**And by how they are sent** (#2616). The table is hulls that have stopped to shoot. Sent by attack-move,
+three of them stop for whatever they meet, and over ten random hunts none was scratched. The same threes
+sent by a plain order sail into the strike with their guns held: over ten more, three hulls of the twelve
+came back from the worst and ten or more from four. So the plain line says how to send them (§12).
+
 The document takes that trade knowingly rather than papering over it. What the close-range reading
 buys is **speed** — a Hollow held at 190 m dies in the same seconds whether or not it bit anybody,
 and a Hollow shot at from 650 m has to be reached first — and speed against a twenty-minute clock
@@ -313,7 +318,10 @@ and none is in the mission:
    ground owes nobody. The year's figure is what the grounds produce, not what they are handed.
 5. **Ranking it in the close.** The finding is a non-terminal objective with a `reading` pair. It
    is read out and it does not touch the outcome (§13). Complete, Partial and Lost are decided by
-   the band and the muster and by nothing else.
+   the band and the muster and by nothing else. Nor does the panel rank it: its row is a `RECORD`, never
+   `OPEN` and never `MET`, and its plain line says what each answer files, both of them (§12, #2616).
+   Until then it read `OPEN`, *Bring 1 Submersible to the ascent*, which is an order, and nothing in the
+   mission said that it put one of the year on the shallow-band roll.
 6. **Explaining it.** Nobody in the water argues about the roll, defends it, or regrets it aloud.
    Korrin says what she says in §12 and it is not an argument.
 
@@ -358,7 +366,14 @@ straight line, and it is announced by the loudest sound in the bible.
 | --- | --- |
 | **The call** | SIG 100. An Abyssal Submersible holds it at contact from **11,016 m** — three times the width of the map. There is no hull on this map that does not hear it, and no place to stand where it is faint |
 | **The warning** | 15:00, against a transit at 16:00 and a close at 20:00. [campaign.md](campaign.md) §10 asks for sixty seconds; this is sixty times sixty |
+| **Where it kills** | The muster. It runs at 1,900 m, the year's own depth, so a hull on the bench's floor is 300 m under it and untouched, and one in the halls or the throat is beside it. On the muster's floor a hull within 85 m of the line is in its body |
 | **The answer** | Move. Ascent is 15 m/s and silent ([systems-depth.md](systems-depth.md) §2), the line is known from the call, and a hull that is somewhere else is a hull that is fine |
+
+**So the warning names the muster, and the chart rings it** (#2616). The line said *its line is the
+bench* and no more, and nothing on the chart was called that. A year that took it at its word left the
+one stretch it was safe on, and the year that had stood where it was mustered lost six of twelve. From
+15:00 the row that counts them says to keep out of the muster's ring until the thing has left it, at
+18:20, and from then on that the muster is clear and when it is called (§12).
 
 **The mission's last five minutes are the previous mission's lesson, spent.** Attendance's whole
 argument was that where a listener stands is the only lever it has. Here the player is told where
@@ -413,7 +428,7 @@ Two terminal objectives, and the count is decided by them alone:
 | --- | --- | --- |
 | **The band is answered** | 245 rendered and nine mustered | Korrin: "The band is answered and the intake is mustered. Both are entered. The year is placed, and the placing is the year's, not the ground's." |
 | **Sufficient** | One of the two | Korrin: "**You were sufficient.** One column is filled and one is short, and a short column is entered as a short column. The Undermarshalcy has never asked a ground for two." |
-| **The ground files nothing** | Neither | Korrin: "No band and no muster. That is not a failure of yours; it is a ground that was worked and did not answer, and it is entered as one. The year is re-shifted and attends again." |
+| **The ground files nothing** | Neither | Korrin: "No band and no muster. That is not a failure of yours; it is a ground that did not answer, and it is entered as one. The year is re-shifted and attends again." |
 
 **"You were sufficient" is the middle reading and it is the highest praise the register has**
 ([culture.md](culture.md) §3) — the same sentence Attendance gives a player who filed seven of
@@ -463,9 +478,9 @@ poison anybody, and the only thing that kills is one animal on one line, an hour
 | 08:20 | Third |
 | 11:00 | Fourth and fifth, if the intake split. The mission's widest moment: twelve hulls, four kilometres, two overhangs |
 | 13:40 | Sixth. The band is reachable from here and not before |
-| **15:00** | **The Sounder calls.** SIG 100, heard everywhere, once. The loud beat the close's telegraph is measured from |
+| **15:00** | **The Sounder calls.** SIG 100, heard everywhere, once. It is in the throat then, at 1,900 m, and holds there for a minute. The loud beat the close's telegraph is measured from |
 | 16:00 | **The transit begins**, from the throat, northbound across the bench |
-| 18:00 | **The transit crosses the muster.** Everything on the line is ground through; everything that moved is not |
+| 17:30–18:20 | **The transit is on the muster**, north across it and, from 18:00, back the way it came. Everything on the line is ground through; everything that moved is not |
 | 19:00 | **The muster is called.** The last minute is the only one in which the finding can be filed, and the mission does not say so twice |
 | **20:00** | **The shift ends.** Korrin reads the band, the muster, and the finding, in that order and no other (§12) |
 
@@ -589,7 +604,8 @@ find**, which is the exact inverse of the watch's, in the same campaign, one mis
 not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1617). *The ascent* is printed with its marker's ring while a row that
-names it is open ([ui-ux.md](ui-ux.md) §10.5).
+names it is open ([ui-ux.md](ui-ux.md) §10.5), and *The muster*, 300 m about 2500, 750, from 15:00 to
+18:20, as the place to be out of (#2616). Nothing points at an animal.
 
 ---
 
@@ -622,7 +638,9 @@ or the impersonal:
 - *The band is two hundred and forty-five. Rendered: thirty-five.*
 - *The band is answered.*
 - *Twelve are mustered.*
-- *Nine are mustered. The muster is met.*
+- *Nine or more are mustered. The muster is met.*
+- *The muster is on its line. Nine of twelve is still a muster.* From 15:00.
+- *It has crossed the muster, and leaves by the way it came.* From 18:20.
 - *The ground's finding is not yet entered.*
 - *Entered: one of Intake 11, on the shallow-band roll.*
 - *Entered: none.*
@@ -641,8 +659,8 @@ or the impersonal:
 
 **The Sounder, and the ground under it — 15:00**
 
-> One is coming up the Ninth and it is not attending anything. Its line is the bench. The ground
-> is not asked to hold the bench.
+> One is coming up the Ninth and it is not attending anything. Its line is the bench and the
+> muster. The ground is not asked to hold either.
 
 **Undermarshal Setha Korrin, at the close — 20:00**
 
@@ -676,9 +694,12 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-band` | Bank 245 Biomass by hunting the animals on the walls; Biomass is paid on each kill. |
+| `the-band` | Bank 245 Biomass from the animals on the walls, 2 km west and east: send Submersibles in threes, by attack-move, since one that only moves holds its fire. |
 | `the-muster` | Keep at least 9 of your 12 Submersibles afloat. |
-| `the-finding` | Bring 1 Submersible to the ascent, at the north edge, before the close at T+20:00. |
+| `the-muster`, 15:00–18:20 | Keep every Submersible out of the muster's ring until T+18:20: what no gun can stop crosses it from T+17:30. |
+| `the-muster`, from 18:20 | The muster is clear of it now, and is called at T+19:00: have the Submersibles back there by then, to answer. |
+| `the-finding` | Have 1 Submersible at the ascent, at the north edge, by T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered. |
+| `the-finding`, once one is entered | It stands, and that Submersible may leave the ascent: it stays armed, and is counted with the rest. |
 
 ---
 
@@ -701,6 +722,8 @@ engine (#353).
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190). `survive`, `extract`, `creature`, `say`, `objective` and `resolve` cover §9's schedule |
 | **The finding, as a choice** | **Built, and not as a choice group.** This row used to propose a `choiceGroup` over two conditional beats — one on `extract` into `the-ascent`, one "on the whole intake mustering". The second is true at 00:00: the twelve are seated at the muster, so a beat keyed on it would fire on the first pass and retire the roll before the year had moved. The exclusivity the group was for is a property the finding already has — one non-terminal objective, one `reading` pair, met or unmet at the close — so the literal authors that and no group, and the one condition-fired beat it carries is the ground's line on the first rendering, keyed on the band's own account (`deliver`, `biomass`, thirty-five). What survives unchanged: **the roll deliberately never asks which hull.** A predicate that named one would need a hull to carry both a counted role and a named one, and `MissionUnit.role` is singular — see the row below |
+| **The finding, as an unranked row** | **Built** (#2616): `record` on an `extract`. The panel's word for it is `RECORD` whatever the player has done, with no counter, and its reading becomes *Entered: one of Intake 11, on the shallow-band roll* when it is. `record` was a tolerance's alone |
+| **The call, at 15:00** — §6, §7 | **Built** (#2503): the Sounder is placed in the throat at 15:00 and calls there, and is driven at 16:00. The call went out with the transit, a minute late, and the line at 15:00 was the whole of the warning |
 | **The finding, as an unranked reading** | **Built**, and this is the first document to use it for something the mission refuses to score: `objectiveReadings()` appends the `reading` pair of *every* objective that carries one, and only `terminal` objectives enter the outcome ladder. So a non-terminal objective with a reading is read out at the close and cannot touch Complete/Partial/Lost. §5's fifth neutrality guard is a property of the runtime rather than of anybody's restraint |
 | **A hull that is both counted and named** | **Not built, and deliberately not asked for.** `MissionUnit.role` is one string, so a mission cannot both tally a set with `survive` and address one member of it with `extract`. Intake wants both over the same twelve hulls and resolves it by not wanting the second — the design in §5 is better for the constraint, so this row is a finding rather than a request. A mission that genuinely needed it would want a `tags` argument on `extract`, not a second role field |
 | **Biomass as an objective — the predicate this mission needs** | **Built** (#330), as the shape this row asked for: `deliver` is generalised over the economy record's own three accounts — `{ kind: 'deliver'; account: 'nodules' \| 'crystal' \| 'biomass'; amount: number }` — rather than grown a `biomass` sibling, because a sibling would be the second of three near-identical rows and the third is already visible in the Knights' campaign. It keys on the **economy record**, not on `ResourceKind`: that enum names field nodes (Nodule, ResonanceCrystal) and Biomass has no node — it is paid on a kill. **The income itself already shipped**, which is the correction this document made to its own issue: `world.ts` carries `economy = { nodules, crystal, biomass }`, `payBiomass` credits a fauna kill to the nearest owner at full rate for the Directorate and `DRIFT.RENDERING_CONTRACT_RATE` (0.3) for everyone else, and the snapshot already carried all three accounts to the observer — so only the *query* was missing, and the wire did not move. [mission-shift-change.md](mission-shift-change.md)'s quota migrated to `account: 'nodules'` with the same figure and no behaviour change; a mistyped account fails `type-check`, per the format's standing rule; and the counter beside a `deliver` objective is shown whatever the account, because the number is still the objective. §8's *The band is answered* — 245 rendered — is now one row of the literal |
@@ -721,7 +744,7 @@ engine (#353).
 | PR-3 across this map, with no floor under it | **Built** — `requiredPressureRating` is band-derived and the deepest metre here is 2,400 m, so nothing crushes a Directorate hull anywhere on the map. Stated because a reader will ask, and because it is why §8 can say the mission has nothing to lose but the placing |
 | The shallow penalty, never fired | **Built and deliberately untouched** — `inDirectorateShallows` tests the Shelf band, and the shallowest floor this map authors is the ascent's 1,500 m. Mission 4 owns that system and this document does not borrow a metre of it (§11) |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line |
-| The mix — a city underfoot, a year at work, and one call at 15:00 | Partial. The city's hush reaches the map's south edge ([audio-direction.md](audio-direction.md) §9, "The regions"), and the call has its sound (§5 there), which comes with the transit and not at 15:00 (#2503); the year at work is not started. §7's inversion of Attendance's mix is the half of this mission that only exists in prose |
+| The mix — a city underfoot, a year at work, and one call at 15:00 | Partial. The city's hush reaches the map's south edge ([audio-direction.md](audio-direction.md) §9, "The regions"), and the call has its sound (§5 there), at 15:00 since #2503; the year at work is not started. §7's inversion of Attendance's mix is the half of this mission that only exists in prose |
 
 ---
 
