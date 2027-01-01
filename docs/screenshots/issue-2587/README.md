@@ -31,14 +31,19 @@ plateau silent before the warning came home unfiled.
 
 ![After: what is running and until when, on the row, the card, the hint and the two keys that stop it](loading.jpg)
 
-- **The warning is four minutes.** The sweep runs its lane at 10:00 and again at 11:30, and hears
-  only while it is on it. It had set out on the call, and its ears stayed open after it had stopped.
-- **The row asks for what the sweep cannot hear**: every hull silent, 1,200 m clear. It counts them,
-  because [the one that is forgotten is off the screen](forgotten.jpg), and a clock runs to the pass.
+- **The warning is four minutes.** The sweep sets out at 10:00 and again at 11:30, and hears only
+  while it is on the lane. It had set out on the call, and its ears stayed open after it had stopped.
+- **The row asks for what the sweep cannot hear**: every hull stopped, silent and 1,200 m clear. It
+  counts them, because [the one that is forgotten is off the screen](forgotten.jpg), and a clock runs
+  to the pass.
+- **Still is enough wherever the day sends a hull.** The pair lies beside Teel's landing, so its ears
+  open ten seconds after it leaves and close before it is back. A review found the first version of
+  this fix filing the bread's own tender there, with the row at `KEPT 5 of 5`.
 - **The card agrees with itself.** The row reads [`KEPT`](unfiled.jpg) or [`BROKEN`](filed.jpg) by
   whether the sweep heard, and only an unfiled day is called one.
-- **Every load says where it stands**, in every mission that has one. A silent hull's
-  [says what stopped it](stopped.jpg), and `SILENT` and `DRIVE OFF` say so first.
+- **Every load a row counts says where it stands**, in every mission. A silent hull's
+  [says what stopped it](stopped.jpg), and `SILENT` and `DRIVE OFF` say so first. A ring is named only
+  where all of it is the place.
 - Bread is not a share of the bloom. The day ends at 16:00 with its work done or not, so Marr's last
   sentence is heard on the day that earned it. It used to close ten seconds short of it.
 
@@ -49,7 +54,12 @@ No length of work, SIG or distance moved.
 | Seed | Route | Result |
 | --- | --- | --- |
 | `2606109396` | The three jobs. Four hulls silent at 06:09, the row at `4 of 5`, and then the fifth | `KEPT`, *quiet, fed, unfiled*. The Record kept it through a reload |
-| `2737112144` | The same, and the fifth left at SIG 6 on the West Lane | `BROKEN` at 10:06, and *The sweep heard us* |
+| `2731232063` | The same. Between the passes the bread's tender sent off again, and stopped and silent 1,700 m out | `KEPT`, *quiet, fed, unfiled* |
+| `2050498920` | The three jobs, and the watch left at SIG 6 on the West Lane | `BROKEN` from 10:10, and *The sweep heard us* |
+
+Headless, on two seeds: 106 days played by the rows came home unfiled, with bread sent at eleven
+times between the passes and tenders stopped 2 to 20 s into the way home. Four kinds of day that
+ignored them were filed every time.
 
 Two saves stand from here, one filed and one not. The next two missions' briefings read which.
 

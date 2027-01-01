@@ -892,6 +892,10 @@ describe('the objectives panel: where a row may send the camera', () => {
       }) as NonNullable<MissionView['loads']>[number];
     const until = { phase: 'working', endsAtTick: 126 * SIM.TICK_HZ };
     const silent = { phase: 'stopped', by: 'silent', leftS: 66 };
+    const aboard = { phase: 'aboard' };
+    // The one load its row counts, and one the chart rings no place for.
+    const alone = { alone: true };
+    const unringed = { ...alone, at: undefined, to: undefined };
     const OWN = 'Hold each Harvester in the Gardens for 90 s to load.';
     for (const [loads, said] of [
       [[load(0, {}), load(1, {})], OWN],
@@ -903,16 +907,36 @@ describe('the objectives panel: where a row may send the camera', () => {
         [load(0, { phase: 'away', leftS: 30 }), load(1, {})],
         'Loading at the Gardens: Tender One 30 s short, Tender Two not begun.',
       ],
+      [[load(0, aboard), load(1, aboard)], 'Both loaded: bring them to the Holdfast.'],
       [
-        [load(0, { phase: 'aboard' }), load(1, { phase: 'aboard' })],
-        'All 2 loaded: bring them to the Holdfast.',
+        [load(0, aboard), load(1, aboard), load(2, aboard)],
+        'All 3 loaded: bring them to the Holdfast.',
       ],
-      [[load(0, until)], 'Tender One — loading: keep it inside the ring at the Gardens.'],
+      // Nobody is sent where it is: not one of several, nor the last of two whose other is lost.
       [
-        [load(0, silent)],
+        [load(0, { ...aboard, there: true }), load(1, aboard)],
+        'Tender Two loaded: bring it to the Holdfast.',
+      ],
+      [[load(0, aboard)], 'Tender One loaded: bring it to the Holdfast.'],
+      [[load(0, { ...aboard, there: true })], OWN],
+      [
+        [load(0, { ...until, ...alone })],
+        'Tender One — loading: keep it inside the ring at the Gardens.',
+      ],
+      [
+        [load(0, { ...silent, ...alone })],
         'Tender One has stopped with 66 s left: the work needs drive on and Silent Running off.',
       ],
-      [[load(0, { phase: 'aboard' })], 'Tender One — loaded: take it to the Holdfast.'],
+      [[load(0, { ...aboard, ...alone })], 'Tender One — loaded: take it to the Holdfast.'],
+      // With no ring on its place, the row's own sentence is the one that says where that is.
+      [[load(0, { ...until, ...unringed })], OWN],
+      [[load(0, { phase: 'away', leftS: 30, ...unringed })], OWN],
+      [[load(0, { ...aboard, ...unringed })], OWN],
+      [
+        [load(0, { ...silent, ...unringed })],
+        'Tender One has stopped with 66 s left: the work needs drive on and Silent Running off.',
+      ],
+      [[load(0, { ...until, at: undefined }), load(1, { at: undefined })], OWN],
       // Another row's load is no business of this one's.
       [[load(0, { ...until, objectiveId: 'gift' })], OWN],
     ] as const) {

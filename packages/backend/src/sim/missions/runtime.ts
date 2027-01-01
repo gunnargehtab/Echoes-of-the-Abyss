@@ -846,8 +846,11 @@ export class MissionRuntime {
       .filter((sounding) => apartM(sounding) <= sounding.radiusM)
       .sort((a, b) => apartM(a) - apartM(b));
     if (place === undefined) return null;
-    const hull = { ...from, headingRad: Heading.rad[eid] ?? 0 };
-    return toneApproach(place, hull, (px, py) => world.terrain.floorAt(px, py));
+    // Only where the hull is: where a plan ends, it will lie some other way.
+    const here = from.x === Position.x[eid] && from.y === Position.y[eid];
+    const holds =
+      here && soundingHolds(place, Heading.rad[eid] ?? 0, from.x, from.y, Position.depth[eid] ?? 0);
+    return toneApproach(place, { ...from, holds });
   }
 
   /** The tender tag behind this entity, or null when it is not a tender. */

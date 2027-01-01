@@ -9,10 +9,11 @@
  *   Marr's spent-day sentence, never as a loss. An idle plateau is not quiet
  *   enough: the sweep passes twice and files it.
  * - **The four minutes are the player's** (§6, #2587). Nothing is filed before
- *   the first pass, nor after either, so a plateau that works until the sweep
- *   is on the lane and is silent while it is there comes home unfiled with
- *   every job done. The row that asks for it says what the player's own hulls
- *   are doing, and only the card says what the sweep made of it.
+ *   the first pass, nor after either, so a plateau that stops, goes silent
+ *   while the sweep is on the lane and works the rest of the tide comes home
+ *   unfiled with every job done, wherever the day had sent its hulls. The row
+ *   that asks for it says what the player's own hulls are doing, and only the
+ *   card says what the sweep made of it.
  * - **A load says where it stands** (§3, #2587), and only a share counts as one.
  * - **The sweep files a working garden** (§6, §8): a tender parked on the
  *   drop lane during a pass latches *filed*, and the reading arrives with the
@@ -88,7 +89,7 @@ function regionAt(x: number, y: number): string {
   return name;
 }
 
-/** Silent Running on every hull for each pass and no longer: §6's own times, a breath either side. */
+/** Stopped, and in Silent Running, for each pass and no longer: §6's times, a breath either side. */
 function stillForThePasses(
   match: Match,
   tick: number,
@@ -96,9 +97,10 @@ function stillForThePasses(
   silenced: Set<number>
 ): void {
   const passing =
-    (tick >= T(9, 58) && tick <= T(10, 36)) || (tick >= T(11, 38) && tick <= T(12, 6));
+    (tick >= T(10, 8) && tick <= T(10, 36)) || (tick >= T(11, 38) && tick <= T(11, 53));
   for (const unit of own.units) {
     if (passing === silenced.has(unit.id)) continue;
+    if (passing) match.orderStop(PLAYER, unit.id);
     match.setSilentRunning(PLAYER, unit.id, passing);
     if (passing) silenced.add(unit.id);
     else silenced.delete(unit.id);
@@ -114,9 +116,9 @@ const byName = (own: EchoSnapshot, name: string): number =>
 
 /**
  * The whole day's work, at the pace of a player who starts at once: three loads, the jellies, the
- * bread, and everybody home by 04:50.
+ * bread, and everybody home by 04:50, but for the bread's tender when it is left at the landing.
  */
-function theDaysWork(match: Match): (tick: number, own: EchoSnapshot) => void {
+function theDaysWork(match: Match, breadHome = true): (tick: number, own: EchoSnapshot) => void {
   const tenders = ['Tender One', 'Tender Two', 'Tender Three'];
   const steps: [number, (own: EchoSnapshot) => void][] = [
     [
@@ -131,6 +133,7 @@ function theDaysWork(match: Match): (tick: number, own: EchoSnapshot) => void {
     [T(3, 20), (own) => goTo(match, byName(own, 'Tender Three'), 3750, 2000)],
     [T(4, 20), (own) => goTo(match, byName(own, 'Tender Three'), 2625, 375)],
   ];
+  if (!breadHome) steps.pop();
   return (tick, own) => {
     while (steps[0] !== undefined && tick >= steps[0][0]) steps.shift()![1](own);
   };
@@ -325,22 +328,22 @@ describe('the four minutes, and the row that asks for them — docs/mission-tend
     return { over, said, spoken, card, closeS: match.world.tick / SIM.TICK_HZ };
   }
 
-  it('brings a day home unfiled that works until the sweep is on the lane', () => {
+  it('brings a day home unfiled that is still for the two passes and no longer', () => {
     const { over, said, card } = aDay(41, true);
     assert.equal(over.outcome, MissionOutcome.Complete, 'the work was not done');
     assert.match(over.epilogue, /quiet, fed, unfiled/);
     assert.doesNotMatch(over.epilogue, /The sweep heard us/);
     assert.equal(card.status, ObjectiveStatus.Met, 'the card reads the stillness as broken');
-    // The call at 06:00 counts down to 10:00 and the pass to its end. Nobody calls the second.
+    // The call at 06:00 counts down to 10:10 and the pass to its end. Nobody calls the second.
     assert.deepEqual(said, [
-      'open to 600',
-      'kept to 600',
+      'open to 610',
+      'kept to 610',
       'kept to 635',
       'kept',
       'open',
       'open to 700',
       'kept to 700',
-      'kept to 725',
+      'kept to 712',
       'open',
     ]);
   });
@@ -361,13 +364,42 @@ describe('the four minutes, and the row that asks for them — docs/mission-tend
     // Broken is the player's own hulls while the sweep is on the lane. Past the last pass the
     // row says nothing of what was heard, which is the ledger's to keep until the tide ends.
     assert.deepEqual(said, [
-      'open to 600',
+      'open to 610',
       'broken to 635',
       'open',
       'open to 700',
-      'broken to 725',
+      'broken to 712',
       'open',
     ]);
+  });
+
+  it('hears nobody stopped and silent where the day sent them, whatever the hour', () => {
+    // The pair lies beside Teel's landing before the first pass and after the second, and its
+    // ears were open there. Bread left at the landing, as its own row asks, or sent between the
+    // passes, as the stillness row does, was filed with that row at KEPT 5 of 5 throughout.
+    for (const sentAt of [null, T(10, 50), T(11, 20)]) {
+      const match = tendMatch(41);
+      const work = theDaysWork(match, sentAt !== null);
+      const silenced = new Set<number>();
+      let away = sentAt === null;
+      let broken = false;
+      const { epilogue } = runOut(match, (tick, own) => {
+        if (own === undefined) return;
+        work(tick, own);
+        if (!away && tick >= sentAt!) {
+          goTo(match, byName(own, 'Tender Three'), 3750, 2000);
+          away = true;
+        }
+        stillForThePasses(match, tick, own, silenced);
+        const row = match.missionView?.objectives.find(({ id }) => id === 'stillness');
+        // The pass it was told of ten seconds before is the one it answers a breath late.
+        const answered = tick > T(10, 12) && (tick < T(11, 40) || tick > T(11, 42));
+        if (answered && row?.status !== ObjectiveStatus.Met && !row?.standsDown) broken = true;
+      });
+      const day = sentAt === null ? 'left at the landing' : `sent at ${sentAt / SIM.TICK_HZ} s`;
+      assert.ok(!broken, `bread ${day}: the premise, a stillness kept`);
+      assert.match(epilogue, /quiet, fed, unfiled/, `bread ${day}`);
+    }
   });
 
   it('asks the same of the watch, which the sweep hears on the West Lane', () => {

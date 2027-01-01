@@ -170,9 +170,11 @@ card say why: the hull is still above the face or has gone under it, it is runni
 is off it. When four are read the rings go, since the survey asks for no more.
 
 **A reader sent anywhere inside one of its rings comes to rest with its bow on the face**, 60 m short
-of the middle on the side it came from ([ui-ux.md](ui-ux.md) §10.5). A hull lies the way it last
-travelled and no order turns one, so a click on the middle read the face, and one ten metres past it
-or beside it mostly did not. That is four pixels on the chart a newcomer plays on (#2581).
+of the middle on the side it came from, up from the lip as well as down from the staging
+([ui-ux.md](ui-ux.md) §10.5). One that is holding its tone keeps it through the same click again. A
+hull lies the way it last travelled and no order turns one, so a click on the middle read the face,
+and one ten metres past it or beside it mostly did not. That is four pixels on the chart a newcomer
+plays on (#2581).
 
 Twenty seconds at SIG eighty, on a resonance terrace, under the ears of three navies and
 whatever the lip's returns belong to: every sounding is a decision about *when* and *facing
@@ -237,8 +239,9 @@ this one does.
 The flagship idles at SIG 55, and the rim classifies it where it lies. So a column left as it starts
 spends the sixty seconds by 01:00, without an order given. Silent Running stops that, and nothing
 stops the rest: a dive is SIG 72 and a tone is SIG 80, in front of three navies. Of the thirty-six
-ways to choose four faces, two a bank, a survey silent but for its dives and its tones kept inside
-the sixty in one, with both readers at work at once, and by a second. So the row is a **record**:
+ways to choose four faces, two a bank, a survey silent but for its dives and its tones keeps inside
+the sixty in none. In four it does, by two seconds, if it first crosses silent and level and both
+readers then go down in the same moment. So the row is a **record**:
 counted, named at the close, and graded by nothing, as the rim's other counts are
 ([ui-ux.md](ui-ux.md) §10.5). It was a budget until #2581, and a player who kept silent for it read
 `SPENT`.

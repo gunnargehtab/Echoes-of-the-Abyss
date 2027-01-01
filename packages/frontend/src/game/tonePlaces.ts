@@ -19,8 +19,18 @@ type Stop = 'over' | 'under' | 'silent' | 'drive' | 'bow';
 const placesOf = (unit: OwnUnit, marks: readonly MissionMarker[]): MissionMarker[] =>
   marks.filter((mark) => mark.taker?.unitId === unit.id);
 
-const apartM = (unit: OwnUnit, mark: MissionMarker): number =>
+const apartM = (unit: { x: number; y: number }, mark: MissionMarker): number =>
   Math.hypot(mark.x - unit.x, mark.y - unit.y);
+
+/** The place a click there sends this hull to hold its tone at (§10.5), or undefined for a move. */
+export const toneRingAt = (
+  unit: OwnUnit,
+  marks: readonly MissionMarker[],
+  click: { x: number; y: number }
+): MissionMarker | undefined =>
+  placesOf(unit, marks)
+    .filter((mark) => apartM(click, mark) <= mark.radiusM)
+    .sort((a, b) => apartM(click, a) - apartM(click, b))[0];
 
 /** How far over the place the hull is, less than nothing under it, where it has a depth of its own. */
 const overM = (unit: OwnUnit, { taker }: MissionMarker): number =>

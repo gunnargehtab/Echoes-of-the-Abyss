@@ -2347,9 +2347,17 @@ export interface LoadView {
   /** What the hull is doing while it runs, and what it is once done: *Loading*, *Loaded*. */
   doing: string;
   done: string;
-  /** Where it runs and where it is wanted, by the names of the row's own markers there. */
+  /** The row counts this load and no other, by the literal: one of two whose other is lost is not. */
+  alone?: true;
+  /**
+   * Where it runs and where it is wanted, by the names of the row's own markers there. Absent
+   * where no ring of the row's lies wholly on the place, because *inside the ring* would be wrong
+   * for some of it.
+   */
   at?: string;
   to?: string;
+  /** It is aboard, and its hull is already where the row wants it. */
+  there?: true;
   phase: 'waiting' | 'working' | 'stopped' | 'away' | 'aboard';
   /** What has stopped it, while it is `stopped`. */
   by?: 'silent' | 'drive';

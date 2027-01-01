@@ -211,8 +211,8 @@ export function projectMissionView(
   const loads = loadViews(definition, state, own);
   // A row with one load is that load's clock, and a count beside it reads as no work done.
   for (const row of objectives) {
-    const [load, second] = loads.filter(({ objectiveId }) => objectiveId === row.id);
-    if (load === undefined || second !== undefined || load.phase === 'waiting') continue;
+    const load = loads.find(({ objectiveId, alone }) => objectiveId === row.id && alone === true);
+    if (load === undefined || load.phase === 'waiting') continue;
     delete row.progress;
     if (load.endsAtTick !== undefined) row.endsAtTick = load.endsAtTick;
   }
@@ -289,16 +289,19 @@ function rowsCounting(definition: MissionDefinition, lift: MissionLift): Mission
   return naming.length > 0 ? naming : counts((loaded) => loaded === true);
 }
 
-/** The name of the marker a row points at inside a region, so the words say what the chart draws. */
+/** The name of a ring the row points at that lies wholly on a region, so *inside it* is true. */
 function markerIn(
   definition: MissionDefinition,
   { markerId, viaMarkerId }: MissionObjective,
   regionId: string
 ): string | undefined {
   const region = regionById(definition, regionId);
+  if (region === undefined) return undefined;
   return definition.markers.find(
-    ({ id, x, y }) =>
-      (id === markerId || id === viaMarkerId) && region !== undefined && inRegion(region, x, y)
+    ({ id, x, y, radiusM }) =>
+      (id === markerId || id === viaMarkerId) &&
+      inRegion(region, x - radiusM, y - radiusM) &&
+      inRegion(region, x + radiusM, y + radiusM)
   )?.name;
 }
 
@@ -312,6 +315,8 @@ function markerIn(
  * met has been delivered, and is not spoken of again.
  *
  * Not the loads a row reports itself (`ObjectiveView.lift`): Asset Recovery's and Tolerance's.
+ * Nor one that no row counts, as a seed aboard from the first tick: where it goes, and that it has
+ * gone, are the mission's to say, and *Loaded* would outlive the sowing.
  */
 function loadViews(
   definition: MissionDefinition,
@@ -323,11 +328,12 @@ function loadViews(
     const hull = own.units.find(({ id }) => id === stands?.unitId);
     if (stands === undefined || hull === undefined) return [];
     const rows = rowsCounting(definition, lift);
+    if (rows.length === 0) return [];
     if (rows.some(({ predicate }) => predicate.kind === 'extract' && predicate.callsign)) return [];
     const open = rows.filter(
       ({ id, initial }) => (state.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
     );
-    if (rows.length > 0 && open.length === 0) return [];
+    if (open.length === 0) return [];
     const row = open.find((objective) => revealed(definition, own).includes(objective));
     if (row === undefined && stands.phase === 'waiting') return [];
     const view: LoadView = {
@@ -340,9 +346,16 @@ function loadViews(
     if (hull.callsign !== undefined) view.callsign = hull.callsign;
     if (row !== undefined) {
       view.objectiveId = row.id;
+      const sharing = definition.lifts!.filter((other) =>
+        rowsCounting(definition, other).includes(row)
+      );
+      if (sharing.length === 1) view.alone = true;
       const at = markerIn(definition, row, lift.region);
       const wanted = row.predicate.kind === 'extract' ? row.predicate.region : lift.region;
       const to = markerIn(definition, row, wanted);
+      const region = regionById(definition, wanted);
+      if (stands.phase === 'aboard' && region && inRegion(region, hull.x, hull.y))
+        view.there = true;
       if (at !== undefined) view.at = at;
       if (to !== undefined && to !== at) view.to = to;
     }

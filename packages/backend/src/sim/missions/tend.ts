@@ -66,14 +66,16 @@ const JELLY_SIG = 45;
 const WORK_TICKS = T(1, 30);
 
 /**
- * §6 — when the sweep's hearing counts, and when the plateau is told of it. The first pass is
- * the watch's four minutes after the call. The second is announced by nobody: the pair moves at
- * 11:30, and the ten seconds before it is listening are for whoever sees it. Each ends as the
- * pair comes to rest, which is beside Teel's landing at the east end (#2587).
+ * §6 — when the sweep's hearing counts, and when the plateau is told of it (#2587). The pair sets
+ * out at 10:00, the watch's four minutes after the call, and again at 11:30, which no voice calls
+ * and the row says. Each time its ears open ten seconds later. They are for whoever is told, and
+ * at the first pass they are what takes the pair off Teel's landing, which it lies beside: a hull
+ * waiting there stopped and silent is out of its hearing from 10:10, and would be in it again
+ * from 11:54, so the second pass ends before.
  */
 const PASSES: readonly [MissionPass, MissionPass] = [
-  { calledAtTick: T(6), fromTick: T(10), untilTick: T(10, 35) },
-  { calledAtTick: T(11, 30), fromTick: T(11, 40), untilTick: T(12, 5) },
+  { calledAtTick: T(6), fromTick: T(10, 10), untilTick: T(10, 35) },
+  { calledAtTick: T(11, 30), fromTick: T(11, 40), untilTick: T(11, 52) },
 ];
 /** Silent Running on every hull of the day's: a tender reads 4.5 in it and a watch idles at 6. */
 const STILL_SIG = 5;
@@ -520,23 +522,23 @@ export const SEEDING_TEND: MissionDefinition = {
     {
       id: 'stillness',
       text: 'The sweep is on the drop. The plateaus are going still now.',
-      gloss: 'Run every hull silent from T+10:00 to T+10:35, 1,200 m clear of it.',
+      gloss: 'Stop every hull, silent, T+10:10 to T+10:35, 1,200 m clear of it.',
       // First match wins, so the latest comes first.
       states: [
         {
           when: { kind: 'endure', ticks: PASSES[1].untilTick },
           text: "That's the sweep gone by. What it heard is its own to say.",
-          gloss: 'Both passes are over and nothing listens; the tide ends at T+16:00.',
+          gloss: 'Both passes are over: work or rest, until the tide ends at T+16:00.',
         },
         {
           when: { kind: 'endure', ticks: PASSES[1].calledAtTick },
           text: "It's coming back down the drop. The plateaus are going still again.",
-          gloss: 'Run every hull silent from T+11:40 to T+12:05, 1,200 m clear of it.',
+          gloss: 'Stop every hull, silent, T+11:40 to T+11:52, 1,200 m clear of it.',
         },
         {
           when: { kind: 'endure', ticks: PASSES[0].untilTick },
           text: "The sweep's lying off the west end. There's tide left, if anybody wants it.",
-          gloss: 'Work now; when the sweep moves again, run every hull silent.',
+          gloss: 'Work now; when the sweep moves again, stop every hull, silent.',
         },
       ],
       initial: ObjectiveStatus.Pending,
@@ -626,10 +628,10 @@ export const SEEDING_TEND: MissionDefinition = {
       note: 'Hailed and read — the say channel since #381',
     },
 
-    // 10:00 — the first pass. Its window opens with the move (§6): it was
-    // authored on the call, and filed a working plateau four seconds after it.
+    // 10:00 — the first pass. Its ears open ten seconds into it (§6): they were
+    // open from the call, and filed a working plateau four seconds after it.
     {
-      atTick: PASSES[0].fromTick,
+      atTick: T(10),
       kind: 'move',
       tag: 'sweep-one',
       x: 500,
@@ -637,7 +639,7 @@ export const SEEDING_TEND: MissionDefinition = {
       note: 'The first pass, westward along the lane',
     },
     {
-      atTick: PASSES[0].fromTick,
+      atTick: T(10),
       kind: 'move',
       tag: 'sweep-two',
       x: 450,

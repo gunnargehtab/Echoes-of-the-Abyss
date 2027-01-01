@@ -96,10 +96,11 @@ with nothing to mine, and it read as a miner until #2585.
 3. **The array, carried, live, and the entire mission.** Unlocked, unfenced, and previewed
    by every instrument the interface owns, because this is the one mission in the campaign
    where the ping must never, ever be an accident ([systems-echo.md](systems-echo.md) §9 —
-   and the reason that rule exists is a mission like this one). While the choice is open and the
-   hull that would ping is at the rail, the `PING` key and the hint both say what it does here: it
-   reads Item Nine into the open record (#2585). From anywhere in the rail's ring it does, and from
-   off it, to the south-east, it does not, so off the rail they say what they say anywhere.
+   and the reason that rule exists is a mission like this one). While the choice is open the
+   `PING` key and the hint both say what it does here (#2585). From anywhere in the rail's ring it
+   reads Item Nine into the open record. From off it it may: half the chamber's water is heard by
+   its arrays and half is not, and nothing tells a player which half a hull is in. So there they say
+   that it may, and never that it is a ping like any other.
 
 ---
 

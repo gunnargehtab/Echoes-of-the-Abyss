@@ -380,6 +380,53 @@ describe('what the writ shows a first survey (#2581)', () => {
     }
   });
 
+  it('reads a face from the lip below it, whatever way the route up comes in', () => {
+    // A route is laid round the ground, so the last stretch of one leg straight at the face came
+    // in on any bearing: of 120 clicks from the lip 71 read, and of 60 from the lip inside West
+    // face 2's own ring, none. The lip's floor is past a reader's rating, so it lies at 3,000 m.
+    for (const [id, x, y] of [
+      ['face-one', 1400, 3600],
+      ['face-one', 900, 3150],
+      ['face-two', 1700, 3150],
+      ['face-two', 1800, 3060],
+      ['face-five', 4300, 3150],
+    ] as const) {
+      const { step, named, send, field, told } = sail();
+      const reader = named(face(id).tag === 'reader-west' ? 'West reader' : 'East reader');
+      send(reader, x, y, 3000);
+      step(110);
+      const at = told.own.units.find((unit) => unit.id === reader.id)!;
+      assert.ok(Math.hypot(at.x - x, at.y - y) < 60, `the premise: on the lip at ${x}, ${y}`);
+      assert.equal(field().progress!.done, 0);
+      send(reader, face(id).x + 20, face(id).y - 30);
+      step(120, () => field().progress!.done === 1);
+      assert.equal(field().progress!.done, 1, `${id} from ${x}, ${y}`);
+    }
+  });
+
+  it('keeps the tone a reader is holding through the same click again', () => {
+    // A player whose ring has not gone yet clicks it again. That sent the reader 200 m out and
+    // back, and the twenty seconds with it: a face clicked every few seconds was never read.
+    const { x, y } = face('face-three');
+    for (const [dx, dy] of [
+      [10, 3],
+      [-300, 200],
+    ] as const) {
+      const { step, named, send, field, told } = sail();
+      const west = named('West reader');
+      const held = () => told.own.units.find(({ id }) => id === west.id)!.sounding?.heldS ?? 0;
+      send(west, x + dx, y + dy);
+      step(90, () => held() >= 10);
+      assert.ok(held() >= 10, 'the premise: it is holding the tone');
+      for (let click = 0; click < 4; click++) {
+        send(west, x + dx, y + dy);
+        step(2);
+      }
+      step(4, () => field().progress!.done === 1);
+      assert.equal(field().progress!.done, 1, 'the tone began again');
+    }
+  });
+
   it('sends only the hull a ring waits for, only while it waits, and only for the ground', () => {
     const { match, step, named, send, field, told } = sail();
     const [west, east] = [named('West reader'), named('East reader')];

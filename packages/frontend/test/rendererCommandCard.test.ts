@@ -1411,7 +1411,7 @@ describe('a mission’s loads on the card, the hint and the keys that stop them 
         [
           { phase: 'away', leftS: 66 },
           /^PAUSED — 66 s left at the Gardens$/,
-          /^Tender One {2}· {2}RMB inside the ring at the Gardens to begin/,
+          /^Tender One {2}· {2}RMB inside the ring at the Gardens to go on {2}·/,
         ],
         [
           { phase: 'aboard' },
@@ -1426,6 +1426,39 @@ describe('a mission’s loads on the card, the hint and the keys that stop them 
         const working = 'phase' in stands && stands.phase === 'working';
         assert.deepEqual(said.stops, working ? ['SILENT', 'DRIVE OFF'] : []);
       }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('names a ring only where one marks the place, and one place only for hulls it is right for', async () => {
+    // Rim Deposits' one ring by its faces crosses all three, and a cutter loads on its own: at its
+    // middle, under *RMB inside the ring to begin*, one of them loaded nothing.
+    const { world, tender, watch, load, show } = await gardens();
+    try {
+      selectHull(world, tender);
+      const unringed = { at: undefined, to: undefined };
+      for (const [stands, hint] of [
+        [{}, /^1 selected {2}·/],
+        [{ phase: 'away', leftS: 66 }, /^1 selected {2}·/],
+        [{ phase: 'aboard' }, /^1 selected {2}·/],
+        [
+          { phase: 'working', endsAtTick: 0 },
+          /^Tender One {2}· {2}Loading, 0 s to go {2}· {2}Stay put {2}·/,
+        ],
+      ] as const) {
+        const said = show(load({ ...stands, ...unringed }));
+        assert.match(said.hint, hint);
+        assert.doesNotMatch(said.hint, /\bring\b/);
+      }
+      // One that is home with its load is not told to go there.
+      assert.match(show(load({ phase: 'aboard', there: true })).hint, /^1 selected {2}·/);
+      selectHull(world, watch, true);
+      const jellies = load({ unitId: watch.id, callsign: 'Watch One', at: 'The West Lane' });
+      assert.match(
+        show(load({}), jellies).hint,
+        /^2 hulls {2}· {2}Each has its load inside a ring of its own {2}·/
+      );
     } finally {
       world.teardown();
     }
@@ -1529,11 +1562,18 @@ describe('the chair’s barge, and the one key that is the mission (#2585)', () 
         assert.doesNotMatch(open.hint, /P ping$/, 'and it is said once');
         assert.equal(open.ping.warn ?? open.ping.price, 'reads Item Nine');
         assert.match(open.ping.hover!, /^PING: reads Item Nine into the open record/);
-        // Made, or asked from off the rail, where the chamber may not hear it: a ping again.
-        for (const plain of [show(ObjectiveStatus.Met), show(ObjectiveStatus.Pending, 401)]) {
-          assert.match(plain.hint, /^1 selected .*P ping$/);
-          assert.equal(plain.ping.warn ?? plain.ping.price, silent ? 'silent running' : '2,400 m');
-        }
+        // Off the rail the chamber may or may not hear it, and nothing takes one back: 600 m west
+        // of the rail a ping made the choice, on a key that said `2,400 m`.
+        const off = show(ObjectiveStatus.Pending, 401);
+        assert.match(
+          off.hint,
+          /^P ping may read Item Nine into the open record {2}· {2}1 selected/
+        );
+        assert.equal(off.ping.warn, 'may read it in');
+        assert.match(off.ping.hover!, /^PING: may read Item Nine into the open record/);
+        const made = show(ObjectiveStatus.Met);
+        assert.match(made.hint, /^1 selected .*P ping$/);
+        assert.equal(made.ping.warn ?? made.ping.price, silent ? 'silent running' : '2,400 m');
       } finally {
         world.teardown();
       }
@@ -1831,6 +1871,52 @@ describe('a right click that dives a silent hull (#2573)', () => {
     assert.match(await pointing(200, { followFloor: true, depthOrder: 3000 }), WARNING);
   });
 
+  it('judges a ring that waits for the hull by its own ground, where the click sends it', async () => {
+    // docs/ui-ux.md §10.5: a click anywhere in such a ring goes to hold the tone at its middle.
+    const ringed = (aside: number, holding = false): Partial<PointingAt> => ({
+      // Asked again on the ground as it is laid here, which the view stands on.
+      at: (world, hull) => world.conn.projectPoint(hull.x + 250, hull.y, null),
+      with_: (world, hull) => {
+        const ring = { x: hull.x + 250 + aside, y: hull.y };
+        // All of the ground at the hull's own station, and the ring's middle 600 m below it.
+        const terrain = cannedTerrain();
+        const level = hull.depth + FOLLOW_FLOOR.CLEARANCE_M;
+        terrain.floor.fill(level);
+        const [col, row] = [ring.x, ring.y].map((m) => Math.floor(m / terrain.cellM));
+        terrain.floor[row! * terrain.cols + col!] = level + 600;
+        world.chart.setTerrain(terrain);
+        world.conn.setTerrain(terrain);
+        if (holding) hull.sounding = { heldS: 4, ofS: 20, sig: 80 };
+        world.chart.setMissionMarkers({
+          missionId: LEDGER_PROSPECT_HEADER.id,
+          tick: 0,
+          markers: [
+            {
+              id: 'face',
+              label: 'A face.',
+              name: 'West face 3',
+              ...ring,
+              radiusM: 400,
+              taker: { unitId: hull.id },
+            },
+          ],
+          objectives: [],
+          locks: [],
+          held: [],
+          sigBudget: 30,
+          debtS: 0,
+        });
+      },
+    });
+    assert.match(
+      await pointing(0, {}, ringed(350)),
+      WARNING,
+      'level under the pointer, deep there'
+    );
+    assert.doesNotMatch(await pointing(0, {}, ringed(600)), WARNING, 'outside it, a plain move');
+    assert.doesNotMatch(await pointing(0, {}, ringed(350, true)), WARNING, 'holding, it stays');
+  });
+
   it('and not where the click dives nobody silent', async () => {
     for (const [why, under, patch] of [
       ['the hull is loud already', 200, { silentRunning: false }],
@@ -1950,11 +2036,12 @@ describe('a right click that dives a silent hull (#2573)', () => {
 
 /**
  * docs/mission-item-nine.md §4: a dive is a shove, and two seconds of one is the chair's choice
- * made. The flight is seated 70 m over its floor, so the first click on the ground is one (#2585).
+ * made. The flight is seated 70 m over its station, so the first click on the ground is one (#2585).
  */
 it('says at Item Nine’s sitting that a click is a loud dive, while the choice is open', async () => {
-  for (const [why, status, missionId, under, said] of [
+  for (const [why, status, missionId, under, said, silent = false] of [
     ['a dive', ObjectiveStatus.Pending, LEDGER_ITEM_NINE_HEADER.id, 70, true],
+    ['a silent dive', ObjectiveStatus.Pending, LEDGER_ITEM_NINE_HEADER.id, 70, true, true],
     ['a level move', ObjectiveStatus.Pending, LEDGER_ITEM_NINE_HEADER.id, 0, false],
     ['the choice is made', ObjectiveStatus.Met, LEDGER_ITEM_NINE_HEADER.id, 70, false],
     ['another mission', ObjectiveStatus.Pending, LEDGER_PROSPECT_HEADER.id, 70, false],
@@ -1977,7 +2064,7 @@ it('says at Item Nine’s sitting that a click is a loud dive, while the choice 
       const ground = world.conn.projectPoint(hull.x + 250, hull.y, null);
       const floorM = world.conn.resolveWater(ground.x, ground.y).depthM;
       const depth = floorM - FOLLOW_FLOOR.CLEARANCE_M - under;
-      Object.assign(hull, { silentRunning: false, pressureRating: 3, depth });
+      Object.assign(hull, { silentRunning: silent, pressureRating: 3, depth });
       world.chart.setMissionMarkers({
         missionId,
         tick: snapshot.tick,
@@ -1997,9 +2084,20 @@ it('says at Item Nine’s sitting that a click is a loud dive, while the choice 
         pointerType: 'mouse',
       });
       world.frame(1);
-      const line = (world.chart as unknown as { hintLine(): string }).hintLine();
-      const warning = /^RMB here is a loud dive: it counts toward the 2 s {2}· {2}1 selected/;
-      assert.equal(warning.test(line), said, `${why}: ${line}`);
+      const chart = world.chart as unknown as {
+        hintLine(): string;
+        barButtons: { label: string; warn?: string; hover?: string }[];
+      };
+      const warning = silent
+        ? /^RMB here is a loud dive: it breaks silent running and counts toward the 2 s {2}· {2}P ping/
+        : /^RMB here is a loud dive: it counts toward the 2 s {2}· {2}P ping/;
+      assert.equal(warning.test(chart.hintLine()), said, `${why}: ${chart.hintLine()}`);
+      // The key is a dive wherever the pointer is, so it says so while the choice is open.
+      const sitting =
+        status === ObjectiveStatus.Pending && missionId === LEDGER_ITEM_NINE_HEADER.id;
+      const dive = chart.barButtons.find(({ label }) => label === 'DIVE')!;
+      assert.equal(dive.warn, sitting ? 'adds to the 2 s' : undefined, why);
+      assert.equal(/counts toward the 2 s/.test(dive.hover!), sitting, `${why}: ${dive.hover}`);
     } finally {
       world.teardown();
     }

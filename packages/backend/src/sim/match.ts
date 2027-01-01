@@ -1342,10 +1342,11 @@ export class Match {
   /**
    * One move given to several hulls at once — the room's `move`, which names
    * every hull the player had selected. The same as `orderMove` on each, with
-   * one addition: a hull sent with a mission's tender keeps the tender's pace
+   * two additions. A hull sent with a mission's tender keeps the tender's pace
    * (docs/mission-sorrowgate.md §8, #1594), which only a move that knows its
    * whole party can decide. Decided once, before any of them is applied, so
-   * the answer does not depend on which hull was ordered first.
+   * the answer does not depend on which hull was ordered first. And a hull
+   * clicked inside its own tone ring goes to hold the tone (`toneLegs`).
    */
   orderMoves(
     slot: number,

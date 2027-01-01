@@ -1203,7 +1203,9 @@ describe('the objectives', () => {
   it('says where every load stands, on the hull that works it (#2587)', () => {
     // A load is work a hull does by being somewhere, so nothing on the screen moves while it
     // runs. Each carrier is set down where its load is and the view asked about it: in `loads`,
-    // or on the row's own `lift` in the two missions that have words of their own for it.
+    // or on the row's own `lift` in the two missions that have words of their own for it. One
+    // that no row counts is the mission's to speak of, and the shell would only be guessing.
+    let silent = 0;
     for (const mission of MISSIONS) {
       const seats = mission.parties.find((party) => party.slot === mission.playerSlot)!.units;
       for (const lift of mission.lifts ?? []) {
@@ -1229,6 +1231,45 @@ describe('the objectives', () => {
             done === (lift.done ?? 'Loaded')
         );
         const phase = (seat.callsign === undefined ? undefined : row?.lift?.phase) ?? load?.phase;
+        const loads = mission
+          .lifts!.filter(({ tag }) => seats.find((unit) => unit.tag === tag)!.role === seat.role)
+          .map(({ id }) => id);
+        const counting = mission.objectives.filter(
+          ({ predicate }) =>
+            predicate.kind === 'extract' &&
+            predicate.role === seat.role &&
+            predicate.loaded !== undefined
+        );
+        if (counting.length === 0) {
+          silent++;
+          assert.equal(load, undefined, `${mission.id}: ${lift.id} is counted by no row`);
+          continue;
+        }
+        if (load !== undefined) {
+          // A ring is named only if a hull anywhere in it is on the place.
+          const ringed = (name: string, regionId: string): boolean => {
+            const at = mission.regions.find(({ id }) => id === regionId)!;
+            return mission.markers.some(
+              (marker) =>
+                marker.name === name &&
+                marker.x - marker.radiusM >= at.x &&
+                marker.x + marker.radiusM <= at.x + at.widthM &&
+                marker.y - marker.radiusM >= at.y &&
+                marker.y + marker.radiusM <= at.y + at.heightM
+            );
+          };
+          if (load.at !== undefined) {
+            assert.ok(ringed(load.at, lift.region), `${mission.id}: ${lift.id} at ${load.at}`);
+          }
+          const own = counting.find(({ id }) => id === load.objectiveId)!.predicate;
+          assert.ok(own.kind === 'extract');
+          if (load.to !== undefined) {
+            assert.ok(ringed(load.to, own.region), `${mission.id}: ${lift.id} to ${load.to}`);
+          }
+          // By the literal and not by who is left: one of two whose other is lost is not alone.
+          const named = own.loaded === true ? loads : [own.loaded].flat();
+          assert.equal(load.alone ?? false, named.length === 1, `${mission.id}: ${lift.id} alone`);
+        }
         assert.ok(
           lift.cutTicks === 0
             ? phase === 'aboard' || phase === 'loaded'
@@ -1237,6 +1278,7 @@ describe('the objectives', () => {
         );
       }
     }
+    assert.ok(silent > 0, 'the control: some load has no row');
   });
 
   it('calls a sound by name only where it is the player’s own navy’s, and no marker’s (#2585)', () => {

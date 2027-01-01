@@ -190,9 +190,8 @@ still the answer, which is the Klaxon posture load-bearing at the exact moment t
 poorest. A pack that commits to the casting barge on the Vayle haul, or catches the root run
 at the throat with the ledger already spent, is how either delivery actually fails.
 
-The water is the clock: the cascade's stages are authored beats, each called on the works channel
-as it comes, and the writ closes at 17:00 when the water stops where it has
-reached. The last ninety seconds are preceded, as ever, by the oldest warning the campaign
+The water is the clock: the cascade's stages are authored beats, and the writ closes at 17:00 when
+the water stops where it has reached. The last ninety seconds are preceded, as ever, by the oldest warning the campaign
 has — a pack, loud, arriving ([campaign.md](campaign.md) §10).
 
 ---

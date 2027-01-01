@@ -14,9 +14,6 @@ const nameOf = (load: LoadView): string => load.callsign ?? statsFor(load.kind).
 /** A marker's name inside a sentence: *the Gardens*, where the chart prints *The Gardens*. */
 const placed = (place: string): string => place.replace(/^The /, 'the ');
 
-const ringAt = (place: string | undefined): string =>
-  place === undefined ? 'the ring' : `the ring at ${placed(place)}`;
-
 /** The load a hull is asked about first: the one running, then one stopped, then one to deliver. */
 const RANK: Record<LoadView['phase'], number> = {
   working: 0,
@@ -83,8 +80,16 @@ function clause(load: LoadView): string {
   }
 }
 
+/** *Both*, *All 3*, or the one that is left, and the pronoun that follows. */
+function names(loads: readonly LoadView[], all: boolean): [string, string] {
+  if (loads.length === 1) return [nameOf(loads[0]!), 'it'];
+  if (all) return [loads.length === 2 ? 'Both' : `All ${loads.length}`, 'them'];
+  return [loads.map(nameOf).join(' and '), 'them'];
+}
+
 /**
- * The row's plain line while any of its loads is under way; undefined leaves the row its own.
+ * The row's plain line while any of its loads is under way; undefined leaves the row its own,
+ * which is the one that says where a place is when no ring of the chart's does.
  * Stamps and no countdown: the panel is a live region, and a figure that moved would be read out
  * every second.
  */
@@ -96,35 +101,46 @@ export function loadsGloss(
   const [first] = own;
   if (first === undefined || own.every(({ phase }) => phase === 'waiting')) return undefined;
   const { at, to, doing, done } = first;
-  if (own.length > 1) {
+  if (first.alone !== true) {
     if (own.every(({ phase }) => phase === 'aboard')) {
-      return `All ${own.length} ${done.toLowerCase()}: bring them to ${placed(to ?? 'the ring')}.`;
+      const out = own.filter(({ there }) => there !== true);
+      if (to === undefined || out.length === 0) return undefined;
+      const [who, them] = names(out, out.length === own.length);
+      return `${who} ${done.toLowerCase()}: bring ${them} to ${placed(to)}.`;
     }
-    const where = at === undefined ? '' : ` at ${placed(at)}`;
-    return `${doing}${where}: ${own.map(clause).join(', ')}.`;
+    if (at === undefined || own.some((load) => load.at !== at)) return undefined;
+    return `${doing} at ${placed(at)}: ${own.map(clause).join(', ')}.`;
   }
   const name = nameOf(first);
+  const ring = at === undefined ? undefined : `inside the ring at ${placed(at)}`;
   switch (first.phase) {
     case 'waiting':
       return undefined;
     case 'working':
-      return `${name} \u2014 ${doing.toLowerCase()}: keep it inside ${ringAt(at)}.`;
+      return ring && `${name} \u2014 ${doing.toLowerCase()}: keep it ${ring}.`;
     case 'stopped':
       return `${name} has stopped with ${first.leftS} s left: the work needs drive on and Silent Running off.`;
     case 'away':
-      return `${name} left with ${first.leftS} s to go: bring it back inside ${ringAt(at)}.`;
+      return ring && `${name} left with ${first.leftS} s to go: bring it back ${ring}.`;
     case 'aboard':
-      return `${name} \u2014 ${done.toLowerCase()}: take it to ${placed(to ?? 'the ring')}.`;
+      return to === undefined || first.there === true
+        ? undefined
+        : `${name} \u2014 ${done.toLowerCase()}: take it to ${placed(to)}.`;
   }
 }
 
-/** The hint's first clauses for hulls in hand with a load to speak of, or null for none. */
+/**
+ * The hint's first clauses for hulls in hand with a load to speak of, or null for none. A ring is
+ * named only where it is right for every one of them.
+ */
 export function loadHint(
   crew: readonly OwnUnit[],
   loads: readonly LoadView[],
   tick: number
 ): string | null {
-  const own = crew.flatMap((unit) => foremostLoad(unit, loads) ?? []);
+  const own = crew
+    .flatMap((unit) => foremostLoad(unit, loads) ?? [])
+    .filter(({ there }) => there !== true);
   const [first] = own;
   if (first === undefined) return null;
   const who = (some: readonly LoadView[]): string =>
@@ -133,23 +149,32 @@ export function loadHint(
   if (stopped.length > 0) {
     return `${who(stopped)} stopped  \u00b7  A load needs drive on and Silent Running off`;
   }
-  const still = (phase: LoadView['phase']): number =>
-    own.filter((load) => load.phase === phase).length;
-  const [working, aboard] = [still('working'), still('aboard')];
-  if (working === own.length) {
+  const phased = (phase: LoadView['phase']): LoadView[] => own.filter((l) => l.phase === phase);
+  const [working, aboard, away] = [phased('working'), phased('aboard'), phased('away')];
+  const ring = (place: string | undefined): string => `inside the ring at ${placed(place ?? '')}`;
+  const shared = (of: 'at' | 'to'): boolean => own.every((load) => load[of] === first[of]);
+  if (working.length === own.length) {
     const left = Math.max(...own.map((load) => secondsTo(load, tick)));
-    return `${who(own)}  \u00b7  ${first.doing}, ${left} s to go  \u00b7  Stay inside ${ringAt(first.at)}`;
+    const stay = first.at !== undefined && shared('at') ? `Stay ${ring(first.at)}` : 'Stay put';
+    return `${who(own)}  \u00b7  ${first.doing}, ${left} s to go  \u00b7  ${stay}`;
   }
-  if (aboard === own.length) {
-    return `${who(own)}  \u00b7  ${first.done}  \u00b7  RMB inside ${ringAt(first.to)}`;
+  if (aboard.length === own.length) {
+    return first.to === undefined || !shared('to')
+      ? null
+      : `${who(own)}  \u00b7  ${first.done}  \u00b7  RMB ${ring(first.to)}`;
   }
-  if (working + aboard === 0) {
-    return `${who(own)}  \u00b7  RMB inside ${ringAt(first.at)} to begin`;
+  if (working.length + aboard.length === 0) {
+    if (own.some(({ at }) => at === undefined)) return null;
+    if (!shared('at')) return `${who(own)}  \u00b7  Each has its load inside a ring of its own`;
+    const to = away.length === own.length ? 'to go on' : 'to begin';
+    return `${who(own)}  \u00b7  RMB ${ring(first.at)} ${to}`;
   }
+  const waiting = own.length - working.length - aboard.length - away.length;
   const counts = [
-    working > 0 && `${working} at work`,
-    aboard > 0 && `${aboard} done`,
-    own.length > working + aboard && `${own.length - working - aboard} to begin`,
+    working.length > 0 && `${working.length} at work`,
+    aboard.length > 0 && `${aboard.length} done`,
+    away.length > 0 && `${away.length} part done`,
+    waiting > 0 && `${waiting} to begin`,
   ];
   return `${who(own)}  \u00b7  ${counts.filter(Boolean).join('  \u00b7  ')}`;
 }

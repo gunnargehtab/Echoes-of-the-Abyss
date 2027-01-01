@@ -3035,7 +3035,7 @@ export const MISSION = {
    * so the way it travelled last is the way its bow has to lie.
    */
   TONE_SHORT_M: 60,
-  /** SPEC — the same: a hull too near the middle to turn on the way goes out this far first. */
+  /** SPEC — the same: where that last leg begins, whatever way the hull came to it. */
   TONE_OUT_M: 200,
 } as const;
 
