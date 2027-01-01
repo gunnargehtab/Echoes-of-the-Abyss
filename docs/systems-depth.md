@@ -316,11 +316,11 @@ for the same place is in the way: one nearer it that has arrived, or any once a 
 pressing brings this one no nearer, and so for a hull that lies on the place with orders of
 its own. A hull that follows the floor and is not yet wholly on the ground its place is on
 presses on for five seconds before it stops, since at the edge of a terrace it would sink
-back. If even then it is over other ground, it goes on to free water beside over the right one.
-Both count within the disk the group fills when it lies packed about the point, or against one of
-the group that lies on the point itself: two Light Scouts meet 60 m apart, just outside their
-packed disk. Farther out a hull goes on round the others. A fleet that has arrived reads its idle
-SIG, and each hull goes on to its next leg.
+back. None stops where it would not lie as deep as at its place: it goes on to free water beside
+where it does. Both count within the disk the group fills when it lies packed about the point, or
+against one of the group that lies on the point itself: two Light Scouts meet 60 m apart, just
+outside their packed disk. Farther out a hull goes on round the others. A fleet that has arrived
+reads its idle SIG, and each hull goes on to its next leg.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

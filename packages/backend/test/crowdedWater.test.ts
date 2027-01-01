@@ -874,7 +874,7 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     );
   });
 
-  for (const [what, from] of [
+  for (const [what, from, toldM] of [
     [
       'and given room where it is shut in on the shelf above, to come down beside the others',
       [
@@ -891,6 +891,15 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
         [2000, 300],
       ],
     ],
+    [
+      'and so where they are told a depth that the shelf has no room for',
+      [
+        [1800, 300],
+        [1900, 300],
+        [2000, 300],
+      ],
+      1500,
+    ],
   ] as const) {
     it(what, () => {
       // Three haulers down to a place right below the shelf's edge, in a corner of rock.
@@ -900,7 +909,7 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
         terrain.fillGround(0, 500, 1250, 8500, SOLID);
       });
       const sent = from.map(([x, y]) => hull(match, OWN, [UnitKind.Harvester, x, y], 870));
-      match.orderMoves(0, sent, 1320, 520, false, 1800);
+      match.orderMoves(0, sent, 1320, 520, false, toldM ?? 1800, toldM !== undefined);
       assert.ok(untilEnded(match, sent, 60) < 60, 'still under way after a minute');
       assert.deepEqual(
         sent.filter((eid) => Position.y[eid]! < 500).map(placeOf),

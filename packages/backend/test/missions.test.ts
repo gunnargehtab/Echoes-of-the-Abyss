@@ -1480,7 +1480,7 @@ describe('the objectives', () => {
   });
 
   it('counts a hull sent anywhere inside a counted ring once it has come to rest there (#2595)', () => {
-    // docs/ui-ux.md §10.5. Hulls sent to one point push each other off it, by up to 225 m for
+    // docs/ui-ux.md §10.5. Hulls sent to one point push each other off it, by up to 200 m for
     // fourteen of them, and a ring is drawn right up to its region's edge: a column clicked into
     // the lower half of Thin Water's gate lay with six of its ten past the line. Each row's hull
     // lies 240 m out from the point of the rim nearest an edge, sent to lie there and then to

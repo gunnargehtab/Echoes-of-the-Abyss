@@ -1104,8 +1104,8 @@ export function pressesAtItsPlace(world: SimWorld, eid: number): boolean {
  * ended its own move, or any, once a second of pressing has brought this one no nearer. A
  * hull that lies on the place, with whatever orders, counts as one that presses. But
  * no farther off than the group lies packed about the point: outside that a hull goes on
- * round the others, and they do not trail out in a line behind the first to stop. Nor over
- * other ground than the place is on, while there is a way to water beside that is over it.
+ * round the others, and they do not trail out in a line behind the first to stop. Nor where
+ * it would not lie as deep as at its place, while there is a way to water beside where it does.
  *
  * Asked of a plain order alone. A craft, a hauler at work, a hull boarding and one on an
  * ordered target are sent afresh each tick by what they are doing.
@@ -1162,7 +1162,7 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     if (touches) there = true;
   }
   const ends = beside || (((there && level) || pressing) && distanceM <= packedM);
-  if (!ends || !offGroundOf(world, eid, toX, toY)) return ends;
+  if (!ends || liesAtM(world, eid, x, y) === liesAtM(world, eid, toX, toY)) return ends;
   plan.held = true;
   return false;
 }
