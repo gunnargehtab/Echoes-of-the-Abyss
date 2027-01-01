@@ -322,7 +322,7 @@ export const LEDGER_PROSPECT: MissionDefinition = {
       id: 'the-field',
       text: 'Prove the field. Read the faces by hand; enough closes the survey.',
       gloss:
-        'Hold West reader and East reader in the face rings on their own side of the terraces, bow on the face and Silent Running off, 20 s each; any 4 prove the field.',
+        'Send West reader and East reader down into the face rings on their own side of the terraces, Silent Running off, 20 s at each; any 4 prove the field.',
       initial: ObjectiveStatus.Pending,
       markerId: 'terraces',
       terminal: true,
@@ -357,7 +357,9 @@ export const LEDGER_PROSPECT: MissionDefinition = {
       id: 'the-ledger',
       text: 'The rim is crowded and the trade is loud. What is heard of you is entered, and read later, elsewhere.',
       gloss:
-        'How long your column has been classified; keep it under 60 s by running silent, because the Cruiser is classified where it lies.',
+        'How long your column has been classified; the Cruiser lying still, every dive and every tone add to it, so it fills.',
+      // A record, not a budget: the trade is loud and §8 counts it "not a rule: a reading" (#2581).
+      record: true,
       initial: ObjectiveStatus.Pending,
       predicate: {
         kind: 'tolerance',
@@ -427,7 +429,7 @@ export const LEDGER_PROSPECT: MissionDefinition = {
       kind: 'say',
       speaker: 'The charting pair, for the plateaus',
       voice: 'plateaus',
-      text: "We're here too — we thought you'd rather hear it from us than from your instruments. We're reading the rim for what could live on it. You're reading it for what can be taken out of it. The rim doesn't mind either of us yet. We'd ask you to notice the *yet*.",
+      text: "We're here too — we thought you'd rather hear it from us than from your instruments. We're reading the rim for what could live on it. You're reading it for what can be taken out of it. The rim doesn't mind either of us yet. We'd ask you to notice the \"yet\".",
       note: '',
     },
 

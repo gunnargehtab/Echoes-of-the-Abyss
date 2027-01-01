@@ -34,7 +34,15 @@ import {
 } from '@echoes/shared';
 import { hasComponent } from 'bitecs';
 import { Match } from '../src/sim/match.ts';
-import { Fauna, MoveOrder, Owner, Structure, Unit, Weapon } from '../src/sim/components.ts';
+import {
+  DepthOrder,
+  Fauna,
+  MoveOrder,
+  Owner,
+  Structure,
+  Unit,
+  Weapon,
+} from '../src/sim/components.ts';
 import { economyFor, type SimWorld } from '../src/sim/world.ts';
 import { Rng } from '../src/sim/rng.ts';
 import { hashWorld } from '../src/sim/stateHash.ts';
@@ -847,10 +855,38 @@ describe('the fingerprint covers what it certifies', () => {
       'a hull under way and a hull holding are not the same hull'
     );
 
+    // Which of two hulls has a silence its next dive will end is nothing either of them shows
+    // (#2573): the same place, the same order, and another SIG at the next drop of the floor.
+    const spends = DepthOrder.breaksSilence[hull]!;
+    assert.ok(
+      moved(
+        match,
+        () => {
+          DepthOrder.breaksSilence[hull] = 1 - spends;
+        },
+        () => {
+          DepthOrder.breaksSilence[hull] = spends;
+        }
+      ),
+      'an order with a silence still to end is not one that has ended it'
+    );
+
     match.orderMove(0, hull, 4000, 1000, true);
     match.orderMove(0, hull, 1000, 4000, true);
     const queue = match.world.orderQueues.get(hull);
     assert.ok(queue !== undefined && queue.length === 2, 'both legs were queued');
+    assert.ok(
+      moved(
+        match,
+        () => {
+          queue[1]!.keepsSilence = true;
+        },
+        () => {
+          delete queue[1]!.keepsSilence;
+        }
+      ),
+      'a leg older than a silence is not one that will end it'
+    );
 
     const first = queue[0]!;
     const second = queue[1]!;

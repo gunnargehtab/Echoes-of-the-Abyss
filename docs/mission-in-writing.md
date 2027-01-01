@@ -121,7 +121,7 @@ whenever a hull under it is below its rating.
    word *struck*. *Thin Water* grew two guns and spent them
    ([mission-thin-water.md](mission-thin-water.md) §3); this is Teel's line held from the
    inside, and §12 gives her one sentence about it.
-2. **No construction.** *Nothing is built under a dome.* A site broadcasts at 70 for its
+2. **No construction.** *Nothing is built where a dome would hear it.* A site broadcasts at 70 for its
    whole build ([units.md](units.md)), the one thing the dome could not fail to hear.
 3. **No throttle, no harvest, no economy.** Nothing accrues, and nothing is counted but
    people.
@@ -132,6 +132,10 @@ every ear on the map — and the one thing it does is tell the dome which bed th
 under. There is nothing here the player needs Tier 4 on: the dome is audible from every
 metre of the garden a hull is not veiled in, and the Choristers announce themselves by
 walking.
+
+**The three tenders keep the names their cards had in *Deep Furrow*** (#2604): *Sower* with five
+aboard, *Tender Two* with seven, *Tender Three* with four. They are the same hulls, and a log that
+says a Harvester is lost does not say whose household.
 
 **Silent Running is present, and this is the mission where it is the whole posture.** The
 veil multiplies; it does not replace. A tender idling at the roster's 18 reads 7.2 under a
@@ -162,6 +166,13 @@ middle through 1.25, has the outer pair at Classification (2.54) and the middle 
 (2.13) (§7). What none of them has is anything silent under any of them. The cloud covers a
 column of water 350 m across from the surface to the floor, which is why nothing under a bed
 can be found by looking down.
+
+**On its north side, that is** (#2604). Until 03:00 the line is on the sill, and the water between
+the sill and a hull south of a bed's middle carries at 1.08 and not at the garden's 0.55. North of
+*y* 2,160 a silent tender under a standing bed is a name to nobody for longer than the second a
+Chorister takes to pass. South of 2,200 it is a name to the whole line. Two of the eight hulls were
+seated there, and a plateau that touched nothing was entered at 00:30. They are seated north of it
+now (§11).
 
 **2. Inside the cloud everyone is deaf and quiet, and it is the same everyone.** The veil is
 the one symmetric aura the game has ([systems-echo.md](systems-echo.md) §8). At 03:00 the
@@ -259,11 +270,16 @@ crossing is the one made while the duct is empty.
 **The dead water.** At 12:00 both Submersibles dive from the duct to 2,100 m — 900 m at
 45 m/s, twenty seconds at a SIG floor of 72, which every hull in the cleft hears — and take
 station under the two beds that have gone dark: `throat-west` at 1500, 2000, `throat-east` at
-2000, 2000. On a hull at 1,790 m a gun at 2,100 reaches 571 m horizontally, and between them
-that is every metre of the furrows west of x ≈ 2,557 at the beds' row: the whole garden but
-the eastern bed's far side, a strip some 200 m wide against the east wall. A hull still under
+1800, 2000. On a hull at 1,790 m a gun at 2,100 reaches 571 m horizontally, and between them
+that is every metre of the furrows west of x ≈ 2,357 at the beds' row: the whole garden but
+the last bed and the strip of water east of it. A hull still under
 the west or middle bed at 12:20 is inside a sphere, veiled or not, silent or not, and a tender
-at 300 hull against 80 every 2.7 s has eleven seconds. At 15:00 the guns are ordered back to the
+at 300 hull against 80 every 2.7 s has eleven seconds. Until #2604 `throat-east` stood at
+2000, 2000, from where the last bed itself is in its reach, 515 m off. A gun takes the nearest live
+enemy, and the bed that dies by the clock at 15:00 was shot down by 12:45. It stood at 1900, 2000 next.
+From there three hulls in the last bed are out of its reach and a crowd of all eight is not: the crowd
+lies up to 134 m west of the click, and in six such days of twelve it cost the
+Harvesters hull or lives. At 15:00 the guns are ordered back to the
 duct — a silent climb of sixty seconds — and the doorway closes from the floor up.
 
 **The law, stated once.** At 02:00 the Band-Speaker restates the sentence of 205 in the band
@@ -288,9 +304,9 @@ the cleft's centre to 2000, 900 at 1,750 m until 16:00, loud: SIG 100 the whole 
 sound of the deep answering a cohort's noise the way it answers everyone's. It ignores every
 Commune hull — transit grinds hulls of 95 m and up, and the plateaus' largest is an 80 m
 corvette — and clears both Submersibles (`fauna.ts`): from 15:00 they stand 500 m off its
-line against a reach of 85, and in the half-minute before that `throat-east` is standing on
-the line itself at 2000, 2000 and is clear only by depth — the riser is at 1,840 m as it
-passes, 260 m above a gun at 2,100. It is
+line against a reach of 85, and in the half-minute before that `throat-east` stands 200 m off
+the line at 1800, 2000, and 260 m under it — the riser is at 1,840 m as it
+passes, and the gun at 2,100. It is
 spawned at the garden's depth rather than the sill floor's because a driven creature climbs
 at 12 m/s from wherever it was placed: one placed at 2,450 m would pass the dome at 1,990 m,
 inside a transit reach of 117.5 m. Placed at 2,200 m it clears the dome by 250 (§13).
@@ -385,23 +401,39 @@ The row shapes are the format's own, and every one is a query over the player's 
 layer, and we're saying it the way we said six at Kell: so nobody down there has to say it
 first.* —
 `{ kind: 'extract'; role: 'tender'; region: 'the-foot'; count: 3 }` — **terminal**, not
-keystone — revealed 00:00 — marker `the-foot` (2000, 250, r 250). Right as an
+keystone — revealed 00:00 — marker `the-foot` (2000, 250, r 250), and on the way `the-last-bed` (2640, 1930, r 60), then `the-way-up` (2420, 740, r 90). Right as an
 extract-at-reveal: nobody is in the Foot at tick zero, and a tender that reaches it is home.
-Reading met: *Three over the layer. Sixteen, by household.* Unmet: *Fewer than three over the
-layer. The rest are in the cohort's water, and the Directorate has never yet rounded anybody
-up.*
+Reading met: *That's every household that went down.* Unmet: *Fewer than three over the layer. The rest are in the cohort's water.* (It went on, *and the Directorate has never yet rounded anybody up*, over Harvesters that had been sunk.) The number of people is said with the result (below).
+
+**It says where to wait, and when to go** (#2604). It read *bring all 3 to the Foot* from 00:00 to
+16:00. Obeyed at 00:00 that loses all three at the door, and obeyed at 12:30, on the watch's word, it lost all three to the guns in the dead water. So the row reads by the hour (§12), and the chart rings the place it means. `the-last-bed` is the north side of the eastern bed, where a silent hull is heard
+by nobody until 13:30 and no gun reaches it all tide; from any click in it all three, or all
+eight, lie inside the cloud and out of the guns' reach. `the-way-up` is past the dome's 860 m and 300 m
+off the wall's Hollow. From anywhere in the one to anywhere in the other and on to the Foot, on any
+start from 11:40 to 13:40, all three come home whole, together or one at a time, with a wait at the way
+up until the last of them lies still. One that goes straight on may start as late as 14:12. So the row
+calls it **too late at 13:30**, when there are not two minutes of an empty doorway left, and sends on
+only a tender that has gone. **At 15:00 it says to come
+back.** A tender still short of the Foot by then is sunk on its way to it and lives under the last bed,
+where it turned back in every play. It said *send on to the Foot any Harvester already past the garden*.
+**A tender that is lost fails the row**, and the row under it then says the same things to whoever is
+left, until one of them is over the layer and that row is met.
 
 **`the-crossing`** — *One of ours over the layer is a plateau that still has people in it.* —
 `{ kind: 'extract'; role: 'tender'; region: 'the-foot'; count: 1 }` — **terminal**, revealed
 00:00, marker `the-foot`, the same circle. The middle rung, in *Thin Water*'s and
 *Sorrowgate*'s arrangement: the ladder reads how many terminal rows were met, so a
-three-row Results table needs two, and the ask is still three.
+three-row Results table needs two, and the ask is still three. It fails with the last tender. Its plain
+line sends nobody before the door is empty either: *at least 1 Harvester to the Foot*, obeyed by one
+before 11:00, lost it.
 
 **`the-letter`** — *What they hear of us they'll enter, and this time they came to enter it in
 person.* — `{ kind: 'tolerance'; ticks: 30 * SIM.TICK_HZ; tier: ResolutionTier.Classification }`
-— **non-terminal**, revealed 00:00 — thirty seconds cumulative of the force at Classification
-or better in anybody else's ears: the dome's own 80, the line's 95, the doorway's 95. Met means
-the cohort has a hull in the letter (`types.ts`). Reading met: *They had us at a name for half
+— **non-terminal**, revealed 00:00 — thirty seconds cumulative of any of the eight hulls at
+Classification or better in anybody else's ears: the dome's own 80, the line's 95, the doorway's 95.
+Met means the cohort has a hull in the letter (`types.ts`). **Hulls, and not the beds** (#2604): the
+predicate carries `hulls: true`. The dome has the middle bed at Track from the first second, so a
+count of the whole force was spent at 00:30 by a plateau that had not moved. Reading met: *They had us at a name for half
 a minute. The letter has a hull in it now.* Unmet: *They walked two gardens and named nobody.
 The letter is still a letter, and there is still nobody in it.*
 
@@ -409,12 +441,13 @@ The letter is still a letter, and there is still nobody in it.*
 to move, not to spend, and we've never had to say that before.* —
 `{ kind: 'survive'; role: 'escort'; count: 3 }` — **non-terminal**, standing, read at the
 close. Reading met: *Three struck guns are still three, and still struck. We'd like that heard
-as what it cost and not as what it saved.* Unmet: *We lost a hull with a gun on it to a sweep
-it never fired at, under a bed at seventeen hundred and ninety metres, and Juno was there,
-and she didn't strike first.* The met reading cannot say *came home*: `survive` counts hulls
+as what it cost and not as what it saved.* Unmet: *We lost a hull with a gun on it that it never fired, and Juno was there, and she didn't strike first.* (It had the hull lost under
+a bed until #2604, wherever it was lost.) The met reading cannot say *came home*: `survive` counts hulls
 alive wherever they are, and a corvette alive under the last bed at 16:00 is not home.
 
-**The count is hulls; the reading is people; nothing else is counted.** No `loaded` flag, no
+**The count is hulls; the reading is people; nothing else is counted.** The result is read with the
+number of tenders over the layer and the people aboard them (`headcount`, #2604): *Two tenders over
+the layer, and twelve people aboard, by household.* No `loaded` flag, no
 `deliver` row, and the watch is in no objective. The furrow is in no row either, and cannot
 be — no predicate asks where another party stands (`types.ts`) — and need not be: the dome
 stands and the line stays in every outcome, so the furrow is the Directorate's at the close
@@ -423,15 +456,21 @@ whatever the count, and Marr says so in the first sentence of the Complete readi
 **The mission runs its length.** `runsItsLength: true`, *Intake*'s row
 ([mission-intake.md](mission-intake.md) §13): the tide turns at 16:00 whatever the register
 stands at. The court's rule would read Juno's three as alive and struck at 13:45 while they
-were still under a bed with a line walking toward it. The close is the tide.
+were still under a bed with a line walking toward it. The close is the tide. One kind of day is read
+sooner (#2604): a tender is lost, and every other is over the layer or lost too, so nothing that is
+counted can change. The watch says so, and a minute later it takes the count over, with the two
+sentences of the tide's turn (§12) said first.
 
 ### Results
 
 | Result | Condition | Marr's reading |
 | --- | --- | --- |
-| **Sixteen over the layer** | Three tenders in the Foot at the tide | "Sixteen over the layer and the furrow's theirs. We'd like you to hear the order of those two things. The garden's got a cohort standing in it tonight and nobody fired on a berth and nobody fired at all, and by the next tide the letter will say that a seeding was attended and found empty, which is the truest thing anyone's written about us since 205." |
-| **Some of them** | One or two | "Some of them. The rest are under a dome, with a cohort that says it's counting and means it. We agreed a number at the top of the cleft and it fell to somebody at the bottom, again, and we're sorry it was you, again." |
+| **Sixteen over the layer** | Three tenders in the Foot at the tide | "Sixteen over the layer and the furrow's theirs. We'd like you to hear the order of those two things. The garden's got a cohort standing in it tonight, and not one of ours fired on a berth and not one of ours fired at all, and by the next tide the letter will say that a seeding was attended and its households had gone, which is the truest thing anyone's written about us since 205." |
+| **Some of them** | One or two | "Some of them. The rest are down there, with a cohort that says it's counting and means it. We agreed a number at the top of the cleft and it fell to somebody at the bottom, again, and we're sorry it was you, again." |
 | **Nobody came up** | None | "Nobody came up. The furrow's attended. That's their word and we're using it because we haven't got one." |
+
+The first read *nobody fired at all* and *found empty* until #2604, over two sunk scouts, a bed shot
+to nothing, and three corvettes still under it.
 
 Beneath whichever row the run earned, in authored order: *the-letter*'s reading, then
 *the-escorts*', in the arrangement [mission-shift-change.md](mission-shift-change.md) §8
@@ -448,9 +487,14 @@ leaving the eastern bed's cloud at its north edge at 12:00 is a silent 4.5 to a 
 that has Classification inside 860 m through the cleft's 1.6 — so it leaves along x ≈ 2,450,
 200 m off the eastern wall's Hollow, and is inside that circle for twenty-five seconds at
 32 m/s. Three tenders that leave together spend those seconds once; three that leave in turn
-spend them three times, and the letter counts seconds, not hulls. Then down the throat's
-middle with the duct empty, climbing from the mouth, and in the Foot, silent, by about 13:15.
-A tender that leaves at 14:00 meets the guns climbing back through the throat at 15:17. A
+spend them three times, and the letter counts seconds, not hulls. Then past the throat
+with the duct empty, climbing from the cleft's north corner, and in the Foot, silent, two minutes
+after it set out. The letter counts all eight hulls, and **no play has kept it**. The crossing is twenty-six of its
+thirty seconds, the Sower's straight road past the dome to the last bed is eight more, and whoever is
+left under the last bed is a name to the line from 15:00 until the tide. A run that takes all eight has
+seven in the Foot instead, once the guns are back in the duct. Whether it should be keepable is the
+owner's ([#2606](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2606)). A tender that leaves the last bed after 14:12 meets
+those guns. A
 tender that leaves at 00:30 down the middle, or climbs in place to 500 m and cruises over
 the top, is not shot by anything, is Track to the duct from wall to wall, and the letter has
 it. Every one of those runs is the count. Only one of them is the plateau's.
@@ -491,10 +535,10 @@ minutes, and one minute for the tide to turn on whatever stands.
 | 07:30 | `move` × 8 — y 2,100: the line turns south and stands on the row again |
 | **09:00** | `lose` `bed-west`. `move` × 8 — y 2,350. `say` — the watch: the west bed's gone; everything under it is at its own figure |
 | 10:30 | `move` × 8 — y 2,450: the line at the garden's south edge |
-| **12:00** | `lose` `bed-mid`. `move` `throat-west` → 1500, 2000, `depthM` 2,100; `move` `throat-east` → 2000, 2000, `depthM` 2,100 — the doorway empties into the dead water, at 72, and everything in the cleft hears it. **The window opens** |
-| 12:30 | `say` — the watch: the throat's empty; three minutes, we'd guess; down the middle, not the walls |
+| **12:00** | `lose` `bed-mid`. `move` `throat-west` → 1500, 2000, `depthM` 2,100; `move` `throat-east` → 1800, 2000, `depthM` 2,100 — the doorway empties into the dead water, at 72, and everything in the cleft hears it. **The window opens**. `say` — the watch: the middle bed, and what is coming down to where it was (#2604) |
+| 12:30 | `say` — the watch: the throat's empty; three minutes, we'd guess; up past the last bed, and off the wall. It said *down the middle* until #2604, which is past both guns |
 | 13:30 | `move` × 8 — y 2,200: the line stands on the beds' row a third time, on the dead ones at its own 95 and inside the east one at 5 |
-| **14:30** | `creature` `the-sill-riser` — Sounder, `spawnAt` 2000, 2900 at 2,200 m, `driveTo` 2000, 900 at 1,750 m, `untilTick` 16:00, **loud**: SIG 100 up the cleft's centre, ignoring every hull the plateaus own and clearing both guns — `throat-east` is on its line until 15:00 and 260 m above it, and from 15:00 both are 500 m off it (§6). The beat the close's telegraph is measured from |
+| **14:30** | `creature` `the-sill-riser` — Sounder, `spawnAt` 2000, 2900 at 2,200 m, `driveTo` 2000, 900 at 1,750 m, `untilTick` 16:00, **loud**: SIG 100 up the cleft's centre, ignoring every hull the plateaus own and clearing both guns — `throat-east` is 200 m off its line until 15:00 and 260 m under it, and from 15:00 both are 500 m off it (§6). The beat the close's telegraph is measured from |
 | **15:00** | `lose` `bed-east`. `move` `throat-west` → 1500, 1000, `depthM` 1,200; `move` `throat-east` → 2500, 1000, `depthM` 1,200 — the guns climb back to the duct over sixty seconds, and the doorway closes from the floor up. `say` — the Band-Speaker: the furrow is attended; what is in it is counted |
 | **16:00** | `resolve` — the tide. Whatever is over the layer is the column; whatever is under the dome is in the cohort's water. Not a conclusion: the telegraph is 14:30 against 16:00, ninety seconds |
 
@@ -591,15 +635,22 @@ region). A mission restates only the places a predicate, a lift or a beat addres
 ([mission-intake.md](mission-intake.md) §11), so the garden and the throat are prose here and
 not regions: the plan's `the-furrows` and `the-throat` are named by no row, no marker and no
 beat, and *Radicals* §11 and *The Second Seeding* §11 drop their own unaddressed rectangles
-for the same reason. One marker, `the-foot`, at 2000, 250, r 250, named by both terminal
-rows.
+for the same reason. Three markers, all of them places on the player's own way home: `the-foot`, at
+2000, 250, r 250, named by both terminal rows; `the-last-bed`, 2640, 1930, r 60; and `the-way-up`,
+2420, 740, r 90 (§8, #2604). Nothing on the chart points at the dome, the line or a gun.
 
 **Seats, checked against the floor and the band.** The households, the watch and the escorts
-at 1,790 m over the furrows' 2,200 — `tender-1` 1400, 2100 under the west bed; `tender-2`
-2000, 2300, `watch-1` 1850, 2300 and `watch-2` 2150, 2300 under the middle; `tender-3`
-2700, 2150, `escort-1` 2600, 2000, `escort-2` 2650, 2100 and `escort-3` 2600, 2250 under the
-east — every seat inside 350 m of its bed's centre, PR-2 owns 1,790, and every one of the
-eight is more than 499 m from the dome, so no hull opens the mission able to hear it. The
+at 1,790 m over the furrows' 2,200 — `tender-1` 1400, 2100 under the west bed; `tender-2` 2300, 2160 under the middle; `tender-3`
+2640, 1940, `escort-1` 2650, 2020, `escort-2` 2650, 2110, `escort-3` 2730, 2065, `watch-1` 2720, 1985
+and `watch-2` 2720, 2150 under the east — every seat inside 350 m of its bed's centre, PR-2 owns 1,790, and every one of the
+eight is more than 499 m from the dome, so no hull opens the mission able to hear it. None is south
+of *y* 2,200, so none opens it heard (§4). `tender-2` and both scouts sat there until #2604, and one corvette; the other two corvettes stood in
+the way out of `the-last-bed`. **Three of the eight were seated again after that.** `tender-3`
+already lay under the last bed, at 2700, 2150, and a corvette stood between it and the ring: sent there
+it went round the bed by the south, 1,247 m for 297, and a player who left it where it lay lost it at
+the go. It lies in the ring now. Both scouts lay under the middle bed, which dies at 12:00, and were
+sunk there at 12:22 and 12:30 in every play that obeyed the panel, which speaks of Harvesters. They lie
+under the last bed now, and live. The
 beds at 1,790 over 2,200; the dome at 2,000 m over 2,200; the Submersibles at 1,200 m over
 the cleft's 1,800; the line at 2,400 m over the sill's 2,600 with `pressureRating: 3`
 authored on a PR-2 hull (§13); the riser spawned at 2,200 m over 2,600 and driven at 1,750 m
@@ -626,7 +677,12 @@ not balanced, resolved by mission id and nothing else ([maps.md](maps.md)) — a
 Furrow*'s literal lands, resolved by two.
 
 **Named on the chart** (#1617). *The Foot* is printed with its marker's ring while a row that names
-it is open ([ui-ux.md](ui-ux.md) §10.5).
+it is open ([ui-ux.md](ui-ux.md) §10.5), and *The last bed* and *The way up* each while the row sends
+a tender there (#2604).
+
+**The mission opens on the garden and not on the Foot** (#2605). The map's one spawn is *Deep
+Furrow*'s, 1,870 m from the middle of these eight hulls, and the launch's travel ended on it
+([world-map.md](world-map.md) §7.6).
 
 ---
 
@@ -642,10 +698,10 @@ quotes another register inside itself and declines to answer it in kind.
 > we'd rather that stayed the arrangement even now.
 >
 > Nine years ago the Undermarshalcy wrote to us. We've had it read out once, so everyone's
-> heard it, and we'll say it again here the way they said it, because it's theirs. *"What was
+> heard it, and we'll say it again here the way they said it, because it's theirs. "What was
 > proved at twenty-two hundred metres in the year 204 has been heard, and it is entered. A
 > second seeding of the band will be attended as what it is, and answered as what it is. This
-> is stated in writing because the plateaus keep none, so that it is kept somewhere."* It's
+> is stated in writing because the plateaus keep none, so that it is kept somewhere." It's
 > in Sefa's seed-store, on the dry shelf, next to the seed. That's the only answer we ever
 > gave it, and we're not giving another today.
 >
@@ -676,12 +732,21 @@ beds and what the plateau agreed at the top of the cleft:
 - *What they hear of us they'll enter, and this time they came to enter it in person.*
 - *Juno's people are under the east bed with their guns struck. They're ours to move, not to
   spend, and we've never had to say that before.*
-- *The west bed's gone. Everything under it is at its own figure.*
-- *The throat's empty. Three minutes, we'd guess, and we're guessing.*
+- *The west bed's gone. Everything under it is at its own figure.* — from 09:00.
+- *That's the middle bed, and that's the doorway coming down to where it was.* — from 12:00.
+- *The throat's empty. Three minutes, we'd guess, and we're guessing.* — from 12:30.
+- *It's two minutes up, and the doorway hasn't two left in it.* — from 13:30.
+- *The doorway's held again. Whoever's over the layer is over it.* — from 15:00.
+- *One of the three's gone. We'd said sixteen.* — once a
+  tender is lost.
+- *There's nobody left down there to bring up.* — once all three are.
+
+The first and the third of those four stood in this list and were never said until #2604. A row of its
+own stands for the minute before an early reading (§8): *There's nobody else to bring up. We'll take the count.*
 
 ### The voices on the water
 
-**The watch, under the middle bed — 00:00**
+**The watch, under the last bed — 00:00**
 
 > There's a dome in the garden. Thirty-five, steady, since the tide before last, and it
 > listens at the furrow the way the galleries listen at the Mouth — we've heard that said
@@ -712,11 +777,16 @@ beds and what the plateau agreed at the top of the cleft:
 > The west bed's gone. You'll have heard it go and you'll have heard where. Everything that
 > was under it is at its own figure now, and the line's two hundred metres off it.
 
+**The watch — 12:00** (#2604)
+
+> That's the middle bed. And that's the doorway, coming down to where it was, both of them, loud.
+> We'd not be under it.
+
 **The watch — 12:30**
 
-> The throat's empty. They went down loud and they went down into the garden, so they're not
-> at the door and they are here. Three minutes, we'd guess, and we're guessing. Down the
-> middle, not the walls — the walls have what they've always had.
+> The throat's empty. They went down loud and they went down into the garden, so they're not at
+> the door and they are here. Three minutes, we'd guess, and we're guessing. Up past the last bed
+> and off the wall — the walls have what they've always had.
 
 **The Band-Speaker, entering a hull — fired by the tally**
 
@@ -725,6 +795,10 @@ beds and what the plateau agreed at the top of the cleft:
 **The watch, on the first tender over the layer — fired by the tally**
 
 > One's over the layer. It's the first water they can't hear us in.
+
+**The watch, a minute before an early reading** (§8, #2604)
+
+> There's nobody else to bring up. We'll give it a minute, and then we'll take the count over.
 
 **The Band-Speaker — 15:00**
 
@@ -762,10 +836,19 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-people` | Bring all 3 Harvesters, which carry the 16, to the Foot, above the layer. |
-| `the-crossing` | Get at least 1 Harvester to the Foot. |
-| `the-letter` | How long your hulls have been classified; keep it under 30 s, and a hull under a bed cannot be heard. |
+| `the-people` | Bring the Harvesters, silent, into the last bed's ring and wait there until this line says the doorway to the Foot is empty. |
+| `the-people`, from 09:00 | Keep the Harvesters silent in the last bed's ring until this line says the doorway to the Foot is empty: the middle bed goes next. |
+| `the-people`, from 12:00 | Keep the Harvesters silent in the last bed's ring until this line says to go: what held the doorway to the Foot is coming down. |
+| `the-people`, from 12:30 | The doorway is empty until about T+15:00: send only the Harvesters, silent, to the way up and then on to the Foot, 2 minutes in all. |
+| `the-people`, from 13:30 | It is too late to set out: keep any Harvester still in the last bed's ring there, silent, and let one already on its way go on to the Foot. |
+| `the-people`, from 15:00 | The guns are back at the doorway: bring any Harvester short of the Foot back to the last bed's ring, silent, until the tide turns at T+16:00. |
+| `the-people`, once one is lost | A Harvester is lost, so not all 3 can reach the Foot. |
+| `the-crossing` | Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty. |
+| `the-crossing`, from 09:00, once one is lost | As `the-people` reads above |
+| `the-crossing`, once all are lost | All 3 Harvesters are lost, and the 16 people aboard them. |
+| `the-letter` | How long any hull of yours has been classified: keep it under 30 s, silent on the north side of a standing bed until you go. |
 | `the-escorts` | Keep all 3 Corvettes afloat; their weapons are locked. |
+| the minute before an early reading | No Harvester is left below: the count is read when this clock ends. |
 
 ---
 
@@ -787,12 +870,12 @@ declines, the carry between tides that nobody has started, and the mix.
 | Requirement | Status |
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190). `extract`, `survive`, `tolerance`, `ground`, `silent`, `move`, `lose`, `creature`, `say` and `resolve` cover §8 and §9; a conditional `say` on `tolerance` and on `extract` is Aptitude's and Thin Water's row (#282) |
-| **The map** — `anholt-furrow`, eight regions, reused unchanged | **Built** (#392; registered in `MISSION_MAPS` by #393), **and the reuse happened.** [mission-deep-furrow.md](mission-deep-furrow.md) §11 owns the literal; this mission adds two mission regions, one marker, three structures, two parties and one `ground` beat, and no geometry at all. `missionInWriting.test.ts` holds the eight regions to §11's own table to the metre, drawn in shapes in #1153, and holds the map to being a mission map from both ends — `mapById('anholt-furrow')` is undefined and `missionMapById` resolves it. [campaign.md](campaign.md) §2 rule 5's second concrete pair is a fact rather than a plan, and the literal names *Deep Furrow* the owner and this mission the reuse in its own header, so a future disagreement has a side that loses |
+| **The map** — `anholt-furrow`, eight regions, reused unchanged | **Built** (#392; registered in `MISSION_MAPS` by #393), **and the reuse happened.** [mission-deep-furrow.md](mission-deep-furrow.md) §11 owns the literal; this mission adds two mission regions, three markers, three structures, two parties and one `ground` beat, and no geometry at all. `missionInWriting.test.ts` holds the eight regions to §11's own table to the metre, drawn in shapes in #1153, and holds the map to being a mission map from both ends — `mapById('anholt-furrow')` is undefined and `missionMapById` resolves it. [campaign.md](campaign.md) §2 rule 5's second concrete pair is a fact rather than a plan, and the literal names *Deep Furrow* the owner and this mission the reuse in its own header, so a future disagreement has a side that loses |
 | **The Spore Veil, fielded** | **Built** (`STRUCTURE_AURAS.SPORE_VEIL`; `auras.ts`), symmetric, applied after the Cantor so a lent 95 is 5 inside a cloud — **and fielded here** (#394): three `MissionStructure` rows at 1,790 m, the first Spore Veils placed on any party in the game. A *player-built* Veil would sit at `CONSTRUCTION.WORKING_DEPTH_M`, 600 m, wherever the floor is — the finding [mission-standing-wave.md](mission-standing-wave.md) §13 carries — which is one more reason the beds are grown before the tide and not during it. **The cloud is horizontal** (`Math.hypot` on x and y), which this document leans on twice: the seat at 1,790 m is veiled exactly as the floor would be, and a scout cannot leave a cloud by climbing. The test measures both ends of that — every one of the eight hulls is inside 350 m of its own bed on x and y, the three clouds overlap into a band 1,700 m wide across furrows 1,500 m wide, and no hull opens the mission inside the 499 m at which the dome's 35 reaches ears blinded to 5 |
 | **The Cantor on a scripted party, granting its own slot** | **Built** — auras grant by `Structure.grantSlot`, the owner unless a mission lends it away. The dome lifts the line's 75 and the Submersibles' 85 to the 95 cap within 1,200 m; its own ears stay at 80, because the roster loop grants units and structures keep their spawned rating. **Placed** (#394): the test holds every cohort hull inside the dome's 1,200 m, so the lent 95 §7 prices everything against is resolved rather than assumed |
 | **The guns are tier-blind, and it moved the plan** | **Built, and a finding this document spends.** `combat.ts` auto-acquires the nearest live enemy inside weapon range in three dimensions, heard or not, on the licence that weapon ranges sit inside audibility; structures are targetables; a silent hull and a hull with a live move order hold fire. Three consequences, all in §6: the Choristers walk cold, because an armed line standing inside a cloud would have the bed itself inside 270 m and every bed down on the first stationary pass; a bed is no cover from a gun in range, so the dead-water spheres of 12:00 are priced by distance and not by the veil; and the doorway is priced by what two 650 m spheres cover, which is the duct band and not the water column. The plan armed the line and priced the doorway by Bearing at 1,024 m; the engine prices it by reach, and the bible's sentence is [systems-combat.md](systems-combat.md) §7's *in range implies heard*, read in the direction the roster reads it. **Spent** (#394): no `armed` flag on any of the eight, and the test computes the counterfactual off the 04:30 leg rather than restating it — three of the eight seats cover each outer bed and two cover the middle, so 900 HP at 13.3 hull a second per gun puts the slowest bed down 33.75 s into the leg, at 05:04, which is §6's *about 05:04* |
 | **The Submersibles in the duct, not on the floor** | **A design call, made here and stated so it can be reversed.** The plan seated the doorway at 1,750 m. Ascent is silent, keeps Silent Running, and adds no SIG (`DEPTH`; `match.ts` clears silence only for an order deeper than the hull), and the cloud is horizontal, so a tender under a bed could climb in place to 500 m in eighty-six seconds and cross the throat across the layer at 0.3 — neither shot nor entered by a gun at 1,750 m. Seated at 1,200 m the same gun hears both halves of the water at 1.0 and the duct at 1.2 (`THERMOCLINE_PAIR_FACTOR`), and every crossing of the throat at any depth is Track to it (§7). That is what a Listener would choose and what makes the window the only unentered exit. The cost is that "the throat is closed" becomes "the throat is heard, and shot in the band a hull has to climb through", and §6 says so. **Made** (#394): both seated at 1,200 m, and the test re-derives all four of §6's figures from `engagementRangeM` — 785–1,615 m at the throat's middle, 600–1,800 at a wall, 273 m across the throat against a hull at 1,790 and 577 against one at 900 |
-| **`lose` beats on the player's own structures** | **Built** — Sorrowgate loses the court's array at 10:40 the same way. The beds die on the clock and never to a gun; the line is authored transits per [mission-sorrowgate.md](mission-sorrowgate.md) §9, and the correction is the document's, not the roster's. Authored (#394) at 09:00, 12:00 and 15:00, three minutes apart, which is the whole of §4.4 and the only clock the player is given |
+| **`lose` beats on the player's own structures** | **Built** — Sorrowgate loses the court's array at 10:40 the same way. The beds die on the clock and never to a gun, which the last of them did until `throat-east` was stationed out of reach of it (§6, #2604); the line is authored transits per [mission-sorrowgate.md](mission-sorrowgate.md) §9, and the correction is the document's, not the roster's. Authored (#394) at 09:00, 12:00 and 15:00, three minutes apart, which is the whole of §4.4 and the only clock the player is given |
 | **`silent` beats on scripted hulls, and on the player's own** | **Built** — `applySilent` acts on the tag's own slot whoever owns it. The line is seated silent and dropped at 03:00; the player's eight hulls are authored silent at 00:00 and the player may drop it, which is the mission |
 | **Armed scripted hulls with live fire control** | **Built** — Thin Water's corridor. Two Submersibles carry it here and nothing else does. Authored (#394): `armed: true` on `throat-west` and `throat-east`, and the test asserts it is on nothing else on the map — the eight Choristers included |
 | **A Sounder driven at an authored depth** | **Built** (#349; [mission-intake.md](mission-intake.md) §13), with a finding about where it starts: a driven creature climbs toward `driveTo.depthM` at `DRIFT.VERTICAL_SPEED_MPS`, 12 m/s, from wherever it was spawned, and the transit grinds any structure whose depth is within a body plus its radius (`fauna.ts`, `transit`). Spawned at the sill floor's 2,450 m, as planned, the riser would pass the dome at 1,990 m against the dome's 2,000 and a reach of 117.5, and stand inside that reach for 7.8 s, which at 220/s is 1,716 points against a 1,200 HP Cantor — the kill takes 5.5 of those seconds and it has 7.8. Spawned at 2,200 m it is at 1,750 by y 1,775 and clears the dome by 250 m; §6 authors that and says why. **Authored** (#394) at 2000, 2900 at 2,200 m, and the test re-derives both spawns from `fauna.ts` rather than trusting either figure — the counterfactual as well as the one the literal ships |
@@ -801,13 +884,15 @@ declines, the carry between tides that nobody has started, and the mix.
 | **The Chorister's rating, authored** | **A finding, not a request.** The Chorister is PR-2 on the hull and PR-3 in Directorate hands by `effectivePressureRating` ([units.md](units.md)), and the seat test reads `unit.pressureRating ?? statsFor(kind).pressureRating` — the hull, not the faction. Eight Choristers seated at 2,400 m therefore carry `pressureRating: 3` in the literal so the test does not report them dead of crush where they stand. The test is the side that should move: a seat check that read `effectivePressureRating` would let a Directorate literal author its cohort hull without restating the faction's baseline on every row. **Neither side moved** (#394): the literal restates `pressureRating: 3` on all eight Choristers, `missions.test.ts` still reads `unit.pressureRating ?? statsFor(unit.kind).pressureRating`, and the request stands exactly as written — eight rows of restated faction baseline is what it costs to leave the seat check where it is |
 | **The tender's figures** | **A roster gap, still open, and the code is now on the roster's side of it.** *Tend* §3, *Thin Water* §3 and *Convocation* §3 author the Commune tender at 8 idle and 18 under way; the roster's Harvester idles at 18 and cruises at 40, and `tend.ts` names the gap in its header rather than reaching into hull stats. `inWriting.ts` (#394) prices the three tenders at the roster's — 18 idle, 40 at cruise, 4.5 running silent by `silentRunningSig` — and the test asserts the 4.5 and the 40 dropping to 32 under `PELAGIA_SPEED_MULTIPLIER`, so §7's table is what the engine resolves. The plan's *idle at 8* is the roster's silent ceiling and its *under way at 18* the roster's idle: every figure the plan gave is one state over. All four of the campaign's new documents — this one, *Deep Furrow*, *Radicals* and *The Second Seeding* — are priced at the roster's, and this row is where the other three point, so [units.md](units.md) moving would now move three older documents and no literal |
 | **The path mean** — every cross-region figure | **Built, and the finding this document's own §7 pays for.** `Terrain.pathPropagation` returns the mean PF over the 250 m cells between the two ends, so a pair with one end in the garden and one in the cleft is priced between 0.55 and 1.6 and never at either. Inside the garden every pair is kelp and nothing moves; every pair that crosses the garden's edge does — the dome's commissioning heard from the Foot is a mean of 1.50 and not the cleft's 1.6, so §1's Classification circle is 1,993 m rather than 2,075, and the doorway hears a bed's hum through 1.18 rather than the garden's 0.55. §7 carries the mean on every cross-region row and the test re-derives every one of them from `pathPropagation` over the literal's own grid *with the 00:00 beat applied*, so a repaint of the second furrow moves this document's ranges instead of falsifying them (*The Second Seeding*'s row, on the same engine, [mission-second-seeding.md](mission-second-seeding.md) §13). Two of §7's own numbers did not survive that, and **the document is the side that moved on both.** The *line rising silent* row priced a Chorister at 4.3, which is a rounded input rather than a rounded display: `SILENT_RUNNING`'s own band gives 4.333, and the engine answers **899 m and 704 m** where the row printed 894 and 700. The row now carries the band's own figure and both ranges, because the rounding was in the input; the same table's corvette row rounds only what it shows, printing 2.1 and computing at 5.333 × 0.4 = 2.133. Both of the row's claims survived the correction: 899 against a seat 906 m away, and 704 against the 658 m the line has closed to by 02:30. And that row called its line *two cells of sill and two of kelp*, which would be a mean of 1.075; `pathPropagation` samples four cells over the 906 m and finds **one of sill and three of kelp**, which the row now says, and whose mean is the 0.813 its PF column printed throughout. The number was right and the sentence beside it was not |
-| **Detection horizontal, guns three-dimensional** | **Built, both, and stated together because the pair decides §6.** The Echo pass prices a pair by horizontal distance and the thermocline factor; `engagementRangeM` includes depth. So a gun at 2,100 m reaches 571 m across the beds' row against hulls at 1,790, and a gun at 1,200 reaches 273 m across the throat against a hull at 1,790 and 577 against one at 900, while its ears reach 715 m at Track whichever depth the hull is at. Every distance in §6 is that arithmetic. Transcribed whole (#394): the test re-derives every one of them from `engagementRangeM` and `Math.hypot` rather than restating them, including the x ≈ 2,557 that leaves a strip 193 m wide against the east wall |
+| **Detection horizontal, guns three-dimensional** | **Built, both, and stated together because the pair decides §6.** The Echo pass prices a pair by horizontal distance and the thermocline factor; `engagementRangeM` includes depth. So a gun at 2,100 m reaches 571 m across the beds' row against hulls at 1,790, and a gun at 1,200 reaches 273 m across the throat against a hull at 1,790 and 577 against one at 900, while its ears reach 715 m at Track whichever depth the hull is at. Every distance in §6 is that arithmetic. Transcribed whole (#394): the test re-derives every one of them from `engagementRangeM` and `Math.hypot` rather than restating them, including the x ≈ 2,357 that leaves a strip 393 m wide against the east wall |
+| **A scout goes along the floor** | **A finding, not a request.** The two scouts are PR-3 by refit, so an ordinary move along the ground takes them to 2,170 m, where the garden's floor is, and every other hull stays at 1,770. At 2,170 a gun in the dead water reaches 646 m in plan and not 571, and the climb out of the garden is 400 m at the cleft's lip. In twenty-four plays with all eight selected, thirty-seven of the forty-eight were sunk on the way up, and a crowd of eight has to leave by 13:00 to bring its Harvesters home whole. The panel therefore sends *only the Harvesters*. Left where they are seated both scouts live |
 | **The middle rung as a second terminal row** | **Built** — Thin Water's `crossing` at one beneath `column` at six. `the-crossing` at one beneath `the-people` at three |
-| **The tolerance as a reading, and as a condition** | **Built** (#272 for the reading; #282 for the beat). Read at Classification over thirty cumulative seconds off the force's own exposure, which since #323 is resolved for scripted parties and their structures — the dome's 80 counts, and Thin Water's turrets are the precedent |
+| **The tolerance as a reading, and as a condition** | **Built** (#272 for the reading; #282 for the beat). Read at Classification over thirty cumulative seconds off the force's own exposure, which since #323 is resolved for scripted parties and their structures — the dome's 80 counts, and Thin Water's turrets are the precedent. **Off its hulls alone since #2604** (`hulls: true`), because this mission gives the player three buildings that hum |
+| **Orders that go by the hour** | **Built** (#2604) out of what was there: a `states` reading keyed on `endure`, and *Deep Furrow*'s `statesWhileOpen` and `overCall`. One addition, `overCall.notWhile`: a tender still on its way is waited for |
 | **A survive count as standing, and an extract latched at reveal** | **Built** (*Intake*'s correction; `predicates.ts`, `isStanding`). Both terminal rows are extracts revealed at 00:00, which the judge's rule permits because nobody is in the Foot at tick zero; nothing here wants an extract scored from a late reveal, so no `revealAtTick` is authored |
 | **A mission that runs its length** | **Built** (*Intake*, `runsItsLength`), and authored here — §8 says why the court's rule is wrong for a tide |
 | **Six locks with a reason in register** | **Built** — `AbilityLock` is continuous state the HUD greys out with the reason attached ([ui-ux.md](ui-ux.md) §7). `weapons`, `torpedoes`, `mines`, `depthCharges`, `noisemakers`, `construction`; `activeSonar` is deliberately not in the list. Authored in that order (#394), each with its reason, and the first reads *nothing is struck under a bed* |
-| **`souls`, per hull** | **Built** as a field the tests read and the runtime does not, since this mission authors no `headcount` (#2471); the epilogue carries sixteen by hand, and the readings say *by household* because that is how the plateau counts. Authored 5, 7 and 4 (#394), and the test adds them up: sixteen |
+| **`souls`, per hull** | **Built**, and read at the close since #2604, when this mission took *Thin Water*'s `headcount` (#2471); the readings say *by household* because that is how the plateau counts. Authored 5, 7 and 4 (#394), and the test adds them up: sixteen |
 | **Bloom Surge** — the Commune's superweapon, and the row the format brief owes this title | **Absent, and deliberately not asked for.** [factions.md](factions.md) described a detonating spore mass that blinds hydrophones across a vast radius for 25 s, and now (#438) a seeded Veil that ripens for 20 s at SIG 45 and caps every hydrophone in 1,200 m at Tier 1 for 15 s, both sides alike; nothing in `packages/` carries either, and no commander-ability or superweapon layer exists ([mission-convocation.md](mission-convocation.md) §13). This mission's system is the Veil as a *structure* — a bed that stays, under which hiding is a schedule — and a burst that blinds the dome for fifteen seconds would be an answer to the letter in the letter's own grammar, which the Commune declines to give. The mission is playable without it and would be worse with it. `inWriting.ts` authors no `commanderAbility` and the test asserts the absence, so the refusal is in the literal and not only in this document |
 | **A predicate over another party's state** — *the furrow is theirs* | **Not expressible, and not needed.** The union asks nothing about where another party stands (`types.ts`); the furrow is lost by authorship — the dome stands and the line stays in every outcome — and Marr reads it as a fact in every epilogue rather than as a row |
 | **Progression** — *Deep Furrow*'s count and the sown furrow into this tide | **The record is built, its first sibling key has landed, and this is still not**; [mission-deep-furrow.md](mission-deep-furrow.md) §13 states the split first. A per-mission history shipped with the campaign board (#371, `packages/frontend/src/progression/store.ts`): written once from the `missionOver` payload, keeping the best reading a mission has ever returned. What it keeps is an *outcome*. It was shaped to receive three sibling keys beside `missions`, and the first of them shipped with the briefing variants (#395) — `scenes`, a seen-scene set. Neither of the other two is what this row wants, and what it wants is mission-scoped: whether the second furrow was sown, and which sixteen came up off the garden floor. So the answer is unchanged and is now a choice rather than a wait — the `ground` beat at 00:00 is the honest restatement, the households are authored as the sixteen that stayed below, and `inWriting.ts` says in its own comments which run of *Deep Furrow* it assumes |

@@ -70,7 +70,9 @@ import {
 } from '../src/sim/components.ts';
 import { VENTFRONT_DIVIDE, missionMapById } from '../src/sim/maps/index.ts';
 import { CHORD_CONCLAVE } from '../src/sim/missions/conclaveChord.ts';
-import { defineQuery, hasComponent } from 'bitecs';
+import { CHORD_NINETEEN } from '../src/sim/missions/nineteen.ts';
+import { wakeSpared } from '../src/sim/systems/spared.ts';
+import { defineQuery, hasComponent, removeEntity } from 'bitecs';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const MAP_M = 8000;
@@ -1493,5 +1495,61 @@ describe("a mission's phantoms in Conclave's Fields — docs/systems-echo.md §3
       }
     }
     assert.ok(seen > 0, 'the Fields still return phantoms');
+  });
+
+  it('holds the player’s guns on a spared seat as on its hull, and lets go of both at once (#2596)', () => {
+    // Nineteen's watch is spared (docs/systems-combat.md §4), and a mark its hulls carried and a
+    // lie about them did not would be a phantom detector, free with a ping. Lost with its hull, it
+    // would say that the hull was gone.
+    const { parties, playerSlot: player, mapId } = CHORD_NINETEEN;
+    const spared = parties.find((party) => party.spared === true)!;
+    const hulls = defineQuery([Unit, Owner, Position]);
+    const fields = { true: new Set<string>(), lie: new Set<string>() };
+    for (const seed of [3, 7, 11, 19, 23, 41]) {
+      const match = new Match(missionMapById(mapId)!, {
+        mission: CHORD_NINETEEN,
+        seed,
+        fauna: false,
+      });
+      const { world, echo } = match;
+      const of = (slot: number) => hulls(world).filter((eid) => Owner.slot[eid] === slot);
+      const watch = of(spared.slot);
+      const pinger = of(player).find((eid) => Unit.kind[eid] === UnitKind.Cruiser)!;
+      // The crystal nearest the watch: a true return and a lie in one ping.
+      const { terrain } = world;
+      const cells = Array.from({ length: terrain.cols * terrain.rows }, (_, i) => ({
+        x: ((i % terrain.cols) + 0.5) * terrain.cellM,
+        y: (Math.floor(i / terrain.cols) + 0.5) * terrain.cellM,
+      })).filter(({ x, y }) => terrain.scatterAt(x, y));
+      const off = ({ x, y }: { x: number; y: number }) =>
+        Math.hypot(x - Position.x[watch[0]!]!, y - Position.y[watch[0]!]!);
+      const at = cells.sort((a, b) => off(a) - off(b))[0]!;
+      Position.x[pinger] = at.x;
+      Position.y[pinger] = at.y;
+      match.activeSonar(player, pinger);
+      const seen = () => {
+        const { contactsBySlot } = echo.run(
+          world,
+          parties.map((party) => party.slot)
+        );
+        return (contactsBySlot.get(player) ?? [])
+          .filter((c) => c.kind === spared.units[0]!.kind && c.faction === spared.faction)
+          .map((c) => ({ c, lie: echo.entityForHandle(player, c.id) === undefined }));
+      };
+      for (const { c, lie } of seen()) {
+        assert.equal(c.gunsHold, true, `seed ${seed}: ${lie ? 'a lie' : 'the hull'}`);
+        fields[lie ? 'lie' : 'true'].add(Object.keys(c).join());
+      }
+      // One of the two is gone, and nobody fired: the lie about it says no more than before.
+      removeEntity(world, watch[1]!);
+      assert.ok(seen().every(({ c }) => c.gunsHold === true));
+      wakeSpared(world, watch[0]!, player);
+      assert.ok(
+        seen().every(({ c }) => c.gunsHold === undefined),
+        `seed ${seed}: one blow`
+      );
+    }
+    assert.ok(fields.true.size > 0 && fields.lie.size > 0, 'the premise: both came back');
+    assert.deepEqual(fields.lie, fields.true, 'the same fields, in the order they are sent');
   });
 });

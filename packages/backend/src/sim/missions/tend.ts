@@ -30,8 +30,8 @@
  * One roster gap left standing rather than papered over: §3 authors the
  * Commune tender at 8 idle and the roster's Harvester idles at 18. Hull stats
  * are units.md's to vary per faction, and this literal does not reach into
- * them; the stillness ceiling of 20 is authored against the roster figure and
- * works as §4 intends.
+ * them. So an idle tender is no stillness: the sweep hears 18 from the lane to
+ * the Gardens, and the row asks for Silent Running (§6, #2587).
  */
 
 import {
@@ -47,7 +47,7 @@ import {
   faunaStatsFor,
 } from '@echoes/shared';
 
-import type { MissionBeat, MissionDefinition } from './types.ts';
+import type { MissionBeat, MissionDefinition, MissionPass } from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -64,6 +64,21 @@ const SHARE_SIG = 18;
 const JELLY_SIG = 45;
 /** A load is ninety seconds of held work, share and jellies alike (§9). */
 const WORK_TICKS = T(1, 30);
+
+/**
+ * §6 — when the sweep's hearing counts, and when the plateau is told of it (#2587). The pair sets
+ * out at 10:00, the watch's four minutes after the call, and again at 11:30, which no voice calls
+ * and the row says. Its ears open some seconds after. Those are for whoever is told, and at the
+ * first pass they are what takes the pair off Teel's landing, which it lies beside: nobody waiting
+ * stopped and silent anywhere in that ring is in its hearing from 10:12. Bread stopped on its way
+ * there would be again from 11:51, so the second pass ends before.
+ */
+const PASSES: readonly [MissionPass, MissionPass] = [
+  { calledAtTick: T(6), fromTick: T(10, 12), untilTick: T(10, 35) },
+  { calledAtTick: T(11, 30), fromTick: T(11, 40), untilTick: T(11, 50) },
+];
+/** Silent Running on every hull of the day's: a tender reads 4.5 in it and a watch idles at 6. */
+const STILL_SIG = 5;
 
 /**
  * §11 — the plateau's own ambient Drift, at the depths bestiary.md §4 prices.
@@ -145,6 +160,8 @@ export const SEEDING_TEND: MissionDefinition = {
    * authored below; the seeder places nothing here.
    */
   fauna: false,
+  /** §8 — the tide ends at 16:00 and is read then, with the work done or not. */
+  runsItsLength: true,
   /** §9 — 20, a ceiling. Exceeding it costs no hull and fails nothing (§4). */
   sigBudget: 20,
   // No arrayTag: the stillness is the silence order's older, softer sibling —
@@ -238,6 +255,8 @@ export const SEEDING_TEND: MissionDefinition = {
       region: 'west-lane',
       cutTicks: WORK_TICKS,
       cutSig: JELLY_SIG,
+      doing: 'Moving the jellies',
+      done: 'Jellies moved',
       note: 'The re-seat: ninety seconds at a Standard cut, and the world goes away',
     },
     {
@@ -246,6 +265,7 @@ export const SEEDING_TEND: MissionDefinition = {
       region: 'ovens',
       cutTicks: 0,
       cutSig: 0,
+      done: 'Bread aboard',
       note: 'Bread that remembers being grain. Rigged the moment somebody comes for it, never loud',
     },
   ],
@@ -256,10 +276,12 @@ export const SEEDING_TEND: MissionDefinition = {
    */
   sweep: {
     tags: ['sweep-one', 'sweep-two'],
-    windows: [
-      { fromTick: T(6), untilTick: T(9, 30) },
-      { fromTick: T(11, 30), untilTick: T(14) },
-    ],
+    windows: PASSES,
+    rowId: 'stillness',
+    filedEpilogue: {
+      [MissionOutcome.Complete]:
+        "Everything the tide had in it came home: the share, the jellies, Teel's bread. We'd like you to remember that it did.",
+    },
     filedReading:
       "The sweep heard us. Nobody was hurt, and we'd rather you didn't learn to think of it that way. A ledger is patient. We will be meeting that entry again.",
     // §8's "we will be meeting that entry again", made a thing two later
@@ -279,16 +301,17 @@ export const SEEDING_TEND: MissionDefinition = {
       y: 375,
       radiusM: 125,
     },
-    // The widest circle the lane's 750 m depth holds, on its centre (#1923):
-    // the re-seat runs only inside the rectangle, so a 500 m ring drew water
-    // past both long sides where a held Watch One moves no jelly.
+    // At the lane's head, clear of the sweep (#2587). The re-seat runs anywhere in the rectangle,
+    // and its ring was the widest circle the lane's 750 m depth holds (#1923). But the pair passes
+    // 730 m off that one's middle, and Watch One left in its south half by the jellies' own row was
+    // filed there, stopped and silent.
     {
       id: 'west-lane',
       label: 'The jellies would sit better off the lane.',
       name: 'The West Lane',
       x: 750,
-      y: 1375,
-      radiusM: 375,
+      y: 1185,
+      radiusM: 185,
     },
     {
       id: 'landing',
@@ -459,7 +482,14 @@ export const SEEDING_TEND: MissionDefinition = {
       markerId: 'holdfast',
       viaMarkerId: 'gardens',
       terminal: true,
-      predicate: { kind: 'extract', role: 'tender', region: 'holdfast', count: 3, loaded: true },
+      // By name: the bread rides Tender Three through the same water, and is no share (§3).
+      predicate: {
+        kind: 'extract',
+        role: 'tender',
+        region: 'holdfast',
+        count: 3,
+        loaded: ['share-one', 'share-two', 'share-three'],
+      },
     },
     {
       id: 'jellies',
@@ -493,18 +523,36 @@ export const SEEDING_TEND: MissionDefinition = {
     {
       id: 'stillness',
       text: 'The sweep is on the drop. The plateaus are going still now.',
-      gloss: 'From T+06:00 to the end, keep every Harvester at SIG 20 or less.',
+      gloss: 'Stop every hull, silent, T+10:12 to T+10:35, 1,200 m clear of it.',
+      // First match wins, so the latest comes first.
+      states: [
+        {
+          when: { kind: 'endure', ticks: PASSES[1].untilTick },
+          text: "That's the sweep gone by. What it heard is its own to say.",
+          gloss: 'Both passes are over: work or rest, until the tide ends at T+16:00.',
+        },
+        {
+          when: { kind: 'endure', ticks: PASSES[1].calledAtTick },
+          text: "It's coming back down the drop. The plateaus are going still again.",
+          gloss: 'Stop every hull, silent, T+11:40 to T+11:50, 1,200 m clear of it.',
+        },
+        {
+          when: { kind: 'endure', ticks: PASSES[0].untilTick },
+          text: "The sweep's lying off the west end. There's tide left, if anybody wants it.",
+          gloss: 'Work now; when the sweep moves again, stop every hull, silent.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       // Revealed when the watch calls the sweep — the reading exists because
       // the sweep does. Standing, like the court's silence: in force or not,
-      // and never latched (§6).
-      revealAtTick: T(6),
-      predicate: { kind: 'quiet', role: 'tender', ceilingSig: 20 },
+      // and never latched (§6). Every hull, because the sweep hears every hull.
+      revealAtTick: PASSES[0].calledAtTick,
+      predicate: { kind: 'quiet', ceilingSig: STILL_SIG, during: PASSES },
     },
     {
       id: 'turning',
       text: "That's the turning, arriving. Nobody has to answer tonight.",
-      gloss: 'Nothing more is asked; the tide ends when the countdown does.',
+      gloss: 'Nothing more is asked; the tide ends at T+16:00.',
       initial: ObjectiveStatus.Pending,
       revealAtTick: T(15),
       // Terminal and always met before the tide ends, which is what makes
@@ -572,8 +620,7 @@ export const SEEDING_TEND: MissionDefinition = {
     // is what the lane is quieter by for every day after (§9).
     ...WEST_LANE_CLUSTERS,
 
-    // 06:00 — the watch calls the sweep (§12), and the pair starts up the
-    // lane, westward. The first pass's window opens with the call.
+    // 06:00 — the watch calls the sweep (§12), four minutes out.
     {
       atTick: T(6),
       kind: 'say',
@@ -581,27 +628,44 @@ export const SEEDING_TEND: MissionDefinition = {
       text: "Two on the lane, coming up the chart. Four minutes, we'd say. Teel's people have gone quiet already — you can hear the hush walking.",
       note: 'Hailed and read — the say channel since #381',
     },
+
+    // 10:00 — the first pass. Its ears open twelve seconds into it (§6): they were
+    // open from the call, and filed a working plateau four seconds after it.
     {
-      atTick: T(6),
+      atTick: T(10),
       kind: 'move',
       tag: 'sweep-one',
       x: 500,
       y: 2100,
       note: 'The first pass, westward along the lane',
     },
-    { atTick: T(6), kind: 'move', tag: 'sweep-two', x: 450, y: 2250, note: '' },
+    {
+      atTick: T(10),
+      kind: 'move',
+      tag: 'sweep-two',
+      x: 450,
+      y: 2250,
+      note: '',
+    },
 
     // 11:30 — the second pass, early, opposite direction (§9). It meets the
     // gift run mid-lane, which is the mission's single decision.
     {
-      atTick: T(11, 30),
+      atTick: PASSES[1].calledAtTick,
       kind: 'move',
       tag: 'sweep-one',
       x: 3300,
       y: 2200,
       note: 'The second pass, eastward — early, and nobody on the plateau is told why',
     },
-    { atTick: T(11, 30), kind: 'move', tag: 'sweep-two', x: 3350, y: 2350, note: '' },
+    {
+      atTick: PASSES[1].calledAtTick,
+      kind: 'move',
+      tag: 'sweep-two',
+      x: 3350,
+      y: 2350,
+      note: '',
+    },
 
     // 13:00 — the gift lands, and Teel says the thing she came into this
     // campaign to say (§12).

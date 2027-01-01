@@ -47,12 +47,14 @@
  * **Two places this file departs from the document, both recorded in §13
  * rather than invented here**, and neither costs the mission a beat:
  *
- * - **A sounding has no depth.** `MissionSounding` is a point, a radius and a
- *   bow; it says nothing about how deep the hull holding the tone is. So the
- *   bench at 1,750 m is where the briefing puts the party and not where this
- *   literal keeps it. §13 declines to ask for a `depthMinM`, on the grounds
- *   that a mission which fences a player out of a legal depth is teaching the
- *   fence, and §4's arithmetic survives the Head's own 1,600 m anyway.
+ * - **These soundings have no depth.** A `MissionSounding` may author one
+ *   (`depthM`, #2581), and this mission's author none: each is a point, a
+ *   radius and a bow, and says nothing about how deep the hull holding the
+ *   tone is. So the bench at 1,750 m is where the briefing puts the party and
+ *   not where this literal keeps it. §13 declines to ask for one, on the
+ *   grounds that a mission which fences a player out of a legal depth is
+ *   teaching the fence, and §4's arithmetic survives the Head's own 1,600 m
+ *   anyway.
  * - **`sound` counts and names no sounding.** The close can say "nineteen or
  *   fewer" and cannot say which nineteen, which §13 states is exactly the
  *   sentence the Order would say.
