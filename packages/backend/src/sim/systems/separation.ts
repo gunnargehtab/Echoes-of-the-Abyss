@@ -577,18 +577,14 @@ function orderEndsM(terrain: Terrain, a: number, x: number, y: number): number {
   return Math.min(Math.max(DepthOrder.targetM[a]!, terrain.ceilingAt(x, y)), terrain.floorAt(x, y));
 }
 
-/**
- * How deep a hull comes to lie at (x, y): over the ground, where it follows that, at the depth it
- * was told, or else as deep as it was on its order (`PathPlan.holdDepthM`).
- */
+/** How deep a hull comes to lie at (x, y): over the ground there, as it was told, or as it is. */
 export function liesAtM(world: SimWorld, eid: number, x: number, y: number): number {
   const { terrain } = world;
   if (hasComponent(world, DepthOrder, eid)) {
     if (DepthOrder.follow[eid] === 1) return terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
     if (DepthOrder.active[eid] === 1) return orderEndsM(terrain, eid, x, y);
   }
-  const heldM = world.volumetricRoutes ? world.paths.get(eid)?.holdDepthM : undefined;
-  return heldM ?? Position.depth[eid]!;
+  return Position.depth[eid]!;
 }
 
 /**
@@ -617,8 +613,8 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * and hulls at rest into `hulls`, where each is and how far off it keeps the hull's centre.
  * A work the hull's order lies in goes into `within`, since that is where the hull is going:
  * but not one that has the edge of another the order was moved to (`PathPlan.edgeX`). Through
- * each of two such works in turn a way led to the edge of the other (#2547). The transport it
- * boards is where it goes as well.
+ * each of two such works in turn a way led to the edge of the other (#2547). Nor is the transport
+ * it boards in its way.
  *
  * Its own navy's, and what it has run into of another's (`noteMet`), until it is beside where
  * that lay and finds it gone. A hull under way is gone by the time this one is there. But where
@@ -626,7 +622,7 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * own for as long is in its way too, and goes into `moving`: two that meet head-on in a gap each
  * wait for the other to clear it. One of a stream that passes is not.
  *
- * False where the hull is at what it goes to already: it is as near its order as it gets.
+ * False where the hull is at such a work already: it is as near its order as it gets.
  */
 export function inWayAbout(
   world: SimWorld,
@@ -671,8 +667,9 @@ export function inWayAbout(
   world.stepWork.separationCells += grid.cellsVisited - probed;
   for (let i = 0; i < others.length; i++) {
     const b = others[i]!;
+    if (b === eid || b === boards) continue;
     // Aboard a transport since the grid was made, it is out of the water.
-    if (b === eid || !hasComponent(world, Unit, b) || !hasComponent(world, Position, b)) continue;
+    if (!hasComponent(world, Unit, b) || !hasComponent(world, Position, b)) continue;
     const known = Owner.slot[b] === slot && !underWay(b);
     const stands = underWay(b) && (world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom;
     if (!known && !stands) continue;
@@ -681,8 +678,7 @@ export function inWayAbout(
     const keepM = keptOffM(world, eid, { depthM: Position.depth[b]!, radiusM });
     const [bx, by] = [Position.x[b]!, Position.y[b]!];
     const touches = Math.hypot(x - bx, y - by) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
-    if (b === boards) there ||= touches;
-    else if (keepM > 0 && (known || touches)) (known ? hulls : moving).push(bx, by, keepM);
+    if (keepM > 0 && (known || touches)) (known ? hulls : moving).push(bx, by, keepM);
   }
   for (let i = metHulls.length - 1; i >= 0; i--) {
     const it = metHulls[i]!;

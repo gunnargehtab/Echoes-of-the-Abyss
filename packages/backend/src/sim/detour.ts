@@ -173,7 +173,7 @@ export class Detour {
     let inWay: Footprints = [...works, ...hulls];
     if (goal === null) {
       this.reach(terrain, inWay, hull, FREE);
-      goal = this.doneFrom(terrain, inWay, hull, FREE);
+      goal = this.doneFrom(terrain, inWay, hull);
     }
     if (goal === null) {
       way = 'on';
@@ -191,7 +191,7 @@ export class Detour {
       inWay = works;
       way = 'through';
       this.reach(terrain, inWay, hull, LAIN_ON);
-      goal = this.doneFrom(terrain, inWay, hull, LAIN_ON) ?? this.wayOn(inWay, hull);
+      goal = this.wayOn(inWay, hull);
     }
     if (goal === null) return 'none';
     const [goalX, goalY, passes = 0] = goal;
@@ -268,21 +268,18 @@ export class Detour {
 
   /**
    * The water nearest the turn at which a route climbs or dives, of what the hull can get to and
-   * can do that in as well, its own among it; or null where there is none about that turn. Shut in
-   * by its fleet 2 km off, a hull would climb there, and be heard all the way (#2547).
+   * can do that in as well, or null where there is none about that turn. Shut in by its fleet 2 km
+   * off, a hull would climb there, and be heard all the way (#2547).
    */
   private byTurn(terrain: Terrain, hull: Seeker): Goal | null {
-    const { x: px, y: py, route, nextM } = hull;
-    const [x, y] = [route.at(-2)!, route.at(-1)!];
+    const [toX, toY] = [hull.route.at(-2)!, hull.route.at(-1)!];
     let best: Goal | null = null;
     let nearestM: number = MOVEMENT.BESIDE_TURN_M;
-    const asks = (atX: number, atY: number): void => {
-      const offM = Math.hypot(atX - x, atY - y);
-      if (offM < nearestM && terrain.admits(atX, atY, nextM)) [best, nearestM] = [[atX, atY], offM];
-    };
-    asks(px, py);
     for (let cell = 0; cell < this.cost.length; cell++) {
-      if (this.cost[cell]! >= 0) asks(this.xOf(cell), this.yOf(cell));
+      if (this.cost[cell]! < 0) continue;
+      const [x, y] = [this.xOf(cell), this.yOf(cell)];
+      const offM = Math.hypot(x - toX, y - toY);
+      if (offM < nearestM && terrain.admits(x, y, hull.nextM)) [best, nearestM] = [[x, y], offM];
     }
     return best;
   }
@@ -293,7 +290,7 @@ export class Detour {
    * on its own side of its field (#2547). Places 8 m apart, and not the middles of cells, of
    * which no more than twenty lie within reach of a field.
    */
-  private doneFrom(terrain: Terrain, inWay: Footprints, hull: Seeker, least: number): Goal | null {
+  private doneFrom(terrain: Terrain, inWay: Footprints, hull: Seeker): Goal | null {
     const [toX, toY] = [hull.route.at(-2)!, hull.route.at(-1)!];
     let best: Goal | null = null;
     let bestAt = -1;
@@ -303,7 +300,7 @@ export class Detour {
       // A metre inside, since the hull steers right up to it.
       if (Math.hypot(dx, dy) > hull.doneM - 1) break;
       const [x, y] = [toX + dx, toY + dy];
-      const [from, cost] = this.fromBeside(terrain, inWay, hull, least, x, y);
+      const [from, cost] = this.fromBeside(terrain, inWay, hull, FREE, x, y);
       if (cost >= bestCost) continue;
       [best, bestAt, bestFrom, bestCost] = [[x, y], this.at(x, y), from, cost];
     }

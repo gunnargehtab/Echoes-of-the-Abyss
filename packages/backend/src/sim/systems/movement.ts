@@ -317,8 +317,8 @@ function steerPoint(
     handBack(world, eid, plan, depthM);
   }
   plan.held ||= heldByWork(plan, px, py, tick, speedMps);
-  // Or it slides to and fro beside one, off a turn that lies under it (#2547).
-  plan.held ||= stalled && tick - plan.putOutTick <= MOVEMENT.ROUTE_STALL_TICKS;
+  // One can slide to and fro beside a building as well, off a turn that lies under that (#2547).
+  plan.held ||= stalled;
   // One that is given room looks each second whether it needs it still.
   if ((plan.held || plan.leans) && world.detour.grants(eid, tick)) {
     goRoundWorks(world, eid, plan, px, py, depthM);
@@ -396,10 +396,10 @@ function sentAfresh(world: SimWorld, eid: number): boolean {
 
 /**
  * From how far off its point what a hull is sent to do can be done, metres, or 0 where it has to
- * come to that: a hauler mines from beside its field, and a craft holds about its station.
+ * come to that: a hauler mines from beside its field, and a craft holds about its station. What a
+ * craft hunts is in its range from farther off than that.
  */
 function doneFromM(world: SimWorld, eid: number): number {
-  if (hasComponent(world, Weapon, eid) && Weapon.orderedTargetEid[eid] !== 0) return 0;
   if (hasComponent(world, Craft, eid)) return STATION_TOLERANCE_M;
   const mines = hasComponent(world, Harvester, eid) && Harvester.mode[eid] === HarvestMode.ToNode;
   return mines ? ECONOMY.MINING_RANGE_M : 0;
@@ -483,7 +483,12 @@ function goRoundWorks(
       )
     : 'none';
   plan.endsBeside = way === 'beside';
-  if (way !== 'on' || keeps === null) plan.goesOnAt = plan.index + world.detour.passes;
+  if (way === 'on' && keeps !== null) {
+    detour.splice(0, Infinity, ...keeps);
+    plan.noWay = 0;
+    return;
+  }
+  plan.goesOnAt = plan.index + world.detour.passes;
   // One that is sent afresh has no move to end.
   const ends = !sentAfresh(world, eid);
   // As near as it gets to a turn where it climbs or dives, it goes on with that.
@@ -497,7 +502,6 @@ function goRoundWorks(
   }
   if (way === 'on' || way === 'beside') {
     plan.noWay = 0;
-    if (way === 'on' && keeps !== null) detour.splice(0, Infinity, ...keeps);
     return;
   }
   if (isSettled(world, eid, plan)) plan.noWay++;
