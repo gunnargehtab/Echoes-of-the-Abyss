@@ -105,9 +105,9 @@ carries one. This is the class the prototype already implements, and its rules s
   shoot it are different facts.
 - **Silent hulls hold fire.** A unit under Silent Running never fires on its own — the
   +40 spike is a decision the player makes, not one the AI volunteers. Nor does an attack-move
-  make it: a silent hull on one goes where it was sent and holds its fire the whole way, and the
-  `ENGAGE` key says so ([ui-ux.md](ui-ux.md) §7, #2619). An order to attack one hull is the
-  decision, and is served.
+  make it, nor an order to hold: a silent hull on either holds its fire, going or standing, and both
+  keys say so ([ui-ux.md](ui-ux.md) §7, #2619, #2627). A dive on the way ends the silence, as any
+  dive does, and from there it fights. An order to attack one hull is the decision, and is served.
 - **A spared party is never volunteered for, and volunteers nothing.** A mission may mark a
   scripted party its document says is never fought — the watch
   [mission-nineteen.md](mission-nineteen.md) walks, the column

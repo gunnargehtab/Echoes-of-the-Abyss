@@ -1044,8 +1044,8 @@ const REFUSAL_MS = 4000;
  */
 export const SILENT_WARN = 'silent running';
 /**
- * And `ENGAGE`'s, which ends no silence: a silent hull goes and shoots at nothing (#2619). It
- * counts them as `SILENT` does, while the others in hand would fire.
+ * And `ENGAGE`'s and `HOLD`'s, which end no silence: a silent hull goes or stands, and shoots at
+ * nothing (#2619, #2627). It counts them as `SILENT` does, while the others in hand would fire.
  */
 const holdsFire = (holding: number, armed: number): string =>
   holding === armed ? 'holds fire' : `${holding} of ${armed} hold fire`;
@@ -5747,14 +5747,28 @@ export class EchoRenderer {
         action: () => this.commandStop(),
         refusal: unselected('STOP'),
       });
+      // A silent hull with a gun never fires on its own, standing or under way, so the key that
+      // promises it says who will not (docs/systems-combat.md §4, #2627).
+      const holding = units.some((u) => u.holding === true);
+      const mute = silent.filter(carriesDecoy).length;
+      const allMute = mute > 0 && mute === units.filter(carriesDecoy).length;
       buttons.push({
         label: 'HOLD',
         bound: 'holdPosition',
         enabled: units.length > 0,
-        active: units.some((u) => u.holding === true),
-        state: units.some((u) => u.holding === true) ? 'ON \u2014 in place' : undefined,
+        active: holding,
+        state: holding ? `ON \u2014 ${allMute ? 'holds fire' : 'in place'}` : undefined,
         does: 'fire, go nowhere',
         hover: 'HOLD: fire at what comes into range  \u00b7  chase nothing, go nowhere',
+        ...(mute > 0
+          ? {
+              warn:
+                holding && allMute ? undefined : holdsFire(mute, units.filter(carriesDecoy).length),
+              hover:
+                'HOLD: silent hulls stand and hold their fire  \u00b7  ' +
+                'end SILENT first to fire at what comes into range',
+            }
+          : {}),
         action: () => this.commandHold(),
         refusal: unselected('HOLD'),
       });

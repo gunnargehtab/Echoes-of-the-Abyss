@@ -726,6 +726,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     type Cell = {
       label: string;
       enabled: boolean;
+      does?: string;
       warn?: string;
       hover?: string;
       refusal?: string;
@@ -759,15 +760,16 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         'CHARGE',
         'DIVE',
         'ENGAGE',
+        'HOLD',
         'MINE',
         'PING',
       ]);
       for (const cell of warned) {
         const label = cell.label.split(' ')[0]!;
         assert.equal(cell.enabled, calm.get(label)!.enabled, `${label}: silence greys nothing`);
-        // ENGAGE ends no silence: an attack-move is no order to shoot, and a silent hull never
-        // fires on its own (docs/systems-combat.md §4, #2619).
-        if (label === 'ENGAGE') continue;
+        // ENGAGE and HOLD end no silence: neither is an order to shoot, and a silent hull never
+        // fires on its own (docs/systems-combat.md §4, #2619, #2627).
+        if (label === 'ENGAGE' || label === 'HOLD') continue;
         assert.equal(cell.warn, 'silent running');
         assert.match(cell.hover ?? '', /breaks silent running/, `${label}'s hint says the cost`);
       }
@@ -776,6 +778,16 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.equal(engage.warn, 'holds fire');
       assert.match(engage.hover!, /silent hulls go and hold their fire.*end SILENT first/);
       assert.doesNotMatch(engage.hover!, /breaks|\+40/);
+      // Every key that promises a shot, and not the one that was found out first (#2627).
+      const promises = [...calm.values()].filter((cell) =>
+        /\bfire\b|\bfight\b/.test(`${cell.does} ${cell.hover}`)
+      );
+      assert.deepEqual(promises.map((cell) => cell.label).sort(), ['ENGAGE', 'HOLD']);
+      for (const { label } of promises) {
+        const cell = silent.get(label)!;
+        assert.equal(cell.warn, 'holds fire', `${label} over a silent hull`);
+        assert.match(cell.hover!, /silent hulls .* hold their fire.*end SILENT first/, label);
+      }
       assert.ok(
         textSaying(loud.app.stage, 'silent running') !== null,
         'a warned key draws its line'
@@ -1125,7 +1137,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   }
 
   type Bar = {
-    barButtons: Array<{ label: string; price?: string; warn?: string; x: number; w: number }>;
+    barButtons: Array<{
+      label: string;
+      price?: string;
+      state?: string;
+      warn?: string;
+      x: number;
+      w: number;
+    }>;
     barGraphics: Graphics;
     barPriceTexts: Text[];
   };
@@ -1177,9 +1196,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     // The canned Light Scout, 12, runs silent, and the Corvette, 11, does not.
     const mixed = await selecting(Faction.Bathyarch, [11, 12]);
     const alone = await selecting(Faction.Bathyarch, [12]);
+    const hold = (world: Booted) => barOf(world).barButtons.find((b) => b.label === 'HOLD');
     try {
       assert.equal(engage(mixed)?.warn, '1 of 2 hold fire');
       assert.equal(engage(alone)?.warn, 'holds fire');
+      // The Light Scout is holding as well, so its key is on and says both (#2627).
+      assert.equal(hold(mixed)?.warn, '1 of 2 hold fire');
+      assert.equal(hold(alone)?.state, 'ON — holds fire');
+      assert.equal(hold(alone)?.warn, undefined);
     } finally {
       mixed.teardown();
       alone.teardown();
@@ -2547,7 +2571,8 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       const state = (world.chart as unknown as { cardStateGloss: Text }).cardStateGloss.text;
       assert.match(state, /open/);
       assert.equal(said(world, 'SILENT')[1], 'ON — open');
-      assert.equal(said(world, 'HOLD')[1], 'ON — in place');
+      // Lit, and honest about it: the hull it holds is silent (#2627).
+      assert.equal(said(world, 'HOLD')[1], 'ON — holds fire');
       for (const label of ['SILENT', 'HOLD']) {
         const { name, line } = key(world, label);
         for (const text of [name, line!]) {

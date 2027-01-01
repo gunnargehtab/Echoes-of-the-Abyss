@@ -641,8 +641,8 @@ The one interaction the UI is allowed to be pushy about.
 Silent Running trades away most of what a unit can do ([systems-echo.md](systems-echo.md) §6), so its state must be unmissable and its cost must be legible at the moment of the trade.
 
 - Silent units render at **0.45 alpha** — quiet is a visible state.
-- An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls that would drop one for `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull that would lay one from its gun's rack, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a shot or a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
-- **`ENGAGE` is live too, and ends no silence** (#2619). An attack-move names nothing to shoot, and a silent hull never fires on its own ([systems-combat.md](systems-combat.md) §4): it goes, and holds its fire. So with a silent hull with a gun in hand the key's second line is `holds fire`, or `2 of 4 hold fire` while the others would shoot, its hint says to end `SILENT` first, and its armed prompt says `silent hulls hold their fire` wherever the click is no dive, since a dive does end it. It said the first shot would break the silence until two Submersibles in [The Dome](mission-the-dome.md) were shot down under it without one. A right click on the hull is an order to fire, and is served.
+- An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls that would drop one for `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull that would lay one from its gun's rack, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
+- **`ENGAGE` is live too, and ends no silence** (#2619). An attack-move names nothing to shoot, and a silent hull never fires on its own ([systems-combat.md](systems-combat.md) §4): it goes, and holds its fire. So with a silent hull with a gun in hand the key's second line is `holds fire`, or `2 of 4 hold fire` while the others would shoot, its hint says to end `SILENT` first, and its armed prompt says `silent hulls hold their fire` wherever the click is no dive, since a dive does end it. It said the first shot would break the silence until two Submersibles in [The Dome](mission-the-dome.md) were shot down under it without one. A right click on the hull is an order to fire, and is served. `HOLD` ends no silence either, and it promised `fire, go nowhere`: four Submersibles on it, silent, let a convoy stop among them without a shot (#2627). So it says `holds fire` on the same terms, and on, `ON — holds fire` where all of them do.
 - **The dive a player gives most has no key**: a right click on the ground below a silent hull. So the hint bar carries the warning. While the pointer is on water the click would take a silent hull in hand down to, the line opens `RMB here is a dive: breaks silent running`, ahead of what it says otherwise (#2573). An armed `ENGAGE` says it in its own prompt, `a dive here: breaks silent running`, since its click is a move as well. The hint reads the click as the press does. A harvest, an attack, and ground the hull is not rated for dive nobody, and so say nothing, unless the way to that ground is deeper and within the rating. It foresees the dive a click asks for and none that the way there makes by itself, because the client plans no routes: over a sill and down its other side, under a roof to shallower ground ([systems-depth.md](systems-depth.md) §2), round to ground past the rating, or after a transport that is itself on its way down. Nor does it speak for one hull of a squad that comes to rest over an edge. Over the skirmish maps that left 4 of 834 clicks unsaid, and on ground past a hull's rating 2 of 99 warned of in vain. Inside a ring that waits for the hull (§10.5) it judges the ring's own ground, where the click sends it. It used to say `RMB move`, and [Exposure](mission-exposure.md)'s survey went from SIG 5 to 72 on it.
 - **The click that opens fire on a party that has held its own says so** (#2596). Some missions field a party nobody is to fight, and every gun on either side holds until one is ordered to fire ([systems-combat.md](systems-combat.md) §4). An attack-move comes to rest beside such a hull and does nothing, and one right click ends the truce for every hull of theirs. Nothing said either: in [Convocation](mission-convocation.md) three Corvettes stood 80 m from the hull they had been sent at without a shot, and the click that did open fire read `RMB move`. So with the pointer on one and an armed hull in hand the line opens `RMB opens fire and ends the truce with all of theirs`, then `your guns hold until you do`. It does not say that they fire back: some are seated with no gun to, and that is theirs to find out. An armed `ENGAGE` says `your guns hold on this hull: RMB opens fire on it`. The server marks such a contact from Classification up, as a fact about the player's own guns, and the mark is gone at the first blow.
 - **`SILENT` and `DRIVE OFF` read the whole selection.** The key is on when every selected hull is. While only some are it counts them, `2 of 3 silent`, and a press brings in the rest. Both read the first hull alone until #2573: a squad with one loud hull in it said `ON`, and a press took the silence off the others.
@@ -1160,8 +1160,8 @@ routes is preferable to dropping throttle or ordnance to make room for the new s
 ### What a shot costs
 
 `ENGAGE` carries its price as a second line, as a production button carries its own: not in
-nodules but in loudness, `+25 SIG`, save while a hull it would fire runs silent, when §7's
-`silent running` stands in its place. Firing is a trade of sound for damage, and §7's rule is that
+nodules but in loudness, `+25 SIG`, save while a hull with a gun runs silent, when §7's
+`holds fire` stands in its place. Firing is a trade of sound for damage, and §7's rule is that
 a trade's cost is legible at the moment it is made. The figure is the selection's loudest shot,
 because the meter reads the loudest hull (§3), and it is read through the same `firingSigFor`
 combat charges, so the cell and the burst cannot disagree. A selection with nothing that fights
@@ -1538,7 +1538,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   building lies in that way, it takes the nearest side that has room, and farther out where none has
   (#2622): a bed stands in the middle of [The Second Seeding](mission-second-seeding.md)'s ring and the
   rest of the column round it, and a Sower shoved off either lay bow off in 25 returns of 60. It asks
-  after its own navy's alone, since where the order ends would give anybody else's away. A hull already holding
+  after its own navy's alone, since where the order ends would give anybody else's away, and after those at
+  rest: clicked back together, a squad may still crowd the Sower off it, in 17 first clicks of 80, and the next
+  click turned every one of them (#2631). A hull already holding
   the tone stays as it lies, and the same click again breaks nothing. A hull lies the way it last
   travelled, no order turns one, and a click ten metres off the middle left the place off the bow two
   times in three. A queued click is read from where the plan before it ends, and only the last ring
@@ -1746,8 +1748,8 @@ something new, and a log role would re-announce the whole panel every time a cou
 - **A silence owed says what it has taken, and how it is paid.** The panel's `silence owed · 14s`
   stands under the rows while there is one. Where a row of the mission is the order itself, its
   reading and its gloss change with it. Where none is, the mission authors one plain line that
-  stands under the clock for as long (#2612): Attendance's rows are about what the watch heard,
-  and the first of them reads `MET` by the time anybody owes.
+  stands under the clock for as long (#2612): Attendance's two rows count what the watch heard, and
+  neither says a word of the silence, met or open.
 - **A silence order states both of its numbers, and both come off the ledger.** Where a
   mission lends an array against a SIG ceiling, the panel carries the loudest hull the order
   binds beside the ceiling it is actually held to — both read from the ledger that charges
@@ -2374,8 +2376,8 @@ key and an armed order be.
 | `DRIVE OFF` | `cut the drive`; on, `ON — stopped`, or `ON — gliding` for the Glider, the one hull that keeps way on with its drive cut ([units.md](units.md)); with only some, `2 of 3 off` (§7) |
 | `PING` | `2,400 m`, how far off a ping is heard in open water, in the asks ink: what the press costs |
 | `RISE`, `DIVE` | `up 150 m`, `down 150 m` |
-| `ENGAGE` | its shot's `+25 SIG` (§9), weight 600 in the text ink, with the Knights' mark |
-| `STOP`, `HOLD` | `drop the plan`; `fire, go nowhere`, and on, `ON — in place` |
+| `ENGAGE` | its shot's `+25 SIG` (§9), weight 600 in the text ink, with the Knights' mark. Over silent hulls, `holds fire` or `2 of 4 hold fire` (§7) |
+| `STOP`, `HOLD` | `drop the plan`; `fire, go nowhere`, and on, `ON — in place`. Over silent hulls `HOLD` says `holds fire`, or `2 of 4 hold fire`, and on, `ON — holds fire` (§7) |
 | `DECOY` | `SIG 70 for 8 s`; recharging, `ready in 12 s` |
 | `SCREEN 3` | `lay a decoy` |
 | `MINE` | `laid at the hull`; while every hull that could lay is still laying its last, `ready in 3 s`; greyed, with its reason on a press, for a selection that can lay none: no hull with a gun its mission armed and no grown magazine with a mine in it, or the navy's cap met (§7) |
@@ -3205,7 +3207,8 @@ without being told one thing to do.
 
 **At the top of the briefing, under the heading *Orders*, sits the gloss of every objective row
 the mission opens with**: the rows the orders panel (§10.5) shows at T+00:00, in the same
-order, each in the same sentence that row carries there. Beside each gloss stand the panel's
+order, each in the row's own sentence. A row that reads by the hour or by the place says its
+next step in the panel instead, from the first second of some missions (#2627). Beside each gloss stand the panel's
 own words for whether the row decides the result, *critical* or *optional*, and, for a row that
 is no order at all, *budget* or *record*; a gloss alone cannot tell a must-not-fail row from
 flavour, which is §10.5's finding. The reader's name and the prose follow, unchanged. The list
