@@ -46,6 +46,12 @@ import { eidOfLocalId } from './world.ts';
  * each pair below 4, where it had been appended, which read as the numbers
  * having gone backwards. They did not; they were shared.
  *
+ * 37: a hull boards its transport by the water between the two hulls, and never through
+ * rock (#2498, docs/units.md "The transports"). It was by the distance between their
+ * middles, so a v36 recording with a boarding in it diverges there. Other changes to how
+ * hulls move went in since 35 without a bump, #2416, #2511 and #2546 among them. The file
+ * layout is unchanged.
+ *
  * 36: an order ends the silence it finds once, and a silence asked for since is
  * kept (#2573, docs/systems-depth.md §2). Each dive of an order used to end it, so
  * a hull told to run silent on its way down was loud again at the next drop of the
@@ -347,7 +353,7 @@ import { eidOfLocalId } from './world.ts';
  * map would produce a divergence report about determinism when the real fault
  * was the replay's own age.
  */
-export const REPLAY_FORMAT_VERSION = 36;
+export const REPLAY_FORMAT_VERSION = 37;
 
 /** `unit`, `node` and `structure` are match-local ids — see the note above. */
 export type ReplayCommand =

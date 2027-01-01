@@ -4582,7 +4582,11 @@ export const HOLD = {
    * cannot be hushed, and before the veil's cut, so a cloud still muffles it.
    */
   SIG_PER_BERTH: 3,
-  /** TUNABLE — a hull boards its carrier from within this range... */
+  /**
+   * TUNABLE — a hull boards its carrier with this much water or less between the two hulls.
+   * From hull to hull and not from middle to middle: a Bulwark and a Freighter lie 155 m
+   * apart, middle to middle, when they touch, so a range from the middle kept them apart...
+   */
   BOARD_RANGE_M: 150,
   /** ...and this close to its depth. A Freighter loads shallow or not at all. */
   BOARD_DEPTH_M: 100,
