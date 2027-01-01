@@ -298,7 +298,7 @@ settled four things:
 **Wave 1** landed the four transports and the hold ([units.md](units.md), "The transports"),
 with the mechanism [systems-echo.md](systems-echo.md) §3 had already fixed the rule for. Two
 things it decided that the sketches had not: boarding is an order to the *hull*, which
-closes on its carrier and boards within 150 m and 100 m of its depth, so a transport loads
+closes on its carrier and boards once it is near it and near its depth, so a transport loads
 while it moves and a hull that cannot reach it never pretends to; and landing is an order to
 the *carrier*, which puts its whole hold in a ring around itself at its own depth, with no
 orders — where the hull is and how deep it is are the carrier's, and the rest is the

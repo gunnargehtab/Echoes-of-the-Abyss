@@ -832,6 +832,15 @@ export interface OwnUnit {
    */
   mines?: number;
   /**
+   * Seconds until the hull has finished laying its last mine and can lay the
+   * next, from a gun's rack or a grown magazine. Absent when it is not laying.
+   *
+   * Sent because the server lays nothing for it until then, and docs/ui-ux.md
+   * §7 wants MINE greyed with that reason before the press (#2494). Own hulls
+   * only: of an enemy's laying a listener gets what it hears and no clock.
+   */
+  layingS?: number;
+  /**
    * A transport's hold: the berths it can carry and the berths aboard
    * (docs/units.md, "The transports"; docs/systems-echo.md §3, "A hull in a
    * hold"). Absent on every hull without one.
