@@ -269,7 +269,7 @@ export const ATTENDING_INTAKE: MissionDefinition = {
     {
       // §6 — the year's own ground, ringed as a place to be out of while the transit is on it.
       id: 'the-muster',
-      label: 'The muster. What comes up the Ninth is on it from T+17:30 to T+18:30.',
+      label: 'The muster. What comes up the Ninth crosses it, and goes back the way it came.',
       name: 'The muster',
       x: LINE_X,
       y: 750,
