@@ -975,7 +975,7 @@ export const SEEDING_CONVOCATION_HEADER: MissionHeader = {
     "Anholt asks us to turn a second seeding. We're turning it. It opens on the east gardens and it goes row to row, and it comes back when it comes back with nothing new in it. We can't make that faster. We've never been able to, and most tides that's been the best thing about us.",
     "The concern is coming up the drop this morning to read something at us. We think they mean to stand on the rows while they do it. They won't fire on a garden \u2014 a garden's worth nothing to them burnt, and we'd rather you heard that from us than worked it out.",
     "A row turns when there's somebody on it and it's quiet enough to hear itself. Juno's brought hulls. We didn't vote on that either. They're loud, so they can't be where the question is \u2014 the question has to be able to hear itself, and a corvette at twenty-eight is two rows of nothing.",
-    "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying *rather*.",
+    "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying \"rather\".",
   ],
   /**
    * docs/mission-convocation.md §12, "Already seen: a filed plateau" — §1's
@@ -994,9 +994,9 @@ export const SEEDING_CONVOCATION_HEADER: MissionHeader = {
       briefing: [
         "We rang it off-tide. You'll have heard. Everyone will have heard — Anholt's people, Teel's, and the lane. That's not a slip. A plateau that convenes says so, out loud, and stops working while it does.",
         "Anholt asks us to turn a second seeding. We're turning it. It opens on the east gardens and it goes row to row, and it comes back when it comes back with nothing new in it. We can't make that faster. We've never been able to, and most tides that's been the best thing about us.",
-        "The concern is coming up the drop this morning to read something at us, and we know roughly what. They have had our numbers since the sweep came up the lane and heard the gardens working, so when they say *this survey year* they will mean ours, and the figures will be right. That is the part worth sitting with before they get here. It isn't a claim they are inventing on the way up. We think they mean to stand on the rows while they read it. They won't fire on a garden — a garden's worth nothing to them burnt, and we'd rather you heard that from us than worked it out.",
+        "The concern is coming up the drop this morning to read something at us, and we know roughly what. They have had our numbers since the sweep came up the lane and heard the gardens working, so when they say \"this survey year\" they will mean ours, and the figures will be right. That is the part worth sitting with before they get here. It isn't a claim they are inventing on the way up. We think they mean to stand on the rows while they read it. They won't fire on a garden — a garden's worth nothing to them burnt, and we'd rather you heard that from us than worked it out.",
         "A row turns when there's somebody on it and it's quiet enough to hear itself. Juno's brought hulls. We didn't vote on that either. They're loud, so they can't be where the question is — the question has to be able to hear itself, and a corvette at twenty-eight is two rows of nothing.",
-        "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying *rather*.",
+        "There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had thirty years to. We'd rather come home without ringing it. We're saying \"rather\".",
       ],
     },
   ],
@@ -1019,7 +1019,7 @@ export const SEEDING_DEEP_FURROW_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hold the sower Harvester within 250 m of the second furrow, facing it, out of Silent Running, for 60 s; bare rock costs it 4 hull a second, 75 s in all.',
+        'Take the Sower down the middle to the garden, then alone onto the second furrow for 60 s, not silent: on bare rock it loses 4 hull a second and lasts 75 s.',
     },
     {
       gloss: 'Keep all 3 Harvesters afloat.',
@@ -1038,7 +1038,7 @@ export const SEEDING_DEEP_FURROW_HEADER: MissionHeader = {
    */
   briefing: [
     "We're not going to tell you what to do down there. We couldn't if we wanted to, and past the layer we won't be able to hear whether you did.",
-    "The garden's ten years old and one furrow wide. Sefa's people have tended it since the proof, whatever the plateaus were turning at the time, and it holds. We're saying *holds* the way we'd say it of a row: a hull of ours that isn't rated for that water sits on that ground and pays nothing for it, and the water over it takes sound the way the rows at home take it. Everything else at that depth is bare rock and carries like a trench. That's the whole of what a garden is, down there. It's the only kind of ground the plateaus have ever made.",
+    "The garden's ten years old and one furrow wide. Sefa's people have tended it since the proof, whatever the plateaus were turning at the time, and it holds. We're saying \"holds\" the way we'd say it of a row: a hull of ours that isn't rated for that water sits on that ground and pays nothing for it, and the water over it takes sound the way the rows at home take it. Everything else at that depth is bare rock and carries like a trench. That's the whole of what a garden is, down there. It's the only kind of ground the plateaus have ever made.",
     "The second furrow wants sowing, and the seed is Kell seed, and it's aboard. Sixty seconds on the rock at the working figure, bow on, and not quiet — a sowing needs a hull that isn't still. Bare rock at that depth takes four points of hull a second off a tender, and a tender has seventy-five of them. We're saying both numbers here, in daylight, so nobody has to do the sum on the rock. Sixty and seventy-five. A hold that breaks starts again at nothing, and the hull doesn't.",
     "The cleft's the only way down and the walls have a schedule. Nothing on them moves for a quiet hull. They move for a loud one, and there's no quiet way down — a dive is the loudest thing we own short of the button. We'd rather the diving happened at the mouth, where there's room, and the rest was done slowly, down the middle. We're saying rather.",
     "There's something at the sill. It's been there since the letter, and we've never heard it, because from here nobody can. You will. It will have heard you first, and it won't do anything about it, and we'd like you to notice that it doesn't have to.",
@@ -1093,7 +1093,7 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
    */
   briefing: [
     "We're not going to tell you what to do down there. We couldn't be heard if we tried, and we'd rather that stayed the arrangement even now.",
-    "Nine years ago the Undermarshalcy wrote to us. We've had it read out once, so everyone's heard it, and we'll say it again here the way they said it, because it's theirs. *\"What was proved at twenty-two hundred metres in the year 204 has been heard, and it is entered. A second seeding of the band will be attended as what it is, and answered as what it is. This is stated in writing because the plateaus keep none, so that it is kept somewhere.\"* It's in Sefa's seed-store, on the dry shelf, next to the seed. That's the only answer we ever gave it, and we're not giving another today.",
+    "Nine years ago the Undermarshalcy wrote to us. We've had it read out once, so everyone's heard it, and we'll say it again here the way they said it, because it's theirs. \"What was proved at twenty-two hundred metres in the year 204 has been heard, and it is entered. A second seeding of the band will be attended as what it is, and answered as what it is. This is stated in writing because the plateaus keep none, so that it is kept somewhere.\" It's in Sefa's seed-store, on the dry shelf, next to the seed. That's the only answer we ever gave it, and we're not giving another today.",
     "There's a dome in the garden. The watch heard it built. It listens at the furrow the way the galleries listen at the Mouth, and the furrow is us. Three beds are grown over the households, and under a bed nobody hears anything and nobody is heard — theirs or ours, it's the same cloud. The beds won't last. We'd guess they'll go from the west, one at a time, on somebody's clock and not ours, and what's under a bed that's gone is at its own figure again.",
     "The cleft's the only road and the doorway's held. There's a stretch in the tide when it isn't. We'd like sixteen over the layer, and we're saying sixteen here, at the top, so that nobody at the bottom has to be the one who says a smaller number first.",
     "Juno went down with the families when the dome was heard. She brought three guns and they're struck, and that's hers, not a vote. Nothing is struck under a bed. We'd like that heard once, down there, so it's been said.",
@@ -1208,7 +1208,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
     "The lip wants sowing. Sixty seconds, bow on, at the working figure, under the bed — and there are three navies on this rim with ears, and we're not going to tell you when. We're saying they walk. The watch comes west along the lip in the morning and goes home in the afternoon; the readers come to the western faces and go east. A bed takes most of a sound and all of a hearing, ours and theirs the same, and a sowing under it is eighteen on the loudest water in the Rift, which is a whisper from here and a name from a kilometre and a half.",
     "Nobody's hull pays for this water. The four of us are rated for it and so are the two on the terraces, and there has never been a seventh. Juno's people aren't: they're at the staging with their guns struck, and the staging is as deep as a gun of ours goes. Once the lip is a furrow it will hold a hull the deep never rated — that's the whole of what a garden is — and then it will hold them. They're not coming until the basin's awake, and it wakes when the concern leaves.",
     "The button's on the panel. The rim answers a ping before it should, the Directorate has never asked it anything, and neither have we. It's on the panel.",
-    "Three of ours in the furrow when the tide turns is a garden. Fewer is a claim, and we said we'd never make one. We're saying *said*.",
+    'Three of ours in the furrow when the tide turns is a garden. Fewer is a claim, and we said we\'d never make one. We\'re saying "said".',
   ],
 };
 
@@ -2328,9 +2328,10 @@ export interface MissionMarker {
    * The one own hull that holds a tone here, on a place the mission still wants sounded
    * (docs/ui-ux.md §10.5, #2581), and how deep the place lies where its reach is measured
    * through the water. Gone with the marker once the tone is held. Absent on every other
-   * marker, which is for any hull the player sends.
+   * marker, which is for any hull the player sends. `doing` is the work, where the mission's word
+   * for it is not a tone (`OwnUnit.sounding`, #2600).
    */
-  taker?: { unitId: number; depthM?: number };
+  taker?: { unitId: number; depthM?: number; doing?: string };
 }
 
 /** The player's own muster. No audit verdict crosses with the watch. */
@@ -2448,9 +2449,10 @@ export interface ObjectiveView {
   progress?: { done: number; of: number };
   /**
    * The tick an open hold ends on, for the countdown beside its reading
-   * (docs/ui-ux.md §10.5, #1611). Only on a running cut, an `endure` objective still
-   * pending, or a rule that binds part of the time, where it is the next change: when the
-   * rule begins to bind, or when it lets go (#2587). A met task has nothing left to count.
+   * (docs/ui-ux.md §10.5, #1611). Only on running work (a cut, a sounding being held, a row of
+   * the walk), an `endure` objective still pending, ground somebody else is taking, or a rule that
+   * binds part of the time, where it is the next change: when the rule begins to bind, or when it
+   * lets go (#2587). A met task has nothing left to count.
    *
    * The end rather than the time left, because the runtime resends the view
    * only when its JSON changes (`rebuildView`): a figure that moved every

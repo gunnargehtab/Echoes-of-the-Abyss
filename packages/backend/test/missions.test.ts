@@ -67,6 +67,7 @@ import { Match } from '../src/sim/match.ts';
 import { dueConditionalBeats } from '../src/sim/missions/conditional.ts';
 import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
+import { inRegion } from '../src/sim/missions/predicates.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
 import { MoveOrder, Position } from '../src/sim/components.ts';
 import type { SimWorld } from '../src/sim/world.ts';
@@ -1709,8 +1710,62 @@ describe('the objectives', () => {
           sounding.sig >= 0 && sounding.sig <= 100,
           `${mission.id}: sounding "${sounding.id}" holds at ${sounding.sig}, outside the meter`
         );
+        // The mission's own word for it (#2600). The strip keeps room for the longest there is,
+        // `SOWING 88 s` (EchoRenderer.ts, `SIG_BAND_SLOTS`): a longer one moves every cell after it.
+        if (sounding.doing !== undefined) {
+          assert.match(
+            sounding.doing,
+            /^[a-z]{3,6}$/,
+            `${mission.id}: "${sounding.id}" is a word the strip has no room for`
+          );
+        }
+        // Offered from a region that holds the place itself, or it is taken back on arrival.
+        if (sounding.readyIn !== undefined) {
+          const from = mission.regions.find((region) => region.id === sounding.readyIn);
+          assert.ok(
+            from !== undefined && inRegion(from, sounding.x, sounding.y),
+            `${mission.id}: "${sounding.id}" is offered from "${sounding.readyIn}", and not there`
+          );
+        }
       }
     }
+  });
+
+  it('reads a day early only where every row can say that it is lost (#2600)', () => {
+    // docs/mission-deep-furrow.md §8. A row that cannot say so leaves the day to run for nothing,
+    // and docs/campaign.md §10 wants a minute before any close.
+    let called = 0;
+    for (const mission of MISSIONS) {
+      const own = new Set(
+        mission.parties
+          .filter((party) => party.slot === mission.playerSlot)
+          .flatMap((party) => party.units.map((unit) => unit.tag))
+      );
+      for (const { id, requiresAlive, states, statesWhileOpen } of mission.objectives) {
+        for (const tag of requiresAlive?.tags ?? []) {
+          assert.ok(
+            own.has(tag),
+            `${mission.id}: "${id}" needs "${tag}", which is not the player's`
+          );
+        }
+        if (requiresAlive !== undefined) {
+          const needs = requiresAlive.minimums.length + (requiresAlive.tags ?? []).length;
+          assert.ok(needs > 0, `${mission.id}: "${id}" can say it is lost, and never is`);
+        }
+        if (statesWhileOpen === true) {
+          assert.ok(states !== undefined, `${mission.id}: "${id}" stops readings it has none of`);
+        }
+      }
+      if (mission.overCall === undefined) continue;
+      called++;
+      assert.equal(mission.runsItsLength, true, `${mission.id}: it closes on its rows already`);
+      assert.ok(mission.overCall.graceTicks >= 60 * SIM.TICK_HZ, `${mission.id}: no minute given`);
+      for (const { id, terminal, requiresAlive } of mission.objectives) {
+        if (terminal !== true) continue;
+        assert.ok(requiresAlive !== undefined, `${mission.id}: "${id}" can never say it is lost`);
+      }
+    }
+    assert.ok(called > 0, 'the control: some mission is read early');
   });
 
   it('authors every emitter off the player party, on a workable pattern', () => {
@@ -1791,19 +1846,32 @@ describe('the objectives', () => {
     for (const mission of MISSIONS) {
       for (const beat of mission.beats) {
         const where = `${mission.id}: a beat at tick ${beat.atTick}`;
-        if (beat.whileAfloat === undefined && beat.unlessSpent === undefined) continue;
+        const { whileAfloat, unlessSpent, unlessFired } = beat;
+        if (whileAfloat === undefined && !unlessSpent && !unlessFired) continue;
         dropped++;
         assert.notEqual(beat.kind, 'resolve', `${where} is a close that can be dropped`);
-        if (beat.whileAfloat !== undefined) {
+        if (whileAfloat !== undefined) {
           const scripted = mission.parties
             .filter(({ slot }) => slot !== mission.playerSlot)
             .flatMap(({ units }) => units.map(({ tag }) => tag));
-          assert.ok(scripted.includes(beat.whileAfloat), `${where}: "${beat.whileAfloat}"`);
+          for (const tag of [whileAfloat].flat()) {
+            assert.ok(scripted.includes(tag), `${where}: "${tag}"`);
+          }
         }
-        if (beat.unlessSpent) assert.ok(mission.commanderAbility !== undefined, where);
+        if (unlessSpent) assert.ok(mission.commanderAbility !== undefined, where);
+        if (unlessFired)
+          assert.ok(
+            mission.parties.some(({ spared }) => spared === true),
+            where
+          );
       }
+      const { objectives, epilogueOnceMet: once } = mission;
+      assert.ok(
+        once === undefined || objectives.some(({ id }) => id === once.objectiveId),
+        `${mission.id}: its close is read for "${once?.objectiveId}"`
+      );
     }
-    assert.ok(dropped > 0, 'the control: Convocation authors both');
+    assert.ok(dropped > 0, 'the control: Convocation authors all three');
   });
 
   it('counts a row after one it lists above it, and reads a fired day only where one can be (#2596)', () => {
@@ -2307,6 +2375,7 @@ const AUTHORING_KEYS = new Set([
   'faction',
   'predicate',
   'when',
+  'readyIn',
 ]);
 function playerStrings(root: unknown): { path: string; text: string }[] {
   const found: { path: string; text: string }[] = [];
@@ -2331,7 +2400,7 @@ describe('the words a player reads', () => {
     // only this repository can follow, and a dash before a full stop is a
     // number somebody meant to fill in.
     const RULES: readonly [RegExp, string][] = [
-      [/\*\*|__|`/, 'Markdown, which the client prints as characters'],
+      [/\*|__|`/, 'Markdown, which the client prints as characters'],
       [/§|docs\/|\.md\b|#\d/, 'a reference to the repository'],
       [/\$\{|\{\w+\}|\bTODO\b|\bTBD\b|XXX/, 'a placeholder'],
       [/—\s*\./, 'a dash where a value was meant to go'],
@@ -2380,6 +2449,7 @@ describe('the words a player reads', () => {
           objective.debtGloss,
           ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
           ...holdReadings(mission, objective).map((reading) => reading.gloss),
+          objective.requiresAlive?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);
@@ -2394,6 +2464,13 @@ describe('the words a player reads', () => {
         if (objective.predicate.kind === 'endure') {
           assert.match(objective.gloss, /T\+\d|until|countdown/, `${where}: a hold says when`);
         }
+      }
+      // The minute before an early reading has a row of its own, and a gloss like any other.
+      const { lastCall, overCall } = mission;
+      for (const gloss of [lastCall?.fetch.gloss, lastCall?.settled.gloss, overCall?.gloss]) {
+        if (gloss === undefined) continue;
+        assert.ok(doc.includes(gloss), `${mission.id}: "${gloss}" is not in ${mission.doc}`);
+        assert.ok(gloss.length <= MAX_GLOSS, `${mission.id}: a ${gloss.length}-character gloss`);
       }
     }
   });

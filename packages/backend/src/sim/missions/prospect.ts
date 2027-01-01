@@ -429,7 +429,7 @@ export const LEDGER_PROSPECT: MissionDefinition = {
       kind: 'say',
       speaker: 'The charting pair, for the plateaus',
       voice: 'plateaus',
-      text: "We're here too — we thought you'd rather hear it from us than from your instruments. We're reading the rim for what could live on it. You're reading it for what can be taken out of it. The rim doesn't mind either of us yet. We'd ask you to notice the *yet*.",
+      text: "We're here too — we thought you'd rather hear it from us than from your instruments. We're reading the rim for what could live on it. You're reading it for what can be taken out of it. The rim doesn't mind either of us yet. We'd ask you to notice the \"yet\".",
       note: '',
     },
 

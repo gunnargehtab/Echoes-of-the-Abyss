@@ -745,9 +745,10 @@ export interface OwnUnit {
    *
    * Sent because `sig` cannot say it: other work stands at 80 and at 45 too, and nothing
    * else tells the player that turning now would cost them the whole of it (#2465). Of two
-   * a hull is holding at once it is the one nearer its end.
+   * a hull is holding at once it is the one nearer its end. `doing` is the mission's own word
+   * for the work, where that is not a tone: *sowing* (#2600).
    */
-  sounding?: { heldS: number; ofS: number; sig: number };
+  sounding?: { heldS: number; ofS: number; sig: number; doing?: string };
   /** Holding position (docs/ui-ux.md §9): fires at what comes, chases nothing. */
   holding?: boolean;
   /**
@@ -1070,6 +1071,8 @@ export interface ToneEnd {
   ofS: number;
   /** Present on one held to the end over crystal, which answers. */
   answered?: true;
+  /** The mission's own word for it, where that is not a tone (`OwnUnit.sounding`). */
+  doing?: string;
 }
 
 export interface SelfEvent {

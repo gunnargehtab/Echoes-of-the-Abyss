@@ -54,6 +54,7 @@ import {
   FREE_WATER_OPENING,
   ACTIVE_SONAR,
   affords,
+  crushAttritionPerSecond,
   BERTHS,
   BellCall,
   Biome,
@@ -334,7 +335,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
-import { toneCard, toneHint, toneRingAt } from './tonePlaces.ts';
+import { toneCard, toneHint, toneRingAt, toneWord } from './tonePlaces.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
 import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
@@ -1045,7 +1046,7 @@ export const SILENT_WARN = 'silent running';
 const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
 /** And over a hull whose side has held its fire, as every gun of the player's has (#2596). */
 const FIRE_CLICK_WARN =
-  'RMB opens fire: every hull of theirs then fires back  \u00b7  your guns hold until you do';
+  'RMB opens fire and ends the truce with all of theirs  \u00b7  your guns hold until you do';
 
 /**
  * A posture key's light and its line, read over the whole selection (docs/ui-ux.md §7, #2573):
@@ -1595,12 +1596,11 @@ const SIG_COUNT_WIDEST = ['88 UNITS \u00b7 88 LOUD', 'ALL 88 UNITS \u00b7 88 LOU
 /**
  * The mix's word as §3's second line prints it: the band's name, and what
  * the plant is doing to your hearing. While a hull holds a tone it is the tone and the
- * seconds left of it, `toneS`, since the tone is in the plant's place (§5, #2465).
+ * seconds left of it, `tone`, since the tone is in the plant's place (§5, #2465).
  */
-function mixWord(mix: { label: string; worldGain: number }, toneS: number | null = null): string {
+function mixWord(mix: { label: string; worldGain: number }, tone: string | null = null): string {
   const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
-  const word = toneS === null ? mix.label.toUpperCase() : `TONE ${toneS} s`;
-  return `${word}${deaf}`;
+  return `${tone ?? mix.label.toUpperCase()}${deaf}`;
 }
 
 /**
@@ -1611,7 +1611,8 @@ function mixWord(mix: { label: string; worldGain: number }, toneS: number | null
  */
 const SIG_BAND_SLOTS = [
   ...[...SELF_BANDS, selfMixFor(0, true)].map((mix) => mixWord(mix)),
-  mixWord(selfMixFor(100, false), 88),
+  // The longest word a mission has for a hold: `missions.test.ts` holds `doing` to it.
+  mixWord(selfMixFor(100, false), 'SOWING 88 s'),
 ];
 
 /**
@@ -8817,13 +8818,17 @@ export class EchoRenderer {
           this.toneSigUntil.set(event.unitId, snapshot.tick + SIM.TICK_HZ / SIM.ECHO_HZ);
           // One that breaks as it begins is a hull passing a mark, and no news.
           if (tone === undefined || tone.heldS < 1) break;
-          const { ofS } = tone;
+          const { ofS, doing } = tone;
+          const [broke, held] =
+            doing === undefined
+              ? ['broke its tone', `held its tone for ${ofS} s`]
+              : [`stopped ${doing}`, `finished ${doing}`];
           this.emitOwnForceEvent(
             snapshot.tick,
             event.unitId,
             tone.heldS < ofS
-              ? `broke its tone at ${Math.floor(tone.heldS)} s of ${ofS}`
-              : `held its tone for ${ofS} s${tone.answered === true ? ' \u2014 the crystal answers' : ''}`
+              ? `${broke} at ${Math.floor(tone.heldS)} s of ${ofS}`
+              : `${held}${tone.answered === true ? ' \u2014 the crystal answers' : ''}`
           );
           break;
         }
@@ -8835,7 +8840,7 @@ export class EchoRenderer {
           this.losses.push({ x, y, atMs: now });
           this.writeOwnRow(
             snapshot.tick,
-            { x, y, name: stats.name },
+            { x, y, name: this.ownEntity(event.unitId)?.name ?? stats.name },
             cause === undefined ? 'lost' : `lost — ${LOSS_CAUSE_WORDS[cause]}`
           );
           break;
@@ -9360,7 +9365,10 @@ export class EchoRenderer {
     const unit =
       this.units.find((u) => u.id === entityId) ??
       this.previousUnits.find((u) => u.id === entityId);
-    if (unit !== undefined) return { x: unit.x, y: unit.y, name: statsFor(unit.kind).name };
+    // By the name its card has, so a row says which of several it was (§9, #2600).
+    if (unit !== undefined) {
+      return { x: unit.x, y: unit.y, name: unit.callsign ?? statsFor(unit.kind).name };
+    }
     const structure =
       this.structures.find((s) => s.id === entityId) ??
       this.previousStructures.find((s) => s.id === entityId);
@@ -11556,16 +11564,21 @@ export class EchoRenderer {
 
     // What your own noise is doing to your hearing, in words, after the count.
     // The bed makes this audible; §11 requires it also be readable.
-    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent), this.toneLeftS());
+    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent), this.toneNow());
     this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
   }
 
-  /** Seconds left of the tone nearest its end, or null where no hull is holding one (§5). */
-  private toneLeftS(): number | null {
-    const left = this.units.flatMap(({ sounding }) =>
-      sounding === undefined ? [] : [toneLeft(sounding)]
-    );
-    return left.length === 0 ? null : Math.min(...left);
+  /** The tone nearest its end, or undefined where no hull is holding one (§5). */
+  private toneHeld(): NonNullable<OwnUnit['sounding']> | undefined {
+    return this.units
+      .flatMap(({ sounding }) => sounding ?? [])
+      .sort((a, b) => toneLeft(a) - toneLeft(b))[0];
+  }
+
+  /** That one in the mix's place, by the mission's word for it: `TONE 12 s`, `SOWING 45 s`. */
+  private toneNow(): string | null {
+    const held = this.toneHeld();
+    return held === undefined ? null : `${toneWord(held.doing)} ${toneLeft(held)} s`;
   }
 
   /** Whether the Consortium's legend is this strip's to carry (§12.5, "Two legends"). */
@@ -12314,8 +12327,10 @@ export class EchoRenderer {
 
   /** What the mix's word means: the plant's band, or the tone in its place. */
   private wordDetail(band: string, worldGain: number): string {
-    const toneS = this.toneLeftS();
-    return toneS === null ? bandDetail(band, worldGain) : toneDetail(toneS, worldGain);
+    const held = this.toneHeld();
+    return held === undefined
+      ? bandDetail(band, worldGain)
+      : toneDetail(toneLeft(held), worldGain, held.doing);
   }
 
   /** One readout's line, in §7's register. */
@@ -14998,8 +15013,21 @@ export class EchoRenderer {
         gloss = `to ${metres(unit.depthOrder)} \u00b7 ${seconds.toFixed(0)} s${descending ? ' \u00b7 loud' : ''}`;
         threat = descending;
       } else if (this.isCrushing(unit)) {
-        words = 'CRUSHING';
-        gloss = 'rise or lose the hull';
+        // At work the mission sent it there to do, the two clocks are the whole decision, and
+        // *rise* is the one thing it must not (#2600). Undone, what stops it is what matters.
+        const lastsS = Math.floor(
+          unit.hp / crushAttritionPerSecond(this.effectivePr(unit), unit.depth)
+        );
+        if (unit.sounding !== undefined) {
+          words = toneWord(unit.sounding.doing);
+          gloss = `${toneLeft(unit.sounding)} s to go \u00b7 hull for ${lastsS} s`;
+        } else if (noTone !== null) {
+          words = noTone[0];
+          gloss = `${noTone[1]} \u00b7 hull for ${lastsS} s`;
+        } else {
+          words = 'CRUSHING';
+          gloss = 'rise or lose the hull';
+        }
         threat = true;
       } else if ((unit.sourS ?? 0) >= LID.GRACE_S) {
         words = 'SOUR';
@@ -15011,7 +15039,7 @@ export class EchoRenderer {
         gloss = `${Math.max(0, LID.GRACE_S - (unit.sourS ?? 0)).toFixed(0)} s of grace`;
         warns = true;
       } else if (unit.sounding !== undefined) {
-        words = 'TONE';
+        words = toneWord(unit.sounding.doing);
         gloss = `${toneLeft(unit.sounding)} s to go \u00b7 turning away breaks it`;
       } else if (noTone !== null) {
         [words, gloss] = noTone;

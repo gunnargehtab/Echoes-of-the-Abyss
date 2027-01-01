@@ -120,6 +120,10 @@ zone, because nothing in the format granted a rating — and it stood only until
 grants one landed. That row landed first, so the approximation went away rather than shipping
 beside it (§13).
 
+**Each tender has its name on its card** (#2600): *Sower*, *Tender Two* and *Tender Three*. The
+Orders asked for *the sower Harvester*, and three cards read `HARVESTER`. Only the sower can sow. One
+of the others, left on the rock for the same minute, lost two thirds of its hull to nothing.
+
 **Souls, authored per hull and read at the close.** The sower carries **5**, with Ottilie Marr
 among them; the second tender **7**; the third **4** — sixteen, by household, the way a
 plateau crews its freight ([mission-thin-water.md](mission-thin-water.md) §3). The watch
@@ -244,6 +248,11 @@ The arithmetic, said here so nobody does it for the first time on the rock:
 | Left, of three hundred | | **35** |
 | A hold broken once, and begun again | 60 more | none left |
 | A sower that climbs instead of walking back west — 400 m to the line at 15 m/s | 26.7 | 107, and it is dead at eighteen hundred |
+
+**The sixty seconds are on the screen, beside what they cost** (#2600). The row, the card and the
+hint count the sowing down, and the card says how long the hull lasts under it: `SOWING — 45 s to go ·
+hull for 56 s`. It read `CRUSHING — rise or lose the hull`, over an order to stay, and the row read
+`0 of 1` for the whole minute.
 
 When the hold completes, **the ground beat fires**: the second furrow's water turns from Abyssal
 Trench to Kelp Forest on one tick, and — once the row lands — the region gains its grant. The
@@ -489,7 +498,7 @@ Three rows, all of them queries over the player's own hulls, as the union requir
 
 | Objective | Predicate | Terminal | Revealed | Marker |
 | --- | --- | --- | --- | --- |
-| **sown** — the second furrow sown | `{ kind: 'sound', count: 1 }` | Yes | 00:00 | `the-second-furrow` (2625, 2125, r 400) |
+| **sown** — the second furrow sown | `{ kind: 'sound', count: 1 }` | Yes | 00:00 | `the-second-furrow` (2625, 2125, r 250, the sowing's own reach), and on the way `the-mouth` (2000, 640, r 110), then `the-garden` (1750, 2125, r 375) |
 | **tended** — two tenders in the furrows | `{ kind: 'extract', role: 'tender', region: 'the-furrows', count: 2 }` | Yes | **15:30** | `the-furrows` (2000, 2125, r 375) |
 | **the-day** — three tenders alive | `{ kind: 'survive', role: 'tender', count: 3 }` | No — standing, read out | 00:00 | none |
 
@@ -501,10 +510,17 @@ or it's on the rock, and we're not going to say which is worse.* The predicate i
 the one authored sounding of §4; it is monotone, it names no hull, and it is met the tick the
 hold completes.
 
+**It says where to go next** (#2600). The dive is the first of the day's three tasks (§5), and the
+Orders had no word of it: one click in the only ring on the chart dived all three hulls on the move,
+past the walls, and lost them by 00:46. So until the seed is in, the row reads by where the sower is:
+at the Foot, in the cleft, in the garden, on the rock (§12). The chart rings the next place beside the
+furrow. All three hulls come through whole from anywhere in those rings. **A sower that is lost fails
+the row**, which stayed open for seventeen minutes.
+
 **tended.** Text: *The furrow is home tonight, for anyone who'd rather. We're not saying stay.
 We're saying it holds.* Met: *Two of ours were still at twenty-two hundred metres when the
-doorway woke, and it's a garden.* Unmet: *Nobody slept below. The doorway was open both ways and
-we came up through it.* The region is both furrows together, 1250, 1750, 1500, 750, so a day
+doorway woke, and it's a garden.* Unmet: *Fewer than two slept below. The garden held all the
+same.* The region is both furrows together, 1250, 1750, 1500, 750, so a day
 that sleeps in the old furrow and a day that has moved into the new one are the same answer.
 
 **The reveal is the row's whole honesty, and it is stated rather than tidied.** `extract` is
@@ -522,8 +538,8 @@ is a twenty-four-second window in which a plateau can be read as having stayed a
 Every other reading of the row is worse, and §13 says which.
 
 **the-day.** Text: *Three went down. We'd like three read, whichever water they're read in.*
-Met: *Three. Sixteen aboard, by household.* Unmet: *Fewer than three. The cleft has walls and
-the walls have a schedule, and one of ours found it.* Non-terminal, with a reading: it prints
+Met: *Three. Sixteen aboard, by household.* Unmet: *Fewer than three. The walls have a schedule and the
+rock has a price, and we said both before anybody went down.* Non-terminal, with a reading: it prints
 beneath whichever outcome the day earned and touches the ladder not at all — Intake's
 neutrality guard, spent here so the count of people never becomes a score.
 
@@ -538,9 +554,9 @@ and the day is read where it stands.
 
 | Result | Condition | Marr's reading |
 | --- | --- | --- |
-| **Two furrows, and people in both** | *sown* and *tended* | "It's two furrows and there are people in both. We'd like you to hear what the observer heard, because it's the same sound, and we'd like you to notice that it went below to say so instead of coming up to." |
-| **One of the two** | Either — sown and everyone came up, or not sown and the day stayed in the old furrow | "One of the two. Either it's planted and nobody stayed, or it isn't and everyone did, and we've been both of those things before at three hundred metres. This is the first time we've been either at two thousand two hundred." |
-| **The rock stays bare** | Neither — nothing sown and nobody below, or a sower dead on the rock and the day gone home | "The rock's still bare and the garden's empty tonight. If anybody paid for that, they paid it on the ledger that doesn't heal. We agreed the number in daylight. The number was seventy-five and it's still seventy-five." |
+| **Two furrows, and people below** | *sown* and *tended* | "It's two furrows, and there are people asleep down there tonight. We'd like you to hear what the observer heard, because it's the same sound, and we'd like you to notice that it went below to say so instead of coming up to." |
+| **One of the two** | Either — sown and everyone came up, or not sown and the day stayed in the old furrow | "One of the two. Either it's planted and too few of us stayed, or it isn't and enough of us did, and we've been both of those things before at three hundred metres. This is the first time we've been either at two thousand two hundred." |
+| **The rock stays bare** | Neither — nothing sown and nobody below, or a sower dead on the rock and the day gone home | "The rock's still bare and there aren't two of us in the garden tonight. If anybody paid for that, they paid it on the ledger that doesn't heal. We agreed the number in daylight. The number was seventy-five and it's still seventy-five." |
 
 Two terminal rows, no keystone, and the ladder falls out of the runtime's own count: both met
 is Complete, one is Partial, none is Lost. **No keystone, deliberately.** A plateau that plants
@@ -548,6 +564,18 @@ nothing and sleeps in the garden it has is a result, not a failure, and the Comm
 nothing ([culture.md](culture.md) §3); a keystone on *sown* would read that plateau as Lost and
 would be the mission telling the player what a garden is for. *the-day*'s reading prints
 beneath all three, met or unmet, in authored order.
+
+**A day that nothing can change is read a minute later** (#2600), and not at 18:00: each of the two
+rows is in or past saving, and they are not both in. That is the Sower lost, and fewer than two
+tenders left or two of them asleep below; or the furrow sown, and fewer than two left. Marr says so,
+and a row says so with a clock. While either row can still go the other way the day runs its length,
+and so does one that has both.
+
+Some of these sentences were untrue of some days until #2600. The first result had people in both
+furrows, with all three hulls in the old one. *the-day* had *one of ours* find the walls' schedule,
+where three had, or where the rock had taken them. *tended* had everybody come back up through a
+doorway that nobody had come back through, and the other two results counted nobody in the garden
+where there was one.
 
 ### The failure, and the sounds that precede it
 
@@ -590,8 +618,8 @@ carries `silenceCeilingSig: 100` and `debtCapS: 0`, Asset Recovery's posture, an
 | 00:30 | **Marr's coda**, the last sentence before the layer (§12) |
 | *[01:00 — player-paced; the document's clock]* | **The dive at the mouth.** 900 → 1,750 m, 18.9 s at 72. The sill has the day at a Bearing from the first second and at Track from the fifth; the watch has the sill at a Bearing from the throat in the same second. Then the quiet run down the middle at 1,750 m, a bearing on each wall |
 | *[~02:00]* | **The garden.** 1,750 → 2,200 m over the furrow, 10 s at 72, and the tenders do not crush. The system, introduced by the ground holding. The watch has the observer at Track from 625 m |
-| 03:00 | **Anholt:** ten years, one furrow (§12) |
-| 05:00 | **The observer:** *Three and two, at the band's depth, at the plateaus' figure* (§12) |
+| *(as the first tender stands in the garden)* | **Anholt:** ten years, one furrow (§12). Until #2600 she said it at 03:00, to whoever was there or to nobody |
+| 05:00, or once all three are below | **The observer:** *Three, at the band's depth, at the plateaus' figure* (§12). It counted *three and two* at 05:00 whatever was there |
 | *(fired by the seed, not the clock)* | **Ottilie Marr**, as the sower goes out onto the bare rock: seventy-five seconds of hull, and she has done the sum (§12) |
 | *[~09:00 — player-paced]* | **The sowing.** Sixty seconds inside 250 m of 2625, 2125, bow on, neither silent nor engine-off, at 45, on rock that costs four a second. A broken hold resets to zero and the hull does not |
 | *(fired by the sowing, not the clock)* | **The ground turns.** The second furrow's water goes from Abyssal Trench to Kelp Forest on one tick — the campaign's one biome spend — and, once the row lands, holds a PR-2 hull. Anholt says what it sounds like when it is anybody's; the observer enters it (§12) |
@@ -600,17 +628,19 @@ carries `silenceCeilingSig: 100` and `debtCapS: 0`, Asset Recovery's posture, an
 | **15:30** | **Released where they stand.** The drive expires; the Hollows are the Drift's again, at SIG 3, in the middle of the doorway. **The watch:** room past them along the walls if you are quiet, room under them if you stay. *tended* is revealed on this beat and scored from it (§8) |
 | **18:00** | **The tide turns.** `resolve`, `conclusion: true`. The day is read where it stands — Marr's reading, carried up by the watch (§8, §12) |
 
-Four beats fire on a condition rather than a tick, and sit beside the table as what they are —
+Six beats fire on a condition rather than a tick, and sit beside the table as what they are —
 standing rules, in no order ([mission-aptitude.md](mission-aptitude.md) §13):
 
 | When | Effect |
 | --- | --- |
+| `extract`, role `tender`, region `standing-furrow`, count 1 | `say` — Anholt, on the garden |
+| `extract`, role `tender`, region `the-furrows`, count 3, not before 05:00 | `say` — the observer, counting |
 | `extract`, role `tender`, region `second-furrow`, count 1, `loaded: 'kell-seed'` — the hull carrying the seed steps onto the bare rock | `say` — Ottilie Marr, on the sower |
 | `sound`, count 1 — the sowing completes | `ground` — region `second-furrow`, biome Kelp Forest *[and `pressureBonus: 1`, when the row exists]* |
 | `sound`, count 1 | `say` — Anholt, on the water going quiet |
 | `sound`, count 1 | `say` — the observer, for those below |
 
-The three on one condition share nothing: no choice group, because none retires another — they
+The three on the sowing share nothing: no choice group, because none retires another — they
 are one event heard three ways, and they fire in authored order on the same pass.
 
 The observer's one transit and the Hollows' one drive are authored, not simulated, for the
@@ -683,7 +713,7 @@ One spawn, at the Foot: 2000, 250. No resources — bloom-share nodes must stand
 ([maps.md](maps.md), "Mission maps"; `maps.test.ts`) and there is none here, and the day earns
 nothing because the work today is being somewhere. No hazard sites: the weather is the walls.
 
-Three mission regions restate the places a predicate, a lift or a ground beat addresses,
+The mission's regions restate the places a predicate, a lift or a ground beat addresses,
 separate from the map's own ([mission-intake.md](mission-intake.md) §11):
 
 | Mission region | Rect | Addressed by |
@@ -692,6 +722,7 @@ separate from the map's own ([mission-intake.md](mission-intake.md) §11):
 | `the-furrows` | 1250, 1750, 1500, 750 | *tended* — both furrows, one answer |
 | `standing-furrow` | 1250, 1750, 1000, 750 | The 204 PC ground alone, and the rectangle §4's static grant lands on when the row exists (§13). Deliberately not `the-furrows`: a grant across both would rate the second furrow before it is sown and take the four a second out of the sowing, which is the mission |
 | `second-furrow` | 2250, 1750, 500, 750 | The ground beat; the seed's first step onto the rock; the grant the sowing writes |
+| `the-cleft` | 1250, 500, 1500, 1250 | *sown*'s reading on the way down (§12) |
 
 Where everything is seated, with the depth its ground admits and the rating the seat test
 reads (`missions.test.ts`, "rates every authored hull for the depth it is authored at"):
@@ -766,7 +797,10 @@ this document's.
 balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1617). *The second furrow* and *The furrows* are printed with their
-markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5).
+markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5), and *The mouth* and
+*The garden* while the row sends the sower there (#2600). The mouth's ring is 110 m about 2000, 640: a
+hull that stops to dive anywhere in it stays over 500 m from both Hollows, and over the cleft's floor
+rather than the Foot's. The garden's is the widest its ground holds.
 
 ---
 
@@ -783,7 +817,7 @@ is the point, and this document agrees in writing.
 > layer we won't be able to hear whether you did.
 >
 > The garden's ten years old and one furrow wide. Sefa's people have tended it since the proof,
-> whatever the plateaus were turning at the time, and it holds. We're saying *holds* the way
+> whatever the plateaus were turning at the time, and it holds. We're saying "holds" the way
 > we'd say it of a row: a hull of ours that isn't rated for that water sits on that ground and
 > pays nothing for it, and the water over it takes sound the way the rows at home take it.
 > Everything else at that depth is bare rock and carries like a trench. That's the whole of what
@@ -819,12 +853,22 @@ the player learns to hear the ask inside them:
 - *The second furrow wants sowing. Sixty seconds on the bare rock at the working figure, and the
   sower's hull is seventy-five. We're saying both numbers here so nobody has to do the sum down
   there.*
+- *There's no quiet way down. We'd rather the diving happened at the mouth, where there's room.* — the
+  sower at the Foot.
+- *Slowly from here, down the middle. Nothing on the walls moves for a quiet hull.* — the sower in the
+  cleft.
+- *It holds. That's the only ground down here that does.* — the sower in the garden, unsown.
+- *That's the rock under the sower. Four a second, from here.* — the sower on the second furrow. It was
+  listed here, and never said, until #2600.
+- *The seed went with the Sower. Nobody else was carrying any.*
 - *Three went down. We'd like three read, whichever water they're read in.*
-- *That's the rock under the sower. Four a second, from here.*
 - *The furrow is home tonight, for anyone who'd rather. We're not saying stay. We're saying it
   holds.*
 
-The third line is the sower's own hull, dimming. The fourth is the hardest sentence in the
+A row of its own stands for the minute before a day that nothing can change is read (§8): *There
+aren't enough of ours left for it to go another way. We'll read the day.*
+
+*That's the rock* is the sower's own hull, dimming. The last is the hardest sentence in the
 document: it arrives at 15:30 with two Hollows in the doorway, names a place to sleep at 2,200 m,
 and declines in the same breath to say whether anybody should — the register doing its job at
 the moment an order would be kindest, and refusing.
@@ -842,18 +886,18 @@ the moment an order would be kindest, and refusing.
 > That's the mouth. Past it we can't hear you and you can't hear us, and whatever's at the sill
 > has been hearing this cleft since before any of you were crew. Nobody has to answer it. We'd
 > like three read at the tide, in whichever water they're read in, and we'd like one more row
-> than there was this morning. We're saying *like*.
+> than there was this morning. We're saying "like".
 
-**Bloomwright Sefa Anholt, in the garden — 03:00**
+**Bloomwright Sefa Anholt, in the garden — as the first tender stands on it**
 
 > Ten years, one furrow, and you're sitting on it. Nothing's holding your hull but the ground.
 > Hear it a minute before anybody says anything about it — the water over you is taking the
 > sound the way the rows at home take it, and there's no kelp down here. There's what we grew.
 
-**The observer, for those below — 05:00**
+**The observer, for those below — 05:00, or once all three are there**
 
-> Three and two, at the band's depth, at the plateaus' figure. It is heard. It has been heard
-> since 205, and it is entered as it has been entered.
+> Three, at the band's depth, at the plateaus' figure. It is heard. It has been heard since 205, and
+> it is entered as it has been entered.
 
 **Ottilie Marr, on the sower, going out onto the rock — when the seed enters the second furrow**
 
@@ -884,6 +928,11 @@ the moment an order would be kindest, and refusing.
 > along either wall if you're quiet, and there's room under them if you stay. We're not saying
 > which. We're saying both are room.
 
+**Tidespeaker Ysolde Marr, a minute before a day nothing can change is read** (§8, #2600)
+
+> There aren't enough of ours left to change tonight. We'll give it a minute, and then we'll read the
+> day.
+
 **Tidespeaker Ysolde Marr, at the tide's turn — 18:00**
 
 > The reading of the day, per §8, and then one sentence she should not say aloud and does: "I
@@ -898,9 +947,9 @@ unmet.
 
 | Outcome | Marr's reading |
 | --- | --- |
-| **Complete** | "It's two furrows and there are people in both. We'd like you to hear what the observer heard, because it's the same sound, and we'd like you to notice that it went below to say so instead of coming up to." |
-| **Partial** | "One of the two. Either it's planted and nobody stayed, or it isn't and everyone did, and we've been both of those things before at three hundred metres. This is the first time we've been either at two thousand two hundred." |
-| **Lost** | "The rock's still bare and the garden's empty tonight. If anybody paid for that, they paid it on the ledger that doesn't heal. We agreed the number in daylight. The number was seventy-five and it's still seventy-five." |
+| **Complete** | "It's two furrows, and there are people asleep down there tonight. We'd like you to hear what the observer heard, because it's the same sound, and we'd like you to notice that it went below to say so instead of coming up to." |
+| **Partial** | "One of the two. Either it's planted and too few of us stayed, or it isn't and enough of us did, and we've been both of those things before at three hundred metres. This is the first time we've been either at two thousand two hundred." |
+| **Lost** | "The rock's still bare and there aren't two of us in the garden tonight. If anybody paid for that, they paid it on the ledger that doesn't heal. We agreed the number in daylight. The number was seventy-five and it's still seventy-five." |
 
 Each line fails [culture.md](culture.md) §3 for the other three factions, which is that
 document's own test (§6). Marr's briefing states an arithmetic and a preference and gives no
@@ -931,9 +980,16 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `sown` | Hold the sower Harvester within 250 m of the second furrow, facing it, out of Silent Running, for 60 s; bare rock costs it 4 hull a second, 75 s in all. |
+| `sown` | Take the Sower down the middle to the garden, then alone onto the second furrow for 60 s, not silent: on bare rock it loses 4 hull a second and lasts 75 s. |
+| `sown`, the sower at the Foot | Before the second furrow, send all 3 Harvesters to the mouth and let them finish diving there: what lives in the walls strikes a loud hull within 500 m. |
+| `sown`, the sower in the cleft | Once they have stopped diving, go silent and send them down the middle to the garden, which costs no hull; the second furrow beside it costs 4 a second. |
+| `sown`, the sower in the garden | Send the Sower alone to the second furrow and leave it there for 60 s, not silent: on bare rock it loses 4 hull a second and lasts 75 s. |
+| `sown`, the sower on the rock | Leave the Sower on the second furrow until it has sown for 60 s: it lasts 75 s on bare rock, and sown ground costs no hull. |
+| `sown`, once the sower is lost | The Sower is lost, and only it carried the seed: the second furrow cannot be sown today. |
 | `tended` | Bring 2 Harvesters into the furrows. |
+| `tended`, once two are not left | Fewer than 2 Harvesters are left to bring into the furrows. |
 | `the-day` | Keep all 3 Harvesters afloat. |
+| the minute before an early reading | Too few Harvesters are left to change the result: the day is read when this clock ends. |
 
 ---
 
@@ -955,7 +1011,7 @@ against two older documents.
 
 | Requirement | Status |
 | --- | --- |
-| The mission format — beats, predicates, registry, private rooms | **Built** (#190). `sound`, `extract`, `survive`, `creature`, `move`, `ground`, `say` and `resolve` cover §8 and §9; four conditional beats cover the seed's step, the repaint and two lines |
+| The mission format — beats, predicates, registry, private rooms | **Built** (#190). `sound`, `extract`, `survive`, `creature`, `move`, `ground`, `say` and `resolve` cover §8 and §9; six conditional beats cover the two lines said in the garden, the seed's step, the repaint and the two lines on it |
 | **A region pressure grant** — the standing furrow holds a PR-2 hull, and the sown one does after the sowing | **Built** (#391), ahead of the literal that needed it, in the shape this row asked for: `MissionRegion.pressureBonus?: number` rates every hull standing in the rectangle over its own PR, and `pressureBonus?: number` on the `ground` beat turns a grant on at a tick without repainting the water. `auras.ts` applies both as `Pressure.bonus`, resolved against a Sounding Spire's aura as a **max and never a sum**, and `world.regionPressureBonus` carries rectangles rather than a per-eid map, so containment is tested at 60 Hz and a hull stops being rated on the tick it crosses the line rather than at the next 5 Hz pass. The literal (#394) authors it as §4 and §11 wrote it: `standing-furrow` carries the static grant, `the-furrows` and `second-furrow` carry none, and the sowing's `ground` beat writes the paint and the band together. **Two things this row asked for and did not get, both because they were not needed.** The seat test was not taught to subtract a region's bonus — no hull in this literal is seated inside a granted rectangle, every seat being the Foot's 900 m or the sill's 2,400 and legal on the hull alone, and `missionDeepFurrow.test.ts` asserts that as a row of its own. And the grant is not filtered by party, because `pressureBonus` is a property of the **water**: a furrow the Commune sowed is habitable for whoever sails into it, which is §4's "every hull inside `standing-furrow`" read exactly, and the provocation §6 is about |
 | The cheapest honest approximation, until the row lands | **It went away, which is what "until the row lands" meant.** The row landed ahead of the literal, so #394 seats **no structure at all**: the garden is the region grant, and nothing stands in it. §6's owned dishonesty is spent rather than carried — a Spire whose grant is load-bearing sings at 80, and the test keeps the disowned figure as an assertion instead of a comment: ratio 37.6 to the observer at 693 m through a path mean of 0.90, and zero `SoundingSpire` structures on the player's party. The circle-where-the-zone-is-a-region complaint is spent with it, because the grant is the rectangle §11 names. **The finding this left was against this document, and the document has moved.** §3's force table, §5's party row, §6's "One dishonesty" paragraph and §11's region and seating rows no longer stand a bloom-bed at 1700, 2125 that nothing seats, and §4.3 takes the sowing's clearance from `standing-furrow`'s own east edge rather than from a 600 m aura — which the sowing row below prices |
 | **The biome ground beat** — the second furrow turning Kelp Forest | **Built** (#259; `terrain.ts`, `fillGround` writes the cell's PF on the same tick) **and spent by this literal** (#394): one conditional `ground` beat, keyed on the sounding, carrying `biome` and `pressureBonus` together and writing both halves on one pass. The judge's decision holds — the repaint is spent by exactly two missions, this one on a garden and *The Attending* 6 on a dome — and *In Writing*'s 00:00 restatement shipped as a restatement rather than a spend. **One finding against §4's "on one tick", which the document says twice.** The beat is one beat and the paint lands on one pass, but crush is charged at 60 Hz while the mission pass runs at 5 Hz, and `applyGrants` republishes the rectangles on that pass — so the sower keeps paying for up to a fifth of a second after the hold completes. **0.8 of a hull point**, measured by the test and named rather than rounded away |
@@ -973,6 +1029,8 @@ against two older documents.
 | **The Harvester's rating in two built documents** | **A finding, not a request.** [mission-tend.md](mission-tend.md) §3 and [mission-thin-water.md](mission-thin-water.md) §3 print the tender as PR-1; `units.ts` gives the Harvester `pressureRating: 2`, with the comment that PR-1 killed every worker on Mid-Water ground in seventy-five seconds, and `effectivePressureRating` takes the greater of the hull and the Commune's baseline of 1. The constant is right and this document is written against it; the two documents are the side that moves (`CLAUDE.md`, "Constants live in exactly one place") |
 | **The Commune tender's figures** | **A roster gap already recorded, and this document is on the roster's side of it** ([mission-in-writing.md](mission-in-writing.md) §13). *Tend* and *Thin Water* author the tender at 8 idle / 18 under way, as *Convocation* did until #2596, when a ceiling a tender was meant to pass at speed stopped it; `units.ts` and [units.md](units.md) give the Harvester 18 idle, 40 at cruise and 4.5 running silent by `silentRunningSig`, and `seeding-tend`'s header records the gap rather than reaching into hull stats. All four of the campaign's new documents — this one, *In Writing*, *Radicals* and *The Second Seeding* — price the same hull at the roster's figures, so §4, §6 and §7 are what the engine will resolve; the three older documents are the side that moves |
 | **The Furrow as new geography** | **A §1 row, not a code row.** The cleft is authored as a branch of the scar under Anholt's terrace, cited to [world-map.md](world-map.md) §1 and [timeline.md](timeline.md)'s 204 PC entry, and the cleft is now painted as well as written — `anholt-furrow` (#392) is the Furrow's geometry, and two missions are played on it. **The entry has landed** (#408). [world-map.md](world-map.md) §3's gazetteer carries the Furrow under the Plateaus at this document's depths — the Foot at 900 m, the floor at 2,200 — so the Rift's one 2,200 m branch under the shoulder is in the geography both cite as well as in the map literal |
+| **Words a player can act on** — which hull sows, where the safe ground is, that the sowing runs | **Built** (#2600), after a blind play of the earned campaign lost the day twice. Five small additions to the format, each authored here: `MissionSounding.doing`, the work's own word; `readyIn`, the region the ring is offered from; `requiresAlive.tags`, the one hull a row cannot do without; `statesWhileOpen`, readings that say what to do next and stop at `MET`; and `overCall`, the minute before a day nothing can change is read. A `sound` row counts down while it is held, in every mission. [mission-second-seeding.md](mission-second-seeding.md) sows by the same mechanism and has none of the words yet |
+| Beats that wait for the day to be there | **Built** (#2600): `notBeforeTick` on a conditional beat. Anholt and the observer spoke of the garden on the clock, over whoever had not come |
 | `souls` | **Documentation** — the runtime reads it only for a mission that authors a `headcount`, and this one does not ([mission-thin-water.md](mission-thin-water.md) §13, #2471); the epilogue carries sixteen by hand, and *the-day*'s met reading says the number |
 | Cross-mission Drift Health — rule 5's second pair | **Built** (#379), and the pair is real, so the two arrived together: [mission-in-writing.md](mission-in-writing.md) shipped as a literal (#394) reusing `anholt-furrow` unchanged, exactly as [mission-convocation.md](mission-convocation.md) reused *Tend*'s, and the ledger from this day's dive now carries into that one. Nothing was asked of either document — the carry is keyed by map rather than by mission, so a shared literal is the whole of the requirement |
 | Progression — the sower's hull and the furrow's count into *In Writing*; which plateaus turned | **The record is built; this is not, and the shape it wants now has a precedent.** [campaign.md](campaign.md) §11 reads the record as shipped (#371): a per-mission history under `echoes.progression`, written once from the `missionOver` payload, keeping the best reading a mission has ever returned. A sibling key beside `missions` has since landed — `scenes`, the witnessed-scene set the briefing variants read (#395) — so the argument that mission-scoped state belongs beside the outcome rather than inside it is settled by example. What this row wants is still **not started**: whether the second furrow was sown, how much hull the sower had left, and which plateaus turned. Its fourth concrete case is unchanged and now has a literal to be concrete against — *In Writing* seats the households that stayed below tonight and authors them whole, because nothing carries them |

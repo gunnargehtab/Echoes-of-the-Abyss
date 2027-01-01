@@ -193,6 +193,8 @@ export interface PhantomSeat {
   faction: Faction;
   kind: UnitKind;
   depthM: number;
+  /** The seat's party, where its mission spares it: a key into `world.truces` (#2596). */
+  truce?: number;
 }
 
 /**
@@ -310,6 +312,8 @@ interface PhantomAnchor {
    * map. Server-side either way — the client is shown only the outcome.
    */
   key: number;
+  /** The claimed seat's `truce`, asked again on every pass: it ends for the lie as for the hull. */
+  truce?: number;
 }
 
 /** Where a phantom was reported — the only aim point an order on one has. */
@@ -1123,11 +1127,13 @@ export class EchoLayer {
         let faction: Faction;
         let kind: UnitKind;
         let depth: number | null;
+        let truce: number | undefined;
         if (seats !== null) {
           const seat =
             seats[Math.floor(stableUnit(seed, key, PHANTOM_SALT_KIND, step) * seats.length)]!;
           faction = seat.faction;
           kind = seat.kind;
+          truce = seat.truce;
           depth = seatDepthM(terrain, x, y, seat.depthM);
         } else {
           faction =
@@ -1175,6 +1181,7 @@ export class EchoLayer {
           // One key per phantom per transmission, and distinct from its
           // neighbours' so three lies from one ping do not slide in lockstep.
           key: -(key * SCATTER.PHANTOMS_MAX + n) - 1,
+          ...(truce === undefined ? {} : { truce }),
         });
         break;
       }
@@ -1891,9 +1898,6 @@ export class EchoLayer {
             // hull, so it is no sooner told from an army than anything else is.
             contact.place = world.placeNames[StaticEmitter.place[eid]! - 1]!;
           }
-          // This player's own standing order about it, and not a reading of it: their guns
-          // hold on a party its mission spares until somebody fires (`Spared`, #2596).
-          if (hasComponent(world, Spared, eid)) contact.gunsHold = true;
           // To the metre (#1294): a phantom's depth is a whole metre, and a
           // true one beside it at f32 precision was a tell. Floored, so a
           // depth keeps its band: 399.6 m is still the Shelf.
@@ -1951,6 +1955,13 @@ export class EchoLayer {
           }
         }
 
+        // This player's own standing order about it, and not a reading of it: their guns hold on a
+        // party its mission spares until somebody fires (`Spared`, #2596). Last, as it is on a
+        // phantom: the fields go out in the order they are set.
+        if (resolved.tier >= ResolutionTier.Classification && hasComponent(world, Spared, eid)) {
+          contact.gunsHold = true;
+        }
+
         out.push(contact);
       }
     }
@@ -1997,6 +2008,8 @@ export class EchoLayer {
             phantom.y = lied.y;
           }
           phantom.tick = world.tick;
+          if (anchor.truce !== undefined && world.truces.has(anchor.truce)) phantom.gunsHold = true;
+          else delete phantom.gunsHold;
           out.push(phantom);
         }
       }

@@ -107,6 +107,8 @@ export interface MissionState {
   sounded: number;
   /** The ringed soundings still to be taken, by own hull (#2581). Every id in it is one. */
   tonePlaces?: readonly TonePlace[];
+  /** When the first sounding to be finished of those held now will be, while one is held. */
+  soundsAtTick?: number;
   /**
    * The walk, when the mission authors one — see `MissionWalk`.
    *
@@ -156,7 +158,7 @@ export interface MissionState {
    */
   struck?: ReadonlySet<number>;
   /** The minute before an early count, while it runs (types.ts, `MissionLastCall`). */
-  calling?: { fetch: boolean; readsAtTick: number };
+  calling?: { words: RowReading; readsAtTick: number };
   /** What the failing ground last said — the `complaint` beat's own two fields. */
   complaint?: GroundComplaint;
   debtS: number;
@@ -196,9 +198,8 @@ export function projectMissionView(
   const objectives = objectiveViews(definition, state, own);
   // First, because it is the one thing there is a minute to do something about. A row of the
   // panel's alone: the card is what it was the last call for.
-  if (state.calling !== undefined && definition.lastCall !== undefined) {
-    const { fetch, settled } = definition.lastCall;
-    const { text, gloss } = state.calling.fetch ? fetch : settled;
+  if (state.calling !== undefined) {
+    const { text, gloss } = state.calling.words;
     objectives.unshift({
       id: 'last-call',
       text,
@@ -447,7 +448,7 @@ function objectiveView(
     return view;
   }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
-  const via = viaFor(objective, (predicate) => {
+  const via = viaFor(objective, state, (predicate) => {
     const { done, of } = judge(predicate);
     return done >= of;
   });
@@ -469,6 +470,14 @@ function objectiveView(
   // `startedAt` (predicates.ts), so this is the tick its own predicate is met.
   if (objective.predicate.kind === 'endure' && view.status === ObjectiveStatus.Pending) {
     view.endsAtTick = (state.startedAt.get(objective.id) ?? 0) + objective.predicate.ticks;
+  }
+  // A sounding being held, which moves no count until it is done (#2600).
+  if (
+    objective.predicate.kind === 'sound' &&
+    view.status === ObjectiveStatus.Pending &&
+    state.soundsAtTick !== undefined
+  ) {
+    view.endsAtTick = state.soundsAtTick;
   }
   // What ends first is what the clock is for: the row turning or the walk starting over, and the
   // minute somebody has to be got off the player's own ground in (#2596).
@@ -504,7 +513,7 @@ function objectiveView(
     // A row with readings keyed on the player's force (`states`) says how things
     // stand now, so once met it can say neither number: Standing Wave's *One
     // voice* is wrong beside `2 of 2`, and MET is wrong beside `0 of 2`.
-    if (!short || objective.states === undefined) {
+    if (!short || objective.states === undefined || objective.statesWhileOpen === true) {
       view.progress = objective.predicate.kind === 'tolerance' ? inSeconds(progress) : progress;
     }
   }
@@ -623,10 +632,20 @@ function textFor(
   if (now !== undefined) return now.reading.text;
   // The readings keyed on the player's own force (types.ts, `states`): the
   // first whose predicate holds, in authored order, judged as an objective is.
-  for (const reading of objective.states ?? []) {
+  for (const reading of statesOf(objective, state)) {
     if (holds(reading.when)) return reading.text;
   }
   return objective.text;
+}
+
+/** The `states` of a row that speak now: none of a settled one's that say what to do next. */
+function statesOf(
+  objective: MissionObjective,
+  state: MissionState
+): NonNullable<MissionObjective['states']> {
+  const status = state.statuses.get(objective.id) ?? objective.initial;
+  const spent = objective.statesWhileOpen === true && status !== ObjectiveStatus.Pending;
+  return spent ? [] : (objective.states ?? []);
 }
 
 /**
@@ -697,7 +716,7 @@ function glossFor(
   if (objective.debtText !== undefined && state.debtS > 0) return objective.debtGloss;
   const now = standing(objective, state);
   if (now !== undefined) return now.reading.gloss;
-  for (const reading of objective.states ?? []) {
+  for (const reading of statesOf(objective, state)) {
     if (holds(reading.when)) return reading.gloss;
   }
   // The row's own reading is live, so the only question left is who sailed.
@@ -710,9 +729,10 @@ function glossFor(
  */
 function viaFor(
   objective: MissionObjective,
+  state: MissionState,
   holds: (predicate: MissionPredicate) => boolean
 ): string | undefined {
-  for (const reading of objective.states ?? []) {
+  for (const reading of statesOf(objective, state)) {
     if (holds(reading.when)) return reading.viaMarkerId;
   }
   return objective.viaMarkerId;

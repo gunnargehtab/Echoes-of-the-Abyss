@@ -642,10 +642,10 @@ quotes another register inside itself and declines to answer it in kind.
 > we'd rather that stayed the arrangement even now.
 >
 > Nine years ago the Undermarshalcy wrote to us. We've had it read out once, so everyone's
-> heard it, and we'll say it again here the way they said it, because it's theirs. *"What was
+> heard it, and we'll say it again here the way they said it, because it's theirs. "What was
 > proved at twenty-two hundred metres in the year 204 has been heard, and it is entered. A
 > second seeding of the band will be attended as what it is, and answered as what it is. This
-> is stated in writing because the plateaus keep none, so that it is kept somewhere."* It's
+> is stated in writing because the plateaus keep none, so that it is kept somewhere." It's
 > in Sefa's seed-store, on the dry shelf, next to the seed. That's the only answer we ever
 > gave it, and we're not giving another today.
 >

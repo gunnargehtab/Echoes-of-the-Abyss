@@ -4,6 +4,9 @@
  *
  * The rule is the server's (`soundingHolds` and `holdingSounding`), asked here of what the
  * snapshot already carries: the player's own hull, and a place ringed for it on their chart.
+ *
+ * Most are tones. Where the mission has its own word for the work, *sowing*, the card, the hint and
+ * the meter say that one (`doing`, #2600).
  */
 import {
   DIRECTIONAL_SIGNATURE,
@@ -56,6 +59,13 @@ function stoppedAt(
   return aimed === DIRECTIONAL_SIGNATURE.CONE ? null : { place, stop: 'bow' };
 }
 
+/** The work under its own name, as the meter and the card print it: `TONE`, or `SOWING`. */
+export const toneWord = (doing: string | undefined): string => (doing ?? 'tone').toUpperCase();
+
+/** The same undone: `NO TONE`, `NOT SOWING`. */
+const undone = (mark: MissionMarker): string =>
+  mark.taker?.doing === undefined ? 'No tone' : `Not ${mark.taker.doing}`;
+
 /** The card's state line for a hull that is at a place of its own and holding no tone there. */
 export function toneCard(
   unit: OwnUnit,
@@ -72,7 +82,7 @@ export function toneCard(
     under: `${offM} under ${at.place.name}`,
     bow: `turn the bow to ${at.place.name}`,
   };
-  return ['NO TONE', why[at.stop]];
+  return [undone(at.place).toUpperCase(), why[at.stop]];
 }
 
 /** The two postures that stop the work, and what to do about each (docs/systems-echo.md §6). */
@@ -85,9 +95,11 @@ const POSTURE = {
 export function toneHint(crew: readonly OwnUnit[], marks: readonly MissionMarker[]): string | null {
   const takers = crew.filter((unit) => placesOf(unit, marks).length > 0);
   if (takers.length > 1) {
-    const stops = takers.map((unit) => stoppedAt(unit, marks)?.stop);
-    if (stops.includes('silent')) return `No tone ${POSTURE.silent}`;
-    if (stops.includes('drive')) return `No tone ${POSTURE.drive}`;
+    const stops = takers.flatMap((unit) => stoppedAt(unit, marks) ?? []);
+    for (const posture of ['silent', 'drive'] as const) {
+      const at = stops.find(({ stop }) => stop === posture);
+      if (at !== undefined) return `${undone(at.place)} ${POSTURE[posture]}`;
+    }
     if (takers.every((unit) => unit.sounding !== undefined)) {
       return 'Holding their tones  ·  Turning away breaks them';
     }
@@ -97,26 +109,29 @@ export function toneHint(crew: readonly OwnUnit[], marks: readonly MissionMarker
   if (unit === undefined) return null;
   const who = unit.callsign ?? statsFor(unit.kind).name;
   if (unit.sounding !== undefined) {
-    const left = Math.ceil(unit.sounding.ofS - unit.sounding.heldS);
-    return `${who} holding its tone  ·  ${left} s to go  ·  Turning away breaks it`;
+    const { ofS, heldS, doing = 'holding its tone' } = unit.sounding;
+    return `${who} ${doing}  ·  ${Math.ceil(ofS - heldS)} s to go  ·  Turning away breaks it`;
   }
   const at = stoppedAt(unit, marks);
   if (at === null) {
-    const names = placesOf(unit, marks).map((mark) => mark.name);
+    const places = placesOf(unit, marks);
+    const names = places.map((mark) => mark.name);
     const list =
       names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
-    return `${who}  ·  RMB inside the ring of ${list} to hold its tone there`;
+    const doing = places[0]?.taker?.doing;
+    const what = doing === undefined ? 'hold its tone there' : `start ${doing}`;
+    return `${who}  ·  RMB inside the ring of ${list} to ${what}`;
   }
   // One click inside the ring is the cure for all three: the server brings the hull to rest there
   // with its bow on the place (docs/ui-ux.md §10.5).
-  const { name, radiusM } = at.place;
+  const { name, radiusM, taker } = at.place;
   switch (at.stop) {
     case 'silent':
     case 'drive':
-      return `${who} at ${name}  ·  No tone ${POSTURE[at.stop]}`;
+      return `${who} at ${name}  ·  ${undone(at.place)} ${POSTURE[at.stop]}`;
     case 'over':
       return (unit.depthOrder ?? 0) > unit.depth
-        ? `${who} diving to ${name}  ·  Its tone starts within ${radiusM} m`
+        ? `${who} diving to ${name}  ·  ${taker?.doing === undefined ? 'Its tone starts' : `It starts ${taker.doing}`} within ${radiusM} m`
         : `${who} over ${name}  ·  RMB inside its ring to dive to it`;
     case 'under':
       return `${who} under ${name}  ·  RMB inside its ring to come up to it`;

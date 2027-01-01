@@ -184,7 +184,10 @@ them, a row that was turning looked like one that was not, and a guard standing 
 was about to open cost four rows with nothing to say whose hull it was. It tells no more than the
 player could work out. A row that will not turn round a quiet hull of theirs has somebody else's in
 it, so the line says *another party's hull* and stops there: no navy, no class, no bearing and no
-count. Their own noise is told first, because it is theirs to put right.
+count. **With nobody of theirs in the ring it says it all the same.** The walk is the plateau's own
+and stalls there as it does beside a hull, and its bells would say so ninety seconds later, when it
+had started over. The line gives them those ninety seconds, for a hull at a place the chart already
+shows. Their own noise is told first, because it is theirs to put right.
 
 **The restart is the mission's telegraph and it is entirely made of bells.** Every row already
 turned rings when the walk returns altered — five rows in, that is five bells across the
@@ -223,7 +226,9 @@ promises the other:
   turn rather than in sequence, provided each has a hull and each is under the ceiling. The
   circuit stops being a queue. The chart rings every row that is left from that tick (#2596): the
   plateau has just told the whole drop where they are, and one ring under an act called *every row
-  at once* left the player to guess the others.
+  at once* left the player to guess the others. What stops a row stops it still, the plateau's own
+  noise and somebody else's hull. So while one turns the line says what a ring needs, and once none
+  does it says what is in the way of the hull that waits in one.
 - **Fifteen seconds of a quiet army moving at speed**, for every Commune hull within 2,000 m of
   the Holdfast. This is where the arithmetic the roster has been quietly holding finally
   matters: the Commune's silent multiplier is 0.8, so immunity plus the bonus reads **0.8 → 1.0
@@ -354,10 +359,9 @@ hand.
 
 The plateau, with the work missing from it.
 
-- **The absence of the day.** *Tend*'s soundscape minus the tenders under load: the same rows,
-  the same Lid overhead, and the 18-SIG working hum that this player spent a whole mission
-  learning simply not there. A plateau that has convened is a plateau that has stopped, and the
-  campaign lets the player hear the stop before anybody explains it.
+- **The absence of the day.** *Tend*'s soundscape minus the work: the same rows, the same Lid
+  overhead, and nobody under way between them. A plateau that has convened is a plateau that has
+  stopped, and the campaign lets the player hear the stop before anybody explains it.
 - **The bell, off-tide, once** — 00:00, and it is one bell: Home's own row, which Marr rings from
   the Holdfast. The loudest deliberate act on a plateau, and every neighbour hears it. Anholt
   Plateau and Teel's landing both go quiet in the minute after, listening.
@@ -430,16 +434,18 @@ epilogue because neither is wrong.
 | --- | --- | --- |
 | **The count closed** | Seven rows turned and the count read at the edge before the tide, Holdfast held | "It came back with nothing new in it. That's a count. Whatever we've just decided, we decided it — and there's no paper anywhere that will ever say so, which is the same protection it has always been and the first time I've heard it sound thin." |
 | **Still turning** | The tide turned with the walk unclosed, Holdfast held | "We're not refusing. We're still turning it. We've said that sentence to four generations of people who wanted an answer today, and it has never once been a lie. It has also never once been said with somebody standing on the fourth row." |
+| **Closed, and not read** | Seven rows turned and the count never read at the edge, Holdfast held (#2596) | "It came back with nothing new in it, and that isn't a count until it's been read at the edge. We decided something today, and we're the only ones who know." |
 | **Held** | An assertion hull stood in the Holdfast for sixty seconds, and the plateau had not fired on any of them | "They're on the Holdfast. Nobody was hurt and nothing was taken, and by this evening the ground we're standing on will have a number. We'd like you to notice that they did that without firing." |
 | **Held, and we fired first** | The same, once the plateau had (#2596) | "They're on the Holdfast, and we fired first. By this evening the ground we're standing on will have a number, and the entry beside it will say why. We'd like to be able to say it's wrong." |
 
 **What is read out beneath the result.** The count: "The count was read at the edge, in the open,
 the way it has always been read", or "Nobody carried it to the edge. There is nothing to read out
 and nothing to have heard." The Holdfast, kept: "They did not get to keep the Holdfast, and we had
-to fire to arrange that. We didn't vote on that either." Nothing but fire takes the Cruiser off it
-(§6), so a kept Holdfast is always one somebody fired for. It read *we did not have to shoot anybody
-to arrange that* until #2596 (#1289). The Holdfast, lost: "They stood on it for a minute, and a
-minute was all it took."
+to fire to arrange that. We didn't vote on that either." And by a plateau that fired on nobody: "They
+did not get to keep the Holdfast, and we did not have to shoot anybody to arrange that." Until #2596
+the second was read over both. Fire is the sure way to take the Cruiser off it. Hulls ordered onto
+its mark again and again push it off for long enough to break its minute, and that is the only way
+without (#2597). The Holdfast, lost: "They stood on it for a minute, and a minute was all it took."
 
 **The count's content is not an outcome, and the mission never asks the player to vote.** What
 the plateau decides about the second seeding is not in this mission's gift — Anholt has the
@@ -481,8 +487,10 @@ players lose one circuit.
 | 19:00 | **The tide turns.** Marr reads the count as it stands (§8) |
 
 **No line is said over what has already happened** (#2596). The watch's two calls about the heavy
-go unsaid once it is sunk, the bell is not offered once it has rung or the walk has closed, and
-nobody is asked to carry a count that has been read.
+go unsaid once it is sunk. Once the plateau has fired, nobody calls three standing off on the lane,
+and nobody reads out that nothing will be fired upon. Teel does not count eleven minutes of two
+Corvettes that are gone. The bell is not offered once it has rung or the walk has closed, and nobody
+is asked to carry a count that has been read.
 
 The assertion's transits are authored, not patrol AI, for the standing reason
 ([mission-sorrowgate.md](mission-sorrowgate.md) §9): a mission's beats happen at the time the
@@ -599,7 +607,7 @@ already lost the argument the campaign is making.
 > nothing.
 >
 > There's a bell for all of this. Every row at once. It exists. Nobody has rung it, and I've had
-> thirty years to. We'd rather come home without ringing it. We're saying *rather*.
+> thirty years to. We'd rather come home without ringing it. We're saying "rather".
 
 ### Already seen: a filed plateau
 
@@ -616,7 +624,7 @@ doing.
 
 > The concern is coming up the drop this morning to read something at us, and we know roughly
 > what. They have had our numbers since the sweep came up the lane and heard the gardens working,
-> so when they say *this survey year* they will mean ours, and the figures will be right. That is
+> so when they say "this survey year" they will mean ours, and the figures will be right. That is
 > the part worth sitting with before they get here. It isn't a claim they are inventing on the
 > way up. We think they mean to stand on the rows while they read it. They won't fire on a garden
 > — a garden's worth nothing to them burnt, and we'd rather you heard that from us than worked it
@@ -642,9 +650,16 @@ The Commune cannot command, so its objectives arrive as statements of what the t
 - *That's still turning. It'll come round again — we've lost the walk, not the question.* — the walk
   has started over, until a row turns again. It stood over every stall until #2596, which is before
   anything was lost.
-- *That's every bell. Wherever one of us is standing quiet, it's turning.* — once the bell has rung.
+- *That's every bell. Wherever one of us is standing quiet and alone, it's turning.* — once the bell has rung. It left
+  out *and alone* until the review of #2596, and was read over a quiet hull that stood seven minutes
+  beside a stranger.
+- *That's every bell, and it still can't hear itself. One of ours is louder than the question.* — no
+  row is turning, and it is the plateau's own that stops one.
+- *That's every bell, and they're still on the row. They're just there.* — the same, and it is
+  somebody else's.
 - *The count goes to the edge, and the edge carries — everything on the drop is about to know what
   we sound like when we agree.*
+- *There's nobody left on the watch to carry it.* — both scouts are lost.
 - *Home is behind you. We're not ordering anyone to defend it; we're saying that if they stand on
   it, the day is theirs.* — the keystone's row. It read *Nobody is asking you to defend it* until
   #1883, which told the player not to do the one thing §8 says loses the mission.
@@ -716,17 +731,20 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | --- | --- |
 | `walk` | Stop a Harvester or a Light Scout inside the marked ring for 60 s, with your Corvettes out of it; then the next row is marked. |
 | `walk`, while the row turns | Keep one hull stopped in the ring, and every hull over SIG 26 out of it, until this clock ends and the row has turned. |
-| `walk`, stalled by a hull of the player's | A hull of yours in the ring is over SIG 26: stop it, silence it or move it out before this clock ends, or the walk starts over. |
+| `walk`, stalled by a hull of the player's | A hull of yours in the ring is over SIG 26: move it out or silence it before this clock ends, or the walk starts over; a Harvester need only stop. |
 | `walk`, stalled by another party's | Another party's hull in the ring stops this row: fire on it or ring every bell, or the walk starts over when this clock ends. |
 | `walk`, once it has started over | The walk starts again from its first row: stop a Harvester or a Light Scout inside the marked ring for 60 s, with your Corvettes out of it. |
-| `walk`, once every bell has rung | Every marked row now turns by itself: stop a quiet hull of yours in each ring for 60 s, with no other party's hull in it. |
+| `walk`, once every bell has rung | Every marked row now turns by itself: stop a quiet hull of yours in each ring for 60 s, with no hull of yours over SIG 26 and nobody else's in it. |
+| `walk`, the same with no row turning, for a hull of the player's | No marked row is turning: a hull of yours in one of the rings is over SIG 26, so move it out or silence it; a Harvester need only stop. |
+| `walk`, the same, for another party's | No marked row is turning: another party's hull is in a ring with yours, so fire on it or wait for it to leave. |
 | `count` | Once all 7 rows have turned, take a Light Scout into the watch's edge, on the bare slope. |
+| `count`, once both scouts are lost | Both Light Scouts are lost, and nobody else can take the count to the watch's edge. |
 | `holdfast` | If another party's hulls stand on the Holdfast for 60 s before T+18:45, the mission ends lost. |
 | `holdfast`, while one does | Another party's hull stands on the Holdfast: fire on it until it is gone, or the mission ends lost when this clock ends. |
 
 **The bell's own line**, under its button: *Every row left turns at once, 60 s each with a quiet hull
-of yours in the ring, and the walk cannot start over. Once only, and the whole drop hears it.* It
-said what the circuit stops being, and not what to do with it, until #2596. It leaves out the
+of yours there and nobody else's, and the walk cannot start over. Once only, and the whole drop hears
+it.* It said what the circuit stops being, and not what to do with it, until #2596. It leaves out the
 fifteen seconds of §4, which are worth 150 m to a tender and decide nothing.
 
 ---
@@ -755,7 +773,7 @@ all three are somebody else's (see below).
 | **A commander ability, at all** | **Built** (#373). `MissionCommanderAbility`, and it is deliberately *not* an eighth member of `MissionAbility`: that union is a lock list, this is a grant, and conflating them would have `locks` mean "off" seven times and "on" once. The smallest version this row specified, and no more: an authored point, a radius, a duration, a speed multiplier, a Silent Running immunity, a SIG the act broadcasts, and one flag for the mission-specific consequence. `COMMANDER_ABILITY` in shared constants carries Marr's three figures, SPEC, cited to [characters.md](characters.md); the SIG is §4's and stays in the literal. The command path is `Match.commanderAbility` — recorded like every order, refused by the runtime, and replayed from a `type: 'ability'` command with no unit on it, because an act is the commander's and not a hull's |
 | **The bells, heard by the plateau that rings them** | **Built** (#2464) — `EchoSnapshot.bells`, §7. The 00:00 beat rang all seven rows until then, which is the act §4 says nobody has rung. It rings one now, for the player and for the water alike |
 | **Emergency convocation's second half** — the bell collapsing the remaining circuit | **Built** (#373), and built with the first half rather than after it, as this row required. `collapsesWalk` rings every row's bell and turns every remaining row together over one hold instead of in sequence; the walk stops returning altered from that tick, because a circuit that restarted after an emergency convocation would be the mission taking back the one thing it gave |
-| **The walk, the Holdfast and the truce, said on the screen** | **Built** (#2596), once the mission was played and lost three times under one line. The walk's row has a reading and a clock for each way it can stand (`stands`), the Holdfast's has them for its minute (`MissionHold.reading`), every row left is ringed once the bell has rung (`alsoMarkerIds`), and a contact this player's guns hold on says so (`Contact.gunsHold`). `after` keeps the count for the walk's close, `firedEpilogue` keeps the card from saying that nobody fired, and `unlessSpent` and `whileAfloat` keep a line from being said over what has happened |
+| **The walk, the Holdfast and the truce, said on the screen** | **Built** (#2596), once the mission was played and lost three times under one line. The walk's row has a reading and a clock for each way it can stand (`stands`), the Holdfast's has them for its minute (`MissionHold.reading`), every row left is ringed once the bell has rung (`alsoMarkerIds`), and a contact this player's guns hold on says so (`Contact.gunsHold`). `after` keeps the count for the walk's close, `firedEpilogue` and a reading's `metFired` keep the card from saying that nobody fired, `epilogueOnceMet` from saying that a closed walk is still turning, and `unlessSpent`, `unlessFired` and `whileAfloat` keep a line from being said over what has happened |
 | The Holdfast held as a failure state | **Built** (#373), and it was nothing new, exactly as predicted: `MissionHold` is a region, a duration and an objective, and `foreignPresence` answers it and the walk's stall with the same call. One thing the row did not anticipate — campaign.md §10's telegraph is measured between two authored ticks and a hold has one, so the rule is paid out of the hold's own sixty seconds instead, and `missions.test.ts` holds every closing hold to `MISSION.FAILURE_TELEGRAPH_S` |
 | **Cross-mission Drift Health** — §2 rule 5's first concrete pair | **Built** (#379), and built against this pair, which is what §11 chose the map for. The plateau's regions open where *Tend* left them: the third row's Tetherjelly masking is thinner for a player who worked this ground loudly, and the mission says nothing about it, because §2 rule 5 ends "and nobody tells them why". The grid rides out on `missionOver` and back in at join, per-map rather than per-mission — the pair share water, not a mission id — and the room validates what the client presents before seeding anything from it. [bestiary.md](bestiary.md) §6 carries the three rules the build settled: the carry is a debt and never a gift, Dead is permanent past the match, and nothing recovers in the gap |
 | Progression → this mission's briefing variant | **Built** (#378), and it is the row that found where §1's rule stops. The briefing half is §12's *Already seen* section, transcribed into `SEEDING_CONVOCATION_HEADER.briefingVariants` and selected client-side off the seen-scene set: a plateau *filed* in *Tend* is a plateau whose Tidespeaker already knows the survey year's figures are hers, and says so before the drop. The half this row originally asked for — the assertion at 03:30 reading differently — is **refused by [campaign.md](campaign.md) §1**, not deferred: a line spoken inside the mission is the mission. §12 argues that out at the point where the two readings meet |

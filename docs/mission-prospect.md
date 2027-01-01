@@ -422,7 +422,7 @@ is defined in [culture.md](culture.md) §3.
 
 > We're here too — we thought you'd rather hear it from us than from your instruments. We're
 > reading the rim for what could live on it. You're reading it for what can be taken out of
-> it. The rim doesn't mind either of us yet. We'd ask you to notice the *yet*.
+> it. The rim doesn't mind either of us yet. We'd ask you to notice the "yet".
 
 **Watch-Speaker, for those below — 08:00**
 

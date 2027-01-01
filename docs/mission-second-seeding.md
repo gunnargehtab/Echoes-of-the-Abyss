@@ -947,7 +947,7 @@ refuses it, and is the one Commune speaker in the campaign who has said *I'll as
 > asked it anything, and neither have we. It's on the panel.
 >
 > Three of ours in the furrow when the tide turns is a garden. Fewer is a claim, and we said
-> we'd never make one. We're saying *said*.
+> we'd never make one. We're saying "said".
 
 ### Objective readings, in play
 
@@ -984,7 +984,7 @@ moment an order would be kindest, for the second time in this campaign
 **Bloomwright Sefa Anholt, the coda — 00:30**
 
 > That's the day. It's theirs, and the next one's somebody else's, and we're planting on this
-> one. We'd like you to notice we said *planting*.
+> one. We'd like you to notice we said "planting".
 
 **The charting pair, on the descent — 02:30**
 
@@ -995,7 +995,7 @@ moment an order would be kindest, for the second time in this campaign
 
 > We're here too — we thought you'd rather hear it from us than from your instruments. We're
 > reading the rim for what could live on it. You're reading it for what can be taken out of
-> it. The rim doesn't mind either of us yet. We'd ask you to notice the *yet*.
+> it. The rim doesn't mind either of us yet. We'd ask you to notice the "yet".
 
 **Watch-Speaker, for those below — 08:00**
 

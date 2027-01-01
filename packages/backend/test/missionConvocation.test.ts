@@ -67,6 +67,7 @@ import {
 } from '../src/sim/components.ts';
 import { SEEDING_CONVOCATION, SEEDING_TEND } from '../src/sim/missions/index.ts';
 import type { MissionDefinition } from '../src/sim/missions/index.ts';
+import { wakeSpared } from '../src/sim/systems/spared.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const SEED = 47;
@@ -203,6 +204,8 @@ const WALK_MISSION: MissionDefinition = {
         taken: { text: "They're on the row.", gloss: 'Move them.' },
         again: { text: "That's still turning.", gloss: 'From the first row.' },
         rung: { text: 'Every bell.', gloss: 'All of them.' },
+        rungLoud: { text: 'Every bell, and one of ours.', gloss: 'Quiet it.' },
+        rungTaken: { text: "Every bell, and they're on it.", gloss: 'Move them.' },
       },
       initial: ObjectiveStatus.Pending,
       terminal: true,
@@ -544,6 +547,79 @@ describe('the walk, as docs/mission-convocation.md §4 states it', () => {
     assert.ok(Math.abs(h.match.world.tick - turnsAt) <= 0.2 * SIM.TICK_HZ);
     assert.deepEqual(rings(), ['b'], 'a row that has turned is no longer asked for');
     assert.equal(row().endsAtTick, undefined, 'and nobody stands on the other');
+  });
+
+  it('says what stops a ring once the bell has rung and no row turns (#2596)', () => {
+    // The winning run had a quiet hull beside a stranger for seven minutes, under *wherever one of
+    // us is standing quiet, it's turning*.
+    const h = harness(STALL_MISSION);
+    const row = () => h.view()!.objectives.find((o) => o.id === 'walk')!;
+    const [foreign] = [...movers(h.match.world)].filter((eid) => Owner.slot[eid] === CONCERN);
+    const place = (eid: number, x: number, y: number) => {
+      [Position.x[eid], Position.y[eid]] = [x, y];
+      h.settle(0.4);
+    };
+    h.settle(0.5);
+    h.match.commanderAbility(PLAYER);
+    h.settle(0.4);
+    assert.equal(row().text, 'Every bell.', 'one turns, and its clock is the news');
+    assert.ok(row().endsAtTick !== undefined);
+    h.settle(HOLD_S);
+    assert.equal(h.progress('walk'), 1);
+    // The other has a stranger in it and nobody of the plateau's: nothing of that is told.
+    assert.equal(row().text, 'Every bell.');
+    assert.equal(row().endsAtTick, undefined);
+    place(h.eidOf('quiet'), ROW_B.x - 60, ROW_B.y);
+    assert.equal(row().text, "Every bell, and they're on it.");
+    place(h.eidOf('loud'), ROW_B.x, ROW_B.y + 90);
+    assert.equal(row().text, 'Every bell, and one of ours.', 'their own noise first');
+    place(h.eidOf('loud'), OFF_ROW.x, OFF_ROW.y);
+    place(foreign!, FAR.x, FAR.y);
+    assert.equal(row().text, 'Every bell.');
+    assert.ok(row().endsAtTick !== undefined, 'and it turns');
+  });
+
+  it('reads a walk that closed and was not read as closed (#2596)', () => {
+    const { Partial } = MissionOutcome;
+    const unread = {
+      ...WALK_MISSION,
+      runsItsLength: true as const,
+      regions: [{ id: 'edge', x: 250, y: 250, widthM: 250, heightM: 250, note: '' }],
+      objectives: [
+        ...WALK_MISSION.objectives,
+        {
+          id: 'count',
+          text: 'The count goes to the edge.',
+          after: 'walk',
+          initial: ObjectiveStatus.Pending,
+          terminal: true as const,
+          predicate: { kind: 'extract' as const, role: 'guns', region: 'edge', count: 1 },
+        },
+        {
+          id: 'home',
+          text: 'Home is behind you.',
+          initial: ObjectiveStatus.Pending,
+          terminal: true as const,
+          predicate: { kind: 'endure' as const, ticks: 1 },
+        },
+      ],
+      beats: [{ atTick: 9 * SIM.TICK_HZ, kind: 'resolve' as const, note: '' }],
+      epilogueOnceMet: { objectiveId: 'walk', epilogue: { [Partial]: 'It came back, unread.' } },
+    };
+    for (const [turned, reading] of [
+      [1, "We're still turning it."],
+      [2, 'It came back, unread.'],
+    ] as const) {
+      const h = harness(unread);
+      h.settle(HOLD_S + 1);
+      if (turned === 2) {
+        [Position.x[h.eidOf('quiet')], Position.y[h.eidOf('quiet')]] = [ROW_B.x, ROW_B.y];
+      }
+      h.settle(8);
+      assert.equal(h.match.missionOver?.outcome, Partial);
+      assert.equal(h.progress('walk'), turned);
+      assert.ok(h.match.missionOver.epilogue.startsWith(reading), h.match.missionOver.epilogue);
+    }
   });
 
   it('reads no count before there is one (#2596)', () => {
@@ -1005,8 +1081,10 @@ describe('the tide, played on its own words (#2596)', () => {
     // is one, and the Corvettes onto whoever stands on the Holdfast. Three plays without these
     // words were lost at 14:32, and so was one that had turned every row.
     const sent = new Map<number, string>();
+    const told = new Set<string>();
     const { said, over } = played(({ match, own, view, row, send, hulls }) => {
       const walk = row('walk');
+      told.add(walk.text);
       if (/^They're on the row/.test(walk.text) && view.ability?.available) {
         match.commanderAbility(PLAYER);
       }
@@ -1046,6 +1124,8 @@ describe('the tide, played on its own words (#2596)', () => {
     assert.equal(over.outcome, MissionOutcome.Complete, over.epilogue);
     assert.match(over.epilogue, /The count was read at the edge/);
     assert.match(over.epilogue, /we had to fire to arrange that/);
+    const { rungTaken } = SEEDING_CONVOCATION.objectives[0]!.stands!;
+    assert.ok(told.has(rungTaken.text), 'one waited beside a stranger, and was told so');
     // The bell was rung and the walk had closed, so nobody offers the one or asks for the other.
     assert.ok(said.some((text) => /^I'm not going to argue/.test(text)));
     for (const late of [
@@ -1114,6 +1194,9 @@ describe('the tide, played on its own words (#2596)', () => {
     const sunk = played(({ match }) => {
       if (match.world.tick > 8 * 60 * SIM.TICK_HZ) sink(match, CONCERN, UnitKind.Cruiser);
     });
+    // Home was kept, and nobody fired: a card that said somebody had was read over it.
+    assert.equal(sunk.over?.outcome, MissionOutcome.Partial);
+    assert.match(sunk.over.epilogue, /we did not have to shoot anybody to arrange that/);
     for (const line of HEAVY) assert.ok(!sunk.said.some((text) => line.test(text)), `${line}`);
     for (const line of [/Ring it or don't/, /^There's a bell for all of this/]) {
       assert.ok(
@@ -1121,5 +1204,47 @@ describe('the tide, played on its own words (#2596)', () => {
         `unrung, and not offered: ${line}`
       );
     }
+  });
+
+  it('says nothing over hulls that were fired on, or are gone (#2596)', () => {
+    const LANE = /^Three on the lane/;
+    const NOTICE = /Nothing will be fired upon/;
+    const ROWS = /^They've been on our rows for eleven minutes/;
+    const BELL = /^There's a bell for all of this/;
+    const idle = played(() => {}, 4 * 60 * SIM.TICK_HZ);
+    for (const line of [LANE, NOTICE]) {
+      assert.ok(
+        idle.said.some((text) => line.test(text)),
+        `the control: ${line}`
+      );
+    }
+    const { said } = played(
+      ({ match }) => {
+        for (const eid of movers(match.world)) {
+          if (Owner.slot[eid] === CONCERN) wakeSpared(match.world, eid, PLAYER);
+        }
+        const all = [UnitKind.Cruiser, UnitKind.Corvette];
+        if (match.world.tick > 8 * 60 * SIM.TICK_HZ)
+          for (const kind of all) sink(match, CONCERN, kind);
+      },
+      16 * 60 * SIM.TICK_HZ
+    );
+    for (const line of [LANE, NOTICE, ROWS]) {
+      assert.ok(!said.some((text) => line.test(text)), `said anyway: ${line}`);
+    }
+    assert.ok(
+      said.some((text) => BELL.test(text)),
+      'and the walk still turns, so the bell is still offered'
+    );
+  });
+
+  it('asks for no scout once both are lost (#2596)', () => {
+    let row: MissionView['objectives'][number] | undefined;
+    played((at) => {
+      if (at.match.world.tick > SIM.TICK_HZ) sink(at.match, PLAYER, UnitKind.LightScout);
+      row = at.row('count');
+    }, 5 * SIM.TICK_HZ);
+    assert.equal(row?.status, ObjectiveStatus.Failed);
+    assert.match(row.gloss!, /^Both Light Scouts are lost/);
   });
 });

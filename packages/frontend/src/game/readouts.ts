@@ -228,10 +228,12 @@ export function bandDetail(label: string, worldGain: number): string {
  * The same readout while a hull holds a mission's sounding (docs/ui-ux.md §5, "A held
  * tone"): the tone is in the plant's place, so the words say the tone.
  */
-export function toneDetail(leftS: number, worldGain: number): string {
+export function toneDetail(leftS: number, worldGain: number, doing?: string): string {
+  const [holding, it] =
+    doing === undefined ? ['holding a tone', 'the tone breaks'] : [doing, 'it breaks off'];
   return (
-    `a hull of yours is holding a tone: ${leftS} s to go` +
-    ' · if it turns away, leaves, runs silent or cuts its drive, the tone breaks' +
+    `a hull of yours is ${holding}: ${leftS} s to go` +
+    ` · if it turns away, leaves, runs silent or cuts its drive, ${it}` +
     ' and starts again from 0 s' +
     (worldGain < 1 ? ' · masking: you are drowning out the water you are listening to' : '')
   );

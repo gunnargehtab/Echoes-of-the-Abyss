@@ -773,7 +773,7 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
       atTick: T(0, 30),
       kind: 'say',
       speaker: 'Bloomwright Sefa Anholt',
-      text: "That's the day. It's theirs, and the next one's somebody else's, and we're planting on this one. We'd like you to notice we said *planting*.",
+      text: "That's the day. It's theirs, and the next one's somebody else's, and we're planting on this one. We'd like you to notice we said \"planting\".",
       note: '',
     },
 
@@ -868,7 +868,7 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
       atTick: T(5, 30),
       kind: 'say',
       speaker: 'The charting pair, for the plateaus',
-      text: "We're here too — we thought you'd rather hear it from us than from your instruments. We're reading the rim for what could live on it. You're reading it for what can be taken out of it. The rim doesn't mind either of us yet. We'd ask you to notice the *yet*.",
+      text: "We're here too — we thought you'd rather hear it from us than from your instruments. We're reading the rim for what could live on it. You're reading it for what can be taken out of it. The rim doesn't mind either of us yet. We'd ask you to notice the \"yet\".",
       note: "The ending's largest single debt to the mix: a player reading a log will take this for the concern's (§13)",
     },
 

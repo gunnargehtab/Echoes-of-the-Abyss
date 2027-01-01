@@ -1279,9 +1279,9 @@ describe('the beats, as §9 schedules them', () => {
     // being heard can say.
     const script: [string, RegExp][] = [
       ['The charting pair, on the terraces', /which is the bed working/],
-      ['Bloomwright Sefa Anholt', /We'd like you to notice we said \*planting\*/],
+      ['Bloomwright Sefa Anholt', /We'd like you to notice we said "planting"/],
       ['The charting pair, on the descent', /They've never once come any other way/],
-      ['The charting pair, for the plateaus', /We'd ask you to notice the \*yet\*/],
+      ['The charting pair, for the plateaus', /We'd ask you to notice the "yet"/],
       ['Watch-Speaker, for those below', /against a debt that is not stated/],
       ['Voice of the reconnaissance, for the Order', /discourteous to the crystal/],
       ['The charting pair, as the quiet window opens', /Those below had one for the bed/],

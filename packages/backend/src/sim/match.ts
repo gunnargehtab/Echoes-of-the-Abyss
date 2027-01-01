@@ -582,12 +582,13 @@ export class Match {
     // hull is no more claimable than it is seated.
     if (fielded !== undefined) {
       this.echo.seatOrderOfBattle(
-        fielded.parties.flatMap((party) =>
+        fielded.parties.flatMap((party, index) =>
           party.units.map((unit) => ({
             slot: party.slot,
             faction: party.faction,
             kind: unit.kind,
             depthM: unit.depthM,
+            ...(party.spared === true ? { truce: index } : {}),
           }))
         )
       );

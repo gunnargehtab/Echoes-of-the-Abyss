@@ -475,6 +475,13 @@ export interface SimWorld extends IWorld {
    * dropped with the entity like it.
    */
   movedEnds: Map<number, MovedEnd>;
+  /**
+   * The parties a mission spares that nobody has fired on yet, by their place in it
+   * (`systems/spared.ts`). Every hull of one carries `Spared`, and this outlives the last of them: a
+   * truce nobody broke is still one when the hulls are gone. Empty in a skirmish. Not hashed, as
+   * the tag is not.
+   */
+  truces: Set<number>;
   /** One search's worth of scratch, sized to the terrain grid once. */
   pathfinder: Pathfinder;
   /** The way round buildings for a hull one holds (sim/detour.ts). Scratch, like the pathfinder. */
@@ -683,6 +690,7 @@ export function createSimWorld(
   world.orderQueues = new Map();
   world.paths = new Map();
   world.movedEnds = new Map();
+  world.truces = new Set();
   world.pathfinder = new Pathfinder(terrain.cols, terrain.rows);
   world.detour = new Detour();
   world.selfEvents = [];

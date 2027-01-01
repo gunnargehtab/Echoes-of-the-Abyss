@@ -59,8 +59,8 @@
  *   first three are the rows' own `text` and are authored below. The fourth
  *   ("The escort is at eight...") and the fifth ("One of two entered...") are
  *   live *state* readings, and the only two alternates an objective carries are
- *   `debtText`, which `view.ts` shows while `state.debtS > 0`, and `stallText`,
- *   which it shows while a walk is stalled. This mission runs no silence ledger
+ *   `debtText`, which `view.ts` shows while `state.debtS > 0`, and `stands`,
+ *   which it shows while a walk stands any way but waiting. This mission runs no silence ledger
  *   (`arrayTag` is unset, §9) and no walk, so both fields would be authored
  *   text that could never be shown. They are dropped rather than smuggled into
  *   a mechanism that is not here — which is the call §13's own row now records

@@ -225,8 +225,12 @@ arrive at 600 m — is vouched true, as a solved contact is. That rule is a skir
 seats its parties from an authored order of battle, so there a phantom claims one of its seats
 instead: the navy, the hull and the authored depth of a hull another side's party seats, read
 from the mission file and never from the map, so it tells nothing the file does not and goes on
-claiming a seat whose hull is gone. Where the water at its point could not hold that depth — above the
-Lid or a roof, or below the seabed — it is drawn again (#1319). Health and the bow are vouched the same way. A phantom claims full health, as most hulls
+claiming a seat whose hull is gone. A seat of a party whose mission spares it
+([systems-combat.md](systems-combat.md) §4) carries the mark that says the player's guns hold on it,
+as every true return of that party does, until somebody fires on the party: by the party and not by
+its hulls, so the mark neither sorts a lie nor says that one of them is gone (#2596). Where the water
+at its point could not hold that depth — above the Lid or a roof, or below the seabed — it is drawn
+again (#1319). Health and the bow are vouched the same way. A phantom claims full health, as most hulls
 on the map have it, so a hurt return is a hull. It claims its kind's own maximum, and so does a
 plated hull's true return (§4). It claims no rank, so a ranked return is a hull as a hurt one is
 (§4); and it all but never draws a bow of exactly zero,

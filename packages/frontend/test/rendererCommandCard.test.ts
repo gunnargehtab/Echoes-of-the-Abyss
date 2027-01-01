@@ -34,6 +34,7 @@ import {
   type MissionAbility,
   type MovementHold,
   type ObjectiveView,
+  type MissionMarker,
   type OwnUnit,
   SIM,
   type MissionView,
@@ -1633,7 +1634,7 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
       radiusM: 400,
       taker: { unitId, depthM: 2600 },
     });
-    const say = (patch: Partial<OwnUnit>, markers: ReturnType<typeof face>[]) => {
+    const say = (patch: Partial<OwnUnit>, markers: MissionMarker[]) => {
       Object.assign(hull, open, { sounding: undefined, depthOrder: undefined }, patch);
       world.chart.applySnapshot(snapshot);
       world.chart.setMissionMarkers({
@@ -1719,6 +1720,31 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
       );
       assert.match(held.card, /^TONE — 12 s to go/);
       assert.match(say({}, []).hint, /^1 selected/, 'and with none left it is any other hull');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('puts the work and both clocks on the card of a hull it is costing (#2600)', async () => {
+    // docs/ui-ux.md §12.5. Deep Furrow sows on rock a tender lasts 75 s on, for 60 s. The card said
+    // *rise or lose the hull* over an order to stay, and neither number.
+    const { world, hull, face, say } = await reader();
+    try {
+      const furrow = { ...face(1, hull.x + 140), name: 'The second furrow' };
+      const here = [{ ...furrow, taker: { unitId: hull.id, doing: 'sowing' } }];
+      const rock = { depth: 2170, pressureRating: 2, hp: 224 };
+      const sounding = { heldS: 15, ofS: 60, sig: 45, doing: 'sowing' };
+      const sowing = say({ ...rock, sounding }, here);
+      assert.equal(sowing.card, 'SOWING — 45 s to go · hull for 56 s');
+      assert.match(sowing.hint, /^West reader sowing {2}· {2}45 s to go {2}· {2}Turning away/);
+      const quiet = say({ ...rock, silentRunning: true }, here);
+      assert.equal(quiet.card, 'NOT SOWING — Silent Running stops it · hull for 56 s');
+      assert.match(quiet.hint, /at The second furrow {2}· {2}Not sowing in Silent Running: switch/);
+      assert.equal(say(rock, []).card, 'CRUSHING — rise or lose the hull', 'and for no reason');
+      assert.match(
+        say({}, [{ ...here[0]!, x: hull.x + 900 }]).hint,
+        /RMB inside the ring of The second furrow to start sowing/
+      );
     } finally {
       world.teardown();
     }
@@ -1861,7 +1887,7 @@ describe('a right click that opens fire on a party that has held its own (#2596)
     }
   }
   const OPENS =
-    /^RMB opens fire: every hull of theirs then fires back {2}\u00b7 {2}your guns hold until you do {2}\u00b7 {2}1 selected/;
+    /^RMB opens fire and ends the truce with all of theirs {2}\u00b7 {2}your guns hold until you do {2}\u00b7 {2}1 selected/;
 
   it('is said over the hull, before the press', async () => {
     const line = await over({ gunsHold: true }, UnitKind.Corvette);

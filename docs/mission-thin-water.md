@@ -545,7 +545,7 @@ housings are authored emitters with staggered end-ticks (§7, §13).
 **The Kell Shoulder is a mission map and is not in the public catalogue.** One seat, not
 balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
-**Named on the chart** (#1617). *The Holdfast Gate*, *The corridor* and *The south road* are with their markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The crossing's line
+**Named on the chart** (#1617). *The Holdfast Gate*, *The corridor* and *The south road* are printed with their markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The crossing's line
 says the road home crosses the corridor there, so its name is the corridor it crosses. The crossing's
 row counts at the gate, so the gate is its own marker and the corridor the place on its way.
 Until #1971 the row sent the camera to the corridor, the one ring a hull is never counted in. The

@@ -50,7 +50,7 @@ writing Room or Schema code. Translate two things. Its first step reads the vers
 `'@colyseus/core'`.
 
 Mission literals are player text. Every objective authors a `gloss` copied from its document's
-§12 table, an alternate reading authors its own (`debtGloss`, `stallGloss`, a state's `gloss`),
+§12 table, an alternate reading authors its own (`debtGloss`, a walk's `stands`, a state's `gloss`),
 and `missions.test.ts` ("the words a player reads") refuses an unglossed row, Markdown, a doc
 reference or a template hole in anything the player sees (#1883).
 
