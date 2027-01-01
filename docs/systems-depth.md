@@ -244,9 +244,10 @@ round by itself keeps its course. Where no way is found in some five seconds the
 there, and in a gap that no hull fits it ends at once
 ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)): but not before a
 climb or a dive under way is done, since there can be a way at the depth it ends at. An order
-that lies in a footprint ends at its edge: at the nearest to its point that has water for the
-hull at the depth it is to lie at there, and where it was told a depth, over ground that deep if
-there is any ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
+that lies in a footprint ends at its edge
+([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)): at the nearest to
+its point where the hull lies as deep as it would at that, over the same ground where it follows
+the floor, or at the depth it was told; or with none such, at the nearest that has water for it.
 
 **No move goes on for good**
 ([#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547)). Once anything has

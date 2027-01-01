@@ -170,12 +170,11 @@ export class Detour {
       this.reach(terrain, [...works, ...hulls], hull, FREE);
       goal = this.beside(hull);
       const nearM = goal === null ? Infinity : Math.hypot(goal[0] - px, goal[1] - py);
-      const suits = hull.mayEnd!(px, py);
-      if (suits && nearM < MOVEMENT.DETOUR_FARTHER_M) return 'there';
+      if (nearM < MOVEMENT.DETOUR_FARTHER_M && hull.mayEnd!(px, py)) return 'there';
       // Shut in where its own fleet lies packed, it is as near as it gets: let through, the last of
       // one pushed the first off their place (#2547).
       const offM = Math.hypot(hull.route.at(-2)! - px, hull.route.at(-1)! - py);
-      if (goal === null && offM <= hull.packedM) return suits ? 'there' : 'none';
+      if (goal === null && offM <= hull.packedM) return 'none';
     }
     let inWay: Footprints = [...works, ...hulls];
     if (goal === null) {
@@ -396,11 +395,16 @@ export class Detour {
     }
     const packed = (hull.packedM / this.fineM) * STRAIGHT;
     const farthest = nearest <= packed ? packed : nearest + AS_NEAR;
+    // By way of each to the place. What it can set out for at once has no cost (`startsAt`), so that
+    // is as far as it lies off: sent to the nearest to the place, it went half round who lies there.
+    const perCost = this.fineM / STRAIGHT;
     let best = -1;
+    let leastM = Infinity;
     for (let cell = 0; cell < open.length; cell++) {
       if (cost[cell]! < 0 || away[cell]! > farthest || !suits(cell)) continue;
-      const closer = best === -1 ? -1 : cost[cell]! - cost[best]! || away[cell]! - away[best]!;
-      if (closer < 0) best = cell;
+      const offM = Math.hypot(this.xOf(cell) - hull.x, this.yOf(cell) - hull.y);
+      const byM = Math.max(offM, cost[cell]! * perCost) + away[cell]! * perCost;
+      if (byM < leastM) [best, leastM] = [cell, byM];
     }
     return best === -1 ? null : [this.xOf(best), this.yOf(best)];
   }

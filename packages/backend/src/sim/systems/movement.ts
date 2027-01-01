@@ -524,8 +524,10 @@ function goRoundWorks(
   // One that comes on as the others make room is not held by them.
   if (!held) plan.noWay = 0;
   else if (settled) plan.noWay++;
-  plan.leans = way === 'through';
-  plan.clears = plan.leans && (clears || !hits(hulls, plan.targetX, plan.targetY));
+  if (way === 'through') {
+    plan.leans = true;
+    plan.clears = clears || !hits(hulls, plan.targetX, plan.targetY);
+  }
   // Those under way may yet sail on.
   const tries = moving.length > 0 ? MOVEMENT.WAIT_TRIES : MOVEMENT.NO_WAY_TRIES;
   if (plan.noWay >= tries || (wedged && settled && way === 'none')) plan.ends = ends;

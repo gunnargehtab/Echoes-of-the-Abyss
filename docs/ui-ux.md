@@ -843,10 +843,11 @@ point the hull cannot reach, and a move or an attack-move there is taken to the 
 edge nearest the point, where it ends. A hull coming straight through the centre is taken 0.1
 rad (17 m for a Light Scout at a Refinery) to one side of the point, so it has a side to go
 round. The depth order still runs from the edge, and a leg queued behind the move begins. Where
-the edge nearest the point is off the map or in rock, the hull is sent to the nearest that is in
-water (#2547). Two footprints closer than a hull is wide close the water between them (#1361): a
-hull pressed into the notch where both hold it out has no side to go round, so its move ends
-there, short of the point, and the next leg begins.
+the edge nearest the point lies over other ground than that, the hull is sent to the nearest over
+the same, and with none to the nearest in water: never off the map or into rock (#2547). Two
+footprints closer than a hull is wide close the water between them (#1361): a hull pressed into
+the notch where both hold it out has no side to go round, so its move ends there, short of the
+point, and the next leg begins.
 
 The right button acts on **release**, not on press, and so does a left click that an armed
 attack-move or a pending build is waiting for, so that a press can still become the left +

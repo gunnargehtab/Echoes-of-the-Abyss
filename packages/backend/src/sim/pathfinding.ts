@@ -206,7 +206,7 @@ export interface PathPlan {
 export interface MetWork {
   x: number;
   y: number;
-  depthM: number;
+  standsM: number;
   radiusM: number;
   heightM: number;
 }
