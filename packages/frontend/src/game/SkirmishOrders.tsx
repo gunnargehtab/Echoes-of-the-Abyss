@@ -11,7 +11,8 @@
  * status word never moves and it has no marker, because nothing about any
  * other Bastion — where it is, whether it still stands — reaches this client,
  * and a row that went `met` or flew the camera somewhere would be claiming
- * that it had. The one number it reads is the roster, which is public.
+ * that it had. The one number it reads is how many commanders the match was
+ * played between (`seatsPlayed`), off the roster, which is public.
  *
  * A second row is about the harvester (#1589). Solo game is a door a player
  * can reach having been taught nothing of harvesting, since the prologue has
@@ -21,7 +22,7 @@
  * DOM for the panel's reasons: selectable, and reachable by a screen reader.
  */
 
-import type { OwnUnit } from '@echoes/shared';
+import { MatchPhase, type OwnUnit } from '@echoes/shared';
 import { GlassBacking } from './GlassBacking.tsx';
 import { statusIcon } from './statusIcon.tsx';
 
@@ -82,8 +83,33 @@ export function sameHarvestRow(a: HarvestRow, b: HarvestRow): boolean {
   return a.kind === 'opening' || a.count === (b as { count: number }).count;
 }
 
+/**
+ * The commanders the win row counts, from each lobby view in turn: `held` is
+ * what the view before it gave.
+ *
+ * The live roster is the count only while the match goes on. A seat empties
+ * when its commander leaves, so after a result the roster says who is still in
+ * the room, and a match of two read as one that never had an enemy (#2518). So
+ * a result holds the count. The last rival to walk out empties their seat
+ * before the room tells of the result they decided, so a count that has been
+ * two or more never falls under two in play either.
+ *
+ * A skirmish ends only if it seated two or more (`Match.resolveVictory`), so
+ * two is the least a result can mean, to a page that came back too late to see
+ * who was here. A match that starts is counted afresh, or a rematch played
+ * alone would be promised the enemy of the one before.
+ */
+export function seatsPlayed(
+  held: number,
+  view: { phase: MatchPhase; seats: number; starting: boolean }
+): number {
+  if (view.phase === MatchPhase.Ended) return Math.max(held, view.seats, 2);
+  if (view.phase !== MatchPhase.Playing) return held;
+  return view.starting || view.seats >= 2 ? view.seats : held;
+}
+
 export interface SkirmishOrdersProps {
-  /** Commanders seated in the match, AI seats included. */
+  /** Commanders the match is played between, AI seats included: `seatsPlayed`. */
   seated: number;
   /** The harvester row: `harvestRow`. */
   harvest?: HarvestRow;
