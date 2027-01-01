@@ -73,6 +73,7 @@ import {
   type MissionDefinition,
 } from '../src/sim/missions/index.ts';
 import { Match } from '../src/sim/match.ts';
+import { objectiveViews, type MissionState } from '../src/sim/missions/view.ts';
 import { Health, Owner, Position, SilentRunning, Unit } from '../src/sim/components.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { createSimWorld } from '../src/sim/world.ts';
@@ -1308,6 +1309,8 @@ describe('the beats, as docs/mission-shallow.md §9 tables them', () => {
     assert.deepEqual(said, [
       [0, 'Undermarshal Setha Korrin'],
       [20, 'The stalls'],
+      // §8: the corridor's posted walk, which the rows then name by the hour.
+      [40, 'The stalls'],
       [60, 'Mara Tessen, 4th Trench Cohort'],
       [180, 'The stalls'],
       [360, 'The stalls'],
@@ -1555,6 +1558,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       hush,
       settle,
       lines,
+      snapshot: () => own!,
       subs: () => of(UnitKind.AbyssalSubmersible),
       row: (id: string) => match.missionView!.objectives.find((o) => o.id === id)!,
       rings: () => match.missionView!.markers.map(({ id }) => id),
@@ -1589,7 +1593,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
   const home = (d: Day, turn: number, out: number): void => {
     assert.match(
       gloss(d, 'the-ears'),
-      /^Bring the Submersibles (down to|home by) the western slope/
+      /^Bring the Submersibles (down now to|home by) the western slope/
     );
     d.send(d.subs(), inRing('west-slope', turn, out));
     still(d);
@@ -1603,6 +1607,242 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
   const whole = (d: Day): boolean =>
     d.of().length === 11 &&
     d.of().every(({ hp, maxHp }) => Math.round(hp) === Math.round(maxHp * 0.85));
+
+  it('reads by place, hour, what is heard and when it was asked, over the whole table', () => {
+    // §8, §12, one cell at a time and every one of them: the view is a function of the mission, its
+    // state and the player's own hulls, so a cell is a state and no day has to be played to it.
+    const LINES: Record<string, RegExp> = {
+      // the transcript
+      S: /^Send only the 2 Submersibles to the western slope/,
+      U: /go silent and send the Submersibles up to the rock/,
+      P: /^Send one Submersible, silent, .* and are out by T\+05:00\.$/,
+      p: /^Send one Submersible, silent, .* before T\+16:00\.$/,
+      H: /^Hold one Submersible silent .* come to both at T\+05:00\.$/,
+      h: /^Hold one Submersible silent .* the sounds stop at T\+16:00\.$/,
+      G: /^Until T\+09:15 keep the Submersibles on the rock/,
+      g: /^Until T\+13:15 keep the Submersibles on the rock/,
+      C: /^Corridor guns cover the strip until the sounds stop at T\+16:00/,
+      L: /^The sounds stop at T\+16:00: a Submersible not on its way/,
+      B: /^Bring the Submersibles back to the strip's east end, silent: every other way/,
+      N: /^No Submersible is left to hear the rest/,
+      // the ears
+      '-': /^Hear 5 of the 10 plateau sounds|^Have 2 of your 3 listeners|^Hear 8 of the 10/,
+      e: /^Bring the Submersibles down now to the western slope/,
+      w: /^Bring the Submersibles home by the western slope/,
+      c: /^Bring the Submersibles back to the strip's east end before the Kell Slope/,
+      a: /^Take the Submersibles on from the western slope/,
+      n: /^Send 2 of your 3 listeners/,
+      x: /^It is too late to go by the western slope/,
+      // the whole
+      r: /^For the Holdfast's, hold a Submersible on the rock, silent, to T\+09:15\.$/,
+      2: /^For the Holdfast's, send a Submersible up to the rock first\.$/,
+      3: /^For the Holdfast's, send a Submersible to the east end first\.$/,
+      4: /^For the Holdfast's, hold a Submersible, silent, in the closure's ring\.$/,
+    };
+    const seat: Point = { x: 3400, y: 2350 };
+    const halfWay: Point = { x: 2600, y: 2600 };
+    const [slope, rock, strip, north] = ['west-slope', 'rock', 'east-end', 'closure'].map((id) =>
+      inRing(id)
+    ) as [Point, Point, Point, Point];
+    const PLACES: Record<string, readonly Point[]> = {
+      seat: [seat, seat],
+      'half way': [halfWay, halfWay],
+      'one behind': [slope, seat],
+      slope: [slope, slope],
+      rock: [rock, rock],
+      strip: [strip, strip],
+      closure: [north, north],
+      'one in each': [north, strip],
+      'nobody left': [],
+    };
+    const HOURS = [
+      T(2),
+      T(4, 30),
+      T(9, 20),
+      T(10, 5),
+      T(12, 20),
+      T(13, 5),
+      T(13, 20),
+      T(14, 40),
+      T(15, 30),
+      T(16, 5),
+      T(17, 30),
+    ];
+    type Row = 'the-transcript' | 'the-ears' | 'the-whole';
+    type Table = { row: Row; heard: number; asked?: number; cells: Record<string, string> };
+    // Hours across, as above; a dot is an hour before the asking the table is about.
+    const TABLES: Table[] = [
+      {
+        row: 'the-transcript',
+        heard: 0,
+        cells: {
+          seat: 'SSSSSLLLLLL',
+          'half way': 'SSSSSLLLLLL',
+          'one behind': 'SGSSSUULLLL',
+          slope: 'UGUUUUULLLL',
+          rock: 'PGppppppLLL',
+          strip: 'HGhhhhhhhhh',
+          closure: 'BB---BBBBBB',
+          'one in each': 'BB---BBBBBB',
+          'nobody left': 'NNNNNNNNNNN',
+        },
+      },
+      {
+        row: 'the-transcript',
+        heard: 4,
+        asked: T(1, 50),
+        cells: {
+          seat: 'SSSSSLLLLLL',
+          slope: 'GGUUUUULLLL',
+          rock: 'GGppppppLLL',
+          strip: 'GGhhhhhhhhh',
+        },
+      },
+      {
+        row: 'the-transcript',
+        heard: 4,
+        asked: T(10),
+        cells: {
+          seat: '...SSLLLLLL',
+          slope: '...gggULLLL',
+          rock: '...gggppLLL',
+          strip: '...ggghhhhh',
+        },
+      },
+      {
+        row: 'the-transcript',
+        heard: 4,
+        asked: T(13, 10),
+        cells: {
+          seat: '......CCCCC',
+          slope: '......CCCCC',
+          rock: '......CCCCC',
+          strip: '......CCCCC',
+          closure: '......BBBBB',
+        },
+      },
+      {
+        row: 'the-ears',
+        heard: 0,
+        cells: {
+          seat: '---------nn',
+          slope: '---------aa',
+          rock: '---------nn',
+          strip: '---------wx',
+          closure: '---------cc',
+        },
+      },
+      {
+        row: 'the-ears',
+        heard: 5,
+        cells: {
+          seat: '---------nn',
+          slope: 'aaaaaaaaaaa',
+          rock: '---------nn',
+          strip: 'eewwwwwwwwx',
+          closure: 'cc---cccccc',
+          'one in each': 'cc---cccccx',
+        },
+      },
+      {
+        row: 'the-ears',
+        heard: 8,
+        cells: { closure: 'ccccccccccc', 'one in each': 'ccccccccccx', strip: 'eewwwwwwwwx' },
+      },
+      {
+        row: 'the-whole',
+        heard: 0,
+        cells: {
+          seat: '-----------',
+          slope: '--22-------',
+          rock: '--33-------',
+          strip: '--44-------',
+          closure: '--444------',
+        },
+      },
+      {
+        row: 'the-whole',
+        heard: 5,
+        cells: {
+          seat: '-----------',
+          slope: '--22-------',
+          rock: 'rr33-------',
+          strip: 'rr44-------',
+          closure: '--444------',
+          'one in each': 'rr444------',
+        },
+      },
+      {
+        row: 'the-whole',
+        heard: 5,
+        asked: T(1, 50),
+        cells: { slope: '--22-------', rock: '--33-------', strip: '--44-------' },
+      },
+      {
+        row: 'the-whole',
+        heard: 5,
+        asked: T(10),
+        cells: {
+          slope: '...--------',
+          rock: '...--------',
+          strip: '...--------',
+          closure: '...--------',
+        },
+      },
+    ];
+
+    const d = day();
+    const own = d.snapshot();
+    const [west, east] = d.subs();
+    const cruiser = d.of(UnitKind.Cruiser)[0]!;
+    const cohort = d.of(UnitKind.Chorister);
+    const classified = ResolutionTier.Classification;
+    const cell = (at: readonly Point[], tick: number, { heard, asked, row }: Table): string => {
+      const subs = [west!, east!].slice(0, at.length).map((sub, i) => ({ ...sub, ...at[i]! }));
+      const exposed = new Array<number>(ResolutionTier.Track + 1).fill(0);
+      if (asked !== undefined) exposed[classified] = 90 * SIM.TICK_HZ;
+      const state = {
+        statuses: new Map(ATTENDING_SHALLOW.objectives.map(({ id, initial }) => [id, initial])),
+        startedAt: new Map(),
+        roleIds: new Map([
+          ['ears', new Set([west!.id, east!.id, cruiser.id])],
+          ['cohort', new Set(cohort.map(({ id }) => id))],
+        ]),
+        loadedIds: new Set(),
+        loadedByLift: new Map(),
+        attended: heard,
+        firedGroups: new Map(asked === undefined ? [] : [['third', asked]]),
+        sounded: 0,
+        exposedByTier: exposed,
+        hullsByTier: exposed,
+        paired: new Set(),
+        held: [],
+        sunk: new Set(at.length === 0 ? ['submersible-west', 'submersible-east'] : []),
+        debtS: 0,
+      } as unknown as MissionState;
+      const force = { ...own, tick, units: [...subs, cruiser, ...cohort] };
+      const view = objectiveViews(ATTENDING_SHALLOW, state, force as never);
+      return view.find(({ id }) => id === row)!.gloss!;
+    };
+    let read = 0;
+    for (const table of TABLES) {
+      for (const [place, cells] of Object.entries(table.cells)) {
+        assert.equal(cells.length, HOURS.length, `${table.row}, ${place}`);
+        for (const [i, code] of [...cells].entries()) {
+          if (code === '.') continue;
+          const said = cell(PLACES[place]!, HOURS[i]!, table);
+          const when = `${place} at ${HOURS[i]! / SIM.TICK_HZ}s, ${table.heard} heard`;
+          assert.match(
+            said,
+            LINES[code]!,
+            `${table.row}, ${when}, asked ${table.asked}: not ${code}`
+          );
+          read++;
+        }
+      }
+    }
+    assert.ok(read > 450, `${read} cells`);
+  });
 
   it('holds five from any place in the two rings, outside every gun and clear of the closure', () => {
     // §7, §11: the first row at the west end, the second to the fifth at the east end.
@@ -1662,9 +1902,10 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       const d = day();
       d.until(T(0, 10));
       toTheRock(d, turn, out);
-      split(d, turn + 3, out);
       // One order to them at a time: nothing says to come home while there is something to hear.
-      if (!heard(d)) assert.match(gloss(d, 'the-ears'), /^Have 2 of your 3 listeners/);
+      assert.ok(!heard(d), 'the premise');
+      assert.match(gloss(d, 'the-ears'), /^Have 2 of your 3 listeners/);
+      split(d, turn + 3, out);
       d.until(T(4), () => heard(d));
       assert.ok(heard(d), `${d.row('the-transcript').progress?.done} of 5, by ${turn}, ${out}`);
       home(d, turn + 4, out);
@@ -1727,7 +1968,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     d.until(T(4), () => heard(d));
     home(d, 1, 0.5);
     d.until(T(15, 59));
-    assert.match(gloss(d, 'the-slope'), /until T\+16:00 they are safe, silent, where they began/);
+    assert.match(gloss(d, 'the-slope'), /leave them silent where they began until T\+16:00\.$/);
     assert.ok(whole(d), 'and they were');
     d.until(T(16, 2));
     assert.match(gloss(d, 'the-slope'), /^Send the Choristers to the Kell Slope now/);
@@ -1790,8 +2031,6 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       assert.match(gloss(d, 'the-whole'), /hold a Submersible, silent, in the closure's ring/);
       d.send(d.subs(), inRing('closure', turn, 0.9));
       still(d);
-      if (!heard(d, 'the-whole'))
-        assert.match(gloss(d, 'the-whole'), /^Hold a Submersible, silent, in the closure's ring/);
       d.hush(d.subs());
       d.until(T(12), () => heard(d, 'the-whole'));
       assert.ok(heard(d, 'the-whole'), `by ${turn}`);
@@ -1833,41 +2072,141 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     }
   });
 
-  it('says when there is no time left to walk there, from the seat, the slope and the rock', () => {
-    // §8: each hour is 16:00 less the way from there, silent, by a player who reads for a while.
-    const late = /^It is too late to reach the strip/;
+  it('says that it is too late at the last moment that is not, and calls back nobody on the way', () => {
+    // §8: set out from each place at its hour, by a player who reads for a while, five are heard.
+    const late =
+      /^The sounds stop at T\+16:00: a Submersible not on its way to the strip by now hears/;
+    const wait = (d: Day): void => d.until(d.match.world.tick + T(0, 10));
+    const legs = ['west-slope', 'rock'] as const;
+    for (const [from, hour] of [
+      ['seat', T(13)],
+      ['west-slope', T(14, 15)],
+      ['rock', T(15, 25)],
+    ] as const) {
+      const d = day();
+      d.until(T(9, 20));
+      const way = from === 'seat' ? [] : legs.slice(0, legs.indexOf(from) + 1);
+      for (const place of way) {
+        d.send(d.subs(), inRing(place));
+        still(d);
+        d.hush(d.subs());
+      }
+      d.until(hour - SIM.TICK_HZ);
+      assert.doesNotMatch(gloss(d, 'the-transcript'), late, `${from}, a second before`);
+      d.until(hour + SIM.TICK_HZ);
+      assert.match(gloss(d, 'the-transcript'), late, `${from}, a second after`);
+      assert.match(gloss(d, 'the-transcript'), /any on its way goes on\.$/);
+      assert.deepEqual(d.row('the-transcript').viaMarkerId, undefined);
+      // Set out now, and read each line for ten seconds: nobody is told to turn round.
+      for (const place of legs.slice(way.length)) {
+        d.send(d.subs(), inRing(place));
+        still(d);
+        wait(d);
+        d.hush(d.subs());
+        assert.match(
+          gloss(d, 'the-transcript'),
+          /up to the rock|^Send one Submersible|any on its way/
+        );
+      }
+      const [one, other] = d.subs();
+      d.send([one!], inRing('west-end'));
+      d.send([other!], inRing('east-end'));
+      d.until(T(16, 1), () => heard(d));
+      assert.ok(heard(d), `from the ${from}: ${d.row('the-transcript').progress?.done} of 5`);
+    }
     const seat = day();
-    seat.until(T(12, 14));
-    assert.match(gloss(seat, 'the-transcript'), /^Send only the 2 Submersibles/);
-    seat.until(T(12, 16));
-    assert.match(gloss(seat, 'the-transcript'), late);
-    assert.ok(!seat.rings().includes('west-slope'));
     seat.until(T(16, 1));
     assert.equal(seat.row('the-transcript').status, ObjectiveStatus.Failed);
     assert.equal(seat.row('the-slope').status, ObjectiveStatus.Pending, 'the nine can still do it');
+  });
 
-    const slope = day();
-    slope.until(T(12));
-    slope.send(slope.subs(), inRing('west-slope'));
-    slope.until(T(13, 44));
-    assert.match(gloss(slope, 'the-transcript'), /send the Submersibles up to the rock/);
-    slope.until(T(13, 46));
-    assert.match(gloss(slope, 'the-transcript'), late);
-
-    // And a pair that leaves the seat on its last second, and waits at every stop, is there in time.
+  it('brings one out of the closure by the strip, whoever else is where', () => {
+    // The line of the one in the strip sent both by the western slope, and the one still in the
+    // closure went round by the vents: a hull lost in twenty days of twenty.
+    const into = (d: Day): readonly [number, number] => {
+      d.until(T(0, 10));
+      toTheRock(d, 1, 0.5);
+      split(d, 1, 0.5);
+      d.until(T(4), () => heard(d));
+      d.send(d.subs(), inRing('rock'));
+      d.until(T(9, 20));
+      d.send(d.subs(), inRing('east-end', 2, 0.5));
+      d.until(T(10, 1));
+      const [inside, outside] = d.subs();
+      d.send([inside!], inRing('closure'));
+      d.settle(d.match.world.tick + T(0, 20), UnitKind.AbyssalSubmersible);
+      d.hush([inside!]);
+      return [inside!.id, outside!.id];
+    };
     const d = day();
-    d.until(T(12, 14));
-    d.send(d.subs(), inRing('west-slope'));
+    const [inside] = into(d);
+    // Until eight are heard it is there for the Holdfast's, and nothing calls it home.
+    if (!heard(d, 'the-whole')) assert.match(gloss(d, 'the-ears'), /^Have 2 of your 3 listeners/);
+    d.until(T(12), () => heard(d, 'the-whole'));
+    d.until(d.match.world.tick + SIM.TICK_HZ);
+    assert.match(
+      gloss(d, 'the-ears'),
+      /^Bring the Submersibles back to the strip's east end before/
+    );
+    assert.equal(d.row('the-ears').viaMarkerId, 'east-end');
+    d.send(
+      d.subs().filter(({ id }) => id === inside),
+      inRing('east-end', 4, 0.5)
+    );
     still(d);
-    d.until(d.match.world.tick + T(0, 15));
+    home(d, 2, 0.5);
+    d.until(T(14));
+    assert.ok(whole(d), 'both are home');
+
+    const control = day();
+    into(control);
+    control.until(T(12), () => heard(control, 'the-whole'));
+    control.send(control.subs(), inRing('west-slope'));
+    control.until(control.match.world.tick + T(1, 30));
+    assert.ok(!whole(control), 'the premise: by the western slope from there, one is fired on');
+  });
+
+  it('keeps the pair together on the way up, where one sent behind the other was sunk', () => {
+    const d = day();
+    d.until(T(0, 10));
+    const [ahead, behind] = d.subs();
+    d.send([ahead!], inRing('west-slope'));
+    d.until(T(0, 50));
+    d.send([behind!], inRing('west-slope', 1, 0.5));
+    const there = (id: number) => d.subs().find((sub) => sub.id === id)!.x < 1900;
+    d.until(T(2), () => there(ahead!.id));
+    assert.ok(!there(behind!.id), 'the premise');
+    d.until(d.match.world.tick + SIM.TICK_HZ);
+    // It said *up to the rock*, to both, and from where the second was that way is under the turret.
+    assert.match(gloss(d, 'the-transcript'), /^Send only the 2 Submersibles to the western slope/);
+    d.until(T(3), () => there(behind!.id));
+    still(d);
     assert.match(gloss(d, 'the-transcript'), /go silent and send the Submersibles up to the rock/);
-    d.hush(d.subs());
-    d.send(d.subs(), inRing('rock'));
-    still(d);
-    d.until(d.match.world.tick + T(0, 15));
-    split(d, 0, 0);
-    d.until(T(16, 1), () => heard(d));
-    assert.ok(heard(d));
+  });
+
+  it('sends nobody into the strip once both Submersibles are lost', () => {
+    const d = day();
+    d.until(T(0, 10));
+    for (const { id } of d.subs()) Health.hp[id] = 0;
+    d.until(T(0, 12));
+    assert.match(
+      gloss(d, 'the-transcript'),
+      /^No Submersible is left to hear the rest: keep the Chor/
+    );
+    // And rings nowhere: its place is the strip, and the Choristers would be the ones to go.
+    const { markerId, viaMarkerId } = d.row('the-transcript');
+    assert.deepEqual([markerId, viaMarkerId], [undefined, undefined]);
+    d.until(T(16, 2));
+    d.send(d.of(UnitKind.Chorister), inRing('slope'));
+    d.until(T(19, 1));
+    assert.equal(d.match.missionOver?.outcome, MissionOutcome.Partial, 'the column came down');
+    // One click where the row's own line rings, which is what it used to show them.
+    const sent = day();
+    sent.until(T(0, 10));
+    for (const { id } of sent.subs()) Health.hp[id] = 0;
+    sent.send(sent.of(UnitKind.Chorister), inRing('west-end'));
+    sent.until(T(2, 30));
+    assert.ok(sent.of(UnitKind.Chorister).length < 6, 'the premise: it is sunk there');
   });
 
   it('keeps them on the rock once the third asking has brought the escort over the strip', () => {
@@ -1883,6 +2222,30 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     assert.match(gloss(d, 'the-transcript'), /^Until T\+09:15 keep the Submersibles on the rock/);
     d.until(T(9, 10));
     assert.ok(whole(d));
+
+    // Asked that early it ends with the escort's own leg at 09:00, and is not 13:15 ever after.
+    d.until(T(9, 16));
+    assert.match(
+      gloss(d, 'the-transcript'),
+      /^Send one Submersible, silent, to the strip's west end/
+    );
+
+    // Made after 13:00 it stands over the strip until the rows stop: the strip is closed for good.
+    const late = day();
+    late.until(T(12, 30));
+    late.send(late.subs(), inRing('west-slope'));
+    still(late);
+    late.send(late.subs(), inRing('rock'));
+    for (const { id } of late.of()) late.match.setSilentRunning(PLAYER, id, false);
+    late.until(T(15), () => asked(late));
+    assert.ok(asked(late) && late.match.world.tick > T(13), 'the premise: it is made late');
+    late.until(late.match.world.tick + SIM.TICK_HZ);
+    assert.match(
+      gloss(late, 'the-transcript'),
+      /^Corridor guns cover the strip until the sounds stop at T\+16:00: keep the Submersibles out/
+    );
+    late.until(T(15, 50));
+    assert.ok(whole(late), 'out of it, nobody is fired on');
 
     // And from the seat it is still the western slope first: straight to the rock is sunk.
     const seat = day();

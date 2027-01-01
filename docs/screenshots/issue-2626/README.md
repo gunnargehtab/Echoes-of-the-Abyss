@@ -4,7 +4,7 @@ Eight Choristers, two Submersibles and a Cruiser lie at 340 m, four hundred metr
 Ten sounds turn on the far side of it. Five have to be heard, and at 19:00 the column has to be on the slope
 below.
 
-![After: two Submersibles hold the strip's two ends, five sounds are heard, and the rows say the way home](five-heard.jpg)
+![After: two Submersibles hold the strip's two ends, five sounds are heard, and the rows say the way home](second-five.jpg)
 
 Scripted Chromium, 1280 × 720, master 0 %, 1 January 2027. The frames before are `29a313e19`. Both saves were
 earned from Title: the prologue, Attendance, Intake and The Dome, one complete and one partial. No debug
@@ -59,6 +59,38 @@ No hull, price, gun or hour moved.
 Obeyed headless by random clicks with up to 25 s of delay, 114 days of 114 were complete with eleven hulls
 afloat. With the silence forgotten it was 24 of 24, two of them a hull short. After a reload the Record holds
 the day, and Trench Awakening is open.
+
+## After the first review
+
+An outside critic obeyed the rows in states the first replay never reached. What it found, and the same days on
+the words as they are now:
+
+| Where | Before | Now |
+| --- | --- | --- |
+| One in the closure and one in the strip | *Home by the western slope*, said to both: the one in the closure was sunk in 20 days of 20 | Back by [the strip's east end](second-closure.jpg) first: 0 of 10 |
+| The third asking after 13:00 | Still *one to each end*, under the escort's gun: a hull lost in 16 of 16 | [The strip is closed](second-closed.jpg): 0 of 16 |
+| One sent 40 s behind the other | *Up to the rock*, said to both: the second sunk in 2 of 6 | They go together: 0 of 6 |
+| Too late | Said at 12:15, to pairs that then heard five | 13:00 at the seat, 14:15 on the slope, 15:25 on the rock, and *any on its way goes on* |
+| Both Submersibles lost | The strip's ring, which sinks the eight Choristers | [Nobody is sent, and nothing is ringed](second-none-left.jpg) |
+
+- The corridor's hours stand in the rows, so somebody says them now: the stalls read its posted walk at 00:40.
+- After five, one row takes the Submersibles home and the optional one would have one stay. Each optional line says
+  that it is *for the Holdfast's*.
+
+Obeyed headless by random clicks, from any start up to 13:00: 64 days of 64 with eleven afloat and nobody fired
+on, 63 of them complete. The optional eight were heard in 24 days of 24 that set out by 02:00.
+
+Live, on the same two saves:
+
+| Seed | What I did | Result |
+| --- | --- | --- |
+| `3303` | Each line as it stood. After five, one went home and one stayed for the Holdfast's | Eight heard at 10:02, both home, `MISSION COMPLETE` |
+| `4404` | Both Submersibles straight to the strip | Sunk by 00:57. The nine others kept still, came down at 16:00: `PARTIAL RESULT` |
+| `5505` | Set out at 12:05 and never silent | Asked the third time at 13:58, and told in the same second to stay out |
+
+The frames above this section, but for the first, carry the earlier words.
+
+## What is left
 
 What is left is a design call, and it is the owner's: after 04:33 nothing is asked until 16:00
 ([#2632](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2632)).

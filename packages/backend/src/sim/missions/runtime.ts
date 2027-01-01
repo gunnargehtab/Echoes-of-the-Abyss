@@ -526,6 +526,8 @@ export class MissionRuntime {
    * Monotone. A beat is a thing that happened.
    */
   private readonly firedConditions = new Set<number>();
+  /** The tick each choice group of them first fired on, for a reading that asks (`onceFired`). */
+  private readonly firedGroups = new Map<string, number>();
   /**
    * The tick each conditional beat was first evaluated on — `startedAt`'s
    * shape, for `startedAt`'s reason: `endure` is measured from when the rule
@@ -1160,7 +1162,9 @@ export class MissionRuntime {
       const closed = new Set<string>();
       for (const index of due) {
         const group = beats[index]!.choiceGroup;
-        if (group !== undefined) closed.add(group);
+        if (group === undefined) continue;
+        closed.add(group);
+        if (!this.firedGroups.has(group)) this.firedGroups.set(group, world.tick);
       }
       if (closed.size > 0) {
         for (let i = 0; i < beats.length; i++) {
@@ -3223,6 +3227,7 @@ export class MissionRuntime {
       liftProgress: this.liftProgress,
       loadStands: this.loadStands,
       attended: this.attendedTags.size,
+      firedGroups: this.firedGroups,
       granted: this.grantedRegions,
       exposedByTier: this.exposedByTier,
       hullsByTier: this.hullsByTier,

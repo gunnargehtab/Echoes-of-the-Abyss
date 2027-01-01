@@ -104,6 +104,8 @@ export interface MissionState {
   loadStands?: ReadonlyMap<string, LoadStands>;
   /** How many authored arrivals this observer resolved — see `attend`. */
   attended: number;
+  /** When each choice group of conditional beats first fired: what a reading's `onceFired` asks. */
+  firedGroups?: ReadonlyMap<string, number>;
   /** The ratings its `ground` beats have granted, by region: what *sown* asks of one. */
   granted?: ReadonlyMap<string, number>;
   /** How many authored soundings this observer's hulls finished — see `sound`. */
@@ -469,8 +471,9 @@ function objectiveView(
     // A count of sounds keeps its counter: what was heard is still what was heard (#2612).
     if (objective.gapped !== undefined) Object.assign(view, objective.gapped);
   }
-  const place = reading?.markerId ?? objective.markerId;
-  if (place !== undefined) view.markerId = place;
+  // Another reading's place in its stead, and `null` is none (types.ts, `states`).
+  const place = reading?.markerId === undefined ? objective.markerId : reading.markerId;
+  if (place !== undefined && place !== null) view.markerId = place;
   // The place on the way, of the reading in force (types.ts, `states`), since its line names the
   // place the chart rings.
   const via = reading === undefined ? objective.viaMarkerId : reading.viaMarkerId;
@@ -663,7 +666,8 @@ function textFor(
 type StateReading = NonNullable<MissionObjective['states']>[number];
 
 /**
- * The `states` of a row that may speak now: none before its tick, none about a hull that is gone,
+ * The `states` of a row that may speak now: none before its tick or the beat it waits for, none about
+ * a hull that is gone,
  * and none that say what to do next over a row that is settled, in the minute after which nothing
  * can change any more, or once the mission has been read.
  */
@@ -681,9 +685,11 @@ function statesOf(
   const settled = (status !== ObjectiveStatus.Pending && !kept) || over || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
   return (objective.states ?? []).filter(
-    ({ fromTick = 0, whileAfloat }) =>
+    ({ fromTick = 0, whileAfloat, onceFired }) =>
       tick >= fromTick &&
-      (whileAfloat === undefined || [whileAfloat].flat().some((tag) => !state.sunk?.has(tag)))
+      (whileAfloat === undefined || [whileAfloat].flat().some((tag) => !state.sunk?.has(tag))) &&
+      (onceFired === undefined ||
+        (state.firedGroups?.get(onceFired.group) ?? -1) >= (onceFired.notBeforeTick ?? 0))
   );
 }
 

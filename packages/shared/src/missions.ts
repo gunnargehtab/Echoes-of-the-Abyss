@@ -1389,12 +1389,12 @@ export const ATTENDING_SHALLOW_HEADER: MissionHeader = {
     },
     {
       gloss:
-        "Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00: until T+16:00 they are safe, silent, where they began.",
+        "Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00, and leave them silent where they began until T+16:00.",
       form: ObjectiveForm.Close,
     },
     {
       gloss:
-        "Have 2 of your 3 listeners, the Submersibles and the Cruiser, on the Kell Slope, the map's southern 500 m, at T+19:00.",
+        'Have 2 of your 3 listeners, Submersibles and Cruiser, on the Kell Slope at T+19:00, and leave the Cruiser silent where it began until T+16:00.',
       form: ObjectiveForm.Close,
     },
     {

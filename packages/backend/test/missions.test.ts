@@ -137,7 +137,7 @@ const waysOf = (objective: MissionObjective): string[] =>
   [
     objective.viaMarkerId,
     ...(objective.states ?? []).flatMap((state) => [state.viaMarkerId, state.markerId]),
-  ].filter((id): id is string => id !== undefined);
+  ].filter((id): id is string => typeof id === 'string');
 
 /** What a row reads while somebody else stands on the ground it is about. */
 const holdReadings = (mission: MissionDefinition, { id }: MissionObjective): RowReading[] =>
@@ -1670,8 +1670,9 @@ describe('the objectives', () => {
           check(state.when, `a reading of "${objective.id}"`);
           if (state.also !== undefined) check(state.also, `a reading of "${objective.id}"`);
           // One that ends with a hull names one that is in the water from the start (#2618). With
-          // the player's own it is an order to those hulls, and says so: what is lost with them is
-          // `requiresAlive`'s to say, or the row's own line's (docs/mission-shallow.md §12, #2626).
+          // the player's own it is an order to those hulls, and says so, or the row's own line for
+          // now: what is lost with them is `requiresAlive`'s to say, or another reading's
+          // (docs/mission-shallow.md §12, #2626).
           for (const tag of [state.whileAfloat ?? []].flat()) {
             const party = mission.parties.find(({ units }) => units.some((u) => u.tag === tag));
             assert.ok(
@@ -1682,7 +1683,9 @@ describe('the objectives', () => {
             const kind = statsFor(party.units.find((u) => u.tag === tag)!.kind).name;
             const noun = kind.split(' ').at(-1)!;
             assert.ok(
-              state.gloss?.includes(noun) === true || /too late/.test(state.gloss ?? ''),
+              state.gloss?.includes(noun) === true ||
+                /too late/.test(state.gloss ?? '') ||
+                state.gloss === objective.gloss,
               `${mission.id}: "${objective.id}" ends with a ${noun} it never speaks to`
             );
           }
@@ -1690,17 +1693,31 @@ describe('the objectives', () => {
         if (objective.wornOut !== undefined) {
           check({ kind: 'worn', ...objective.wornOut }, `"${objective.id}", worn out,`);
         }
+        // One that waits for a beat waits for one the mission has, or it is never read (#2626).
+        for (const { onceFired } of objective.states ?? []) {
+          if (onceFired === undefined) continue;
+          assert.ok(
+            mission.conditionalBeats?.some(({ choiceGroup }) => choiceGroup === onceFired.group),
+            `${mission.id}: "${objective.id}" waits for "${onceFired.group}", and no beat is that`
+          );
+        }
         // The first that holds is read, so one behind another for the same thing, from as early a
-        // tick, is never read at all (types.ts, `states`).
+        // tick, is never read at all (types.ts, `states`), unless the one before it asks for more.
         const states = objective.states ?? [];
+        type State = (typeof states)[number];
+        const asksMore = (earlier: State, state: State): boolean =>
+          (['also', 'whileAfloat', 'onceFired'] as const).some(
+            (field) =>
+              earlier[field] !== undefined &&
+              JSON.stringify(earlier[field]) !== JSON.stringify(state[field])
+          );
         states.forEach((state, i) => {
           const shadow = states
             .slice(0, i)
             .find(
               (earlier) =>
                 JSON.stringify(earlier.when) === JSON.stringify(state.when) &&
-                (earlier.also === undefined ||
-                  JSON.stringify(earlier.also) === JSON.stringify(state.also)) &&
+                !asksMore(earlier, state) &&
                 (earlier.fromTick ?? 0) <= (state.fromTick ?? 0)
             );
           assert.equal(
@@ -2750,12 +2767,16 @@ describe('the words a player reads', () => {
             .filter((state) => state.viaMarkerId !== undefined || state.markerId !== undefined)
             .map((state) => ({
               gloss: state.gloss,
-              ids: [state.markerId ?? objective.markerId, state.viaMarkerId],
+              // `null` is a reading that rings nowhere, since it sends nobody.
+              ids: [
+                state.markerId === undefined ? objective.markerId : state.markerId,
+                state.viaMarkerId,
+              ],
             })),
         ];
         for (const { gloss, ids } of readings) {
           for (const id of ids) {
-            if (id === undefined) continue;
+            if (id === undefined || id === null) continue;
             const name = markers.get(id)?.name;
             assert.ok(name !== undefined, `${mission.id}: marker "${id}" has no name to gloss`);
             const bare = name.replace(/^the\s+/i, '');

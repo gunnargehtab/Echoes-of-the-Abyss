@@ -1101,6 +1101,13 @@ export interface MissionObjective {
     also?: MissionPredicate;
     /** Only from this tick: the same place asks something else later in the day (#2600). */
     fromTick?: number;
+    /**
+     * Only once the conditional beats of this `choiceGroup` have fired, and where a tick is named, no
+     * sooner than that one. The third asking brings the escort over the strip until its next leg, so
+     * the hour it was made at says until when (docs/mission-shallow.md §8, #2626). A beat the player
+     * hears: it puts nothing on the row that the water has not said.
+     */
+    onceFired?: { group: string; notBeforeTick?: number };
     text: string;
     /** The plain line beside this reading, paired as `debtGloss` is (#1883). */
     gloss?: string;
@@ -1113,13 +1120,16 @@ export interface MissionObjective {
     /**
      * In place of the row's own `markerId` while this reading stands, where its work has moved on:
      * Trench Awakening's walls, once they are empty (docs/mission-trench-awakening.md §8, #2634).
+     * `null` is nowhere, where nobody is left to send: a ring reads as an order, and Shallow's would
+     * take the Choristers under the guns in the Submersibles' place (docs/mission-shallow.md §8).
      */
-    markerId?: string;
+    markerId?: string | null;
     /**
      * Only while this hull is afloat, or one of these: *its guns reach 900 m*, over a sunk convoy
      * (docs/mission-the-dome.md §12, #2618). A beat's field, on its terms. The reading goes the
-     * moment the last of them does, and so tells the player: it is for a hull that only their own
-     * guns will sink.
+     * moment the last of them does, and so tells the player: another party's hull may be named here
+     * only where nothing but the player's own guns will sink it. The player's own may always be, as
+     * an order to the two Submersibles is (docs/mission-shallow.md §8).
      */
     whileAfloat?: MissionTag | readonly MissionTag[];
   }[];

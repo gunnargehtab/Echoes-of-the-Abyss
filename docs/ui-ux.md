@@ -1482,7 +1482,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   readings may each name a place on the way of their own, and the chart draws the one in force:
   Baffle's plant is sent to its north station, then its south, then the yard (#2568). One may also
   move the row's own place, where the work itself has moved: Trench Awakening's from its two walls,
-  once they are empty, to where the trench's animal stands (#2634). The scope
+  once they are empty, to where the trench's animal stands (#2634). Or take it away, where nobody is
+  left to send there: a ring over Shallow's strip would sink the Choristers in the Submersibles'
+  place (#2626). The scope
   draws none: §5 keeps it a scope. A marker without a name would be a camera jump and nothing
   more, so every marker carries one since #1617 and `missions.test.ts` fails one without. A
   newcomer told to hold *at the arch* stood under it for ten minutes without knowing
