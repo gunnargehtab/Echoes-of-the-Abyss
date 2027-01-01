@@ -919,6 +919,31 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     });
   }
 
+  it('and by a way out over the deep, on which it sinks no deeper than it set out', () => {
+    // The last of five had come up onto the shelf. It sank on its way round, and the shelf was shut.
+    const match = water((terrain) => {
+      terrain.fillGround(0, 0, 4500, 9000, { floorM: 700 });
+      terrain.fillGround(4500, 5000, 250, 250, { floorM: 700 });
+    });
+    work(match, OWN, StructureKind.Slipway, [3840, 4440]);
+    work(match, OWN, StructureKind.Foundry, [4600, 4840]);
+    hull(match, OWN, [UnitKind.Freighter, 4160, 4560], 670);
+    const sent = [
+      [4900, 3300],
+      [5060, 3460],
+      [4950, 3400],
+      [5140, 3560],
+      [5240, 3700],
+    ].map(([x, y]) => hull(match, OWN, [UnitKind.Harvester, x!, y!], 1770));
+    match.orderMoves(0, sent, 4360, 4700, false, 700);
+    assert.ok(untilEnded(match, sent, 250) < 250, 'still under way after 250 s');
+    assert.deepEqual(
+      sent.filter((eid) => match.world.terrain.floorAt(...placeOf(eid)) !== 700).map(placeOf),
+      [],
+      'over the deep'
+    );
+  });
+
   it('and the last of a fleet, shut in where that lies packed, pushes the first off it no more', () => {
     const match = water((terrain) => terrain.fillGround(0, 0, 4500, 9000, { floorM: 700 }));
     const fleet = (
