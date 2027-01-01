@@ -1109,6 +1109,37 @@ describe('the objectives', () => {
     assert.ok(ringed > 0, 'the control: some mission rings its soundings');
   });
 
+  it('lets nobody hear a sound before its own window opens (#2584)', () => {
+    // docs/mission-attendance.md §13: "The pattern says what the sound does while it is
+    // sounding, the window says when that is." The switch was first thrown on the mission's own
+    // pass, which runs after the first Echo pass, so six missions put the place of a sound that
+    // was minutes off on the player's chart at 00:00, Item Nine all nine of its agenda.
+    let later = 0;
+    for (const mission of MISSIONS) {
+      const sounds = mission.parties.flatMap((party) => party.emitters ?? []);
+      const due = sounds.filter((emitter) => (emitter.fromTick ?? 0) > SIM.TICK_HZ);
+      later += due.length;
+      if (due.length === 0) continue;
+      const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 5 });
+      while (match.world.tick < SIM.TICK_HZ) {
+        for (const [slot, heard] of match.update(1000 / SIM.TICK_HZ) ?? []) {
+          for (const { x, y } of heard.contacts) {
+            const early = due.find((emitter) => Math.hypot(emitter.x - x, emitter.y - y) < 1);
+            // A sound of now may stand on the same spot as one to come, as a ring's nodes do.
+            const now = sounds.some(
+              (emitter) => !due.includes(emitter) && Math.hypot(emitter.x - x, emitter.y - y) < 1
+            );
+            assert.ok(
+              early === undefined || now,
+              `${mission.id}: slot ${slot} hears "${early?.tag}" at 00:00`
+            );
+          }
+        }
+      }
+    }
+    assert.ok(later > 40, `the control: ${later} sounds in the campaign wait for a window`);
+  });
+
   it('gives a place its own voice, wherever live guns are sent to it (#2567)', () => {
     // docs/ui-ux.md §10.5: a sound has no name of its own, so it draws as a hostile track
     // with a hull to shoot off, and a right click within 160 m of it is an attack. Baffle's
@@ -1163,6 +1194,25 @@ describe('the objectives', () => {
       }
     }
     assert.ok(named > 0, 'the control: some mission names a place by its sound');
+  });
+
+  it('calls a sound by name only where it is the player’s own navy’s, and no marker’s (#2585)', () => {
+    // The same wall as the rule above: naming another navy's sound would say whose it is, which
+    // its tier does not. And a sound that is a place's voice has its name from the marker.
+    let called = 0;
+    for (const mission of MISSIONS) {
+      const voiced = new Set(mission.markers.map((marker) => marker.sound));
+      for (const party of mission.parties) {
+        for (const emitter of party.emitters ?? []) {
+          if (emitter.called === undefined) continue;
+          called++;
+          const at = `${mission.id}: "${emitter.tag}"`;
+          assert.equal(party.faction, mission.playerFaction, `${at} names another navy's sound`);
+          assert.ok(!voiced.has(emitter.tag), `${at} is named twice`);
+        }
+      }
+    }
+    assert.ok(called > 0, 'the control: some mission calls its sounds by name');
   });
 
   it('rings every place a lift sends a hull to load (#1886)', () => {

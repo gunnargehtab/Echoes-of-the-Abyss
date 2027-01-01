@@ -790,7 +790,7 @@ export const LEDGER_ITEM_NINE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Your choice: if your hulls are classified for 2 s in all, by pinging or by moving loudly, Item Nine is read into the open record.',
+        'Your choice until T+12:30: 2 s classified in all, by pinging or by moving loudly, reads Item Nine into the open record; otherwise it stays sealed.',
       form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },

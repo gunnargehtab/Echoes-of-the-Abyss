@@ -15,10 +15,12 @@ import {
   HarvestThrottle,
   LEDGER_ASSET_RECOVERY_HEADER,
   LEDGER_BAFFLE_HEADER,
+  LEDGER_ITEM_NINE_HEADER,
   LEDGER_PROSPECT_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
   LEDGER_TOLERANCE_HEADER,
   MovementHoldReason,
+  ObjectiveForm,
   ObjectiveStatus,
   priceOf,
   PROLOGUE_SORROWGATE_HEADER,
@@ -1313,6 +1315,81 @@ describe('the casting on the hint line and the card (#2576)', () => {
       barge.silentRunning = true;
       show({ phase: 'paused', remainingS: 45 });
       assert.match(hint(), /drive on and Silent Running off/);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+/**
+ * docs/mission-item-nine.md §3: "this is the one mission in the campaign where the ping must
+ * never, ever be an accident". Nothing on the key or in the hint said what it does there, and
+ * the chair's barge read `harvester [standard] 0 cargo · RMB node/move` (#2585).
+ */
+describe('the chair’s barge, and the one key that is the mission (#2585)', () => {
+  async function sitting(silent = false) {
+    const world = await boot();
+    const snapshot = cannedSnapshot();
+    const barge = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
+    world.chart.setNodes([]);
+    world.chart.applySnapshot(snapshot);
+    world.conn.applySnapshot(snapshot);
+    selectHull(world, barge);
+    Object.assign(barge, { callsign: "Chair's barge", silentRunning: silent, cargo: 0 });
+    const show = (status: ObjectiveStatus) => {
+      world.chart.applySnapshot(snapshot);
+      world.chart.setMissionMarkers({
+        missionId: LEDGER_ITEM_NINE_HEADER.id,
+        tick: snapshot.tick,
+        markers: [],
+        objectives: [{ id: 'the-record', text: 'Item Nine.', status, form: ObjectiveForm.Record }],
+        locks: [],
+        held: [],
+        sigBudget: 30,
+        debtS: 0,
+      });
+      world.frame(1);
+      const chart = world.chart as unknown as {
+        hintLine(): string;
+        cardStateWords: Text;
+        cardStateGloss: Text;
+        barButtons: { label: string; price?: string; warn?: string; hover?: string }[];
+      };
+      const ping = chart.barButtons.find((button) => button.label === 'PING')!;
+      const card = `${chart.cardStateWords.text}${chart.cardStateGloss.text}`;
+      return { hint: chart.hintLine(), ping, card };
+    };
+    return { world, show };
+  }
+
+  it('says on the key and in the hint what the ping does, until it is done', async () => {
+    for (const silent of [false, true]) {
+      const { world, show } = await sitting(silent);
+      try {
+        const open = show(ObjectiveStatus.Pending);
+        assert.match(open.hint, /P ping reads Item Nine into the open record$/);
+        assert.equal(open.ping.warn ?? open.ping.price, 'reads Item Nine');
+        assert.match(open.ping.hover!, /^PING: reads Item Nine into the open record/);
+        const done = show(ObjectiveStatus.Met);
+        assert.match(done.hint, /P ping$/, 'and then it is a ping again');
+        assert.equal(done.ping.warn ?? done.ping.price, silent ? 'silent running' : '2,400 m');
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('speaks of no field and no cargo on a map with nothing to mine', async () => {
+    const { world, show } = await sitting();
+    try {
+      const { hint, card } = show(ObjectiveStatus.Pending);
+      assert.match(hint, /^1 selected {2}· {2}RMB move/);
+      assert.doesNotMatch(`${hint} ${card}`, /harvester|node|cargo|throttle/i);
+      // The positive control: the same hull where there is a field to send it to.
+      world.chart.setNodes(cannedNodes());
+      const mining = show(ObjectiveStatus.Pending);
+      assert.match(mining.hint, /^harvester \[standard\] 0 cargo {2}· {2}RMB node\/move/);
+      assert.match(mining.card, /^THROTTLE STANDARD — cargo 0/);
     } finally {
       world.teardown();
     }

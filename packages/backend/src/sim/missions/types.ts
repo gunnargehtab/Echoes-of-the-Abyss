@@ -220,6 +220,12 @@ export interface MissionStructure {
  */
 export interface MissionEmitter {
   tag: MissionTag;
+  /**
+   * What the sound reads as once it is classified, for one that is a thing of its own and the
+   * voice of no place a marker names: Item Nine's nine items (docs/mission-item-nine.md §6,
+   * #2585). A sound of the player's own navy only, for `AuthoredMarker.sound`'s reason.
+   */
+  called?: string;
   x: number;
   y: number;
   depthM: number;

@@ -84,6 +84,7 @@ import {
   LID,
   maxAudibleRangeM,
   MovementHoldReason,
+  ObjectiveForm,
   ObjectiveStatus,
   onTheGround,
   ORDNANCE,
@@ -95,6 +96,7 @@ import {
   productionPage,
   PROLOGUE_SORROWGATE_HEADER,
   LEDGER_BAFFLE_HEADER,
+  LEDGER_ITEM_NINE_HEADER,
   LEDGER_TOLERANCE_HEADER,
   REFIT_KINDS,
   REFIT_STATS,
@@ -2944,6 +2946,8 @@ export class EchoRenderer {
   private missionEars: EscortEars | null = null;
   private atSorrowgate = false;
   private atBaffle = false;
+  /** Item Nine's choice is open, and a ping makes it (docs/mission-item-nine.md §3, #2585). */
+  private pingUnseals = false;
   /** The mission of the one casting, and what became of it (casting.ts). */
   private atUnderworks = false;
   private castingFate: CastingFate = 'carried';
@@ -5508,29 +5512,32 @@ export class EchoRenderer {
         action: () => this.commandToggleEngineOff(),
         refusal: unselected('DRIVE OFF'),
       });
+      const ping = {
+        label: 'PING',
+        bound: 'ping' as const,
+        // What it costs, in the ring's own figure (§5): the open-water reach.
+        price: `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m`,
+        priceInk: 'asks' as const,
+        hover:
+          `PING: see what is near  \u00b7  found by every enemy ear within ` +
+          `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m of open water`,
+        enabled: units.length > 0 && this.missionLock('activeSonar') === null,
+        active: false,
+        action: () => this.commandPing(),
+        // The `P` key refuses with the mission's words; the button greyed
+        // with none, so a press said nothing (#1721).
+        refusal: this.missionLock('activeSonar') ?? unselected('PING'),
+        reason: withheld('activeSonar'),
+      };
       buttons.push(
-        warned(
-          {
-            label: 'PING',
-            bound: 'ping',
-            // What it costs, in the ring's own figure (§5): the open-water reach.
-            price: `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m`,
-            priceInk: 'asks' as const,
-            hover:
-              `PING: see what is near  \u00b7  found by every enemy ear within ` +
-              `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m of open water`,
-            enabled: units.length > 0 && this.missionLock('activeSonar') === null,
-            active: false,
-            action: () => this.commandPing(),
-            // The `P` key refuses with the mission's words; the button greyed
-            // with none, so a press said nothing (#1721).
-            refusal: this.missionLock('activeSonar') ?? unselected('PING'),
-            reason: withheld('activeSonar'),
-          },
-          // The one hull P pings (`pinger`).
-          first?.silentRunning === true,
-          'PING breaks silent running'
-        )
+        this.pingUnseals
+          ? {
+              ...ping,
+              warn: 'reads Item Nine',
+              hover: 'PING: reads Item Nine into the open record  \u00b7  it cannot be taken back',
+            }
+          : // The one hull P pings (`pinger`).
+            warned(ping, first?.silentRunning === true, 'PING breaks silent running')
       );
       const heldAll = this.heldSelection(units);
       for (const direction of [-1, 1] as const) {
@@ -8207,6 +8214,11 @@ export class EchoRenderer {
   setMissionMarkers(view: MissionView): void {
     this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
     this.atBaffle = view.missionId === LEDGER_BAFFLE_HEADER.id;
+    this.pingUnseals =
+      view.missionId === LEDGER_ITEM_NINE_HEADER.id &&
+      view.objectives.some(
+        (row) => row.form === ObjectiveForm.Record && row.status === ObjectiveStatus.Pending
+      );
     this.atUnderworks = view.missionId === LEDGER_TOLERANCE_HEADER.id;
     this.castingFate = this.atUnderworks ? castingFate(view.objectives) : 'carried';
     // A cut can stop or finish without changing a single marker.
@@ -8356,6 +8368,7 @@ export class EchoRenderer {
     this.missionHolds = [];
     this.atSorrowgate = false;
     this.atBaffle = false;
+    this.pingUnseals = false;
     this.atUnderworks = false;
     this.castingFate = 'carried';
     this.liftRows = [];
@@ -14863,6 +14876,8 @@ export class EchoRenderer {
       const row = this.liftRows.find((entry) => entry.lift?.callsign === unit.callsign);
       const watch = this.watches.find((entry) => entry.callsign === unit.callsign);
       const noTone = toneCard(unit, this.missionMarks, metres);
+      // Its throttle and its load, where there is a field to work or a hold to fill.
+      const mines = unit.throttle !== undefined && (this.nodes.length > 0 || this.atSorrowgate);
       if (unit.depthOrder !== undefined) {
         // Ascent is the leg players underestimate, so both get a clock (§8).
         const descending = unit.depthOrder > unit.depth;
@@ -14916,14 +14931,14 @@ export class EchoRenderer {
         [words, gloss] = this.atUnderworks
           ? castingCard(row.lift, this.castingFate)
           : liftCard(row.lift);
-      } else if (unit.followFloor === true && unit.throttle === undefined) {
+      } else if (unit.followFloor === true && !mines) {
         words = 'FOLLOWING FLOOR';
-      } else if (unit.throttle !== undefined) {
+      } else if (mines) {
         const held =
           unit.cargoKind === ResourceKind.ResonanceCrystal && (unit.cargo ?? 0) > 0
             ? ' crystal'
             : '';
-        words = `THROTTLE ${THROTTLE_LABEL[unit.throttle].toUpperCase()}`;
+        words = `THROTTLE ${THROTTLE_LABEL[unit.throttle!].toUpperCase()}`;
         gloss =
           this.atSorrowgate && this.missionEars?.unitIds.includes(unit.id)
             ? 'escort in range'
@@ -15378,6 +15393,10 @@ export class EchoRenderer {
             this.units.some((u) => u.kind === UnitKind.Cruiser)
           );
       }
+    }
+    // A barge on a map with no field has nothing to mine, and its orders are any hull's (#2585).
+    if (harvester !== undefined && this.nodes.length > 0) {
+      const throttleKey = `${this.keyHint('throttle')} throttle`;
       const throttle = THROTTLE_LABEL[harvester.throttle!];
       // A barge in the selection escorts rather than dredges (`handleContextOrder`'s
       // harvest branch), and the bar says so before the press (#1283).
@@ -15435,7 +15454,10 @@ export class EchoRenderer {
       `${this.keyHint('holdPosition')} hold`,
       ['torpedoes', 'CTRL+RMB torpedo'],
       `${this.keyHint('silentRunning')} silent`,
-      ['activeSonar', `${this.keyHint('ping')} ping`],
+      [
+        'activeSonar',
+        `${this.keyHint('ping')} ping${this.pingUnseals ? ' reads Item Nine into the open record' : ''}`,
+      ],
     ]);
   }
 

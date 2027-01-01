@@ -632,7 +632,8 @@ export class MissionRuntime {
       }
 
       for (const emitter of party.emitters ?? []) {
-        const place = this.definition.markers.find((marker) => marker.sound === emitter.tag)?.name;
+        const voiced = this.definition.markers.find((marker) => marker.sound === emitter.tag);
+        const place = voiced?.name ?? emitter.called;
         // Seated on the party's slot so the Echo Layer resolves it per
         // observer like everything audible; classification names nothing
         // because there is nothing there to name (see `MissionEmitter`), but
@@ -652,6 +653,9 @@ export class MissionRuntime {
         if (eid !== 0) this.register(world, emitter.tag, eid);
       }
     }
+    // A sound is placed switched on, and the first Echo pass runs before the mission's own
+    // first: unswitched here, one due in ten minutes was on the chart at 00:00 (#2584).
+    this.applyEmitters(world);
 
     this.placeFixtures(world);
   }

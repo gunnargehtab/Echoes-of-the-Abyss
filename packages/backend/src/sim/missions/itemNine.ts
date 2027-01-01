@@ -47,6 +47,7 @@ const RECORD_TICKS = 2 * SIM.TICK_HZ;
 
 /** §6 — items are struck in sequence, roughly seventy seconds apiece from 01:00. */
 const ITEM_S = 70;
+const ORDINALS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const item = (
   ordinal: number,
   tag: string,
@@ -55,6 +56,7 @@ const item = (
   note: string
 ): MissionEmitter => ({
   tag,
+  called: `Item ${ORDINALS[ordinal - 1]}`,
   x,
   y: 1650,
   depthM: 1300,
@@ -67,6 +69,18 @@ const item = (
   reading,
   note,
 });
+
+/**
+ * §4 — the water round the rail's ring, which a hull that has left it stands in. Four boxes,
+ * since a reading keys on the player's force being somewhere and on nothing it is not
+ * (`MissionObjective.states`).
+ */
+const OFF_THE_RAIL = [
+  { id: 'west-of-the-rail', x: 0, y: 0, widthM: 1600, heightM: 2500, note: 'Off the rail' },
+  { id: 'east-of-the-rail', x: 2400, y: 0, widthM: 600, heightM: 2500, note: 'Off the rail' },
+  { id: 'north-of-the-rail', x: 1600, y: 0, widthM: 800, heightM: 1500, note: 'Off the rail' },
+  { id: 'south-of-the-rail', x: 1600, y: 2300, widthM: 800, heightM: 200, note: 'Off the rail' },
+] as const;
 
 export const LEDGER_ITEM_NINE: MissionDefinition = {
   ...LEDGER_ITEM_NINE_HEADER,
@@ -82,7 +96,7 @@ export const LEDGER_ITEM_NINE: MissionDefinition = {
   debtCapS: 0,
   escortRadiusM: 0,
 
-  regions: [],
+  regions: OFF_THE_RAIL,
 
   markers: [
     {
@@ -108,6 +122,7 @@ export const LEDGER_ITEM_NINE: MissionDefinition = {
           y: 1900,
           depthM: 1250,
           role: 'flight',
+          callsign: "Chair's barge",
           note: 'The seat, the array, and the decision',
         },
         {
@@ -284,6 +299,14 @@ export const LEDGER_ITEM_NINE: MissionDefinition = {
       id: 'the-session',
       text: 'Hold the flight at the rail. A sitting is listened to, and the chamber knows a shove when it hears one.',
       gloss: 'Keep the flight at the rail of the chamber until the session closes at T+12:30.',
+      // §4 — asked and never graded, so the row says it is not being done and the close is the
+      // same: a flight gone for the whole sitting closed on *MET · Hold the flight* (#2585).
+      states: OFF_THE_RAIL.map(({ id }) => ({
+        when: { kind: 'extract', role: 'flight', region: id, count: 1 },
+        text: 'The session runs its length, with the rail unheld.',
+        gloss:
+          'Bring every hull back to the rail of the chamber; the session closes at T+12:30 either way, but a hull that moves loudly can be classified.',
+      })),
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rail',
       terminal: true,
@@ -301,7 +324,7 @@ export const LEDGER_ITEM_NINE: MissionDefinition = {
       id: 'the-record',
       text: "Item Nine is on the agenda. What the chair does with it is the chair's.",
       gloss:
-        'Your choice: if your hulls are classified for 2 s in all, by pinging or by moving loudly, Item Nine is read into the open record.',
+        'Your choice until T+12:30: 2 s classified in all, by pinging or by moving loudly, reads Item Nine into the open record; otherwise it stays sealed.',
       // A record, not a budget: the chair's choice, which §8 grades in neither direction (#1883).
       record: true,
       initial: ObjectiveStatus.Pending,
@@ -318,9 +341,9 @@ export const LEDGER_ITEM_NINE: MissionDefinition = {
 
   /** §9's beat table, in its order. Twelve minutes; the chamber empties at the close. */
   beats: [
-    // 00:30 — the Clerk opens the session (§12).
+    // 00:00 — the Clerk opens the session (§12): the choice is open from here (#2585).
     {
-      atTick: T(0, 30),
+      atTick: T(0),
       kind: 'say',
       speaker: 'The Clerk of the Ninth Board',
       text: 'The Board is in session. Nine items stand. The chamber is listening; the courtesy is old, and it is not a courtesy.',
@@ -345,9 +368,10 @@ export const LEDGER_ITEM_NINE: MissionDefinition = {
       note: '',
     },
 
-    // 10:20 — the ninth item is called (§12).
+    // 10:20 — the ninth item is called (§12), to a chair who has not read it in yet.
     {
       atTick: T(10, 20),
+      unlessMet: 'the-record',
       kind: 'say',
       speaker: 'The Clerk of the Ninth Board',
       text: 'Item Nine. Classified by continuance one hundred and twenty-six years. The chair is asked for the annual motion.',
