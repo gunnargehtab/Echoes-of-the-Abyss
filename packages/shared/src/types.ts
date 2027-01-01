@@ -841,6 +841,16 @@ export interface OwnUnit {
   /** The id of the carrier this hull has been ordered to board, while it closes on it. */
   embarking?: number;
   /**
+   * The id of the carrier whose deck launched this craft (docs/systems-combat.md
+   * §15). Present on every craft and on nothing else.
+   *
+   * Sent because a craft takes no order and its carrier does, so a click on the
+   * one picks the other (docs/ui-ux.md §9, #2495), and with two decks of a class
+   * in the water neither the craft's kind nor its place says which. Own hulls
+   * only: whose deck an enemy's craft left is nothing a listener has resolved.
+   */
+  launchedBy?: number;
+  /**
    * Seconds left on the Pressure Rating grant a landing gave this hull —
    * the Antiphon's (docs/units.md): +1 PR for 20 s after it is disembarked.
    * Absent when no clock runs. Sent because it is a countdown the player has

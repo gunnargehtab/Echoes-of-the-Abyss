@@ -3684,6 +3684,7 @@ export class Match {
       }
       if (at !== eid) unit.aboard = at;
       if (hasComponent(this.world, Embarking, eid)) unit.embarking = Embarking.carrier[eid]!;
+      if (hasComponent(this.world, Craft, eid)) unit.launchedBy = Craft.carrier[eid]!;
       if (hasComponent(this.world, Hold, eid)) {
         unit.hold = { berths: Hold.berths[eid]!, used: Hold.used[eid]! };
       }

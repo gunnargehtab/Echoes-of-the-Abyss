@@ -645,7 +645,7 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
   carries `reads Item Nine` in place of its range, and the hint says what it reads it into. Nothing
   else on the screen said that one press of `P` ends the mission's only question.
 - A key a mission's rule withholds greys out **with a reason attached**, never silently: `withheld` on its own line, the word §10.5's list uses, and a press puts the lock's own authored reason in the hint bar.
-- A hull its mission seats weapons-cold has no gun, decoy, mine or charge, and its class does not say so, so the server marks it for its owner alone (#2218). `DECOY`, `MINE` and `CHARGE` pass over a cold hull as they pass over a hull with no gun (#2283). With a cold hull selected and no armed one, `DECOY` and `CHARGE` grey, and so does `MINE` unless a grown magazine is selected, whose count then decides it. A press on any of them says `no hull selected is armed in this mission`. They pass over a deck's craft too, which has a gun and takes no order ([systems-combat.md](systems-combat.md) §15); with a craft selected, no cold hull, and no other hull that has a suite or a grown magazine, a press says `a craft takes no orders, and its carrier has no gun`. An armed hull beside a cold one is served as it would be alone, its recharge included. A mission's lock on the key comes first, with its own reason.
+- A hull its mission seats weapons-cold has no gun, decoy, mine or charge, and its class does not say so, so the server marks it for its owner alone (#2218). `DECOY`, `MINE` and `CHARGE` pass over a cold hull as they pass over a hull with no gun (#2283). With a cold hull selected and no armed one, `DECOY` and `CHARGE` grey, and so does `MINE` unless a grown magazine is selected, whose count then decides it. A press on any of them says `no hull selected is armed in this mission`. An armed hull beside a cold one is served as it would be alone, its recharge included. A mission's lock on the key comes first, with its own reason.
 - The selection card shows the live speed penalty as a number — `−45% silent` in its SPEED cell, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `−20% silent` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
@@ -697,8 +697,8 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 
 | Input | Action |
 | --- | --- |
-| Left click | Select nearest own unit; `Shift` adds, `Ctrl` subtracts |
-| Left drag | Box select own units; `Shift` adds, `Ctrl` subtracts |
+| Left click | Select nearest own unit; `Shift` adds, `Ctrl` subtracts. On a carrier's craft, its carrier (below) |
+| Left drag | Box select own units; `Shift` adds, `Ctrl` subtracts. A box passes over buildings and a carrier's craft |
 | Double click | Select every visible unit of that class (`Alt`-click does the same). It also glides to the hull clicked and follows it, until a pan or a focus step lets go ([free-camera.md](free-camera.md) §4, "The camera's feel") |
 | Right click | Context order — move, attack a contact, or work a field — given on release. None on the console, the scope included (below). A move lands at a depth as well as a place (below), and a hull on one does not stop to fight or fire back ([systems-combat.md](systems-combat.md) §4). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
 | `Shift` + right click | Queue the order behind the unit's current plan |
@@ -708,7 +708,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | `S` / `D` | Rise / dive the selected hulls by 150 m, without moving the camera or cancelling their horizontal orders. The SQUAD card offers the same two controls |
 | `H` | Hold position: fire at what comes into range, chase nothing, go nowhere. Any move releases it |
 | `1`–`9` | Recall control group; `Ctrl` + digit assigns; `Shift` + digit adds the selection; recall twice to glide there and follow the group. A hull aboard a transport stays in its group, and is in hand again when it lands; it counts at its transport when the group is centred (#1337) |
-| `0` | Select the army — every hull that fights, wherever it is |
+| `0` | Select the army — every hull that fights, wherever it is. A carrier is in it and its craft are not |
 | Middle drag | Pan |
 | Left + right drag | Move the camera: across pans sideways, up and down raises and sinks the focus through the water column, the water moving with the hand. Either button may land first, and once both are down neither click fires ([free-camera.md](free-camera.md) §4) |
 | Arrows, screen edge | Pan. Edge scrolling is a setting (§14), because a trackpad makes the edge a place the pointer lands by accident |
@@ -789,6 +789,22 @@ one hull its orders are all about, where the class would say a trade the hull is
 reads its class alone. Only the player's own hulls are named.
 The name rides the own-force list beside the class and the hull's health, so nothing on the
 wire tells a player which of another party's hulls is which.
+
+### A craft is ordered through its carrier
+
+A carrier's craft takes no order ([systems-combat.md](systems-combat.md) §15), so it is never in
+the selection, and no key and no right click is offered for one (#2495). A craft used to be picked
+like any hull: its keys lit, and the server dropped every order in silence, which §7 forbids.
+
+A click on a craft picks the carrier that launched it, the hull that does take the order, and the
+selection card names it. `Shift`, `Ctrl`, `Alt` and a double click read the carrier the same way: a
+double click takes every visible carrier of that class and this one, on the screen or off it, and
+glides to this one. The server tells the owner which carrier that is, since two decks of a class
+can be in the water together.
+
+`0` and a box pass over craft. `0` has the carrier already. A box does not reach for it: a flight
+ranges 1,200 m from its deck, so a box round the escorts at the front would put the hull kept
+behind them in hand, and the next move would send it forward.
 
 ### A click is a point in the water
 
@@ -882,14 +898,13 @@ none, and while a hull that would drop runs silent §7's `silent running` stands
 The owner chose it on 28 November 2026 (#1754).
 
 A charge comes off the suite `DECOY` uses, on the same clock, so a hull with no gun, a hull its
-mission seats weapons-cold and one whose suite is recharging drop none (#2283). Nor does a deck's
-craft, which takes no order and counts here as having no suite. The first selected hull with a
-suite sets the depth, ready or recharging, so the depth does not move as suites come back. A press
-sends only the hulls whose charge the server takes there, so CHARGE can grey while another selected
-hull, in another band, could drop at a different depth. With no suite selected CHARGE greys, prints
-no depth and says `no armed hull selected — only a gun carries the suite`, or §7's words where a
-cold hull or a craft is among them. When only the wait is in the way it prints `ready in 9 s` in
-the depth's place, as DECOY does.
+mission seats weapons-cold and one whose suite is recharging drop none (#2283). The first selected
+hull with a suite sets the depth, ready or recharging, so the depth does not move as suites come
+back. A press sends only the hulls whose charge the server takes there, so CHARGE can grey while
+another selected hull, in another band, could drop at a different depth. With no suite selected
+CHARGE greys, prints no depth and says `no armed hull selected — only a gun carries the suite`, or
+§7's words where a cold hull is among them. When only the wait is in the way it prints
+`ready in 9 s` in the depth's place, as DECOY does.
 
 `C` with the pointer on a classified hull or structure, a Tier 3 or 4 contact whose depth the
 listener has earned, sets the charge to that contact's depth instead: a Bastion on a 1,500 m

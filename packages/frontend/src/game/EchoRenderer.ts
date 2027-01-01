@@ -254,6 +254,7 @@ import {
   dredgeStruck,
   fights,
   gunRefusal,
+  isCraft,
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
 import { castingCard, castingFate, castingHint, type CastingFate } from './casting.ts';
@@ -1220,9 +1221,8 @@ function decoyOrder(units: readonly OwnUnit[]): {
 /**
  * Why a MINE press would lay nothing, or null where it lays, on the server's
  * rule (`layMine`): a hull with a gun lays from its rack, and a grown magazine
- * while it has a mine left. A mission's weapons-cold hull has no rack, and a
- * craft takes no order; each says so (#2218, #2283). No separators, as in every
- * refusal: the line is never shortened.
+ * while it has a mine left. A mission's weapons-cold hull has no rack, and says
+ * so (#2218). No separators, as in every refusal: the line is never shortened.
  */
 function mineRefusal(units: readonly OwnUnit[]): string | null {
   if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
@@ -4970,7 +4970,7 @@ export class EchoRenderer {
         Math.hypot(box.x0 - this.lastClick.x, box.y0 - this.lastClick.y) < DRAG_SLOP_PX * 2;
       this.lastClick = { at: now, x: box.x0, y: box.y0 };
 
-      const hit = this.nearestOwnEntityAt(box.x0, box.y0);
+      const hit = this.pickedBy(this.nearestOwnEntityAt(box.x0, box.y0));
 
       if (hit === null) {
         if (!add && !subtract) this.selected.clear();
@@ -4984,6 +4984,8 @@ export class EchoRenderer {
         const kind = this.units.find((u) => u.id === hit)?.kind;
         if (kind !== undefined) {
           if (!add) this.selected.clear();
+          // The hull picked as well: a craft's carrier may be off the screen.
+          this.selected.add(hit);
           for (const unit of this.unitsOnScreen()) {
             if (unit.kind === kind) this.selected.add(unit.id);
           }
@@ -5009,9 +5011,12 @@ export class EchoRenderer {
     // selection makes the command panel meaningless. Inclusion is judged on
     // each hull's *drawn* position — projected at its depth — because the box
     // the player dragged was around what they saw, not around seabed plumbs.
+    // A craft is passed over too. It takes no order, and its carrier, which
+    // does, may be a kilometre behind the escorts the box was drawn round.
     const canvasRect = this.app.canvas.getBoundingClientRect();
     const inside: number[] = [];
     for (const unit of this.units) {
+      if (isCraft(unit)) continue;
       const d = this.drawnPosition(unit);
       const p = this.projectInWater(d.x, d.y, d.depth);
       if (p === null || !p.visible) continue;
@@ -5029,6 +5034,17 @@ export class EchoRenderer {
       for (const id of inside) this.selected.add(id);
     }
     this.onSelectionChanged();
+  }
+
+  /**
+   * What a click on this entity picks: itself, or for a deck's craft the carrier
+   * that launched it. The server refuses a craft every order (`Match.owns`), so
+   * in hand it lit keys that did nothing (docs/ui-ux.md §9, #2495). The flight
+   * is ordered through its carrier, and dies with it.
+   */
+  private pickedBy(id: number | null): number | null {
+    const unit = this.units.find((each) => each.id === id);
+    return unit !== undefined && isCraft(unit) ? (unit.launchedBy ?? null) : id;
   }
 
   private unitsOnScreen(): OwnUnit[] {
@@ -7541,7 +7557,7 @@ export class EchoRenderer {
     return best;
   }
 
-  /** `0`: every hull that fights, wherever it is (§9). */
+  /** `0`: every hull that fights and takes orders, wherever it is (§9). */
   private selectArmy(): void {
     // By kind, not by a missing throttle: a struck dredge is no gun (#1283).
     const army = this.units.filter(fights);
