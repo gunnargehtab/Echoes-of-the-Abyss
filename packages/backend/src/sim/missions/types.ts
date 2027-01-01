@@ -352,6 +352,12 @@ export type MissionPredicate =
       loaded?: true | string | readonly string[];
       callsign?: string;
       /**
+       * Only hulls of this class, where a role holds more than one. A reading that orders the two
+       * Submersibles of Shallow's three listeners took the Cruiser for one of them
+       * (docs/mission-shallow.md §8, #2626).
+       */
+      hull?: UnitKind;
+      /**
        * Only while the region grants a rating, authored or sown: nobody stands in a furrow that is not
        * one yet (docs/mission-second-seeding.md §8, #2610).
        */
@@ -368,7 +374,7 @@ export type MissionPredicate =
    * asks it to be somewhere else (docs/mission-item-nine.md §4, #2585).
    */
   | { kind: 'beyond'; role: MissionRole; x: number; y: number; radiusM: number; count: number }
-  | { kind: 'survive'; role: MissionRole; count: number }
+  | { kind: 'survive'; role: MissionRole; count: number; hull?: UnitKind }
   /**
    * How many authored emitters this observer has resolved at Tier 2 or
    * better while they were sounding — the attended count of

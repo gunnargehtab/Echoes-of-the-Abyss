@@ -90,6 +90,33 @@ Live, on the same two saves:
 
 The frames above this section, but for the first, carry the earlier words.
 
+## After the second review
+
+The same critic obeyed the rows with the two Submersibles in two places. Five lines still lost a hull, and four of
+them for one reason: each ordered *the Submersibles*, and meant one. Now every line names the hull by where it is.
+
+| Where | Before | Now |
+| --- | --- | --- |
+| One still at the seat, from 04:00 or once the third asking is made | *On the rock*, said to both: the one at the seat was sunk on its way there in 6 days of 10 | [Its own line](third-behind.jpg), read first: to the western slope |
+| On the western slope, 04:00 to 09:15 | *On the rock*, without the word *silent*. The climb was heard, and the third asking came with one in the closure: a hull lost in 9 days of 24 | Silent, and up to the rock: 48 days of 48 heard eight, whole |
+| In the closure or the strip when the third asking is made | Nothing. *To the strip's east end* stood, under the escort: 6 of 6 | [Out now, awake, by the west end](third-out.jpg): at 12 s late none lost in 24 |
+| North of the closure, 05:14 to 09:00 | Called back through the escort: 12 of 12 | It stays: 0 of 12 |
+| One home and one in the closure | *Back to the strip*, said to both: the one at home was sunk in 8 of 8 | Said to the one in the closure |
+| One left of two, or one too late | *One to each end* | [Four in one end, the fifth in the other](third-alone.jpg) |
+
+Each of the two was put in a place of its own at any hour, and the rows obeyed to the close: 117 days, none lost,
+five fired on. In a first try of 223 days one was lost, which began in the closure 14 s after the guns were called.
+Every line was measured in the panel at 1280 × 720, and the five rows fit at each.
+
+Live, on the same two saves:
+
+| Seed | What I did | Result |
+| --- | --- | --- |
+| `3303` | One Submersible first, the other a minute later. One home, one in the closure | Eight heard at 10:02. The third asking at 10:03, out by 10:32, whole |
+| `4404` | One straight to the strip, sunk at 00:34. The other alone, by the lines | Five heard at 03:22, home at 05:06, `MISSION COMPLETE` with ten |
+
+The first of those days ended partial through my own script, which sent nobody down at 16:00.
+
 ## What is left
 
 What is left is a design call, and it is the owner's: after 04:33 nothing is asked until 16:00

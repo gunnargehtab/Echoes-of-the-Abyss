@@ -20,7 +20,12 @@
  * mission asks the player to do.
  */
 
-import { STANDING_WAVE, type EchoSnapshot, type ResolutionTier } from '@echoes/shared';
+import {
+  STANDING_WAVE,
+  type EchoSnapshot,
+  type ResolutionTier,
+  type UnitKind,
+} from '@echoes/shared';
 import type { MissionPredicate, MissionRegion, MissionRole } from './types.ts';
 
 export interface Progress {
@@ -128,6 +133,7 @@ export function progressOf(
       const inside = own.units.filter(
         (u) =>
           ids.has(u.id) &&
+          ofClass(u, predicate.hull) &&
           (predicate.callsign === undefined || u.callsign === predicate.callsign) &&
           (loaded === undefined || loaded.has(u.id)) &&
           (predicate.depthM === undefined || u.depth >= predicate.depthM) &&
@@ -151,7 +157,8 @@ export function progressOf(
       const ids = roleIds(predicate.role);
       // A hull the player has lost is simply absent from their own snapshot,
       // which is why survival needs no death bookkeeping to read correctly.
-      return { done: own.units.filter((u) => ids.has(u.id)).length, of: predicate.count };
+      const afloat = own.units.filter((u) => ids.has(u.id) && ofClass(u, predicate.hull));
+      return { done: afloat.length, of: predicate.count };
     }
     case 'quiet': {
       // Measured over the hulls the order actually binds, never `own.peakSig`.
@@ -350,6 +357,10 @@ export function standsIn(
     inRegion(region, unit.x, unit.y) || (sent !== undefined && inRegion(region, sent.x, sent.y))
   );
 }
+
+/** Whether a hull is of the class a count is narrowed to, or it is not narrowed (`hull`, types.ts). */
+const ofClass = ({ kind }: { kind: UnitKind }, hull: UnitKind | undefined): boolean =>
+  hull === undefined || kind === hull;
 
 /** Inclusive of the edges: a hull on the concourse line is on the concourse. */
 export function inRegion(region: MissionRegion, x: number, y: number): boolean {
