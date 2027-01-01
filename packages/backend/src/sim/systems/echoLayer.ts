@@ -59,6 +59,7 @@ import {
   Heading,
   Health,
   Ordnance,
+  Spared,
   StaticEmitter,
   Owner,
   Position,
@@ -192,6 +193,8 @@ export interface PhantomSeat {
   faction: Faction;
   kind: UnitKind;
   depthM: number;
+  /** The seat's party, where its mission spares it: a key into `world.truces` (#2596). */
+  truce?: number;
 }
 
 /**
@@ -309,6 +312,8 @@ interface PhantomAnchor {
    * map. Server-side either way — the client is shown only the outcome.
    */
   key: number;
+  /** The claimed seat's `truce`, asked again on every pass: it ends for the lie as for the hull. */
+  truce?: number;
 }
 
 /** Where a phantom was reported — the only aim point an order on one has. */
@@ -1122,11 +1127,13 @@ export class EchoLayer {
         let faction: Faction;
         let kind: UnitKind;
         let depth: number | null;
+        let truce: number | undefined;
         if (seats !== null) {
           const seat =
             seats[Math.floor(stableUnit(seed, key, PHANTOM_SALT_KIND, step) * seats.length)]!;
           faction = seat.faction;
           kind = seat.kind;
+          truce = seat.truce;
           depth = seatDepthM(terrain, x, y, seat.depthM);
         } else {
           faction =
@@ -1174,6 +1181,7 @@ export class EchoLayer {
           // One key per phantom per transmission, and distinct from its
           // neighbours' so three lies from one ping do not slide in lockstep.
           key: -(key * SCATTER.PHANTOMS_MAX + n) - 1,
+          ...(truce === undefined ? {} : { truce }),
         });
         break;
       }
@@ -1357,6 +1365,7 @@ export class EchoLayer {
     const entities = acousticEntities(world);
     this.terrain = terrain;
     this.scatterPass = terrain.hasScatter;
+    world.hullsHeldAt.clear();
 
     for (const slot of observers) {
       this.best.get(slot)?.clear();
@@ -1759,6 +1768,11 @@ export class EchoLayer {
           : this.exposure.get(Owner.slot[eid]!);
         if (victim !== undefined) {
           if (resolved.tier > victim.tier) victim.tier = resolved.tier;
+          if (hasComponent(world, Unit, eid)) {
+            const owner = Owner.slot[eid]!;
+            const held = world.hullsHeldAt.get(owner) ?? ResolutionTier.Silent;
+            if (resolved.tier > held) world.hullsHeldAt.set(owner, resolved.tier);
+          }
           if (resolved.tier >= ResolutionTier.Bearing) {
             // Once per hull, however many opponents are holding it. The set is
             // non-null exactly when `victim` is: both are keyed on a slot that
@@ -1884,9 +1898,10 @@ export class EchoLayer {
             contact.ordnance = Ordnance.kind[eid] as OrdnanceKind;
           } else if (hasComponent(world, StaticEmitter, eid) && StaticEmitter.place[eid] !== 0) {
             // An authored sound is none of the above and says nothing here, but for
-            // one the mission calls the voice of a place it is sending this player
-            // to (docs/ui-ux.md §10.5, #2567). Behind the wall that names a hull, so
-            // it is no sooner told from an army than anything else is.
+            // one of this player's own navy that the mission names: the voice of a
+            // place it is sending them to, or a sound they are to know by name
+            // (docs/systems-echo.md §4, #2567, #2585). Behind the wall that names a
+            // hull, so it is no sooner told from an army than anything else is.
             contact.place = world.placeNames[StaticEmitter.place[eid]! - 1]!;
           }
           // To the metre (#1294): a phantom's depth is a whole metre, and a
@@ -1946,6 +1961,13 @@ export class EchoLayer {
           }
         }
 
+        // This player's own standing order about it, and not a reading of it: their guns hold on a
+        // party its mission spares until somebody fires (`Spared`, #2596). Last, as it is on a
+        // phantom: the fields go out in the order they are set.
+        if (resolved.tier >= ResolutionTier.Classification && hasComponent(world, Spared, eid)) {
+          contact.gunsHold = true;
+        }
+
         out.push(contact);
       }
     }
@@ -1992,6 +2014,8 @@ export class EchoLayer {
             phantom.y = lied.y;
           }
           phantom.tick = world.tick;
+          if (anchor.truce !== undefined && world.truces.has(anchor.truce)) phantom.gunsHold = true;
+          else delete phantom.gunsHold;
           out.push(phantom);
         }
       }

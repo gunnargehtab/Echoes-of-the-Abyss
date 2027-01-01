@@ -137,15 +137,16 @@
  *   own ending, with the crystal set and nothing said.
  *
  * And three facts the document states that this file deliberately does not
- * encode, because nothing in `packages/backend/src` reads them:
+ * encode:
  *
- * - **A sounding has no depth and a region has no depth** (§6, §8, §13).
- *   `soundingHolds` is a hypot on x and y plus a cone test, and `inRegion` is a
- *   plan-view rectangle, so the literal can require neither that the tone be
- *   played from 3,000 m under the instrument nor that the crystal be set at the
- *   node rather than 1,600 m above it. §6 asks for the dive in register and §8
- *   prices it; `depthMaxM?` on both types is the shape, and this mission is the
- *   bible's loudest customer for it.
+ * - **This sounding authors no depth and a region has none** (§6, §8, §13).
+ *   `soundingHolds` measures through the water for a sounding with a `depthM`
+ *   (#2581), and this one has none, so it is a hypot on x and y plus a cone
+ *   test; `inRegion` is a plan-view rectangle. So the literal requires neither
+ *   that the tone be played from 3,000 m under the instrument nor that the
+ *   crystal be set at the node rather than 1,600 m above it. §6 asks for the
+ *   dive in register and §8 prices it, and a depth on a region is still to
+ *   build: this mission is the bible's loudest customer for it.
  * - **Nothing asks whether the Chord still stands** (§8, §13, third customer).
  *   There is no predicate over what the player holds standing, so a node
  *   corrected at 00:20 — see finding 1 — with the crystal set into it later
@@ -670,9 +671,9 @@ export const CHORD_SECOND_CHORD: MissionDefinition = {
    * can carry — SIG 100 for the full duration — and the four fifths that are
    * not carried are §13's row rather than this file's approximation.
    *
-   * **Horizontal, and that is the gap.** `soundingHolds` tests a hypot and a
-   * cone and has no depth term, so this cannot ask her to be at 3,000 m under
-   * the instrument. §6 asks it in register and prices the dive instead; the
+   * **Horizontal, and that is the gap.** This sounding authors no `depthM`, so
+   * `soundingHolds` tests a hypot and a cone and it does not ask her to be at
+   * 3,000 m under the instrument. §6 asks it in register and prices the dive instead; the
    * water does the rest, because after 16:00 the six hundred metres around the
    * Chord are the only place on the map a Knight hull is not paying 4 HP/s.
    */

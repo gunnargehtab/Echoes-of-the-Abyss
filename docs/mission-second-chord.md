@@ -492,7 +492,7 @@ one authored, so the two happen to coincide.
 **And a rectangle is not a room.** A `MissionRegion` is a plan-view rectangle and `extract` is a
 two-dimensional test, so the format cannot require a carrier to be *at* the node to set the crystal
 into it: a player who holds 1,750 m over `chord-water` latches the keystone with the Chord idle at
-30 and never enters Abyssal water at all. The same field that would give the sounding a depth would
+30 and never enters Abyssal water at all. A field like the one a sounding may now author (#2581) would
 give this row one (§13), and until it lands the descent is the fiction the beats and the briefing
 carry and the node's own silence is the tell that nobody is under it. The rectangle straddles two
 floors for the same reason it is drawn where it is — its northern hundred metres lie over the

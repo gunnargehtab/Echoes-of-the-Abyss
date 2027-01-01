@@ -28,8 +28,9 @@
  *   from 2,450 m it would pass the dome at 1,990 against a transit reach of
  *   117.5 m, and from 2,200 m it is at 1,750 by y 1,775 and clears by 250.
  *
- * Nothing here steps a match. The mission is data, and the failures worth
- * catching in it are authoring failures the document can be read against.
+ * Most of it reads the literal and steps no match, because the mission is data.
+ * The last group plays the day by the words on the panel (#2604): every other
+ * line here held while a first-time player lost it four times.
  */
 
 import { describe, it } from 'node:test';
@@ -43,6 +44,7 @@ import {
   FaunaSpecies,
   MISSION,
   MissionOutcome,
+  ObjectiveStatus,
   PROPAGATION_FACTOR,
   ResolutionTier,
   SILENT_RUNNING,
@@ -56,11 +58,14 @@ import {
   requiredPressureRating,
   statsFor,
   structureStatsFor,
+  type EchoSnapshot,
 } from '@echoes/shared';
 import { ANHOLT_FURROW, mapById, missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import { SEEDING_IN_WRITING } from '../src/sim/missions/inWriting.ts';
 import { inRegion } from '../src/sim/missions/predicates.ts';
 import type { MissionBeat, MissionUnit } from '../src/sim/missions/types.ts';
+import { Health, Position } from '../src/sim/components.ts';
+import { Match } from '../src/sim/match.ts';
 
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
 const M = TIER_THRESHOLD_MULTIPLIER;
@@ -226,8 +231,12 @@ describe('the Furrow, as docs/mission-in-writing.md §11 reuses it', () => {
     );
     assert.deepEqual(
       MISSION_DEF.markers.map((m) => [m.id, m.x, m.y, m.radiusM]),
-      [['the-foot', 2000, 250, 250]],
-      '§11: one marker, named by both terminal rows'
+      [
+        ['the-foot', 2000, 250, 250],
+        ['the-last-bed', 2640, 1930, 60],
+        ['the-way-up', 2420, 740, 90],
+      ],
+      '§11: home, and the two places on the way to it'
     );
     // §13: the region pressure grant exists and is deliberately not leaned on.
     for (const rect of MISSION_DEF.regions) {
@@ -344,6 +353,27 @@ describe('the furrow’s people, as §3 seats them', () => {
     for (const bed of PLAYER.structures ?? []) assert.equal(bed.depthM, 1790);
     // The scouts are the one refit, and they need it: PR-1 on the roster.
     assert.equal(SCOUT.pressureRating, 1, '§3: the refit is not a roster change');
+  });
+
+  it('seats the eight where §11 says, with five of them and a tender under the last bed', () => {
+    // Each seat has a reason in §11, and each was wrong once: two lay heard from the sill, two in the
+    // way out, one behind a corvette, and two under the bed that dies at 12:00 (#2604).
+    assert.deepEqual(
+      PLAYER.units.map(({ tag, x, y }) => [tag, x, y]),
+      [
+        ['tender-1', 1400, 2100],
+        ['tender-2', 2300, 2160],
+        ['tender-3', 2640, 1940],
+        ['watch-1', 2720, 1985],
+        ['watch-2', 2720, 2150],
+        ['escort-1', 2650, 2020],
+        ['escort-2', 2650, 2110],
+        ['escort-3', 2730, 2065],
+      ]
+    );
+    const last = structure('bed-east');
+    const under = PLAYER.units.filter((hull) => between(hull, last) <= VEIL.RADIUS_M);
+    assert.equal(under.length, 7, 'all but the Sower, and Tender Two is under the middle one too');
   });
 
   it('puts every hull inside its own bed’s cloud and outside the dome’s ears', () => {
@@ -761,7 +791,7 @@ describe('the cohort, as §6 authors it', () => {
       down.map((beat) => (beat.kind === 'move' ? [beat.tag, beat.x, beat.y, beat.depthM] : [])),
       [
         ['throat-west', 1500, 2000, 2100],
-        ['throat-east', 2000, 2000, 2100],
+        ['throat-east', 1800, 2000, 2100],
       ],
       '§6: under the two beds that have gone dark'
     );
@@ -778,11 +808,15 @@ describe('the cohort, as §6 authors it', () => {
     assert.equal((2100 - 1200) / DEPTH.ASCENT_RATE_MPS, 60, '§6: a silent climb of sixty seconds');
     assert.equal(Math.round(horizontalReach(650, 2100 - 1790)), 571, '§6: 571 m across the row');
     assert.equal(
-      Math.round(2000 + horizontalReach(horizontalReach(650, 2100 - 1790), 2125 - 2000)),
-      2557,
-      '§6: every metre of the furrows west of x ≈ 2,557 at the beds’ row'
+      Math.round(1800 + horizontalReach(horizontalReach(650, 2100 - 1790), 2125 - 2000)),
+      2357,
+      '§6: every metre of the furrows west of x ≈ 2,357 at the beds’ row'
     );
-    assert.equal(2750 - 2557, 193, '§6: a strip some 200 m wide against the east wall');
+    // #2604: a structure is a live enemy, and the last bed dies by the clock.
+    const last = structure('bed-east');
+    const reachOf = (x: number) => Math.hypot(last.x - x, last.y - 2000, 2100 - last.depthM);
+    assert.ok(reachOf(1800) > 650, '§6: the last bed is out of the gun’s reach');
+    assert.ok(reachOf(2000) < 650, '§6: and was in it');
     assert.equal(
       Math.ceil(TENDER.maxHp / SUBMERSIBLE.attackDamage) * SUBMERSIBLE.attackCooldownS,
       10.8,
@@ -888,15 +922,15 @@ describe('the Drift and the riser, as §6 places and drives them', () => {
     assert.equal(SUBMERSIBLE.hullLengthM, DRIFT.TRANSIT_MIN_HULL_M, '§6: the guns are not ignored');
     const gunReach = SOUNDER.lengthM / 2 + SUBMERSIBLE.hullLengthM / 2;
     assert.equal(gunReach, 85, '§6: against a reach of 85');
-    // 14:30–15:00 `throat-east` stands on the line at 2000, 2000 and is clear
-    // by depth alone: the riser is at 1,840 m as it passes. Read off the two
+    // 14:30–15:00 `throat-east` stands 200 m off the line at 1800, 2000 and is
+    // clear by depth alone: the riser is at 1,840 m as it passes. Read off the two
     // beats rather than restated as constants — the clearance is the whole of
     // §6's claim that the riser ends nobody's beat, and it is a fact about
     // where this literal parks the gun, not about two numbers.
     const spawn = riser.kind === 'creature' ? riser.spawnAt! : { x: 0, y: 0, depthM: 0 };
     const dead = beatsAt(T(12)).find((beat) => beat.kind === 'move' && beat.tag === 'throat-east')!;
     const deadSeat = dead.kind === 'move' ? dead : { x: 0, y: 0, depthM: 0 };
-    assert.deepEqual([deadSeat.x, deadSeat.y, deadSeat.depthM], [2000, 2000, 2100]);
+    assert.deepEqual([deadSeat.x, deadSeat.y, deadSeat.depthM], [1800, 2000, 2100]);
     const atGun = spawn.depthM - climb(spawn.y, deadSeat.y);
     assert.equal(atGun, 1840, '§6: 1,840 m as it passes');
     assert.equal(deadSeat.depthM! - atGun, 260, '§6: 260 m above a gun at 2,100');
@@ -967,6 +1001,7 @@ describe('the objective, as §8 chooses it', () => {
       kind: 'tolerance',
       ticks: 30 * SIM.TICK_HZ,
       tier: ResolutionTier.Classification,
+      hulls: true,
     });
     assert.notEqual(letter.terminal, true, '§8: non-terminal — being entered is not losing');
     const escorts = objective('the-escorts');
@@ -978,10 +1013,10 @@ describe('the objective, as §8 chooses it', () => {
       !/home/.test(escorts.reading!.met),
       '§8: `survive` counts hulls alive wherever they are'
     );
-    assert.match(escorts.reading!.unmet, /seventeen hundred and ninety metres/, '§12, verbatim');
+    assert.match(escorts.reading!.unmet, /a gun on it that it never fired/, '§12, verbatim');
     assert.match(letter.reading!.met, /^They had us at a name for half a minute/);
     assert.match(letter.reading!.unmet, /They walked two gardens and named nobody/);
-    assert.match(objective('the-people').reading!.met, /^Three over the layer/);
+    assert.match(objective('the-people').reading!.met, /^That's every household/);
     assert.equal(objective('the-crossing').reading, undefined, '§8: the middle rung reads nothing');
   });
 
@@ -992,6 +1027,11 @@ describe('the objective, as §8 chooses it', () => {
     );
     assert.match(MISSION_DEF.epilogue[MissionOutcome.Complete], /the order of those two things/);
     assert.match(MISSION_DEF.epilogue[MissionOutcome.Partial], /^Some of them/);
+    // Neither may say the rest are alive: most of them have been sunk.
+    const short = MISSION_DEF.epilogue[MissionOutcome.Partial];
+    for (const said of [short, objective('the-people').reading!.unmet]) {
+      assert.doesNotMatch(said, /under a dome|rounded anybody up/);
+    }
     assert.match(MISSION_DEF.epilogue[MissionOutcome.Lost], /^Nobody came up/);
     // §8: no predicate asks where another party stands, so the furrow is lost
     // by authorship and Marr says so in the first sentence.
@@ -1155,8 +1195,8 @@ describe('the schedule, as §9 lays it out', () => {
     const said = MISSION_DEF.beats.filter((beat) => beat.kind === 'say');
     assert.deepEqual(
       said.map((beat) => beat.atTick / SIM.TICK_HZ),
-      [0, 120, 240, 360, 540, 750, 900, 960, 960],
-      '§9: 00:00, 02:00, 04:00, 06:00, 09:00, 12:30, 15:00 and the tide’s two'
+      [0, 120, 240, 360, 540, 720, 750, 900, 960, 960],
+      '§9: 00:00, 02:00, 04:00, 06:00, 09:00, 12:00, 12:30, 15:00 and the tide’s two'
     );
     assert.match(
       said[1]!.kind === 'say' ? said[1]!.text : '',
@@ -1169,12 +1209,12 @@ describe('the schedule, as §9 lays it out', () => {
       'Warden Juno Teel, under the eastern bed'
     );
     assert.match(
-      said[7]!.kind === 'say' ? said[7]!.text : '',
+      said[8]!.kind === 'say' ? said[8]!.text : '',
       /^We keep nothing/,
       '§12: Marr, at the tide'
     );
     assert.match(
-      said[8]!.kind === 'say' ? said[8]!.text : '',
+      said[9]!.kind === 'say' ? said[9]!.text : '',
       /^I'll ask tonight/,
       '§12: Anholt, after the count'
     );
@@ -1182,11 +1222,7 @@ describe('the schedule, as §9 lays it out', () => {
     // §9's two conditional beats, and *the-escorts* firing nothing.
     const conditional = MISSION_DEF.conditionalBeats ?? [];
     assert.equal(conditional.length, 2);
-    assert.deepEqual(conditional[0]!.when, {
-      kind: 'tolerance',
-      ticks: 30 * SIM.TICK_HZ,
-      tier: ResolutionTier.Classification,
-    });
+    assert.deepEqual(conditional[0]!.when, objective('the-letter').predicate);
     assert.equal(
       conditional[0]!.kind === 'say' ? conditional[0]!.text : '',
       'Entered: a hull, and a count.'
@@ -1254,5 +1290,311 @@ describe('what the force does not carry, as §3 withholds it', () => {
     assert.equal(MISSION_DEF.id, 'seeding-in-writing');
     assert.equal(MISSION_DEF.ordinal, 5);
     assert.equal(MISSION_DEF.campaign, 'seeding');
+  });
+});
+
+describe('the day, played by its own words — docs/mission-in-writing.md §8, §12 (#2604)', () => {
+  const ring = (id: string) => MISSION_DEF.markers.find((marker) => marker.id === id)!;
+
+  /** A day, the orders a click gives in it, and what the panel says of it. */
+  function day() {
+    const match = new Match(missionMapById(MISSION_DEF.mapId)!, {
+      mission: MISSION_DEF,
+      fauna: false,
+      seed: 7,
+    });
+    const said: string[] = [];
+    let own: EchoSnapshot | undefined;
+    const until = (tick: number, stop = () => false): void => {
+      while (match.world.tick < tick && match.missionOver === null && !stop()) {
+        own = match.update(1000 / SIM.TICK_HZ)?.get(MISSION_DEF.playerSlot) ?? own;
+        said.push(...match.takeMissionLines().map(({ text }) => text));
+      }
+    };
+    const of = (kind: UnitKind) => own!.units.filter((hull) => hull.kind === kind);
+    const named = (names: readonly string[]) =>
+      of(UnitKind.Harvester).filter(({ callsign }) => !names.length || names.includes(callsign!));
+    const row = (id: string) => match.missionView!.objectives.find((o) => o.id === id)!;
+    return {
+      match,
+      said,
+      until,
+      row,
+      tenders: () => of(UnitKind.Harvester),
+      scouts: () => of(UnitKind.LightScout),
+      beds: () => own!.structures,
+      over: () => match.missionOver,
+      /** A right click on the ground there, by the named Harvesters or by all of them. */
+      send: (x: number, y: number, ...names: string[]): void => {
+        const ids = named(names).map(({ id }) => id);
+        const floor = match.world.terrain.floorAt(x, y);
+        match.orderMoves(MISSION_DEF.playerSlot, ids, x, y, false, floor > 1000 ? 1790 : 870);
+      },
+      /** Until none of them has moved for three seconds. */
+      settle: (): void => {
+        for (let still = 0, was = ''; still < 3;) {
+          until(match.world.tick + SIM.TICK_HZ);
+          const now = of(UnitKind.Harvester)
+            .map(({ x, y, depth }) => [x, y, depth].map(Math.round).join())
+            .join(' ');
+          still = now === was ? still + 1 : 0;
+          was = now;
+        }
+      },
+      lose: (...names: string[]): void => {
+        for (const { id, callsign } of of(UnitKind.Harvester)) {
+          if (names.includes(callsign!)) Health.hp[id] = 0;
+        }
+        until(match.world.tick + SIM.TICK_HZ);
+      },
+    };
+  }
+
+  it('enters nobody who lies silent where they were seated, while the beds stand', () => {
+    // It was spent at 00:30 by a plateau that had given no order: it counted the beds, which the
+    // dome holds from the first second, and two of the eight hulls lay south of theirs.
+    const d = day();
+    d.until(T(8, 59));
+    const entered = d.row('the-letter').progress!.done;
+    assert.ok(entered <= 3, `${entered} s of 30, and nobody has moved`);
+    assert.deepEqual(
+      d.beds().map(({ hp, maxHp }) => hp === maxHp),
+      [true, true, true]
+    );
+    // What is under a dead bed is at its own figure, and the last one dies by the clock.
+    d.until(T(9, 10));
+    assert.ok(d.row('the-letter').progress!.done > entered, 'the west bed is gone');
+    d.until(T(14, 59));
+    assert.equal(d.beds().length, 1);
+    assert.equal(d.beds()[0]!.hp, d.beds()[0]!.maxHp, '§6: and never to a gun');
+    d.until(T(15, 1));
+    assert.equal(d.beds().length, 0);
+  });
+
+  it('reads by the hour, and rings the place it means', () => {
+    const d = day();
+    d.until(T(0, 1));
+    d.send(ring('the-last-bed').x, ring('the-last-bed').y);
+    const hours = [T(0, 2), T(9, 1), T(12, 1), T(12, 31), T(13, 31), T(15, 1)].map((at) => {
+      d.until(at);
+      const { text, viaMarkerId } = d.row('the-people');
+      const drawn = d.match.missionView!.markers.map(({ id }) => id);
+      assert.deepEqual(drawn, ['the-foot', ...(viaMarkerId === undefined ? [] : [viaMarkerId])]);
+      return [text.split(/[,.]/)[0], viaMarkerId];
+    });
+    assert.deepEqual(hours, [
+      ['Sixteen are under the beds', 'the-last-bed'],
+      ["The west bed's gone", 'the-last-bed'],
+      ["That's the middle bed", 'the-last-bed'],
+      ["The throat's empty", 'the-way-up'],
+      ["It's two minutes up", 'the-last-bed'],
+      ["The doorway's held again", 'the-last-bed'],
+    ]);
+    // And no gun reached a hull that waited where it was told to.
+    assert.deepEqual(
+      d.tenders().map(({ hp }) => hp),
+      [300, 300, 300]
+    );
+  });
+
+  it('brings all three home whole, from anywhere in the rings it names', () => {
+    const bed = structure('bed-east');
+    const gun = { x: 1800, y: 2000, depthM: 2100 };
+    for (const [dx, dy] of [
+      [0, 0],
+      [0.67, 0.67],
+      [-0.97, 0],
+      [0, -0.97],
+      [0.97, 0],
+    ] as const) {
+      const d = day();
+      const to = (id: string): void => {
+        const { x, y, radiusM } = ring(id);
+        d.send(x + dx * radiusM, y + dy * radiusM);
+      };
+      d.until(T(0, 20));
+      to('the-last-bed');
+      d.until(T(2));
+      // The ring stands between two lines: the cloud's own edge, and how far the east gun reaches.
+      for (const hull of d.tenders()) {
+        const where = `${hull.callsign} by ${dx}, ${dy}`;
+        assert.ok(between(hull, bed) < VEIL.RADIUS_M, `${where} lies outside the cloud`);
+        const off = Math.hypot(between(hull, gun), gun.depthM - hull.depth);
+        assert.ok(
+          off > SUBMERSIBLE.attackRangeM + 15,
+          `${where} lies ${Math.round(off)} m off the gun`
+        );
+      }
+      d.until(T(13), () => /^The throat's empty/.test(d.row('the-people').text));
+      to('the-way-up');
+      d.settle();
+      to('the-foot');
+      d.until(T(15), () => d.row('the-people').status === ObjectiveStatus.Met);
+      assert.equal(d.row('the-people').status, ObjectiveStatus.Met, `by ${dx}, ${dy}`);
+      assert.deepEqual(
+        d.tenders().map(({ hp }) => hp),
+        [300, 300, 300]
+      );
+      // No row speaks of the watch, so a day that obeys every row may not cost it.
+      assert.deepEqual(
+        d.scouts().map(({ hp }) => hp),
+        [180, 180],
+        'the watch, left where it lies'
+      );
+      if (dx !== 0) continue;
+      d.until(T(17));
+      assert.equal(d.match.world.tick, T(16), '§8: the close is the tide');
+      assert.equal(d.over()?.outcome, MissionOutcome.Complete);
+      assert.match(
+        d.over()!.epilogue,
+        /since 205\. Three tenders over the layer, and sixteen people aboard, by household\./
+      );
+      assert.doesNotMatch(d.over()!.epilogue, /nobody fired|found empty/);
+    }
+  });
+
+  it('brings home the one that already lay under the last bed, left where it lies', () => {
+    // It went 1,247 m round the bed by the south, behind a parked corvette, and was sunk there.
+    const d = day();
+    d.until(T(0, 20));
+    d.send(ring('the-last-bed').x, ring('the-last-bed').y, 'Sower', 'Tender Two');
+    d.until(T(12, 31));
+    d.send(ring('the-way-up').x, ring('the-way-up').y);
+    d.settle();
+    d.send(ring('the-foot').x, ring('the-foot').y);
+    d.until(T(15), () => d.row('the-people').status === ObjectiveStatus.Met);
+    assert.deepEqual(
+      d.tenders().map(({ hp }) => hp),
+      [300, 300, 300]
+    );
+    assert.equal(d.row('the-people').status, ObjectiveStatus.Met);
+  });
+
+  it('sends nobody out too late, and calls back whoever went', () => {
+    const wait = () => {
+      const d = day();
+      d.until(T(0, 20));
+      d.send(ring('the-last-bed').x, ring('the-last-bed').y);
+      return d;
+    };
+    const out = (d: ReturnType<typeof day>, at: number): void => {
+      d.until(at);
+      d.send(ring('the-way-up').x, ring('the-way-up').y);
+    };
+    // The last second it says to go is a second that brings all three home.
+    const last = wait();
+    out(last, T(13, 29));
+    assert.match(last.row('the-people').gloss!, /send only the Harvesters/);
+    last.settle();
+    last.send(ring('the-foot').x, ring('the-foot').y);
+    last.until(T(16));
+    assert.equal(last.over()?.outcome, MissionOutcome.Complete);
+    // From 13:30 it keeps them, and from 15:00 it calls back one that went all the same: on to the
+    // Foot, as it said until #2604's review, sinks them.
+    for (const [obeys, afloat] of [
+      [true, 3],
+      [false, 1],
+    ] as const) {
+      const d = wait();
+      out(d, T(14, 30));
+      assert.match(d.row('the-people').gloss!, /^It is too late to set out/);
+      d.until(T(15, 1));
+      assert.match(d.row('the-people').gloss!, /back to the last bed's ring, silent/);
+      const to = ring(obeys ? 'the-last-bed' : 'the-foot');
+      d.send(to.x, to.y);
+      d.until(T(16));
+      const left = d.tenders().length;
+      assert.ok(obeys ? left === afloat : left <= afloat, `${left} afloat, obeyed: ${obeys}`);
+    }
+  });
+
+  it('never asks for one at the Foot before the door is empty', () => {
+    const d = day();
+    d.until(T(0, 1));
+    const row = d.row('the-crossing');
+    assert.match(row.gloss!, /waiting silent in the last bed's ring until the doorway is empty/);
+    assert.ok(d.match.missionView!.markers.some(({ id }) => id === 'the-last-bed'));
+    // The control: what it said, *get at least 1 Harvester to the Foot*, obeyed at once.
+    d.send(ring('the-foot').x, ring('the-foot').y, 'Sower');
+    d.until(T(3));
+    assert.equal(d.tenders().length, 2);
+  });
+
+  it('goes on for whoever is left, and is read once nobody is still out', () => {
+    const d = day();
+    d.until(T(0, 20));
+    d.lose('Tender Two');
+    const [people, crossing] = [() => d.row('the-people'), () => d.row('the-crossing')];
+    assert.equal(people().status, ObjectiveStatus.Failed);
+    assert.match(people().gloss!, /so not all 3 can reach the Foot/);
+    assert.equal(people().viaMarkerId, undefined);
+    assert.equal(crossing().viaMarkerId, 'the-last-bed', 'the row under it says where');
+    const { x, y } = ring('the-last-bed');
+    d.send(x, y);
+    d.until(T(12, 31));
+    assert.match(crossing().text, /^The throat's empty/);
+    d.send(ring('the-way-up').x, ring('the-way-up').y);
+    d.settle();
+    d.send(ring('the-foot').x, ring('the-foot').y);
+    d.until(T(15), () => crossing().status === ObjectiveStatus.Met);
+    const called = () => d.match.missionView!.objectives[0]!.id === 'last-call';
+    assert.equal(called(), false, 'one is home, and the other is on its way');
+    d.until(T(15, 30), called);
+    assert.ok(called());
+    const foot = region('the-foot');
+    assert.ok(d.tenders().every((hull) => inRegion(foot, hull.x, hull.y)));
+    d.until(d.match.world.tick + T(1, 2));
+    assert.equal(d.over()?.outcome, MissionOutcome.Partial);
+    assert.match(
+      d.over()!.epilogue,
+      /Two tenders over the layer, and nine people aboard, by household\./
+    );
+  });
+
+  it('takes its minute back when one goes out again, and gives a whole one after', () => {
+    // The row stood there with its clock run out, and the count was read at 16:00. Put where they
+    // are, as no crossing leaves the time: 200 m west of the Foot is the lanes, and out.
+    const d = day();
+    d.until(T(0, 20));
+    d.lose('Tender Two');
+    const put = (x: number, ...names: string[]): void => {
+      for (const { id, callsign } of d.tenders()) {
+        if (!names.includes(callsign!)) continue;
+        Position.x[id] = x;
+        Position.y[id] = 250;
+      }
+      d.until(d.match.world.tick + T(0, 1));
+    };
+    const minute = () => d.match.missionView!.objectives.find(({ id }) => id === 'last-call');
+    put(2000, 'Sower', 'Tender Three');
+    const first = minute()!.endsAtTick!;
+    d.until(first - T(0, 30));
+    put(1300, 'Sower');
+    assert.equal(minute()?.endsAtTick, first, 'one that steps out for a moment stops no clock');
+    d.until(first + T(0, 2));
+    assert.equal(minute(), undefined, 'one is out as it ends, so there is somebody to wait for');
+    assert.equal(d.over(), null);
+    d.until(first + T(1));
+    put(2000, 'Sower');
+    const second = minute()!.endsAtTick!;
+    assert.ok(second - d.match.world.tick > T(0, 58), 'a whole minute, and not what was left');
+    d.until(second + T(0, 2));
+    assert.ok(d.over() !== null && d.match.world.tick - second < SIM.TICK_HZ);
+    assert.equal(d.said.filter((text) => /nobody else to bring up/.test(text)).length, 1);
+  });
+
+  it('is read a minute after the last is lost, with the words the tide turns on', () => {
+    const d = day();
+    d.until(T(0, 20));
+    const from = d.match.world.tick;
+    d.lose('Sower', 'Tender Two', 'Tender Three');
+    assert.equal(d.row('the-crossing').status, ObjectiveStatus.Failed);
+    d.until(from + T(1, 10));
+    assert.equal(d.over()?.outcome, MissionOutcome.Lost);
+    assert.ok(d.match.world.tick <= from + T(1, 2), '§8: a minute, and not 16:00');
+    for (const line of [/^We keep nothing/, /^I'll ask tonight/]) {
+      assert.equal(d.said.filter((text) => line.test(text)).length, 1, `${line}`);
+    }
+    assert.ok(!d.said.some((text) => /The furrow is attended/.test(text)), 'and 15:00 never came');
   });
 });

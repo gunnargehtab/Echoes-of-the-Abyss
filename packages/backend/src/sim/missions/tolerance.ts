@@ -235,7 +235,7 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       id: 'the-root',
       text: 'The root is the habitat. What it costs to reach is on the ledger, per second, and does not heal.',
       gloss:
-        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Casting Barge 4 hull a second, and it seals only one aperture.',
       // §6 — by the choice or by the loss of the barge, in the same words: the runtime
       // reads them over a row either way, so they claim neither (#2576).
       requiresAlive: {
