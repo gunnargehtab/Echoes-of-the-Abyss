@@ -21,11 +21,11 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { createElement } from 'react';
+import { createElement, useLayoutEffect, type ReactElement } from 'react';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { ResolutionTier, SIM, type MissionLine } from '@echoes/shared';
 import { clearStorage, installStorage } from './support/headless.ts';
-import { click, render, type Rendered } from './support/screen.ts';
+import { click, render, type FocusableNode, type Rendered } from './support/screen.ts';
 import { ContactLog } from '../src/game/ContactLog.tsx';
 import { MissionLog } from '../src/game/MissionLog.tsx';
 import { stamp } from '../src/game/clock.ts';
@@ -296,76 +296,123 @@ describe('the mission log: the say channel', () => {
 });
 
 describe('the two feeds: following the tail, but never yanking a reader back', () => {
-  it('scrolls to the newest line while the player is at the bottom', async () => {
-    const { view } = await contactLog([entry({ id: 'a' })]);
-    try {
-      const host = view.hosts.get('contact-log-entries')!;
-      host.scrollHeight = 900;
-      host.clientHeight = 300;
-      await view.update(
+  /** The two logs, each given `n` rows: §10 has them follow on the same terms. */
+  const LOGS: Array<[host: string, log: (n: number) => ReactElement]> = [
+    [
+      'contact-log-entries',
+      (n) =>
         createElement(ContactLog, {
-          entries: [entry({ id: 'a' }), entry({ id: 'b' })],
+          entries: Array.from({ length: n }, (_, i) => entry({ id: `c-${i}` })),
           onFocus: () => {},
-        })
-      );
-      assert.equal(host.scrollTop, 900, 'a new detection is worth showing');
-    } finally {
-      await view.unmount();
-    }
-  });
+        }),
+    ],
+    [
+      'mission-log-entries',
+      (n) => createElement(MissionLog, { lines: Array.from({ length: n }, () => line()) }),
+    ],
+  ];
 
-  it('leaves the player where they scrolled to once they scroll up to read', async () => {
-    // §10: post-match analysis of "when did they hear me" is a real activity,
-    // and a log that yanked the reader back to the newest line mid-read would
-    // be useless for exactly the thing it exists for.
-    const { view } = await contactLog([entry({ id: 'a' })]);
-    try {
-      const host = view.hosts.get('contact-log-entries')!;
-      const list = view.byClass('contact-log-entries');
+  for (const [hostClass, log] of LOGS) {
+    /** A log 900 px long in a 300 px box, so its foot is at 600. */
+    const atItsFoot = async () => {
+      const view = await render(log(1));
+      const host = view.hosts.get(hostClass)!;
       host.scrollHeight = 900;
       host.clientHeight = 300;
-      host.scrollTop = 120;
-      await view.act(() => {
-        (list.props as { onScroll?: (e: unknown) => void }).onScroll?.({ currentTarget: host });
-      });
-      await view.update(
-        createElement(ContactLog, {
-          entries: [entry({ id: 'a' }), entry({ id: 'b' })],
-          onFocus: () => {},
-        })
-      );
-      assert.equal(host.scrollTop, 120, 'still reading the line they scrolled up to');
-    } finally {
-      await view.unmount();
-    }
-  });
-
-  it('re-pins to the tail once the player scrolls back down to it', async () => {
-    const { view } = await contactLog([entry({ id: 'a' })]);
-    try {
-      const host = view.hosts.get('contact-log-entries')!;
-      const list = view.byClass('contact-log-entries');
-      host.scrollHeight = 900;
-      host.clientHeight = 300;
-      const scrollTo = async (top: number) => {
-        host.scrollTop = top;
-        await view.act(() => {
+      await view.update(log(2));
+      /** The event a browser sends a frame after the list has moved. */
+      const scrolled = () =>
+        view.act(() => {
+          const list = view.byClass(hostClass);
           (list.props as { onScroll?: (e: unknown) => void }).onScroll?.({ currentTarget: host });
         });
-      };
-      await scrollTo(120);
-      await scrollTo(590); // 900 - 590 - 300 = 10, inside the 24px slack.
-      await view.update(
-        createElement(ContactLog, {
-          entries: [entry({ id: 'a' }), entry({ id: 'b' })],
-          onFocus: () => {},
-        })
-      );
-      assert.equal(host.scrollTop, 900, 'back at the bottom is back to following');
-    } finally {
-      await view.unmount();
-    }
-  });
+      return { view, host, scrolled };
+    };
+
+    describe(hostClass, () => {
+      it('scrolls to the newest line while the player is at the bottom', async () => {
+        const { view, host } = await atItsFoot();
+        try {
+          assert.equal(host.scrollTop, 600, 'a new detection is worth showing');
+        } finally {
+          await view.unmount();
+        }
+      });
+
+      it('keeps following when two rows land in one frame (#2536)', async () => {
+        const { view, host, scrolled } = await atItsFoot();
+        try {
+          // The second row is in the list when the first one's scroll is told.
+          host.scrollHeight = 1000;
+          await scrolled();
+          await view.update(log(3));
+          assert.equal(host.scrollTop, 700, 'nobody scrolled, so the newest row is in sight');
+        } finally {
+          await view.unmount();
+        }
+      });
+
+      it('is at its foot before the browser can draw the row (#2536)', async () => {
+        // A full log drops a row for each new one, and a browser that draws
+        // between the two moves the list up itself, which reads as the player.
+        // A parent's layout effect runs after the log's own and before a draw.
+        let drawnAt = -1;
+        let host: FocusableNode | undefined;
+        const Page = ({ n }: { n: number }): ReactElement => {
+          useLayoutEffect(() => {
+            drawnAt = host?.scrollTop ?? -1;
+          });
+          return log(n);
+        };
+        const view = await render(createElement(Page, { n: 1 }));
+        try {
+          host = view.hosts.get(hostClass)!;
+          host.scrollHeight = 900;
+          host.clientHeight = 300;
+          await view.update(createElement(Page, { n: 2 }));
+          assert.equal(drawnAt, 600);
+        } finally {
+          await view.unmount();
+        }
+      });
+
+      it('leaves the player where they scrolled to once they scroll up to read', async () => {
+        // §10: post-match analysis of "when did they hear me" is a real activity,
+        // and a log that yanked the reader back to the newest line mid-read would
+        // be useless for exactly the thing it exists for.
+        const { view, host, scrolled } = await atItsFoot();
+        try {
+          host.scrollTop = 120;
+          await scrolled();
+          await view.update(log(3));
+          assert.equal(host.scrollTop, 120, 'still reading the line they scrolled up to');
+
+          // Reading on downwards is not coming back, short of the foot.
+          host.scrollTop = 300;
+          await scrolled();
+          await view.update(log(4));
+          assert.equal(host.scrollTop, 300, 'and still reading further down');
+        } finally {
+          await view.unmount();
+        }
+      });
+
+      it('re-pins to the tail once the player scrolls back down to it', async () => {
+        const { view, host, scrolled } = await atItsFoot();
+        try {
+          host.scrollTop = 120;
+          await scrolled();
+          host.scrollTop = 590; // 900 - 590 - 300 = 10, inside the 24px slack.
+          await scrolled();
+          host.scrollHeight = 1000;
+          await view.update(log(3));
+          assert.equal(host.scrollTop, 700, 'back at the bottom is back to following');
+        } finally {
+          await view.unmount();
+        }
+      });
+    });
+  }
 });
 
 /**
@@ -506,7 +553,7 @@ describe('the two feeds: a fold the player takes, never a row the log loses', ()
   });
 });
 
-describe('the mission log: a box that shrinks keeps its newest line (docs/ui-ux.md §2, #2341)', () => {
+describe('the two feeds: a box that shrinks keeps its newest line (docs/ui-ux.md §2, #2341)', () => {
   /** What the browser does when the log's box changes: fire what watches it. */
   let fire: () => void = () => {};
   let watching = 0;
@@ -530,35 +577,45 @@ describe('the mission log: a box that shrinks keeps its newest line (docs/ui-ux.
     g.ResizeObserver = saved;
   });
 
-  it('follows the tail as the orders over it grow, unless the player scrolled up', async () => {
-    const view = await render(createElement(MissionLog, { lines: [line()] }));
-    try {
-      const host = view.hosts.get('mission-log-entries')!;
-      const list = view.byClass('mission-log-entries');
-      host.scrollHeight = 400;
-      host.clientHeight = 60;
-      fire();
-      assert.equal(host.scrollTop, 400, 'the newest line stays in sight');
+  // The orders panel takes height from the mission log in a narrow window, and
+  // the contact log is a share of the window's own height.
+  const logs: Array<[host: string, log: () => ReactElement]> = [
+    ['mission-log-entries', () => createElement(MissionLog, { lines: [line()] })],
+    [
+      'contact-log-entries',
+      () => createElement(ContactLog, { entries: [entry()], onFocus: () => {} }),
+    ],
+  ];
+  for (const [hostClass, log] of logs) {
+    it(`follows the tail as its box changes, unless the player scrolled up: ${hostClass}`, async () => {
+      const view = await render(log());
+      try {
+        const host = view.hosts.get(hostClass)!;
+        const list = view.byClass(hostClass);
+        host.scrollHeight = 400;
+        host.clientHeight = 60;
+        fire();
+        assert.equal(host.scrollTop, 340, 'the newest line stays in sight');
 
-      // A browser sends a line's own scroll event before it says the box shrank,
-      // and in the smaller box that place reads as well short of the tail.
-      const scrolled = () =>
-        view.act(() => {
-          (list.props as { onScroll?: (e: unknown) => void }).onScroll?.({ currentTarget: host });
-        });
-      host.scrollTop = 340;
-      host.clientHeight = 30;
-      await scrolled();
-      fire();
-      assert.equal(host.scrollTop, 400, 'a shrink is not the player scrolling up');
+        // A browser sends a line's own scroll event before it says the box shrank,
+        // and in the smaller box that place reads as well short of the tail.
+        const scrolled = () =>
+          view.act(() => {
+            (list.props as { onScroll?: (e: unknown) => void }).onScroll?.({ currentTarget: host });
+          });
+        host.clientHeight = 30;
+        await scrolled();
+        fire();
+        assert.equal(host.scrollTop, 370, 'a shrink is not the player scrolling up');
 
-      host.scrollTop = 40;
-      await scrolled();
-      fire();
-      assert.equal(host.scrollTop, 40, 'and a reader is left where they scrolled to');
-    } finally {
-      await view.unmount();
-    }
-    assert.equal(watching, 0, 'and the watch goes with the log');
-  });
+        host.scrollTop = 40;
+        await scrolled();
+        fire();
+        assert.equal(host.scrollTop, 40, 'and a reader is left where they scrolled to');
+      } finally {
+        await view.unmount();
+      }
+      assert.equal(watching, 0, 'and the watch goes with the log');
+    });
+  }
 });

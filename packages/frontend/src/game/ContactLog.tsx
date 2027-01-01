@@ -14,10 +14,11 @@
  * exists for — reasoning about what was knowable at the time.
  */
 
-import { Fragment, useEffect, useId, useRef } from 'react';
+import { Fragment, useId } from 'react';
 import { ResolutionTier } from '@echoes/shared';
 import { stamp } from './clock.ts';
 import type { ContactLogEntry } from './EchoRenderer.ts';
+import { useLogTail } from './logTail.ts';
 import { PanelFoldButton, foldedOut, usePanelFold } from './panelFold.tsx';
 import { GlassBacking } from './GlassBacking.tsx';
 
@@ -110,20 +111,9 @@ export interface ContactLogProps {
 }
 
 export function ContactLog({ entries, onFocus }: ContactLogProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const pinnedToBottom = useRef(true);
   const [folded, toggleFold] = usePanelFold('contactLog');
+  const { listRef, onScroll } = useLogTail(entries, folded);
   const listId = useId();
-
-  // Follow the tail, unless the player has scrolled up to read something —
-  // yanking them back to the newest line mid-read would make the log useless
-  // for exactly the analysis it exists to support. Opening a fold counts as
-  // new content: the rows that come back are above the tail, not below it.
-  useEffect(() => {
-    const list = listRef.current;
-    if (list === null || !pinnedToBottom.current) return;
-    list.scrollTop = list.scrollHeight;
-  }, [entries, folded]);
 
   return (
     <section className={folded ? 'contact-log folded' : 'contact-log'} aria-label="Contact log">
@@ -144,10 +134,7 @@ export function ContactLog({ entries, onFocus }: ContactLogProps) {
         // screen reader must announce detections as they happen.
         role="log"
         aria-live="polite"
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          pinnedToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-        }}
+        onScroll={onScroll}
       >
         {entries.length === 0 && <p className="contact-log-empty">no contacts</p>}
         {entries.map((entry, index) => {
