@@ -54,7 +54,13 @@ import { MissionPanel } from './MissionPanel.tsx';
 import { watchPanels, type PanelWatch } from './panelRects.ts';
 import { MissionResult } from './MissionResult.tsx';
 import { NoLight } from './NoLight.tsx';
-import { SkirmishOrders, harvestRow, sameHarvestRow, type HarvestRow } from './SkirmishOrders.tsx';
+import {
+  SkirmishOrders,
+  harvestRow,
+  sameHarvestRow,
+  seatsPlayed,
+  type HarvestRow,
+} from './SkirmishOrders.tsx';
 import { StripReadouts } from './StripReadouts.tsx';
 import type { ReadoutBox } from './readouts.ts';
 import { AudioEngine, dbToGain } from '../audio/engine.ts';
@@ -260,6 +266,8 @@ export function GameCanvas({
    * says changes, for `boundSig`'s reason: the snapshot arrives at 5 Hz.
    */
   const [harvest, setHarvest] = useState<HarvestRow>(null);
+  /** The commanders that panel's win row counts, which outlast their seats (#2518). */
+  const [rowSeats, setRowSeats] = useState(0);
   /**
    * The navy this client is seated as, for the DOM panels' dress (docs/ui-ux.md
    * §12.5). The canvas HUD is told by `setIdentity`; the panels over the water
@@ -486,6 +494,8 @@ export function GameCanvas({
 
     /** The phase the last lobby view carried, so a rematch is told apart (#1333). */
     let lastPhase: MatchPhase | null = null;
+    /** What `seatsPlayed` last gave, which its next view is read against. */
+    let heldSeats = 0;
 
     const start = async () => {
       // The world first: the conn view mounts for the whole match, and the
@@ -846,6 +856,12 @@ export function GameCanvas({
             if (lastPhase === MatchPhase.Ended && view.phase === MatchPhase.Playing) {
               audio.forgetRun();
             }
+            heldSeats = seatsPlayed(heldSeats, {
+              phase: view.phase,
+              seats: view.players.length,
+              starting: lastPhase !== MatchPhase.Playing,
+            });
+            setRowSeats(heldSeats);
             lastPhase = view.phase;
             setSessionId(client?.sessionId ?? null);
           },
@@ -1158,7 +1174,8 @@ export function GameCanvas({
    */
   const skirmish = missionId === undefined;
   /**
-   * Commanders seated, for the goal row and for whether Resign is offered.
+   * Commanders seated, for whether Resign is offered. The goal row counts its
+   * own (`seatsPlayed`), since this empties after a result.
    * The roster keeps a commander beaten by the Bastion rule and drops one
    * who walked out, whose resignation already ran — so two seats here means
    * two still standing, and a resignation decides the match (§9.5).
@@ -1248,7 +1265,7 @@ export function GameCanvas({
               onCommanderAbility={() => clientRef.current?.commanderAbility()}
             />
           )}
-          {live && !ashore && skirmish && <SkirmishOrders seated={seated} harvest={harvest} />}
+          {live && !ashore && skirmish && <SkirmishOrders seated={rowSeats} harvest={harvest} />}
           {live && !ashore && missionLines.length > 0 && <MissionLog lines={missionLines} />}
           {/* Last of the in-match layer, and that is the whole of its stacking
             rule: nothing here carries a `z-index`, so DOM order is paint order

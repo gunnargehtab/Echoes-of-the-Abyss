@@ -169,7 +169,7 @@ commander without anyone choosing it. So the moorage brings a relation of its ow
   Fire at a struck commander's hires would name their employer, which no tier does (§4).
 
 **The moorage does not listen.** Its guard fights what is in its guns' range, as every gun
-does, and a gun's range sits inside the distance any combat hull is heard at (`combat.ts`). So
+does, and no gun asks what was heard ([systems-combat.md](systems-combat.md) §4). So
 the pass resolves nothing for the moorage, and it adds no listener.
 
 ---

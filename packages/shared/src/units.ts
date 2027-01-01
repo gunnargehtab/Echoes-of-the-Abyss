@@ -1646,7 +1646,7 @@ export const UNIT_STATS: Record<UnitKind, UnitStats> = {
   [UnitKind.Derrick]: {
     kind: UnitKind.Derrick,
     name: 'Derrick',
-    role: 'Heavy 700 m gun that fires at the loudest enemy it hears.',
+    role: 'Heavy 700 m gun that fires at the loudest enemy in range.',
     /**
      * SPEC — docs/units.md, "The mid-tier". Under the Klaxon's line at rest
      * and over it the moment the drive turns, which is the figure that is a
@@ -1656,8 +1656,8 @@ export const UNIT_STATS: Record<UnitKind, UnitStats> = {
     sigIdle: 58,
     sigCruise: 66,
     sigFiringBurst: 30,
-    /** A Corvette's, and the best on any Consortium gun: it has to hear the
-     * difference between two enemies to choose between them. */
+    /** A Corvette's, and the best on any Consortium gun. For its player: the
+     * gun takes the loudest hull in its range, heard or not. */
     hyd: 50,
     pressureRating: 2,
     maxHp: 1050,

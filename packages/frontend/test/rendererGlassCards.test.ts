@@ -2829,20 +2829,17 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   });
 
   /** The words of the above (docs/ui-ux.md §7, §9): the reason is the hull's own. */
-  it('says why CHARGE is grey: no gun, a cold hull, a craft, a suite recharging', async () => {
+  it('says why CHARGE is grey: no gun, a cold hull, a suite recharging', async () => {
     const depth = 300;
     const as = (patch: Partial<OwnUnit>) => (unit: OwnUnit) =>
       unit.id === 11 ? { ...unit, depth, depthOrder: undefined, ...patch } : unit;
     const unarmed = 'CHARGE: no armed hull selected — only a gun carries the suite';
     const cold = 'CHARGE: no hull selected is armed in this mission';
-    const craft = 'CHARGE: a craft takes no orders, and its carrier has no gun';
     const recharging = 'CHARGE: the suite is recharging — ready in 9 s';
     for (const [ids, patch, refusal, line] of [
       [[13], {}, unarmed, null],
       [[11], { weaponsCold: true }, cold, null],
       [[11, 13], { weaponsCold: true }, cold, null],
-      [[11], { kind: UnitKind.Spark }, craft, null],
-      [[11, 13], { kind: UnitKind.Spark }, craft, null],
       [[11], { decoyCooldownS: 8.2 }, recharging, 'ready in 9 s'],
       // No wait would light it, so the reason is the one that stays.
       [
@@ -2861,11 +2858,11 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         assert.equal(key(world, 'CHARGE').cell.refusal, refusal, where);
         assert.equal(said(world, 'CHARGE')[1], line, where);
         // One predicate for the suite's keys, so DECOY and MINE say it as well.
-        if (refusal === craft) {
+        if (refusal === cold) {
           for (const label of ['DECOY', 'MINE']) {
             const { cell } = key(world, label);
             assert.equal(cell.enabled, false, `${label}: ${where}`);
-            assert.equal(cell.refusal, craft.replace('CHARGE', label), where);
+            assert.equal(cell.refusal, cold.replace('CHARGE', label), where);
           }
         }
       } finally {

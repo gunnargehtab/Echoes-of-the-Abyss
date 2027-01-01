@@ -6,11 +6,12 @@
  *   - anything armed and otherwise unoccupied returns fire at the nearest
  *     enemy inside weapon range.
  *
- * Auto-engagement deliberately ignores the Echo Layer's resolution tiers:
- * weapon ranges (400-900 m) sit far inside the distances at which any combat
- * hull is passively audible, so "in weapon range" implies "heard". Running
- * silent is the exception — a silent unit holds its fire rather than
- * volunteering the +40 break-silence spike, unless the player orders the shot.
+ * Auto-engagement deliberately ignores the Echo Layer's resolution tiers: a gun
+ * fires on any hull in its range, heard or not (docs/systems-combat.md §4,
+ * #2505). Most are heard from farther off, but a silent hull over a Thermal Vein
+ * may not be, and silence is no cover from a gun it is already in range of. It
+ * does hold the silent hull's own gun: that unit never volunteers the +40
+ * break-silence spike, unless the player orders the shot.
  *
  * Every discharge goes through applyFiringSpike: firing is loud, and the first
  * shot of an ambush is the loudest (docs/systems-echo.md §6).
@@ -366,8 +367,7 @@ export function combatSystem(world: SimWorld, destroyed: number[]): void {
     //
     // Unlike the hull loop below, ordnance here is not a detection problem:
     // a torpedo runs at SIG 60, which is louder than most of the roster's
-    // cruise, and at 250 m it is not merely audible but deafening. The
-    // header's "in range implies heard" licence holds here for real.
+    // cruise, and at 250 m it is not merely audible but deafening.
     const intercept =
       !silent && !spared && inbound.length > 0
         ? nearestInboundOrdnance(world, eid, slot, profile.rangeM, inbound)
@@ -406,20 +406,18 @@ export function combatSystem(world: SimWorld, destroyed: number[]): void {
           if (Owner.slot[other] === slot || Health.hp[other]! <= 0) continue;
           // Ordnance is never auto-acquired by a gun.
           //
-          // The header's licence for ignoring resolution tiers is that weapon
-          // ranges sit inside the distance at which any combat *hull* is
-          // audible, so "in range" implies "heard". Ordnance breaks that: a
-          // mine sits at SIG 2 and is inaudible at any range, so a turret that
-          // swung onto one would be shooting something it could not possibly
-          // have detected — a maphack expressed as gunfire. Engaging a torpedo
+          // A gun fires on a *hull* heard or not (see the header), and that
+          // stops short of ordnance. A field is something to listen for or to
+          // ping (§6), so a turret that swung onto a mine would clear it for a
+          // player who had done neither. Engaging a torpedo
           // is point defence, and point defence is a deliberate act
           // (docs/systems-combat.md §5), so it gets its own path rather than
           // falling out of the auto-acquire loop.
           if (hasComponent(world, Ordnance, other)) continue;
           // Nor is an authored static emitter — the mine's argument again:
           // between strikes the taps sit at SIG 0 and are inaudible at any
-          // range, so a gun that swung onto one would be shooting something it
-          // could not possibly have detected. An *ordered* shot at its resolved
+          // range, so a gun that swung onto one would find for its player what
+          // the mission asks them to listen for. An *ordered* shot at its resolved
           // contact still lands — the emitter carries authored hp and a player
           // may spend shells on struck iron — and refusing the order instead
           // would unmask it, the Noisemaker lesson above.
@@ -432,10 +430,7 @@ export function combatSystem(world: SimWorld, destroyed: number[]): void {
           // attack still lands, and wakes the party: shooting one is the
           // player's decision.
           if (hasComponent(world, Spared, other)) continue;
-          // Nor is a harmless ambient creature — the mine's argument a third
-          // time. A Lampfry shoal glows at SIG 4 and is inaudible to any gun
-          // at any range it could shoot from, so a turret swinging onto one
-          // is firing on something it never heard. It is also the tell layer:
+          // Nor is a harmless ambient creature. It is the tell layer:
           // guns sweeping shoals by default would quietly delete §4's scatter
           // mechanic and bill Drift Health for it. An *ordered* shot at a
           // resolved shoal still lands — burning a region's tells is a choice

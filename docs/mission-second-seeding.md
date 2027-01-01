@@ -1232,7 +1232,7 @@ only honest one, and it still makes a different mission.
 - **[characters.md](characters.md)** — Anholt, who has the votes and speaks the briefing; Teel, who has never struck first and comes down struck; Marr, who ordered nobody and reads the count
 - **[systems-echo.md](systems-echo.md)** — §3, the trench that carries and the path the model walks; §8, the one symmetric aura; §9, the exposure the ledger reads
 - **[systems-depth.md](systems-depth.md)** — §2, the fast loud descent and four points a second; §3, the conversion the sown lip is; `DEPTH.MAX_M`
-- **[systems-combat.md](systems-combat.md)** — §7, *in range implies heard*, which decides nothing here because nothing fires
+- **[systems-combat.md](systems-combat.md)** — §4, a gun that fires heard or not, which decides nothing here because nothing fires
 - **[bestiary.md](bestiary.md)** — §4, the Sounder's transit and the hulls it ignores, the attendants that have no stat block, and the 2,700 m below which nothing lives
 - **[economy.md](economy.md)** — §6, the working figure the budget is; §7, the round trip the concern takes and the Commune does not
 - **[units.md](units.md)** — the roster every figure is priced in, and the Spore Veil's one symmetry

@@ -240,9 +240,9 @@ first order rather than five minutes behind it.
 (1850, 1500) and `frame-turret-east` at (2150, 1500), both at 380 m over the spur's 420 — SIG 12
 idle and +30 firing, HYD 55, 1,000 HP, 50 damage at 700 m every 2.25 s. A Sentinel Turret
 *listens*: it holds a cruising Chorister at Bearing out to 1,990 m and a silent one out to 683,
-and guns fire at Tier 2 or better ([systems-combat.md](systems-combat.md) §7), so **seven hundred
-metres either side of the frame is a turret's water.** Nobody has taken them down, because nobody
-takes a closure down.
+and its gun fires on what is in range, heard or not ([systems-combat.md](systems-combat.md) §4), so
+**seven hundred metres either side of the frame is a turret's water.** Nobody has taken them
+down, because nobody takes a closure down.
 
 **The escort is Rell's escort**, standing off the frame's east, two hundred metres short of
 where Thin Water's Cruiser ended its tide at (2600, 1500): `corridor-cruiser` (2400, 1500),
@@ -370,7 +370,7 @@ the ear that hears it first:
 **The band that is quiet in both directions runs from x 659 to x 1,244, and it is five hundred and
 eighty-five metres wide.** West of x 659 the closure's gate holds a silent hull at Classification,
 and thirty cumulative seconds of that is the second asking. East of x 1,244 the western turret has
-it inside seven hundred metres, which is a firing solution rather than a hearing. Between those two
+it inside seven hundred metres, which is a gun's reach rather than a hearing. Between those two
 lines a silent hull is Bearing to the gate out to x 870 and Contact out to x 1,073, and the turret
 has it at Contact from x 1,043 — so **no metre of the band is heard by nothing at all**, and what
 the band buys is Contact rather than silence. Nothing in it reads the escort at the frame, and from
@@ -387,7 +387,7 @@ three, which is the argument for bringing the ears up the slope.
 
 **And the sixth row is the one that costs.** A Chorister directly beneath `marr-row-six`, at
 (1875, 1850), holds it at 1.62 — and stands 351 m from the western turret, at Classification,
-inside a 700 m gun that fires at Tier 2. The mission never says not to. It prints the distance.
+inside a 700 m gun. The mission never says not to. It prints the distance.
 The Chorister's water is the Vent Under-run's west edge, which enters the turret's path to it — a
 path mean of 0.725, against 1.000 from (1550, 1850) — but not its path to the row, 0.850 as under
 the other five.
@@ -396,7 +396,9 @@ the other five.
 *below* the corridor's middle: a silent Chorister at (2250, 2400) reads **0.53** to the Corvette
 886 m away at the frame's east — nothing, through a path mean of 0.59. It is Thin Water's *the
 quiet way is the deep way* inherited by the navy that sentence was written against, and it is
-1,277 m and seventy-three silent seconds off the Cruiser's seat.
+1,277 m and seventy-three silent seconds off the Cruiser's seat. **And unheard is not out of
+reach**: a hundred metres north, at (2250, 2300), the same hull is still heard by nothing and is
+843 m from the escort Cruiser's 900 m gun, which fires on it ([systems-combat.md](systems-combat.md) §4).
 
 **And the slope carries at 1.6**, so the column is heard arriving and heard leaving. No hazard
 event, no second Drift species, no Sounder: the discipline is Attendance's, kept on noisier
@@ -820,7 +822,7 @@ zero, and the same open question, now shipped rather than proposed.
 | **A scripted party un-silenced and moved by a condition** | **Built, and this mission is its first spender** (#394). Twelve conditional effects — Rell's third line, the escort's move to (1200, 1450), five `silent: false` and five `move` — hang off one `tolerance` predicate and one group and fire on a single pass. Nothing about the Holding's column is a new mechanism; what is new is that a mission's largest reserve is *authored as a consequence of the player's exposure* rather than of the clock |
 | A pursuit that stops at the closure's edge | **Built** — authored legs, nothing new, and now pinned: every escort `move` in the literal, clocked and conditional alike, stands north of y 1,750 because the document says so and not because the runtime stops it |
 | **The escort's eastern leg — x 2,750, corrected from x 2,800** | **A figure the transcription moved, and the document is the side that has to follow.** A Consortium Cruiser's gun is 900 m and `engagementRangeM` measures through the water column, so from (2800, 1500) at 400 m the westmost Chorister's seat at (3350, 2200) at 340 m is **892 m** off — inside the gun. A column that never moved and never made a sound would be fired on at 13:00, which makes §3's "while the column holds still the corridor does not have it at all" and §8's "the fight here is not compulsory" both false. The literal stands the leg off at **x 2,750**, 924 m, and the test pins it so a later correction back to 2,800 fails in the suite rather than in a playthrough. §5 and §9 now print the fifty metres, and both of §9's acoustic readings survive them: Contact to a silent hull still sitting in the seat, Track to a loud one |
-| Guns that fire at Tier 2, and turrets that listen | **Built** (`combat.ts`; `thinWater.ts` is the precedent for Sentinel Turrets on a scripted party). §7's seven-hundred-metre figure is the turret's gun, not its ears, and §5 states both — and that gun is what the row below is about |
+| Guns that fire on what is in range, and turrets that listen | **Built** (`combat.ts`; `thinWater.ts` is the precedent for Sentinel Turrets on a scripted party). §7's seven-hundred-metre figure is the turret's gun, not its ears, and §5 states both — and that gun is what the row below is about |
 | **§2's engine bound — the concern is four formations on one slot** | **A finding against this document, and the code is right.** Hostility in this simulation is `Owner.slot` and nothing else (`combat.ts`), and a prebuilt Sentinel Turret is spawned armed (`world.ts`), so the four separately owned formations §2 first put on slots 2 to 5 would have had the frame open fire on Rell's escort on tick zero: `frame-turret-east` stands 159 m from `corridor-corvette-one`, 251 m from `corridor-cruiser` and 354 m from `corridor-corvette-two`, all inside its 700 m gun. The literal seats all four formations on slot 2 and leaves 3 to 5 standing empty so a later split has its numbering waiting, and **§2 now says so**. Its reason survives the collapse in full, because beats address **tags** and not owners — four formations, four sets of beats, one order |
 | **§7's strip table was measured to the further of the closure's two Corvettes** | **A finding against this document, and the largest of them.** §7's five rows as first printed reproduce to the decimal against `element-one` at (300, 1400) — 2.60, 1.82, 1.17, 0.71, 0.47 — but §5 seats `element-two` 150 m south at (300, 1550), nearer to every metre of y 1,850, and a hull is held by the ear that hears it first. Against that hull the table's first two rows each moved a tier: x 375 reads **4.84 at 309 m, which is Track, where §7 printed 2.60 and Classification**, and x 650 reads 2.56 and Classification where §7 printed 1.82 and Bearing. Measured as §7 measures its band — west edge where the gate stops holding at Classification, east edge the western turret's 700 m gun — the water that is quiet in both directions runs **x 659 to x 1,244 and is 585 m wide, not eight hundred**. §7's inner sentence lost more: the gate holds a silent hull at Contact out to x 1,073 and the turret has it at Contact from x 1,043, so **no metre of the band is heard by nothing at all**, where §7 printed forty-seven. **The table, the band and the sentence are now measured to the nearer hull**, which is the largest correction this document has taken. `shallow.ts`'s own header states the finding as "171 m, not eight hundred", which is the gate's Contact line against the gun rather than §7's two edges. The design survives all of it, which is why this is a finding and not a move: (1225, 1850) is nothing to the gate and outside the gun, (900, 1850) is Contact and no more at 674 m against a 550 m gun, and both of §7's five-row stations still hold their five |
 | **None of the ten rows at Tier 2 from the slope** | **Built as arithmetic, and the figures moved by a hundredth.** This row asked for the claim to be asserted "by re-deriving it rather than by copying these numbers", and the test sweeps the whole withdrawal region at fifty-metre steps against all ten authored rows through `pathPropagation`: the best a submersible anywhere on the Kell Slope can do is **1.03**, a Chorister **0.91** and the Holdfast's rows **0.72**, against 1.50 for Bearing and 1.00 for Contact. The swept pair is the honest one and **§4 now prints it**, the 1.02 and 0.90 it carried having been read off a single standing at the slope's north edge. What the mission rests on is the tier and not the decimal, and the tier survives: the column cannot go down and listen |
@@ -867,7 +869,7 @@ where the two sentences come apart, rather than half-taken here.
 - **[mission-conclave-attending.md](mission-conclave-attending.md)** and **[mission-first-arrival.md](mission-first-arrival.md)** — The Attending 6 and 7: the Chorister sent where a submersible cannot go for a written reason instead of a physiological one, and a column that learned tempo at thirty-two spending it at forty
 - **[systems-depth.md](systems-depth.md)** — §1, the bands and the line; §2, the fast loud descent and the slow silent climb; §3, the penalty this mission is made of
 - **[systems-echo.md](systems-echo.md)** — §3, PF 1.00 and the layer that is not a lever here; §4, the tier a row is entered at; §5, the button that buys nothing above the line
-- **[systems-combat.md](systems-combat.md)** — §7, the Tier-2 firing solution that makes seven hundred metres of the spur a turret's water
+- **[systems-combat.md](systems-combat.md)** — §4, the gun that fires heard or not, which makes seven hundred metres of the spur a turret's water
 - **[bestiary.md](bestiary.md)** — §2, the aggro ladder and the ×0.4 every Directorate hull is heard at; §4, the Draymaw's band and its pursuit
 - **[units.md](units.md)** — the Chorister, the Abyssal Submersible, the Cruiser hull and the Sentinel Turret on the other side of the water
 - **[habitats.md](habitats.md)** — §6, Mara Tessen and the Fourth's freight galleries; §8, the hush that is courtesy and is priced as such

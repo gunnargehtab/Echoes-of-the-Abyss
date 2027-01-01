@@ -1798,6 +1798,93 @@ describe('the shell: a skirmish says what wins it, and how to give it up (#1588)
     }
   });
 
+  /** What the win row reads, whole: §10.5's rule, or that there is nobody to beat. */
+  const rule = (world: Mounted): string =>
+    ['No enemy is seated', 'Destroy the enemy Bastion', 'Destroy every enemy Bastion']
+      .filter((words) => shows(world.tree, words))
+      .join(' + ');
+  /** The room's next state, with these seats left in it. */
+  const roomTurns = async (
+    world: Mounted,
+    phase: MatchPhase,
+    winnerSlot: number,
+    slots: readonly number[]
+  ): Promise<void> => {
+    world.room.changeState({
+      phase,
+      winnerSlot,
+      players: new Map(slots.map((slot) => seat(slot, false))),
+    });
+    await world.settle();
+  };
+
+  it('keeps the order the match was played under once the other seat empties (#2518)', async () => {
+    const world = await mount();
+    try {
+      await playing(world, 2);
+      await roomTurns(world, MatchPhase.Ended, 0, [0, 1]);
+      assert.equal(rule(world), 'Destroy the enemy Bastion', 'the premise: the match is over');
+      world.room.unseat('seat-1');
+      await world.settle();
+      assert.equal(rule(world), 'Destroy the enemy Bastion', 'the enemy it had went home');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('keeps it through a walk-out, whose seat empties before the result is told (#2518)', async () => {
+    const world = await mount();
+    try {
+      await playing(world, 2);
+      world.room.unseat('seat-1');
+      await world.settle();
+      assert.equal(rule(world), 'Destroy the enemy Bastion', 'before the result');
+      await roomTurns(world, MatchPhase.Ended, 0, [0]);
+      assert.equal(rule(world), 'Destroy the enemy Bastion', 'and after it');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('reads the seats that are left while the match goes on, and holds them at its end (#2518)', async () => {
+    const world = await mount();
+    try {
+      await playing(world, 4);
+      assert.equal(rule(world), 'Destroy every enemy Bastion');
+      await roomTurns(world, MatchPhase.Playing, -1, [0, 1]);
+      assert.equal(rule(world), 'Destroy the enemy Bastion', 'two walked out of a live match');
+      await roomTurns(world, MatchPhase.Ended, 0, [0, 1]);
+      await roomTurns(world, MatchPhase.Ended, 0, [0]);
+      assert.equal(rule(world), 'Destroy the enemy Bastion');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('never says a match that ended had no enemy, to a page that came back to it (#2518)', async () => {
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      await roomTurns(world, MatchPhase.Ended, 0, [0]);
+      assert.equal(rule(world), 'Destroy the enemy Bastion', 'a skirmish of one never ends');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('counts a rematch afresh, so one played alone says nobody is seated (#2518)', async () => {
+    const world = await mount();
+    try {
+      await playing(world, 2);
+      await roomTurns(world, MatchPhase.Ended, 0, [0, 1]);
+      await roomTurns(world, MatchPhase.Ended, 0, [0]);
+      await roomTurns(world, MatchPhase.Playing, -1, [0]);
+      assert.equal(rule(world), 'No enemy is seated');
+    } finally {
+      await world.unmount();
+    }
+  });
+
   it('neither states the Bastion rule nor offers Resign in a mission', async () => {
     const world = await mount({ props: { mapId: 'sorrowgate', missionId: 'prologue-sorrowgate' } });
     try {

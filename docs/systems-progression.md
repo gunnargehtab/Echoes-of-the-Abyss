@@ -43,7 +43,7 @@ to rule out armour classes:
 3. **Experience is paid in exposure.** A rank costs no Nodules because it has already cost
    shots fired at +25 SIG at the shooter's own position, with battle-site residue laid at
    the target ([systems-combat.md](systems-combat.md) §12), and hits taken inside somebody's
-   gun range, which is mutual audibility ([systems-combat.md](systems-combat.md) §4). A
+   gun range, where silence is no cover ([systems-combat.md](systems-combat.md) §4). A
    veteran is a hull the map has heard a great deal of. It is not stronger and quiet; it is
    stronger *because* it was loud and lived.
 

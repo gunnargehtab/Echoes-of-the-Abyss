@@ -911,6 +911,7 @@ and no row below is open.
 | A shot fired as the tab is hidden, heard when the player comes back | [#2523](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2523) |
 | A vent or storm almost straight below heard hard in one ear in free flight | [#2524](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2524) |
 | A contact heard across the thermocline no duller than one on the near side | [#2527](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2527) |
+| All nineteen names in Nineteen playing one tone, where each surname has its own | [#2571](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2571) |
 
 **Defects the loop finds**
 
@@ -1061,6 +1062,19 @@ and no row below is open.
 | A page reload after a lost and found signal joining another room | [#2537](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2537) |
 | The client giving up a seat after about a minute that the server holds for 90 s | [#2538](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2538) |
 | The title offering Resume match after a player leaves on purpose | [#2539](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2539) |
+| A moving hull pushing parked hulls along its course | [#2545](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2545) |
+| Hulls that give way steering round enemies nobody has heard, and some never arriving | [#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547) |
+| Asset Recovery sending its column home before it has loaded | [#2550](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2550) |
+| Shift Change’s seven identical Harvesters, and a refusal shown as four start work | [#2553](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2553) |
+| A mission’s result card hiding its exits at 720p | [#2554](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2554) |
+| The order to Baffle’s Deep Yard opening fire on the yard’s own plant | [#2567](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2567) |
+| Baffle’s own hint sending the convoy past the picket without firing back | [#2568](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2568) |
+| Silent Running ending unannounced on a right click, and a press lost in the dive | [#2573](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2573) |
+| Exposure leaving a recalled or lost survey waiting for 18:00 with no word | [#2574](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2574) |
+| Tolerance showing no pour, and still ordering a casting that is lost | [#2576](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2576) |
+| Prospect showing none of its six faces, and giving late or untrue orders | [#2581](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2581) |
+| Six missions putting a later sound on the chart at 00:00 | [#2584](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2584) |
+| Item Nine naming none of its items, and taking an answer before it asks | [#2585](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2585) |
 
 **How the project runs**
 
@@ -1185,6 +1199,23 @@ is tagged from a green `main`.
 | A reason to listen during the wait at Sorrowgate | [#2479](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2479) |
 | Sorrowgate’s hint bar showing a mining hint for a loaded rescue tender | [#2480](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2480) |
 | Whether solo play may run from a static page, with no server | [#2515](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2515) |
+| Epic — the four campaign routes played through as a newcomer, and what fails fixed | [#2557](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2557) |
+| Four more Order missions giving orders to a hull lost in Nineteen | [#2566](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2566) |
+| Baffle’s ping returning nothing the moored stations have not already heard | [#2570](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2570) |
+| Exposure’s six sounds read from beside the lane, on one order | [#2575](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2575) |
+| Tolerance decided at two minutes of seventeen, its packs never biting | [#2577](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2577) |
+| Eleven objective rows still asking for hulls that are lost | [#2579](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2579) |
+| A right click that attacks from silence giving no warning | [#2580](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2580) |
+| Prospect over in three minutes, before the other navies speak | [#2582](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2582) |
+| A click on a place’s mark going past it once the camera is turned | [#2583](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2583) |
+| Tend filing the obedient day, and no load saying it is running | [#2587](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2587) |
+| Tend’s day of work done in four of its sixteen minutes | [#2588](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2588) |
+| STOP and HOLD ending a silence over deep water, unsaid on either key | [#2590](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2590) |
+| Thin Water’s own rings sending the column under the guns | [#2591](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2591) |
+| Thin Water firing before it challenges | [#2592](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2592) |
+| A column sent into a counted ring coming to rest outside the count | [#2595](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2595) |
+| Convocation never saying when a row turns, why one stops, or that its guns wait | [#2596](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2596) |
+| Convocation’s plateau losing its Holdfast before the bell’s window if it never fires | [#2597](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2597) |
 
 ---
 

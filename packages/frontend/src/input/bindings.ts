@@ -308,7 +308,7 @@ export const RESERVED_CODES: ReadonlyMap<string, string> = new Map([
     `Digit${i + 1}`,
     'recalls a control group',
   ]),
-  ['Digit0', 'selects the whole army — every hull that fights'],
+  ['Digit0', 'selects the whole army — every hull that fights and takes orders'],
   ['ArrowUp', 'pans the camera'],
   ['ArrowDown', 'pans the camera'],
   ['ArrowLeft', 'pans the camera'],
@@ -326,7 +326,11 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
     keys: '1 – 9',
     why: 'Ctrl assigns, Shift adds the selection; recall twice to follow',
   },
-  { label: 'Select the army', keys: '0', why: 'Every hull that fights, wherever it is' },
+  {
+    label: 'Select the army',
+    keys: '0',
+    why: 'Every hull that fights and takes orders, wherever it is',
+  },
   {
     label: 'Cancel / menu',
     keys: 'Esc',
