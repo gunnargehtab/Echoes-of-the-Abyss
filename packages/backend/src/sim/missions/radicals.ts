@@ -443,6 +443,13 @@ export const SEEDING_RADICALS: MissionDefinition = {
       ...TWO_OF_THEM,
       // The row above says who is still to be sent while all four live.
       states: [
+        // By their own route until the last order, and not after it (#2622).
+        {
+          when: { kind: 'survive', role: 'tender', count: 4 },
+          fromTick: T(11, 31),
+          text: TWO_OF_THEM.text,
+          gloss: 'At least 2 of the 4 column hulls in the far water.',
+        },
         { when: { kind: 'survive', role: 'tender', count: 4 }, ...TWO_OF_THEM },
         SHORT_OF_IT,
       ],

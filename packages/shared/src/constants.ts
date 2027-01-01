@@ -3032,7 +3032,8 @@ export const MISSION = {
   /**
    * SPEC — docs/ui-ux.md §10.5: a right click inside a ring that waits for a hull sends it to
    * hold its tone there. It comes to rest this far short of the middle, on the side it came from,
-   * so the way it travelled last is the way its bow has to lie.
+   * so the way it travelled last is the way its bow has to lie. The nearest side and distance with
+   * room for it, where its own navy lies in the way.
    */
   TONE_SHORT_M: 60,
   /** SPEC — the same: where that last leg begins, whatever way the hull came to it. */

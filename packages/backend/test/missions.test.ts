@@ -28,27 +28,29 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
+  ambientBandsFor,
   Biome,
+  chorusOf,
+  DEPTH,
   DIRECTIONAL_SIGNATURE,
   Faction,
   FaunaSpecies,
+  faunaStatsFor,
+  FOLLOW_FLOOR,
   MISSION,
+  missionHeaderById,
   ObjectiveForm,
   ObjectiveStatus,
   ObjectiveWeight,
-  ambientBandsFor,
-  faunaStatsFor,
+  registerOf,
+  requiredPressureRating,
   ResolutionTier,
   SIM,
-  missionHeaderById,
-  worldRegionForMission,
-  requiredPressureRating,
+  speakerOf,
   statsFor,
   structureStatsFor,
-  chorusOf,
-  registerOf,
-  speakerOf,
   voiceOf,
+  worldRegionForMission,
   type MissionSpeaker,
   type MissionVoice,
 } from '@echoes/shared';
@@ -1991,6 +1993,39 @@ describe('the objectives', () => {
         if (ask.kind !== 'extract' || ask.sown !== true) continue;
         asked++;
         assert.ok(grants.has(ask.region), `${mission.id}: "${ask.region}" is never sown`);
+      }
+    }
+    assert.ok(asked > 0, 'the control: The Second Seeding asks three times');
+  });
+
+  it('asks a hull to be down in a place only as deep as its floor lets it be (#2622)', () => {
+    // A depth under the floor, or under the deepest an order reaches, is a row that is never met.
+    let asked = 0;
+    for (const mission of MISSIONS) {
+      const ground = terrainFor(missionMapById(mission.mapId)!);
+      const asks = [
+        ...mission.objectives.flatMap(({ predicate, states = [] }) => [
+          predicate,
+          ...states.map(({ when }) => when),
+        ]),
+        ...(mission.conditionalBeats ?? []).map(({ when }) => when),
+      ];
+      for (const ask of asks) {
+        if (ask.kind !== 'extract' || ask.depthM === undefined) continue;
+        asked++;
+        const region = mission.regions.find(({ id }) => id === ask.region)!;
+        for (const across of [0.05, 0.5, 0.95]) {
+          for (const down of [0.05, 0.5, 0.95]) {
+            const floorM = ground.floorAt(
+              region.x + across * region.widthM,
+              region.y + down * region.heightM
+            );
+            assert.ok(
+              Math.min(floorM, DEPTH.MAX_M) - FOLLOW_FLOOR.CLEARANCE_M >= ask.depthM,
+              `${mission.id}: "${ask.region}" asks for ${ask.depthM} m over ${floorM} m`
+            );
+          }
+        }
       }
     }
     assert.ok(asked > 0, 'the control: The Second Seeding asks three times');

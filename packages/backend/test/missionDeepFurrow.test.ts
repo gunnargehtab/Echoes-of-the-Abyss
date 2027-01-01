@@ -1720,7 +1720,10 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     until(d, T(14, 19));
     assert.equal(d.row().viaMarkerId, 'the-mouth');
     until(d, T(14, 21));
-    assert.match(d.row().gloss!, /^It is too late to sow today, so keep out of the middle/);
+    assert.match(
+      d.row().gloss!,
+      /^It is too late to sow today: go silent where you are and keep out/
+    );
     assert.equal(d.row().viaMarkerId, undefined);
     // And the last second it asks is one that loses nobody. One asked at 14:39 was still diving in
     // the doorway at 15:00, was told only to keep out of the middle, and lay in it.
@@ -1739,7 +1742,19 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     until(c, T(14, 59));
     assert.match(c.row().gloss!, /^Once they have stopped diving/);
     until(c, T(15, 1));
-    assert.match(c.row().gloss!, /^It is too late to sow today/);
+    assert.match(c.row().gloss!, /^It is too late to sow today: go silent where you are/);
+    // A day at the mouth already, on the side of its ring the walls come down to, and awake (#2622).
+    const atTheMouth = (hush: boolean) => {
+      const late = day();
+      until(late, T(14, 9));
+      late.send(late.ids(), MOUTH_RING.x, MOUTH_RING.y + 0.8 * MOUTH_RING.radiusM);
+      until(late, T(15, 2));
+      if (hush) late.silent(late.ids(), true);
+      until(late, T(18, 1));
+      return late.ids().length;
+    };
+    assert.equal(atTheMouth(true), 3, 'silent where they are, as the line says');
+    assert.ok(atTheMouth(false) < 3, 'the control: awake in the doorway');
     // In the garden, and one sent on its last second, from the far rim, beats the tide.
     const e = below();
     until(e, T(16, 31));
@@ -1762,9 +1777,42 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     const night = () => d.match.missionView!.objectives.find(({ id }) => id === 'tended')!;
     assert.match(night().gloss!, /by the west wall, not the middle/);
     until(d, T(16, 51));
-    assert.match(night().gloss!, /^It is too late to reach the furrows by T\+18:00/);
+    assert.match(
+      night().gloss!,
+      /^It is too late to set out for the furrows: let any Harvester already/
+    );
     assert.equal(night().viaMarkerId, undefined, 'and rings no way there');
     assert.equal(night().status, ObjectiveStatus.Pending, 'for two of them may be down there');
+  });
+
+  it('lets a pair go on that set out while it was asked to, and calls nobody off the wall (#2622)', () => {
+    // The third is home with the seed, and it is what the row goes by. Told that it was too late to
+    // reach the furrows, 56 of 57 such pairs were in them by the tide.
+    const d = day();
+    until(d, T(16, 20));
+    const pair = d.hulls().filter(({ callsign }) => callsign?.startsWith('Tender'));
+    const ids = pair.map(({ id }) => id);
+    const at = (id: string) => SEEDING_DEEP_FURROW.markers.find((marker) => marker.id === id)!;
+    d.send(ids, at('the-west-wall').x, at('the-west-wall').y);
+    const deep = () => d.hulls().filter(({ id, depth }) => ids.includes(id) && depth > 1765);
+    while (deep().length < ids.length && d.match.world.tick < T(17)) d.step(1);
+    d.step(3);
+    d.silent(ids, true);
+    d.send(ids, at('the-garden').x, at('the-garden').y);
+    const night = () => d.match.missionView!.objectives.find(({ id }) => id === 'tended')!;
+    const said = new Set<string>();
+    while (d.match.world.tick < T(17, 59)) {
+      d.step(1);
+      if (night().status === ObjectiveStatus.Pending) said.add(night().gloss!);
+    }
+    assert.ok(
+      [...said].some((line) => /let any Harvester already on its way go on, silent/.test(line)),
+      `the premise: it is told so on the way. ${[...said].join(' / ')}`
+    );
+    assert.ok(![...said].some((line) => /too late to reach/.test(line)));
+    until(d, T(18, 1));
+    const card = d.over()!.objectives.find(({ id }) => id === 'tended')!;
+    assert.equal(card.status, ObjectiveStatus.Met);
   });
 
   it('brings a day back by the west wall that had gone home, from anywhere in the rings', () => {

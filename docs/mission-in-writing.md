@@ -417,7 +417,9 @@ calls it **too late at 13:30**, when there are not two minutes of an empty doorw
 only a tender that has gone. **At 15:00 it says who goes on and who comes back.** Three that left by
 13:29 and waited for each other at the way up are climbing out of the cleft by then, 240 m past that
 ring and up to 490 m short of the Foot's, and are home before the guns find them. One still at the ring,
-or behind it, is sunk or stranded on the way, and lives under the last bed. The row said *send on to the
+or behind it, or past it and not yet climbing, is sunk or stranded on the way, and lives under the last
+bed. So the line goes by the climb (#2622): by the ring alone, a wait of twenty seconds there sank two
+Harvesters in forty plays, and one of thirty seconds twenty-one. The row said *send on to the
 Foot any Harvester already past the garden*, and then called them all back, with some at the door.
 **A tender that is lost fails the row**, and the row under it then says the same things to whoever is
 left, until one of them is over the layer and that row is met.
@@ -845,7 +847,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-people`, from 12:00 | Keep the Harvesters silent in the last bed's ring until this line says to go: what held the doorway to the Foot is coming down. |
 | `the-people`, from 12:30 | The doorway is empty until about T+15:00: send only the Harvesters, silent, to the way up and then on to the Foot, 2 minutes in all. |
 | `the-people`, from 13:30 | It is too late to set out: keep any Harvester still in the last bed's ring there, silent, and let one already on its way go on to the Foot. |
-| `the-people`, from 15:00 | The guns are back at the doorway: a Harvester already past the way up goes on to the Foot; bring any other back to the last bed's ring, silent. |
+| `the-people`, from 15:00 | The guns are back at the doorway: a Harvester already climbing out past the way up goes on to the Foot; bring any other back to the last bed's ring, silent. |
 | `the-people`, once one is lost | A Harvester is lost, so not all 3 can reach the Foot. |
 | `the-crossing`, while all 3 are afloat | Get at least 1 Harvester to the Foot, when and by the way the line above says. |
 | `the-crossing` | Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty. |

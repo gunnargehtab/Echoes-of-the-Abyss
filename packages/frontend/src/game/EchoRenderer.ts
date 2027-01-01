@@ -8301,8 +8301,9 @@ export class EchoRenderer {
     const named = (row: ObjectiveView) => {
       // A count taken at the close reads OPEN until then however it stands, and its ring stands as
       // long: at two of two The Dome's mouth was off the chart for as long as it was asked (#2618).
-      const atClose = row.form === ObjectiveForm.Close && row.status === ObjectiveStatus.Met;
-      if (row.status === ObjectiveStatus.Pending || atClose)
+      // So does a record's: Intake's ascent asks a hull to stay there (#2622).
+      const stands = row.form === ObjectiveForm.Close || row.form === ObjectiveForm.Record;
+      if (row.status === ObjectiveStatus.Pending || (stands && row.status === ObjectiveStatus.Met))
         return [row.markerId, row.viaMarkerId, ...(row.alsoMarkerIds ?? [])];
       // A rule that is kept is still in force, and so is the place its reading names for now: the
       // ground Intake's year is to be out of was ringed only once it was too late (#2616).

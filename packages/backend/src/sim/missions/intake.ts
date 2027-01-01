@@ -254,7 +254,8 @@ export const ATTENDING_INTAKE: MissionDefinition = {
    * The ascent is revealed with the finding at 19:00 — a marker ships only
    * while an objective naming it is shown, so it is pointed at for the last
    * minute and never before — and the muster while the transit is on it or
-   * about to be. Nothing points at an animal.
+   * about to be, and then until the year is called to it at 19:00. Nothing
+   * points at an animal.
    */
   markers: [
     {
@@ -272,7 +273,8 @@ export const ATTENDING_INTAKE: MissionDefinition = {
       name: 'The muster',
       x: LINE_X,
       y: 750,
-      radiusM: 300,
+      // Room for twelve sent to one place just past it, who push each other back in (#2622).
+      radiusM: 450,
     },
   ],
 
@@ -357,17 +359,26 @@ export const ATTENDING_INTAKE: MissionDefinition = {
       states: [
         {
           when: YEAR,
-          fromTick: T(18, 20),
+          fromTick: T(19),
+          text: 'The muster is called. Nine of twelve is a muster.',
+          gloss: 'The muster counts every Submersible afloat at T+20:00, wherever it is.',
+        },
+        // Back for what is asked at 19:00: a hull at either wall then is over a minute from the
+        // ascent, and one at the muster half of one (#2622).
+        {
+          when: YEAR,
+          fromTick: T(18, 30),
           text: 'It has crossed the muster, and leaves by the way it came.',
           gloss:
-            'The muster is clear of it now, and is called at T+19:00: have the Submersibles back there by then, to answer.',
+            'The muster is clear of it now: bring the Submersibles back by T+19:00, when one thing more is asked; all afloat count, wherever they are.',
+          viaMarkerId: 'the-muster',
         },
         {
           when: YEAR,
           fromTick: T(15),
           text: 'The muster is on its line. Nine of twelve is still a muster.',
           gloss:
-            "Keep every Submersible out of the muster's ring until T+18:20: what no gun can stop crosses it from T+17:30.",
+            "Send every Submersible out of the muster's ring by a plain move until T+18:30: what crosses it from T+17:30 kills whatever stops to shoot it.",
           viaMarkerId: 'the-muster',
         },
       ],
@@ -381,16 +392,16 @@ export const ATTENDING_INTAKE: MissionDefinition = {
       id: 'the-finding',
       text: 'At the close the ground files what it heard. It is not asked for a number. It is asked what it heard.',
       gloss:
-        'Have 1 Submersible at the ascent, at the north edge, by T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered.',
+        'Have 1 Submersible at the ascent, at the north edge, at T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered.',
       // §5 — neither asked for nor graded: the panel's word for it is a record's, and both answers are
       // on its plain line (#2616).
       record: true,
       states: [
         {
           when: { kind: 'extract', role: 'cohort', region: 'the-ascent', count: 1 },
-          text: 'Entered: one of Intake 11, on the shallow-band roll.',
+          text: 'One of Intake 11 is at the ascent, where the close enters it.',
           gloss:
-            'It stands, and that Submersible may leave the ascent: it stays armed, and is counted with the rest.',
+            'Leave a Submersible at the ascent until T+20:00 to enter one on the shallow-band roll, or send every one away to enter none.',
         },
       ],
       initial: ObjectiveStatus.Pending,
@@ -403,7 +414,9 @@ export const ATTENDING_INTAKE: MissionDefinition = {
       // touch Complete, Partial or Lost. Neither reading is scored, neither
       // is worth a point of anything, and the mission never says one is
       // better. `extract` rather than anything richer, because the roll
-      // deliberately never asks which hull.
+      // deliberately never asks which hull. And `standing`: at the close the ground files what it
+      // heard, so a hull that leaves is not entered, nor one that was there before it was asked (#2622).
+      standing: true,
       predicate: { kind: 'extract', role: 'cohort', region: 'the-ascent', count: 1 },
       reading: {
         met: "The ground's finding is entered. It will be attended to personally. It always is.",

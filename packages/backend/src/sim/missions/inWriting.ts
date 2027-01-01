@@ -247,7 +247,7 @@ const BY_THE_HOUR: NonNullable<MissionObjective['states']> = [
     when: { kind: 'endure', ticks: T(15) },
     text: "The doorway's held again. Whoever's over the layer is over it.",
     gloss:
-      "The guns are back at the doorway: a Harvester already past the way up goes on to the Foot; bring any other back to the last bed's ring, silent.",
+      "The guns are back at the doorway: a Harvester already climbing out past the way up goes on to the Foot; bring any other back to the last bed's ring, silent.",
     viaMarkerId: 'the-last-bed',
   },
   {

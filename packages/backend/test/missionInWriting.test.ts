@@ -1524,11 +1524,13 @@ describe('the day, played by its own words — docs/mission-in-writing.md §8, �
     d.until(T(15, 1));
     const way = ring('the-way-up');
     const foot = ring('the-foot');
-    for (const { x, y } of d.tenders()) {
+    for (const { x, y, depth } of d.tenders()) {
       assert.ok(
         y < way.y - way.radiusM,
         `at ${x.toFixed(0)}, ${y.toFixed(0)}: not past the way up`
       );
+      // And out of the cleft's floor, which is what the line goes by (#2622).
+      assert.ok(depth < 1765, `at ${x.toFixed(0)}, ${y.toFixed(0)}: ${depth.toFixed(0)} m deep`);
       assert.ok(
         Math.hypot(x - foot.x, y - foot.y) > foot.radiusM,
         'the premise: short of the Foot'
@@ -1536,7 +1538,7 @@ describe('the day, played by its own words — docs/mission-in-writing.md §8, �
     }
     assert.match(
       d.row('the-people').gloss!,
-      /a Harvester already past the way up goes on to the Foot; bring any other back/
+      /a Harvester already climbing out past the way up goes on to the Foot; bring any other/
     );
     d.until(T(16));
     assert.equal(d.over()?.outcome, MissionOutcome.Complete);

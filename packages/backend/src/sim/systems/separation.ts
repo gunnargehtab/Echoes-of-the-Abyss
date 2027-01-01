@@ -251,6 +251,35 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
   }
 }
 
+/**
+ * Whether a hull could lie at a place clear of its own navy's parked hulls and buildings
+ * (docs/ui-ux.md §10.5, a click in a ring that waits for it). Its own navy's alone: asked of
+ * anybody else's, where the order ends would tell the player where they lie.
+ */
+export function roomToLie(
+  world: SimWorld,
+  eid: number,
+  x: number,
+  y: number,
+  depthM: number
+): boolean {
+  const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  const near = (b: number, minD: number, dz: number): boolean =>
+    Owner.slot[b] === Owner.slot[eid] &&
+    Math.hypot(Position.x[b]! - x, Position.y[b]! - y, dz) < minD + MOVEMENT.ARRIVAL_EPSILON_M;
+  for (const b of movable(world)) {
+    if (b === eid || underWay(b)) continue;
+    const dz = world.volumetric ? (Position.depth[b]! - depthM) * DEPTH_VISUAL_M_PER_M : 0;
+    if (near(b, ra + unitRadiusM(Unit.kind[b] as UnitKind), dz)) return false;
+  }
+  for (const s of blockers(world)) {
+    const stats = structureStatsFor(Structure.kind[s] as StructureKind);
+    if (world.volumetric && sideOfWork(depthM, ra, s, stats.heightM) !== 0) continue;
+    if (near(s, ra + stats.radiusM, 0)) return false;
+  }
+  return true;
+}
+
 /** An order with the engine cut is not a step. */
 export function underWay(eid: number): boolean {
   return Velocity.x[eid] !== 0 || Velocity.y[eid] !== 0;

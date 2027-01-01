@@ -56,6 +56,16 @@ export function soundingHolds(
   );
 }
 
+/** A place on the chart a hull is sent to or through. */
+interface ToneRest {
+  x: number;
+  y: number;
+}
+
+/** How finely the way in to a place is looked for: 10 m at a time, and a side every 15 degrees. */
+const TONE_STEP_M = 10;
+const TONE_SIDES = 24;
+
 /**
  * A leg of the way in to hold a tone. One that `dives` takes the hull down to the place, where
  * following the floor would stop at the hull's rating (docs/mission-deep-furrow.md §4, #2600).
@@ -79,17 +89,35 @@ export interface ToneLeg {
  *
  * A hull that already `holds` the tone stays where it is. The same click a second time used to
  * send it out and in again, and the twenty seconds began again with it.
+ *
+ * `clear` says whether the last leg can be run and lain at. Where it cannot, the hull goes to the
+ * nearest side that has room, and farther out before it goes round: The Second Seeding has a bed in
+ * the middle of its ring and the rest of its column round it, and a Sower shoved off either lay with
+ * its bow turned and sowed nothing, in 25 plays of 60 (#2622).
  */
 export function toneApproach(
-  place: Pick<MissionSounding, 'x' | 'y'>,
-  hull: { x: number; y: number; holds: boolean }
-): { x: number; y: number }[] {
+  place: Pick<MissionSounding, 'x' | 'y' | 'radiusM'>,
+  hull: { x: number; y: number; holds: boolean },
+  clear: (out: ToneRest, rest: ToneRest) => boolean = () => true
+): ToneRest[] {
   if (hull.holds) return [{ x: hull.x, y: hull.y }];
-  const bearing = Math.atan2(hull.y - place.y, hull.x - place.x);
-  return [MISSION.TONE_OUT_M, MISSION.TONE_SHORT_M].map((m) => ({
-    x: place.x + Math.cos(bearing) * m,
-    y: place.y + Math.sin(bearing) * m,
-  }));
+  const own = Math.atan2(hull.y - place.y, hull.x - place.x);
+  const legs = (shortM: number, turnRad: number): [ToneRest, ToneRest] => {
+    const at = (m: number): ToneRest => ({
+      x: place.x + Math.cos(own + turnRad) * m,
+      y: place.y + Math.sin(own + turnRad) * m,
+    });
+    return [at(Math.max(MISSION.TONE_OUT_M, shortM + MISSION.TONE_SHORT_M)), at(shortM)];
+  };
+  for (let m: number = MISSION.TONE_SHORT_M; m < place.radiusM; m += TONE_STEP_M) {
+    for (let side = 0; side <= TONE_SIDES; side++) {
+      // The hull's own side first, then one step either way of it, then two.
+      const steps = Math.ceil(side / 2) * (side % 2 === 0 ? 1 : -1);
+      const [out, rest] = legs(m, (steps * 2 * Math.PI) / TONE_SIDES);
+      if (clear(out, rest)) return [out, rest];
+    }
+  }
+  return legs(MISSION.TONE_SHORT_M, 0);
 }
 
 /**

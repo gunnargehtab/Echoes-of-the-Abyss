@@ -363,7 +363,7 @@ Three readings of one shift, and the count is the only number that decides which
 | --- | --- | --- |
 | **The cycle is entered whole** | All nine attended | Korrin: "Nine of nine. The watch went to it. That is recorded, and so is what it cost, and the First Cantor will have the second of those read first." |
 | **Sufficient** | Five to eight attended | Ossary: "**You were sufficient.** The gaps are entered as gaps. Nobody has ever attended a whole cycle and the record does not ask anyone to." |
-| **Not in the record** | Fewer than five attended | Korrin: "Fewer than five lines, and a watch's worth of travelling. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC." |
+| **Not in the record** | Fewer than five attended | Korrin: "Fewer than five lines. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC." |
 
 **"You were sufficient" is the middle reading and it is the highest praise the register has**
 ([culture.md](culture.md) §3). It is not sarcastic, it is not a consolation, and a partial outcome
@@ -511,7 +511,7 @@ m of depth from the surface to 3,000 m, the deepest a depth order reaches, every
 hull as it did in rectangles; to 4,075 m, only those 22 cells admit differently, and only
 between 3,200 and 3,400 m. No hull reaches that band: a depth order stops at 3,000 m, and so
 does a hull following the floor (#1179), so the 22 cells cost nothing a hull can feel. The
-seats, the dome, the spawn, all nine arrivals and the `axis` marker stand on the ground they
+seats, the dome, the spawn, all nine arrivals and the `axis` region stand on the ground they
 stood on, and so does every cell centre of both mission regions. No line from a seat or the dome
 to an arrival crosses a changed cell. The mission authors no move. Played with no input, every
 hull, the dome and every arrival keeps the position it kept in rectangles, sampled every five
@@ -575,13 +575,18 @@ structurally humble, and it does not shorten its sentences.
 The Directorate states conditions rather than issuing tasks, and every reading is in the passive
 or the impersonal:
 
-- *The watch is seated. The stalls are attended.*
+- *Five of nine is sufficiency. The Undermarshalcy does not round up.*
+- *The watch is seated. The stalls are attended.* In its place while one of the four is in the
+  galleries. Until #2622 it stood over empty stalls as well.
 - *The axis is tightening. Sixty seconds. Bearing south, and going down.*
 - *Entered: arrival four, bearing and depth.*
 - *Not entered: arrival six. The gap is recorded.*
 - *Attended: five of nine. Sufficiency is met.*
 - *The sixth is called past what the seats can hear.* From 08:40 until it is over.
-- *The eighth is called at the sill, furthest of all.* From 12:00 until it is over.
+- *The eighth is called at the sill, furthest of all.* From 12:00 until it is over. Both are the
+  cycle's row's, and sufficiency's too while it is open. After three gaps the four arrivals the
+  seats can still hear do not make five, and that row alone is left to say where the rest are
+  (#2622).
 - *A gap is entered. The record does not ask for a whole cycle.* The cycle's row, from the first gap.
 - *The shift will not be in the record.* Sufficiency's row, from the fifth gap.
 
@@ -598,7 +603,7 @@ or the impersonal:
 | 07:00 | The fifth | Nine-four calls it. Lower channel, and deeper than the last. The watch is not asked to move. |
 | **08:40** | **The sixth** | Nine-four calls it. South, deeper than the last, and past what the watch hears from its seats. The watch is not asked to move. |
 | 10:20 | The seventh | Nine-four calls it. Mid channel. It is coming back up. |
-| 12:00 | The eighth | Nine-four calls it. The sill. Furthest yet, and the watch is not asked to move. |
+| 12:00 | The eighth | Nine-four calls it. The sill. Furthest yet, and past what the watch hears from its seats. The watch is not asked to move. |
 | 14:40 | The ninth | Nine-four calls it. The head, nearest us. The last of the watch. |
 
 The sixth is the one that has to say it. *South, and deeper than the last* was true of a sound the
@@ -655,7 +660,8 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `sufficiency` | Hear at least 5 of the 9 arrivals from where your Submersibles are seated: each sounds for 20 s and counts once the contact log shows it with a bearing. |
+| `sufficiency` | Hear at least 5 of the 9 arrivals from where your Submersibles began: each sounds for 20 s and counts once the contact log shows it with a bearing. |
+| `sufficiency`, 08:40–10:00 and 12:00–13:20 while it is open | The two lines of `cycle`'s for those minutes, and its ring |
 | `sufficiency`, once five are missed | Too few arrivals are left to hear 5 of the 9, so this watch is lost; it is read at T+18:00. |
 | `cycle` | Hear all 9 for a complete result: a voice in the water calls each arrival 60 s before it sounds, and says when the seats cannot hear it. |
 | `cycle`, 08:40–10:00 | The sixth arrival sounds at T+09:40, too far from the seats: send 1 Submersible to the approach to hear it, and leave 3 seated. |

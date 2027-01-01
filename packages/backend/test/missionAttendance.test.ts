@@ -35,21 +35,24 @@ import assert from 'node:assert/strict';
 import { defineQuery } from 'bitecs';
 import {
   Biome,
+  Faction,
   MissionOutcome,
   ObjectiveStatus,
   SIM,
   STRUCTURE_AURAS,
+  StructureKind,
   type EchoSnapshot,
   type MissionView,
   type ObjectiveView,
 } from '@echoes/shared';
-import { Acoustic, Health, Position } from '../src/sim/components.ts';
+import { Acoustic, Health, Position, Structure } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import type { MapDefinition, MapRect } from '../src/sim/maps/types.ts';
 import { ATTENDING_ATTENDANCE, MISSIONS } from '../src/sim/missions/index.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { shapeContains } from '../src/sim/terrain.ts';
+import { spawnStructure } from '../src/sim/world.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const PLAYER = ATTENDING_ATTENDANCE.playerSlot;
@@ -276,7 +279,7 @@ describe('the page can be lost — §6, §8 (#2612)', () => {
       ['six', 'eight']
     );
     assert.equal(run.outcome, MissionOutcome.Lost);
-    assert.match(run.epilogue, /^Fewer than five lines, and a watch's worth of travelling\./);
+    assert.match(run.epilogue, /^Fewer than five lines\. The shift is not in the record\./);
   });
 
   it('still lends the watch its ears, and the chart is told it has none of its own', () => {
@@ -293,6 +296,24 @@ describe('the page can be lost — §6, §8 (#2612)', () => {
     for (const unit of own.units) {
       assert.equal(Acoustic.hyd[unit.id], STRUCTURE_AURAS.CANTOR.HYD_CAP, 'a seat is not lent it');
     }
+  });
+
+  it('gives a building that takes a deaf one’s id its ears back', () => {
+    // An id is used again and its columns are not wiped: a dome raised on this one's would be deaf.
+    const match = new Match(undefined, { fauna: false, seed: 5 });
+    const site = {
+      kind: StructureKind.Cantor,
+      slot: PLAYER,
+      faction: Faction.Directorate,
+      x: 2000,
+      y: 2000,
+      prebuilt: true,
+    };
+    Structure.deaf.fill(1);
+    const eid = spawnStructure(match.world, site);
+    const given = Structure.deaf[eid];
+    Structure.deaf.fill(0);
+    assert.equal(given, 0);
   });
 
   it('goes south whole at the sixth call and attends no more than the seated watch', () => {
@@ -360,9 +381,59 @@ describe('what the panel says of a watch — §11, §12 (#2612)', () => {
         `the ring at tick ${tick}`
       );
     }
-    // And every one of them from the same row: the sixth's call says it in the water as well.
-    const call = run.said.find(({ tick }) => Math.abs(tick - T(8, 40)) < 30)!;
-    assert.match(call.text, /past what the watch hears from its seats/);
+    // And the two calls say it in the water as well.
+    for (const called of [T(8, 40), T(12)]) {
+      const call = run.said.find(({ tick }) => Math.abs(tick - called) < 30)!;
+      assert.match(call.text, /past what the watch hears from its seats/);
+    }
+    // Once the cycle is gone and the five are in, neither row has a ring to show.
+    const sat = seated().panelAt(T(12, 30));
+    assert.equal(row(sat, 'cycle').status, ObjectiveStatus.Failed);
+    assert.deepEqual(sat.markers, []);
+  });
+
+  it('sends the one row left open for the two the seats cannot hear, after three gaps (#2622)', () => {
+    // §12: all four away till 05:30, then home. Four of what is left can be heard from the seats.
+    let home: { x: number; y: number }[] = [];
+    const drive = (obey: boolean) =>
+      play((match, tick, ids) => {
+        const at = (id: number) => ({ x: Position.x[id]!, y: Position.y[id]! });
+        if (home.length === 0) home = ids.map(at);
+        if (tick === T(0, 5)) for (const id of ids) match.orderMove(PLAYER, id, ring().x, ring().y);
+        if (tick === T(5, 30))
+          ids.forEach((id, i) => match.orderMove(PLAYER, id, home[i]!.x, home[i]!.y));
+        if (!obey || tick !== T(8, 50)) return;
+        match.orderMove(PLAYER, ids[0]!, ring().x, ring().y);
+      });
+    const sat = drive(false);
+    assert.equal(
+      sat.outcome,
+      MissionOutcome.Lost,
+      'the control: staying where it says it is seated'
+    );
+    for (const [tick, gloss] of [
+      [T(8, 41), SIXTH],
+      [T(12, 1), EIGHTH],
+    ] as const) {
+      const view = sat.panelAt(tick);
+      assert.equal(row(view, 'cycle').status, ObjectiveStatus.Failed);
+      assert.match(row(view, 'sufficiency').gloss!, gloss);
+      assert.deepEqual(
+        view.markers.map(({ id }) => id),
+        ['the-approach']
+      );
+    }
+    const obeyed = drive(true);
+    assert.ok(arrivals(obeyed).length >= 5, `${arrivals(obeyed).length} heard`);
+    assert.equal(obeyed.outcome, MissionOutcome.Partial);
+  });
+
+  it('says that the watch is seated while somebody is, and not over empty stalls (#2622)', () => {
+    const SEATED = /^The watch is seated\. The stalls are attended\./;
+    assert.match(row(seated().panelAt(T(1)), 'sufficiency').text, SEATED);
+    const away = gone().panelAt(T(1, 30));
+    assert.doesNotMatch(row(away, 'sufficiency').text, SEATED);
+    assert.doesNotMatch(gone().card.find(({ id }) => id === 'sufficiency')!.text, SEATED);
   });
 
   it('says that the whole cycle is gone once one has gone by, and keeps asking for five', () => {
@@ -399,7 +470,7 @@ describe('what the panel says of a watch — §11, §12 (#2612)', () => {
     assert.ok(owing.debtS > 0);
     assert.match(owing.debtNote!, /SIG 25/);
     assert.equal(row(owing, 'sufficiency').status, ObjectiveStatus.Met);
-    assert.match(row(owing, 'sufficiency').text, /^The watch is seated\./);
+    assert.match(row(owing, 'sufficiency').text, /^Five of nine is sufficiency\./);
     assert.match(row(owing, 'cycle').gloss!, SIXTH);
     const paid = asAsked().panelAt(T(11, 0));
     assert.equal(paid.debtS, 0);

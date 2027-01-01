@@ -91,6 +91,9 @@ const VEIL = STRUCTURE_AURAS.SPORE_VEIL;
 /** §3, §11 — the bed's centre, the sowing's point, and the marker. */
 const BED = { x: 1250, y: 3250 };
 
+/** §6 — where the sower lies all day, put clear of the bed (§13, "settles the column"). */
+const BERTH = { x: 1140, y: 3195 };
+
 /**
  * Every station the document prices a sound from — §6's schedule and §11's
  * list of distances, as coordinates rather than as figures.
@@ -637,6 +640,10 @@ describe('the week, as §6 schedules it — every figure off the path walk', () 
     const reader = (sig: number, place: Place) => ratio(sig, BED, place, CORVETTE.hyd);
     near(reader(8, AT.readerFaceOne), 1.71, 0.02, '§6: the bed at Bearing');
     near(reader(18, AT.readerFaceOne), 3.85, 0.02, '§6: a sowing at Classification');
+    // And from where the sower lies, which is not the bed (#2622).
+    near(ratio(18, BERTH, AT.readerFaceOne, CORVETTE.hyd), 5.03, 0.02, '§6: at Track');
+    near(ratio(18, BERTH, AT.readerFaceTwo, CORVETTE.hyd), 5.26, 0.02, '§6: at both stations');
+    near(ratio(18, BERTH, AT.watchWest, SUBMERSIBLE.hyd), 5.66, 0.02, '§6: and to the watch');
     near(reader(8, AT.readerFaceTwo), 3.35, 0.02, '§6: the closest a Consortium ear comes');
     near(reader(18, AT.readerFaceTwo), 7.54, 0.02, '§6: and a sowing at Track');
     near(reader(8, AT.readerFaceThree), 0.68, 0.02, '§6: the bed, nothing');
@@ -921,6 +928,7 @@ describe('the objective, as §8 chooses it', () => {
       region: 'the-rim-furrow',
       count: 3,
       sown: true,
+      depthM: 2900,
     });
     assert.deepEqual(byId('the-escorts').predicate, {
       kind: 'extract',
@@ -928,6 +936,7 @@ describe('the objective, as §8 chooses it', () => {
       region: 'the-rim-furrow',
       count: 3,
       sown: true,
+      depthM: 2900,
     });
     assert.deepEqual(byId('the-returns').predicate, { kind: 'attend', count: 1 });
     // §8: three of the four seed hulls, and the mission places four.
@@ -1221,6 +1230,7 @@ describe('the beats, as §9 schedules them', () => {
       region: 'the-rim-furrow',
       count: 1,
       sown: true,
+      depthM: 2900,
     });
     assert.deepEqual(conditionals[4]!.when, {
       kind: 'tolerance',
@@ -1562,9 +1572,10 @@ describe('the tide, run out', () => {
   it('keeps Complete after fewer than three seed hulls remain in the furrow', () => {
     const run = play((match, at) => {
       sowFrom(T(2))(match, at);
-      if (at !== T(18) && at !== T(21)) return;
+      // Up from 20:31, for the row counts nobody who is over it (#2622).
+      if (at !== T(20, 31) && at !== T(22)) return;
       for (const eid of [...mine(match, UnitKind.Cruiser), ...mine(match, UnitKind.Harvester)]) {
-        if (at === T(18)) match.orderDepth(PLAYER, eid, 1750);
+        if (at === T(20, 31)) match.orderDepth(PLAYER, eid, 1750);
         else match.orderMove(PLAYER, eid, 1250, 2700);
       }
     });
@@ -1734,6 +1745,123 @@ describe('the tide, run out', () => {
     }
   });
 
+  it('keeps the three whole from anywhere near the middle, where the line sends them (#2622)', () => {
+    // From the rim of the ring they shoved each other out of the furrow: one in 141 was sunk, and
+    // eight were left with a fifth of their hull.
+    for (const turn of [0, 1, 2, 3, 4, 5]) {
+      const run = play((match, at) => {
+        sowFrom(T(2))(match, at);
+        if (at !== T(20, 40)) return;
+        const [x, y] = [Math.cos(turn) * 100, Math.sin(turn) * 100];
+        click(match, mine(match, UnitKind.Corvette), BED.x + x, BED.y + y);
+      });
+      assert.equal(status(run, 'the-escorts'), ObjectiveStatus.Met);
+      const hp = mine(run.match, UnitKind.Corvette).map((eid) => Health.hp[eid]!);
+      assert.ok(Math.min(...hp) > 0.9 * CORVETTE.maxHp, `${hp.map(Math.round)}, by ${turn}`);
+    }
+  });
+
+  it('counts nobody who is over the furrow, and sends them down into it (#2622)', () => {
+    // Sent as the Sower begins, the three stop at their own rating over bare rock, and the lip is
+    // sown under them. The row read 3 of 3 and Teel said that they had come down.
+    for (const obeyed of [false, true]) {
+      const seen: { over?: string; gloss?: string; done?: number } = {};
+      const run = play((match, at) => {
+        sowFrom(T(20, 31))(match, at);
+        const teel = mine(match, UnitKind.Corvette);
+        if (at === T(20, 31)) click(match, teel, BED.x, BED.y);
+        if (at !== T(21, 45)) return;
+        assert.ok(
+          teel.every((eid) => inRegion(furrow, Position.x[eid]!, Position.y[eid]!)),
+          'the premise: over it'
+        );
+        assert.ok(teel.every((eid) => Position.depth[eid]! < 1800));
+        const row = match.missionView!.objectives.find(({ id }) => id === 'the-escorts')!;
+        assert.equal(row.status, ObjectiveStatus.Pending);
+        Object.assign(seen, { over: row.text, gloss: row.gloss, done: row.progress?.done });
+        if (obeyed) click(match, teel, BED.x, BED.y);
+      });
+      assert.match(seen.over!, /^They're over the furrow, not in it/);
+      assert.match(seen.gloss!, /^Send the 3 Corvettes to the seabed/);
+      assert.equal(seen.done, 0);
+      // The same click again takes them down, and only then does she say that they came.
+      const met = obeyed ? ObjectiveStatus.Met : ObjectiveStatus.Pending;
+      assert.equal(status(run, 'the-escorts'), met);
+      assert.equal(
+        run.lines.some((line) => /^We came down/.test(line)),
+        obeyed
+      );
+      for (const eid of mine(run.match, UnitKind.Corvette)) {
+        if (obeyed) near(Position.depth[eid]!, DEPTH.MAX_M, 3, 'on its floor');
+        assert.equal(Health.hp[eid], CORVETTE.maxHp);
+      }
+    }
+  });
+
+  it('counts the two of the column that are down, and sends the rest back (#2622)', () => {
+    const seen: string[] = [];
+    play((match, at) => {
+      sowFrom(T(2))(match, at);
+      const column = [...mine(match, UnitKind.Cruiser), ...mine(match, UnitKind.Harvester)];
+      if (at === T(20)) for (const eid of column.slice(0, 2)) match.orderDepth(PLAYER, eid, 1750);
+      if (at !== T(22)) return;
+      const row = match.missionView!.objectives.find(({ id }) => id === 'the-furrow')!;
+      seen.push(row.text, row.gloss!, `${row.progress?.done} of ${row.progress?.of}`);
+    });
+    assert.match(seen[0]!, /^They're over the furrow/);
+    assert.match(seen[1]!, /^Send the Cruiser and the Harvesters to the seabed/);
+    // One of the four was put out of the furrow's edge by the others as the day began (§13).
+    assert.match(seen[2]!, /^[12] of 3$/);
+  });
+
+  it('says from 22:00 that a sowing is too late, and runs no clock past the tide (#2622)', () => {
+    for (const from of [T(21, 59), T(22, 20)]) {
+      const clocks = new Set<number>();
+      const said = new Map<number, string>();
+      const run = play((match, at) => {
+        sowFrom(from)(match, at);
+        const row = match.missionView?.objectives.find(({ id }) => id === 'the-seeding');
+        if (row?.endsAtTick !== undefined) clocks.add(row.endsAtTick);
+        if (at === T(21, 58) || at === T(22, 30)) said.set(at, row!.gloss!);
+      });
+      assert.match(said.get(T(21, 58))!, /^Hold the Sower in the lip's ring 60 s/);
+      assert.match(said.get(T(22, 30))!, /^It is too late to begin a sowing of 60 s/);
+      assert.ok(
+        [...clocks].every((tick) => tick <= CLOSE),
+        'no clock ends after the tide'
+      );
+      const planted = from < T(22);
+      assert.equal(clocks.size > 0, planted);
+      assert.equal(status(run, 'the-seeding') === ObjectiveStatus.Met, planted);
+    }
+  });
+
+  it('sows by one click from any side, past the bed and the rest of its column (#2622)', () => {
+    // The bed lies in the middle of the ring and the barge and two tenders round it. Sent in to rest
+    // 60 m off the middle on its own side, the Sower was shoved off one of them and lay bow off: 25
+    // returns of 60 sowed nothing until it was clicked again.
+    for (let side = 0; side < 12; side++) {
+      const map = missionMapById(SEEDING_SECOND_SEEDING.mapId)!;
+      const match = new Match(map, { mission: SEEDING_SECOND_SEEDING, fauna: false, seed: 77 });
+      const until = (tick: number, done?: () => boolean): void => {
+        while (match.world.tick < tick && done?.() !== true) match.update(STEP_MS);
+      };
+      until(T(0, 1));
+      const sower = nearest(match, UnitKind.Harvester, unit('the-sower'));
+      match.setSilentRunning(PLAYER, sower, false);
+      const turn = (side * Math.PI) / 6;
+      click(match, [sower], BED.x + Math.cos(turn) * 600, BED.y + Math.sin(turn) * 600);
+      until(T(0, 40));
+      const planted = () =>
+        match.missionView!.objectives.find(({ id }) => id === 'the-seeding')!.status ===
+        ObjectiveStatus.Met;
+      assert.equal(planted(), false, `the premise, from side ${side}`);
+      click(match, [sower], BED.x + 40, BED.y - 30);
+      until(T(2, 10), planted);
+      assert.ok(planted(), `from side ${side}: nothing was sown by one click`);
+    }
+  });
+
   it('counts the column as soon as there is a furrow under it, and not before', () => {
     // Sown late, at 21:30: the row stands open from 20:30 over a column that never moved.
     let before: ObjectiveStatus | undefined;
@@ -1768,6 +1896,27 @@ describe('the tide, run out', () => {
       if (at === T(2)) click(match, [sower], BED.x, BED.y);
     });
     assert.equal(status(back, 'the-seeding'), ObjectiveStatus.Met);
+  });
+
+  it('is exact to the reader at the first face too, for the whole of a sowing (#2622)', () => {
+    // The document opened that window at 08:40, off the bed's distance and not the sower's.
+    for (const [from, exact] of [
+      [T(3), false],
+      [T(5, 25), true],
+      [T(7), true],
+      [T(14, 30), false],
+    ] as const) {
+      const run = play((match, at) => {
+        sowFrom(from)(match, at);
+        if (at === from + T(1, 5)) {
+          const sower = nearest(match, UnitKind.Harvester, unit('the-sower'));
+          near(Position.x[sower]!, BERTH.x, 3, '§6: its berth');
+          near(Position.y[sower]!, BERTH.y, 3, '§6: its berth');
+          match.setSilentRunning(PLAYER, sower, true);
+        }
+      });
+      assert.equal(status(run, 'the-ledger') === ObjectiveStatus.Met, exact, `from ${from}`);
+    }
   });
 
   it('says no more of who had it exact than the count does', () => {

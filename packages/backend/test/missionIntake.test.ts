@@ -166,6 +166,19 @@ function rangeAt(sig: number, hyd: number, multiple: number): number {
 }
 
 /** Every hull the player still holds, ordered somewhere, once per pass. */
+/** The whole year by one click, which puts a hull on the ground under it. */
+function click(own: EchoSnapshot, match: Match, { x, y }: { x: number; y: number }): void {
+  const floorM = match.world.terrain.floorAt(x, y);
+  match.orderMoves(
+    PLAYER,
+    own.units.map(({ id }) => id),
+    x,
+    y,
+    false,
+    floorM
+  );
+}
+
 function sendAll(own: EchoSnapshot, match: Match, to: { x: number; y: number }): void {
   for (const unit of own.units) match.orderMove(PLAYER, unit.id, to.x, to.y, false);
 }
@@ -1268,11 +1281,27 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
       [900],
       '§9: the call, at 15:00 and not with the transit'
     );
-    assert.match(warned.row('the-muster').gloss!, /out of the muster's ring until T\+18:20/);
+    const WARNED = /out of the muster's ring by a plain move until T\+18:30/;
+    assert.match(warned.row('the-muster').gloss!, WARNED);
     const { x, y, radiusM } = warned.ring('the-muster')!;
-    const passed = at(match, T(18, 21));
+    // For as long as it is in the ring, and the ring for as long as the line (#2622).
+    let lastIn = 0;
+    while (match.world.tick < T(18, 29)) {
+      const now = at(match, match.world.tick + SIM.TICK_HZ);
+      const near = now.own.contacts.some(
+        (c) => c.fauna === FaunaSpecies.Sounder && Math.hypot(c.x - x, c.y - y) < radiusM
+      );
+      if (!near) continue;
+      lastIn = match.world.tick;
+      assert.match(now.row('the-muster').gloss!, WARNED, `it is in the ring at ${lastIn}`);
+      assert.ok(now.ring('the-muster') !== undefined, `and nothing rings it at ${lastIn}`);
+    }
+    assert.ok(lastIn > T(18), `the control: it was last in the ring at ${lastIn / SIM.TICK_HZ}s`);
+    const passed = at(match, T(18, 31));
     assert.match(passed.row('the-muster').gloss!, /^The muster is clear of it now/);
-    assert.equal(passed.ring('the-muster'), undefined);
+    // Ringed until the year is called there, and no longer (#2622).
+    assert.ok(passed.ring('the-muster') !== undefined, 'the place to be back at');
+    assert.equal(at(match, T(19, 1)).ring('the-muster'), undefined);
 
     // Obeyed: twelve hulls put down just outside the ring and everywhere else along the line, on the
     // ground a click puts them on. Nobody is touched, the bench included, which is all it used to name.
@@ -1303,16 +1332,71 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
     assert.equal(clear.own.units.length, 12, 'a hull the warning put somewhere was lost there');
   });
 
-  it('comes back to a muster that is clear of it, and can answer from there (#2616)', () => {
+  it('loses nobody of a year sent just past the ring with one click, from any side (#2622)', () => {
+    // Twelve sent to one place push each other off it. Past a 300 m ring, 23 plays of 120 had
+    // pushed somebody back onto the line.
+    const { x, y, radiusM } = ATTENDING_INTAKE.markers.find(({ id }) => id === 'the-muster')!;
+    for (const degrees of [0, 60, 120, 180, 240, 300]) {
+      const match = intakeMatch();
+      const angle = (degrees * Math.PI) / 180;
+      const to = {
+        x: x + Math.cos(angle) * (radiusM + 10),
+        y: y + Math.sin(angle) * (radiusM + 10),
+      };
+      const own = at(match, T(18, 31), (now) => {
+        if (now.tick === T(16, 30)) click(now, match, to);
+      }).own;
+      assert.equal(own.units.length, 12, `towards ${degrees} degrees`);
+    }
+  });
+
+  it('counts the year wherever it is once the muster is clear, and can file from there (#2616, #2622)', () => {
+    // Nothing counts a place: twelve that never came back from the bench are mustered all the same.
+    const away = intakeMatch();
+    const bench = at(away, T(18, 31), (own) => {
+      if (own.tick === T(15, 30)) click(own, away, { x: LINE_X, y: 1800 });
+    });
+    assert.match(bench.row('the-muster').gloss!, /all afloat count, wherever they are\.$/);
+    const asked = at(away, T(19, 2)).row('the-muster');
+    assert.match(asked.gloss!, /^The muster counts every Submersible afloat.*wherever it is\.$/);
+    assert.equal(asked.viaMarkerId, undefined, 'and rings no place to be');
+    assert.equal(at(away, T(19, 59)).row('the-muster').status, ObjectiveStatus.Met);
+
     const match = intakeMatch();
     const home = at(match, T(19, 5), (own) => {
       if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
-      if (own.tick === T(18, 21)) sendAll(own, match, { x: LINE_X, y: 800 });
+      if (own.tick === T(18, 31)) sendAll(own, match, { x: LINE_X, y: 800 });
     });
     assert.equal(home.own.units.length, 12);
     const nearest = home.own.units.reduce((a, b) => (a.y < b.y ? a : b));
     file(match, nearest);
     assert.equal(at(match, T(19, 58)).row('the-finding').status, ObjectiveStatus.Met);
+  });
+
+  it('calls the year back off the walls in time for what it is asked, and loses nobody (#2622)', () => {
+    // The row said only that a hull counts wherever it is, so a year that had hunted stayed at the
+    // walls. Asked at 19:00 for one at the ascent by 20:00, none could be there.
+    for (const back of [true, false]) {
+      const match = intakeMatch();
+      const wall = { x: 800, y: 1750 };
+      const read = at(match, T(18, 31), (own) => {
+        if (own.tick === T(15, 30)) click(own, match, wall);
+      });
+      const row = read.row('the-muster');
+      assert.match(row.gloss!, /bring the Submersibles back by T\+19:00/);
+      assert.equal(row.viaMarkerId, 'the-muster');
+      const asked = at(match, T(19, 2), (own) => {
+        if (back && own.tick === T(18, 32)) click(own, match, { x: LINE_X, y: 750 });
+      });
+      const off = ({ x, y }: { x: number; y: number }) => Math.hypot(x - 2500, y - 125);
+      const one = asked.own.units.reduce((a, b) => (off(a) < off(b) ? a : b));
+      // One click in its ring, which follows the ground round the overhang and up the stair.
+      click({ ...asked.own, units: [one] }, match, THE_ASCENT);
+      const close = at(match, T(19, 58));
+      const entered = back ? ObjectiveStatus.Met : ObjectiveStatus.Pending;
+      assert.equal(close.row('the-finding').status, entered, `came back: ${back}`);
+      assert.equal(close.own.units.length, asked.own.units.length, 'nobody on the way');
+    }
   });
 
   it('takes no side on the finding: a record, both answers named, and what was entered (#2616)', () => {
@@ -1334,9 +1418,36 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
         Math.hypot(a.x - 2500, a.y) < Math.hypot(b.x - 2500, b.y) ? a : b
       )
     );
-    const filed = at(match, T(19, 58)).row('the-finding');
-    assert.equal(filed.text, 'Entered: one of Intake 11, on the shallow-band roll.');
+    const filed = at(match, T(19, 50)).row('the-finding');
+    assert.equal(filed.text, 'One of Intake 11 is at the ascent, where the close enters it.');
     assert.equal(filed.form, ObjectiveForm.Record);
+    // Until the close, and not past a change of mind: it latched, and a hull that left was told
+    // *with none there, none is entered* over one that had been (#2622).
+    sendAll(last!, match, OFF_THE_LINE);
+    const left = at(match, T(19, 59)).row('the-finding');
+    assert.match(left.gloss!, /with none there, none is entered\.$/);
+    at(match, T(20, 1));
+    assert.match(match.missionOver!.epilogue, /None\. That is also entered\./);
+  });
+
+  it('enters nobody by chance: one at the ascent before it is asked for can still leave (#2622)', () => {
+    const match = intakeMatch();
+    let sent = false;
+    const asked = at(match, T(19, 1), (own) => {
+      if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
+      if (sent || own.tick < T(18, 20)) return;
+      sent = true;
+      const far = (u: { x: number; y: number }) => Math.hypot(u.x - 2500, u.y);
+      file(
+        match,
+        own.units.reduce((a, b) => (far(a) < far(b) ? a : b))
+      );
+    }).row('the-finding');
+    assert.match(asked.text, /^One of Intake 11 is at the ascent,/);
+    assert.match(asked.gloss!, /or send every one away to enter none\.$/);
+    sendAll(last!, match, OFF_THE_LINE);
+    at(match, T(20, 1));
+    assert.match(match.missionOver!.epilogue, /None\. That is also entered\./);
   });
 
   it('shrugs off twelve live guns at the muster, and grinds the line — §13, settled', () => {

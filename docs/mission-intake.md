@@ -270,7 +270,9 @@ which by where they put their hulls in the last minute:
 - **One of Intake 11 is entered on the shallow-band roll.** A hull is taken to the foot of the
   ascent, the stair that leaves the map northward toward the shallows. Nothing happens to it. It
   stands there for the rest of the mission, it is not removed, it is not harmed, it still counts
-  in every number the mission keeps, and the record has a line in it.
+  in every number the mission keeps, and the record has a line in it. It is read at the close, as
+  the ground files it: one that leaves before then is not entered, and one that was there already
+  when the roll was asked for has not been entered by chance (#2622).
 - **The ground returns none.** All twelve muster, the finding is entered as *none*, and that is
   also a line.
 
@@ -365,15 +367,25 @@ straight line, and it is announced by the loudest sound in the bible.
 | | |
 | --- | --- |
 | **The call** | SIG 100. An Abyssal Submersible holds it at contact from **11,016 m** — three times the width of the map. There is no hull on this map that does not hear it, and no place to stand where it is faint |
-| **The warning** | 15:00, against a transit at 16:00 and a close at 20:00. [campaign.md](campaign.md) §10 asks for sixty seconds; this is sixty times sixty |
+| **The warning** | 15:00, against a transit at 16:00 that is on the muster from 17:30. [campaign.md](campaign.md) §10 asks for sixty seconds; this is a hundred and fifty |
 | **Where it kills** | The muster. It runs at 1,900 m, the year's own depth, so a hull on the bench's floor is 300 m under it and untouched, and one in the halls or the throat is beside it. On the muster's floor a hull within 85 m of the line is in its body |
 | **The answer** | Move. Ascent is 15 m/s and silent ([systems-depth.md](systems-depth.md) §2), the line is known from the call, and a hull that is somewhere else is a hull that is fine |
 
 **So the warning names the muster, and the chart rings it** (#2616). The line said *its line is the
 bench* and no more, and nothing on the chart was called that. A year that took it at its word left the
 one stretch it was safe on, and the year that had stood where it was mustered lost six of twelve. From
-15:00 the row that counts them says to keep out of the muster's ring until the thing has left it, at
-18:20, and from then on that the muster is clear and when it is called (§12).
+15:00 the row that counts them says to keep out of the muster's ring until the thing has left it, by
+18:30. Then it says that the muster is clear, and calls the year back for 19:00, when it is asked for the
+finding (§5). It says too that whoever is afloat counts, anywhere (§12).
+
+**The way back is a minute the finding needs** (#2622). A hull at either wall at 19:00 is not at the ascent
+by the close, and one at the muster is there in half a minute. Called at 18:30 from nine places the day
+takes the year to, all twelve came back whole from each, and the nearest was entered by 19:51.
+
+**It also kills whatever goes to it** (#2622). Nothing stops it, and a hull sent at it, or out of its way by
+an attack-move, lies still on its line to shoot. So the year is sent out by a plain move. And the ring is
+450 m and not 300: twelve hulls sent to one place push each other off it, and a single click just past the
+smaller rim lost somebody in 23 plays of 120. Past this one, 36 plays lost nobody.
 
 **The mission's last five minutes are the previous mission's lesson, spent.** Attendance's whole
 argument was that where a listener stands is the only lever it has. Here the player is told where
@@ -420,7 +432,7 @@ Two terminal objectives, and the count is decided by them alone:
 | --- | --- | --- |
 | *The band is answered* — 245 Biomass rendered | `deliver`, account `biomass`, amount 245 (§13 — the predicate this mission needed and the format learned) | Yes |
 | *The intake musters* — nine of twelve at the close | `survive`, role `cohort`, count 9 | Yes |
-| *The ground's finding* — entered, or none | `extract`, role `cohort`, region `the-ascent`, count 1 | **No.** Read out, never ranked (§5) |
+| *The ground's finding* — entered, or none | `extract`, role `cohort`, region `the-ascent`, count 1, read at the close (`standing`) | **No.** Read out, never ranked (§5) |
 
 ### Results
 
@@ -450,7 +462,7 @@ be audible sixty seconds out. Both hold, and neither by exemption:
 - **The band is on the instrument from the first rendering.** A player at 70 banked at the
   half-hour mark is watching the shortfall arrive, and the shortfall is arithmetic they can do.
 - **The muster's failure is a colossus, announced at 15:00 by the loudest sound in the game**
-  (§6), three hundred seconds before the transit and six hundred before the close.
+  (§6), sixty seconds before the transit and a hundred and fifty before it is on the muster.
 - **The close at 20:00 is a conclusion, not a timer.** The shift ends and the ground files what
   it has, which is the argument [mission-tend.md](mission-tend.md) §8 makes and
   [glossary.md](glossary.md) makes about outcomes. Nobody is asked to replay it.
@@ -604,8 +616,9 @@ find**, which is the exact inverse of the watch's, in the same campaign, one mis
 not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1617). *The ascent* is printed with its marker's ring while a row that
-names it is open ([ui-ux.md](ui-ux.md) §10.5), and *The muster*, 300 m about 2500, 750, from 15:00 to
-18:20, as the place to be out of (#2616). Nothing points at an animal.
+names it is open ([ui-ux.md](ui-ux.md) §10.5), and *The muster*, 450 m about 2500, 750, from 15:00 to
+18:30 as the place to be out of (#2616), and to 19:00 as the place to be back at (#2622). Nothing points
+at an animal.
 
 ---
 
@@ -640,9 +653,10 @@ or the impersonal:
 - *Twelve are mustered.*
 - *Nine or more are mustered. The muster is met.*
 - *The muster is on its line. Nine of twelve is still a muster.* From 15:00.
-- *It has crossed the muster, and leaves by the way it came.* From 18:20.
+- *It has crossed the muster, and leaves by the way it came.* From 18:30.
+- *The muster is called. Nine of twelve is a muster.* From 19:00.
 - *The ground's finding is not yet entered.*
-- *Entered: one of Intake 11, on the shallow-band roll.*
+- *One of Intake 11 is at the ascent, where the close enters it.*
 - *Entered: none.*
 
 ### The voices in the water
@@ -696,10 +710,11 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | --- | --- |
 | `the-band` | Bank 245 Biomass from the animals on the walls, 2 km west and east: send Submersibles in threes, by attack-move, since one that only moves holds its fire. |
 | `the-muster` | Keep at least 9 of your 12 Submersibles afloat. |
-| `the-muster`, 15:00–18:20 | Keep every Submersible out of the muster's ring until T+18:20: what no gun can stop crosses it from T+17:30. |
-| `the-muster`, from 18:20 | The muster is clear of it now, and is called at T+19:00: have the Submersibles back there by then, to answer. |
-| `the-finding` | Have 1 Submersible at the ascent, at the north edge, by T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered. |
-| `the-finding`, once one is entered | It stands, and that Submersible may leave the ascent: it stays armed, and is counted with the rest. |
+| `the-muster`, 15:00–18:30 | Send every Submersible out of the muster's ring by a plain move until T+18:30: what crosses it from T+17:30 kills whatever stops to shoot it. |
+| `the-muster`, 18:30–19:00 | The muster is clear of it now: bring the Submersibles back by T+19:00, when one thing more is asked; all afloat count, wherever they are. |
+| `the-muster`, from 19:00 | The muster counts every Submersible afloat at T+20:00, wherever it is. |
+| `the-finding` | Have 1 Submersible at the ascent, at the north edge, at T+20:00 to enter one of the year on the shallow-band roll; with none there, none is entered. |
+| `the-finding`, while one is at the ascent | Leave a Submersible at the ascent until T+20:00 to enter one on the shallow-band roll, or send every one away to enter none. |
 
 ---
 
@@ -722,7 +737,7 @@ engine (#353).
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190). `survive`, `extract`, `creature`, `say`, `objective` and `resolve` cover §9's schedule |
 | **The finding, as a choice** | **Built, and not as a choice group.** This row used to propose a `choiceGroup` over two conditional beats — one on `extract` into `the-ascent`, one "on the whole intake mustering". The second is true at 00:00: the twelve are seated at the muster, so a beat keyed on it would fire on the first pass and retire the roll before the year had moved. The exclusivity the group was for is a property the finding already has — one non-terminal objective, one `reading` pair, met or unmet at the close — so the literal authors that and no group, and the one condition-fired beat it carries is the ground's line on the first rendering, keyed on the band's own account (`deliver`, `biomass`, thirty-five). What survives unchanged: **the roll deliberately never asks which hull.** A predicate that named one would need a hull to carry both a counted role and a named one, and `MissionUnit.role` is singular — see the row below |
-| **The finding, as an unranked row** | **Built** (#2616): `record` on an `extract`. The panel's word for it is `RECORD` whatever the player has done, with no counter, and its reading becomes *Entered: one of Intake 11, on the shallow-band roll* when it is. `record` was a tolerance's alone |
+| **The finding, as an unranked row** | **Built** (#2616): `record` on an `extract`. The panel's word for it is `RECORD` whatever the player has done, with no counter, and while a hull is at the ascent its reading says that one is entered there at the close. `record` was a tolerance's alone. It latched until #2622: an entered hull that left, as the row said it might, was told *with none there, none is entered* |
 | **The call, at 15:00** — §6, §7 | **Built** (#2503): the Sounder is placed in the throat at 15:00 and calls there, and is driven at 16:00. The call went out with the transit, a minute late, and the line at 15:00 was the whole of the warning |
 | **The finding, as an unranked reading** | **Built**, and this is the first document to use it for something the mission refuses to score: `objectiveReadings()` appends the `reading` pair of *every* objective that carries one, and only `terminal` objectives enter the outcome ladder. So a non-terminal objective with a reading is read out at the close and cannot touch Complete/Partial/Lost. §5's fifth neutrality guard is a property of the runtime rather than of anybody's restraint |
 | **A hull that is both counted and named** | **Not built, and deliberately not asked for.** `MissionUnit.role` is one string, so a mission cannot both tally a set with `survive` and address one member of it with `extract`. Intake wants both over the same twelve hulls and resolves it by not wanting the second — the design in §5 is better for the constraint, so this row is a finding rather than a request. A mission that genuinely needed it would want a `tags` argument on `extract`, not a second role field |

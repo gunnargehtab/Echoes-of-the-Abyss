@@ -137,8 +137,22 @@ const call = (atTick: number, text: string) => ({
   note: 'Sixty seconds. The watch is not asked to move',
 });
 
+type Reading = NonNullable<MissionObjective['states']>[number];
+
 /** True all watch: nothing on this map can sink a hull (§8). For a reading that goes by the clock. */
 const SEATED: MissionPredicate = { kind: 'survive', role: 'shift', count: 1 };
+
+/** §12 — what five of the nine asks for, and how the stalls stand while somebody is in them. */
+const FIVE = {
+  text: 'Five of nine is sufficiency. The Undermarshalcy does not round up.',
+  gloss:
+    'Hear at least 5 of the 9 arrivals from where your Submersibles began: each sounds for 20 s and counts once the contact log shows it with a bearing.',
+};
+const IN_THE_STALLS: Reading = {
+  when: { kind: 'extract', role: 'shift', region: 'galleries', count: 1 },
+  text: 'The watch is seated. The stalls are attended. The Undermarshalcy does not round up.',
+  gloss: FIVE.gloss,
+};
 
 /** §12 — the cycle as it is asked for while no call is for something the seats cannot hear. */
 const WHOLE = {
@@ -150,10 +164,11 @@ const WHOLE = {
 /**
  * §9, §12 — the two calls for water the seats do not reach, in plain words while each is live:
  * where, by when and with how many (#2612). None stands before its call, because where an arrival
- * will be is not known before it, and the ring goes with them. Later readings first.
+ * will be is not known before it, and the ring goes with them. Later readings first, and what a
+ * row says between the two is its own.
  */
-const CALLED: NonNullable<MissionObjective['states']> = [
-  { when: SEATED, fromTick: T(13, 20), ...WHOLE },
+const called = (between: readonly Reading[]): Reading[] => [
+  ...between.map((reading) => ({ ...reading, fromTick: T(13, 20) })),
   {
     when: SEATED,
     fromTick: T(12),
@@ -162,7 +177,7 @@ const CALLED: NonNullable<MissionObjective['states']> = [
       'The eighth arrival sounds at T+13:00, farther still: have 1 Submersible at the approach to hear it, and leave 3 seated for the ninth.',
     viaMarkerId: 'the-approach',
   },
-  { when: SEATED, fromTick: T(10), ...WHOLE },
+  ...between.map((reading) => ({ ...reading, fromTick: T(10) })),
   {
     when: SEATED,
     fromTick: T(8, 40),
@@ -171,6 +186,7 @@ const CALLED: NonNullable<MissionObjective['states']> = [
       'The sixth arrival sounds at T+09:40, too far from the seats: send 1 Submersible to the approach to hear it, and leave 3 seated.',
     viaMarkerId: 'the-approach',
   },
+  ...between,
 ];
 
 export const ATTENDING_ATTENDANCE: MissionDefinition = {
@@ -235,7 +251,7 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
       // §11 — from anywhere in it a hull hears the approach and the sill both, and nothing nearer
       // the head. Its row names it only while one of the two is called.
       id: 'the-approach',
-      label: 'The approach. Far enough down the axis to hear the two the seats cannot.',
+      label: 'The approach. Far enough down the axis to hear what the seats cannot.',
       name: 'The approach',
       x: AXIS_X,
       y: 3300,
@@ -379,9 +395,11 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
   objectives: [
     {
       id: 'sufficiency',
-      text: 'The watch is seated. The stalls are attended. The Undermarshalcy does not round up.',
-      gloss:
-        'Hear at least 5 of the 9 arrivals from where your Submersibles are seated: each sounds for 20 s and counts once the contact log shows it with a bearing.',
+      ...FIVE,
+      // §12 — open past the fifth arrival only with a gap behind it, and then the two calls are this
+      // row's to answer: the cycle's has failed, and the seats hear too few of what is left (#2622).
+      states: called([IN_THE_STALLS, { when: SEATED, ...FIVE }]),
+      statesWhileOpen: true,
       gapped: {
         text: 'The shift will not be in the record.',
         gloss:
@@ -394,7 +412,7 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
     {
       id: 'cycle',
       ...WHOLE,
-      states: CALLED,
+      states: called([{ when: SEATED, ...WHOLE }]),
       statesWhileOpen: true,
       gapped: {
         text: 'A gap is entered. The record does not ask for a whole cycle.',
@@ -455,7 +473,10 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
       'Nine-four calls it. South, deeper than the last, and past what the watch hears from its seats. The watch is not asked to move.'
     ),
     call(T(11, 20), 'Nine-four calls it. Mid channel. It is coming back up.'),
-    call(T(13), 'Nine-four calls it. The sill. Furthest yet, and the watch is not asked to move.'),
+    call(
+      T(13),
+      'Nine-four calls it. The sill. Furthest yet, and past what the watch hears from its seats. The watch is not asked to move.'
+    ),
     call(T(15, 40), 'Nine-four calls it. The head, nearest us. The last of the watch.'),
     // 17:00 — the stalls wake and the dreams are read into the record, without
     // interpretation, in the order they were dreamt. The last of them is the
@@ -502,6 +523,6 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
     [MissionOutcome.Partial]:
       'You were sufficient. The gaps are entered as gaps. Nobody has ever attended a whole cycle and the record does not ask anyone to.',
     [MissionOutcome.Lost]:
-      "Fewer than five lines, and a watch's worth of travelling. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC.",
+      'Fewer than five lines. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC.',
   },
 };

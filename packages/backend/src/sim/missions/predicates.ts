@@ -130,6 +130,7 @@ export function progressOf(
           ids.has(u.id) &&
           (predicate.callsign === undefined || u.callsign === predicate.callsign) &&
           (loaded === undefined || loaded.has(u.id)) &&
+          (predicate.depthM === undefined || u.depth >= predicate.depthM) &&
           standsIn(region, u, own.sentTo)
       );
       // Capped, so a third hull arriving cannot render "2 of 1". The count

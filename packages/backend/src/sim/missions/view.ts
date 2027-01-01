@@ -487,11 +487,14 @@ function objectiveView(
   if (objective.predicate.kind === 'endure' && view.status === ObjectiveStatus.Pending) {
     view.endsAtTick = (state.startedAt.get(objective.id) ?? 0) + objective.predicate.ticks;
   }
-  // A sounding being held, which moves no count until it is done (#2600).
+  // A sounding being held, which moves no count until it is done (#2600), and has no clock to show
+  // where the mission closes first (#2622).
+  const close = definition.beats.find(({ kind }) => kind === 'resolve')?.atTick ?? Infinity;
   if (
     objective.predicate.kind === 'sound' &&
     view.status === ObjectiveStatus.Pending &&
-    state.soundsAtTick !== undefined
+    state.soundsAtTick !== undefined &&
+    state.soundsAtTick <= close
   ) {
     view.endsAtTick = state.soundsAtTick;
   }

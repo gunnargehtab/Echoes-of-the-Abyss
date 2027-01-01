@@ -356,6 +356,11 @@ export type MissionPredicate =
        * one yet (docs/mission-second-seeding.md §8, #2610).
        */
       sown?: true;
+      /**
+       * And no shallower than this, where being in the place is being down in it: three Corvettes
+       * 1,530 m over a furrow were read as having come down (#2622). Omitted asks the plan alone.
+       */
+      depthM?: number;
     }
   /**
    * Hulls of a role farther than a ring's radius from its middle: a place they have left. For a

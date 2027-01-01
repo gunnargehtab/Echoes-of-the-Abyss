@@ -1075,6 +1075,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-column` | Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, past everything that hunts: an order of yours takes them off it for 30 s. |
 | `the-column`, once one is lost | A column hull is lost, so not all 4 can reach the far water. |
 | `the-seed` | At least 2 of the 4 column hulls in the far water, by their own route. |
+| `the-seed` from 11:31, with all four left | At least 2 of the 4 column hulls in the far water. |
 | `the-column` from 11:31, and `the-seed` from 11:31 once one is lost | The column has had its last order: send any of its hulls still short of the far water into its ring now. |
 | `the-seed`, once two are not left | Fewer than 2 column hulls are left to reach the far water. |
 | `the-escorts` | Keep all 3 Corvettes afloat: firing or a ping can wake what hunts here, and it goes for the loudest hull it hears. |

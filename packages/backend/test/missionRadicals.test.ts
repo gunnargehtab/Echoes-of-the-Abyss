@@ -1208,6 +1208,7 @@ describe('the crossing, played', () => {
     for (const sent of [false, true]) {
       const match = radicalsMatch();
       const glosses = new Map<number, string>();
+      const second = new Map<number, string>();
       const run = runOut(match, (own) => {
         const held = own.tick === T(11, 1) || own.tick === T(11, 31);
         for (const { id, x, y } of held ? column(own) : [])
@@ -1216,11 +1217,17 @@ describe('the crossing, played', () => {
           for (const { id } of column(own))
             match.orderMove(PLAYER, id, FAR_WATER.x, FAR_WATER.y, false, 2400);
         }
-        for (const at of [T(11, 30), T(11, 32)])
-          if (own.tick === at) glosses.set(at, match.missionView!.objectives[0]!.gloss!);
+        for (const at of [T(11, 30), T(11, 32)]) {
+          if (own.tick !== at) continue;
+          glosses.set(at, match.missionView!.objectives[0]!.gloss!);
+          second.set(at, match.missionView!.objectives[1]!.gloss!);
+        }
       });
       assert.match(glosses.get(T(11, 30))!, /an order of yours takes them off it for 30 s\.$/);
       assert.match(glosses.get(T(11, 32))!, /send any of its hulls still short .* ring now\.$/);
+      // Nor does the row under it go on promising them a route that has had its last leg (#2622).
+      assert.match(second.get(T(11, 30))!, /, by their own route\.$/);
+      assert.match(second.get(T(11, 32))!, /^At least 2 of the 4 .* in the far water\.$/);
       assert.equal(run.outcome, sent ? MissionOutcome.Complete : MissionOutcome.Lost);
     }
   });

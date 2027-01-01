@@ -215,18 +215,18 @@ const tooLate = (
   fromTick,
   text: "There isn't the time for it now.",
   gloss:
-    'It is too late to sow today, so keep out of the middle: what lives in the walls goes there at T+15:00, and the tide turns at T+18:00.',
+    'It is too late to sow today: go silent where you are and keep out of the middle, where what lives in the walls goes at T+15:00.',
 });
 
 /** §8 — said at 15:30 whoever it reaches; only the plain line goes by where the tenders are. */
 const HOME_TONIGHT =
   "The furrow is home tonight, for anyone who'd rather. We're not saying stay. We're saying it holds.";
 
-/** §8 — and the night has an hour too: from the Foot at 16:50 nobody is in the furrows by the tide. */
+/** §8 — and the night has an hour to set out by: from the Foot at 16:50 nobody is there by the tide. */
 const TOO_LATE_TONIGHT = {
   text: "There isn't the time for it now.",
   gloss:
-    'It is too late to reach the furrows by T+18:00: leave any Harvester still outside them where it is, silent, out of the middle.',
+    'It is too late to set out for the furrows: let any Harvester already on its way go on, silent, and leave the rest where they are, out of the middle.',
 };
 
 /** §8 — and the way on from the west wall, for whoever has dived there. */

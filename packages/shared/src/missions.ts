@@ -1201,7 +1201,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: "From T+20:30, send the 3 Corvettes to the lip's ring, once sown.",
+      gloss: 'From T+20:30, send the 3 Corvettes to the middle of the sown lip.',
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -1243,7 +1243,7 @@ export const ATTENDING_ATTENDANCE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hear at least 5 of the 9 arrivals from where your Submersibles are seated: each sounds for 20 s and counts once the contact log shows it with a bearing.',
+        'Hear at least 5 of the 9 arrivals from where your Submersibles began: each sounds for 20 s and counts once the contact log shows it with a bearing.',
     },
     {
       gloss:
