@@ -11,8 +11,8 @@
  * status word never moves and it has no marker, because nothing about any
  * other Bastion — where it is, whether it still stands — reaches this client,
  * and a row that went `met` or flew the camera somewhere would be claiming
- * that it had. The one number it reads is how many commanders the match was
- * played between (`seatsPlayed`), off the roster, which is public.
+ * that it had. The one number it reads is a count of commanders, off the
+ * roster, which is public: `seatsPlayed` says which count.
  *
  * A second row is about the harvester (#1589). Solo game is a door a player
  * can reach having been taught nothing of harvesting, since the prologue has
@@ -111,7 +111,7 @@ export function seatsPlayed(
 }
 
 export interface SkirmishOrdersProps {
-  /** Commanders the match is played between, AI seats included: `seatsPlayed`. */
+  /** Commanders the win row counts, AI seats included: `seatsPlayed`. */
   seated: number;
   /** The harvester row: `harvestRow`. */
   harvest?: HarvestRow;

@@ -1394,8 +1394,8 @@ skirmish has no objectives, and the panel carries a row in their place: the rule
 wins it, *destroy the enemy Bastion*, glossed *lose yours and you are out*
 ([game-identity.md](game-identity.md), "Destroy"). With three or four commanders seated it
 reads *every enemy Bastion*; with one, it says nothing ends the match but leaving. Behind a
-result the row still says what the match was played for, though the other commanders have
-since left the room (#2518). A
+result the row stays as it last read in play, though the other commanders have since left the
+room, and it never says that nobody was seated (#2518). A
 newcomer met a skirmish with nothing on screen saying what wins (#1588). The win row has no
 marker and its status word never moves, because the server sends nothing about any other
 Bastion and the row may not imply that it does.
