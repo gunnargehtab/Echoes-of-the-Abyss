@@ -11,9 +11,9 @@
  * enough alone:
  *
  * - **The log is put at its foot before the browser draws**, in a layout
- *   effect. A full log drops its oldest row for each new one, and scroll
- *   anchoring then moves the list up by that row's height with nobody's hand
- *   on it. Put at its foot after the draw, the log took that for the player.
+ *   effect. A full contact log drops its oldest row for each new one, and
+ *   scroll anchoring then moves the list up by that row's height with nobody's
+ *   hand on it. Put at its foot after the draw, it took that for the player.
  * - **Only a place higher than the last one lets go.** A box that shrinks just
  *   after a row lands stands short of its foot when the log's own event
  *   arrives, and the log's own scroll never goes up.

@@ -353,8 +353,9 @@ describe('the two feeds: following the tail, but never yanking a reader back', (
       });
 
       it('is at its foot before the browser can draw the row (#2536)', async () => {
-        // A full log drops a row for each new one, and a browser that draws
-        // between the two moves the list up itself, which reads as the player.
+        // A full contact log drops a row for each new one, and a browser that
+        // draws before the log is at its foot moves the list up itself, which
+        // reads as the player. Both logs follow through the one hook.
         // A parent's layout effect runs after the log's own and before a draw.
         let drawnAt = -1;
         let host: FocusableNode | undefined;
