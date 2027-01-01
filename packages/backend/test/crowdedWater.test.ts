@@ -330,6 +330,62 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     assert.ok(past.movedM < 1, `it moved one ${past.movedM.toFixed(0)} m`);
   });
 
+  for (const behind of ['a building', 'rock'] as const) {
+    it(`nor where ${behind} shuts a passage some way behind them`, () => {
+      const match = water((terrain) => {
+        terrain.fillGround(3000, 0, 6000, 9000, { floorM: 100 });
+        const longM = behind === 'rock' ? 2500 : 6000;
+        terrain.fillGround(3000, 3000, longM, 250, { floorM: 1800 });
+      });
+      if (behind === 'a building') work(match, OWN, StructureKind.Refinery, [4400, 3125]);
+      const lie: Hull[] = [[UnitKind.Bulwark, 4000, 3125]];
+      const sent = trip(match, lie, OWN, [UnitKind.Bulwark, 3200, 3125], [7000, 3125], 90);
+      assert.ok(sent.ended, 'still under way after 90 s');
+      assert.ok(sent.movedM < 1, `it moved one ${sent.movedM.toFixed(0)} m`);
+    });
+  }
+
+  /** One told to climb to 400 m, sent from the deep past `lie` to a place on a shelf `to` the west. */
+  function climb(kind: UnitKind, lie: readonly Place[], from: Place, to: Place): void {
+    const match = water((terrain) => {
+      terrain.fillGround(0, 0, 4500, 9000, { floorM: 700 });
+      for (const y of [3750, 4250]) terrain.fillGround(4500, y, 250, 250, { floorM: 700 });
+    });
+    const lain = lie.map((at) => hull(match, OWN, [kind, ...at], 1770));
+    const eid = hull(match, OWN, [kind, ...from], 1770);
+    match.orderMove(0, eid, ...to, false, 400, 0, true);
+    assert.ok(untilEnded(match, [eid], 120) < 120, 'still under way after two minutes');
+    assert.ok(offM(eid, to) < 10, `${offM(eid, to).toFixed(0)} m short`);
+    const movedM = Math.max(...lain.map((it, i) => offM(it, lie[i]!)));
+    assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+  }
+
+  it('nor at the foot of a shelf that it has to climb to first', () => {
+    const lie: Place[] = [
+      [4560, 3000],
+      [4560, 3130],
+    ];
+    climb(UnitKind.Cruiser, lie, [6000, 3060], [4200, 3060]);
+  });
+
+  it('nor on its way to that foot, where it climbs already', () => {
+    climb(UnitKind.Freighter, [[4700, 4150]], [4700, 3600], [4500, 4300]);
+  });
+
+  it('but out from under a roof that stops its climb', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(2000, 2000, 1500, 1500, { floorM: 1800, ceilingM: 900 });
+      terrain.fillGround(3600, 0, 5400, 9000, { floorM: 700 });
+    });
+    for (const at of ring([2750, 2750], 2 * unitRadiusM(UnitKind.Cruiser) + 2, 6)) {
+      hull(match, OWN, [UnitKind.Cruiser, ...at], 1200);
+    }
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 2750, 2750], 1200);
+    match.orderMove(0, eid, 6000, 2750, false, 400, 0, true);
+    assert.ok(untilEnded(match, [eid], 180) < 180, 'still under way after three minutes');
+    assert.ok(offM(eid, [6000, 2750]) < 10, `${offM(eid, [6000, 2750]).toFixed(0)} m short`);
+  });
+
   for (const [whose, them] of [
     ['its own', OWN],
     ['an enemy’s', THEIRS],

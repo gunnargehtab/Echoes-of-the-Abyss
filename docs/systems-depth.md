@@ -276,8 +276,9 @@ It looks again each second, and stops pressing as soon as there is a way. It sai
 one it is on then, and takes the new one only once something holds it again. It gives up where
 five searches in a row find it held, and not while it comes on, however slowly. One that it has
 pushed onto its own place, which was free, makes room there as well. It never presses on the
-transport it is boarding, nor on any where a building or the ground shuts the way as well. A
-gap less than some 30 m wider than the hull may not be seen, and count as none.
+transport it is boarding, nor on any where a building or the ground shuts the way as well: one
+told to climb onto a shelf moves nobody at its foot, and waits until it is up. A gap less than
+some 30 m wider than the hull may not be seen, and count as none.
 
 An order that can be done from beside its place is done from the nearest open water there, if
 there is any, and moves nobody: a field is mined from 80 m off, a craft holds within 70 m of its

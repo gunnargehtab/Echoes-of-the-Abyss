@@ -88,6 +88,11 @@ export interface Seeker {
   doneM: number;
   /** Whether it has asked for a way from about here again and again, and has not got on it yet. */
   stuck: boolean;
+  /**
+   * How many of the places along that route those at rest make room for it to get to, or 0 where
+   * it would get no farther on its way for that.
+   */
+  roomTo: number;
 }
 
 export class Detour {
@@ -112,6 +117,8 @@ export class Detour {
   private originX = 0;
   private originY = 0;
   private fineM = 0;
+  /** Whether the last place in sight of those others make room to get to is shut off (`wayOn`). */
+  private endShut = false;
 
   /**
    * Whether hull `eid` may search on this tick. A search takes one or two milliseconds of a
@@ -185,7 +192,7 @@ export class Detour {
     }
     if (goal === null) {
       way = 'on';
-      goal = this.wayOn(inWay, hull);
+      goal = this.wayOn(terrain, inWay, hull);
     }
     if (goal === null && !hull.toPlace) {
       way = 'beside';
@@ -195,11 +202,13 @@ export class Detour {
       }
     }
     // Shut in or shut out by hulls alone, it leads on through them, and they make room (#2547).
-    if (goal === null && hulls.length > 0) {
+    if (goal === null && hulls.length > 0 && hull.roomTo > 0) {
       inWay = works;
       way = 'through';
       this.reach(terrain, inWay, hull, LAIN_ON);
-      goal = this.wayOn(inWay, hull);
+      goal = this.wayOn(terrain, inWay, hull);
+      // To no avail where a building or the ground shuts it behind them.
+      if (this.endShut) goal = null;
     }
     if (goal === null) return 'none';
     const [goalX, goalY, passes = 0] = goal;
@@ -238,13 +247,15 @@ export class Detour {
   /**
    * The farthest place along its route that a hull can get to (`reach`), or null where it can get
    * to none that is far enough on (`Seeker.pastM`). Where that is out of the search's sight, one
-   * before it will do: no way there could ever be found.
+   * before it will do: no way there could ever be found. Whether it cannot get to the last place in
+   * sight that others make room for (`Seeker.roomTo`) goes into `endShut`.
    */
-  private wayOn(inWay: Footprints, hull: Seeker): Goal | null {
-    const { x: px, y: py, route } = hull;
+  private wayOn(terrain: Terrain, inWay: Footprints, hull: Seeker): Goal | null {
+    const { x: px, y: py, depthM, route } = hull;
     let goal: Goal | null = null;
     let before: Goal | null = null;
     let inSight = false;
+    this.endShut = false;
     let fromX = px;
     let fromY = py;
     let alongM = 0;
@@ -260,7 +271,12 @@ export class Detour {
         if (cell === -1) break;
         const past = alongM + (legM * k) / samples >= hull.pastM;
         inSight ||= past;
-        if (this.cost[cell]! < 0 || hits(inWay, x, y, x, y)) continue;
+        const shut = this.cost[cell]! < 0;
+        // What a building covers says nothing of the way past that.
+        const covers = shut && this.open[cell] === SHUT && terrain.admits(x, y, depthM);
+        const covered = covers || hits(inWay, x, y);
+        if (!covered && i < 2 * hull.roomTo) this.endShut = shut;
+        if (shut || covered) continue;
         // To its end a way may lead however near that is.
         const end = i + 2 === route.length && k === samples;
         if (!end && Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
