@@ -148,7 +148,7 @@ export interface MissionState {
    */
   struck?: ReadonlySet<number>;
   /** The minute before an early count, while it runs (types.ts, `MissionLastCall`). */
-  calling?: { met: boolean; readsAtTick: number };
+  calling?: { fetch: boolean; readsAtTick: number };
   /** What the failing ground last said — the `complaint` beat's own two fields. */
   complaint?: GroundComplaint;
   debtS: number;
@@ -189,7 +189,8 @@ export function projectMissionView(
   // First, because it is the one thing there is a minute to do something about. A row of the
   // panel's alone: the card is what it was the last call for.
   if (state.calling !== undefined && definition.lastCall !== undefined) {
-    const { text, gloss } = state.calling.met ? definition.lastCall.met : definition.lastCall.short;
+    const { fetch, settled } = definition.lastCall;
+    const { text, gloss } = state.calling.fetch ? fetch : settled;
     objectives.unshift({
       id: 'last-call',
       text,
@@ -554,10 +555,11 @@ function objectiveView(
  *
  * Reaching the gate happened, whatever the tender does next, so a live recount
  * would put `0 of 1` beside MET. A rule and a row read at the close are judged
- * afresh every pass and count what is there now.
+ * afresh every pass and count what is there now, and so is one whose count waits
+ * (types.ts, `counted`).
  */
 function metForGood(objective: MissionObjective, status: ObjectiveStatus): boolean {
-  if (status !== ObjectiveStatus.Met) return false;
+  if (status !== ObjectiveStatus.Met || objective.counted === true) return false;
   const form = formOf(objective);
   return form !== ObjectiveForm.Rule && form !== ObjectiveForm.Close;
 }

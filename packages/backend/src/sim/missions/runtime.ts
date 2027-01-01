@@ -91,6 +91,7 @@ import {
   type SimWorld,
 } from '../world.ts';
 import { pressesAtItsPlace } from '../systems/movement.ts';
+import { orderedTo } from '../systems/separation.ts';
 import { postureStopsWork } from '../systems/work.ts';
 import { accrueSounding, soundingAnswers, soundingHolds, toneApproach } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
@@ -303,7 +304,7 @@ export class MissionRuntime {
   /** Those a Stop or a Hold took off their way, until they are sent again. */
   private readonly stoppedShort = new Set<number>();
   /** The minute before an early count, while it runs, and the lines said at one. */
-  private calling: { met: boolean; readsAtTick: number } | null = null;
+  private calling: { fetch: boolean; readsAtTick: number } | null = null;
   private readonly called = new Set<string>();
   /** Who is at the gate on this pass (see `applyHeadcount`). */
   private heads = { hulls: 0, people: 0 };
@@ -1581,13 +1582,18 @@ export class MissionRuntime {
    * it, taken off it, or stopped to fight: that one is where it is. One that has come stays come
    * until it is sent somewhere else, though the crowd may carry it some way round while it looks
    * for a place to lie.
+   *
+   * The point is the one ordered (`orderedTo`). A building on it ends the move at its edge, which
+   * can be past the region's: Standing Wave's Bastion stands in the ring its six are counted in. So
+   * there the hull has come when it lies by the edge.
    */
   private noteArrivals(world: SimWorld, own: EchoSnapshot): void {
     const gone = new Set(this.cameTo.keys());
     for (const { id } of own.units) {
       if (!hasComponent(world, MoveOrder, id)) continue;
-      const to = { x: MoveOrder.x[id]!, y: MoveOrder.y[id]! };
-      const offM = Math.hypot(to.x - Position.x[id]!, to.y - Position.y[id]!);
+      const to = orderedTo(world, id);
+      const end = to.onWork ? { x: MoveOrder.x[id]!, y: MoveOrder.y[id]! } : to;
+      const offM = Math.hypot(end.x - Position.x[id]!, end.y - Position.y[id]!);
       const came = this.cameTo.get(id);
       const stays = came !== undefined && came.x === to.x && came.y === to.y;
       if (MoveOrder.active[id] === 1) this.stoppedShort.delete(id);
@@ -2335,7 +2341,12 @@ export class MissionRuntime {
             crossing &&
             (unit.role !== crossing.role ||
               Position.depth[hull]! >= crossing.aboveM ||
-              (berth && inRegion(berth, Position.x[hull]!, Position.y[hull]!)))
+              (berth &&
+                standsIn(
+                  berth,
+                  { id: hull, x: Position.x[hull]!, y: Position.y[hull]! },
+                  this.cameTo
+                )))
           )
             continue;
           // The bow, on the same argument as the Drift's hearing
@@ -2671,7 +2682,10 @@ export class MissionRuntime {
       // The predicate's own nature, or the author's say-so (types.ts,
       // `MissionObjective.standing`) — either makes the row a sentence about
       // now rather than a thing that happened.
-      const standing = isStanding(objective.predicate) || objective.standing === true;
+      const standing =
+        isStanding(objective.predicate) ||
+        objective.standing === true ||
+        objective.counted === true;
       if (status === ObjectiveStatus.Failed) continue;
       if (status === ObjectiveStatus.Met && !standing) continue;
       // The clock an `endure` counts from is the mission's start whether or
@@ -2736,8 +2750,13 @@ export class MissionRuntime {
   private applyLastCall(world: SimWorld, own: OwnForce, met: boolean): void {
     const call = this.definition.lastCall!;
     const region = this.definition.regions.find(({ id }) => id === call.region);
-    if (region === undefined || this.struckTags.size > 0) {
-      this.calling = null;
+    if (region === undefined) return;
+    // A strike settles who is in the count, and the `resolve` beat reads it. A minute already
+    // given runs out first, and there is nobody left to go back for.
+    if (this.struckTags.size > 0) {
+      if (this.calling === null) return;
+      this.calling.fetch = false;
+      if (world.tick >= this.calling.readsAtTick) this.resolve(own);
       return;
     }
     const ids = this.idsFor(call.role);
@@ -2758,9 +2777,11 @@ export class MissionRuntime {
       this.calling = null;
       return;
     }
-    if (this.calling === null || this.calling.met !== met) {
-      this.calling = { met, readsAtTick: world.tick + call.graceTicks };
-      const { line } = met ? call.met : call.short;
+    // With nobody afloat to go back, asking for it would be asking for nothing.
+    const fetch = met && escorts.length > 0;
+    if (this.calling?.fetch !== fetch) {
+      this.calling = { fetch, readsAtTick: world.tick + call.graceTicks };
+      const { line } = fetch ? call.fetch : call.settled;
       // Once each: an escort that sets out and turns back does not have it said again.
       if (!this.called.has(line)) this.speak(world, call.speaker, line);
       this.called.add(line);
@@ -2776,6 +2797,8 @@ export class MissionRuntime {
    */
   private resolve(own: OwnForce): void {
     if (this.resolution !== null) return;
+    // What the last call was for. The panel's last view and the card then list the same rows.
+    this.calling = null;
     const { sweep } = this.definition;
     if (sweep?.rowId !== undefined) {
       const heard = this.filed ? ObjectiveStatus.Pending : ObjectiveStatus.Met;

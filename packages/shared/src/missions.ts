@@ -870,7 +870,7 @@ export const SEEDING_THIN_WATER_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Bring at least 6 of 10 Harvesters by the south road, clear of the guns on the closed line, to the Holdfast Gate; each moves only within 450 m of a Corvette.',
+        'Leave by T+05:00 and bring at least 6 of 10 Harvesters by the south road to the Holdfast Gate; each moves only within 450 m of a Corvette.',
     },
     {
       gloss:

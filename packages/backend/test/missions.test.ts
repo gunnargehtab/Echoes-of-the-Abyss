@@ -1499,6 +1499,33 @@ describe('the objectives', () => {
     assert.ok(checked >= 12, `only ${checked} counted rings were checked, so the walk is broken`);
   });
 
+  it('counts the hulls sent to a point a building stands on, at rest by its edge (#2595)', () => {
+    // The works' Bastion stands in the ring Standing Wave counts its six in. A move onto it ends at
+    // the edge nearest the point, and off the ring's south rim that is past the region's: 0 of 6.
+    const mission = MISSIONS.find(({ id }) => id === 'chord-standing-wave')!;
+    const row = mission.objectives.find(({ id }) => id === 'the-withdrawal')!;
+    const ring = mission.markers.find(({ id }) => id === row.markerId)!;
+    const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 3 });
+    let ids: number[] = [];
+    const run = (seconds: number) => {
+      for (let tick = 0; tick < seconds * SIM.TICK_HZ; tick++) {
+        const own = match.update(1000 / SIM.TICK_HZ)?.get(mission.playerSlot);
+        if (own !== undefined) ids = own.units.map(({ id }) => id);
+      }
+    };
+    const send = (x: number, y: number) =>
+      match.orderMoves(mission.playerSlot, ids, x, y, false, match.world.terrain.floorAt(x, y));
+    const done = () =>
+      match.missionView!.objectives.find(({ id }) => id === row.id)!.progress!.done;
+    run(1);
+    send(2500, 1500);
+    run(50);
+    assert.equal(done(), 0, 'the premise: all six have left the Gallery');
+    send(ring.x, ring.y + ring.radiusM * 0.95);
+    run(70);
+    assert.equal(done(), 6);
+  });
+
   it('asks for no more hulls in a role than the mission places', () => {
     // A count above the roster is unreachable, and unreachable in the quietest
     // possible way: the counter simply never fills.

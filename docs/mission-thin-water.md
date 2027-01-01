@@ -359,10 +359,16 @@ hundred metres off.
 - **Six are in, and the rest cannot move:** each is held for want of ears and no escort is under way.
   Marr says so (§12), a row with a clock says so, and it is read a minute later. An escort sent back
   stops the clock. So whoever goes back has the time, and whoever will not is not kept waiting.
-- **Six are not in, and nobody else can come:** no escort is left, or no tender is left outside. Marr
-  says so, and it is read a minute later on whatever is at the gate. Both escorts lost used to leave
-  held hulls, rows that read `OPEN`, and twelve minutes of nothing.
-- **Past the closure** it is read at 14:00, as below.
+- **Nobody else can come:** no escort is left, or six are not in and no tender is left outside. Marr
+  says so, and it is read a minute later on whatever is at the gate. Nobody is asked to send a
+  Corvette where there is none. Both escorts lost used to leave held hulls, rows that read `OPEN`,
+  and twelve minutes of nothing.
+- **Past the closure** it is read at 14:00, as below. A minute already running at 13:00 runs out.
+
+**Until it is read, `column` and `all-ten` say who is at the gate now.** They read `MET` while enough
+are, and `OPEN` again when one is called back out. The count waits for the rest with the column
+still in the player's hand, so a stray click could empty the gate behind a row that stayed `MET`,
+and the close read six home with nobody there.
 
 Hulls sent to the gate together come to rest in a crowd, and one of them counts where it was sent
 ([ui-ux.md](ui-ux.md) §10.5, #2595).
@@ -451,7 +457,7 @@ decision taken four more times.
 | *(as the first tender leaves it)* | **The column clears the last kelp.** The watch says what that means, once, in one sentence, and the player's own exposure readout says it again in a number ([systems-echo.md](systems-echo.md) §9) |
 | 04:00 | **The works order.** The corridor arrives as noise — the tension frame, the escort standing off it at 60-plus, four minutes of Klaxon telegraph in front of anything at all |
 | *(fired by exposure, not the clock)* | **The challenge.** Rell asks a bearing for an asset number. The condition is the column standing at Tier 2 in the corridor's ears — the player's own exposure tally, not a trigger volume (§13) |
-| 06:30 | **The first pass.** Two Corvettes commit. The escorts answer, and ten tenders stop moving, because that is what the escort hold does (§4). The lesson lands here and it lands as a UI event, not as a line of dialogue |
+| 06:30 | **The first pass.** Two Corvettes commit, beside the south road, and the watch says so. The escorts answer, and ten tenders stop moving, because that is what the escort hold does (§4). The lesson lands here and it lands as a UI event, not as a line of dialogue |
 | 08:00 | **The Cruiser comes up the spur.** The arithmetic of §6, arriving. Nothing about it is scripted and nothing about it is survivable |
 | 09:00 | **The first housing goes quiet.** Nothing announces it |
 | 09:00–11:30 | The housings go out from the east, one at a time, at a walking pace |
@@ -521,10 +527,14 @@ gate, the crossing, and the south road.
 
 **The south road goes round the frame's guns** (#2591). A turret reaches 700 m and the two stand at
 1850 and 2150, 1500, so anything that runs west along the corridor, or straight for the gate, passes
-under both. The road's ring is at 1150, 2400, on the bare shoulder south-west of them. A straight
+under both. The road's ring is at 1150, 2415, on the bare shoulder south-west of them. A straight
 run to it keeps the column 800 m off the frame, and from there the corridor's west end and the gate
 are a straight run each. It is the longer way, and the vent field lies under part of it. The ring is
-small, 150 m, because a click at its near edge already costs a scout. The crossing's ring is 300 m
+small, 75 m, because there is little to stand it on: a click north of 2340 costs a scout, and one
+south of 2500 is on the Kell Slope, 900 m down, and costs the column. **The road is the plateau's
+until 06:30.** The first pass brings two Corvettes down beside it and they stay. A column that has
+left by 05:30 comes home whole, and one that leaves at 05:45 brings three, so the Orders say 05:00
+(#2591). The crossing's ring is 300 m
 about 750, 1250, and was 500 m: its east side was within the frame's reach.
 
 The regions are painted in the order the table reads, per [maps.md](maps.md)'s "How a map is
@@ -535,9 +545,8 @@ housings are authored emitters with staggered end-ticks (§7, §13).
 **The Kell Shoulder is a mission map and is not in the public catalogue.** One seat, not
 balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
-**Named on the chart** (#1617). *The Holdfast Gate*, *The corridor* and *The south road* are printed
-with their markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The crossing's line
-says the short way home crosses the corridor, so its name is the corridor it crosses. The crossing's
+**Named on the chart** (#1617). *The Holdfast Gate*, *The corridor* and *The south road* are with their markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The crossing's line
+says the road home crosses the corridor there, so its name is the corridor it crosses. The crossing's
 row counts at the gate, so the gate is its own marker and the corridor the place on its way.
 Until #1971 the row sent the camera to the corridor, the one ring a hull is never counted in. The
 gate's ring is 125 m, the widest circle its 1,000 × 250 m rectangle holds.
@@ -636,7 +645,13 @@ which is the register doing its job at the moment it is most inconvenient.
 
 > Two turrets on that frame, and their reach is posted with them, seven hundred metres. They post
 > everything. We'd go round by the south road, outside of that, and cross at the corridor's west
-> end. It's longer. That's all that's wrong with it.
+> end. It's longer, and it's ours until they make their first pass at half past six. That's posted
+> too.
+
+**The watch, at the first pass — 06:30**
+
+> That's their first pass, and two of them have come down beside the south road. It isn't ours any
+> more.
 
 **Bloomwright Idris Kell, reading the count — 00:30**
 
@@ -666,12 +681,12 @@ which is the register doing its job at the moment it is most inconvenient.
 
 **Tidespeaker Ysolde Marr, a minute before an early count** (§8, #2591)
 
-With six in, and the rest unable to move:
+With six in, the rest unable to move, and a Corvette afloat to fetch them:
 
 > That's the column. We could read the count now, and there's still some of you out there that can't
 > move on your own. We'll give it a minute. If a Corvette goes back for them, we'll wait for it.
 
-With fewer, and nobody left who can come:
+With nobody left who can come, six in or not:
 
 > Nobody else is coming in. We'll give it a minute, because somebody always asks for one, and then
 > we'll read the count.
@@ -704,15 +719,15 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `column` | Bring at least 6 of 10 Harvesters by the south road, clear of the guns on the closed line, to the Holdfast Gate; each moves only within 450 m of a Corvette. |
+| `column` | Leave by T+05:00 and bring at least 6 of 10 Harvesters by the south road to the Holdfast Gate; each moves only within 450 m of a Corvette. |
 | `column`, once six cannot come | Fewer than 6 Harvesters can still come: too few are left, or no Corvette is left to move them. |
 | `crossing` | Get at least 1 Harvester to the Holdfast Gate, over the closed line at its west end, where the corridor is ringed. |
 | `crossing`, once nobody can | No Harvester can cross now: none is left, or no Corvette is left to move one. |
 | `all-ten` | All 10 Harvesters at the Holdfast Gate: with 6 in, the count still waits for any that can come. |
-| `all-ten`, once one is lost | Not all 10 Harvesters can come now; each one that still comes to the Holdfast Gate counts. |
+| `all-ten`, once ten cannot come | Not all 10 Harvesters can come now; each one that still comes to the Holdfast Gate counts. |
 | `escorts` | Keep both Corvettes afloat: 1 leads the column and 1 closes it, and no Harvester moves without one. |
-| the last call, with six in | Send a Corvette back within 450 m of the Harvesters still out, or the count is read when this clock ends. |
-| the last call, with fewer | No Harvester still out can reach the Holdfast Gate: the count is read when this clock ends. |
+| the last call, with six in and a Corvette to send | Send a Corvette back within 450 m of the Harvesters still out, or the count is read when this clock ends. |
+| the last call, once nobody can come | No Harvester still out can reach the Holdfast Gate: the count is read when this clock ends. |
 
 ---
 
@@ -721,7 +736,8 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 What exists against this document and what does not, continuing the list
 [mission-asset-recovery.md](mission-asset-recovery.md) §13 started. **This document is built**:
 `kell-shoulder` and `seeding-thin-water` ship with tests, and the prediction the table below
-made held — the format was asked for nothing new. [campaign.md](campaign.md) §11's "other three
+made held until the mission was played: the format was asked for nothing new before the count that
+waits (#2591). [campaign.md](campaign.md) §11's "other three
 campaigns" row carries where the queue stands now.
 
 | Requirement | Status |

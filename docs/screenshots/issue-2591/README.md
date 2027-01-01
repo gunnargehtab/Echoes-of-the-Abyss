@@ -3,7 +3,7 @@
 Ten loaded tenders, two Corvettes that hear for them, and a closed line between them and home. The
 Orders ringed two places, and the straight way to either was the same death.
 
-![Before: two tenders out of a Corvette's hearing at the first second, and four red marks unexplained](before.jpg)
+![Before: two tenders out of a Corvette's hearing at the first second, and three red marks unexplained](before.jpg)
 
 Scripted Chromium, 1280 × 720, master 0 %, 1 January 2027. The frames before are `862ec1312`. The
 frames after add this fix. The save was earned from Title: the prologue, and Tend unfiled. No debug
@@ -33,13 +33,16 @@ No gun, hull, speed, price or beat of the corridor's moved.
 ![After: a third ring, on the way the ground already had](road.jpg)
 
 - **The south road is on the chart and in the Orders.** The watch says at 00:10 how far the guns
-  reach, and that there is a way round.
+  reach, and that there is a way round until the first pass at 06:30. From then it is under guns too,
+  and the watch says that as it happens. The Orders say to leave by 05:00.
 - **One Corvette starts at the column's head and one at its tail.** Nobody is held at the start, and
   a route of several legs no longer strands the last five.
 - **The count waits for whoever can still come.** With six in and the rest unable to move,
   [a row with a clock](lastcall.jpg) says so for a minute, and a Corvette sent back stops it.
 - **A column that cannot come is [told so](stranded.jpg)**, and the count is read a minute later. It
   was twelve.
+- **The rows say who is at the gate now**, until the count is read. Called back out of it, a column
+  is no longer home.
 - **All ten can be met**, and then [nobody is mourned](ten.jpg).
 - *Ten hulls* is said at 00:30, while there are ten, and *the last of the green* where the green ends.
 - **A hull counts where it was sent** once it has come to rest
@@ -50,9 +53,9 @@ No gun, hull, speed, price or beat of the corridor's moved.
 
 | Seed | Route | Result |
 | --- | --- | --- |
-| `598078847` | One selection, a click in each ring | All ten home at 03:02, nobody lost |
-| `1047136321` | Three left behind, the last call at 02:56, and a Corvette back for them | The clock stopped. All ten home at 06:41 |
-| `154714015` | The straight click again | Both Corvettes lost at 01:12, every row `FAILED`, and `MISSION LOST` at 02:12 |
+| `598078847` | One selection, a click in each ring | All ten home at 02:51, nobody lost |
+| `1047136321` | Three left behind, the last call at 02:53, and a Corvette back for them | The clock stopped. All ten home at 06:57 |
+| `154714015` | The straight click again | Both Corvettes lost at 01:12, every row `FAILED` or `BROKEN`, and `MISSION LOST` at 02:12 |
 
 Two saves stand from here, one with Tend filed and one without.
 

@@ -999,6 +999,12 @@ export interface MissionObjective {
    */
   standing?: true;
   /**
+   * Who is there when the count is read, in a mission whose count waits (`lastCall`, #2591), and
+   * until then who is there now: `MET` while enough are, and `OPEN` again if one leaves. Latched,
+   * a column called back out of the gate in the minute the count waited was still read as home.
+   */
+  counted?: true;
+  /**
    * The rule's other readings, keyed on the player's own force — the
    * "Objective readings, in play" a document lists that are neither the
    * silence ledger's (`debtText`) nor the walk's (`stallText`).
@@ -1653,7 +1659,8 @@ export interface MissionDefinition extends MissionHeader {
  * out can move. What stands still is the escort rule's to say (`escortRadiusM`), so a mission
  * with no such rule has no use for it.
  *
- * A strike ends it: past one, who is in the count is settled, and the `resolve` beat reads it.
+ * None is given past a strike: who is in the count is settled by then, and the `resolve` beat
+ * reads it. One already running runs out.
  */
 export interface MissionLastCall {
   /** Whose hulls are counted, and where: the same as the terminal `extract` rows. */
@@ -1662,10 +1669,10 @@ export interface MissionLastCall {
   /** Between the last call and the count: docs/campaign.md §10's sixty seconds. */
   graceTicks: number;
   speaker: string;
-  /** Every terminal row is met, and those still out cannot move. */
-  met: MissionLastCallWords;
-  /** One is not, and nobody else can come. */
-  short: MissionLastCallWords;
+  /** Every terminal row is met, and those still out could come if an escort went back. */
+  fetch: MissionLastCallWords;
+  /** Nobody else can come, met or not. */
+  settled: MissionLastCallWords;
 }
 
 /** What is said once as the minute begins, and the row that carries its clock while it runs. */

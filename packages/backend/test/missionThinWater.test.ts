@@ -897,18 +897,24 @@ describe('when the count is read — docs/mission-thin-water.md §8 (#2591)', ()
 
   it('brings the column home on its own three rings, wherever in them the clicks fall', () => {
     // The way the Orders name: one selection, and a click in each ring in turn. A straight click on
-    // the gate or on the corridor lost the first hull at 00:57 and the last by 01:50.
-    for (const [angle, off] of [
-      [0, 0],
-      [0.8, 0.9],
-      [2.4, 0.9],
-      [3.9, 0.9],
-      [5.5, 0.9],
+    // the gate or on the corridor lost the first hull at 00:57 and the last by 01:50. And by the
+    // time they name: until 06:30 the south road is under nobody's guns. South is a case of its
+    // own, since the Kell Slope starts there, and a click on it took both Corvettes 870 m down.
+    const SOUTH = Math.PI / 2;
+    for (const [angle, off, from] of [
+      [0, 0, T(0, 15)],
+      [0.8, 0.9, T(0, 15)],
+      [SOUTH, 0.98, T(0, 15)],
+      [2.4, 0.9, T(0, 15)],
+      [3.9, 0.9, T(0, 15)],
+      [5.5, 0.9, T(0, 15)],
+      [0, 0, T(5)],
+      [SOUTH, 0.98, T(5)],
     ] as const) {
       const match = thinWaterMatch();
       let sent = false;
       const run = runOut(match, (own) => {
-        if (sent || own.tick < T(0, 15)) return;
+        if (sent || own.tick < from) return;
         sent = true;
         RINGS.forEach(({ x, y, radiusM }, leg) => {
           const at = [
@@ -922,8 +928,25 @@ describe('when the count is read — docs/mission-thin-water.md §8 (#2591)', ()
       const home = /^Six was the number and (six is|you brought)/;
       assert.equal(run.outcome, MissionOutcome.Complete, `clicks ${off} r out at ${angle} rad`);
       assert.match(run.epilogue, home);
-      assert.ok(run.resolvedAtTick < T(5), 'and nobody is kept waiting once it is home');
+      assert.ok(run.resolvedAtTick < from + T(5), 'and nobody is kept waiting once it is home');
     }
+  });
+
+  it('says how long the south road is clear, and when it is not', () => {
+    // Two Corvettes come down beside it at 06:30 and stay. A column that left at 05:45 lost seven.
+    const column = SEEDING_THIN_WATER.objectives.find(({ id }) => id === 'column')!;
+    assert.match(column.gloss!, /^Leave by T\+05:00 /);
+    const pass = SEEDING_THIN_WATER.beats.filter(
+      (beat) => beat.kind === 'move' && beat.atTick === T(6, 30)
+    );
+    assert.equal(pass.length, 2, 'the premise: the first pass is two hulls at 06:30');
+    const said = SEEDING_THIN_WATER.beats.filter(
+      (beat) => beat.kind === 'say' && /south road/.test(beat.text)
+    );
+    assert.deepEqual(
+      said.map(({ atTick }) => atTick),
+      [T(0, 10), T(6, 30)]
+    );
   });
 
   it('gives every tender ears at the load-out', () => {
@@ -978,6 +1001,46 @@ describe('when the count is read — docs/mission-thin-water.md §8 (#2591)', ()
     assert.ok(read !== null, 'whoever will not go back is kept waiting');
     assert.ok(Math.abs(match.world.tick - readsAt) < SIM.TICK_HZ);
     assert.match(read.epilogue, /^Six was the number and six is .*Six tenders at/s);
+    // The panel's last view and the card list the same rows (docs/invariants.md, 83).
+    assert.deepEqual(
+      match.missionView!.objectives.map(({ id }) => id),
+      read.objectives.map(({ id }) => id)
+    );
+  });
+
+  it('says who is at the gate now, and reads nobody home who has been called back out', () => {
+    // The column is still in the player's hand when the last call comes, so a click for the rest
+    // takes it out of the gate again. The row stayed `MET`, and the close read six home to nobody.
+    const { run, send, row, tenders, over } = atTheGate(undefined, 4);
+    send(750, 125);
+    run(30);
+    assert.equal(row('column')!.status, ObjectiveStatus.Met);
+    assert.ok(row('last-call') !== undefined, 'the premise: the count waits for the other four');
+    send(700, 1100);
+    run(60);
+    assert.equal(tenders().filter(({ y }) => y <= 250).length, 0, 'the premise: the gate is empty');
+    assert.equal(row('column')!.status, ObjectiveStatus.Pending, 'six are home, and none is there');
+    assert.equal(row('column')!.progress!.done, 0);
+    assert.equal(row('last-call'), undefined);
+    assert.equal(over(), null, 'it was read over an empty gate');
+    send(750, 125);
+    run(40);
+    assert.equal(row('column')!.status, ObjectiveStatus.Met, 'and six home again are six home');
+  });
+
+  it('asks nobody to go back where there is no Corvette to send', () => {
+    const { lines, run, send, row, escorts, over } = atTheGate(undefined, 3);
+    send(750, 125);
+    run(30);
+    assert.match(row('last-call')!.gloss!, /^Send a Corvette back/, 'the premise');
+    for (const { id } of escorts()) Health.hp[id] = 0;
+    run(2);
+    assert.match(row('last-call')!.text, /^Nobody else is coming in/);
+    assert.match(row('last-call')!.gloss!, /^No Harvester still out can reach/);
+    assert.match(lines.at(-1)!.text, /^Nobody else is coming in/);
+    assert.equal(row('all-ten')!.status, ObjectiveStatus.Failed);
+    run(65);
+    assert.equal(over()!.outcome, MissionOutcome.Complete, 'seven were home when it was read');
   });
 
   it('says that nobody else can come, and reads what there is, with both escorts lost', () => {
@@ -987,10 +1050,7 @@ describe('when the count is read — docs/mission-thin-water.md §8 (#2591)', ()
     for (const { id } of escorts()) Health.hp[id] = 0;
     run(2);
     for (const id of ['column', 'all-ten']) {
-      assert.equal(
-        row(id)!.status,
-        id === 'column' ? ObjectiveStatus.Failed : ObjectiveStatus.Pending
-      );
+      assert.equal(row(id)!.status, ObjectiveStatus.Failed, id);
     }
     assert.match(row('column')!.gloss!, /^Fewer than 6 Harvesters can still come/);
     assert.match(row('last-call')!.text, /^Nobody else is coming in/);
@@ -1161,6 +1221,29 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
       }
     });
   }
+
+  it('lets a minute already running at the closure run out', () => {
+    // Six home with both Corvettes at 12:40, so four are out of ears and the clock says 13:40. The
+    // strike took the row away at 13:00 without a word, and the count was read at 14:00.
+    const match = thinWaterMatch();
+    let placed = false;
+    let readsAt = 0;
+    const run = runOut(match, (own, m) => {
+      const call = m.missionView?.objectives.find(({ id }) => id === 'last-call');
+      if (call !== undefined) readsAt = call.endsAtTick!;
+      if (placed || own.tick < T(12, 40)) return;
+      placed = true;
+      const tenders = own.units.filter(({ kind }) => kind === UnitKind.Harvester).slice(0, 6);
+      const escorts = own.units.filter(({ kind }) => kind === UnitKind.Corvette);
+      for (const { id } of [...tenders, ...escorts]) {
+        Position.x[id] = THE_GATE.x;
+        Position.y[id] = THE_GATE.y;
+      }
+    });
+    assert.ok(readsAt > T(13) && readsAt < T(14), `the premise: the clock says ${readsAt}`);
+    assert.equal(run.outcome, MissionOutcome.Complete);
+    assert.ok(Math.abs(run.resolvedAtTick - readsAt) < SIM.TICK_HZ, `${run.resolvedAtTick}`);
+  });
 
   it('leaves a struck tender’s people out of the number', () => {
     // The third, with 9 aboard, is home in time. The seventh, with 11, is struck first.

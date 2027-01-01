@@ -81,6 +81,7 @@ import { SpatialHash } from './spatialHash.ts';
 import type { QueuedOrder } from './systems/orderQueue.ts';
 import { Detour } from './detour.ts';
 import { Pathfinder, type PathPlan } from './pathfinding.ts';
+import type { MovedEnd } from './systems/separation.ts';
 import { Terrain } from './terrain.ts';
 
 /**
@@ -467,6 +468,13 @@ export interface SimWorld extends IWorld {
    * same reason.
    */
   paths: Map<number, PathPlan>;
+  /**
+   * Where a move was ordered to, for a hull whose order a work or a wedge has since ended
+   * somewhere nearer (`separation.ts`). Nothing that steers a hull reads it: a mission counting
+   * who came asks where they were sent (docs/ui-ux.md §10.5, #2595). Derived, like the route, and
+   * dropped with the entity like it.
+   */
+  movedEnds: Map<number, MovedEnd>;
   /** One search's worth of scratch, sized to the terrain grid once. */
   pathfinder: Pathfinder;
   /** The way round buildings for a hull one holds (sim/detour.ts). Scratch, like the pathfinder. */
@@ -674,6 +682,7 @@ export function createSimWorld(
   world.fuseBuffer = [];
   world.orderQueues = new Map();
   world.paths = new Map();
+  world.movedEnds = new Map();
   world.pathfinder = new Pathfinder(terrain.cols, terrain.rows);
   world.detour = new Detour();
   world.selfEvents = [];

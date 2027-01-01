@@ -3081,6 +3081,7 @@ export class Match {
       this.echo.forget(eid);
       clearQueue(this.world, eid);
       this.world.paths.delete(eid);
+      this.world.movedEnds.delete(eid);
       removeEntity(this.world, eid);
     }
 
@@ -3319,6 +3320,7 @@ export class Match {
       this.echo.forget(eid);
       clearQueue(this.world, eid);
       this.world.paths.delete(eid);
+      this.world.movedEnds.delete(eid);
       removeEntity(this.world, eid);
     }
   }

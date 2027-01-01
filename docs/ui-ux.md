@@ -1464,12 +1464,15 @@ something new, and a log role would re-announce the whole panel every time a cou
   last order was to a point in the region, from when it has stopped or has pressed at the crowd for a
   second without getting nearer, while it lies within 250 m of that point. It stays counted until it
   is sent somewhere else. One on its way, held on it, stopped short of it or fighting is where it is.
-  Of the 45 counted rings, seven fell short of their count on a click inside them.
+  Where a building stands on the point, the hull comes to rest at the building's edge, and the 250 m
+  are from there: the works' Bastion stands in the ring [Standing Wave](mission-standing-wave.md)
+  counts its six in. Of the 45 counted rings, seven fell short of their count on a click inside them.
 - **A count that waits says until when** (#2591). A mission that counts more hulls than it needs reads
   the count when nobody else can come ([mission-thin-water.md](mission-thin-water.md) §8), and gives
   a minute where somebody still might. For that minute it has a row of its own at the top of the
   panel: what would stop the clock, and the clock. It is not on the card, since it is what the card
-  was waiting for.
+  was waiting for. And while the count waits, its rows are not met for good: they say who is there
+  now, `MET` while enough are and `OPEN` once one has been called away (`counted` on the literal).
 - **A place that sounds is no target** (#2567). A mission may send the player to somewhere they
   can hear: Baffle's yard by its failing plant, Tolerance's sector by its breach alarm. Such a
   sound is no hull, structure or creature, so Classification names nothing

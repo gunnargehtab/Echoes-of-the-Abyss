@@ -5,10 +5,12 @@
  * times, the souls, the windows and the water. Where this file and that
  * document disagree, one of them is wrong and the fix says which.
  *
- * §13 predicted that this mission would ask the format for nothing new, and it
- * holds: `escortRadiusM`, `souls`, `MissionEmitter.untilTick`, the `tolerance`
- * conditional beat, `extract`, `survive` and the `creature` beat all shipped
- * before it. What is new is only what the mission spends them on.
+ * §13 predicted that this mission would ask the format for nothing new, and that
+ * held until it was played, which asked for the count that waits (`lastCall`,
+ * #2591). The rest is the format's: `escortRadiusM`, `souls`,
+ * `MissionEmitter.untilTick`, the `tolerance` conditional beat, `extract`,
+ * `survive` and the `creature` beat all shipped before it. What is new is only
+ * what the mission spends them on.
  *
  * Four things make this mission the shape it is, and all four are data:
  *
@@ -316,8 +318,8 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       label: 'Round by the south, outside the reach of the guns on the frame.',
       name: 'The south road',
       x: 1150,
-      y: 2400,
-      radiusM: 150,
+      y: 2415,
+      radiusM: 75,
     },
   ],
 
@@ -705,7 +707,7 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       id: 'column',
       text: 'Six of you home would be the column. We agreed that at the load-out.',
       gloss:
-        'Bring at least 6 of 10 Harvesters by the south road, clear of the guns on the closed line, to the Holdfast Gate; each moves only within 450 m of a Corvette.',
+        'Leave by T+05:00 and bring at least 6 of 10 Harvesters by the south road to the Holdfast Gate; each moves only within 450 m of a Corvette.',
       initial: ObjectiveStatus.Pending,
       markerId: 'holdfast-gate',
       viaMarkerId: 'south-road',
@@ -722,6 +724,8 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       // empty is a tender that arrived, and what the column banked is a fact
       // the close may state and is never a rung on the ladder.
       terminal: true,
+      // The ones at the gate when the count is read, and the count waits.
+      counted: true,
       predicate: { kind: 'extract', role: 'tender', region: 'holdfast-gate', count: 6 },
     },
     {
@@ -760,13 +764,17 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       initial: ObjectiveStatus.Pending,
       markerId: 'holdfast-gate',
       requiresAlive: {
-        minimums: [{ role: 'tender', count: 10 }],
+        minimums: [
+          { role: 'tender', count: 10 },
+          { role: 'escort', count: 1 },
+        ],
         text: "It won't be ten. We'd like everybody who can still come.",
         gloss:
           'Not all 10 Harvesters can come now; each one that still comes to the Holdfast Gate counts.',
       },
       // §8 — revealed at 00:00 and unmet in almost every run. Non-terminal:
       // it prints beneath whichever row the count earned and never decides it.
+      counted: true,
       predicate: { kind: 'extract', role: 'tender', region: 'holdfast-gate', count: 10 },
       reading: {
         met: "Ten went and ten came back and that has not happened to a column in thin water in living memory. We'd like you not to conclude anything from it.",
@@ -807,7 +815,7 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       atTick: T(0, 10),
       kind: 'say',
       speaker: 'The watch',
-      text: "Two turrets on that frame, and their reach is posted with them, seven hundred metres. They post everything. We'd go round by the south road, outside of that, and cross at the corridor's west end. It's longer. That's all that's wrong with it.",
+      text: "Two turrets on that frame, and their reach is posted with them, seven hundred metres. They post everything. We'd go round by the south road, outside of that, and cross at the corridor's west end. It's longer, and it's ours until they make their first pass at half past six. That's posted too.",
       note: 'Posted with the closure, as Marr’s briefing says everything of theirs is',
     },
 
@@ -848,6 +856,14 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
       note: 'The first pass — a procedure, not a hunt, and indistinguishable from one at this range',
     },
     { atTick: T(6, 30), kind: 'move', tag: 'corridor-corvette-two', x: 2700, y: 2050, note: '' },
+    // And from here the road is under two guns as well, which nothing said (#2591).
+    {
+      atTick: T(6, 30),
+      kind: 'say',
+      speaker: 'The watch',
+      text: "That's their first pass, and two of them have come down beside the south road. It isn't ours any more.",
+      note: 'The road the watch gave at 00:10 was good until now, and it said so then',
+    },
 
     // 07:00 — Rell, once, after the first pass (§12). Three of his four
     // speeches are procedure and this is the coldest of them.
@@ -1058,13 +1074,13 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
     region: 'holdfast-gate',
     graceTicks: T(1),
     speaker: 'Tidespeaker Ysolde Marr',
-    met: {
+    fetch: {
       line: "That's the column. We could read the count now, and there's still some of you out there that can't move on your own. We'll give it a minute. If a Corvette goes back for them, we'll wait for it.",
       text: "That's the column. We'll give the rest of you a minute.",
       gloss:
         'Send a Corvette back within 450 m of the Harvesters still out, or the count is read when this clock ends.',
     },
-    short: {
+    settled: {
       line: "Nobody else is coming in. We'll give it a minute, because somebody always asks for one, and then we'll read the count.",
       text: "Nobody else is coming in. We'll read the count.",
       gloss:

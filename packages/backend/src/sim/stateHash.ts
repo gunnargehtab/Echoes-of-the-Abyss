@@ -647,6 +647,7 @@ export type DerivedWorldState =
   | 'pathfinder'
   | 'detour'
   | 'paths'
+  | 'movedEnds'
   | 'draw'
   | 'driftNoise'
   // Per-tick scratch: written and read inside one step, cleared at the top of
