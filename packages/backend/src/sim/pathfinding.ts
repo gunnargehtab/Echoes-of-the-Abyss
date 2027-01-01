@@ -161,6 +161,12 @@ export interface PathPlan {
    * there: in a crowd it can be jostled about one spot for long before it is held.
    */
   tries: number;
+  /**
+   * The least way it has had left to its order at a search, metres, and for how many ticks it has
+   * been held since, or on its way round what holds it (`MOVEMENT.NO_NEARER_TICKS`).
+   */
+  leastLeftM: number;
+  noNearerTicks: number;
   /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
   /**

@@ -623,8 +623,9 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  *
  * Its own navy's, and what it has run into of another's (`noteMet`). A hull under way is gone
  * by the time this one is there. But where this one has been about one spot since `heldFrom`,
- * one that touches it and has been about its own for as long is in its way too: two that meet
- * head-on in a gap each wait for the other to clear it. One of a stream that passes is not.
+ * one that touches it and has been about its own for as long is in its way too, and goes into
+ * `moving`: two that meet head-on in a gap each wait for the other to clear it. One of a stream
+ * that passes is not.
  *
  * False where the hull is at such a work already: it is as near its order as it gets.
  */
@@ -635,10 +636,12 @@ export function inWayAbout(
   heldFrom: number,
   works: number[],
   hulls: number[],
+  moving: number[],
   within: number[]
 ): boolean {
   works.length = 0;
   hulls.length = 0;
+  moving.length = 0;
   within.length = 0;
   const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
   const slot = Owner.slot[eid];
@@ -678,7 +681,7 @@ export function inWayAbout(
     const keepM = keptOffM(world, eid, { depthM: Position.depth[b]!, radiusM });
     const [bx, by] = [Position.x[b]!, Position.y[b]!];
     const touches = Math.hypot(x - bx, y - by) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
-    if (keepM > 0 && (known || touches)) hulls.push(bx, by, keepM);
+    if (keepM > 0 && (known || touches)) (known ? hulls : moving).push(bx, by, keepM);
   }
   for (const it of metHulls) {
     const keepM = keptOffM(world, eid, it);

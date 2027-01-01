@@ -236,8 +236,10 @@ whatever way is open within about 1,500 m: to the farthest place on its route it
 and past any it has been held at that lies so near. A hull asks for its way once a second at
 most, and one hull is given one each sixtieth of a second, the one that has waited longest. A
 hull that slides round by itself keeps its course. Where no way is found in some five seconds,
-with no climb or dive under way, the move ends there, and so it does after two minutes about one
-spot, whatever is found. An order into a gap no hull fits ends at the gap at once
+with no climb or dive under way, the move ends there. So does that of a hull that has been held,
+or on its way round what holds it, for five minutes in all and come no nearer its order, whatever
+is found: but a chase, a craft's flight and a hauler's rounds go on. An order into a gap no hull
+fits ends at the gap at once
 ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that
 lies in a footprint ends at its edge, where that is in water
 ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
@@ -264,8 +266,10 @@ gap less than some 30 m wider than the hull may not be seen, and count as none.
 **A hull under way is in nobody's way, but for one that stands as well.** It is gone by the time
 the other is there. But two that meet head-on in a gap each wait for the other to clear it, and
 neither does. So after five searches from one spot a hull goes round those that touch it there
-and have stood for as long, as it does round hulls at rest. One that waits at a gap while its
-fleet passes through is held by none of them, and keeps its turn.
+and have stood for as long, as it does round hulls at rest. Where they leave it no way it waits
+for them, and its move does not end before a minute of that: where two fleets crossed in a gap,
+one that gave up in the crowd lay kilometres short of its order. One that waits at a gap while
+its fleet passes through is held by none of them, and keeps its turn.
 
 **Where others lie on its place, a move ends beside them**: at the free water nearest the place
 that the hull can get to, and of what is about as near at the side it came from. For one of a

@@ -4013,11 +4013,18 @@ export const MOVEMENT = {
    */
   NO_WAY_TRIES: 5,
   /**
-   * How many searches about one spot, a second apart, bring a hull no farther before its move
-   * ends there whatever they found (the same section, #2547): two that turned back for each other
-   * by turns never got away. In line at a gap the last of a fleet has waited for 92.
+   * How many it makes instead where such a hull under way is in its way, since that may yet sail
+   * on (the same section, #2547). Where two fleets cross in a gap, half as many ships then give
+   * up short of their orders as at five, and with no such limit no fewer do.
    */
-  SPOT_TRIES: 120,
+  WAIT_TRIES: 60,
+  /**
+   * For how many ticks in all a hull is held, or on its way round what holds it, and comes no
+   * nearer its order along its route before its move ends, whatever its searches found (the same
+   * section, #2547): two that turned back for each other in a lane met there again for good. In
+   * line at a gap the last of a fleet has waited for 92 seconds.
+   */
+  NO_NEARER_TICKS: 300 * SIM.TICK_HZ,
   /**
    * The share of a disk that a fleet of hulls fills once it has settled in it: a move ends
    * short of its place inside the disk its group fills at this, and not outside it (the

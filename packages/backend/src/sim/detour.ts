@@ -137,11 +137,11 @@ export class Detour {
    * Turns of a way for `hull` round `works`, and round `hulls` that lie about, written to `out`
    * x and y in turn: to the farthest place along its route it can get to.
    *
-   * Where it gets no farther along, and others lie on its place, the way leads to the free
-   * water nearest that instead, and the move ends there. Not where the place is free: sent to
-   * the nearest water to that, a hull whose order lay behind a shut gap sailed to and fro along
-   * the wall for good (#2547). Where hulls alone shut it off, the way it would have were they
-   * gone.
+   * Where others lie on its place, the way leads to the free water nearest that instead, and the
+   * move ends there: shown a way on from there, along a route that led back, it went to and fro.
+   * Not where the place is free: sent to the nearest water to that, a hull whose order lay behind
+   * a shut gap sailed along the wall and back for good (#2547). Where hulls alone shut it off, the
+   * way it would have were they gone.
    */
   find(terrain: Terrain, works: Footprints, hulls: Footprints, hull: Seeker, out: number[]): Way {
     out.length = 0;
@@ -151,20 +151,20 @@ export class Detour {
     this.originX = (Math.floor(px / cellM) - MOVEMENT.DETOUR_CELLS) * cellM;
     this.originY = (Math.floor(py / cellM) - MOVEMENT.DETOUR_CELLS) * cellM;
     this.chart(terrain, works, hulls, depthM);
-    let inWay: Footprints = [...works, ...hulls];
-    let way: Way = 'on';
-    let goal = this.wayOn(terrain, inWay, hull, FREE);
-    if (goal === null && this.isTaken(hulls, hull)) {
-      if (hull.within.length > 0) {
-        works = [...works, ...hull.within];
-        inWay = [...works, ...hulls];
-        this.mark(hull.within, SHUT);
-        this.reach(terrain, inWay, hull, FREE);
-      }
+    let way: Way = 'beside';
+    let goal: [number, number] | null = null;
+    if (this.isTaken(hulls, hull)) {
+      works = [...works, ...hull.within];
+      this.mark(hull.within, SHUT);
+      this.reach(terrain, [...works, ...hulls], hull, FREE);
       goal = this.beside(hull);
-      way = 'beside';
       const nearM = goal === null ? Infinity : Math.hypot(goal[0] - px, goal[1] - py);
       if (nearM < MOVEMENT.DETOUR_FARTHER_M && hull.mayEnd!(px, py)) return 'there';
+    }
+    let inWay: Footprints = [...works, ...hulls];
+    if (goal === null) {
+      way = 'on';
+      goal = this.wayOn(terrain, inWay, hull, FREE);
     }
     // Shut in or shut out by hulls alone, it leads on through them, and they make room (#2547).
     if (goal === null && hulls.length > 0) {
