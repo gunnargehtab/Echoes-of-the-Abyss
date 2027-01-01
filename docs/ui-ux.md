@@ -1529,7 +1529,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   times in three. A queued click is read from where the plan before it ends, and only the last ring
   of a queue is held: the hull passes through the others. With the camera's focus raised (§9) a click
   is into open water and names a depth, so it is a plain move. Any other hull in the selection goes
-  where the click says.
+  where the click says. Where the place lies deeper than the hull is rated for, the click takes it down
+  there, which following the floor never does ([systems-depth.md](systems-depth.md) §2): that is what
+  the order is, and the row it is for says what that ground costs (#2600).
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
@@ -1628,7 +1630,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   name carries the end once, in the clock's own form: `until T+10:40`. A clock is not a
   failure: [campaign.md](campaign.md) §10 forbids failing a mission on a timer alone. Where one does
   end in a loss, as [Convocation](mission-convocation.md)'s Holdfast does, it runs only while somebody
-  stands there, and its gloss says both how it ends and what ends it (#2596).
+  stands there, and its gloss says both how it ends and what ends it (#2596). The minute before an
+  early reading is none of these: the result is settled before it starts.
 - **Objective text is authored per mission and rendered verbatim.** Never templated. The
   court says *the flight stays under twenty* ([mission-sorrowgate.md](mission-sorrowgate.md)
   §12); a shared string would say "maintain SIG below 20", which is a sentence no faction in

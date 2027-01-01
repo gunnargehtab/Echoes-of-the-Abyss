@@ -860,6 +860,7 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
       atTick: T(17),
       kind: 'say',
       unlessMet: 'count',
+      whileAfloat: ['watch-one', 'watch-two'],
       speaker: 'Tidespeaker Ysolde Marr',
       text: "If it's come round with nothing new in it, somebody take it to the edge. Nobody speaks to the watch while the watch is at the edge; today is the exception we agreed to.",
       note: '',

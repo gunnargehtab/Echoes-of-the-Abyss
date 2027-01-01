@@ -1365,6 +1365,7 @@ export class EchoLayer {
     const entities = acousticEntities(world);
     this.terrain = terrain;
     this.scatterPass = terrain.hasScatter;
+    world.hullsHeldAt.clear();
 
     for (const slot of observers) {
       this.best.get(slot)?.clear();
@@ -1767,6 +1768,11 @@ export class EchoLayer {
           : this.exposure.get(Owner.slot[eid]!);
         if (victim !== undefined) {
           if (resolved.tier > victim.tier) victim.tier = resolved.tier;
+          if (hasComponent(world, Unit, eid)) {
+            const owner = Owner.slot[eid]!;
+            const held = world.hullsHeldAt.get(owner) ?? ResolutionTier.Silent;
+            if (resolved.tier > held) world.hullsHeldAt.set(owner, resolved.tier);
+          }
           if (resolved.tier >= ResolutionTier.Bearing) {
             // Once per hull, however many opponents are holding it. The set is
             // non-null exactly when `victim` is: both are keyed on a slot that

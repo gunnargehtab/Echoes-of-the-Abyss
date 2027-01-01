@@ -109,6 +109,8 @@ export interface MissionState {
   tonePlaces?: readonly TonePlace[];
   /** When the first sounding to be finished of those held now will be, while one is held. */
   soundsAtTick?: number;
+  /** The mission has been read: its rows are the card's now, and ask for nothing more. */
+  read?: true;
   /**
    * The walk, when the mission authors one — see `MissionWalk`.
    *
@@ -131,6 +133,8 @@ export interface MissionState {
    * been heard and cannot say by whom.
    */
   exposedByTier: readonly number[];
+  /** The same over the observer's hulls alone, for a `tolerance` that asks for those. */
+  hullsByTier: readonly number[];
   /**
    * The player's own nodes holding a Standing Wave interval — see `PairedIds`.
    * Empty in every mission that raises none, which is every mission but one.
@@ -414,17 +418,18 @@ function objectiveView(
       state.startedAt.get(objective.id) ?? 0,
       (lift) => carriersOf(state.loadedIds, state.loadedByLift, lift),
       state.attended,
-      (tier) => exposedAtLeast(state.exposedByTier, tier),
+      (tier, hulls) => exposedAtLeast(hulls ? state.hullsByTier : state.exposedByTier, tier),
       state.sounded,
       state.walk?.turned ?? 0,
       state.paired
     );
+  const reading = statesOf(objective, state, own.tick).find(({ when }) => {
+    const { done, of } = judge(when);
+    return done >= of;
+  });
   const view: ObjectiveView = {
     id: objective.id,
-    text: textFor(objective, state, (predicate) => {
-      const { done, of } = judge(predicate);
-      return done >= of;
-    }),
+    text: textFor(objective, state, reading),
     status: state.statuses.get(objective.id) ?? objective.initial,
   };
   Object.assign(view, objectiveCodes(objective));
@@ -437,21 +442,22 @@ function objectiveView(
   // half of `ObjectiveView.gloss`'s anti-reveal rule the match can break; the
   // half an *author* can break is prose, and `missions.test.ts` is what holds
   // it.
-  const gloss = glossFor(objective, state, definition.spent, (predicate) => {
-    const { done, of } = judge(predicate);
-    return done >= of;
-  });
+  const gloss = glossFor(objective, state, definition.spent, reading);
   if (gloss !== undefined) view.gloss = gloss;
-  if (view.status === ObjectiveStatus.Failed && objective.requiresAlive) {
-    view.text = objective.requiresAlive.text;
-    view.gloss = objective.requiresAlive.gloss;
-    return view;
+  if (view.status === ObjectiveStatus.Failed) {
+    const { wornOut } = objective;
+    const afloat = own.units.some(({ callsign }) => callsign === wornOut?.callsign);
+    const why = wornOut !== undefined && afloat ? wornOut : objective.requiresAlive;
+    if (why !== undefined) {
+      view.text = why.text;
+      view.gloss = why.gloss;
+      return view;
+    }
   }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
-  const via = viaFor(objective, state, (predicate) => {
-    const { done, of } = judge(predicate);
-    return done >= of;
-  });
+  // The place on the way, of the reading in force (types.ts, `states`), since its line names the
+  // place the chart rings.
+  const via = reading === undefined ? objective.viaMarkerId : reading.viaMarkerId;
   if (via !== undefined) view.viaMarkerId = via;
   // The walk sends the camera to wherever the question currently is, which is
   // the one marker in this format that is not a constant. An objective carries
@@ -621,7 +627,7 @@ function inSeconds(progress: { done: number; of: number }): { done: number; of: 
 function textFor(
   objective: MissionObjective,
   state: MissionState,
-  holds: (predicate: MissionPredicate) => boolean
+  reading: StateReading | undefined
 ): string {
   if (objective.debtText !== undefined && state.debtS > 0) return objective.debtText;
   // The plateau's other readings of the same rule, by how the walk stands —
@@ -632,20 +638,20 @@ function textFor(
   if (now !== undefined) return now.reading.text;
   // The readings keyed on the player's own force (types.ts, `states`): the
   // first whose predicate holds, in authored order, judged as an objective is.
-  for (const reading of statesOf(objective, state)) {
-    if (holds(reading.when)) return reading.text;
-  }
-  return objective.text;
+  return reading?.text ?? objective.text;
 }
 
-/** The `states` of a row that speak now: none of a settled one's that say what to do next. */
-function statesOf(
-  objective: MissionObjective,
-  state: MissionState
-): NonNullable<MissionObjective['states']> {
+type StateReading = NonNullable<MissionObjective['states']>[number];
+
+/**
+ * The `states` of a row that may speak now: none before its tick, and none that say what to do next
+ * over a row that is settled or a mission that has been read.
+ */
+function statesOf(objective: MissionObjective, state: MissionState, tick: number): StateReading[] {
   const status = state.statuses.get(objective.id) ?? objective.initial;
-  const spent = objective.statesWhileOpen === true && status !== ObjectiveStatus.Pending;
-  return spent ? [] : (objective.states ?? []);
+  const settled = status !== ObjectiveStatus.Pending || state.read === true;
+  if (objective.statesWhileOpen === true && settled) return [];
+  return (objective.states ?? []).filter(({ fromTick = 0 }) => tick >= fromTick);
 }
 
 /**
@@ -709,33 +715,16 @@ function glossFor(
   objective: MissionObjective,
   state: MissionState,
   spent: ReadonlySet<string> | undefined,
-  holds: (predicate: MissionPredicate) => boolean
+  reading: StateReading | undefined
 ): string | undefined {
   // The same order `textFor` picks its reading in, so the two halves of a row
   // always describe one state.
   if (objective.debtText !== undefined && state.debtS > 0) return objective.debtGloss;
   const now = standing(objective, state);
   if (now !== undefined) return now.reading.gloss;
-  for (const reading of statesOf(objective, state)) {
-    if (holds(reading.when)) return reading.gloss;
-  }
+  if (reading !== undefined) return reading.gloss;
   // The row's own reading is live, so the only question left is who sailed.
   return (spent && spentGloss(objective.spentGlosses, spent)) ?? objective.gloss;
-}
-
-/**
- * The place on the way, of the reading in force (types.ts, `states`). The same
- * order `glossFor` picks its line in, since the line names the place the chart rings.
- */
-function viaFor(
-  objective: MissionObjective,
-  state: MissionState,
-  holds: (predicate: MissionPredicate) => boolean
-): string | undefined {
-  for (const reading of statesOf(objective, state)) {
-    if (holds(reading.when)) return reading.viaMarkerId;
-  }
-  return objective.viaMarkerId;
 }
 
 /**

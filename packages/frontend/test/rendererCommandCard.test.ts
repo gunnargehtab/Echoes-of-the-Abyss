@@ -1993,7 +1993,7 @@ describe('a right click that dives a silent hull (#2573)', () => {
 
   it('judges a ring that waits for the hull by its own ground, where the click sends it', async () => {
     // docs/ui-ux.md §10.5: a click anywhere in such a ring goes to hold the tone at its middle.
-    const ringed = (aside: number, holding = false): Partial<PointingAt> => ({
+    const ringed = (aside: number, holding = false, deep = false): Partial<PointingAt> => ({
       // Asked again on the ground as it is laid here, which the view stands on.
       at: (world, hull) => world.conn.projectPoint(hull.x + 250, hull.y, null),
       with_: (world, hull) => {
@@ -2017,7 +2017,7 @@ describe('a right click that dives a silent hull (#2573)', () => {
               name: 'West face 3',
               ...ring,
               radiusM: 400,
-              taker: { unitId: hull.id },
+              taker: { unitId: hull.id, ...(deep ? { depthM: level + 600 } : {}) },
             },
           ],
           objectives: [],
@@ -2035,6 +2035,11 @@ describe('a right click that dives a silent hull (#2573)', () => {
     );
     assert.doesNotMatch(await pointing(0, {}, ringed(600)), WARNING, 'outside it, a plain move');
     assert.doesNotMatch(await pointing(0, {}, ringed(350, true)), WARNING, 'holding, it stays');
+    // Past its rating too, where the place has a depth of its own: following the floor would stop
+    // short of it, and the order is to be at it (docs/mission-deep-furrow.md §4, #2600).
+    const unrated = { pressureRating: 1 };
+    assert.doesNotMatch(await pointing(0, unrated, ringed(350)), WARNING, 'the control');
+    assert.match(await pointing(0, unrated, ringed(350, false, true)), WARNING);
   });
 
   it('and not where the click dives nobody silent', async () => {

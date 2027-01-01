@@ -57,6 +57,16 @@ export function soundingHolds(
 }
 
 /**
+ * A leg of the way in to hold a tone. One that `dives` takes the hull down to the place, where
+ * following the floor would stop at the hull's rating (docs/mission-deep-furrow.md §4, #2600).
+ */
+export interface ToneLeg {
+  x: number;
+  y: number;
+  dives: boolean;
+}
+
+/**
  * The legs that bring a hull to rest in reach of a ringed place with its bow on it —
  * docs/ui-ux.md §10.5, "A right click inside such a ring is the order to hold the tone there"
  * (#2581).

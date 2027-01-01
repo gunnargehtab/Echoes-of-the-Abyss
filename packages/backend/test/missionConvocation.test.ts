@@ -1247,4 +1247,20 @@ describe('the tide, played on its own words (#2596)', () => {
     assert.equal(row?.status, ObjectiveStatus.Failed);
     assert.match(row.gloss!, /^Both Light Scouts are lost/);
   });
+
+  it('nor has Marr ask at 17:00 for somebody to carry the count, with nobody left to', () => {
+    const ASKS = /somebody take it to the edge/;
+    /** To 17:00, with nobody there to take the Holdfast and close the day at 14:00. */
+    const asked = (scouts: boolean): boolean =>
+      played(
+        ({ match }) => {
+          if (match.world.tick < SIM.TICK_HZ) return;
+          for (const kind of [UnitKind.Cruiser, UnitKind.Corvette]) sink(match, CONCERN, kind);
+          if (!scouts) sink(match, PLAYER, UnitKind.LightScout);
+        },
+        17 * 60 * SIM.TICK_HZ + SIM.TICK_HZ
+      ).said.some((text) => ASKS.test(text));
+    assert.equal(asked(true), true, 'the control: she asks while there is somebody');
+    assert.equal(asked(false), false);
+  });
 });

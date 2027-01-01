@@ -15,6 +15,7 @@
 
 import { DRIFT, SIM } from './constants.js';
 import { Faction, type UnitKind } from './types.js';
+import type { PlanPoint } from './world.js';
 
 /**
  * Campaign keys, from the campaign titles rather than the faction names —
@@ -396,6 +397,13 @@ export interface MissionHeader {
   premise: string;
   /** Already public: the room sends the map on join either way. */
   mapId: string;
+  /**
+   * Where the player's own force starts, in the map's metres, for a mission on a map whose spawn is
+   * another mission's: a launch's travel ends there and not on the spawn (docs/world-map.md §7.6,
+   * #2605). The middle of it and no list, so it says no more than the first frame of the match.
+   * Omitted is the spawn.
+   */
+  musterAt?: PlanPoint;
   /**
    * Who reads the briefing — docs/ui-ux.md §14, "Who is speaking".
    *
@@ -1055,6 +1063,7 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
   premise:
     'Three beds grown over the households, a dome that hears the whole garden, and a doorway held at the layer.',
   mapId: 'anholt-furrow',
+  musterAt: { x: 1900, y: 2150 },
   speaker: 'marr',
   spokenBy:
     'Tidespeaker Ysolde Marr, on the lane at the cleft’s mouth, the tide the dome was heard',
@@ -1063,11 +1072,14 @@ export const SEEDING_IN_WRITING_HEADER: MissionHeader = {
   // docs/mission-deep-furrow.md — §11's reuse, region for region.
   lengthBandS: [900, 1020],
   orders: [
-    { gloss: 'Bring all 3 Harvesters, which carry the 16, to the Foot, above the layer.' },
+    {
+      gloss:
+        "Bring the Harvesters, silent, into the last bed's ring and wait there until this line says the doorway to the Foot is empty.",
+    },
     { gloss: 'Get at least 1 Harvester to the Foot.' },
     {
       gloss:
-        'How long your hulls have been classified; keep it under 30 s, and a hull under a bed cannot be heard.',
+        'How long any hull of yours has been classified: keep it under 30 s, silent on the north side of a standing bed until you go.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
@@ -1160,6 +1172,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
   premise:
     "The plateaus were on the rim before anybody, under a bed, with the Kell seed and a garden's whole argument. Today the concern comes down loud to read six faces, and somebody has to plant.",
   mapId: 'mouth-rim',
+  musterAt: { x: 940, y: 2060 },
   speaker: 'anholt',
   spokenBy: 'Bloomwright Sefa Anholt, aboard the barge, under the bed, on the western lip',
   // The tide turns at 23:00 (docs/mission-second-seeding.md §9) — Prospect's
@@ -1356,6 +1369,7 @@ export const ATTENDING_SHALLOW_HEADER: MissionHeader = {
   premise:
     'Marr has rung. The plateaus are turning a second seeding, garden by garden, and a cohort is on the Kell shoulder at three hundred and forty metres to hear which of them rings next.',
   mapId: 'kell-shoulder',
+  musterAt: { x: 3525, y: 2240 },
   speaker: 'korrin',
   spokenBy: 'Undermarshal Setha Korrin, from Sufficiency, to a column she cannot join',
   // The tide turns at 19:00 (docs/mission-shallow.md §9), inside campaign.md
@@ -1600,6 +1614,7 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
   premise:
     'The rim, the tide after the concern’s survey went home. The slowest hulls in the Rift are on it before the armies, and the returns on the lip are still there to be entered.',
   mapId: 'mouth-rim',
+  musterAt: { x: 5540, y: 3400 },
   speaker: 'korrin',
   spokenBy:
     'Undermarshal Setha Korrin, from Sufficiency, on the channel the column carries down the Ninth',

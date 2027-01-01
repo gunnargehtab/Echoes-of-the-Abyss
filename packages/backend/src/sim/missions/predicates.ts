@@ -84,9 +84,10 @@ export type LoadedIds = (lift?: string | readonly string[]) => ReadonlySet<numbe
  * Own-force information, like everything else in this list. It comes off
  * `EchoSnapshot.exposure`, which reports the best tier anybody holds on this
  * player and deliberately nothing about who holds it — so a tally over it can
- * say how loudly the party has been heard and can never say by whom.
+ * say how loudly the party has been heard and can never say by whom. Over the
+ * party's hulls alone where the predicate asks for those (`hulls`).
  */
-export type ExposedTicks = (tier: ResolutionTier) => number;
+export type ExposedTicks = (tier: ResolutionTier, hulls?: true) => number;
 
 /**
  * The observer's own structures that are holding a Standing Wave interval, by
@@ -174,6 +175,17 @@ export function progressOf(
       // into somebody else's position, and a completed sounding is a fact about
       // a player hull standing at an authored point. Capped, like the rest.
       return { done: Math.min(sounded, predicate.count), of: predicate.count };
+    case 'working':
+    case 'worn': {
+      // Off the hull's own card, both of them: what it is at, and what it has left.
+      const hull = own.units.find(({ callsign }) => callsign === predicate.callsign);
+      const working = hull?.sounding !== undefined;
+      const holds =
+        predicate.kind === 'working'
+          ? working
+          : hull !== undefined && !working && hull.hp < predicate.underHp;
+      return { done: holds ? 1 : 0, of: 1 };
+    }
     case 'walk':
       // How far the plateau's own question has got, handed in as a number for
       // `sound`'s reason: this file is given nothing it could turn into
@@ -196,7 +208,10 @@ export function progressOf(
       // Capped for `attend` and `extract`'s reason — the reading is what the
       // chapter reads out, and a chapter does not over-count. §5 gives the
       // party thirty seconds and no interest in the thirty-first.
-      return { done: Math.min(exposed(predicate.tier), predicate.ticks), of: predicate.ticks };
+      return {
+        done: Math.min(exposed(predicate.tier, predicate.hulls), predicate.ticks),
+        of: predicate.ticks,
+      };
     case 'deliver':
       // The observer's own stockpile, read off the snapshot the player is
       // being sent this very tick: the named account is the figure their own

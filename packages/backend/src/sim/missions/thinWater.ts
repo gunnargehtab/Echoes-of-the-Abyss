@@ -976,6 +976,9 @@ export const SEEDING_THIN_WATER: MissionDefinition = {
     {
       atTick: T(14),
       kind: 'say',
+      // Whenever the count is read, and not over a day that cost nobody (#2604).
+      atClose: true,
+      unlessMet: 'all-ten',
       speaker: 'Bloomwright Sefa Anholt',
       text: "I asked for ten. I'd like that in the record, because Ysolde will try to put it in hers. Here's what I'm going to say at the turning and I'm saying it here first, once, quietly, out of respect for the count. We were thin out there. We're thin everywhere. We have been thin for two hundred years and we've called it an arrangement, and today it cost us people in open water because we had nothing to put between them and a man doing his job by the book. I'm not asking anybody to agree tonight. I'm saying I'll ask.",
       note: 'A future imposition, flagged in advance — as close to the imperative mood as the register can come, and it costs him saying it in front of the dead',

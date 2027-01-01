@@ -1197,6 +1197,8 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
     assert.match(run.epilogue, /^Six was the number and you brought us all ten\./);
     assert.match(run.epilogue, /Ten tenders at the gate and sixty-eight people aboard/);
     assert.doesNotMatch(run.epilogue, /the ones who didn't/, 'nobody did not come back');
+    // §9: *today it cost us people in open water*, over a day that cost nobody.
+    assert.ok(!run.lines.includes('Bloomwright Sefa Anholt'));
   });
 
   /** Where a case puts a tender: 600 m south of the gate is across the corridor, never struck. */
@@ -1243,6 +1245,8 @@ describe('the closure strikes the count — docs/mission-thin-water.md §8 (#128
     assert.ok(readsAt > T(13) && readsAt < T(14), `the premise: the clock says ${readsAt}`);
     assert.equal(run.outcome, MissionOutcome.Complete);
     assert.ok(Math.abs(run.resolvedAtTick - readsAt) < SIM.TICK_HZ, `${run.resolvedAtTick}`);
+    // Her words at the count are said when it is read, and that was before 14:00 (#2604).
+    assert.equal(run.lines.filter((who) => who === 'Bloomwright Sefa Anholt').length, 1);
   });
 
   it('leaves a struck tender’s people out of the number', () => {

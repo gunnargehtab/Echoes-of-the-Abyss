@@ -1077,8 +1077,9 @@ describe('the Furrow, as docs/mission-deep-furrow.md §11 paints it', () => {
         `${id}: the mission names ground the map does not paint`
       );
     }
-    // `the-furrows` is the only one that is not a map region: it is both
-    // furrows together, so a day that slept in either reads the same.
+    // `the-furrows` is not a map region: it is both furrows together, so a day
+    // that slept in either reads the same. Nor are the two that only a reading
+    // asks about, the water over the cleft and the cleft's own head (#2600).
     const both = region('the-furrows');
     assert.deepEqual(
       [both.x, both.y, both.widthM, both.heightM],
@@ -1362,6 +1363,27 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
   const MOUTH_RING = SEEDING_DEEP_FURROW.markers.find((marker) => marker.id === 'the-mouth')!;
   const GARDEN_RING = SEEDING_DEEP_FURROW.markers.find((marker) => marker.id === 'the-garden')!;
 
+  type Day = ReturnType<typeof day>;
+  /** The taught way down, taken at once: all three in the garden by about 01:30, silent. */
+  const below = (at: { x: number; y: number } = GARDEN_RING): Day => {
+    const d = day();
+    d.step(1);
+    d.send(d.ids(), MOUTH_RING.x, MOUTH_RING.y);
+    d.settle();
+    d.silent(d.ids(), true);
+    d.send(d.ids(), at.x, at.y);
+    d.settle();
+    return d;
+  };
+  const sow = (d: Day): void => {
+    const sower = d.called('Sower').id;
+    d.silent([sower], false);
+    d.send([sower], SOWING.x, SOWING.y);
+  };
+  const until = (d: Day, tick: number): void =>
+    d.step(Math.max(0, tick - d.match.world.tick) / SIM.TICK_HZ);
+  const WORN = /^The Sower has too little hull left to sow for 60 s/;
+
   it('sends the Sower on from where it is, rings the next place and counts the minute', () => {
     const d = day();
     d.step(1);
@@ -1372,7 +1394,7 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     );
     const said = () => [d.row().text, d.row().viaMarkerId, d.mark('the-second-furrow')?.taker];
     const sower = d.called('Sower').id;
-    const ready = { unitId: sower, doing: 'sowing' };
+    const ready = { unitId: sower, depthM: 2200, doing: 'sowing' };
     assert.deepEqual(said(), [
       "There's no quiet way down. We'd rather the diving happened at the mouth, where there's room.",
       'the-mouth',
@@ -1462,6 +1484,13 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
       garden().map(({ text }) => text.slice(0, 5)),
       ['Ten y', 'Three']
     );
+    // And not before its tick, over a day that is down in two minutes (`notBeforeTick`).
+    const early = below();
+    until(early, T(4, 59));
+    const counted = () => early.lines.filter(({ text }) => /^Three, at/.test(text)).length;
+    assert.equal(counted(), 0, '§9: three are there, and it is not 05:00');
+    until(early, T(5, 1));
+    assert.equal(counted(), 1);
   });
 
   it('fails the row with the Sower, and goes on while two can sleep below', () => {
@@ -1524,6 +1553,177 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     assert.equal(d.row().status, ObjectiveStatus.Met, 'sown is sown');
     d.step(70);
     assert.equal(d.over()?.outcome, MissionOutcome.Partial);
+  });
+
+  it('sends no Sower back to the rock that cannot last the sowing', () => {
+    // Taken off after 3 s and told *leave it there for 60 s*, it went back and was lost 0.2 s short.
+    const d = below();
+    sow(d);
+    while (d.called('Sower').sounding === undefined) d.step(1);
+    d.step(3);
+    d.send([d.called('Sower').id], GARDEN_RING.x, GARDEN_RING.y);
+    d.settle();
+    const { hp } = d.called('Sower');
+    assert.ok(hp > 239 && hp < 258, `the premise: ${hp} hull, and it needs more from there`);
+    assert.match(d.row().gloss!, WORN);
+    assert.equal(d.row().status, ObjectiveStatus.Pending, 'not lost yet: nobody has gone back');
+
+    // And past the least the hold itself takes, the row is lost with the hull afloat.
+    const e = below();
+    sow(e);
+    while (e.called('Sower').sounding === undefined) e.step(1);
+    e.step(20);
+    e.send([e.called('Sower').id], GARDEN_RING.x, GARDEN_RING.y);
+    e.step(2);
+    assert.equal(e.row().status, ObjectiveStatus.Failed);
+    assert.match(e.row().gloss!, WORN);
+    e.lose(e.ids().slice(1));
+    assert.equal(e.match.missionView!.objectives[0]!.id, 'last-call', '§8: and the day is read');
+    e.lose([e.called('Sower').id]);
+    assert.match(
+      e.row().text,
+      /^The seed went with the Sower\./,
+      'the other words, once it is gone'
+    );
+  });
+
+  it('asks for no more hull than the sowing takes, and no less', () => {
+    // §4's two figures, measured: 239 is the hold, and 258 is the hold and the longest way to it.
+    const ends = (hull: number, from: { x: number; y: number }): ObjectiveStatus => {
+      const d = below(from);
+      Health.hp[d.called('Sower').id] = hull;
+      sow(d);
+      d.step(90);
+      return d.row().status;
+    };
+    assert.equal(ends(258, { x: 1950, y: 1900 }), ObjectiveStatus.Met, 'from the far side');
+    assert.equal(ends(255, GARDEN_RING), ObjectiveStatus.Met, 'the hold begins at 241');
+    assert.equal(ends(251, GARDEN_RING), ObjectiveStatus.Failed, 'and at 237 is not finished');
+  });
+
+  it('sows on the rock and not over it, and a click in the ring takes the Sower down', () => {
+    // Sent silent from the mouth it follows the floor to the line it is rated for. Switched to
+    // working there it sowed the furrow with all its hull (§4.3).
+    const d = day();
+    d.step(1);
+    d.send(d.ids(), MOUTH_RING.x, MOUTH_RING.y);
+    d.settle();
+    d.silent(d.ids(), true);
+    const sower = d.called('Sower').id;
+    d.send([sower], SOWING.x, SOWING.y);
+    d.settle();
+    d.silent([sower], false);
+    d.step(65);
+    assert.equal(d.row().status, ObjectiveStatus.Pending);
+    assert.equal(d.called('Sower').hp, 300, 'and it pays for nothing it did not get');
+    assert.ok(d.called('Sower').depth < 1800, `${d.called('Sower').depth} m`);
+    assert.match(d.row().gloss!, /^It is not sowing: end Silent Running and send the Sower into/);
+    d.silent([sower], true);
+    d.send([sower], SOWING.x + 80, SOWING.y - 60);
+    d.step(12);
+    assert.equal(d.called('Sower').sounding?.doing, 'sowing', 'one click does both');
+    d.step(60);
+    assert.equal(d.row().status, ObjectiveStatus.Met);
+    assert.ok(d.called('Sower').hp < 60, '§4: every second of it paid for');
+  });
+
+  it('goes by the sowing on the rock, and not by the place', () => {
+    // *Leave it there* was read over a silent Sower, with no clock, until it was lost.
+    const d = below();
+    const sower = d.called('Sower').id;
+    d.send([sower], SOWING.x, SOWING.y);
+    d.step(20);
+    assert.equal(d.called('Sower').sounding, undefined, 'the premise: silent, in the ring');
+    assert.equal(d.row().text, "It's over the second furrow, and nothing's going in.");
+    d.silent([sower], false);
+    d.step(1);
+    assert.match(d.row().gloss!, /^Leave the Sower on the second furrow until it has sown/);
+    assert.ok(d.row().endsAtTick !== undefined);
+  });
+
+  it('says when it is too late to sow, and sends nobody down the middle', () => {
+    const d = day();
+    until(d, T(14, 39));
+    assert.equal(d.row().viaMarkerId, 'the-mouth');
+    until(d, T(14, 41));
+    assert.match(d.row().gloss!, /^It is too late to sow today, so keep out of the middle/);
+    assert.equal(d.row().viaMarkerId, undefined);
+    const e = below();
+    until(e, T(16, 44));
+    assert.match(e.row().gloss!, /^Send the Sower alone/);
+    until(e, T(16, 46));
+    assert.match(e.row().gloss!, /^It is too late to sow today/);
+    until(e, T(18, 1));
+    // The result is no place for a next step: it read *OPEN It holds*.
+    const card = e.over()!.objectives.find(({ id }) => id === 'sown')!;
+    assert.match(card.text, /^The second furrow wants sowing\./);
+  });
+
+  it('brings a day back by the west wall that had gone home, from anywhere in the rings', () => {
+    // Sown and home by 05:00, for nothing is asked until 15:30. Then one click in the furrows'
+    // ring, or the mouth and the garden, was between two Hollows and lost all three.
+    const ring = (id: string) => SEEDING_DEEP_FURROW.markers.find((marker) => marker.id === id)!;
+    for (const [dx, dy] of [
+      [0, 0],
+      [0.95, 0],
+      [0, 0.95],
+      [-0.95, 0],
+      [0, -0.95],
+    ] as const) {
+      const d = day();
+      until(d, T(15, 31));
+      const go = (id: string): void => {
+        const { x, y, radiusM } = ring(id);
+        d.send(d.ids(), x + dx * radiusM, y + dy * radiusM);
+        d.settle();
+      };
+      const said = () => [d.row('tended').viaMarkerId, d.row('tended').gloss!.slice(0, 46)];
+      assert.deepEqual(said(), ['the-west-wall', 'Bring 2 Harvesters into the furrows by the wes']);
+      go('the-west-wall');
+      assert.deepEqual(said(), ['the-garden', 'Once they have stopped diving, go silent and s']);
+      d.silent(d.ids(), true);
+      go('the-garden');
+      assert.equal(d.row('tended').status, ObjectiveStatus.Met, `by ${dx},${dy}`);
+      assert.deepEqual(
+        d.tenders().map((unit) => unit.hp),
+        [300, 300, 300]
+      );
+    }
+  });
+
+  it('sends a tender waiting at the mouth to the wall first, and never back from it', () => {
+    const d = day();
+    d.step(1);
+    d.send(d.ids(), MOUTH_RING.x, MOUTH_RING.y);
+    d.settle();
+    d.silent(d.ids(), true);
+    until(d, T(15, 31));
+    assert.match(d.row('tended').gloss!, /send them there first, silent/);
+    const wall = SEEDING_DEEP_FURROW.markers.find((marker) => marker.id === 'the-west-wall')!;
+    d.send(d.ids(), wall.x, wall.y);
+    d.settle();
+    d.send(d.ids(), GARDEN_RING.x, GARDEN_RING.y);
+    while (d.row('tended').status === ObjectiveStatus.Pending && d.over() === null) {
+      assert.equal(d.row('tended').viaMarkerId, 'the-garden');
+      d.step(1);
+    }
+    assert.equal(d.row('tended').status, ObjectiveStatus.Met);
+    assert.deepEqual(
+      d.tenders().map((unit) => unit.hp),
+      [300, 300, 300]
+    );
+  });
+
+  it('gives no minute the tide would cut short', () => {
+    // Called at 17:30 it ran a clock to 18:30, and the day was read at 18:00.
+    const d = day();
+    until(d, T(17, 30));
+    d.lose(d.ids().slice(0, 2));
+    assert.notEqual(d.match.missionView!.objectives[0]!.id, 'last-call');
+    assert.doesNotMatch(d.lines.at(-1)!.text, /We'll give it a minute/);
+    d.step(40);
+    assert.equal(d.match.world.tick, T(18));
+    assert.equal(d.over()?.outcome, MissionOutcome.Lost);
   });
 });
 
@@ -1691,12 +1891,12 @@ describe('the ground both missions stand on — §11, drawn in shapes (#1153)', 
       }
       regions[mission.id] = tally;
     }
-    assert.deepEqual(counts, { 'seeding-deep-furrow': 27, 'seeding-in-writing': 106 });
+    assert.deepEqual(counts, { 'seeding-deep-furrow': 28, 'seeding-in-writing': 108 });
     assert.deepEqual(regions, {
       'seeding-deep-furrow': {
         'The Lanes': 2,
         'The Foot': 6,
-        'The Cleft': 13,
+        'The Cleft': 14,
         'The Furrow': 2,
         'Second Furrow': 2,
         'The Sill': 2,
@@ -1704,9 +1904,9 @@ describe('the ground both missions stand on — §11, drawn in shapes (#1153)', 
       'seeding-in-writing': {
         'The Lanes': 2,
         'The Foot': 2,
-        'The Cleft': 15,
-        'The Furrow': 49,
-        'Second Furrow': 29,
+        'The Cleft': 16,
+        'The Furrow': 47,
+        'Second Furrow': 32,
         'The Sill': 9,
       },
     });
@@ -1727,9 +1927,10 @@ describe('the ground both missions stand on — §11, drawn in shapes (#1153)', 
         }
       }
     }
-    // Deep Furrow's Foot, both furrows, the standing furrow, the second and the
-    // cleft; In Writing's Foot and second furrow: every cell centre.
-    assert.equal(cells, 8 + 18 + 12 + 6 + 30 + (8 + 6));
+    // Deep Furrow's Foot, both furrows, the standing furrow, the second, the
+    // cleft, the water above it and its head; In Writing's Foot and second
+    // furrow: every cell centre.
+    assert.equal(cells, 8 + 18 + 12 + 6 + 30 + 32 + 8 + (8 + 6));
   });
 
   it('crosses no cell whose PF moved on a line between two authored points', () => {
@@ -1754,7 +1955,7 @@ describe('the ground both missions stand on — §11, drawn in shapes (#1153)', 
         }
       }
     }
-    assert.equal(pairs, (27 * 26) / 2 + (106 * 105) / 2);
+    assert.equal(pairs, (28 * 27) / 2 + (108 * 107) / 2);
   });
 
   it('walks and routes every scripted leg as it did in rectangles', () => {

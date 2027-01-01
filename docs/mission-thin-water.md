@@ -464,7 +464,7 @@ decision taken four more times.
 | **12:00** | **The last housing before the crossing goes quiet.** Sixty seconds |
 | **13:00** | **The corridor closes.** Anything still south of the spur is cut off, and its share of the count fails on the beat: struck, and shown struck (§8) |
 | 13:30 | The pack comes up the Kell slope for the noise ([bestiary.md](bestiary.md) §4) |
-| 14:00 | **The count.** Marr reads it (§8). Anholt is already speaking (§12) |
+| 14:00 | **The count.** Marr reads it (§8). Anholt is already speaking (§12), at whatever minute it is read, and not over a day that cost nobody (#2604) |
 
 The corridor escort's movements are authored transits, not patrol AI, for the standing reason
 ([mission-sorrowgate.md](mission-sorrowgate.md) §9): a mission's beats happen at the time the

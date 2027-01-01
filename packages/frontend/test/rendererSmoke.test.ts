@@ -1632,6 +1632,25 @@ describe('renderer smoke test: input and teardown', () => {
       assert.match(dive, /FLOOR · PR EDGE/, `the preview read ${dive}`);
       assert.doesNotMatch(dive, /CRUSH/, 'following stops at the rating; it never crushes');
 
+      // The same ground in the hull's own ring, for a place as deep: the click takes it down there
+      // (docs/ui-ux.md §10.5, #2600), and §8 has the price of that said before the press.
+      const ring = { id: 'furrow', label: 'Bare rock.', name: 'The second furrow', radiusM: 250 };
+      const mission = {
+        missionId: 'seeding-deep-furrow',
+        tick: 0,
+        markers: [{ ...ring, x: 3500, y: 3500, taker: { unitId: corvette.id, depthM: 3200 } }],
+        objectives: [],
+        locks: [],
+        held: [],
+        sigBudget: 45,
+        debtS: 0,
+      };
+      world.chart.setMissionMarkers(mission);
+      hover(trench.x, trench.y);
+      const down = textSaying(world.app.stage, 'DIVE');
+      assert.match(down ?? '', /CRUSH · FLOOR$/, `the preview in the ring read ${down}`);
+      world.chart.setMissionMarkers({ ...mission, markers: [] });
+
       // Raised into open water above the Corvette: a climb, and its seconds.
       world.conn.focusWorld(2000, 2000);
       world.conn.raiseFocusBy(1500);

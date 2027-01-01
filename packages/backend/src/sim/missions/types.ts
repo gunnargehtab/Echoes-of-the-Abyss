@@ -377,6 +377,14 @@ export type MissionPredicate =
    */
   | { kind: 'sound'; count: number }
   /**
+   * The named hull of the player's is holding a tone, or is at the work it is there for; and that it
+   * is not, with less than `underHp` left to do it with. For a row's `states`, by what the hull is
+   * doing and not by where it lies: a silent hull in the ring sows nothing
+   * (docs/mission-deep-furrow.md §8, #2600). Both are on the hull's own card.
+   */
+  | { kind: 'working'; callsign: string }
+  | { kind: 'worn'; callsign: string; underHp: number }
+  /**
    * How many rows of the walk have turned — docs/mission-convocation.md §4.
    *
    * `sound`'s shape with the set turned into a sequence, and it is inside the
@@ -437,8 +445,12 @@ export type MissionPredicate =
    * own `ceilingSig`. Stored in ticks, spoken in seconds: §12's chapter says
    * "Eleven seconds of thirty are entered", and `view.ts` does that arithmetic
    * so no mission literal has to do it in its `text`.
+   *
+   * `hulls` counts the observer's hulls and leaves their buildings out (docs/mission-in-writing.md
+   * §8, #2604). Three Spore Veils hum where they stand, so a count of the whole force was spent in
+   * the first thirty seconds by a plateau that had given no order.
    */
-  | { kind: 'tolerance'; ticks: number; tier: ResolutionTier }
+  | { kind: 'tolerance'; ticks: number; tier: ResolutionTier; hulls?: true }
   /**
    * What the observer's own economy has banked in one named account — the
    * shift's number of docs/mission-shift-change.md §8 (Nodules), and the band
@@ -1064,6 +1076,8 @@ export interface MissionObjective {
    */
   states?: readonly {
     when: MissionPredicate;
+    /** Only from this tick: the same place asks something else later in the day (#2600). */
+    fromTick?: number;
     text: string;
     /** The plain line beside this reading, paired as `debtGloss` is (#1883). */
     gloss?: string;
@@ -1075,10 +1089,18 @@ export interface MissionObjective {
     viaMarkerId?: string;
   }[];
   /**
-   * Its `states` say what to do next, and so nothing once the row is settled: the row's own
-   * reading is back with `MET`. Omitted, they say how things stand now, whatever the status.
+   * Its `states` say what to do next, and so nothing once the row is settled or the mission read:
+   * the row's own reading is back with `MET`, and on the result. Omitted, they say how things stand
+   * now, whatever the status.
    */
   statesWhileOpen?: true;
+  /**
+   * The other way a row is past saving: the hull its work needs is afloat and has too little left
+   * to do it with (docs/mission-deep-furrow.md §4, #2600). The row fails, under these words while
+   * that hull lives and under `requiresAlive`'s once it does not. Author the least that can still
+   * do it, for a failure is for good.
+   */
+  wornOut?: { callsign: string; underHp: number; text: string; gloss: string };
   /**
    * The two readings the close may enter for this objective — met or unmet at
    * the moment the mission resolves.
@@ -1135,12 +1157,20 @@ export type MissionBeat = MissionBeatEffect & {
    */
   unlessSpent?: true;
   /**
-   * And once this scripted hull is gone, or every one of these: *the heavy's off the row line*,
-   * over a sunk one, and *they've been on our rows for eleven minutes*, over nobody.
+   * And once this hull is gone, or every one of these: *the heavy's off the row line*, over a sunk
+   * one, *they've been on our rows for eleven minutes*, over nobody, and *somebody take it to the
+   * edge*, with nobody left who could.
    */
   whileAfloat?: MissionTag | readonly MissionTag[];
   /** And once the player has fired on a party the mission spares: *nothing will be fired upon*. */
   unlessFired?: true;
+  /**
+   * Said as the mission is read, when that is before this beat's own tick (`lastCall`, `overCall`,
+   * a last row met): the close's own words, which a day read early would leave out
+   * (docs/mission-in-writing.md §9, #2604). Only on a `say` at the `resolve`'s tick, and only
+   * where the line is true of every day that reads so.
+   */
+  atClose?: true;
 };
 
 /**
@@ -1732,7 +1762,15 @@ export interface MissionDefinition extends MissionHeader {
    * for good or has lost the hulls it needs (`requiresAlive`), one not yet shown included, and not
    * every one is met. Omitted runs on.
    */
-  overCall?: MissionLastCallWords & { graceTicks: number; speaker: string };
+  overCall?: MissionLastCallWords & {
+    graceTicks: number;
+    speaker: string;
+    /**
+     * Not while a hull of this role is still out of this region: nothing it does can change the
+     * result, and the people aboard it are counted all the same (docs/mission-in-writing.md §8).
+     */
+    notWhile?: { role: MissionRole; outside: string };
+  };
 }
 
 /**

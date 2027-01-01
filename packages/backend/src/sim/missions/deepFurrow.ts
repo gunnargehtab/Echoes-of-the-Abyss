@@ -59,7 +59,13 @@ import {
   faunaStatsFor,
 } from '@echoes/shared';
 
-import type { MissionBeat, MissionDefinition, MissionPredicate, MissionUnit } from './types.ts';
+import type {
+  MissionBeat,
+  MissionDefinition,
+  MissionObjective,
+  MissionPredicate,
+  MissionUnit,
+} from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -98,6 +104,15 @@ const SOWING_POINT = { x: 2625, y: 2125 };
 const SOWING_RADIUS_M = 250;
 const SOWING_HOLD = T(1);
 const SOWING_SIG = 45;
+/** §4.3, §11 — the rock itself, for the reach is measured through the water to it (#2600). */
+const ROCK_DEPTH_M = 2200;
+/**
+ * §4.3 — what the sowing takes off the sower: the hold alone, less the pass it is counted on, and
+ * with the way to it from the garden's far side (#2600). Measured, and held by the day's own runs
+ * in `missionDeepFurrow.test.ts`.
+ */
+const HOLD_HULL = 239;
+const SOWING_HULL = 258;
 
 /**
  * §4.1 — one band, and never two.
@@ -166,7 +181,7 @@ const placed = (
   note,
 });
 
-/** Where the sower is, for the row that sends it on (§8). */
+/** Where the sower is, for the row that sends it on (§8), and whether any tender is there. */
 const sowerIn = (region: string): MissionPredicate => ({
   kind: 'extract',
   role: 'tender',
@@ -174,6 +189,38 @@ const sowerIn = (region: string): MissionPredicate => ({
   count: 1,
   callsign: 'Sower',
 });
+const tenderIn = (region: string): MissionPredicate => ({
+  kind: 'extract',
+  role: 'tender',
+  region,
+  count: 1,
+});
+
+/** §8 — the sower with too little hull left to sow, whether the row has failed by it yet or not. */
+const WORN = {
+  text: "There aren't sixty seconds left in that hull.",
+  gloss:
+    'The Sower has too little hull left to sow for 60 s: keep it off the second furrow; 2 Harvesters in the furrows from T+15:30 still count.',
+};
+
+/**
+ * §8 — the day's other clock (#2600). The Foot to a sown furrow is 2 min 40 s, and from 15:00 the
+ * taught way ends between two Hollows: *sown* then has nothing to send anybody to.
+ */
+const tooLate = (
+  fromTick: number,
+  region: string
+): NonNullable<MissionObjective['states']>[number] => ({
+  when: sowerIn(region),
+  fromTick,
+  text: "There isn't the time for it now.",
+  gloss:
+    'It is too late to sow today, so keep out of the middle: what lives in the walls goes there at T+15:00, and the tide turns at T+18:00.',
+});
+
+/** §8 — said at 15:30 whoever it reaches; only the plain line goes by where the tenders are. */
+const HOME_TONIGHT =
+  "The furrow is home tonight, for anyone who'd rather. We're not saying stay. We're saying it holds.";
 
 export const SEEDING_DEEP_FURROW: MissionDefinition = {
   ...SEEDING_DEEP_FURROW_HEADER,
@@ -254,6 +301,22 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       heightM: 1250,
       note: 'The way down, from the mouth to the garden. Where *sown* says to go quiet (§12)',
     },
+    {
+      id: 'home-water',
+      x: 0,
+      y: 0,
+      widthM: 4000,
+      heightM: 500,
+      note: 'The Foot and the lanes on either side of it: a tender here is not down yet (§12)',
+    },
+    {
+      id: 'the-doorway',
+      x: 1750,
+      y: 500,
+      widthM: 1000,
+      heightM: 500,
+      note: "The cleft's head, where both Hollows stand from 15:00. *tended* sends a tender here to the west wall first (§8)",
+    },
   ],
 
   /**
@@ -286,8 +349,10 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
    * furrow's grant: the sower stands at x ≥ 2,375 and the grant ends at
    * x 2,250. Every second of the sowing is paid for on unseeded ground, which
    * is what makes the arithmetic in §4 a decision rather than a formality —
-   * sixty seconds and two walks is 255 of a tender's 300, and a hold broken
-   * once is a hull that does not have another sixty seconds in it.
+   * sixty seconds and two walks is 265 of a tender's 300, and a hold broken
+   * once is a hull that does not have another sixty seconds in it. Measured
+   * through the water (`depthM`): in plan alone, a sower hung over the rock at
+   * the line it is rated for and sowed for nothing (#2600).
    */
   soundings: [
     {
@@ -296,6 +361,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       x: SOWING_POINT.x,
       y: SOWING_POINT.y,
       radiusM: SOWING_RADIUS_M,
+      depthM: ROCK_DEPTH_M,
       holdTicks: SOWING_HOLD,
       sig: SOWING_SIG,
       markerId: 'the-second-furrow',
@@ -308,10 +374,12 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
   ],
 
   /**
-   * Four, and none points at an animal. §8 names them: the two furrows, the
+   * Five, and none points at an animal. §8 names them: the two furrows, the
    * second of which is shipped only from 15:30, because a marker reaches the
-   * client only while an objective naming it is revealed; and the two places on
-   * the way down, each while *sown* sends the sower to it (#2600).
+   * client only while an objective naming it is revealed; and the three places
+   * on the way down, each while a row sends a tender to it (#2600). Their sizes
+   * are measured: the garden's is for a crowd of all five hulls, the west
+   * wall's for three, over 500 m from a Hollow in the middle.
    */
   markers: [
     {
@@ -324,11 +392,12 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
     },
     {
       id: 'the-furrows',
-      label: 'The furrows. Ten years of one, and room in both tonight.',
+      label: 'The furrows. Ten years of one, and room for anyone tonight.',
       name: 'The furrows',
-      x: 2000,
+      // In the old one whatever was sown: the new one is bare rock until it is.
+      x: 1850,
       y: 2125,
-      radiusM: 375,
+      radiusM: 300,
     },
     {
       id: 'the-mouth',
@@ -344,7 +413,15 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       name: 'The garden',
       x: 1750,
       y: 2125,
-      radiusM: 375,
+      radiusM: 300,
+    },
+    {
+      id: 'the-west-wall',
+      label: "The west side of the mouth. They've left it for the middle.",
+      name: 'The west wall',
+      x: 1320,
+      y: 580,
+      radiusM: 60,
     },
   ],
 
@@ -471,11 +548,28 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       text: "The second furrow wants sowing. Sixty seconds on the bare rock at the working figure, and the sower's hull is seventy-five. We're saying both numbers here so nobody has to do the sum down there.",
       gloss:
         'Take the Sower down the middle to the garden, then alone onto the second furrow for 60 s, not silent: on bare rock it loses 4 hull a second and lasts 75 s.',
-      // §8 — where to go next, by where the sower is (#2600). The dive is the
-      // first of the day's three tasks (§5), and no row said a word of it.
+      // §8 — where to go next, by where the sower is and by what it is doing
+      // (#2600). The dive is the first of the day's three tasks (§5), and no row
+      // said a word of it. On the rock it goes by the hold and not by the place.
       states: [
+        { when: { kind: 'worn', callsign: 'Sower', underHp: SOWING_HULL }, ...WORN },
         {
-          when: sowerIn('the-foot'),
+          when: { kind: 'working', callsign: 'Sower' },
+          text: "That's the rock under the sower. Four a second, from here.",
+          gloss:
+            'Leave the Sower on the second furrow until it has sown for 60 s: its card counts how long the hull lasts, and sown ground costs none.',
+        },
+        {
+          when: sowerIn('second-furrow'),
+          text: "It's over the second furrow, and nothing's going in.",
+          gloss:
+            "It is not sowing: end Silent Running and send the Sower into the second furrow's ring again, or back to the garden; bare rock takes 4 hull a second.",
+        },
+        tooLate(T(16, 45), 'standing-furrow'),
+        tooLate(T(14, 40), 'home-water'),
+        tooLate(T(15), 'the-cleft'),
+        {
+          when: sowerIn('home-water'),
           text: "There's no quiet way down. We'd rather the diving happened at the mouth, where there's room.",
           gloss:
             'Before the second furrow, send all 3 Harvesters to the mouth and let them finish diving there: what lives in the walls strikes a loud hull within 500 m.',
@@ -492,13 +586,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
           when: sowerIn('standing-furrow'),
           text: "It holds. That's the only ground down here that does.",
           gloss:
-            'Send the Sower alone to the second furrow and leave it there for 60 s, not silent: on bare rock it loses 4 hull a second and lasts 75 s.',
-        },
-        {
-          when: sowerIn('second-furrow'),
-          text: "That's the rock under the sower. Four a second, from here.",
-          gloss:
-            'Leave the Sower on the second furrow until it has sown for 60 s: it lasts 75 s on bare rock, and sown ground costs no hull.',
+            'Send the Sower alone to the second furrow and leave it there for 60 s, not silent: on bare rock it loses 4 hull a second, and a whole one lasts 75 s.',
         },
       ],
       statesWhileOpen: true,
@@ -507,8 +595,9 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
         tags: ['sower'],
         text: 'The seed went with the Sower. Nobody else was carrying any.',
         gloss:
-          'The Sower is lost, and only it carried the seed: the second furrow cannot be sown today.',
+          'Only the Sower carried the seed, so the second furrow cannot be sown today; 2 Harvesters in the furrows from T+15:30 still count.',
       },
+      wornOut: { callsign: 'Sower', underHp: HOLD_HULL, ...WORN },
       initial: ObjectiveStatus.Pending,
       terminal: true,
       markerId: 'the-second-furrow',
@@ -523,8 +612,34 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
     },
     {
       id: 'tended',
-      text: "The furrow is home tonight, for anyone who'd rather. We're not saying stay. We're saying it holds.",
+      text: HOME_TONIGHT,
       gloss: 'Bring 2 Harvesters into the furrows.',
+      // §8 — a day that went home is asked back, and the way it was taught ends
+      // between the Hollows by then (#2600).
+      states: [
+        {
+          when: tenderIn('home-water'),
+          text: HOME_TONIGHT,
+          gloss:
+            'Bring 2 Harvesters into the furrows by the west wall, not the middle: send them to the west wall first, and let them finish diving there.',
+          viaMarkerId: 'the-west-wall',
+        },
+        {
+          when: tenderIn('the-doorway'),
+          text: HOME_TONIGHT,
+          gloss:
+            'Bring 2 Harvesters into the furrows by the west wall: send them there first, silent, because what lived in the walls is in the middle now.',
+          viaMarkerId: 'the-west-wall',
+        },
+        {
+          when: tenderIn('the-cleft'),
+          text: HOME_TONIGHT,
+          gloss:
+            'Once they have stopped diving, go silent and send 2 Harvesters down the west wall to the garden, which costs no hull and is one of the furrows.',
+          viaMarkerId: 'the-garden',
+        },
+      ],
+      statesWhileOpen: true,
       requiresAlive: {
         minimums: [{ role: 'tender', count: 2 }],
         text: "There aren't two of ours to sleep there now.",
@@ -551,7 +666,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       revealAtTick: T(15, 30),
       predicate: { kind: 'extract', role: 'tender', region: 'the-furrows', count: 2 },
       reading: {
-        met: "Two of ours were still at twenty-two hundred metres when the doorway woke, and it's a garden.",
+        met: "Two of ours were at twenty-two hundred metres with the doorway awake, and it's a garden.",
         unmet: 'Fewer than two slept below. The garden held all the same.',
       },
     },
@@ -581,7 +696,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
    * cleft waking at 15:00 is three minutes ahead of the tide, because the
    * doorway closing is what the day sounds like at its end (§8).
    *
-   * Four beats fire on a condition rather than a tick and sit below as what
+   * Six beats fire on a condition rather than a tick and sit below as what
    * they are: standing rules, in no order.
    */
   beats: [
@@ -708,6 +823,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
     {
       atTick: T(18),
       kind: 'say',
+      atClose: true,
       speaker: 'Tidespeaker Ysolde Marr',
       text: "I opposed it. It's the most beautiful thing anybody on the plateaus has grown. We'd like both of those heard in the same breath, because they were.",
       note: 'Sentiment stated beside opposition as one fact, by the person who will be charged for both halves',

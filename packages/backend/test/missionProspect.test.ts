@@ -418,6 +418,9 @@ describe('what the writ shows a first survey (#2581)', () => {
       send(west, x + dx, y + dy);
       step(90, () => held() >= 10);
       assert.ok(held() >= 10, 'the premise: it is holding the tone');
+      // The row counts it down too, in every mission that sounds (docs/ui-ux.md §10.5, #2600).
+      const endsAt = told.view.objectives.find(({ id }) => id === field().id)!.endsAtTick;
+      assert.equal(endsAt, told.own.tick + (20 - held()) * SIM.TICK_HZ);
       for (let click = 0; click < 4; click++) {
         send(west, x + dx, y + dy);
         step(2);

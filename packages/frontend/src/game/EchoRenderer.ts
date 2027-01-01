@@ -13330,8 +13330,9 @@ export class EchoRenderer {
    * and never crushes: following the floor stops where the ground falls past a
    * hull's rating (docs/systems-depth.md §2). So over a floor below a selected
    * hull's rating the mark is a depth that hull will not reach, and
-   * `stopsShort` is what says so. Null off the water, as the console is (§9,
-   * #2375), or before a conn view.
+   * `stopsShort` is what says so. Inside the lead hull's own ring the click is
+   * the order to be at the place, and does go past it (`goesDownTo`). Null off
+   * the water, as the console is (§9, #2375), or before a conn view.
    */
   private clickPreview(selected: readonly OwnUnit[]): {
     x: number;
@@ -13368,8 +13369,9 @@ export class EchoRenderer {
     const breaksSilence = deeper && snaps && !follows && lead.silentRunning;
     const level = snaps && !breaksSilence;
     const rated = (unit: OwnUnit) => !this.wouldCrush(unit, depthM);
-    const crushes = !follows && !selected.every(rated);
-    const stopsShort = follows && !selected.every(rated);
+    const down = follows && this.goesDownTo(lead, toneRingAt(lead, this.missionMarks, water));
+    const crushes = down || (!follows && !selected.every(rated));
+    const stopsShort = !down && follows && !selected.every(rated);
     // At the navy's own rates: a Drive Refit dives and climbs faster
     // (docs/systems-progression.md §2), and the server moves the hull at that.
     const rate =
@@ -13377,6 +13379,15 @@ export class EchoRenderer {
     const seconds = Math.abs(depthM - lead.depth) / rate;
     const { x, y } = water;
     return { x, y, depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
+  }
+
+  /**
+   * Whether a click in this ring takes the hull it waits for down past its rating. Following the
+   * floor would stop short of the place, and the order is to be at it (docs/ui-ux.md §10.5, #2600).
+   */
+  private goesDownTo(unit: OwnUnit, ring: MissionMarker | undefined): boolean {
+    const depthM = ring?.taker?.depthM;
+    return depthM !== undefined && this.wouldCrush(unit, depthM);
   }
 
   /**
@@ -15582,6 +15593,9 @@ export class EchoRenderer {
       const ring = toneRingAt(unit, this.missionMarks, click);
       if (ring !== undefined && unit.sounding !== undefined) return false;
       const { x, y } = ring ?? click;
+      if (this.goesDownTo(unit, ring) && this.terrain !== null) {
+        return this.floorStation(this.terrain, x, y) > unit.depth + DEPTH.ARRIVAL_EPSILON_M;
+      }
       return this.divesAlongTheFloor(unit, x, y);
     });
   }

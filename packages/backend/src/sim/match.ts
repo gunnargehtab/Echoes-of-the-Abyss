@@ -27,6 +27,7 @@ import {
   CRYSTAL,
   DEPTH,
   ECONOMY_ACCOUNTS,
+  FOLLOW_FLOOR,
   Faction,
   HarvestThrottle,
   type HarvestIdleReason,
@@ -169,6 +170,7 @@ import { MissionRuntime } from './missions/runtime.ts';
 import { fieldDefinition } from './missions/roster.ts';
 import type { MissionDefinition } from './missions/types.ts';
 import type { MissionLine, MissionResolution } from './missions/runtime.ts';
+import type { ToneLeg } from './missions/sounding.ts';
 import { countFauna, countFaunaOf, DRIFT_SLOT, faunaSystem } from './systems/fauna.ts';
 import {
   dormantSecondsFor,
@@ -803,7 +805,6 @@ export class Match {
     // the same road: a creature the beat has just put in the water cannot resolve
     // until the next pass, and docs/audio-direction.md §5 has the call come first.
     if (this.world.sounderCalls.delete(runtime.definition.playerSlot)) own.sounderCall = true;
-    runtime.tellSoundings(own);
     // And the plateau's own bells, which no contact will ever carry to it (#2464).
     const bells = runtime.takeBells();
     if (bells !== null) own.bells = bells;
@@ -1363,9 +1364,10 @@ export class Match {
       const own = eid === pace ? 0 : pace;
       const legs = this.toneLegs(slot, eid, x, y, queued, depthM, fixedDepth);
       if (legs === null) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
-      legs?.forEach((leg, i) => {
-        const floorM = this.world.terrain.floorAt(leg.x, leg.y);
-        this.orderMove(slot, eid, leg.x, leg.y, queued || i > 0, floorM, own);
+      legs?.forEach(({ x, y, dives }, i) => {
+        const floorM = this.world.terrain.floorAt(x, y);
+        const toM = dives ? floorM - FOLLOW_FLOOR.CLEARANCE_M : floorM;
+        this.orderMove(slot, eid, x, y, queued || i > 0, toM, own, dives);
       });
     }
   }
@@ -1384,7 +1386,7 @@ export class Match {
     queued: boolean,
     depthM: number | undefined,
     fixedDepth: boolean
-  ): { x: number; y: number }[] | null {
+  ): ToneLeg[] | null {
     if (this.missionRuntime === null || fixedDepth || !this.owns(slot, eid)) return null;
     if (depthM === undefined || !onTheGround(this.world.terrain.floorAt(x, y), depthM)) return null;
     const from = queued ? planEnd(this.world, eid) : { x: Position.x[eid]!, y: Position.y[eid]! };

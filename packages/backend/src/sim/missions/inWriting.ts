@@ -84,7 +84,12 @@ import {
   faunaStatsFor,
 } from '@echoes/shared';
 
-import type { MissionBeat, MissionDefinition } from './types.ts';
+import type {
+  MissionBeat,
+  MissionDefinition,
+  MissionObjective,
+  MissionPredicate,
+} from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -217,6 +222,47 @@ const PLAYER_TAGS = [
   'escort-3',
 ];
 
+/** §8 — what the letter counts: thirty seconds of any hull, and no building, at a name. */
+const ENTERED: MissionPredicate = {
+  kind: 'tolerance',
+  ticks: 30 * SIM.TICK_HZ,
+  tier: ResolutionTier.Classification,
+  hulls: true,
+};
+
+const ONE_OVER = 'One of ours over the layer is a plateau that still has people in it.';
+
+/** §8 — the two terminal rows by the hour, the latest first: the first that holds is read. */
+const BY_THE_HOUR: NonNullable<MissionObjective['states']> = [
+  {
+    when: { kind: 'endure', ticks: T(15) },
+    text: "The doorway's held again. Whoever's over the layer is over it.",
+    gloss:
+      'The doorway is held again and the tide turns at T+16:00: send on to the Foot any Harvester already past the garden, and keep the rest silent.',
+  },
+  {
+    when: { kind: 'endure', ticks: T(12, 30) },
+    text: "The throat's empty. Three minutes, we'd guess, and we're guessing.",
+    gloss:
+      'The doorway is empty until about T+15:00: send the Harvesters, silent, to the way up and then on to the Foot, 2 minutes in all.',
+    viaMarkerId: 'the-way-up',
+  },
+  {
+    when: { kind: 'endure', ticks: T(12) },
+    text: "That's the middle bed, and that's the doorway coming down to where it was.",
+    gloss:
+      "Keep the Harvesters silent in the last bed's ring until this line says to go: what held the doorway to the Foot is coming down.",
+    viaMarkerId: 'the-last-bed',
+  },
+  {
+    when: { kind: 'endure', ticks: T(9) },
+    text: "The west bed's gone. Everything under it is at its own figure.",
+    gloss:
+      "Keep the Harvesters silent in the last bed's ring until this line says the doorway to the Foot is empty: the middle bed goes next.",
+    viaMarkerId: 'the-last-bed',
+  },
+];
+
 export const SEEDING_IN_WRITING: MissionDefinition = {
   ...SEEDING_IN_WRITING_HEADER,
   doc: 'docs/mission-in-writing.md',
@@ -277,9 +323,10 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
   ],
 
   /**
-   * One marker, named by both terminal rows and revealed with them at 00:00.
-   * Nothing points at a bed, at the dome or at the line: the player is shown
-   * where home is, and finds the rest by listening.
+   * Home, and the two places on the way to it (§8, #2604): where a silent hull
+   * is heard by nobody and no gun reaches it, and where the crossing is done.
+   * Each is rung while the rows send a tender there. Nothing points at the
+   * dome, the line or a gun: those the player finds by listening.
    */
   markers: [
     {
@@ -289,6 +336,22 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       x: 2000,
       y: 250,
       radiusM: 250,
+    },
+    {
+      id: 'the-last-bed',
+      label: 'Under the east bed, on its north side. Furthest from everything there is down here.',
+      name: 'The last bed',
+      x: 2620,
+      y: 1870,
+      radiusM: 70,
+    },
+    {
+      id: 'the-way-up',
+      label: "Past the dome's ears, and off the wall. The wall has what it's always had.",
+      name: 'The way up',
+      x: 2420,
+      y: 740,
+      radiusM: 90,
     },
   ],
 
@@ -316,6 +379,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
          */
         {
           tag: 'tender-1',
+          callsign: 'Sower',
           kind: UnitKind.Harvester,
           x: 1400,
           y: 2100,
@@ -326,16 +390,18 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
         },
         {
           tag: 'tender-2',
+          callsign: 'Tender Two',
           kind: UnitKind.Harvester,
-          x: 2000,
-          y: 2300,
+          x: 2300,
+          y: 2160,
           depthM: SEAT_DEPTH_M,
           role: 'tender',
           souls: 7,
-          note: 'Under the middle bed, the one the dome has at Track by its own hum',
+          note: 'Under the middle bed, at its east edge. South of it, at 2000, 2300, the line on the sill had its name from the first second (§4, §11, #2604)',
         },
         {
           tag: 'tender-3',
+          callsign: 'Tender Three',
           kind: UnitKind.Harvester,
           x: 2700,
           y: 2150,
@@ -358,8 +424,8 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
         {
           tag: 'watch-1',
           kind: UnitKind.LightScout,
-          x: 1850,
-          y: 2300,
+          x: 1740,
+          y: 2200,
           depthM: SEAT_DEPTH_M,
           role: 'watch',
           pressureRating: 3,
@@ -369,8 +435,8 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
         {
           tag: 'watch-2',
           kind: UnitKind.LightScout,
-          x: 2150,
-          y: 2300,
+          x: 2260,
+          y: 2200,
           depthM: SEAT_DEPTH_M,
           role: 'watch',
           pressureRating: 3,
@@ -392,8 +458,8 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
         {
           tag: 'escort-1',
           kind: UnitKind.Corvette,
-          x: 2600,
-          y: 2000,
+          x: 2650,
+          y: 2020,
           depthM: SEAT_DEPTH_M,
           role: 'escort',
           souls: 4,
@@ -403,17 +469,17 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
           tag: 'escort-2',
           kind: UnitKind.Corvette,
           x: 2650,
-          y: 2100,
+          y: 2110,
           depthM: SEAT_DEPTH_M,
           role: 'escort',
           souls: 4,
-          note: '',
+          note: 'East of the bed, as the other two are: north of it is the way out, and a hull that squeezes past a parked one is sent round the bed by the south (#2604)',
         },
         {
           tag: 'escort-3',
           kind: UnitKind.Corvette,
-          x: 2600,
-          y: 2250,
+          x: 2730,
+          y: 2065,
           depthM: SEAT_DEPTH_M,
           role: 'escort',
           souls: 4,
@@ -498,7 +564,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
           y: 1000,
           depthM: DUCT_DEPTH_M,
           armed: true,
-          note: 'The other half of the door. From 12:00 to 15:00 it stands on the riser’s own line at 2000, 2000 and is clear of it by depth alone',
+          note: 'The other half of the door. From 12:00 to 15:00 it stands at 1900, 2000, out of reach of the last bed, and 100 m off the riser’s line',
         },
         /**
          * §6 — the line: eight Choristers, seated silent in the sill, walking
@@ -575,7 +641,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     { ability: 'noisemakers', reason: 'struck' },
     {
       ability: 'construction',
-      reason: 'nothing is built under a dome — a site broadcasts at seventy for its whole build',
+      reason: 'nothing is built where a dome would hear it',
     },
   ],
 
@@ -592,7 +658,19 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     {
       id: 'the-people',
       text: "Sixteen are under the beds, aboard three hulls. We'd like all three over the layer, and we're saying it the way we said six at Kell: so nobody down there has to say it first.",
-      gloss: 'Bring all 3 Harvesters, which carry the 16, to the Foot, above the layer.',
+      gloss:
+        "Bring the Harvesters, silent, into the last bed's ring and wait there until this line says the doorway to the Foot is empty.",
+      // §8 — where to wait, and when to go, by the hour (#2604). It said
+      // *bring all 3 to the Foot* for sixteen minutes, and obeyed at 00:00 or on
+      // the watch's word at 12:30 it lost them.
+      states: BY_THE_HOUR,
+      statesWhileOpen: true,
+      viaMarkerId: 'the-last-bed',
+      requiresAlive: {
+        minimums: [{ role: 'tender', count: 3 }],
+        text: "One of the three's gone. We'd said sixteen.",
+        gloss: 'A Harvester is lost, so not all 3 can reach the Foot.',
+      },
       initial: ObjectiveStatus.Pending,
       // Terminal and deliberately not a keystone: §8's ladder is a count of
       // how many terminal rows were met, and a run that brought one tender up
@@ -601,15 +679,38 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       markerId: 'the-foot',
       predicate: { kind: 'extract', role: 'tender', region: 'the-foot', count: 3 },
       reading: {
-        met: 'Three over the layer. Sixteen, by household.',
+        met: "That's every household that went down.",
         unmet:
           'Fewer than three over the layer. The rest are in the cohort’s water, and the Directorate has never yet rounded anybody up.',
       },
     },
     {
       id: 'the-crossing',
-      text: 'One of ours over the layer is a plateau that still has people in it.',
+      text: ONE_OVER,
       gloss: 'Get at least 1 Harvester to the Foot.',
+      // The row above has failed once a tender is lost, and says no more. This
+      // one then says the same to whoever is left.
+      states: [
+        {
+          when: { kind: 'survive', role: 'tender', count: 3 },
+          text: ONE_OVER,
+          gloss: 'Get at least 1 Harvester to the Foot.',
+        },
+        ...BY_THE_HOUR,
+        {
+          when: { kind: 'survive', role: 'tender', count: 1 },
+          text: ONE_OVER,
+          gloss:
+            "Get at least 1 Harvester to the Foot, waiting silent in the last bed's ring until the doorway is empty.",
+          viaMarkerId: 'the-last-bed',
+        },
+      ],
+      statesWhileOpen: true,
+      requiresAlive: {
+        minimums: [{ role: 'tender', count: 1 }],
+        text: "There's nobody left down there to bring up.",
+        gloss: 'All 3 Harvesters are lost, and the 16 people aboard them.',
+      },
       initial: ObjectiveStatus.Pending,
       // The middle rung, in *Thin Water*'s and *Sorrowgate*'s arrangement: the
       // ladder reads how many terminal rows were met, so a three-row Results
@@ -623,18 +724,15 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       id: 'the-letter',
       text: "What they hear of us they'll enter, and this time they came to enter it in person.",
       gloss:
-        'How long your hulls have been classified; keep it under 30 s, and a hull under a bed cannot be heard.',
+        'How long any hull of yours has been classified: keep it under 30 s, silent on the north side of a standing bed until you go.',
       initial: ObjectiveStatus.Pending,
       // Non-terminal, and the one row in this union where meeting a predicate
-      // is not good news: thirty seconds cumulative of the force at
-      // Classification or better in anybody else's ears — the dome's own 80,
+      // is not good news: thirty seconds cumulative of any of the eight hulls
+      // at Classification or better in anybody else's ears — the dome's own 80,
       // the line's 95, the doorway's 95, all of which are resolved for
-      // scripted parties and their structures.
-      predicate: {
-        kind: 'tolerance',
-        ticks: 30 * SIM.TICK_HZ,
-        tier: ResolutionTier.Classification,
-      },
+      // scripted parties and their structures. Hulls and not the beds, which
+      // the dome holds all day (#2604).
+      predicate: ENTERED,
       reading: {
         met: 'They had us at a name for half a minute. The letter has a hull in it now.',
         unmet:
@@ -655,7 +753,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       reading: {
         met: 'Three struck guns are still three, and still struck. We’d like that heard as what it cost and not as what it saved.',
         unmet:
-          'We lost a hull with a gun on it to a sweep it never fired at, under a bed at seventeen hundred and ninety metres, and Juno was there, and she didn’t strike first.',
+          "We lost a hull with a gun on it that it never fired, and Juno was there, and she didn't strike first.",
       },
     },
   ],
@@ -854,10 +952,21 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       atTick: T(12),
       kind: 'move',
       tag: 'throat-east',
-      x: 2000,
+      // 100 m short of the middle bed's own x, so that the last bed is out of
+      // its reach and dies by the clock (§6, #2604): a structure is a live enemy.
+      x: 1900,
       y: 2000,
       depthM: DEAD_WATER_DEPTH_M,
-      note: 'Under the middle bed’s. Between them that is every metre of the furrows west of x ≈ 2,557 — and the door is open behind them',
+      note: 'Under the middle bed’s. Between them that is every metre of the furrows west of x ≈ 2,457 — and the door is open behind them',
+    },
+    // The warning, twenty seconds before either gun is on station (#2604). The
+    // next line came ten seconds after they were.
+    {
+      atTick: T(12),
+      kind: 'say',
+      speaker: 'The watch',
+      text: "That's the middle bed. And that's the doorway, coming down to where it was, both of them, loud. We'd not be under it.",
+      note: 'The bed that went and what is coming, on the tick both can be heard',
     },
 
     // 12:30 — the watch reads the door, and marks the guess as a guess.
@@ -865,7 +974,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       atTick: T(12, 30),
       kind: 'say',
       speaker: 'The watch',
-      text: "The throat's empty. They went down loud and they went down into the garden, so they're not at the door and they are here. Three minutes, we'd guess, and we're guessing. Down the middle, not the walls — the walls have what they've always had.",
+      text: "The throat's empty. They went down loud and they went down into the garden, so they're not at the door and they are here. Three minutes, we'd guess, and we're guessing. Up past the last bed and off the wall — the walls have what they've always had.",
       note: 'The one piece of tactical advice in the mission, and it is hedged in the sentence that gives it',
     },
 
@@ -876,7 +985,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     // 14:30 — the riser. SIG 100 up the cleft's centre, ignoring every hull the
     // plateaus own — transit grinds hulls of 95 m and up, and the largest thing
     // here is an 80 m corvette — and clearing both Submersibles: `throat-east`
-    // stands on its line until 15:00 and is 260 m above it as it passes.
+    // stands 100 m off its line until 15:00 and 260 m under it as it passes.
     //
     // Spawned at the garden's depth rather than the sill floor's because a
     // driven creature climbs at 12 m/s from wherever it was placed: one placed
@@ -940,6 +1049,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     {
       atTick: T(16),
       kind: 'say',
+      atClose: true,
       speaker: 'Tidespeaker Ysolde Marr',
       text: "We keep nothing, and keeping nothing has been the whole of our protection for two hundred years. Theirs has been on Sefa's shelf for nine of them. Tonight I'd like there to be one sentence of ours somebody could read out in nine years.",
       note: 'A woman who spent thirty years on the plateau’s one protection wanting, for one sentence, the other side’s',
@@ -947,6 +1057,7 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
     {
       atTick: T(16),
       kind: 'say',
+      atClose: true,
       speaker: 'Bloomwright Sefa Anholt, on the lane',
       text: "I'll ask tonight, and I'm not waiting for every garden.",
       note: 'The register at its limit for the second time: a future imposition flagged in advance, and mission 6’s whole premise',
@@ -971,8 +1082,8 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
       speaker: 'The Band-Speaker',
       voice: 'cohorts',
       text: 'Entered: a hull, and a count.',
-      note: 'Fires on the tick *the-letter* is met — thirty cumulative seconds at Classification, off the force’s own exposure',
-      when: { kind: 'tolerance', ticks: 30 * SIM.TICK_HZ, tier: ResolutionTier.Classification },
+      note: 'Fires on the tick *the-letter* is met — thirty cumulative seconds at Classification, off the exposure of its hulls',
+      when: ENTERED,
     },
     {
       kind: 'say',
@@ -995,10 +1106,27 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
    */
   epilogue: {
     [MissionOutcome.Complete]:
-      "Sixteen over the layer and the furrow's theirs. We'd like you to hear the order of those two things. The garden's got a cohort standing in it tonight and nobody fired on a berth and nobody fired at all, and by the next tide the letter will say that a seeding was attended and found empty, which is the truest thing anyone's written about us since 205.",
+      "Sixteen over the layer and the furrow's theirs. We'd like you to hear the order of those two things. The garden's got a cohort standing in it tonight, and not one of ours fired on a berth and not one of ours fired at all, and by the next tide the letter will say that a seeding was attended and its households had gone, which is the truest thing anyone's written about us since 205.",
     [MissionOutcome.Partial]:
       "Some of them. The rest are under a dome, with a cohort that says it's counting and means it. We agreed a number at the top of the cleft and it fell to somebody at the bottom, again, and we're sorry it was you, again.",
     [MissionOutcome.Lost]:
       "Nobody came up. The furrow's attended. That's their word and we're using it because we haven't got one.",
+  },
+  /** §8 — the count is hulls, and the reading is people. */
+  headcount: {
+    role: 'tender',
+    region: 'the-foot',
+    oneHull: 'tender over the layer, and',
+    manyHulls: 'tenders over the layer, and',
+    people: 'people aboard, by household.',
+  },
+  /** §8 — read a minute after nobody else can come, where not all of them have (#2604). */
+  overCall: {
+    graceTicks: T(1),
+    notWhile: { role: 'tender', outside: 'the-foot' },
+    speaker: 'The watch',
+    line: "There's nobody else to bring up. We'll give it a minute, and then we'll take the count over.",
+    text: "There's nobody else to bring up. We'll take the count.",
+    gloss: 'No Harvester is left below: the count is read when this clock ends.',
   },
 };

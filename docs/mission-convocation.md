@@ -490,7 +490,7 @@ players lose one circuit.
 go unsaid once it is sunk. Once the plateau has fired, nobody calls three standing off on the lane,
 and nobody reads out that nothing will be fired upon. Teel does not count eleven minutes of two
 Corvettes that are gone. The bell is not offered once it has rung or the walk has closed, and nobody
-is asked to carry a count that has been read.
+is asked to carry a count that has been read, or that no Light Scout is left to carry.
 
 The assertion's transits are authored, not patrol AI, for the standing reason
 ([mission-sorrowgate.md](mission-sorrowgate.md) §9): a mission's beats happen at the time the

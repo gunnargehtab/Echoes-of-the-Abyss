@@ -40,6 +40,7 @@ import {
   SIM,
   SelfEventKind,
   detectionRatio,
+  requiredPressureRating,
   thermoclineFactor,
   speakerOf,
   statsFor,
@@ -93,7 +94,13 @@ import {
 import { pressesAtItsPlace } from '../systems/movement.ts';
 import { orderedTo } from '../systems/separation.ts';
 import { postureStopsWork } from '../systems/work.ts';
-import { accrueSounding, soundingAnswers, soundingHolds, toneApproach } from './sounding.ts';
+import {
+  accrueSounding,
+  soundingAnswers,
+  soundingHolds,
+  toneApproach,
+  type ToneLeg,
+} from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
 import {
   carriersOf,
@@ -122,6 +129,7 @@ import { spare } from '../systems/spared.ts';
 import { rebuildPropagation } from '../systems/hazards.ts';
 import type {
   MissionBeatEffect,
+  MissionBeat,
   MissionConditionalBeat,
   MissionDefinition,
   MissionEmitter,
@@ -481,6 +489,8 @@ export class MissionRuntime {
    * `isStanding` deliberately does not grow this predicate.
    */
   private readonly exposedByTier: number[] = [];
+  /** The same over the player's hulls alone (`tolerance`, `hulls`). */
+  private readonly hullsByTier: number[] = [];
   /** Live carrier eids of the loaded lifts, rebuilt each tick — see `LoadedIds`. */
   private readonly loadedIds = new Set<number>();
   /** The same, keyed by lift id, for predicates that name their load. */
@@ -866,7 +876,7 @@ export class MissionRuntime {
     x: number,
     y: number,
     from: { x: number; y: number }
-  ): { x: number; y: number }[] | null {
+  ): ToneLeg[] | null {
     const world = this.lastWorld;
     if (world === null || slot !== this.definition.playerSlot) return null;
     const asked = this.definition.objectives.some(
@@ -887,7 +897,11 @@ export class MissionRuntime {
     const here = from.x === Position.x[eid] && from.y === Position.y[eid];
     const holds =
       here && soundingHolds(place, Heading.rad[eid] ?? 0, from.x, from.y, Position.depth[eid] ?? 0);
-    return toneApproach(place, { ...from, holds });
+    // Following the floor takes no hull past its rating, and where the place is past it that is
+    // what the order is: to be down with it, at what the ground there costs (#2600).
+    const rating = Pressure.rating[eid]! + Pressure.bonus[eid]!;
+    const dives = place.depthM !== undefined && requiredPressureRating(place.depthM) > rating;
+    return toneApproach(place, { ...from, holds }).map((leg) => ({ ...leg, dives }));
   }
 
   /** The tender tag behind this entity, or null when it is not a tender. */
@@ -933,13 +947,14 @@ export class MissionRuntime {
     this.pairedIds = pairedNodesOf(world, this.definition.playerSlot);
     this.applyLifts(world);
     this.applySoundings(world);
+    this.tellSoundings(own);
     this.applyAbility(world);
     this.applyGrants(world);
     this.applyWalk(world, own);
     this.applyHolds(world);
     this.applyEmitters(world);
     this.applyAttendance(world, heardTier);
-    this.applyTolerance(own);
+    this.applyTolerance(world, own);
     this.applySweep(world, sink);
     this.applyMovementHolds(world, own);
     this.applySilenceLedger(world, own);
@@ -1051,16 +1066,30 @@ export class MissionRuntime {
     const beats = this.definition.beats;
     while (this.cursor < beats.length && beats[this.cursor]!.atTick <= world.tick) {
       const beat = beats[this.cursor]!;
-      // One the day has made untrue is dropped as its tick comes (types.ts, `MissionBeat`).
-      const moot =
-        (beat.unlessMet !== undefined && this.isMetForNow(beat.unlessMet)) ||
-        (beat.unlessSpent === true && this.abilityFiredAtTick >= 0) ||
-        (beat.unlessFired === true && this.fired) ||
-        (beat.whileAfloat !== undefined &&
-          [beat.whileAfloat].flat().every((tag) => this.eidOf(world, tag) === 0));
-      if (!moot) this.fire(world, sink, beat);
+      if (!this.isMoot(world, beat)) this.fire(world, sink, beat);
       this.cursor++;
     }
+  }
+
+  /** One the day has made untrue, which is dropped as its tick comes (types.ts, `MissionBeat`). */
+  private isMoot(world: SimWorld, beat: MissionBeat): boolean {
+    return (
+      (beat.unlessMet !== undefined && this.isMetForNow(beat.unlessMet)) ||
+      (beat.unlessSpent === true && this.abilityFiredAtTick >= 0) ||
+      (beat.unlessFired === true && this.fired) ||
+      (beat.whileAfloat !== undefined &&
+        [beat.whileAfloat].flat().every((tag) => this.eidOf(world, tag) === 0))
+    );
+  }
+
+  /** The close before its own tick, with the words that are its own said first (`atClose`). */
+  private readEarly(world: SimWorld, own: OwnForce): void {
+    if (this.resolution !== null) return;
+    for (const beat of this.definition.beats.slice(this.cursor)) {
+      if (beat.kind !== 'say' || beat.atClose !== true || this.isMoot(world, beat)) continue;
+      this.speak(world, beat.speaker, beat.text, beat.voice, beat.speakerId);
+    }
+    this.resolve(own);
   }
 
   /**
@@ -1144,7 +1173,7 @@ export class MissionRuntime {
       startedTick,
       (lift) => this.loadedFor(lift),
       this.attendedTags.size,
-      (tier) => exposedAtLeast(this.exposedByTier, tier),
+      (tier, hulls) => exposedAtLeast(hulls ? this.hullsByTier : this.exposedByTier, tier),
       this.soundedIds.size,
       this.turnedRows.size,
       this.pairedIds
@@ -1915,9 +1944,9 @@ export class MissionRuntime {
    *
    * Here and not with the rest of the hull's fields, which are collected before the mission
    * runs. A hold that broke would be told as standing for one pass more, and the tone would
-   * go on past the break.
+   * go on past the break. And before the rows are derived, which ask it of a hull (`working`).
    */
-  tellSoundings(own: EchoSnapshot): void {
+  private tellSoundings(own: EchoSnapshot): void {
     if (this.toneOf.size > 0) {
       for (const unit of own.units) {
         const held = this.toneOf.get(unit.id);
@@ -2613,14 +2642,19 @@ export class MissionRuntime {
    * Both halves derive from the same `SIM` constants the cadence does, so
    * `ECHO_HZ` can move without the threshold drifting.
    */
-  private applyTolerance(own: EchoSnapshot): void {
-    const tier = own.exposure.tier;
-    // Silent is not a tier anybody is holding, and bucketing it would make
-    // `exposedAtLeast(Silent)` read "the whole mission" rather than "every tick
-    // somebody could hear you" — a number no predicate should be able to ask
-    // for by accident.
-    if (tier <= ResolutionTier.Silent) return;
-    this.exposedByTier[tier] = (this.exposedByTier[tier] ?? 0) + ECHO_TICK_INTERVAL;
+  private applyTolerance(world: SimWorld, own: EchoSnapshot): void {
+    const hulls = world.hullsHeldAt.get(this.definition.playerSlot) ?? ResolutionTier.Silent;
+    for (const [tally, tier] of [
+      [this.exposedByTier, own.exposure.tier],
+      [this.hullsByTier, hulls],
+    ] as const) {
+      // Silent is not a tier anybody is holding, and bucketing it would make
+      // `exposedAtLeast(Silent)` read "the whole mission" rather than "every tick
+      // somebody could hear you" — a number no predicate should be able to ask
+      // for by accident.
+      if (tier <= ResolutionTier.Silent) continue;
+      tally[tier] = (tally[tier] ?? 0) + ECHO_TICK_INTERVAL;
+    }
   }
 
   /**
@@ -2806,7 +2840,7 @@ export class MissionRuntime {
       // Nor is one that waits for another (types.ts, `after`): there is no count to read yet. It
       // can be lost meanwhile, and is, as soon as nobody is left for it.
       if (objective.after !== undefined && !this.isMetForNow(objective.after)) {
-        if (this.cannotBeMet(world, objective)) {
+        if (this.cannotBeMet(world, own, objective)) {
           this.statuses.set(objective.id, ObjectiveStatus.Failed);
         }
         continue;
@@ -2825,7 +2859,7 @@ export class MissionRuntime {
       }
       const met = this.meets(objective.predicate, own, this.startedAt.get(objective.id) ?? 0);
       if (met) this.statuses.set(objective.id, ObjectiveStatus.Met);
-      else if (this.cannotBeMet(world, objective))
+      else if (this.cannotBeMet(world, own, objective))
         this.statuses.set(objective.id, ObjectiveStatus.Failed);
       else if (standing) this.statuses.set(objective.id, ObjectiveStatus.Pending);
     }
@@ -2841,7 +2875,7 @@ export class MissionRuntime {
     }
     const met = this.terminalMet();
     if (this.definition.lastCall !== undefined) this.applyLastCall(world, own, met);
-    else if (met) this.resolve(own);
+    else if (met) this.readEarly(world, own);
   }
 
   /** Whether every row the result counts is met, in a mission that has one. */
@@ -2868,13 +2902,13 @@ export class MissionRuntime {
     if (this.struckTags.size > 0) {
       if (this.calling === null) return;
       this.calling.words = call.settled;
-      if (world.tick >= this.calling.readsAtTick) this.resolve(own);
+      if (world.tick >= this.calling.readsAtTick) this.readEarly(world, own);
       return;
     }
     const ids = this.idsFor(call.role);
     const out = own.units.filter((unit) => ids.has(unit.id) && !standsIn(region, unit, own.sentTo));
     if (met && out.length === 0) {
-      this.resolve(own);
+      this.readEarly(world, own);
       return;
     }
     const escorts = [...this.idsFor('escort')];
@@ -2893,7 +2927,10 @@ export class MissionRuntime {
     this.giveMinute(world, own, call, met && escorts.length > 0 ? call.fetch : call.settled);
   }
 
-  /** The minute before an early reading: said once as it begins, and read as it ends. */
+  /**
+   * The minute before an early reading: said once as it begins, and read as it ends. None is given
+   * where the day's own end comes first: its clock would stop past the end of the day.
+   */
   private giveMinute(
     world: SimWorld,
     own: OwnForce,
@@ -2901,15 +2938,29 @@ export class MissionRuntime {
     words: MissionLastCallWords
   ): void {
     if (this.calling?.words !== words) {
-      this.calling = { words, readsAtTick: world.tick + graceTicks };
+      const readsAtTick = world.tick + graceTicks;
+      const close = this.definition.beats.find(({ kind }) => kind === 'resolve');
+      if (this.calling === null && close !== undefined && readsAtTick > close.atTick) return;
+      this.calling = { words, readsAtTick };
       // Once each: an escort that sets out and turns back does not have it said again.
       if (!this.called.has(words.line)) this.speak(world, speaker, words.line);
       this.called.add(words.line);
-    } else if (world.tick >= this.calling.readsAtTick) this.resolve(own);
+    } else if (world.tick >= this.calling.readsAtTick) this.readEarly(world, own);
   }
 
-  /** Whether a row has lost a hull it cannot do without (types.ts, `requiresAlive`). */
-  private cannotBeMet(world: SimWorld, { requiresAlive }: MissionObjective): boolean {
+  /**
+   * Whether a row has lost a hull it cannot do without (types.ts, `requiresAlive`), or has one too
+   * worn to do it (`wornOut`).
+   */
+  private cannotBeMet(
+    world: SimWorld,
+    own: OwnForce,
+    { requiresAlive, wornOut }: MissionObjective
+  ): boolean {
+    if (wornOut !== undefined) {
+      const { callsign, underHp } = wornOut;
+      if (this.meets({ kind: 'worn', callsign, underHp }, own, 0)) return true;
+    }
     return (
       requiresAlive !== undefined &&
       (requiresAlive.minimums.some(({ role, count }) => this.idsFor(role).size < count) ||
@@ -2932,7 +2983,18 @@ export class MissionRuntime {
     const standing = this.definition.objectives.some(
       (o) => o.terminal === true && !open.includes(o) && isStanding(o.predicate)
     );
-    if (open.length > 0 && !standing && open.every((o) => this.cannotBeMet(world, o))) {
+    const out = call.notWhile;
+    const home = this.definition.regions.find((region) => region.id === out?.outside);
+    const coming =
+      out !== undefined &&
+      home !== undefined &&
+      own.units.some((u) => this.idsFor(out.role).has(u.id) && !standsIn(home, u, own.sentTo));
+    if (
+      open.length > 0 &&
+      !standing &&
+      !coming &&
+      open.every((o) => this.cannotBeMet(world, own, o))
+    ) {
       this.giveMinute(world, own, call, call);
     }
   }
@@ -3085,6 +3147,7 @@ export class MissionRuntime {
       loadStands: this.loadStands,
       attended: this.attendedTags.size,
       exposedByTier: this.exposedByTier,
+      hullsByTier: this.hullsByTier,
       sounded: this.soundedIds.size,
       tonePlaces: this.tonePlaces,
       soundsAtTick: this.soundsAtTick,
@@ -3113,7 +3176,8 @@ export class MissionRuntime {
       };
       if (state.walk.live.length === 0) state.walk.live = [first];
     }
-    if (!this.closing) state.holding = this.holding;
+    if (this.closing) state.read = true;
+    else state.holding = this.holding;
     const ability = this.abilityView();
     if (ability !== undefined) state.ability = ability;
     return state;

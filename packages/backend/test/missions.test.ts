@@ -41,6 +41,7 @@ import {
   ResolutionTier,
   SIM,
   missionHeaderById,
+  worldRegionForMission,
   requiredPressureRating,
   statsFor,
   structureStatsFor,
@@ -422,6 +423,36 @@ describe('the parties a mission seats', () => {
 });
 
 describe('a mission is seated in water the map actually has', () => {
+  it('opens each launch on the player’s own force, and not on another mission’s (#2605)', () => {
+    // docs/world-map.md §7.6. A launch's travel ends on the map's spawn, and four missions play on
+    // a map whose spawn is another's: none of the player's hulls was in the first frame. A mission
+    // that is not placed in the world has no travel, and opens on the force itself.
+    for (const mission of MISSIONS) {
+      const { musterAt } = missionHeaderById(mission.id)!;
+      if (worldRegionForMission(mission.id) === undefined) {
+        assert.equal(musterAt, undefined, `${mission.id} has no travel to end anywhere`);
+        continue;
+      }
+      const map = missionMapById(mission.mapId)!;
+      const hulls = mission.parties
+        .filter((party) => party.slot === mission.playerSlot)
+        .flatMap((party) => party.units);
+      const middle = {
+        x: hulls.reduce((sum, { x }) => sum + x, 0) / hulls.length,
+        y: hulls.reduce((sum, { y }) => sum + y, 0) / hulls.length,
+      };
+      const offM = (at: { x: number; y: number }) => Math.hypot(at.x - middle.x, at.y - middle.y);
+      const spawn = map.spawns[0]!;
+      assert.ok(
+        offM(musterAt ?? spawn) <= 500,
+        `${mission.id} opens ${offM(musterAt ?? spawn)} m off`
+      );
+      if (musterAt !== undefined) {
+        assert.ok(offM(spawn) > 500, `${mission.id} says where its spawn already does`);
+      }
+    }
+  });
+
   it('places every authored hull and structure inside its own map', () => {
     for (const mission of MISSIONS) {
       const map = missionMapById(mission.mapId)!;
@@ -960,6 +991,7 @@ describe('the objectives', () => {
           ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
           ...holdReadings(mission, objective).map((reading) => reading.gloss),
           objective.requiresAlive?.gloss,
+          objective.wornOut?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);
@@ -1569,6 +1601,11 @@ describe('the objectives', () => {
           .map((unit) => unit.role)
           .filter((role): role is string => role !== undefined)
       );
+      const callsigns = new Set(
+        mission.parties
+          .filter((party) => party.slot === mission.playerSlot)
+          .flatMap((party) => party.units.map(({ callsign }) => callsign))
+      );
       const constructionLocked = mission.locks.some((lock) => lock.ability === 'construction');
       const check = (predicate: MissionPredicate, where: string) => {
         if (predicate.kind === 'build') {
@@ -1593,6 +1630,11 @@ describe('the objectives', () => {
             `${mission.id}: ${where} names region "${predicate.region}"`
           );
         }
+        // By the name on a card of the player's own, or the reading never comes (#2600).
+        if (predicate.kind === 'working' || predicate.kind === 'worn') {
+          const { callsign } = predicate;
+          assert.ok(callsigns.has(callsign), `${mission.id}: ${where} names "${callsign}"`);
+        }
         // A `quiet` with no role binds every hull the player has (types.ts).
         const role = 'role' in predicate ? predicate.role : undefined;
         if (role !== undefined) {
@@ -1608,6 +1650,26 @@ describe('the objectives', () => {
           );
           check(state.when, `a reading of "${objective.id}"`);
         }
+        if (objective.wornOut !== undefined) {
+          check({ kind: 'worn', ...objective.wornOut }, `"${objective.id}", worn out,`);
+        }
+        // The first that holds is read, so one behind another for the same thing, from as early a
+        // tick, is never read at all (types.ts, `states`).
+        const states = objective.states ?? [];
+        states.forEach((state, i) => {
+          const shadow = states
+            .slice(0, i)
+            .find(
+              (earlier) =>
+                JSON.stringify(earlier.when) === JSON.stringify(state.when) &&
+                (earlier.fromTick ?? 0) <= (state.fromTick ?? 0)
+            );
+          assert.equal(
+            shadow,
+            undefined,
+            `${mission.id}: "${objective.id}" can never read "${state.text}"`
+          );
+        });
       }
       for (const beat of mission.conditionalBeats ?? []) check(beat.when, 'a conditional beat');
       // The works rules are a mission's own, and both halves are numbers a
@@ -1839,6 +1901,24 @@ describe('the objectives', () => {
     assert.ok(dropped > 0, 'the control: Tolerance authors one');
   });
 
+  it('says the close’s own words on the close’s own tick, and nothing else early (#2604)', () => {
+    // `atClose` is said as a day is read before its end. On a beat of any other tick it would be a
+    // line said out of its time, and on a mission that is never read early it would say nothing.
+    let close = 0;
+    for (const mission of MISSIONS) {
+      const end = mission.beats.find(({ kind }) => kind === 'resolve')?.atTick;
+      for (const beat of mission.beats.filter(({ atClose }) => atClose === true)) {
+        close++;
+        const where = `${mission.id}: a beat at tick ${beat.atTick}`;
+        assert.equal(beat.kind, 'say', `${where} is no line`);
+        assert.equal(beat.atTick, end, `${where} is not said at the close`);
+        const early = mission.runsItsLength !== true || mission.overCall !== undefined;
+        assert.ok(early, `${where} waits for an early reading the mission never has`);
+      }
+    }
+    assert.ok(close > 0, 'the control: some mission has words for its close');
+  });
+
   it('drops a beat for a hull it seats and an act it grants, and never the close (#2596)', () => {
     // The same two mistakes for the other two gates: a tag nobody seats drops its beat on every
     // run, and so does an act nobody can spend keep its own.
@@ -1851,11 +1931,9 @@ describe('the objectives', () => {
         dropped++;
         assert.notEqual(beat.kind, 'resolve', `${where} is a close that can be dropped`);
         if (whileAfloat !== undefined) {
-          const scripted = mission.parties
-            .filter(({ slot }) => slot !== mission.playerSlot)
-            .flatMap(({ units }) => units.map(({ tag }) => tag));
+          const seated = mission.parties.flatMap(({ units }) => units.map(({ tag }) => tag));
           for (const tag of [whileAfloat].flat()) {
-            assert.ok(scripted.includes(tag), `${where}: "${tag}"`);
+            assert.ok(seated.includes(tag), `${where}: "${tag}"`);
           }
         }
         if (unlessSpent) assert.ok(mission.commanderAbility !== undefined, where);
@@ -2450,6 +2528,7 @@ describe('the words a player reads', () => {
           ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
           ...holdReadings(mission, objective).map((reading) => reading.gloss),
           objective.requiresAlive?.gloss,
+          objective.wornOut?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);

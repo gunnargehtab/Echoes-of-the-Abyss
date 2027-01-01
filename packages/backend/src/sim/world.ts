@@ -26,6 +26,7 @@ import {
   refittedPressureRating,
   torpedoMagazineFor,
   type AmbientBand,
+  type ResolutionTier,
   type DrawReport,
   type FaunaSpecies,
   type Stockpile,
@@ -482,6 +483,12 @@ export interface SimWorld extends IWorld {
    * the tag is not.
    */
   truces: Set<number>;
+  /**
+   * The best tier anybody else holds on a hull of each slot, as of the last Echo pass: what
+   * `ExposureReport.tier` says with the buildings left out. Read by a mission's tally of who was
+   * heard (docs/mission-in-writing.md §8, #2604).
+   */
+  hullsHeldAt: Map<number, ResolutionTier>;
   /** One search's worth of scratch, sized to the terrain grid once. */
   pathfinder: Pathfinder;
   /** The way round buildings for a hull one holds (sim/detour.ts). Scratch, like the pathfinder. */
@@ -691,6 +698,7 @@ export function createSimWorld(
   world.paths = new Map();
   world.movedEnds = new Map();
   world.truces = new Set();
+  world.hullsHeldAt = new Map();
   world.pathfinder = new Pathfinder(terrain.cols, terrain.rows);
   world.detour = new Detour();
   world.selfEvents = [];
