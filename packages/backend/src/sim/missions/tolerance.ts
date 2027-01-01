@@ -8,7 +8,8 @@
  * Four things make this mission the shape it is, and all four are data:
  *
  * - **One casting.** A single lift, poured at the yard over ninety held
- *   seconds, and the only load the mission authors (§6).
+ *   seconds, and the only load the mission authors (§6). Its barge has a name,
+ *   so the panel can say how the pour stands (#2576).
  * - **Two apertures, exclusive by authorship.** Each delivery fires a
  *   conditional that fails the other objective, speaks the Chair's line, and
  *   retires its mirror (`cancels`) — the choice is a rule, not a hope (§6).
@@ -44,6 +45,8 @@ const HOLDING = 2;
 /** §9 — the pour: ninety seconds of held presence at the pour's own loudness. */
 const POUR_TICKS = 90 * SIM.TICK_HZ;
 const POUR_SIG = 70;
+/** §3 — the one hull every order here is about, on its card and on the pour's row. */
+const CASTING = 'Casting Barge';
 
 export const LEDGER_TOLERANCE: MissionDefinition = {
   ...LEDGER_TOLERANCE_HEADER,
@@ -106,6 +109,8 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       x: 2000,
       y: 1875,
       radiusM: 125,
+      // §11 — heard up the throat, 175 m off, inside a click of this ring (#2567).
+      sound: 'root-complaint',
     },
     {
       id: 'section',
@@ -114,6 +119,8 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       x: 875,
       y: 500,
       radiusM: 250,
+      // §11 — the alarm stands on this point, and unnamed it was a target (#2567).
+      sound: 'breach-alarm',
     },
   ],
 
@@ -155,6 +162,7 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
         },
         {
           tag: 'casting-barge',
+          callsign: CASTING,
           kind: UnitKind.Harvester,
           x: 2000,
           y: 1080,
@@ -179,6 +187,7 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
           periodTicks: 4 * SIM.TICK_HZ,
           onTicks: 1 * SIM.TICK_HZ,
           hp: 800,
+          silencedByObjective: 'the-section',
           note: "Vayle's breach alarm — the last one the section carries",
         },
         {
@@ -190,6 +199,7 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
           periodTicks: 10 * SIM.TICK_HZ,
           onTicks: 4 * SIM.TICK_HZ,
           hp: 2000,
+          silencedByObjective: 'the-root',
           note: "The root's complaint, up the throat — a casting poured before year zero, failing",
         },
       ],
@@ -209,7 +219,7 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
     {
       id: 'the-casting',
       text: 'Pour the casting. The gauge fits both apertures; the arithmetic does not.',
-      gloss: 'Hold the casting Harvester in the casting yard for 90 s to pour the casting.',
+      gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
       initial: ObjectiveStatus.Pending,
       markerId: 'yard',
       predicate: {
@@ -218,13 +228,21 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
         region: 'the-yard',
         count: 1,
         loaded: 'the-casting',
+        callsign: CASTING,
       },
     },
     {
       id: 'the-root',
       text: 'The root is the habitat. What it costs to reach is on the ledger, per second, and does not heal.',
       gloss:
-        'Carry the casting to the root aperture; below 1,800 m it costs the Harvester 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture.',
+      // §6 — by the choice or by the loss of the barge, in the same words: the runtime
+      // reads them over a row either way, so they claim neither (#2576).
+      requiresAlive: {
+        minimums: [{ role: 'seal', count: 1 }],
+        text: 'The root is written down.',
+        gloss: 'No casting is left for the root aperture; the writ closes at T+17:00.',
+      },
       initial: ObjectiveStatus.Pending,
       markerId: 'root',
       terminal: true,
@@ -245,7 +263,12 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       id: 'the-section',
       text: 'The section is the people still in it. The frame takes the same gauge.',
       gloss:
-        "Or carry it to Sector Vayle's frame instead: there is one casting, so only one of the two can be sealed.",
+        "Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
+      requiresAlive: {
+        minimums: [{ role: 'seal', count: 1 }],
+        text: 'The section is written down.',
+        gloss: "No casting is left for Sector Vayle's frame; the writ closes at T+17:00.",
+      },
       initial: ObjectiveStatus.Pending,
       markerId: 'section',
       terminal: true,
@@ -310,15 +333,6 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       note: 'Hailed and read — the say channel since #381',
     },
 
-    // 02:30 — the arithmetic, stated once (§12).
-    {
-      atTick: T(2, 30),
-      kind: 'say',
-      speaker: 'Underworks Warden Cass Ohlen',
-      text: 'Below the line your hulls spend what does not heal, at four a second, and the casting does not care which aperture it seals. That is the whole of my advice. I have been asked twice what I would do and I have declined twice, and I am declining now for the third and last time.',
-      note: '',
-    },
-
     // 07:30 — the second pack arrives up the wall, loud (§7, §9).
     {
       atTick: T(7, 30),
@@ -354,10 +368,11 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       note: '',
     },
 
-    // 11:00 — stage two is in the frame (§12).
+    // 11:00 — stage two is in the frame (§12), unless the frame is sealed.
     {
       atTick: T(11),
       kind: 'say',
+      unlessMet: 'the-section',
       speaker: 'Underworks Warden Cass Ohlen',
       text: 'Stage two is in the frame. The alarm you are hearing is the last one the section carries.',
       note: '',
@@ -396,6 +411,21 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
    * together before the group closes behind them (types.ts, `choiceGroup`).
    */
   conditionalBeats: [
+    // §9 — the arithmetic, stated once, as the casting comes aboard. On the clock, at the
+    // pour's documented end, it came after a direct run had made the choice (#2576).
+    {
+      kind: 'say',
+      speaker: 'Underworks Warden Cass Ohlen',
+      text: 'Below the line your hulls spend what does not heal, at four a second, and the casting does not care which aperture it seals. That is the whole of my advice. I have been asked twice what I would do and I have declined twice, and I am declining now for the third and last time.',
+      note: 'The advice, and the third declination, before the choice can be made',
+      when: {
+        kind: 'extract',
+        role: 'seal',
+        region: 'the-yard',
+        count: 1,
+        loaded: 'the-casting',
+      },
+    },
     {
       kind: 'objective',
       id: 'the-section',

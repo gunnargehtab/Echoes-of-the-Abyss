@@ -74,6 +74,10 @@ what rises at the end of this mission rises from it.
 | Corvette, reader fit | 2 | SIG 28 / 28 · HYD 50 · **PR-3 by refit** | The sounding readers, one per bank of faces — each calibrated at the yards to its assigned formations, which is why the survey's procedure names hulls |
 | The bunkerage | 1 | Harvester hull, bunker rigged · SIG 18 idle · **PR-3 by refit** | Air, draw and margin for the round trip. A deep survey is a supply problem wearing a chart |
 
+The selection card names the two Corvettes **West reader** and **East reader**, each for the bank it
+is calibrated to (§6; [ui-ux.md](ui-ux.md) §9). Both read `CORVETTE` until #2581, and the order to
+read *the faces on its side* had no side to go by.
+
 ### What the expedition does not carry
 
 1. **No weapons.** Struck at the writ: *struck — the writ surveys, the rim is crowded, and
@@ -100,7 +104,8 @@ The system this mission teaches, per [campaign.md](campaign.md) §2: **the Abyss
    seventy-two: the expedition announces its arrival to the whole rim as a matter of physics,
    and the SIG budget of this mission *is* the descent floor, because the budget is the trip.
 2. **The work is loud, held, and aimed.** The survey reads six faces by hand — the sounding:
-   within four hundred metres, bow on the formation, twenty seconds held at SIG eighty, the
+   within four hundred metres, measured through the water, so the reader is down there with
+   it, bow on the formation, twenty seconds held at SIG eighty, the
    survey trade's standard figures ([mission-aptitude.md](mission-aptitude.md) §4 quotes the
    same numbers from the Knights' side, because the standard is older than the quarrel).
    Four faces prove the field. A broken hold resets; the rim does not give partial credit.
@@ -153,6 +158,17 @@ calibration is done at the yards against the charts, and the survey's procedure 
 names hulls, which is the kind of sentence only this faction's procedure manual would think
 to justify.
 
+**The four hundred metres are through the water, and not over the chart** (#2581). The faces lie on
+the terraces at 2,600 m. A reader level with the staging stands 1,200 m over them and reads nothing,
+so the descent of §4 cannot be skipped. Until #2581 it could: the reach was asked in plan alone, and
+a survey that never left 1,400 m read four faces and was home by 01:28.
+
+**Each face is ringed on the chart until it is read**, at its own four hundred metres, and named for
+its bank: *West face 1* to *3* from the west, *East face 1* to *3* on from there. With a reader in
+hand the hint says which rings are that reader's. Inside one and reading nothing, the hint and the
+card say why: the bow is off the face, the hull is still above it, or it is running silent. When four
+are read the rings go, since the survey asks for no more.
+
 Twenty seconds at SIG eighty, on a resonance terrace, under the ears of three navies and
 whatever the lip's returns belong to: every sounding is a decision about *when* and *facing
 where*, and the mission's middle act is six of them, threaded through the visitors' transits
@@ -202,11 +218,19 @@ off it (#1210). The three are any three hulls of the column, whichever of them r
 faces, because the faces are one count for the whole survey (§6). Three hulls in the staging
 while one reader takes the last face close the writ on that face.
 
+With fewer than three hulls afloat the row reads failed at once, since nobody is left to bring off
+(#2581). Nothing here shoots, so it is the riser's to cause (§7). The writ still turns at 22:00.
+
 **The ledger.** Sixty seconds of Classification or better, cumulative, across the writ — not
 a recall this time, and not a rule: a reading. The rim is crowded with the best ears in the
 Rift, the survey is loud by trade, and what the close enters is simply whether the concern's
 visit is already in three other navies' records, which mission 7 will care about more than
 this one does.
+
+The flagship idles at SIG 55, and the rim classifies it where it lies. So a column left as it starts
+spends the sixty seconds by 01:00, without an order given. Run silent, it spends none. A survey that
+goes quiet first, dives once, and reads on both banks at the same time keeps inside the sixty by a
+second or two. The row's plain line says to run silent, because nothing else does (#2581).
 
 ### Results
 
@@ -238,8 +262,7 @@ on a timer the water did not announce ([campaign.md](campaign.md) §10).
 
 | Time | Beat |
 | --- | --- |
-| 00:00 | The expedition stands at the staging, below the layer already, the rim two thousand metres further down. The lip's two returns are audible and periodic, and have been since before anyone had ears here |
-| 01:00 | Osk, on the shift (§12) |
+| 00:00 | The expedition stands at the staging, below the layer already, the rim two thousand metres further down. The lip's two returns are audible and periodic, and have been since before anyone had ears here. Osk, on the shift (§12) |
 | 02:00–05:00 | **The descent.** Fast, deafening, and communal: everything on the rim hears the concern arrive, which is the Klaxon's whole biography compressed into three minutes |
 | 05:00–19:00 | **The survey.** Six faces, two readers, the visitors' transits threading the terraces, and the tolerance ledger running. The charting pair speaks once, the watch once, the reconnaissance once — four registers, one channel, no shared frame (§12) |
 | ~15:00 | Osk, on the lip's returns, if the survey has strayed close enough to wonder (§12) |
@@ -332,7 +355,8 @@ about the deep field, lived in whole.
 balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1617). *The terraces* and *The staging* are printed with their markers'
-rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5).
+rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The six faces are printed
+inside the first, each with a ring of 400 m until it is read (§6, #2581).
 
 ---
 
@@ -368,11 +392,12 @@ is defined in [culture.md](culture.md) §3.
 
 - *Prove the field. Read the faces by hand; enough closes the survey.*
 - *Bring the column off the rim at the turn. A survey that stays is not a survey.*
+  - With fewer than three hulls left: *There is no column left to bring off the rim.* (#2581)
 - *The rim is crowded and the trade is loud. What is heard of you is entered, and read later, elsewhere.*
 
 ### The voices on the channel
 
-**Foreman Corwin Osk — 01:00**
+**Foreman Corwin Osk — 00:00**
 
 > Works order for the shift: go down loud, read four faces clean, come up slow, and be
 > counted at the staging. Twenty-nine years I have run shifts on ground that was dying. This
@@ -420,9 +445,12 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-field` | Each Corvette reads the faces of the terraces on its side: within 400 m, facing the face, 20 s out of Silent Running; any 4 faces prove the field. |
-| `the-ascent` | Have 3 of your 4 hulls back in the staging, at the north edge, when the mission closes at T+22:00. |
-| `the-ledger` | How long your column has been classified; keep it under 60 s. |
+| `the-field` | Hold West reader and East reader in the face rings on their own side of the terraces, bow on the face and Silent Running off, 20 s each; any 4 prove the field. |
+| `the-ascent` | Once 4 faces are read, bring 3 of your 4 hulls back to the staging, at the north edge, which ends the mission; T+22:00 ends it wherever they are. |
+| `the-ascent` with too few left | Fewer than 3 hulls are left, so the column cannot be brought back to the staging; the mission closes at T+22:00. |
+| `the-ledger` | How long your column has been classified; keep it under 60 s by running silent, because the Cruiser is classified where it lies. |
+
+Osk spoke at 01:00 until #2581. He orders the descent, and a direct run was on the terraces by 00:30.
 
 ---
 
@@ -434,6 +462,8 @@ What exists against this document and what does not, continuing the Ledger's lis
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190) |
 | The sounding — a held, aimed read at authored figures | **Built** (#275, for [mission-aptitude.md](mission-aptitude.md) §4). This mission is its first authored spender; the figures are the trade standard both documents quote |
+| The faces on the chart, the readers by name, and what stops a tone | **Built** (#2581) — a sounding's `markerId` ships its ring to the one hull that takes it, until it is taken, and the shell says what is stopping that hull (`packages/frontend/src/game/tonePlaces.ts`). This mission authors it alone so far |
+| A reach measured through the water | **Built** (#2581) — `depthM` on a sounding. One that authors none is still asked in plan, as [mission-second-chord.md](mission-second-chord.md) §13 records of its own |
 | The refit — PR-3 as a mission fact, roster untouched | **Built** (#190, `pressureRating` per unit — the court refit of Sorrowgate, purchased instead of imposed) |
 | Descent loud, ascent slow, the round trip | **Built** ([systems-depth.md](systems-depth.md) §6). The mission adds nothing; the mission is the shape, lived once |
 | The attendants — unclassifiable periodic returns with entered/gap readings | **Built** (#240, #246 — the emitter contract: a Tier-3 contact carrying position and depth, no kind and no faction, is the *mechanical definition* of a return the registry can only file as equipment fault) |

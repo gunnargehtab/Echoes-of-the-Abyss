@@ -60,6 +60,7 @@ import {
   Velocity,
   Weapon,
 } from '../components.ts';
+import { breakSilence } from './depth.ts';
 import { clearQueue } from './orderQueue.ts';
 import type { SimWorld } from '../world.ts';
 
@@ -323,7 +324,7 @@ export function carryingSystem(world: SimWorld, boarded: number[]): void {
       DepthOrder.targetM[eid] = cd;
       DepthOrder.active[eid] = 1;
       DepthOrder.follow[eid] = 0;
-      if (cd > Position.depth[eid]!) SilentRunning.active[eid] = 0;
+      if (cd > Position.depth[eid]!) breakSilence(world, eid);
     }
   }
 }

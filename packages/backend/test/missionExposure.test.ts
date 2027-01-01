@@ -241,7 +241,7 @@ describe('the charter, run out — docs/mission-exposure.md §3, §8', () => {
     assert.match(result.epilogue, /The interval does not close/);
     // The page assembles: the tolerance's unspent line, and all six gaps, the
     // sixth included — the campaign's turn, missed, and filed as missed.
-    assert.match(result.epilogue, /never classified/);
+    assert.match(result.epilogue, /The tolerance was not spent\./);
     assert.match(result.epilogue, /rendering row was not read/);
     assert.match(result.epilogue, /Point six was not read/);
   });
@@ -256,7 +256,8 @@ describe('the charter, run out — docs/mission-exposure.md §3, §8', () => {
     assert.equal(run.outcome, MissionOutcome.Lost, 'a record that stayed below came home');
     assert.ok(run.closedAtTick >= T(18), 'the mission closed before the change');
     assert.equal(run.statusAtClose('the-readings'), ObjectiveStatus.Met);
-    assert.equal(run.statusAtClose('the-return'), ObjectiveStatus.Pending);
+    // The watch turned on it at the recall, so by the change there are not two left (#2574).
+    assert.equal(run.statusAtClose('the-return'), ObjectiveStatus.Failed);
     assert.match(run.epilogue, /No record returns/);
   });
 
@@ -333,6 +334,105 @@ function survey(plan: 'below' | 'home' | 'scout') {
   };
 }
 
+describe('what the survey is told once the charter is spent, or a hull is (#2574)', () => {
+  const [readings, back] = LEDGER_EXPOSURE.objectives;
+
+  /** The charter under way, driven a stretch at a time and read off the survey's own panel. */
+  function under() {
+    const map = missionMapById(LEDGER_EXPOSURE.mapId)!;
+    const match = new Match(map, { mission: LEDGER_EXPOSURE, fauna: false, seed: 77 });
+    const player = LEDGER_EXPOSURE.playerSlot;
+    const lines: MissionLine[] = [];
+    let own: EchoSnapshot | undefined;
+    const run = (seconds: number, until: () => boolean = () => false): void => {
+      for (let i = 0; i < seconds * SIM.TICK_HZ && match.missionOver === null && !until(); i++) {
+        own = match.update(STEP_MS)?.get(player) ?? own;
+        lines.push(...match.takeMissionLines());
+      }
+    };
+    run(1);
+    const ids = own!.units.map((unit) => unit.id);
+    /** One click on the ground there, with all three in hand. */
+    const send = (x: number, y: number): void =>
+      match.orderMoves(player, ids, x, y, false, match.world.terrain.floorAt(x, y));
+    const row = (id: string) => match.missionView!.objectives.find((o) => o.id === id)!;
+    const recalled = (): boolean => row('the-tolerance').status === ObjectiveStatus.Met;
+    return { match, run, ids, send, row, lines, recalled };
+  }
+
+  it('hears Tull open before he can recall it, however soon it dives', () => {
+    const { run, send, lines, recalled } = under();
+    send(300, 1000);
+    run(60, recalled);
+    run(20);
+    const opening = LEDGER_EXPOSURE.beats.find((beat) => beat.kind === 'say')!;
+    const at = (start: string) => lines.findIndex((line) => line.text.startsWith(start));
+    assert.ok(at('Thirty.') >= 0, 'the premise: the charter was spent and recalled');
+    assert.ok(lines[at('Thirty.')]!.tick < T(1), 'the premise: inside the first minute');
+    assert.ok(opening.kind === 'say' && at(opening.text) >= 0, 'he opened');
+    assert.ok(
+      at((opening as { text: string }).text) < at('Thirty.'),
+      'and not after his last word'
+    );
+  });
+
+  it('says, recalled short, that a fourth sound still counts and when the file closes', () => {
+    const { match, run, send, row, recalled } = under();
+    assert.equal(row('the-readings').gloss, readings!.gloss);
+    send(300, 1000);
+    run(60, recalled);
+    run(0.2);
+    assert.ok(row('the-readings').progress!.done < 4, 'the premise: recalled short of four');
+    const short = row('the-readings');
+    assert.equal(short.status, ObjectiveStatus.Pending);
+    assert.notEqual(short.text, readings!.text);
+    for (const said of [/still go back to the worked ground/, /the shelf lane/, /T\+18:00/]) {
+      assert.match(short.gloss!, said);
+    }
+    // And it is true: the fourth is entered after the recall, and closes the interval.
+    send(1500, 1000);
+    run(120, () => row('the-readings').status === ObjectiveStatus.Met);
+    run(0.2);
+    assert.equal(row('the-readings').status, ObjectiveStatus.Met, 'a fourth sound counted');
+    assert.equal(row('the-readings').gloss, readings!.gloss, 'and the row has its own words back');
+    send(1500, 400);
+    run(120);
+    assert.equal(match.missionOver?.outcome, MissionOutcome.Complete);
+  });
+
+  it('stops asking for two Corvettes when two are not left, and for a sound when none is', () => {
+    const { match, run, ids, row } = under();
+    const lose = (id: number): void => {
+      Health.hp[id] = 0;
+      run(0.4);
+    };
+    lose(ids[0]!);
+    assert.equal(row('the-return').gloss, back!.gloss, 'two are still two');
+    lose(ids[1]!);
+    assert.equal(row('the-return').status, ObjectiveStatus.Failed);
+    assert.match(row('the-return').gloss!, /Fewer than 2 Corvettes are left.*T\+18:00/);
+    assert.equal(row('the-readings').status, ObjectiveStatus.Pending, 'one can still listen');
+    lose(ids[2]!);
+    assert.equal(row('the-readings').status, ObjectiveStatus.Failed);
+    assert.match(row('the-readings').gloss!, /No Corvette is left.*T\+18:00/);
+    assert.equal(match.missionOver, null, '§8: the change is still what closes the file');
+  });
+
+  it('never says it was not classified when it was', () => {
+    // The line is the unspent budget's, for any tally under thirty seconds.
+    const { match, run, ids, row } = under();
+    match.orderMoves(LEDGER_EXPOSURE.playerSlot, ids.slice(0, 1), 2500, 1000, false, 1450);
+    run(60, () => row('the-readings').progress!.done >= 3);
+    run(30);
+    const over = match.missionOver!;
+    const spent = over.objectives.find((o) => o.id === 'the-tolerance')!;
+    assert.ok(spent.progress!.done > 0, 'the premise: seconds were entered');
+    assert.equal(spent.status, ObjectiveStatus.Pending, 'the premise: and not thirty of them');
+    assert.doesNotMatch(over.epilogue, /never classified/);
+    assert.match(over.epilogue, /The tolerance was not spent\./);
+  });
+});
+
 describe('the voices, as docs/mission-exposure.md §12 writes them (#1200)', () => {
   it('is §12’s text, and not a paraphrase of it', () => {
     // Point six's entry lost §12's "at us" in the commit that wrote both, and
@@ -351,7 +451,7 @@ describe('the voices, as docs/mission-exposure.md §12 writes them (#1200)', () 
         .join(' ')
     );
     const opening = LEDGER_EXPOSURE.beats.find((beat) => beat.kind === 'say');
-    assert.ok(opening?.kind === 'say', 'Tull no longer speaks at 01:00');
+    assert.ok(opening?.kind === 'say', 'Tull no longer opens the charter');
     const pointSix = LEDGER_EXPOSURE.parties
       .flatMap((party) => party.emitters ?? [])
       .find((emitter) => emitter.tag === 'point-six');
@@ -360,7 +460,7 @@ describe('the voices, as docs/mission-exposure.md §12 writes them (#1200)', () 
       (beat) => beat.kind === 'say'
     );
     assert.ok(warning?.kind === 'say' && recall?.kind === 'say', 'the tally no longer speaks');
-    // §12's order: Tull at 01:00, the sixth point, the guidance at twenty
+    // §12's order: Tull at 00:00, the sixth point, the guidance at twenty
     // seconds, the recall at thirty. No slice, so a fifth quote with no line
     // behind it fails as loudly as a drifted one.
     assert.deepEqual(

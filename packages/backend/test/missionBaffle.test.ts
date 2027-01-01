@@ -29,19 +29,25 @@ import assert from 'node:assert/strict';
 
 import {
   Biome,
+  Faction,
   FaunaSpecies,
   FOURTH_CLOSURE_CONVOY,
   MissionOutcome,
   ObjectiveStatus,
+  ResolutionTier,
   SIM,
+  STRUCTURE_AURAS,
   THERMOCLINE,
   faunaStatsFor,
+  type Contact,
+  type EchoSnapshot,
 } from '@echoes/shared';
 import { defineQuery, hasComponent } from 'bitecs';
 import { Fauna, Health, Owner, Position, Structure, Unit, Weapon } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import { LEDGER_BAFFLE } from '../src/sim/missions/index.ts';
+import type { MissionDefinition } from '../src/sim/missions/types.ts';
 import { shapeContains } from '../src/sim/terrain.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
@@ -211,6 +217,176 @@ describe('the writ, run out — docs/mission-baffle.md §7, §8, §9', () => {
     assert.deepEqual(run().scenes, [FOURTH_CLOSURE_CONVOY]);
     const line = run().lines.find((line) => line.text.startsWith('The trench is closed'));
     assert.equal(line?.tick, T(4));
+  });
+});
+
+/** The writ under way, driven a stretch at a time and read off the player's own snapshot. */
+function convoy(mission: MissionDefinition = LEDGER_BAFFLE, seed = 41) {
+  const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed });
+  let own: EchoSnapshot | undefined;
+  const run = (seconds: number): EchoSnapshot => {
+    for (let i = 0; i < seconds * SIM.TICK_HZ && match.missionOver === null; i++) {
+      own = match.update(STEP_MS)?.get(mission.playerSlot) ?? own;
+    }
+    return own!;
+  };
+  const [flagship, one, two, plant] = run(1).units.map((unit) => unit.id);
+  return { match, run, escorts: [flagship!, one!, two!], plant: plant! };
+}
+
+describe('the Deep Yard is where the writ goes, and nobody to shoot (#2567)', () => {
+  const yard = LEDGER_BAFFLE.markers.find((marker) => marker.id === 'yard')!;
+  /** The best the convoy holds the yard at over one whole period of its beat, 2 s in 8. */
+  const listen = (run: (seconds: number) => EchoSnapshot): Contact => {
+    let best: Contact | undefined;
+    for (let i = 0; i < 40; i++) {
+      const heard = run(0.2).contacts.find(({ x, y }) => x === yard.x && y === yard.y);
+      if (heard !== undefined && heard.tier >= (best?.tier ?? 0)) best = heard;
+    }
+    assert.ok(best !== undefined, 'the premise: the yard is heard');
+    return best;
+  };
+
+  it('is named by its marker once its failing plant is classified, with no hull to read', () => {
+    const { match, run, escorts } = convoy();
+    const far = listen(run);
+    assert.equal(far.tier, ResolutionTier.Classification, 'the premise: the stations hear it');
+    assert.equal(far.place, yard.name);
+    // Close enough to hold it at Track, where a hull would carry its condition.
+    for (const [i, id] of escorts.entries()) {
+      Position.x[id] = 1300 + i * 200;
+      Position.y[id] = 4300;
+    }
+    const near = listen(run);
+    assert.equal(near.tier, ResolutionTier.Track);
+    assert.equal(near.place, yard.name);
+    assert.equal(near.hp, undefined, 'a place has no hull to shoot off');
+    assert.equal(match.missionOver, null, 'the premise: the plant is still at muster');
+    // The control: a picket hull at the same tier is a hull, and no place.
+    const picket = run(1).contacts.filter((contact) => contact.kind !== undefined);
+    assert.ok(picket.some((contact) => contact.hp !== undefined));
+    assert.ok(picket.every((contact) => contact.place === undefined));
+  });
+
+  it('is an unnamed return below Classification, like anybody else', () => {
+    // The plant's beat is the one sound left: no picket in the road, no station to hear it with.
+    const alone: MissionDefinition = {
+      ...LEDGER_BAFFLE,
+      parties: LEDGER_BAFFLE.parties
+        .filter(({ faction }) => faction !== Faction.Directorate)
+        .map((party) => ({ ...party, structures: [] })),
+      beats: [],
+    };
+    for (const [y, tier] of [
+      [2600, ResolutionTier.Contact],
+      [3000, ResolutionTier.Bearing],
+    ] as const) {
+      const { run, escorts, plant } = convoy(alone);
+      for (const id of [...escorts, plant]) Position.y[id] = y;
+      run(1);
+      // Two whole periods of the beat, 2 s in 8.
+      const heard = Array.from({ length: 80 }, () => run(0.2).contacts).flat();
+      assert.deepEqual(
+        [...new Set(heard.map((contact) => contact.tier))],
+        [tier],
+        `the premise: from y ${y} the beat is heard at tier ${tier}, and nothing else is`
+      );
+      for (const { place } of heard) assert.equal(place, undefined, `named at tier ${tier}`);
+    }
+  });
+});
+
+describe('the convoy is told how to get through (#2568)', () => {
+  const plantRow = (match: Match) => match.missionView!.objectives[0]!;
+
+  it('points at the next station on the way, and never at one that is gone', () => {
+    const { match, run, escorts, plant } = convoy();
+    const at = (y: number) => {
+      for (const id of [...escorts, plant]) Position.y[id] = y;
+      run(1);
+      const row = plantRow(match);
+      const via = match.missionView!.markers.find((marker) => marker.id === row.viaMarkerId);
+      // A place the row names is one its plain line names too.
+      if (via !== undefined)
+        assert.ok(row.gloss!.includes(via.name!.replace('The ', '')), row.gloss);
+      return via?.id;
+    };
+    // The picket stands in the road being measured and is not what this asks about.
+    for (const id of hulls(match.world)) {
+      if (Owner.slot[id] !== LEDGER_BAFFLE.playerSlot) Health.hp[id] = 0;
+    }
+    assert.equal(at(420), 'north-station');
+    assert.equal(at(1700), 'north-station');
+    assert.equal(at(1800), 'south-station', 'there, so the next one');
+    assert.equal(at(2900), 'south-station');
+    assert.equal(at(3100), 'south-station', 'the last quiet water, while it is in it');
+    assert.match(plantRow(match).gloss!, /^From the south station.*to the Deep Yard/);
+    assert.equal(at(3500), undefined, 'past both, the yard is the only place left');
+    assert.equal(at(1700), 'north-station', 'and back again');
+    // §7: at 13:00 the northern mooring is corrected. Nothing sends the convoy to it after.
+    match.world.tick = T(13, 1);
+    assert.equal(at(1700), 'south-station');
+    assert.ok(
+      match.missionView!.markers.every((marker) => marker.id !== 'north-station'),
+      'its ring leaves the chart with it'
+    );
+  });
+
+  it('rings each station at the reach of its bubble', () => {
+    for (const [marker, tag] of [
+      ['north-station', 'baffle-north'],
+      ['south-station', 'baffle-south'],
+    ]) {
+      const place = LEDGER_BAFFLE.markers.find(({ id }) => id === marker)!;
+      const station = LEDGER_BAFFLE.parties
+        .flatMap((party) => party.structures ?? [])
+        .find((structure) => structure.tag === tag)!;
+      assert.deepEqual([place.x, place.y], [station.x, station.y]);
+      assert.equal(place.radiusM, STRUCTURE_AURAS.BAFFLE_BARGE.RADIUS_M);
+    }
+  });
+
+  it('is told the truth about a plain move: guns under way do not fire back', () => {
+    // The gloss and the hint both say so, so the simulation is held to it here.
+    const picketHull = (match: Match) =>
+      [...hulls(match.world)]
+        .filter((id) => Owner.slot[id] !== LEDGER_BAFFLE.playerSlot && Position.y[id]! < 2000)
+        .reduce((sum, id) => sum + Health.hp[id]!, 0);
+    const plain = convoy();
+    const before = picketHull(plain.match);
+    plain.match.orderMoves(0, [...plain.escorts, plain.plant], 1500, 2300, false, 1700);
+    let hurtUnderWay = false;
+    for (let s = 0; s < 20; s++) {
+      const own = plain.run(1);
+      hurtUnderWay ||= own.units.some((unit) => unit.hp < unit.maxHp);
+    }
+    assert.ok(hurtUnderWay, 'the premise: the watch is firing on the convoy');
+    assert.equal(picketHull(plain.match), before, 'and nothing under way answers it');
+
+    const engaged = convoy();
+    for (const id of engaged.escorts) engaged.match.orderAttackMove(0, id, 1500, 1500, false, 1700);
+    engaged.run(45);
+    assert.equal(picketHull(engaged.match), 0, 'ENGAGE clears the first watch');
+    assert.deepEqual(
+      engaged.run(1).units.map((unit) => unit.id),
+      [...engaged.escorts, engaged.plant],
+      'and brings every hull out of it'
+    );
+  });
+
+  it('closes on the plant, so the column has to be in before it', () => {
+    const { match, run, escorts, plant } = convoy();
+    for (const id of hulls(match.world)) {
+      if (Owner.slot[id] !== LEDGER_BAFFLE.playerSlot) Health.hp[id] = 0;
+    }
+    for (const id of [escorts[0]!, plant]) Position.y[id] = 4300;
+    for (const id of escorts.slice(1)) Position.y[id] = 3300;
+    run(1);
+    assert.ok(match.missionOver !== null, 'the berth ends the mission');
+    assert.equal(match.missionOver.outcome, MissionOutcome.Complete);
+    assert.match(match.missionOver.epilogue, /entered at cost/);
+    const [, column] = LEDGER_BAFFLE.objectives;
+    assert.match(column!.gloss!, /before the plant.*ends the mission/);
   });
 });
 

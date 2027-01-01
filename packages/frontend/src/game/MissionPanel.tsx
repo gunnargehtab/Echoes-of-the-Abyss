@@ -23,6 +23,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { remaining, stamp } from './clock.ts';
+import { castingFate, castingGloss } from './casting.ts';
 import { liftGloss } from './recovery.ts';
 import { auditPlan, watchOrder } from './shiftWatch.ts';
 import { fitPanel, forgetFoot, tellFoot } from './panelFit.ts';
@@ -37,6 +38,7 @@ import { statusIcon } from './statusIcon.tsx';
 import {
   LEDGER_ASSET_RECOVERY_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
+  LEDGER_TOLERANCE_HEADER,
   ObjectiveForm,
   ObjectiveStatus,
   ObjectiveWeight,
@@ -286,9 +288,13 @@ export function MissionPanel({
         {view.objectives.length === 0 && <p className="objectives-empty">no orders</p>}
         {view.objectives.map((objective) => {
           const marker = markerFor(objective);
-          const gloss = objective.lift
-            ? liftGloss(objective.lift, objective.gloss)
-            : objective.gloss;
+          const { lift } = objective;
+          const gloss =
+            lift === undefined
+              ? objective.gloss
+              : view.missionId === LEDGER_TOLERANCE_HEADER.id
+                ? castingGloss(lift, castingFate(view.objectives), objective.gloss)
+                : liftGloss(lift, objective.gloss);
           const cls = statusClass(objective);
           const className = `objectives-row ${cls}`;
           const weight = weightWord(objective);

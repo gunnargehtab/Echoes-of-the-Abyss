@@ -386,6 +386,18 @@ export interface Contact {
    * Classification is the moment you find out, and by then it is close.
    */
   ordnance?: OrdnanceKind;
+  /**
+   * The name of the place this sound belongs to, at Tier 3+ only and beside none
+   * of the four above (docs/ui-ux.md §10.5, #2567).
+   *
+   * An authored sound is no hull, structure or creature, so classifying one
+   * names nothing. The exception is a sound the mission says is the voice of a
+   * place it sends the player to, such as Baffle's yard by its failing plant:
+   * the orders name that place from the first tick, and the player's own navy
+   * stands on it (`missions.test.ts` holds both). It carries no `hp`, because it
+   * is nobody to shoot.
+   */
+  place?: string;
   /** Only known at Tier 4 (track). */
   hp?: number;
   maxHp?: number;

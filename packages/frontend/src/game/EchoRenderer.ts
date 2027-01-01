@@ -78,11 +78,13 @@ import {
   LossCause,
   HarvestThrottle,
   HazardPhase,
+  HOLD,
   inDirectorateShallows,
   inLid,
   LID,
   maxAudibleRangeM,
   MovementHoldReason,
+  ObjectiveForm,
   ObjectiveStatus,
   onTheGround,
   ORDNANCE,
@@ -94,6 +96,8 @@ import {
   productionPage,
   PROLOGUE_SORROWGATE_HEADER,
   LEDGER_BAFFLE_HEADER,
+  LEDGER_ITEM_NINE_HEADER,
+  LEDGER_TOLERANCE_HEADER,
   REFIT_KINDS,
   REFIT_STATS,
   refitTermsFor,
@@ -230,6 +234,7 @@ import {
 } from './verticalCommand.ts';
 import {
   consoleBlocks,
+  homeKeyBox,
   menuBox,
   shareTabs,
   TAB_GAP,
@@ -251,7 +256,8 @@ import {
   gunRefusal,
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
-import { heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
+import { castingCard, castingFate, castingHint, type CastingFate } from './casting.ts';
+import { convoyHint, heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
 import { liftCard, liftHint } from './recovery.ts';
 import { shiftHint, watchLine } from './shiftWatch.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
@@ -326,6 +332,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
+import { toneCard, toneHint } from './tonePlaces.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
 import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
@@ -1032,6 +1039,25 @@ const REFUSAL_MS = 4000;
  */
 export const SILENT_WARN = 'silent running';
 
+/** The same warning for the dive no key gives: a right click under a silent hull (§7, #2573). */
+const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
+
+/**
+ * A posture key's light and its line, read over the whole selection (docs/ui-ux.md §7, #2573):
+ * on when every hull is, and a count while only some are.
+ */
+function postureOf(
+  on: number,
+  of: number,
+  word: string,
+  short: string
+): { active: boolean; state: string | undefined } {
+  if (on === 0) return { active: false, state: undefined };
+  return on === of
+    ? { active: true, state: word }
+    : { active: false, state: `${on} of ${of} ${short}` };
+}
+
 /** Digit codes to control-group numbers. docs/ui-ux.md §9. */
 const DIGIT_KEYS: Record<string, number> = {
   Digit1: 1,
@@ -1342,6 +1368,17 @@ const MENU = {
   word: { x: 38, px: 14, spacing: 0.84 },
   capRight: 14,
 } as const;
+
+/** The needle in Home's key, from its middle to a point and to a side, HUD px. */
+const HOME_NEEDLE = { long: 8, wide: 3.5 } as const;
+
+/** What a press on Home's key does, for the hint line, its key second as MENU's is. */
+const HOME_KEY_HINT = [
+  'HOME',
+  'Home key',
+  'turns the view back to north and 55°, its focus on the seabed',
+  'keeps your place and zoom',
+].join('  \u00b7  ');
 
 /** How a pooled word is set: its face, size, weight, letter-spacing and ink. */
 interface WordLook {
@@ -2409,8 +2446,17 @@ export class EchoRenderer {
   /** Which band the meter was in last frame, for §3's one flash on entry. */
   private sigBandWasRed = false;
   private sigFlashAt = 0;
+  /**
+   * True while a drag is orbiting rather than panning: a middle drag's is
+   * decided at press, because a modifier picked up mid-drag would swap the
+   * gesture under the player's hand. A field, and not `attachInput`'s own as
+   * the pan and the chord are, since the hint line says how to stop it (#2477).
+   */
+  private orbiting = false;
   /** Last frame's button layout, hit-tested by pressBarButton. */
   private barButtons: BarButton[] = [];
+  /** Home's key beside the scope (`drawHomeKey`), hit-tested with them. */
+  private scopeButtons: BarButton[] = [];
   private activeTab: CommandTab = 'build';
   /**
    * Which yard's page the production side of the card is showing. Flat, a
@@ -2423,6 +2469,8 @@ export class EchoRenderer {
   /** Sonar scope. Terrain cached; overlay redrawn per frame. */
   private readonly minimapTerrainG = new Graphics();
   private readonly minimapOverlayG = new Graphics();
+  /** Home's needle: a layer of its own, since all the overlay's ink stays inside the scope (#1086). */
+  private readonly homeKeyG = new Graphics();
   private minimapCachedSize = 0;
   /**
    * The study's section scope beside it (#1753): the slice's ground and
@@ -2921,6 +2969,11 @@ export class EchoRenderer {
   private missionEars: EscortEars | null = null;
   private atSorrowgate = false;
   private atBaffle = false;
+  /** Item Nine's choice is open, and a ping makes it (docs/mission-item-nine.md §3, #2585). */
+  private pingUnseals = false;
+  /** The mission of the one casting, and what became of it (casting.ts). */
+  private atUnderworks = false;
+  private castingFate: CastingFate = 'carried';
   private liftRows: MissionView['objectives'] = [];
   private watches: readonly WatchView[] = [];
   /** The tenders among them the hold keeps for want of an escort: the ring that asks, the mark on the hull. */
@@ -3271,6 +3324,7 @@ export class EchoRenderer {
       this.ribbonGraphics,
       this.minimapTerrainG,
       this.minimapOverlayG,
+      this.homeKeyG,
       this.sectionTerrainG,
       this.sectionG,
       this.infoGraphics,
@@ -3642,6 +3696,16 @@ export class EchoRenderer {
     this.leaveNavigation();
     this.conn?.home();
     this.publishFlight();
+  }
+
+  /**
+   * What a press of `Home` does, by its key or by the needle beside the scope
+   * (docs/ui-ux.md §5). Only the controls study has a mode to leave first, and
+   * leaving it lets go of every held key, which a match's press must not.
+   */
+  private pressHome(): void {
+    if (this.controlsStudy) this.homeCamera();
+    else this.conn?.home();
   }
 
   setFlightSpeed(speed: number): void {
@@ -4173,10 +4237,6 @@ export class EchoRenderer {
     // Shift + wheel and the left + right drag move the focus through the
     // column, Home puts the frame back.
     let panning = false;
-    /** True while a middle drag is orbiting rather than panning — decided at
-     * press, because a modifier picked up mid-drag would swap the gesture
-     * under the player's hand. */
-    let orbiting = false;
     /**
      * True from the moment the left and the right button are both down until
      * the last of them comes up: the pointer is the camera (§9). Either may
@@ -4224,7 +4284,7 @@ export class EchoRenderer {
       minimapPress = null;
       sectionDrag = false;
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
       chord = false;
       pendingRight = null;
       pendingAim = null;
@@ -4270,7 +4330,7 @@ export class EchoRenderer {
       minimapPress = null;
       sectionDrag = false;
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
       chord = false;
       pendingRight = null;
       pendingAim = null;
@@ -4292,7 +4352,7 @@ export class EchoRenderer {
     const beginChord = (e: PointerEvent) => {
       chord = true;
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
       pendingRight = null;
       pendingAim = null;
       rightPress = null;
@@ -4337,8 +4397,8 @@ export class EchoRenderer {
         // §9's rule is that a mouse interaction may not quietly change meaning
         // mid-gesture, and a modifier sampled per move event would do exactly
         // that to a player who reached for Shift to queue an order.
-        orbiting = e.shiftKey;
-        panning = !orbiting;
+        this.orbiting = e.shiftKey;
+        panning = !this.orbiting;
         lastX = e.clientX;
         lastY = e.clientY;
         dragSpeed.begin(eventMs(e), e.clientX, e.clientY);
@@ -4422,12 +4482,12 @@ export class EchoRenderer {
       // keeps up with the whole of the hand's travel (rule 1).
       if (
         rightPress !== null &&
-        !orbiting &&
+        !this.orbiting &&
         (e.buttons & 2) !== 0 &&
         Math.hypot(e.clientX - rightPress.x, e.clientY - rightPress.y) > DRAG_SLOP_PX
       ) {
         pendingRight = null;
-        orbiting = true;
+        this.orbiting = true;
         lastX = rightPress.x;
         lastY = rightPress.y;
         dragSpeed.begin(rightPress.atMs, rightPress.x, rightPress.y);
@@ -4455,7 +4515,7 @@ export class EchoRenderer {
         return;
       }
 
-      if (orbiting) {
+      if (this.orbiting) {
         this.conn?.orbitBy(e.clientX - lastX, e.clientY - lastY);
         lastX = e.clientX;
         lastY = e.clientY;
@@ -4527,13 +4587,13 @@ export class EchoRenderer {
 
       // A pan or an orbit let go while moving carries on (rule
       // 2); held still first, it stops where it is.
-      if (orbiting || panning) {
+      if (this.orbiting || panning) {
         const speed = dragSpeed.release(eventMs(e));
-        if (released && orbiting) this.conn?.coastOrbit(speed.x, speed.y);
+        if (released && this.orbiting) this.conn?.coastOrbit(speed.x, speed.y);
         else if (released) this.conn?.coastPan(speed.x, speed.y);
       }
       panning = false;
-      orbiting = false;
+      this.orbiting = false;
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -4611,7 +4671,7 @@ export class EchoRenderer {
       if (this.controlsStudy) {
         if (e.code === 'Home') {
           e.preventDefault();
-          if (!e.repeat) this.homeCamera();
+          if (!e.repeat) this.pressHome();
           return;
         }
       }
@@ -4693,7 +4753,7 @@ export class EchoRenderer {
       if (e.code === 'Home') {
         e.preventDefault();
         if (e.repeat) return;
-        this.conn?.home();
+        this.pressHome();
         return;
       }
 
@@ -5090,8 +5150,8 @@ export class EchoRenderer {
   /**
    * Whether a client point is the console's and not the water's: on its band,
    * dead space and all, or on a control that stands over it. Those are MENU, on
-   * the water at its far end, and the head of each tab's control; the water
-   * beside them is the player's (docs/ui-ux.md §2).
+   * the water at its far end, and the head of each tab's control and of Home's
+   * key by the scope; the water beside them is the player's (docs/ui-ux.md §2).
    */
   private overConsole(clientX: number, clientY: number): boolean {
     const rect = this.app.canvas.getBoundingClientRect();
@@ -5103,13 +5163,13 @@ export class EchoRenderer {
 
   /**
    * The command, fleet or production card's control under a client point, or
-   * null. One hit test for press and hover.
+   * Home's key beside the scope, or null. One hit test for press and hover.
    */
   private barButtonAt(clientX: number, clientY: number): BarButton | null {
     const rect = this.app.canvas.getBoundingClientRect();
     const x = (clientX - rect.left) / this.uiScale;
     const y = (clientY - rect.top) / this.uiScale;
-    for (const list of [this.barButtons, this.fleetButtons, this.yardButtons]) {
+    for (const list of [this.barButtons, this.scopeButtons, this.fleetButtons, this.yardButtons]) {
       for (const button of list) {
         if (
           x >= button.x &&
@@ -5453,8 +5513,7 @@ export class EchoRenderer {
         label: 'SILENT',
         bound: 'silentRunning',
         enabled: units.length > 0,
-        active: first?.silentRunning ?? false,
-        state: first?.silentRunning === true ? this.silentWord() : undefined,
+        ...postureOf(silent.length, units.length, this.silentWord(), 'silent'),
         does: 'quiet, slower',
         hover: `SILENT: quieter, and ${slower}% slower  \u00b7  a ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
         action: () => this.commandToggleSilent(),
@@ -5470,9 +5529,12 @@ export class EchoRenderer {
         label: 'DRIVE OFF',
         bound: 'engineOff',
         enabled: units.length > 0,
-        active: first?.engineOff ?? false,
-        state:
-          first?.engineOff === true ? `ON \u2014 ${glides ? 'gliding' : 'stopped'}` : undefined,
+        ...postureOf(
+          units.filter((u) => u.engineOff === true).length,
+          units.length,
+          `ON \u2014 ${glides ? 'gliding' : 'stopped'}`,
+          'off'
+        ),
         does: 'cut the drive',
         hover: glides
           ? 'DRIVE OFF: cut the drive  \u00b7  it glides on at a third of its speed  \u00b7  quieter than silent running'
@@ -5480,29 +5542,32 @@ export class EchoRenderer {
         action: () => this.commandToggleEngineOff(),
         refusal: unselected('DRIVE OFF'),
       });
+      const ping = {
+        label: 'PING',
+        bound: 'ping' as const,
+        // What it costs, in the ring's own figure (§5): the open-water reach.
+        price: `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m`,
+        priceInk: 'asks' as const,
+        hover:
+          `PING: see what is near  \u00b7  found by every enemy ear within ` +
+          `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m of open water`,
+        enabled: units.length > 0 && this.missionLock('activeSonar') === null,
+        active: false,
+        action: () => this.commandPing(),
+        // The `P` key refuses with the mission's words; the button greyed
+        // with none, so a press said nothing (#1721).
+        refusal: this.missionLock('activeSonar') ?? unselected('PING'),
+        reason: withheld('activeSonar'),
+      };
       buttons.push(
-        warned(
-          {
-            label: 'PING',
-            bound: 'ping',
-            // What it costs, in the ring's own figure (§5): the open-water reach.
-            price: `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m`,
-            priceInk: 'asks' as const,
-            hover:
-              `PING: see what is near  \u00b7  found by every enemy ear within ` +
-              `${ACTIVE_SONAR.SELF_REVEAL_RADIUS_M.toLocaleString('en-US')} m of open water`,
-            enabled: units.length > 0 && this.missionLock('activeSonar') === null,
-            active: false,
-            action: () => this.commandPing(),
-            // The `P` key refuses with the mission's words; the button greyed
-            // with none, so a press said nothing (#1721).
-            refusal: this.missionLock('activeSonar') ?? unselected('PING'),
-            reason: withheld('activeSonar'),
-          },
-          // The one hull P pings (`pinger`).
-          first?.silentRunning === true,
-          'PING breaks silent running'
-        )
+        this.pingUnseals
+          ? {
+              ...ping,
+              warn: 'reads Item Nine',
+              hover: 'PING: reads Item Nine into the open record  \u00b7  it cannot be taken back',
+            }
+          : // The one hull P pings (`pinger`).
+            warned(ping, first?.silentRunning === true, 'PING breaks silent running')
       );
       const heldAll = this.heldSelection(units);
       for (const direction of [-1, 1] as const) {
@@ -7360,23 +7425,24 @@ export class EchoRenderer {
   private commandToggleSilent(): void {
     const units = this.selectedUnits();
     if (units.length === 0) return;
-    // Toggle based on the first selected unit's current state.
+    // On unless every hull is already: a press on a squad that is partly quiet brings the
+    // loud ones in (docs/ui-ux.md §7, #2573).
     this.callbacks.onToggleSilent(
       units.map((u) => u.id),
-      !(units[0]?.silentRunning ?? false)
+      !units.every((u) => u.silentRunning)
     );
   }
 
   private commandToggleEngineOff(): void {
     const units = this.selectedUnits();
     if (units.length === 0) return;
-    // The first selected unit's state decides, exactly as it does for silence.
+    // The whole selection decides, exactly as it does for silence.
     // Nothing here clears the other posture: the server owns that rule
     // (`Match.applyEngineOff`), and a client that also enforced it would be
     // the second place it was written down.
     this.callbacks.onToggleEngineOff(
       units.map((u) => u.id),
-      !(units[0]?.engineOff ?? false)
+      !units.every((u) => u.engineOff)
     );
   }
 
@@ -7738,9 +7804,7 @@ export class EchoRenderer {
     // order is to board it (docs/systems-echo.md §3, "A hull in a hold").
     // Above the contact test, because the carrier is the player's own and
     // the click is on it — and a transport cannot board a transport.
-    const target = this.nearestOwnEntityAt(clientX, clientY);
-    const carrier =
-      target === null ? undefined : this.units.find((u) => u.id === target && u.hold !== undefined);
+    const carrier = this.carrierAt(clientX, clientY);
     if (carrier !== undefined) {
       const boarding = this.movable(
         selectedUnits.filter((u) => u.id !== carrier.id && u.hold === undefined).map((u) => u.id)
@@ -7824,6 +7888,9 @@ export class EchoRenderer {
     for (const { contact, lastSeenMs } of this.tracked.values()) {
       // A Tier-1 smudge has no usable position to click on.
       if (contact.tier < ResolutionTier.Bearing) continue;
+      // The sound of a place the mission is sending the player to is that place:
+      // a click on it is on the water there (docs/ui-ux.md §10.5, #2567).
+      if (contact.place !== undefined) continue;
       // A ghosted hull or structure track draws nothing in the world view
       // (#1993), so a click there is on the water, not on it (#2001). The
       // north-up and section scopes still show its last-known place.
@@ -7852,6 +7919,13 @@ export class EchoRenderer {
       }
     }
     return best;
+  }
+
+  /** The own transport under the pointer, which a right click with other hulls in hand boards. */
+  private carrierAt(clientX: number, clientY: number): OwnUnit | undefined {
+    if (!this.units.some((unit) => unit.hold !== undefined)) return undefined;
+    const target = this.nearestOwnEntityAt(clientX, clientY);
+    return this.units.find((unit) => unit.id === target && unit.hold !== undefined);
   }
 
   /** Nearest own unit or structure id under the pointer, for selection. */
@@ -8170,6 +8244,13 @@ export class EchoRenderer {
   setMissionMarkers(view: MissionView): void {
     this.atSorrowgate = view.missionId === PROLOGUE_SORROWGATE_HEADER.id;
     this.atBaffle = view.missionId === LEDGER_BAFFLE_HEADER.id;
+    this.pingUnseals =
+      view.missionId === LEDGER_ITEM_NINE_HEADER.id &&
+      view.objectives.some(
+        (row) => row.form === ObjectiveForm.Record && row.status === ObjectiveStatus.Pending
+      );
+    this.atUnderworks = view.missionId === LEDGER_TOLERANCE_HEADER.id;
+    this.castingFate = this.atUnderworks ? castingFate(view.objectives) : 'carried';
     // A cut can stop or finish without changing a single marker.
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
@@ -8179,7 +8260,11 @@ export class EchoRenderer {
         .flatMap((row) => [row.markerId, row.viaMarkerId])
         .filter((id) => id !== undefined)
     );
-    const marks = view.markers.filter((marker) => marker.name !== undefined && open.has(marker.id));
+    // A place one hull is to hold a tone at is named by no row of its own: it is sent while the
+    // mission wants it, and goes once the tone is held (#2581).
+    const marks = view.markers.filter(
+      (marker) => marker.name !== undefined && (open.has(marker.id) || marker.taker !== undefined)
+    );
     // The ears ride the same key, with the holds that colour them: a tender
     // losing its escort changes the ring and nothing else in this view.
     const ears = view.ears ?? null;
@@ -8313,6 +8398,9 @@ export class EchoRenderer {
     this.missionHolds = [];
     this.atSorrowgate = false;
     this.atBaffle = false;
+    this.pingUnseals = false;
+    this.atUnderworks = false;
+    this.castingFate = 'carried';
     this.liftRows = [];
     this.watches = [];
     this.missionStruck = [];
@@ -8463,7 +8551,10 @@ export class EchoRenderer {
       // it is known which of them a ping found.
       const held = previous?.trackTick ?? null;
       const tracked = contact.tier >= ResolutionTier.Track;
-      if (tracked && (held === null || snapshot.tick - held > REACQUIRE_S * SIM.TICK_HZ)) {
+      // Brackets and a tone say a hull can be shot at exactly, and a place cannot
+      // (docs/audio-direction.md §3, #2567).
+      const lockable = tracked && contact.place === undefined;
+      if (lockable && (held === null || snapshot.tick - held > REACQUIRE_S * SIM.TICK_HZ)) {
         acquired.push(contact.id);
       }
       // An hp drop between two live Tier-4 readings: the bar the player is
@@ -9435,6 +9526,7 @@ export class EchoRenderer {
   }
 
   private contactLabel(contact: Contact): string {
+    if (contact.place !== undefined) return contact.place;
     if (contact.tier >= ResolutionTier.Classification) {
       // Fauna are named at Tier 3 and never before, which is the moment
       // docs/bestiary.md §3 calls "a genuine relief or a genuine problem".
@@ -9604,6 +9696,8 @@ export class EchoRenderer {
       // the hint's lit faintly in asks.
       const capsule = { round: true, small: true, plain: true } as const;
       panes.push({ key: 'menu', ...this.menuBox(), ...capsule });
+      // Home's key stands on the water beside the scope, so it is glass too (§5).
+      panes.push({ key: 'home', ...homeKeyBox(this.consoleBlocks()).face, ...capsule });
       if (this.readoutCapsule !== null) {
         panes.push({
           key: 'readout',
@@ -10222,11 +10316,14 @@ export class EchoRenderer {
   private drawHazards(g: Graphics): void {
     for (const hazard of this.hazards) {
       const style = HAZARD_STYLE[hazard.phase];
-      // Red warns you, cyan tells you (docs/style-neon-noir.md). An eruption
-      // will kill you; a storm and a cold shock current will not — they are
-      // statements about the water, and a current painted as a threat would be
-      // the screen lying about what the simulation does.
-      const color = hazard.kind === 'geothermal-eruption' ? UI.threat : UI.accent;
+      // Red warns you, cyan tells you (docs/style-neon-noir.md, "The neons").
+      // An eruption and a storm take hull, and a whole storm takes more than a
+      // harvester has (#2489). A current and a kelp field take none: they are
+      // statements about the water, and either painted as a threat would be the
+      // screen lying about what the simulation does (docs/hazards.md,
+      // "Readability").
+      const takesHull = hazard.kind === 'geothermal-eruption' || hazard.kind === 'resonance-storm';
+      const color = takesHull ? UI.threat : UI.accent;
       const isCurrent = hazard.kind === 'cold-shock';
 
       // A kelp field is permanent, so it is chart data rather than an event and
@@ -11103,6 +11200,9 @@ export class EchoRenderer {
 
   /** Faction colour, but only once the tier is high enough to know it. */
   private contactColor(contact: Contact, fallback: number): number {
+    // A place is drawn in the ink of the ring round it (`drawMissionMarks`), and
+    // never in a tier's own: Track's is the red of a hostile hull (#2567).
+    if (contact.place !== undefined) return UI.accent;
     if (contact.faction === undefined) return fallback;
     return FACTION_PALETTE[contact.faction]?.primary ?? fallback;
   }
@@ -13191,6 +13291,8 @@ export class EchoRenderer {
    * #2375), or before a conn view.
    */
   private clickPreview(selected: readonly OwnUnit[]): {
+    x: number;
+    y: number;
     depthM: number;
     follows: boolean;
     dives: boolean;
@@ -13205,17 +13307,9 @@ export class EchoRenderer {
     if (this.overConsole(this.pointerClient.x, this.pointerClient.y)) return null;
     const water = this.screenToWater(this.pointerClient.x, this.pointerClient.y);
     if (lead === undefined || terrain === null || water === null) return null;
-    const cell = this.terrainCell(water.x, water.y);
-    const floor = terrain.floor[cell] ?? 0;
+    const floor = terrain.floor[this.terrainCell(water.x, water.y)] ?? 0;
     const follows = onTheGround(floor, water.depthM);
-    // The follow mode's own station (`followTheFloor`): the clearance over the
-    // floor, held under a roof the clearance does not fit beneath.
-    const depthM = follows
-      ? Math.max(
-          terrain.ceiling[cell] ?? 0,
-          Math.min(floor - FOLLOW_FLOOR.CLEARANCE_M, DEPTH.MAX_M)
-        )
-      : water.depthM;
+    const depthM = follows ? this.floorStation(terrain, water.x, water.y) : water.depthM;
     // A depth order inside the arrival epsilon snaps at once and never
     // descends (`depth.ts`), so it is never charged the descent's SIG, either
     // way (§8, #1246). Like `DIVE` and `RISE` it prices the mark against the
@@ -13238,7 +13332,38 @@ export class EchoRenderer {
     const rate =
       (dives ? DEPTH.DESCENT_RATE_MPS : DEPTH.ASCENT_RATE_MPS) * refitSpeedFactor(this.refits);
     const seconds = Math.abs(depthM - lead.depth) / rate;
-    return { depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
+    const { x, y } = water;
+    return { x, y, depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
+  }
+
+  /**
+   * The follow mode's own station over a point (`followTheFloor`): the clearance over the
+   * floor, held under a roof the clearance does not fit beneath.
+   */
+  private floorStation(terrain: TerrainPayload, x: number, y: number): number {
+    const cell = this.terrainCell(x, y);
+    const heldM = Math.min((terrain.floor[cell] ?? 0) - FOLLOW_FLOOR.CLEARANCE_M, DEPTH.MAX_M);
+    return Math.max(terrain.ceiling[cell] ?? 0, heldM);
+  }
+
+  /**
+   * Whether a move to there along the floor dives this hull (`followTheFloor`). It goes toward
+   * the depth its place asks for, and to no ground past its rating: short of a place too deep
+   * for it, it still goes down to what ground it may on the way, read here on a straight line.
+   */
+  private divesAlongTheFloor(unit: OwnUnit, x: number, y: number): boolean {
+    const terrain = this.terrain;
+    if (terrain === null) return false;
+    const endM = this.floorStation(terrain, x, y);
+    if (endM <= unit.depth + DEPTH.ARRIVAL_EPSILON_M) return false;
+    const [dx, dy] = [x - unit.x, y - unit.y];
+    const steps = Math.max(1, Math.ceil((2 * Math.hypot(dx, dy)) / terrain.cellM));
+    for (let i = 0; i <= steps; i++) {
+      const [wayX, wayY] = [unit.x + (dx * i) / steps, unit.y + (dy * i) / steps];
+      const toM = Math.min(endM, this.floorStation(terrain, wayX, wayY));
+      if (toM > unit.depth + DEPTH.ARRIVAL_EPSILON_M && !this.wouldCrush(unit, toM)) return true;
+    }
+    return false;
   }
 
   /** The ladder's tube this frame, or null in a window too short to read one in. */
@@ -13647,6 +13772,7 @@ export class EchoRenderer {
    * chart data every commander holds (docs/art-direction.md "HUD Layout").
    */
   private drawMinimap(): void {
+    this.drawHomeKey();
     const { x, y, size } = this.minimapRect();
     const terrain = this.terrain;
     const k = this.minimapScale(size);
@@ -13820,14 +13946,16 @@ export class EchoRenderer {
       if (arrival <= 0) continue;
       // Soft at low tiers: a haze is drawn as a haze, and its size is the
       // uncertainty rather than the contact.
+      // The tier's own ink here, and no navy's (§5); a place keeps its ring's (#2567).
+      const color = contact.place === undefined ? style.color : UI.accent;
       og.circle(contact.x * k, contact.y * k, smear).fill({
-        color: style.color,
+        color,
         alpha: (contact.tier >= ResolutionTier.Classification ? 0.85 : 0.22) * arrival,
       });
       if (contact.tier >= ResolutionTier.Classification) {
         og.circle(contact.x * k, contact.y * k, smear).stroke({
           width: 1,
-          color: style.color,
+          color,
           alpha: 0.9 * arrival,
         });
       }
@@ -13895,6 +14023,49 @@ export class EchoRenderer {
           .stroke({ width: 1, color: UI.text });
       }
     }
+  }
+
+  /**
+   * Home's key (docs/ui-ux.md §5, #2477): a needle that points where north is in
+   * the view, so it shows what a press puts right. It is the `Home` key's own
+   * verb for a hand on the mouse, and orders nothing. Drawn each frame, since it
+   * turns with the camera. None on the plate VI card, whose square block leaves
+   * no corner for it.
+   */
+  private drawHomeKey(): void {
+    const g = this.homeKeyG.clear();
+    if (this.scopeDisc() === null || this.conn === null) {
+      this.scopeButtons = [];
+      return;
+    }
+    const { face, control } = homeKeyBox(this.consoleBlocks());
+    this.scopeButtons = [
+      {
+        ...control,
+        label: 'HOME',
+        hover: HOME_KEY_HINT,
+        enabled: true,
+        active: false,
+        action: () => this.pressHome(),
+      },
+    ];
+    const cx = face.x + face.w / 2;
+    const cy = face.y + face.h / 2;
+    // Clockwise from up the screen: with the eye turned east of its focus the
+    // view looks west, and north is to the right.
+    const north = this.conn.headingRad;
+    const [ux, uy] = [Math.sin(north), -Math.cos(north)];
+    const { long, wide } = HOME_NEEDLE;
+    const half = (tip: number): number[] => [
+      cx + ux * tip,
+      cy + uy * tip,
+      cx - uy * wide,
+      cy + ux * wide,
+      cx + uy * wide,
+      cy - ux * wide,
+    ];
+    g.poly(half(long)).fill({ color: CHROME.text });
+    g.poly(half(-long)).stroke({ width: 1, color: CHROME.textDim });
   }
 
   // --- The study's vertical command instruments (#1753) ----------------------
@@ -14783,6 +14954,9 @@ export class EchoRenderer {
       const hold = this.movementHold(unit.id);
       const row = this.liftRows.find((entry) => entry.lift?.callsign === unit.callsign);
       const watch = this.watches.find((entry) => entry.callsign === unit.callsign);
+      const noTone = toneCard(unit, this.missionMarks, metres);
+      // Its throttle and its load, where there is a field to work or a hold to fill.
+      const mines = unit.throttle !== undefined && (this.nodes.length > 0 || this.atSorrowgate);
       if (unit.depthOrder !== undefined) {
         // Ascent is the leg players underestimate, so both get a clock (§8).
         const descending = unit.depthOrder > unit.depth;
@@ -14809,6 +14983,9 @@ export class EchoRenderer {
       } else if (unit.sounding !== undefined) {
         words = 'TONE';
         gloss = `${toneLeft(unit.sounding)} s to go \u00b7 turning away breaks it`;
+      } else if (noTone !== null) {
+        [words, gloss] = noTone;
+        warns = true;
       } else if (watch) {
         words = watchLine(watch).toUpperCase();
         gloss = `${watch.souls} crew`;
@@ -14830,15 +15007,17 @@ export class EchoRenderer {
       } else if (dredgeStruck(unit)) {
         words = DREDGE_STRUCK_TEXT.toUpperCase();
       } else if (row?.lift) {
-        [words, gloss] = liftCard(row.lift);
-      } else if (unit.followFloor === true && unit.throttle === undefined) {
+        [words, gloss] = this.atUnderworks
+          ? castingCard(row.lift, this.castingFate)
+          : liftCard(row.lift);
+      } else if (unit.followFloor === true && !mines) {
         words = 'FOLLOWING FLOOR';
-      } else if (unit.throttle !== undefined) {
+      } else if (mines) {
         const held =
           unit.cargoKind === ResourceKind.ResonanceCrystal && (unit.cargo ?? 0) > 0
             ? ' crystal'
             : '';
-        words = `THROTTLE ${THROTTLE_LABEL[unit.throttle].toUpperCase()}`;
+        words = `THROTTLE ${THROTTLE_LABEL[unit.throttle!].toUpperCase()}`;
         gloss =
           this.atSorrowgate && this.missionEars?.unitIds.includes(unit.id)
             ? 'escort in range'
@@ -15097,8 +15276,12 @@ export class EchoRenderer {
    */
   private attackMovePrompt(): string | null {
     if (!this.pendingAttackMove) return null;
+    // Its click is a move at the depth under the pointer, so it can be a dive as well (#2573).
+    const silent = this.silentAndFree(this.selectedUnits());
+    const dive = this.pointerOverWater && !this.menuOpen && this.pointerDives(silent);
     return [
       'ATTACK-MOVE armed: click the water',
+      ...(dive ? ['a dive here: breaks silent running'] : []),
       'SHIFT queues',
       'ESC cancels',
       `${this.selected.size} selected`,
@@ -15127,6 +15310,20 @@ export class EchoRenderer {
     ].join('  \u00b7  ');
   }
 
+  /**
+   * How to stop a turn of the view and how to undo one (docs/ui-ux.md §9,
+   * #2477). A drag let go while moving coasts (docs/free-camera.md §4, rule 2),
+   * and nothing else on screen says that holding still first prevents it. Where
+   * none coasts, under reduced motion and in flight, it says that instead.
+   */
+  private orbitHint(): string {
+    const stop =
+      this.conn?.releaseCoasts === true
+        ? 'Pause before releasing to stop'
+        : 'Stops when you let go';
+    return `${stop}  \u00b7  Home restores north and floor`;
+  }
+
   private hintLine(): string {
     // A key that did nothing answers for itself first, ahead of every other
     // hint: the player just pressed something and is owed the reason
@@ -15134,6 +15331,11 @@ export class EchoRenderer {
     // account a price fell short in.
     if (this.refusal !== null && performance.now() - this.refusal.atMs < REFUSAL_MS) {
       return this.refusal.reason;
+    }
+    // A turn of the view under the hand comes next, ahead of what the pointer
+    // passes over on its way, and behind an order still waiting on its click.
+    if (this.orbiting) {
+      return this.placementPrompt() ?? this.attackMovePrompt() ?? this.orbitHint();
     }
     // Then what the pointer is resting on. A code and a price are all a cell
     // has room for, and a newcomer met `BAF 600+120c` with nothing saying what
@@ -15152,6 +15354,9 @@ export class EchoRenderer {
     }
     const prompt = this.placementPrompt();
     if (prompt !== null) return prompt;
+    // A flick is over before its hint can be read, so the line stays while the
+    // view it let go still turns.
+    if (this.conn?.orbitCoasting === true) return this.attackMovePrompt() ?? this.orbitHint();
     // The build keys are not advertised where they will not work. A hint bar
     // naming a binding the mission refuses is the same silent lie as a dead
     // button (§7) — worse, because a hint reads as instruction.
@@ -15188,10 +15393,81 @@ export class EchoRenderer {
     // `holdsMovement` nothing, and a bar that hides a working key is as much a
     // silent lie as one that advertises a dead one.
     const crew = this.selectedUnits();
+    const line = this.crewHint(crew);
+    return this.clickEndsSilence(crew) ? `${DIVE_CLICK_WARN}  \u00b7  ${line}` : line;
+  }
+
+  /**
+   * Whether the right click under the pointer is a dive that ends a selected hull's silence.
+   *
+   * docs/ui-ux.md §7: an action that would end it says so before the press. The keys carry the
+   * warning on themselves, and the dive a player gives most has no key (#2573). Each hull is
+   * read against its own depth, as the server reads it: a move into open water breaks the
+   * silence of any hull it sends deeper (`setDepthTarget`), and one along the floor that of a
+   * hull it dives (`divesAlongTheFloor`). A new click is newer than the silence a hull is in,
+   * so one already on its way down is read as any other.
+   *
+   * What the click is at all is the press's own reading, in its order (`handleContextOrder`).
+   * A harvest leaves the silence alone, an attack keeps the depth the hull is on, and a boarding
+   * dives to a carrier that lies deeper (`systems/carrying.ts`).
+   */
+  private clickEndsSilence(crew: readonly OwnUnit[]): boolean {
+    if (!this.pointerOverWater || this.menuOpen || this.pendingAttackMove) return false;
+    const silent = this.silentAndFree(crew);
+    if (silent.length === 0) return false;
+    const { x, y } = this.pointerClient;
+    if (crew.some((unit) => unit.throttle !== undefined) && this.nearestNodeAt(x, y) !== null) {
+      return this.pointerDives(silent.filter((unit) => unit.throttle === undefined));
+    }
+    const carrier = this.carrierAt(x, y);
+    if (carrier !== undefined) {
+      const boards = (unit: OwnUnit): boolean => unit.id !== carrier.id && unit.hold === undefined;
+      const boarding = crew.filter(boards).map((unit) => unit.id);
+      if (movableIn(this.missionHolds, boarding).ids.length > 0) {
+        const quayM = carrier.depth - HOLD.BOARD_DEPTH_M;
+        return silent.some((unit) => boards(unit) && unit.depth < quayM);
+      }
+    }
+    if (!this.pointerDives(silent)) return false;
+    return this.missionLock('weapons') !== null || this.nearestContactAt(x, y) === null;
+  }
+
+  /** The hulls in hand that run silent, and that no mission is holding where they are. */
+  private silentAndFree(crew: readonly OwnUnit[]): OwnUnit[] {
+    const silent = crew.filter((unit) => unit.silentRunning);
+    const { ids } = movableIn(
+      this.missionHolds,
+      silent.map((unit) => unit.id)
+    );
+    return silent.filter((unit) => ids.includes(unit.id));
+  }
+
+  /** Whether a move to the water under the pointer dives any of these hulls. */
+  private pointerDives(sent: readonly OwnUnit[]): boolean {
+    const click = this.clickPreview(sent);
+    if (click === null) return false;
+    return sent.some((unit) =>
+      click.follows ? this.divesAlongTheFloor(unit, click.x, click.y) : click.depthM > unit.depth
+    );
+  }
+
+  /** The hint line for hulls in hand: what each of the orders they take is on. */
+  private crewHint(crew: readonly OwnUnit[]): string {
     const heldAll = this.heldSelection(crew);
     if (this.watches.length && crew.length) {
       return shiftHint(crew, this.watches, this.keyHint('throttle'), this.keyHint('silentRunning'));
     }
+    if (this.atBaffle && this.missionEars !== null && crew.length > 0) {
+      return (
+        this.attackMovePrompt() ??
+        convoyHint(crew, this.units, this.missionHolds, this.missionEars, {
+          engage: this.keyHint('attackMove'),
+          standing: this.standingHints(),
+        })
+      );
+    }
+    const tone = heldAll === null ? toneHint(crew, this.missionMarks) : null;
+    if (tone !== null) return this.attackMovePrompt() ?? `${tone}  ·  ${this.standingHints()}`;
     const transport = this.units.find((u) => this.selected.has(u.id) && u.hold !== undefined);
     if (transport !== undefined && this.selected.size === 1) {
       const state = `transport [HOLD ${transport.hold!.used}/${transport.hold!.berths}]`;
@@ -15202,19 +15478,6 @@ export class EchoRenderer {
     const harvester = this.units.find((u) => this.selected.has(u.id) && u.throttle !== undefined);
     if (harvester !== undefined) {
       const throttleKey = `${this.keyHint('throttle')} throttle`;
-      if (this.atBaffle && this.missionEars) {
-        const escort = (u: OwnUnit) => u.kind === UnitKind.Cruiser || u.kind === UnitKind.Corvette;
-        if (!this.units.some(escort))
-          return 'Plant stranded  ·  No escorts left  ·  Writ closes at T+20:00';
-        const radius = this.missionEars.radiusM;
-        if (this.movementHold(harvester.id))
-          return `Plant held  ·  Bring an escort within ${radius} m  ·  Existing route resumes; new moves refused`;
-        if (
-          !crew.some((u) => escort(u) && Math.hypot(u.x - harvester.x, u.y - harvester.y) <= radius)
-        )
-          return `Plant  ·  Shift-click a Cruiser or Corvette within ${radius} m`;
-        return 'Plant + escort  ·  Orders shows Deep Yard  ·  RMB to move together';
-      }
       if (this.atSorrowgate) {
         return `${rescueHint(crew, this.missionHolds, this.missionEars)}  ·  ${throttleKey}`;
       }
@@ -15222,6 +15485,8 @@ export class EchoRenderer {
         const selected = this.liftRows.flatMap(({ lift }) =>
           lift && crew.some((u) => u.callsign === lift.callsign) ? [lift] : []
         );
+        if (selected.length > 0 && this.atUnderworks)
+          return castingHint(selected[0]!, this.castingFate, harvester);
         if (selected.length > 0)
           return liftHint(
             crew,
@@ -15229,6 +15494,10 @@ export class EchoRenderer {
             this.units.some((u) => u.kind === UnitKind.Cruiser)
           );
       }
+    }
+    // A barge on a map with no field has nothing to mine, and its orders are any hull's (#2585).
+    if (harvester !== undefined && this.nodes.length > 0) {
+      const throttleKey = `${this.keyHint('throttle')} throttle`;
       const throttle = THROTTLE_LABEL[harvester.throttle!];
       // A barge in the selection escorts rather than dredges (`handleContextOrder`'s
       // harvest branch), and the bar says so before the press (#1283).
@@ -15258,13 +15527,7 @@ export class EchoRenderer {
     // presses that each earn only a refusal (#1701). The reason stays on the
     // objectives panel's withheld list and on each key's own refusal; the
     // bar, which reads as instruction, just stops offering.
-    const standing = this.unlockedHints([
-      `${this.keyHint('stop')} stop`,
-      `${this.keyHint('holdPosition')} hold`,
-      ['torpedoes', 'CTRL+RMB torpedo'],
-      `${this.keyHint('silentRunning')} silent`,
-      ['activeSonar', `${this.keyHint('ping')} ping`],
-    ]);
+    const standing = this.standingHints();
     if (heldAll !== null) {
       // What is left of the generic line once every way to move is off it.
       return `${this.selected.size} selected  ·  ${heldAll}  ·  ${standing}`;
@@ -15283,6 +15546,20 @@ export class EchoRenderer {
           standing,
         ])
     );
+  }
+
+  /** What a fleet can do without being sent anywhere, as the hint line's last clauses. */
+  private standingHints(): string {
+    return this.unlockedHints([
+      `${this.keyHint('stop')} stop`,
+      `${this.keyHint('holdPosition')} hold`,
+      ['torpedoes', 'CTRL+RMB torpedo'],
+      `${this.keyHint('silentRunning')} silent`,
+      [
+        'activeSonar',
+        `${this.keyHint('ping')} ping${this.pingUnseals ? ' reads Item Nine into the open record' : ''}`,
+      ],
+    ]);
   }
 
   /**

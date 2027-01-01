@@ -59,6 +59,7 @@ import {
   Heading,
   Health,
   Ordnance,
+  StaticEmitter,
   Owner,
   Position,
   Structure,
@@ -1881,6 +1882,12 @@ export class EchoLayer {
             // deciding which are the mechanic — so the kind sits behind the
             // same wall that names a hull, exactly like a creature's species.
             contact.ordnance = Ordnance.kind[eid] as OrdnanceKind;
+          } else if (hasComponent(world, StaticEmitter, eid) && StaticEmitter.place[eid] !== 0) {
+            // An authored sound is none of the above and says nothing here, but for
+            // one the mission calls the voice of a place it is sending this player
+            // to (docs/ui-ux.md §10.5, #2567). Behind the wall that names a hull, so
+            // it is no sooner told from an army than anything else is.
+            contact.place = world.placeNames[StaticEmitter.place[eid]! - 1]!;
           }
           // To the metre (#1294): a phantom's depth is a whole metre, and a
           // true one beside it at f32 precision was a tell. Floored, so a
@@ -1888,7 +1895,8 @@ export class EchoLayer {
           contact.depth = Math.floor(Position.depth[eid]!);
         }
 
-        if (resolved.tier >= ResolutionTier.Track) {
+        // A place has no hull, and so no condition to read (§4).
+        if (resolved.tier >= ResolutionTier.Track && contact.place === undefined) {
           // Health is the hull's condition (docs/systems-echo.md §4), and a
           // Plate's extra hull is not told at a glance: a plated hull reads its
           // condition against its kind's own maximum. The plate is its owner's purchase

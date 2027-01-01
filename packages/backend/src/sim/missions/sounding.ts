@@ -36,14 +36,20 @@ import type { MissionSounding } from './types.ts';
  * A hull sitting exactly on the point is bow-on whatever its heading — the
  * sector arithmetic answers CONE for a zero vector — which is the right answer
  * to a degenerate question and never one an authored 400 m radius asks.
+ *
+ * The radius is asked in plan, and through the water where the place authors a
+ * depth of its own: a survey's faces lie on a floor, and a hull 1,200 m over one
+ * is not within four hundred metres of it (docs/mission-prospect.md §6, #2581).
  */
 export function soundingHolds(
   sounding: MissionSounding,
   headingRad: number,
   hullX: number,
-  hullY: number
+  hullY: number,
+  hullDepthM: number
 ): boolean {
-  if (Math.hypot(sounding.x - hullX, sounding.y - hullY) > sounding.radiusM) return false;
+  const overM = sounding.depthM === undefined ? 0 : sounding.depthM - hullDepthM;
+  if (Math.hypot(sounding.x - hullX, sounding.y - hullY, overM) > sounding.radiusM) return false;
   return (
     directionalFactor(headingRad, hullX, hullY, sounding.x, sounding.y) ===
     DIRECTIONAL_SIGNATURE.CONE

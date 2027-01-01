@@ -18,7 +18,7 @@
  *   to SIG 55 through the ordinary acoustic path. Being hurt and being found
  *   are the same moment, which is this game's whole thesis applied to weather.
  * - **Resonance Storms** (§5) are area-wide, temporary, and an attack on
- *   *information* rather than on hulls. They multiply PF inside their area,
+ *   *information* before hulls. They multiply PF inside their area,
  *   which reaches detection as a write to the per-cell array the Echo Layer
  *   already reads — no new code path, and biome and storm compose for free.
  *

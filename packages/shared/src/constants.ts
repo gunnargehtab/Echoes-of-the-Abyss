@@ -3429,7 +3429,7 @@ export const HAZARDS = {
      * What the storm multiplies PropagationFactor by inside its area.
      *
      * Below 1, so sound scatters and resolution collapses: the storm is an
-     * attack on *information*, not on hulls, which is what makes it a
+     * attack on *information* before hulls, which is what makes it a
      * different shape of hazard from an eruption. It reaches the Echo Layer as
      * a write to the per-cell PF array rather than as a new code path, so
      * biome and storm compose for free.

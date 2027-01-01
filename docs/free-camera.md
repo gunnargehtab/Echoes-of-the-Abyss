@@ -123,7 +123,7 @@ it, and none of the column's costs are the camera's to pay.
 | **Orbit** | Right drag past a 6 px slop, or `Shift` + middle drag — horizontal yaws, vertical pitches | Pitch held inside the band. A right click still orders |
 | **Follow** | Double-click a hull, or recall a group twice | The focus glides to it and stays on it, at its depth ("The camera's feel", below) |
 | **Rise / sink the focus** | Left + right drag, vertically, **5 m** per pixel (TUNABLE); `Shift` + wheel, **150 m** per notch (TUNABLE) | Clamped to the water column under the focus. Sunk to the seabed, the focus lands on it and follows the ground again, as it does from `Home` |
-| **Home** | `Home` | Yaw to north, pitch to 55°, focus back to the seabed. One key, always |
+| **Home** | `Home`, or the needle beside the scope ([ui-ux.md](ui-ux.md) §5) | Yaw to north, pitch to 55°, focus back to the seabed. One key, always |
 
 `Shift` + wheel takes a gesture that zoomed before the camera was freed, and the reassignment
 is deliberate rather than incidental: it is recorded here because [ui-ux.md](ui-ux.md) §9's
@@ -283,7 +283,8 @@ the camera now (decision 3).
    (`COAST_MAX_PX_S`), so a flick coasts the orbit just over half a revolution at most. The
    focus depth never coasts: it is where the next order goes, so it moves only while the
    hand does, and an order reads the depth the hand last set, not the one the picture has
-   eased to (decision 5).
+   eased to (decision 5). While an orbit is held or coasting the hint line says how to stop
+   one ([ui-ux.md](ui-ux.md) §9, #2477), since nothing in the picture does.
 3. **Steps ease.** A wheel notch, a `Shift` + wheel notch, the arrows and the screen edge
    say where the camera is going. The drawn camera closes the gap by a factor of e every
    **0.1 s** (`EASE_S`), settling in about 0.3 s instead of in one frame. Notches add to the

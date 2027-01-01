@@ -18,6 +18,7 @@ import { describe, it } from 'node:test';
 import { createElement } from 'react';
 import type { ReactTestInstance } from 'react-test-renderer';
 import {
+  LEDGER_TOLERANCE_HEADER,
   MovementHoldReason,
   ObjectiveForm,
   ObjectiveStatus,
@@ -622,6 +623,28 @@ describe('the objectives panel: whose words these are', () => {
     }
   });
 
+  it('fails a row read at the close as soon as it cannot be met (#2574)', async () => {
+    // §10.5. It read OPEN to the close whatever had happened: Exposure's return stood OPEN
+    // over a sentence saying that no Corvette was left to make it.
+    const { rendered } = await panel(
+      missionView({
+        objectives: [
+          objective({ id: 'c1', form: ObjectiveForm.Close, status: ObjectiveStatus.Failed }),
+          objective({ id: 't1', status: ObjectiveStatus.Failed }),
+        ],
+        markers: [],
+      })
+    );
+    try {
+      const words = rendered.allByClass('objectives-status').map((s) => s.props.children);
+      assert.deepEqual(words, ['failed', 'failed']);
+      const rows = rendered.allByClass('objectives-row').map((row) => row.props.className);
+      assert.equal(rows[0], rows[1], 'and it is drawn as any lost row is');
+    } finally {
+      await rendered.unmount();
+    }
+  });
+
   it('says which rows decide the result, and leaves the required ones plain', async () => {
     // §10.5 (#1883): a keystone is CRITICAL and a row the result does not count
     // is OPTIONAL. Required is the plain case and carries no word.
@@ -805,6 +828,46 @@ describe('the objectives panel: where a row may send the camera', () => {
         assert.equal(rendered.shows('NOW'), active);
         assert.ok(rendered.shows('T+11:00'));
         assert.ok(rendered.shows('at close'));
+      } finally {
+        await rendered.unmount();
+      }
+    }
+  });
+
+  it('words the pour of Tolerance’s casting, and not Face Six’s lifts (#2576)', async () => {
+    // docs/mission-tolerance.md §12: the first row reads the pour's live state.
+    for (const [lift, said, set = ObjectiveStatus.Pending] of [
+      [{ phase: 'waiting' }, /^Hold the Casting Barge/],
+      [
+        { phase: 'cutting', sig: 70 },
+        /^Casting pouring at SIG 70 — keep it in the casting yard\.$/,
+      ],
+      [{ phase: 'paused', remainingS: 45 }, /^Pour paused, 45 s left — .*Silent Running off\.$/],
+      [{ phase: 'delivered' }, /^Casting aboard — it seals the root aperture or .*, not both\.$/],
+      [
+        { phase: 'delivered' },
+        /^Casting set — the yard pours no second one\.$/,
+        ObjectiveStatus.Met,
+      ],
+      [{ phase: 'lost' }, /^Casting lost — the writ closes at T\+17:00\.$/],
+      // Poured, and then gone with its barge: the pour's own row stays met.
+      [{ phase: 'delivered' }, /^Casting lost — the writ closes at .*$/, ObjectiveStatus.Failed],
+    ] as const) {
+      const { rendered } = await panel(
+        missionView({
+          missionId: LEDGER_TOLERANCE_HEADER.id,
+          objectives: [
+            objective({
+              gloss: 'Hold the Casting Barge in the casting yard for 90 s to pour the casting.',
+              lift: { callsign: 'Casting Barge', ...lift },
+            }),
+            objective({ id: 'the-root', status: set }),
+          ],
+          markers: [],
+        })
+      );
+      try {
+        assert.match(deepText(rendered.byClass('objectives-gloss')).trim(), said);
       } finally {
         await rendered.unmount();
       }

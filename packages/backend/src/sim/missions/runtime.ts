@@ -88,7 +88,7 @@ import {
 import { postureStopsWork } from '../systems/work.ts';
 import { accrueSounding, soundingAnswers, soundingHolds } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
-import { objectiveViews, projectMissionView, type MissionState } from './view.ts';
+import { objectiveViews, projectMissionView, type MissionState, type TonePlace } from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
@@ -346,6 +346,8 @@ export class MissionRuntime {
    * formation that has been read has been read, and the hull may leave.
    */
   private readonly soundedIds = new Set<string>();
+  /** `placesToSound`, as of the last pass. */
+  private tonePlaces: readonly TonePlace[] = [];
   /** What each hull is holding this pass, and the holds that ended on it — see `tellSoundings`. */
   private readonly toneOf = new Map<number, NonNullable<OwnUnit['sounding']>>();
   private readonly tonesEnded: SelfEvent[] = [];
@@ -630,9 +632,12 @@ export class MissionRuntime {
       }
 
       for (const emitter of party.emitters ?? []) {
+        const voiced = this.definition.markers.find((marker) => marker.sound === emitter.tag);
+        const place = voiced?.name ?? emitter.called;
         // Seated on the party's slot so the Echo Layer resolves it per
         // observer like everything audible; classification names nothing
-        // because there is nothing there to name (see `MissionEmitter`).
+        // because there is nothing there to name (see `MissionEmitter`), but
+        // for the place whose marker calls this sound its own.
         const eid = spawnEmitter(world, {
           slot: party.slot,
           faction: party.faction,
@@ -643,10 +648,14 @@ export class MissionRuntime {
           periodTicks: emitter.periodTicks,
           onTicks: emitter.onTicks,
           hp: emitter.hp,
+          ...(place === undefined ? {} : { place }),
         });
         if (eid !== 0) this.register(world, emitter.tag, eid);
       }
     }
+    // A sound is placed switched on, and the first Echo pass runs before the mission's own
+    // first: unswitched here, one due in ten minutes was on the chart at 00:00 (#2584).
+    this.applyEmitters(world);
 
     this.placeFixtures(world);
   }
@@ -958,7 +967,10 @@ export class MissionRuntime {
   private fireDueBeats(world: SimWorld, sink: MissionCommandSink): void {
     const beats = this.definition.beats;
     while (this.cursor < beats.length && beats[this.cursor]!.atTick <= world.tick) {
-      this.fire(world, sink, beats[this.cursor]!);
+      const beat = beats[this.cursor]!;
+      // One the player has made untrue is dropped as its tick comes (types.ts, `unlessMet`).
+      const moot = beat.unlessMet !== undefined && this.isMetForNow(beat.unlessMet);
+      if (!moot) this.fire(world, sink, beat);
       this.cursor++;
     }
   }
@@ -1460,9 +1472,14 @@ export class MissionRuntime {
         if (unreleased || !escortedNow) {
           this.suspend(world, unit.tag, eid);
           world.movementHeld.add(eid);
+          // A paused route and a refused one look the same from the bridge (#2568). The
+          // legs queued behind it wait as well (`movementHeld`), and are a route too.
+          const resumes =
+            (this.suspended.get(unit.tag)?.move ?? null) !== null || world.orderQueues.has(eid);
           held.push({
             unitId: eid,
             reason: unreleased ? MovementHoldReason.Unreleased : MovementHoldReason.Unescorted,
+            ...(resumes ? { resumes } : {}),
           });
         } else {
           this.resume(world, unit.tag, eid);
@@ -1695,6 +1712,22 @@ export class MissionRuntime {
         this.toneOf.set(eid, { heldS, ofS, sig: sounding.sig });
       }
     }
+    this.tonePlaces = this.placesToSound(world);
+  }
+
+  /**
+   * The ringed soundings still to be taken, each with the hull it waits for (#2581). One whose
+   * hull is lost waits for nobody, and so does one that authors no marker, which the chart
+   * keeps to itself.
+   */
+  private placesToSound(world: SimWorld): TonePlace[] {
+    const places: TonePlace[] = [];
+    for (const { id, tag, markerId, depthM } of this.definition.soundings ?? []) {
+      const unitId = this.eidOf(world, tag);
+      if (markerId === undefined || unitId === 0 || this.soundedIds.has(id)) continue;
+      places.push({ markerId, taker: depthM === undefined ? { unitId } : { unitId, depthM } });
+    }
+    return places;
   }
 
   private endTone(unitId: number, tone: ToneEnd): void {
@@ -1738,7 +1771,8 @@ export class MissionRuntime {
   private holdingSounding(world: SimWorld, eid: number, sounding: MissionSounding): boolean {
     if (postureStopsWork(world, eid)) return false;
     if (!hasComponent(world, Heading, eid) || !inWater(world, eid)) return false;
-    return soundingHolds(sounding, Heading.rad[eid]!, Position.x[eid]!, Position.y[eid]!);
+    const [x, y, depthM] = [Position.x[eid]!, Position.y[eid]!, Position.depth[eid]!];
+    return soundingHolds(sounding, Heading.rad[eid]!, x, y, depthM);
   }
 
   /**
@@ -2277,6 +2311,11 @@ export class MissionRuntime {
     }
   }
 
+  /** Whether that objective reads Met as of the last pass — for a sound and a line keyed on one. */
+  private isMetForNow(objectiveId: string): boolean {
+    return this.statuses.get(objectiveId) === ObjectiveStatus.Met;
+  }
+
   /**
    * Whether an authored emitter is sounding at all this tick — its window is
    * open and nothing diegetic has silenced it. The *pattern* inside that is
@@ -2284,6 +2323,12 @@ export class MissionRuntime {
    */
   private sounding(world: SimWorld, emitter: MissionEmitter): boolean {
     if (emitter.silencedByLift !== undefined && this.loadedLifts.has(emitter.silencedByLift)) {
+      return false;
+    }
+    if (
+      emitter.silencedByObjective !== undefined &&
+      this.isMetForNow(emitter.silencedByObjective)
+    ) {
       return false;
     }
     if (emitter.fromTick !== undefined && world.tick < emitter.fromTick) return false;
@@ -2695,6 +2740,7 @@ export class MissionRuntime {
       attended: this.attendedTags.size,
       exposedByTier: this.exposedByTier,
       sounded: this.soundedIds.size,
+      tonePlaces: this.tonePlaces,
       paired: this.pairedIds,
       held: this.held,
       ears: this.ears,
