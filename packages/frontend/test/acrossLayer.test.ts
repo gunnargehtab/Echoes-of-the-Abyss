@@ -45,7 +45,7 @@ function rig(context = new HeadlessAudioContext()) {
     voice.update({ bearing: 0.4, ...inputs }, context.currentTime);
     context.advance(TICK_S);
   };
-  return { context, nodes, low, tell };
+  return { context, nodes, osc, low, tell };
 }
 
 const shared = new HeadlessAudioContext();
@@ -85,13 +85,12 @@ describe('a contact across the thermocline (§9, #2527)', () => {
   });
 
   it('keeps its thump whole: the low-pass stops over the last of its partials', () => {
-    const { nodes, tell } = rig();
+    const { osc, tell } = rig();
     tell({ across: true });
-    const osc = nodes.find(
-      (node): node is StubOscillatorNode => node instanceof StubOscillatorNode
-    )!;
-    const partials = osc.periodicWave!.imag.length - 1;
-    const highest = osc.frequency.writes.at(-1)!.value * partials;
+    // As sharp as it lands, which is a third over where it settles.
+    const set = osc.frequency.writes.filter(({ method }) => method !== 'cancel');
+    const pitch = Math.max(...set.map(({ value }) => value));
+    const highest = pitch * (osc.periodicWave!.imag.length - 1);
     assert.ok(LOWEST_HZ > highest, `${LOWEST_HZ} Hz over a partial at ${highest}`);
   });
 
