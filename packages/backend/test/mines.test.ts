@@ -25,6 +25,7 @@ import {
   OrdnanceKind,
   ResolutionTier,
   maxAudibleRangeM,
+  type EchoSnapshot,
   type QueuedOrderView,
   SILENT_RUNNING,
   SIM,
@@ -342,6 +343,60 @@ describe('mines', () => {
       Acoustic.sig[layer]! < ORDNANCE.MINE.SIG_LAYING,
       'and the hull goes quiet again once the mine is armed'
     );
+  });
+
+  it('tells the owner how long a hull is still laying, and nobody else', () => {
+    // #2494: the clock `layMine` refuses on, so MINE can grey for it
+    // (docs/ui-ux.md §7). Beside an enemy, who hears the lay and no clock.
+    const match = openWaterMatch();
+    const at = { x: 6000, y: 6000 };
+    const rack = spawnUnit(match.world, {
+      kind: UnitKind.Corvette,
+      slot: 0,
+      faction: Faction.Bathyarch,
+      ...at,
+    });
+    const grown = spawnUnit(match.world, {
+      kind: UnitKind.Spinner,
+      slot: 0,
+      faction: Faction.Bathyarch,
+      ...at,
+    });
+    spawnUnit(match.world, {
+      kind: UnitKind.Corvette,
+      slot: 1,
+      faction: Faction.Pelagia,
+      x: 6400,
+      y: 6000,
+    });
+    const next = (): Map<number, EchoSnapshot> => {
+      for (;;) {
+        const sent = match.update(STEP_MS);
+        if (sent !== null) return sent;
+      }
+    };
+    const clocks = (sent: Map<number, EchoSnapshot>) =>
+      [rack, grown].map((id) => sent.get(0)!.units.find((unit) => unit.id === id)!.layingS);
+
+    assert.deepEqual(clocks(next()), [undefined, undefined], 'absent on a hull laying nothing');
+    for (const id of [rack, grown]) assert.notEqual(match.layMine(0, id), 0);
+    const laying = next();
+    for (const left of clocks(laying)) {
+      assert.ok(left! > 0 && left! <= ORDNANCE.MINE.ARMING_S, `${left} s left`);
+    }
+    assert.ok(laying.get(1)!.contacts.length > 0, 'the premise: the enemy hears them');
+    assert.ok(!JSON.stringify(laying.get(1)).includes('layingS'), 'and is sent no clock');
+
+    // For as long as it is sent the server refuses, and no longer.
+    let sent = laying;
+    for (let i = 0; i < SIM.ECHO_HZ * ORDNANCE.MINE.ARMING_S + 2; i++) {
+      for (const [n, id] of [rack, grown].entries()) {
+        if (clocks(sent)[n] !== undefined) assert.equal(match.layMine(0, id), 0);
+      }
+      sent = next();
+    }
+    assert.deepEqual(clocks(sent), [undefined, undefined]);
+    for (const id of [rack, grown]) assert.notEqual(match.layMine(0, id), 0, 'and it lays again');
   });
 
   it('is revealed by active sonar, at the ping’s usual price', () => {

@@ -30,6 +30,7 @@ const spared = defineQuery([Spared, Owner]);
 export function spare(world: SimWorld, eid: number, party: number): void {
   addComponent(world, Spared, eid);
   Spared.party[eid] = party;
+  world.truces.add(party);
 }
 
 /** A blow fired by `slot` landed on `target`: wake its party, if it is spared. */
@@ -43,4 +44,5 @@ export function wakeSpared(world: SimWorld, target: number, slot: number): void 
     (eid) => Owner.slot[eid] === own && Spared.party[eid] === party
   );
   for (const eid of members) removeComponent(world, Spared, eid);
+  world.truces.delete(party);
 }

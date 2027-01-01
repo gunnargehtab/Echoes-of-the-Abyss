@@ -27,6 +27,7 @@ import {
   CRYSTAL,
   DEPTH,
   ECONOMY_ACCOUNTS,
+  FOLLOW_FLOOR,
   Faction,
   HarvestThrottle,
   type HarvestIdleReason,
@@ -58,6 +59,7 @@ import {
   LossCause,
   OrdnanceKind,
   depthBandFor,
+  onTheGround,
   depthChargeCarries,
   mineCapFor,
   ResolutionTier,
@@ -92,6 +94,7 @@ import {
   Health,
   Hold,
   LandingGrant,
+  Laying,
   Magazine,
   MineMagazine,
   MoveOrder,
@@ -132,6 +135,7 @@ import {
   enqueue,
   keepSilence,
   orderQueueSystem,
+  planEnd,
   queueView,
 } from './systems/orderQueue.ts';
 import {
@@ -167,6 +171,7 @@ import { MissionRuntime } from './missions/runtime.ts';
 import { fieldDefinition } from './missions/roster.ts';
 import type { MissionDefinition } from './missions/types.ts';
 import type { MissionLine, MissionResolution } from './missions/runtime.ts';
+import type { ToneLeg } from './missions/sounding.ts';
 import { countFauna, countFaunaOf, DRIFT_SLOT, faunaSystem } from './systems/fauna.ts';
 import {
   dormantSecondsFor,
@@ -580,12 +585,13 @@ export class Match {
     // hull is no more claimable than it is seated.
     if (fielded !== undefined) {
       this.echo.seatOrderOfBattle(
-        fielded.parties.flatMap((party) =>
+        fielded.parties.flatMap((party, index) =>
           party.units.map((unit) => ({
             slot: party.slot,
             faction: party.faction,
             kind: unit.kind,
             depthM: unit.depthM,
+            ...(party.spared === true ? { truce: index } : {}),
           }))
         )
       );
@@ -800,7 +806,6 @@ export class Match {
     // the same road: a creature the beat has just put in the water cannot resolve
     // until the next pass, and docs/audio-direction.md §5 has the call come first.
     if (this.world.sounderCalls.delete(runtime.definition.playerSlot)) own.sounderCall = true;
-    runtime.tellSoundings(own);
     // And the plateau's own bells, which no contact will ever carry to it (#2464).
     const bells = runtime.takeBells();
     if (bells !== null) own.bells = bells;
@@ -1340,10 +1345,11 @@ export class Match {
   /**
    * One move given to several hulls at once — the room's `move`, which names
    * every hull the player had selected. The same as `orderMove` on each, with
-   * one addition: a hull sent with a mission's tender keeps the tender's pace
+   * two additions. A hull sent with a mission's tender keeps the tender's pace
    * (docs/mission-sorrowgate.md §8, #1594), which only a move that knows its
    * whole party can decide. Decided once, before any of them is applied, so
-   * the answer does not depend on which hull was ordered first.
+   * the answer does not depend on which hull was ordered first. And a hull
+   * clicked inside its own tone ring goes to hold the tone (`toneLegs`).
    */
   orderMoves(
     slot: number,
@@ -1356,8 +1362,39 @@ export class Match {
   ): void {
     const pace = this.missionRuntime?.paceFor(slot, eids) ?? 0;
     for (const eid of eids) {
-      this.orderMove(slot, eid, x, y, queued, depthM, eid === pace ? 0 : pace, fixedDepth);
+      const own = eid === pace ? 0 : pace;
+      const legs = this.toneLegs(slot, eid, x, y, queued, depthM, fixedDepth);
+      if (legs === null) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
+      legs?.forEach(({ x, y, dives }, i) => {
+        // No deeper than an order may be, as a click there is (`onTheGround`): over the lip's 3,100 m
+        // the leg was refused and the hull lay where it was (docs/mission-second-seeding.md, #2610).
+        const floorM = this.world.terrain.floorAt(x, y);
+        const downM = dives ? floorM - FOLLOW_FLOOR.CLEARANCE_M : floorM;
+        const toM = Math.min(downM, DEPTH.MAX_M);
+        this.orderMove(slot, eid, x, y, queued || i > 0, toM, own, dives);
+      });
     }
+  }
+
+  /**
+   * Where a click on the ground inside a hull's own tone ring sends it (`MissionRuntime.toneLegs`),
+   * or null for any other click. Settled here, before the order is recorded, so a replay plays the
+   * legs the hull was given and needs no rule of its own. A click into open water names a depth
+   * the player chose, and is left alone.
+   */
+  private toneLegs(
+    slot: number,
+    eid: number,
+    x: number,
+    y: number,
+    queued: boolean,
+    depthM: number | undefined,
+    fixedDepth: boolean
+  ): ToneLeg[] | null {
+    if (this.missionRuntime === null || fixedDepth || !this.owns(slot, eid)) return null;
+    if (depthM === undefined || !onTheGround(this.world.terrain.floorAt(x, y), depthM)) return null;
+    const from = queued ? planEnd(this.world, eid) : { x: Position.x[eid]!, y: Position.y[eid]! };
+    return this.missionRuntime.toneLegs(slot, eid, x, y, from);
   }
 
   /**
@@ -3051,6 +3088,7 @@ export class Match {
       this.echo.forget(eid);
       clearQueue(this.world, eid);
       this.world.paths.delete(eid);
+      this.world.movedEnds.delete(eid);
       removeEntity(this.world, eid);
     }
 
@@ -3289,6 +3327,7 @@ export class Match {
       this.echo.forget(eid);
       clearQueue(this.world, eid);
       this.world.paths.delete(eid);
+      this.world.movedEnds.delete(eid);
       removeEntity(this.world, eid);
     }
   }
@@ -3682,8 +3721,13 @@ export class Match {
       if (hasComponent(this.world, MineMagazine, eid)) {
         unit.mines = MineMagazine.mines[eid]!;
       }
+      // The clock `layMine` refuses on, whichever the hull lays from.
+      if (hasComponent(this.world, Laying, eid) && Laying.remainingS[eid]! > 0) {
+        unit.layingS = Laying.remainingS[eid]!;
+      }
       if (at !== eid) unit.aboard = at;
       if (hasComponent(this.world, Embarking, eid)) unit.embarking = Embarking.carrier[eid]!;
+      if (hasComponent(this.world, Craft, eid)) unit.launchedBy = Craft.carrier[eid]!;
       if (hasComponent(this.world, Hold, eid)) {
         unit.hold = { berths: Hold.berths[eid]!, used: Hold.used[eid]! };
       }

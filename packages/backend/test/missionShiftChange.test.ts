@@ -47,6 +47,7 @@ import {
   Harvester,
   HarvestMode,
   Health,
+  MoveOrder,
   Owner,
   Position,
   ResourceNode,
@@ -242,6 +243,37 @@ describe('the close assembles — objective readings, §8', () => {
     for (let i = 0; i < T(16); i++) match.update(STEP_MS);
     assert.equal(match.missionOver?.outcome, MissionOutcome.Partial);
     assert.doesNotMatch(match.missionOver!.epilogue, /audit's minute/);
+  });
+
+  it('hears no crossing from a barge at rest in the crowd at its berth (#2595)', () => {
+    // Sent into the Rail Head behind four parked Harvesters, a barge comes to rest past the
+    // berth's edge. The row reads it berthed (docs/ui-ux.md §10.5), so the audit hears it docked.
+    const mission = LEDGER_SHIFT_CHANGE;
+    const match = new Match(missionMapById(mission.mapId)!, { mission, seed: 41 });
+    const berth = mission.regions.find(({ id }) => id === 'railhead')!;
+    const edge = berth.y + berth.heightM;
+    const stepTo = (tick: number) => {
+      while (match.world.tick < tick && !match.missionOver) match.update(STEP_MS);
+    };
+    stepTo(T(3, 1));
+    const barge = defineQuery([Owner, Unit])(match.world).find(
+      (eid) =>
+        Owner.slot[eid] === mission.playerSlot &&
+        Position.x[eid] === 700 &&
+        Position.y[eid] === 2250
+    )!;
+    Position.x[barge] = 2000;
+    Position.y[barge] = edge + 40;
+    Position.depth[barge] = 800;
+    [MoveOrder.x[barge], MoveOrder.y[barge], MoveOrder.active[barge]] = [2000, edge - 60, 0];
+    const phase = () =>
+      match
+        .missionView!.objectives.flatMap(({ watches }) => watches ?? [])
+        .find(({ callsign }) => callsign === 'Barge One')!.phase;
+    stepTo(T(3, 2));
+    assert.equal(phase(), 'berthed', 'the premise: the row reads it berthed where it lies');
+    stepTo(T(16));
+    assert.doesNotMatch(match.missionOver!.epilogue, /audit's minute/, 'and the audit filed it');
   });
 
   for (const crossing of [false, true]) {

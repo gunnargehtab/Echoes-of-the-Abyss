@@ -8,13 +8,16 @@
 
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
-import { addComponent } from 'bitecs';
+import { addComponent, removeEntity } from 'bitecs';
 import { CanvasTextMetrics, Container, Graphics, Text, type GraphicsPath } from 'pixi.js';
 import {
   Faction,
   HarvestIdleReason,
   LID,
+  mineCapFor,
   MovementHoldReason,
+  ORDNANCE,
+  OrdnanceKind,
   priceOf,
   RefitKind,
   ResolutionTier,
@@ -25,6 +28,7 @@ import {
   UNIT_STATS,
   refitLineTimeS,
   statsFor,
+  type OwnOrdnance,
   type OwnStructure,
   type OwnUnit,
   type EchoSnapshot,
@@ -54,7 +58,8 @@ import { Match } from '../../backend/src/sim/match.ts';
 import { missionMapById } from '../../backend/src/sim/maps/index.ts';
 import { MISSIONS, missionById } from '../../backend/src/sim/missions/index.ts';
 import { Terrain } from '../../backend/src/sim/terrain.ts';
-import { Countermeasure, Craft } from '../../backend/src/sim/components.ts';
+import { Countermeasure, Craft, Laying, MineMagazine } from '../../backend/src/sim/components.ts';
+import { liveMineCount } from '../../backend/src/sim/systems/ordnance.ts';
 import { spawnUnit } from '../../backend/src/sim/world.ts';
 import { FACTION_PALETTE, sigColor, UI } from '../src/game/palette.ts';
 import { CHROME, contrast, DRESS, HUD_DRESS, laid } from '../src/game/hudDress.ts';
@@ -2824,20 +2829,17 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   });
 
   /** The words of the above (docs/ui-ux.md §7, §9): the reason is the hull's own. */
-  it('says why CHARGE is grey: no gun, a cold hull, a craft, a suite recharging', async () => {
+  it('says why CHARGE is grey: no gun, a cold hull, a suite recharging', async () => {
     const depth = 300;
     const as = (patch: Partial<OwnUnit>) => (unit: OwnUnit) =>
       unit.id === 11 ? { ...unit, depth, depthOrder: undefined, ...patch } : unit;
     const unarmed = 'CHARGE: no armed hull selected — only a gun carries the suite';
     const cold = 'CHARGE: no hull selected is armed in this mission';
-    const craft = 'CHARGE: a craft takes no orders, and its carrier has no gun';
     const recharging = 'CHARGE: the suite is recharging — ready in 9 s';
     for (const [ids, patch, refusal, line] of [
       [[13], {}, unarmed, null],
       [[11], { weaponsCold: true }, cold, null],
       [[11, 13], { weaponsCold: true }, cold, null],
-      [[11], { kind: UnitKind.Spark }, craft, null],
-      [[11, 13], { kind: UnitKind.Spark }, craft, null],
       [[11], { decoyCooldownS: 8.2 }, recharging, 'ready in 9 s'],
       // No wait would light it, so the reason is the one that stays.
       [
@@ -2856,11 +2858,11 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         assert.equal(key(world, 'CHARGE').cell.refusal, refusal, where);
         assert.equal(said(world, 'CHARGE')[1], line, where);
         // One predicate for the suite's keys, so DECOY and MINE say it as well.
-        if (refusal === craft) {
+        if (refusal === cold) {
           for (const label of ['DECOY', 'MINE']) {
             const { cell } = key(world, label);
             assert.equal(cell.enabled, false, `${label}: ${where}`);
-            assert.equal(cell.refusal, craft.replace('CHARGE', label), where);
+            assert.equal(cell.refusal, cold.replace('CHARGE', label), where);
           }
         }
       } finally {
@@ -2893,6 +2895,198 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     }
   });
 
+  /**
+   * #2494. The server lays nothing for a hull still laying its last mine, or
+   * past the navy's cap, and MINE asked about neither. Held against the real
+   * match over every selection from a fleet of each kind, with the cap far off,
+   * one mine away and met: `M` sends exactly the hulls the server lays for, in
+   * the order it is asked, and the key is lit exactly when that is one or more.
+   */
+  it('lights MINE exactly where the server lays one, and sends only the hulls that can', async () => {
+    const navy = Faction.Pelagia;
+    const match = new Match(undefined, {
+      fauna: false,
+      seed: 61,
+      terrain: new Terrain(12000, 12000, 200),
+    });
+    match.addPlayer(0, navy);
+    const seat = (kind: UnitKind, more: { weaponsCold?: boolean } = {}): number =>
+      spawnUnit(match.world, {
+        kind,
+        slot: 0,
+        faction: navy,
+        x: 6000,
+        y: 6000,
+        depth: 300,
+        ...more,
+      });
+    const layingRack = seat(UnitKind.Corvette);
+    const layingGrown = seat(UnitKind.Spinner);
+    const fleetIds = [
+      seat(UnitKind.Harvester),
+      seat(UnitKind.Corvette, { weaponsCold: true }),
+      layingRack,
+      seat(UnitKind.Corvette),
+      layingGrown,
+      seat(UnitKind.Spinner),
+      seat(UnitKind.Spinner),
+    ];
+    MineMagazine.mines[fleetIds[6]!] = 0;
+    const gantry = seat(UnitKind.Gantry);
+    const spark = seat(UnitKind.Spark);
+    addComponent(match.world, Craft, spark);
+    Craft.carrier[spark] = gantry;
+    Craft.enduranceRemainingS[spark] = 60;
+    fleetIds.push(spark);
+
+    /** The hulls the server lays for, asked in this order, and all put back. */
+    const served = (ids: readonly number[]): number[] => {
+      const laid: Array<{ id: number; mine: number; mines: number; laying: number }> = [];
+      for (const id of ids) {
+        const mines = MineMagazine.mines[id]!;
+        const laying = Laying.remainingS[id]!;
+        const mine = match.layMine(0, id);
+        if (mine !== 0) laid.push({ id, mine, mines, laying });
+      }
+      for (const { id, mine, mines, laying } of laid) {
+        removeEntity(match.world, mine);
+        MineMagazine.mines[id] = mines;
+        Laying.remainingS[id] = laying;
+      }
+      return laid.map(({ id }) => id);
+    };
+
+    const world = await squad([], WIDE, undefined, navy);
+    try {
+      const chart = world.chart as unknown as {
+        selected: Set<number>;
+        onSelectionChanged(): void;
+      };
+      const seen = { lit: 0, grey: 0, passedOver: 0, cutByTheCap: 0 };
+      const layers = [layingRack, layingGrown];
+      for (const id of layers)
+        assert.notEqual(match.layMine(0, id), 0, 'the premise: it is laying');
+      const cap = mineCapFor(navy);
+      for (const room of [cap - layers.length, 1, 0]) {
+        // The rest of the field comes off another rack, whose clock is put back.
+        const other = fleetIds[3]!;
+        while (liveMineCount(match.world, 0) < cap - room) {
+          assert.notEqual(match.layMine(0, other), 0, 'the premise: the field is laid');
+          Laying.remainingS[other] = 0;
+        }
+        for (const id of layers) Laying.remainingS[id] = ORDNANCE.MINE.ARMING_S;
+        let own: EchoSnapshot | undefined;
+        while (own === undefined) own = match.update(1000 / SIM.TICK_HZ)?.get(0);
+        const fleet = own.units.filter((unit) => fleetIds.includes(unit.id));
+        assert.equal(fleet.length, fleetIds.length, 'the premise: every hull is its owner’s');
+        const units = room === 1 ? fleet.reverse() : fleet;
+        world.chart.applySnapshot({
+          ...cannedSnapshot(302 + match.world.tick),
+          units,
+          ordnance: own.ordnance,
+          structures: [],
+        });
+        for (let pick = 1; pick < 1 << units.length; pick++) {
+          const picked = units.filter((_, i) => (pick >> i) & 1).map((unit) => unit.id);
+          chart.selected.clear();
+          for (const id of picked) chart.selected.add(id);
+          chart.onSelectionChanged();
+          world.log.calls.length = 0;
+          dispatchWindow('keydown', { code: 'KeyM' });
+          dispatchWindow('keyup', { code: 'KeyM' });
+          world.frame(1);
+          const takes = served(picked);
+          const where = `${picked.join(', ')} with room for ${room}`;
+          assert.deepEqual(world.log.first('onLayMine')?.[0] ?? [], takes, `sent: ${where}`);
+          const { cell } = key(world, 'MINE');
+          assert.equal(cell.enabled, takes.length > 0, `lit: ${where}`);
+          if (takes.length === 0) {
+            assert.ok(cell.refusal, `a reason: ${where}`);
+            assert.equal(chartOf(world).hintEntry().text, cell.refusal, `said by M: ${where}`);
+          }
+          seen[takes.length > 0 ? 'lit' : 'grey'] += 1;
+          if (takes.length > 0 && takes.length < picked.length) seen.passedOver += 1;
+          if (room === 1 && takes.length === 1 && picked.length > 1) seen.cutByTheCap += 1;
+        }
+      }
+      for (const [what, count] of Object.entries(seen)) assert.ok(count > 0, `none ${what}`);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  /** So many of the player's own mines in the water, as a snapshot sends them. */
+  const field = (count: number): OwnOrdnance[] =>
+    Array.from({ length: count }, (_, i) => ({
+      id: 900 + i,
+      kind: OrdnanceKind.Mine,
+      x: 5000,
+      y: 5000,
+      depth: 300,
+      heading: 0,
+      sig: ORDNANCE.MINE.SIG_ARMED,
+      remainingS: 200,
+    }));
+
+  /** The words of the above (docs/ui-ux.md §7): the reason is the one that stays. */
+  it('says why MINE is grey: still laying, the cap met, and the magazine before either', async () => {
+    const laying = 'MINE: still laying the last one — ready in 3 s';
+    const capped = (cap: number) =>
+      `MINE: at your limit of ${cap} mines — one must go off or run out first`;
+    const empty = 'MINE: magazine empty — a veil, Bastion or Bower regrows it';
+    const grown = { kind: UnitKind.Spinner, mines: 2 };
+    for (const [navy, ids, patch, mines, refusal, line] of [
+      [Faction.Bathyarch, [11], {}, 11, undefined, 'laid at the hull'],
+      [Faction.Bathyarch, [11], {}, 12, capped(12), null],
+      [Faction.Pelagia, [11], {}, 12, undefined, 'laid at the hull'],
+      [Faction.Pelagia, [11], {}, 18, capped(18), null],
+      [Faction.Bathyarch, [11], { layingS: 2.2 }, 0, laying, 'ready in 3 s'],
+      [Faction.Pelagia, [11], { ...grown, layingS: 2.2 }, 0, laying, 'ready in 3 s'],
+      // No wait would light it, so the reason is the one that stays.
+      [Faction.Bathyarch, [11], { layingS: 2.2 }, 12, capped(12), null],
+      [Faction.Pelagia, [11], { ...grown, mines: 0, layingS: 2.2 }, 18, empty, null],
+      // A hull beside it that can lay does.
+      [Faction.Bathyarch, [11, 12], { layingS: 2.2 }, 0, undefined, 'laid at the hull'],
+    ] as const) {
+      const world = await squad([...ids], WIDE, undefined, navy);
+      try {
+        const base = cannedSnapshot(302);
+        world.chart.applySnapshot({
+          ...base,
+          units: base.units.map((unit) => ({
+            ...unit,
+            silentRunning: false,
+            ...(unit.id === 11 ? patch : {}),
+          })),
+          ordnance: field(mines),
+        });
+        world.frame(1);
+        const where = `${ids.join(', ')} ${JSON.stringify(patch)}, ${mines} out`;
+        assert.equal(key(world, 'MINE').cell.refusal, refusal, where);
+        assert.equal(said(world, 'MINE')[1], line, where);
+      } finally {
+        world.teardown();
+      }
+    }
+    // The key warns for the hulls its press sends (§7): not for a silent hull
+    // still laying, beside a loud one that lays.
+    for (const [silent, line] of [
+      [11, 'laid at the hull'],
+      [12, SILENT_WARN],
+    ] as const) {
+      const world = await squad([11, 12], WIDE, (unit) => ({
+        ...unit,
+        silentRunning: unit.id === silent,
+        ...(unit.id === 11 ? { layingS: 2.2 } : {}),
+      }));
+      try {
+        assert.equal(said(world, 'MINE')[1], line, `${silent} silent`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
   it('stands MINE’s refusal whole, at 100% and 200% on the narrowest window', async () => {
     // A refusal is never shortened (§2), and MINE's ends on the remedy. Read off
     // the drawn line, since what is cut there is whole in `hintEntry`.
@@ -2901,13 +3095,21 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     const cold = (unit: OwnUnit): OwnUnit =>
       unit.id === 11 ? { ...unit, weaponsCold: true } : unit;
     for (const scale of [1, 2]) {
-      for (const [id, patch] of [
-        [11, empty],
-        [11, cold],
-        [13, (unit: OwnUnit) => unit],
+      for (const [id, patch, mines] of [
+        [11, empty, 0],
+        [11, cold, 0],
+        [13, (unit: OwnUnit) => unit, 0],
+        [11, (unit: OwnUnit) => unit, 18],
+        [11, (unit: OwnUnit): OwnUnit => ({ ...unit, layingS: 2.2 }), 0],
       ] as const) {
         const world = await squad([id], 1280, patch, Faction.Pelagia);
         try {
+          const base = cannedSnapshot(302);
+          world.chart.applySnapshot({
+            ...base,
+            units: base.units.map(patch),
+            ordnance: field(mines),
+          });
           world.chart.setUiScale(scale);
           world.frame(1);
           const { refusal } = key(world, 'MINE').cell;
@@ -2915,6 +3117,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
           dispatchWindow('keyup', { code: 'KeyM' });
           world.frame(1);
           const { selectionLabel: line } = chartOf(world);
+          assert.ok(refusal, 'the premise: it is greyed');
           assert.equal(line.text, refusal, `whole at ${scale * 100}%`);
           assert.ok(line.x + line.width <= 1280 / scale, 'and on the screen');
         } finally {

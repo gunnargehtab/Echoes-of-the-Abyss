@@ -325,9 +325,11 @@ motion carries no information the pose it ends on does not, so nothing is lost w
 
 **Focus and follow.** Double-clicking an own hull still selects every visible hull of its
 class ([ui-ux.md](ui-ux.md) §9), and it also glides the focus to the hull
-clicked and follows it. Recalling a control group twice glides to the group and follows
-the centre of its hulls, where it used to cut. While following, the focus sits on the hull
-at its depth, drawn between Echo ticks as the hull itself is (`ownMotion.ts`).
+clicked and follows it. On a carrier's craft it does both for the carrier that launched it
+([ui-ux.md](ui-ux.md) §9, "A craft is ordered through its carrier"). Recalling a control
+group twice glides to the group and follows the centre of its hulls, where it used to cut.
+While following, the focus sits on the hull at its depth, drawn between Echo ticks as the
+hull itself is (`ownMotion.ts`).
 
 - **The plane follows in the study alone.** A click into open water lands on the click
   plane ([ui-ux.md](ui-ux.md) §9). On every map but the study's it stays where the hand
@@ -354,7 +356,7 @@ at its depth, drawn between Echo ticks as the hull itself is (`ownMotion.ts`).
 | Right drag past the 6 px click slop | Orbit; in NAV, look. No order is given on release | The order went to the press point on release |
 | Right click, inside the slop | The context order on release | The same |
 | `Shift` + middle drag | Orbit | The same |
-| Double click on an own hull | Selects its class, then glides to the hull and follows it; in NAV, whose flight follows nothing, it only selects | Selected its class |
+| Double click on an own hull | Selects its class, then glides to the hull and follows it; in NAV, whose flight follows nothing, it only selects. On a carrier's craft, all of it reads the carrier | Selected its class |
 | Recall a control group twice | Glides to the group and follows it | Centred on it |
 | F8 / FLIGHT | Retired | — |
 | F9 / NAV, the study's | Glides into keyboard flight, roll included, as the accessibility route, with flight's own rules: constant speed, no momentum. The mouse keeps every click it has outside NAV. Leaving glides back to the orbit | — |

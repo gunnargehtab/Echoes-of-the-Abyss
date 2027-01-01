@@ -117,7 +117,8 @@ carries one. This is the class the prototype already implements, and its rules s
   first gun, torpedo, blast or spore from another slot to hit any of it wakes the whole
   party: it loses the mark, and both sides fight as any two slots do. A corridor's bite, a
   creature's and the water's are not fire and wake nothing. Shooting a spared party is a
-  decision the player makes, the way breaking silence is.
+  decision the player makes, the way breaking silence is, and the shell says what it is before the
+  click ([ui-ux.md](ui-ux.md) §7, #2596).
 - **A hull on a plain move holds its fire too.** It has somewhere to be, so it does not stop to
   fight and does not fire back until it arrives. Its gun answers one thing on the way, a torpedo
   coming in (§5). The order that fights on the way is the attack-move ([ui-ux.md](ui-ux.md) §9).
@@ -386,7 +387,7 @@ asked for it, is in §5: a mine dropped astern is the hull-sized answer to a see
 - **Active sonar sweeps mines:** a ping resolves every mine in its 900 m radius to Tier 4.
   This is the third job of the big red button — information, firing solutions (§7), and
   now minesweeping — and it costs the same 2,400 m self-reveal every time.
-- **Caps:** 12 armed mines per player, 300 s lifetime (both TUNABLE). Minefields shape
+- **Caps:** 12 mines per player, arming or armed, 300 s lifetime (both TUNABLE). Minefields shape
   a push; they must not fossilise the map.
 - Mines ignore their owner's and allies' hulls.
 
