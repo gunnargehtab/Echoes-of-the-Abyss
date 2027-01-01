@@ -34,6 +34,12 @@ import type {
   MissionWalkRow,
 } from './types.ts';
 
+/** A sounding still to be taken: the marker that rings it, and the own hull it waits for. */
+export interface TonePlace {
+  markerId: string;
+  taker: NonNullable<MissionMarker['taker']>;
+}
+
 /**
  * What the runtime remembers between Echo ticks.
  *
@@ -56,6 +62,8 @@ export interface MissionState {
   attended: number;
   /** How many authored soundings this observer's hulls finished — see `sound`. */
   sounded: number;
+  /** The ringed soundings still to be taken, by own hull (#2581). Every id in it is one. */
+  tonePlaces?: readonly TonePlace[];
   /**
    * The walk, when the mission authors one — see `MissionWalk`.
    *
@@ -157,6 +165,16 @@ export function projectMissionView(
   // knows where its own question is; it does not know where it will be.
   const walkRow = liveRow(definition, state);
   if (walkRow?.markerId !== undefined) named.add(walkRow.markerId);
+  // The soundings still to be taken, while the row that counts them is open. The row points
+  // at one place and they are several, so each ships its own, with the hull it waits for.
+  const counting = revealed(definition, own).some(
+    ({ id, initial, predicate }) =>
+      predicate.kind === 'sound' && (state.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
+  );
+  const takers = new Map(
+    (counting ? (state.tonePlaces ?? []) : []).map(({ markerId, taker }) => [markerId, taker])
+  );
+  for (const markerId of takers.keys()) named.add(markerId);
   return {
     missionId: definition.id,
     tick: own.tick,
@@ -183,7 +201,8 @@ export function projectMissionView(
         const shown: AuthoredMarker = { ...marker };
         // A tag of the literal's, which stays with it.
         delete shown.sound;
-        return shown;
+        const taker = takers.get(marker.id);
+        return taker === undefined ? shown : { ...shown, taker: { ...taker } };
       }),
     locks: definition.locks.map((lock): AbilityLock => ({ ...lock })),
     // Copied for `markers`' reason: the runtime rebuilds this list in place

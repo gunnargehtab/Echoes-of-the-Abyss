@@ -1065,6 +1065,10 @@ describe('the objectives', () => {
       for (const row of mission.walk?.rows ?? []) {
         if (row.markerId !== undefined) named.add(row.markerId);
       }
+      // And a sounding, which ships its own while it is still to be taken (#2581).
+      for (const sounding of mission.soundings ?? []) {
+        if (sounding.markerId !== undefined) named.add(sounding.markerId);
+      }
       for (const marker of mission.markers) {
         assert.ok(
           named.has(marker.id),
@@ -1073,6 +1077,36 @@ describe('the objectives', () => {
         );
       }
     }
+  });
+
+  it('rings a sounding where it is taken, and names it in the order to take it (#2581)', () => {
+    // docs/ui-ux.md §10.5. Prospect's writ said six faces were charted, and the chart showed
+    // none. A ring that is not the reach itself would send a hull to hold where nothing counts,
+    // and one the gloss never mentions is a mark nobody was told about.
+    let ringed = 0;
+    for (const mission of MISSIONS) {
+      for (const sounding of mission.soundings ?? []) {
+        if (sounding.markerId === undefined) continue;
+        ringed++;
+        const at = `${mission.id}: "${sounding.id}"`;
+        const marker = mission.markers.find((candidate) => candidate.id === sounding.markerId);
+        assert.ok(marker !== undefined, `${at} is ringed by a marker nobody authored`);
+        assert.deepEqual(
+          [marker.x, marker.y],
+          [sounding.x, sounding.y],
+          `${at} is ringed elsewhere`
+        );
+        assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
+        const orders = mission.objectives.filter((row) => row.predicate.kind === 'sound');
+        const said = (gloss = '') =>
+          marker.name!.split(' ').some((word) => word.length > 3 && gloss.includes(word));
+        assert.ok(
+          orders.length > 0 && orders.every((row) => said(row.gloss)),
+          `${at} is ringed as "${marker.name}" and the order never says so`
+        );
+      }
+    }
+    assert.ok(ringed > 0, 'the control: some mission rings its soundings');
   });
 
   it('gives a place its own voice, wherever live guns are sent to it (#2567)', () => {
@@ -2465,7 +2499,7 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
         const hullY = FORMATION.y - Math.sin(bearing) * range;
         for (let headingDeg = 0; headingDeg < 360; headingDeg += 5) {
           const heading = (headingDeg * Math.PI) / 180;
-          const held = soundingHolds(FORMATION, heading, hullX, hullY);
+          const held = soundingHolds(FORMATION, heading, hullX, hullY, 900);
           assert.equal(
             held,
             holdsBySpec(FORMATION, heading, hullX, hullY),
@@ -2492,12 +2526,12 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
     // hull has not moved.
     const hullX = FORMATION.x - 200;
     const hullY = FORMATION.y;
-    assert.equal(soundingHolds(FORMATION, 0, hullX, hullY), true, 'bow on the formation');
-    assert.equal(soundingHolds(FORMATION, Math.PI, hullX, hullY), false, 'bow away from it');
+    assert.equal(soundingHolds(FORMATION, 0, hullX, hullY, 900), true, 'bow on the formation');
+    assert.equal(soundingHolds(FORMATION, Math.PI, hullX, hullY, 900), false, 'bow away from it');
     // And the beams, which are the sectors §4 prices at 0.35 rather than
     // excludes: they are not the cone, so they do not take the sounding.
-    assert.equal(soundingHolds(FORMATION, Math.PI / 2, hullX, hullY), false, 'beam on');
-    assert.equal(soundingHolds(FORMATION, -Math.PI / 2, hullX, hullY), false, 'other beam');
+    assert.equal(soundingHolds(FORMATION, Math.PI / 2, hullX, hullY, 900), false, 'beam on');
+    assert.equal(soundingHolds(FORMATION, -Math.PI / 2, hullX, hullY, 900), false, 'other beam');
   });
 
   it('holds nothing from outside the radius, however well aimed', () => {
@@ -2505,9 +2539,26 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
     // the one bearing on which "within 400 m" can be asserted at 400 m without
     // a float standing in for it. §4's radius is inclusive, so the metre itself
     // is inside.
-    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 401, FORMATION.y), false);
-    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 400, FORMATION.y), true);
-    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 399, FORMATION.y), true);
+    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 401, FORMATION.y, 900), false);
+    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 400, FORMATION.y, 900), true);
+    assert.equal(soundingHolds(FORMATION, 0, FORMATION.x - 399, FORMATION.y, 900), true);
+  });
+
+  it('measures the reach through the water where the formation says how deep it lies (#2581)', () => {
+    // docs/mission-prospect.md §6: a face on a floor is not within 400 m of a hull 1,200 m over it.
+    const sunk = { ...FORMATION, depthM: 2600 };
+    const from = (acrossM: number, depthM: number) =>
+      soundingHolds(sunk, 0, FORMATION.x - acrossM, FORMATION.y, depthM);
+    assert.equal(from(0, 1400), false, 'straight over it, and out of reach');
+    assert.equal(from(0, 2200), true, 'the same 400 m, downward');
+    assert.equal(from(0, 2199), false);
+    assert.equal(from(240, 2280), true, '240 across and 320 up is 400');
+    assert.equal(from(241, 2280), false);
+    assert.equal(
+      soundingHolds(FORMATION, 0, FORMATION.x, FORMATION.y, 1400),
+      true,
+      'and one with no depth of its own is asked in plan, as it always was'
+    );
   });
 
   it('sounds a formation the hull is sitting on, whatever its bow', () => {
@@ -2520,7 +2571,7 @@ describe('the sounding, as docs/mission-aptitude.md §4 states it', () => {
     // could take by driving *closer*.
     for (const headingDeg of [0, 90, 180, 270]) {
       assert.equal(
-        soundingHolds(FORMATION, (headingDeg * Math.PI) / 180, FORMATION.x, FORMATION.y),
+        soundingHolds(FORMATION, (headingDeg * Math.PI) / 180, FORMATION.x, FORMATION.y, 900),
         true,
         `bow ${headingDeg}° on the point itself`
       );

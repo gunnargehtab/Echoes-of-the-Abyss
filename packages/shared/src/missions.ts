@@ -739,16 +739,17 @@ export const LEDGER_PROSPECT_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Each Corvette reads the faces of the terraces on its side: within 400 m, facing the face, 20 s out of Silent Running; any 4 faces prove the field.',
+        'Hold West reader and East reader in the face rings on their own side of the terraces, bow on the face and Silent Running off, 20 s each; any 4 prove the field.',
     },
     {
       gloss:
-        'Have 3 of your 4 hulls back in the staging, at the north edge, when the mission closes at T+22:00.',
+        'Once 4 faces are read, bring 3 of your 4 hulls back to the staging, at the north edge, which ends the mission; T+22:00 ends it wherever they are.',
       form: ObjectiveForm.Close,
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'How long your column has been classified; keep it under 60 s.',
+      gloss:
+        'How long your column has been classified; keep it under 60 s by running silent, because the Cruiser is classified where it lies.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
@@ -2314,6 +2315,13 @@ export interface MissionMarker {
   x: number;
   y: number;
   radiusM: number;
+  /**
+   * The one own hull that holds a tone here, on a place the mission still wants sounded
+   * (docs/ui-ux.md §10.5, #2581), and how deep the place lies where its reach is measured
+   * through the water. Gone with the marker once the tone is held. Absent on every other
+   * marker, which is for any hull the player sends.
+   */
+  taker?: { unitId: number; depthM?: number };
 }
 
 /** The player's own muster. No audit verdict crosses with the watch. */

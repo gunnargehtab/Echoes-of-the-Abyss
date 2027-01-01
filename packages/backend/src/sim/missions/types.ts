@@ -271,7 +271,7 @@ export interface MissionEmitter {
 }
 
 /** A marker as the literal writes it: the wire's own, and what only the server reads. */
-export interface AuthoredMarker extends MissionMarker {
+export interface AuthoredMarker extends Omit<MissionMarker, 'taker'> {
   /**
    * The emitter that is this place's own voice, by tag — Baffle's yard is heard
    * by its failing plant (docs/ui-ux.md §10.5, #2567). Classified, the contact
@@ -567,6 +567,18 @@ export interface MissionSounding {
   holdTicks: number;
   /** The stated loudness while the hold runs. A floor, never a replacement. */
   sig: number;
+  /**
+   * How deep it lies, for a place a hull has to be down with: `radiusM` is then measured
+   * through the water and not over the chart (docs/mission-prospect.md §6, #2581). Absent,
+   * the reach is asked in plan and the hull's depth is not.
+   */
+  depthM?: number;
+  /**
+   * The marker that rings it for the hull that takes it, while it is still to be taken.
+   * Per sounding, for `MissionWalkRow.markerId`'s reason: the objective that counts them
+   * points at one place, and they are several.
+   */
+  markerId?: string;
   note: string;
 }
 

@@ -224,6 +224,30 @@ describe("a mission's named markers on the chart (#1611)", () => {
     }
   });
 
+  it('rings a place one hull is to hold a tone at, which no row names itself (#2581)', async () => {
+    // The row that counts Prospect's six faces points at the terraces, and each face is a place.
+    const ring = { label: 'A face.', radiusM: 300 };
+    const { world, traced, names } = await charted((at) =>
+      view({
+        objectives: [{ id: 'the-field', text: 'Read the faces.', status: ObjectiveStatus.Pending }],
+        markers: [
+          { ...ring, id: 'face-2', name: 'West face 2', ...at, taker: { unitId: 1 } },
+          // And one that waits for no hull is still only its row's to draw.
+          { ...ring, id: 'face-3', name: 'West face 3', ...at, radiusM: 400 },
+        ],
+      })
+    );
+    try {
+      assert.deepEqual(
+        traced.map((circle) => circle.radiusM),
+        [300]
+      );
+      assert.deepEqual(names, ['West face 2']);
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('draws nothing for a marker the mission did not name', async () => {
     const { world, traced, names } = await charted((at) =>
       view({ objectives: [station(ObjectiveStatus.Pending)], markers: [ARCH(at, null)] })

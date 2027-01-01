@@ -15,6 +15,7 @@ import {
   HarvestThrottle,
   LEDGER_ASSET_RECOVERY_HEADER,
   LEDGER_BAFFLE_HEADER,
+  LEDGER_PROSPECT_HEADER,
   LEDGER_SHIFT_CHANGE_HEADER,
   LEDGER_TOLERANCE_HEADER,
   MovementHoldReason,
@@ -1312,6 +1313,141 @@ describe('the casting on the hint line and the card (#2576)', () => {
       barge.silentRunning = true;
       show({ phase: 'paused', remainingS: 45 });
       assert.match(hint(), /drive on and Silent Running off/);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+/**
+ * docs/ui-ux.md §10.5 (#2581): a mission's sounding is held at a place, by one hull, with the
+ * bow on it. Nothing said which place was whose, and a reader parked 139 m from its face with
+ * the bow away read nothing for fifty seconds, unsaid.
+ */
+describe('a hull with a tone to hold at a place of its own (#2581)', () => {
+  async function reader() {
+    const world = await boot();
+    const snapshot = cannedSnapshot();
+    const hull = snapshot.units.find((unit) => unit.kind === UnitKind.Corvette)!;
+    const other = snapshot.units.find((unit) => unit.kind === UnitKind.LightScout)!;
+    world.chart.applySnapshot(snapshot);
+    world.conn.applySnapshot(snapshot);
+    selectHull(world, hull);
+    const open = {
+      silentRunning: false,
+      engineOff: false,
+      depth: 2570,
+      heading: 0,
+      pressureRating: 3,
+    };
+    hull.callsign = 'West reader';
+    const face = (n: number, x: number, unitId = hull.id) => ({
+      id: `face-${n}`,
+      label: 'A face.',
+      name: `West face ${n}`,
+      x,
+      y: hull.y,
+      radiusM: 400,
+      taker: { unitId, depthM: 2600 },
+    });
+    const say = (patch: Partial<OwnUnit>, markers: ReturnType<typeof face>[]) => {
+      Object.assign(hull, open, { sounding: undefined, depthOrder: undefined }, patch);
+      world.chart.applySnapshot(snapshot);
+      world.chart.setMissionMarkers({
+        missionId: LEDGER_PROSPECT_HEADER.id,
+        tick: snapshot.tick,
+        markers,
+        objectives: [],
+        locks: [],
+        held: [],
+        sigBudget: 72,
+        debtS: 0,
+      });
+      world.frame(1);
+      const chart = world.chart as unknown as {
+        hintLine(): string;
+        cardStateWords: Text;
+        cardStateGloss: Text;
+      };
+      return {
+        hint: chart.hintLine(),
+        card: `${chart.cardStateWords.text}${chart.cardStateGloss.text}`,
+      };
+    };
+    return { world, hull, other, face, say };
+  }
+
+  it('says which rings are its, and what stops the tone at one it has come to', async () => {
+    const { world, hull, face, say } = await reader();
+    try {
+      const away = say({}, [face(1, hull.x + 900), face(2, hull.x + 1800), face(3, hull.x + 2700)]);
+      assert.match(
+        away.hint,
+        /^West reader {2}· {2}RMB the centre of West face 1, West face 2 or West face 3 to hold its tone there {2}·/
+      );
+      assert.doesNotMatch(away.card, /TONE/);
+      // 140 m short of the face, and then each thing that can be wrong with that.
+      const here = [face(3, hull.x + 140), face(2, hull.x - 900)];
+      for (const [patch, hint, card] of [
+        [
+          { heading: Math.PI },
+          /^West reader at West face 3 {2}· {2}RMB its centre to turn the bow to it/,
+          'NO TONE — turn the bow to West face 3',
+        ],
+        [
+          { silentRunning: true },
+          /West reader at West face 3 {2}· {2}No tone in Silent Running: switch it off/,
+          'NO TONE — Silent Running stops it',
+        ],
+        [
+          { engineOff: true },
+          /^West reader at West face 3 {2}· {2}No tone with the drive off: switch it on/,
+          'NO TONE — its drive is off',
+        ],
+        [
+          { depth: 1400 },
+          /^West reader over West face 3 {2}· {2}RMB the ground at its centre to dive to it/,
+          'NO TONE — 1,200 m over West face 3',
+        ],
+      ] as const) {
+        const said = say(patch, here);
+        assert.match(said.hint, hint);
+        assert.equal(said.card, card);
+      }
+      assert.match(
+        say({ depth: 1400, depthOrder: 2570 }, here).hint,
+        /^West reader diving to West face 3 {2}· {2}Its tone starts within 400 m/
+      );
+      const held = say({ sounding: { heldS: 8, ofS: 20, sig: 80 } }, here);
+      assert.match(
+        held.hint,
+        /^West reader holding its tone {2}· {2}12 s to go {2}· {2}Turning away breaks it/
+      );
+      assert.match(held.card, /^TONE — 12 s to go/);
+      assert.match(say({}, []).hint, /^1 selected/, 'and with none left it is any other hull');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says to send two readers apart, and nothing to a hull with no ring of its own', async () => {
+    const { world, hull, other, face, say } = await reader();
+    try {
+      const both = [face(1, hull.x + 900), face(2, hull.x + 900, other.id)];
+      say({}, both);
+      selectHull(world, other, true);
+      assert.match(
+        say({}, both).hint,
+        /^Each has rings of its own {2}· {2}Send them one at a time/
+      );
+      // Both at their rings, and quiet: the one thing to do is the same for either.
+      const at = [face(1, hull.x), face(2, hull.x + 900, other.id)];
+      const quiet = say({ silentRunning: true }, at).hint;
+      assert.match(quiet, /No tone in Silent Running: switch it off/);
+      other.sounding = { heldS: 2, ofS: 20, sig: 80 };
+      const tones = { sounding: { heldS: 8, ofS: 20, sig: 80 } };
+      assert.match(say(tones, both).hint, /^Holding their tones {2}· {2}Turning away breaks them/);
+      assert.match(say({}, [face(2, hull.x + 900, 99_999)]).hint, /^2 selected/);
     } finally {
       world.teardown();
     }

@@ -29,6 +29,7 @@ import {
   ObjectiveStatus,
   type LobbyPlayerView,
   type MissionResultPayload,
+  type ObjectiveView,
 } from '@echoes/shared';
 import './support/headless.ts';
 import { click, render, type Rendered } from './support/screen.ts';
@@ -400,6 +401,32 @@ describe('the mission result: a partial run is a result', () => {
       assert.equal(view.allByClass('mission-result-progress').length, 0);
     } finally {
       await view.unmount();
+    }
+  });
+
+  it('judges a row read at the close, and fails the one that lost the mission (#2581)', async () => {
+    // docs/ui-ux.md §10.5: such a row is judged at the close and at no time before. Prospect
+    // kept on the rim closed MISSION LOST over `OPEN 0 of 3`, on the critical row that lost it.
+    for (const [status, form, word] of [
+      [ObjectiveStatus.Pending, ObjectiveForm.Close, 'failed'],
+      [ObjectiveStatus.Met, ObjectiveForm.Close, 'met'],
+      // A task nobody finished is not one that went wrong, and keeps its word.
+      [ObjectiveStatus.Pending, undefined, 'open'],
+    ] as const) {
+      const row = { id: 'the-ascent', text: 'Bring the column off the rim.', status };
+      const objectives = [form === undefined ? row : { ...row, form }];
+      const { view } = await missionResult(
+        payload({ outcome: MissionOutcome.Lost, objectives: objectives as ObjectiveView[] })
+      );
+      try {
+        assert.equal(String(view.byClass('mission-result-status').props.children), word);
+        assert.equal(
+          view.byClass('mission-result-objective').props.className,
+          `mission-result-objective ${word === 'open' ? 'pending' : word}`
+        );
+      } finally {
+        await view.unmount();
+      }
     }
   });
 

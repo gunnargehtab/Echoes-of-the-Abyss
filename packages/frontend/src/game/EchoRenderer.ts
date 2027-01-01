@@ -329,6 +329,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
+import { toneCard, toneHint } from './tonePlaces.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
 import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
@@ -8217,7 +8218,11 @@ export class EchoRenderer {
         .flatMap((row) => [row.markerId, row.viaMarkerId])
         .filter((id) => id !== undefined)
     );
-    const marks = view.markers.filter((marker) => marker.name !== undefined && open.has(marker.id));
+    // A place one hull is to hold a tone at is named by no row of its own: it is sent while the
+    // mission wants it, and goes once the tone is held (#2581).
+    const marks = view.markers.filter(
+      (marker) => marker.name !== undefined && (open.has(marker.id) || marker.taker !== undefined)
+    );
     // The ears ride the same key, with the holds that colour them: a tender
     // losing its escort changes the ring and nothing else in this view.
     const ears = view.ears ?? null;
@@ -14857,6 +14862,7 @@ export class EchoRenderer {
       const hold = this.movementHold(unit.id);
       const row = this.liftRows.find((entry) => entry.lift?.callsign === unit.callsign);
       const watch = this.watches.find((entry) => entry.callsign === unit.callsign);
+      const noTone = toneCard(unit, this.missionMarks, metres);
       if (unit.depthOrder !== undefined) {
         // Ascent is the leg players underestimate, so both get a clock (§8).
         const descending = unit.depthOrder > unit.depth;
@@ -14883,6 +14889,9 @@ export class EchoRenderer {
       } else if (unit.sounding !== undefined) {
         words = 'TONE';
         gloss = `${toneLeft(unit.sounding)} s to go \u00b7 turning away breaks it`;
+      } else if (noTone !== null) {
+        [words, gloss] = noTone;
+        warns = true;
       } else if (watch) {
         words = watchLine(watch).toUpperCase();
         gloss = `${watch.souls} crew`;
@@ -15341,6 +15350,8 @@ export class EchoRenderer {
         })
       );
     }
+    const tone = heldAll === null ? toneHint(crew, this.missionMarks) : null;
+    if (tone !== null) return this.attackMovePrompt() ?? `${tone}  ·  ${this.standingHints()}`;
     const transport = this.units.find((u) => this.selected.has(u.id) && u.hold !== undefined);
     if (transport !== undefined && this.selected.size === 1) {
       const state = `transport [HOLD ${transport.hold!.used}/${transport.hold!.berths}]`;

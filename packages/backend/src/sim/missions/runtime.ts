@@ -88,7 +88,7 @@ import {
 import { postureStopsWork } from '../systems/work.ts';
 import { accrueSounding, soundingAnswers, soundingHolds } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
-import { objectiveViews, projectMissionView, type MissionState } from './view.ts';
+import { objectiveViews, projectMissionView, type MissionState, type TonePlace } from './view.ts';
 import { callsignOf } from './roster.ts';
 import { directionalFactorFor } from '../directional.ts';
 import { dueConditionalBeats } from './conditional.ts';
@@ -346,6 +346,8 @@ export class MissionRuntime {
    * formation that has been read has been read, and the hull may leave.
    */
   private readonly soundedIds = new Set<string>();
+  /** `placesToSound`, as of the last pass. */
+  private tonePlaces: readonly TonePlace[] = [];
   /** What each hull is holding this pass, and the holds that ended on it — see `tellSoundings`. */
   private readonly toneOf = new Map<number, NonNullable<OwnUnit['sounding']>>();
   private readonly tonesEnded: SelfEvent[] = [];
@@ -1706,6 +1708,22 @@ export class MissionRuntime {
         this.toneOf.set(eid, { heldS, ofS, sig: sounding.sig });
       }
     }
+    this.tonePlaces = this.placesToSound(world);
+  }
+
+  /**
+   * The ringed soundings still to be taken, each with the hull it waits for (#2581). One whose
+   * hull is lost waits for nobody, and so does one that authors no marker, which the chart
+   * keeps to itself.
+   */
+  private placesToSound(world: SimWorld): TonePlace[] {
+    const places: TonePlace[] = [];
+    for (const { id, tag, markerId, depthM } of this.definition.soundings ?? []) {
+      const unitId = this.eidOf(world, tag);
+      if (markerId === undefined || unitId === 0 || this.soundedIds.has(id)) continue;
+      places.push({ markerId, taker: depthM === undefined ? { unitId } : { unitId, depthM } });
+    }
+    return places;
   }
 
   private endTone(unitId: number, tone: ToneEnd): void {
@@ -1749,7 +1767,8 @@ export class MissionRuntime {
   private holdingSounding(world: SimWorld, eid: number, sounding: MissionSounding): boolean {
     if (postureStopsWork(world, eid)) return false;
     if (!hasComponent(world, Heading, eid) || !inWater(world, eid)) return false;
-    return soundingHolds(sounding, Heading.rad[eid]!, Position.x[eid]!, Position.y[eid]!);
+    const [x, y, depthM] = [Position.x[eid]!, Position.y[eid]!, Position.depth[eid]!];
+    return soundingHolds(sounding, Heading.rad[eid]!, x, y, depthM);
   }
 
   /**
@@ -2717,6 +2736,7 @@ export class MissionRuntime {
       attended: this.attendedTags.size,
       exposedByTier: this.exposedByTier,
       sounded: this.soundedIds.size,
+      tonePlaces: this.tonePlaces,
       paired: this.pairedIds,
       held: this.held,
       ears: this.ears,

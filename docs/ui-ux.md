@@ -1448,6 +1448,15 @@ something new, and a log role would re-announce the whole panel every time a cou
   sound of the player's own navy may be named so, by a marker the orders name from the start;
   `missions.test.ts` holds both, and that every such sound in reach of a ring that armed hulls are
   sent to is named. Any other authored sound stays the unnamed contact it was.
+- **A place where one hull is to hold a tone is ringed until it has** (#2581). A mission that sends a
+  hull to sound several places ([mission-prospect.md](mission-prospect.md) §6) rings each one at the
+  reach it is sounded from and names it, beside the row's own marker. The ring goes when that tone is
+  held, when the row has enough, and when the one hull that takes it is lost. With that hull in hand
+  the hint names the rings that are its. Inside one and holding no tone it says what to do: turn the
+  bow, dive, or leave the posture that stops it. The card's state line says the same (§12.5). Prospect
+  had six such places and showed none. A reader parked 139 m from its face, bow away, was told
+  nothing for fifty seconds. [Aptitude](mission-aptitude.md) and [Nineteen](mission-nineteen.md)
+  ring none of theirs yet.
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
@@ -1491,7 +1500,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   tick that decided the mission: the same reading, status word and counter. So Item Nine's
   choice reads `RECORD` with its seconds whichever way the chair went, `0 of 2 s` or
   `2 of 2 s`, and a silence order that held reads `KEPT`. Only a row read at the close
-  changes its word there, because it is judged only then. A named lift shows no counter on either, because
+  changes its word there, because it is judged only then: `MET`, or `FAILED` and never `OPEN`,
+  which stood on the card of a mission that row had lost (#2581). A named lift shows no counter on either, because
   a receipt is delivered or it is not. Until #2474 the close sent no kind and no counter, so
   the card read every row as a task: keeping Item Nine's secret read `OPEN`, telling it read
   `MET`, and Sorrowgate's kept silence turned from `KEPT` to `MET`.
@@ -2160,6 +2170,7 @@ warn, in amber, or threaten, in threat red:
 | Under its rating | `CRUSHING — rise or lose the hull`, in threat |
 | In the Lid | `SOUR — 12 s of grace` in amber, then `SOUR — bleeding · dive below 150 m` in threat |
 | Holding a tone | `TONE — 12 s to go · turning away breaks it` (§5) |
+| At a place for its tone, and holding none | `NO TONE — turn the bow to West face 3` in amber, or what else stops it: `1,200 m over West face 3`, `Silent Running stops it`, `its drive is off` (§10.5) |
 | Held by a mission | its words, as §10.5 has the mission give them |
 | Landed below its rating | `LANDED — +1 PR for 8 s` |
 | A tender | `HOLD 2/4 — empty`, or what is aboard |

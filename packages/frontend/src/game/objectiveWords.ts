@@ -67,9 +67,11 @@ export function statusWord(objective: ObjectiveView, closed = false): string {
     case ObjectiveForm.Record:
       return 'record';
     // Its hulls may start in the region, so it claims nothing until the close,
-    // but for a loss that no close can undo.
+    // but for a loss that no close can undo. At the close it is met or it has
+    // failed: *open* stood on the card of a mission this row had lost (#2581).
     case ObjectiveForm.Close:
-      if (closed || objective.status === ObjectiveStatus.Failed) return TASK[objective.status];
+      if (objective.status === ObjectiveStatus.Failed) return 'failed';
+      if (closed) return objective.status === ObjectiveStatus.Met ? 'met' : 'failed';
       return objective.watches ? 'at close' : 'open';
     case ObjectiveForm.Task:
       return TASK[objective.status];
@@ -89,8 +91,9 @@ export function statusClass(objective: ObjectiveView, closed = false): StatusCla
   if (form === ObjectiveForm.Budget) {
     return objective.status === ObjectiveStatus.Pending ? 'budget' : 'spent';
   }
-  if (form === ObjectiveForm.Close && !closed && objective.status !== ObjectiveStatus.Failed) {
-    return 'pending';
+  if (form === ObjectiveForm.Close && objective.status !== ObjectiveStatus.Failed) {
+    if (!closed) return 'pending';
+    return objective.status === ObjectiveStatus.Met ? 'met' : 'failed';
   }
   if (form === ObjectiveForm.Rule) {
     return objective.status === ObjectiveStatus.Met ? 'kept' : 'failed';
