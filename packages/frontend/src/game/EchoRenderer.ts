@@ -84,6 +84,7 @@ import {
   inLid,
   LID,
   maxAudibleRangeM,
+  mineCapFor,
   MovementHoldReason,
   ObjectiveForm,
   ObjectiveStatus,
@@ -1192,12 +1193,17 @@ export const STRUCTURE_SHORT: Record<StructureKind, string> = {
   [StructureKind.BioReactor]: 'BIO',
 };
 
+/** What a cell waiting on a clock of its own prints in its line's place. */
+function readyIn(seconds: number): string {
+  return `ready in ${Math.ceil(seconds)} s`;
+}
+
 /**
  * The refusal of a DECOY or a CHARGE whose suite is recharging (docs/ui-ux.md
  * §7), on the cell and on its key. One suite serves both, on one clock.
  */
 function rechargeText(order: 'DECOY' | 'CHARGE', seconds: number): string {
-  return `${order}: the suite is recharging — ready in ${Math.ceil(seconds)} s`;
+  return `${order}: the suite is recharging — ${readyIn(seconds)}`;
 }
 
 /** SCREEN with its magazine spent: where it refills (docs/systems-combat.md §5). */
@@ -1225,17 +1231,51 @@ function decoyOrder(units: readonly OwnUnit[]): {
 }
 
 /**
- * Why a MINE press would lay nothing, or null where it lays, on the server's
- * rule (`layMine`): a hull with a gun lays from its rack, and a grown magazine
- * while it has a mine left. A mission's weapons-cold hull has no rack, and says
- * so (#2218). No separators, as in every refusal: the line is never shortened.
+ * The hulls a MINE press sends, or why it sends none. The cell and `M` both
+ * read this, as DECOY's do `decoyOrder`.
+ *
+ * The server's own tests (`layMine`): a hull with a gun lays from its rack, and
+ * a grown magazine while it has a mine left; neither lays while it is still
+ * laying the last one; and the navy holds `cap` mines at most, of which `live`
+ * are in the water. A mission's weapons-cold hull has no rack, and says so
+ * (#2218). The cell once asked only who carries mines, so it stayed lit at the
+ * cap and while a hull was laying, and the server dropped the order without a
+ * word (#2494).
+ *
+ * The server takes the hulls in the order sent, so near the cap the first ones
+ * lay and the rest are not sent. The reason is the one that stays longest: an
+ * empty magazine, then the cap, then the three seconds of a lay. No separators,
+ * as in every refusal: the line is never shortened.
  */
-function mineRefusal(units: readonly OwnUnit[]): string | null {
-  if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
-  return units.some((u) => u.mines !== undefined)
-    ? 'MINE: magazine empty — a veil, Bastion or Bower regrows it'
-    : (gunRefusal('MINE', units) ??
+function mineOrder(
+  units: readonly OwnUnit[],
+  live: number,
+  cap: number
+): {
+  ready: OwnUnit[];
+  /** The soonest to finish, when every hull that could lay is laying. */
+  layingS?: number;
+  refusal: string | null;
+} {
+  const stocked = units.filter((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0));
+  if (stocked.length === 0) {
+    const refusal = units.some((u) => u.mines !== undefined)
+      ? 'MINE: magazine empty — a veil, Bastion or Bower regrows it'
+      : (gunRefusal('MINE', units) ??
         'MINE: no hull selected carries mines — a hull with a gun does');
+    return { ready: [], refusal };
+  }
+  const room = Math.max(0, cap - live);
+  if (room === 0) {
+    return {
+      ready: [],
+      refusal: `MINE: at your limit of ${cap} mines — one must go off or run out first`,
+    };
+  }
+  const ready = stocked.filter((u) => u.layingS === undefined).slice(0, room);
+  if (ready.length > 0) return { ready, refusal: null };
+  const layingS = Math.min(...stocked.map((u) => u.layingS!));
+  return { ready, layingS, refusal: `MINE: still laying the last one — ${readyIn(layingS)}` };
 }
 
 /**
@@ -5739,8 +5779,7 @@ export class EchoRenderer {
         buttons.push({
           label: 'DECOY',
           bound: 'noisemaker',
-          state:
-            decoy.coolingS === undefined ? undefined : `ready in ${Math.ceil(decoy.coolingS)} s`,
+          state: decoy.coolingS === undefined ? undefined : readyIn(decoy.coolingS),
           does: `SIG ${ORDNANCE.NOISEMAKER.SIG} for ${ORDNANCE.NOISEMAKER.DURATION_S} s`,
           hover:
             `DECOY: a noisemaker astern, SIG ${ORDNANCE.NOISEMAKER.SIG} for ` +
@@ -5778,21 +5817,22 @@ export class EchoRenderer {
             yieldRank: YIELD.ONLY_ROUTE,
           });
         }
-        const noMine = mineRefusal(units);
-        const mineLive = this.missionLock('mines') === null && noMine === null;
+        const mine = this.mineOrder(units);
+        const mineLive = this.missionLock('mines') === null && mine.refusal === null;
         buttons.push({
           label: 'MINE',
           bound: 'mine',
+          state: mine.layingS === undefined ? undefined : readyIn(mine.layingS),
           does: 'laid at the hull',
           hover: `MINE: lay a mine at the hull, armed in ${ORDNANCE.MINE.ARMING_S} s`,
           enabled: mineLive,
           active: false,
           action: () => this.commandLayMine(),
-          refusal: this.missionLock('mines') ?? noMine ?? undefined,
+          refusal: this.missionLock('mines') ?? mine.refusal ?? undefined,
           reason: withheld('mines'),
           // A hull with a gun lays from its rack and ends its silence; a grown
           // magazine lays silently (`layMine`).
-          ...(mineLive && breaks((u) => carriesDecoy(u) && u.mines === undefined)
+          ...(mineLive && breaks((u) => mine.ready.includes(u) && u.mines === undefined)
             ? { warn: SILENT_WARN, hover: 'MINE: laying a mine breaks silent running' }
             : {}),
           yieldRank: YIELD.SITUATIONAL,
@@ -5812,8 +5852,7 @@ export class EchoRenderer {
             charge.depth === null || charge.coolingS !== undefined
               ? undefined
               : `${charge.depth.toLocaleString('en-US')} m ${BAND_LABEL[depthBandFor(charge.depth)]}`,
-          state:
-            charge.coolingS === undefined ? undefined : `ready in ${Math.ceil(charge.coolingS)} s`,
+          state: charge.coolingS === undefined ? undefined : readyIn(charge.coolingS),
           enabled: chargeLive,
           active: false,
           // The press is on the card, where no contact is under the pointer.
@@ -7724,17 +7763,26 @@ export class EchoRenderer {
     this.callbacks.onLayDecoy(screen.hull.id);
   }
 
+  /**
+   * `mineOrder` against the navy's own field. Every mine the server counts is
+   * the player's and so in the snapshot, one still arming included.
+   */
+  private mineOrder(units: readonly OwnUnit[]): ReturnType<typeof mineOrder> {
+    const live = this.ordnance.filter((shot) => shot.kind === OrdnanceKind.Mine).length;
+    return mineOrder(units, live, mineCapFor(this.faction));
+  }
+
   private commandLayMine(): void {
     if (this.refusedByMission('mines')) return;
     const units = this.selectedUnits();
     if (units.length === 0) return;
     // `M` refuses with the cell's words, as `N` does.
-    const refusal = mineRefusal(units);
+    const { ready, refusal } = this.mineOrder(units);
     if (refusal !== null) {
       this.refuse(refusal);
       return;
     }
-    this.callbacks.onLayMine(units.map((u) => u.id));
+    this.callbacks.onLayMine(ready.map((u) => u.id));
   }
 
   /**
