@@ -2567,6 +2567,15 @@ button.objectives-row .objectives-text {
   color: var(--neon-red);
 }
 
+/* Its plain line is a gloss's, in size and in ink: the clock above it is the warning. */
+.objectives-debt-note {
+  margin: 0;
+  padding: 0 8px 6px;
+  font-size: calc(0.6rem * var(--panel-type, 1));
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
 @media (max-width: 900px) {
   /* The contact log hides at this width; the orders panel may not. It is the
      only place the mission states what it wants, so it takes a share instead.

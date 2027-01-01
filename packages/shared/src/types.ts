@@ -925,6 +925,8 @@ export interface OwnStructure {
   refit?: { kind: RefitKind; progress: number };
   /** Where this yard sends a hull the tick it launches, when it has been told. */
   rally?: { x: number; y: number };
+  /** It hears nothing itself: a dome a mission lends the player (#2612). Absent hears at its rating. */
+  deaf?: true;
 }
 
 /**

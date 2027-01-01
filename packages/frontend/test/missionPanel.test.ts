@@ -1028,6 +1028,21 @@ describe('the objectives panel: where a row may send the camera', () => {
     }
   });
 
+  it('looks at the place its reading names, where the row has none of its own (#2612)', async () => {
+    const approach = { ...CONCOURSE, id: 'the-approach', x: 2500, y: 3300 };
+    const { rendered, calls } = await panel(
+      missionView({ markers: [approach], objectives: [objective({ viaMarkerId: approach.id })] })
+    );
+    try {
+      const row = rendered.byClass('objectives-row');
+      assert.equal(row.type, 'button', 'a ring off the screen, and no way to it');
+      await rendered.act(() => (row.props as { onClick: () => void }).onClick());
+      assert.deepEqual(calls.focused, [[approach.x, approach.y]]);
+    } finally {
+      await rendered.unmount();
+    }
+  });
+
   it('recentres on the marker the mission named, not on anything detected', async () => {
     const { rendered, calls } = await panel(
       missionView({ objectives: [objective({ markerId: CONCOURSE.id })] })
@@ -1519,8 +1534,25 @@ describe('the objectives panel: silence owed', () => {
         /silence owed · 4s/,
         'ceiling, not rounding — a debt of 3.2s is not paid off by 3 seconds of quiet'
       );
+      assert.equal(owed.rendered.allByClass('objectives-debt-note').length, 0);
     } finally {
       await owed.rendered.unmount();
+    }
+  });
+
+  it('says under the clock what the debt took, where the mission has a line for it (#2612)', async () => {
+    // docs/ui-ux.md §10.5: Attendance's rows are about what was heard, so neither can say it.
+    const debtNote = 'The dome lends no hearing until all 4 have kept under it.';
+    const { rendered } = await panel(missionView({ debtS: 14, debtNote }));
+    try {
+      const [clock, note] = ['objectives-debt', 'objectives-debt-note'].map((name) =>
+        rendered.byClass(name)
+      );
+      assert.equal(reads(note!), debtNote);
+      const lines = clock!.parent!.children;
+      assert.equal(lines.indexOf(note!), lines.indexOf(clock!) + 1, 'not under its own clock');
+    } finally {
+      await rendered.unmount();
     }
   });
 });

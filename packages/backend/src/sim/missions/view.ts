@@ -300,6 +300,9 @@ export function projectMissionView(
     ...(loads.length === 0 ? {} : { loads }),
     sigBudget: definition.sigBudget,
     debtS: state.debtS,
+    ...(state.debtS > 0 && definition.debtNote !== undefined
+      ? { debtNote: definition.debtNote }
+      : {}),
     ...(state.ability === undefined ? {} : { ability: state.ability }),
     ...(state.complaint === undefined ? {} : { complaint: { ...state.complaint } }),
   };
@@ -455,6 +458,8 @@ function objectiveView(
       view.gloss = why.gloss;
       return view;
     }
+    // A count of sounds keeps its counter: what was heard is still what was heard (#2612).
+    if (objective.gapped !== undefined) Object.assign(view, objective.gapped);
   }
   if (objective.markerId !== undefined) view.markerId = objective.markerId;
   // The place on the way, of the reading in force (types.ts, `states`), since its line names the

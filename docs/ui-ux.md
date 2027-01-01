@@ -1441,7 +1441,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   the Working Edge for Asset Recovery's lifts, or the other of two places the row sends the
   player to, Trench Awakening's east wall (#1886). The chart draws it beside the row's own, and
   focusing the row goes to the row's own unless the mission reports a named lift still to
-  load. Then it goes to the loading place until the load is aboard. The cut clock counts down
+  load. Then it goes to the loading place until the load is aboard. A row with no place of its
+  own goes to the one its reading names for now: Attendance's approach, while an arrival the
+  seats cannot hear is called (#2612). The cut clock counts down
   only while working and stays out of live announcements, like a hold's clock.
   A result lists only orders revealed by the deciding tick: an early finish must not
   introduce a later order as unfinished work.
@@ -1723,6 +1725,11 @@ something new, and a log role would re-announce the whole panel every time a cou
   while it is up a **met, optional task's gloss is put away** to make its room (§2): that gloss says
   how to do a thing that is done. A row the result counts keeps its own, because the next row may
   lean on it. Without that, Sorrowgate's panel would run past a 1280 × 720 window with no debt owed.
+- **A silence owed says what it has taken, and how it is paid.** The panel's `silence owed · 14s`
+  stands under the rows while there is one. Where a row of the mission is the order itself, its
+  reading and its gloss change with it. Where none is, the mission authors one plain line that
+  stands under the clock for as long (#2612): Attendance's rows are about what the watch heard,
+  and the first of them reads `MET` by the time anybody owes.
 - **A silence order states both of its numbers, and both come off the ledger.** Where a
   mission lends an array against a SIG ceiling, the panel carries the loudest hull the order
   binds beside the ceiling it is actually held to — both read from the ledger that charges
@@ -1743,9 +1750,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   025`, which names nothing a player can act on. So a mission authors a display word or the
   panel shows none, and the figure falls back to §3's bare form. Sorrowgate authors
   **flight**, which is the word its own §4 uses for the four hulls the order binds
-  ([mission-sorrowgate.md](mission-sorrowgate.md) §4); the other four courts hold a *shift*,
-  a *watch*, the *called* and a *cohort*, and each can be worded whenever somebody writes the
-  line. An unworded court states its numbers correctly in the meantime, which is the half
+  ([mission-sorrowgate.md](mission-sorrowgate.md) §4), and Attendance **watch**, for its own §3's
+  reason (#2612); the other three courts hold a *watch*, the *called* and a *cohort*, and each can
+  be worded whenever somebody writes the line. An unworded court states its numbers correctly in the meantime, which is the half
   that matters.
 - **Where no order is in force the panel states the mission's SIG budget, labelled as one.**
   It is written `SIG budget 050` — the same zero-padded figure, under a word that says what

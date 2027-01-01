@@ -534,6 +534,8 @@ export class MissionRuntime {
    */
   private readonly conditionStartedAt = new Map<number, number>();
   private debtS = 0;
+  /** Whether a silence was ever owed, which the close may enter (types.ts, `debtReading`). */
+  private owed = false;
   /** The last `complaint` beat's, until the next one — see types.ts. */
   private complaint: GroundComplaint | null = null;
   /**
@@ -680,6 +682,7 @@ export class MissionRuntime {
           y: structure.y,
           depth: structure.depthM,
           prebuilt: true,
+          deaf: structure.deaf === true,
         });
         if (eid === 0) continue;
         this.register(world, structure.tag, eid);
@@ -2632,6 +2635,16 @@ export class MissionRuntime {
     }
   }
 
+  /** The sounds still to be heard: not entered, and not gone by. */
+  private soundsLeft(world: SimWorld): number {
+    return this.definition.parties
+      .flatMap(({ emitters }) => emitters ?? [])
+      .filter(
+        ({ tag, reading, untilTick = Infinity }) =>
+          reading !== undefined && !this.attendedTags.has(tag) && world.tick <= untilTick
+      ).length;
+  }
+
   /**
    * The tolerance's tally — docs/mission-aptitude.md §5: "thirty seconds,
    * cumulative, at Classification or better, across the whole party".
@@ -2798,6 +2811,7 @@ export class MissionRuntime {
       peak > ceiling
         ? Math.min(this.definition.debtCapS, this.debtS + TICK_DT_S)
         : Math.max(0, this.debtS - TICK_DT_S);
+    if (this.debtS > 0) this.owed = true;
 
     const arrayEid = this.eidOf(world, this.definition.arrayTag);
     if (arrayEid === 0 || !hasComponent(world, Structure, arrayEid)) return;
@@ -2963,14 +2977,17 @@ export class MissionRuntime {
   }
 
   /**
-   * Whether a row has lost a hull it cannot do without (types.ts, `requiresAlive`), or has one too
-   * worn to do it (`wornOut`).
+   * Whether a row has lost a hull it cannot do without (types.ts, `requiresAlive`), has one too
+   * worn to do it (`wornOut`), or has too few sounds left to make its count (`gapped`).
    */
   private cannotBeMet(
     world: SimWorld,
     own: OwnForce,
-    { requiresAlive, wornOut }: MissionObjective
+    { predicate, requiresAlive, wornOut, gapped }: MissionObjective
   ): boolean {
+    if (gapped !== undefined && predicate.kind === 'attend') {
+      if (this.attendedTags.size + this.soundsLeft(world) < predicate.count) return true;
+    }
     if (wornOut !== undefined) {
       const { callsign, underHp } = wornOut;
       if (this.meets({ kind: 'worn', callsign, underHp }, own, 0)) return true;
@@ -3067,7 +3084,11 @@ export class MissionRuntime {
     // (docs/mission-attendance.md §12). Objective readings come first, in
     // authored order — the columns of the shift's report before the record of
     // what was heard (docs/mission-shift-change.md §8; types.ts, `reading`).
-    const lines = [...this.objectiveReadings(), ...this.transcript()];
+    // The silence order's own line is ahead of all of it: §5 has the debt read first (#2612).
+    const { debtReading } = this.definition;
+    const ledger =
+      debtReading === undefined ? [] : [this.owed ? debtReading.owed : debtReading.clear];
+    const lines = [...ledger, ...this.objectiveReadings(), ...this.transcript()];
     for (const row of objectives) {
       for (const watch of row.watches ?? []) {
         lines.push(

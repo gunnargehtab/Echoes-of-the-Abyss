@@ -1411,6 +1411,8 @@ export interface SpawnStructureOptions {
    * everything commissioned mid-match rises loudly over its build time.
    */
   prebuilt?: boolean;
+  /** It lends its ears and has none of its own (`Structure.deaf`). Omitted hears at its rating. */
+  deaf?: boolean;
 }
 
 export function spawnStructure(world: SimWorld, opts: SpawnStructureOptions): number {
@@ -1425,7 +1427,7 @@ export function spawnStructure(world: SimWorld, opts: SpawnStructureOptions): nu
 
   addComponent(world, Acoustic, eid);
   Acoustic.sig[eid] = opts.prebuilt ? stats.sigIdle : CONSTRUCTION.SITE_SIG;
-  Acoustic.hyd[eid] = stats.hyd;
+  Acoustic.hyd[eid] = opts.deaf === true ? 0 : stats.hyd;
   Acoustic.pfFactor[eid] = 1;
   Acoustic.sigFactor[eid] = 1;
   Acoustic.spikeRemainingS[eid] = 0;
@@ -1446,6 +1448,7 @@ export function spawnStructure(world: SimWorld, opts: SpawnStructureOptions): nu
   // arrays are recycled, so this must be written rather than left to default:
   // a zeroed grant would hand a recycled structure's aura to slot 0.
   Structure.grantSlot[eid] = opts.slot;
+  Structure.deaf[eid] = opts.deaf === true ? 1 : 0;
 
   if (!opts.prebuilt) {
     addComponent(world, UnderConstruction, eid);

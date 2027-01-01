@@ -199,6 +199,13 @@ export interface MissionStructure {
   x: number;
   y: number;
   depthM: number;
+  /**
+   * It lends its ears and has none of its own, where the document counts what a *hull* heard.
+   * `attend` asks what the player's slot resolved, and a dome is on that slot: Attendance's
+   * entered five of the nine with every hull at the map's edge, and its watch could not be lost
+   * (docs/mission-attendance.md §5, §6, #2612).
+   */
+  deaf?: true;
   note: string;
 }
 
@@ -1107,6 +1114,12 @@ export interface MissionObjective {
    */
   wornOut?: { callsign: string; underHp: number; text: string; gloss: string };
   /**
+   * An `attend` row past saving: too few sounds are left to make its count, and it fails under
+   * these words. Attendance's *hear all 9* stood open to the end over one that had gone by at
+   * 10:00 (docs/mission-attendance.md §12, #2612).
+   */
+  gapped?: { text: string; gloss: string };
+  /**
    * The two readings the close may enter for this objective — met or unmet at
    * the moment the mission resolves.
    *
@@ -1711,13 +1724,19 @@ export interface MissionDefinition extends MissionHeader {
    * claims nothing about whose they are.
    *
    * Sorrowgate's is `flight`, the word docs/mission-sorrowgate.md §4 uses for
-   * the four hulls the order admits. The other four courts hold a shift, a
-   * watch, the called and a cohort and are unworded until somebody writes
-   * the line; none of them needs a decision first.
+   * the four hulls the order admits, and Attendance's is `watch` (its §3). The
+   * other three courts hold a watch, the called and a cohort and are unworded
+   * until somebody writes the line; none of them needs a decision first.
    */
   silenceSetName?: string;
   /** Debt cap in seconds, so one catastrophic breach cannot black out the rest. */
   debtCapS: number;
+  /**
+   * The plain line under `silence owed`, for a mission with no row about its ceiling: what the
+   * debt has taken, and how it is paid (docs/ui-ux.md §10.5, #2612). One whose row is the order
+   * says it there, in `debtGloss`. Attendance's first row is met by the time anybody owes.
+   */
+  debtNote?: string;
   /**
    * A hull with a `tender` role moves only while an `escort` is this close.
    *
@@ -1754,6 +1773,12 @@ export interface MissionDefinition extends MissionHeader {
   conditionalBeats?: readonly MissionConditionalBeat[];
   /** The mission's reading of each result. Authored, in-register, not a score. */
   epilogue: Record<MissionOutcome, string>;
+  /**
+   * What the close enters of the silence order, ahead of everything else it reads: whether the
+   * player's force ever owed one (docs/mission-attendance.md §5, "read aloud at the close", #2612).
+   * Both readings are authored, as an arrival's are, and neither says how long.
+   */
+  debtReading?: { owed: string; clear: string };
   /**
    * What stands in for an outcome's reading once the player has fired on a spared party
    * (`MissionParty.spared`), where that reading says nobody did: *they did that without firing*

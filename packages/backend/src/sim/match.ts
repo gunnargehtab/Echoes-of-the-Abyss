@@ -3815,6 +3815,7 @@ export class Match {
       }
       const rally = this.world.rallies.get(eid);
       if (rally !== undefined) structure.rally = { x: rally.x, y: rally.y };
+      if (Structure.deaf[eid] === 1) structure.deaf = true;
       out.push(structure);
     }
     return out;

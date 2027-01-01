@@ -26,10 +26,11 @@ import {
   PROPAGATION_FACTOR,
   minAudibleSigAt,
   statsFor,
+  StructureKind,
   UnitKind,
 } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
-import { VeilField, veilShade, VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
+import { VeilField, veilListeners, veilShade, VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
 
 const CELL_M = 250;
 const COLS = 40;
@@ -51,6 +52,18 @@ function flatTerrain(biome: Biome = Biome.OpenWater): TerrainPayload {
 function cellCentre(xM: number): number {
   return (Math.floor(xM / CELL_M) + 0.5) * CELL_M;
 }
+
+describe('who holds the water', () => {
+  it('is every hull and every structure, but for a dome that only lends its ears (#2612)', () => {
+    const at = { x: 2500, y: 1000 };
+    const hull = { kind: UnitKind.AbyssalSubmersible, ...at };
+    const dome = { kind: StructureKind.Cantor, ...at };
+    assert.equal(veilListeners([hull], [dome]).length, 2, 'the control: a Cantor listens');
+    assert.deepEqual(veilListeners([hull], [{ ...dome, deaf: true }]), [
+      { xM: 2500, yM: 1000, hyd: statsFor(hull.kind).hyd },
+    ]);
+  });
+});
 
 describe('the veil field', () => {
   it('draws the water whole where a hull running silent could not slip past', () => {

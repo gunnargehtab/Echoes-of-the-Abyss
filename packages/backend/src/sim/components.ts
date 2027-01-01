@@ -402,6 +402,11 @@ export const Structure = defineComponent({
    * write either.
    */
   grantSlot: Types.ui8,
+  /**
+   * It hears nothing itself, and lends its aura all the same. A mission's dome alone: what the
+   * stalls file is what a hull of the watch heard (docs/mission-attendance.md §5, #2612).
+   */
+  deaf: Types.ui8,
 });
 
 /** A structure still being commissioned. Removed when construction completes. */

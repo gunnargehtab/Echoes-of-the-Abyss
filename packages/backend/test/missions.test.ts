@@ -1006,6 +1006,7 @@ describe('the objectives', () => {
           ...holdReadings(mission, objective).map((reading) => reading.gloss),
           objective.requiresAlive?.gloss,
           objective.wornOut?.gloss,
+          objective.gapped?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);
@@ -1852,6 +1853,42 @@ describe('the objectives', () => {
     assert.ok(called > 0, 'the control: some mission is read early');
   });
 
+  it('fails a row for want of sounds, and reads a debt, only where there is one (#2612)', () => {
+    // docs/mission-attendance.md §5, §8. A row that is not counting sounds would never say so, and
+    // neither would one whose sounds do not all pass. A debt is kept where a dome is withdrawn.
+    let [gapped, read] = [0, 0];
+    for (const mission of MISSIONS) {
+      const sounds = mission.parties
+        .flatMap(({ emitters }) => emitters ?? [])
+        .filter(({ reading }) => reading !== undefined);
+      const lasting = sounds.filter(({ untilTick }) => untilTick === undefined).length;
+      for (const objective of mission.objectives) {
+        if (objective.gapped === undefined) continue;
+        gapped++;
+        const where = `${mission.id}: "${objective.id}"`;
+        const { predicate } = objective;
+        assert.ok(predicate.kind === 'attend', `${where} waits for sounds it does not count`);
+        assert.ok(lasting < predicate.count, `${where} can always be made, and never fails`);
+      }
+      const { debtNote } = mission;
+      if (debtNote !== undefined) {
+        // One line for one debt: a row that is the order says it itself (docs/ui-ux.md §10.5).
+        assert.ok(mission.arrayTag !== undefined, `${mission.id}: a note on a debt nobody keeps`);
+        assert.ok(mission.objectives.every(({ debtText }) => debtText === undefined));
+        assert.ok(debtNote.includes(`SIG ${mission.silenceCeilingSig}`), mission.id);
+        assert.ok(debtNote.length <= 160, `${mission.id}: a ${debtNote.length}-character note`);
+      }
+      if (mission.debtReading === undefined) continue;
+      read++;
+      assert.ok(mission.arrayTag !== undefined, `${mission.id}: it reads a debt nobody keeps`);
+      const doc = readFileSync(new URL(`../../../${mission.doc}`, import.meta.url), 'utf8');
+      for (const line of [...Object.values(mission.debtReading), debtNote ?? '']) {
+        assert.ok(doc.includes(line), `${mission.id}: "${line}" is not in ${mission.doc}`);
+      }
+    }
+    assert.ok(gapped > 0 && read > 0, 'the control: some mission does each');
+  });
+
   it('authors every emitter off the player party, on a workable pattern', () => {
     // The Echo Layer's pair loop skips listener and emitter on one slot, so an
     // emitter on the player's own party is a beacon its audience can never
@@ -2604,6 +2641,7 @@ describe('the words a player reads', () => {
           ...holdReadings(mission, objective).map((reading) => reading.gloss),
           objective.requiresAlive?.gloss,
           objective.wornOut?.gloss,
+          objective.gapped?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);

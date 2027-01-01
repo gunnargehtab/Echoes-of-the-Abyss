@@ -11,8 +11,12 @@
  * - **The whole cycle costs a breach** (§8). One hull sent down the channel
  *   between arrivals takes the two the seated band cannot reach, and the shift
  *   runs a debt doing it, inside the forty-five second cap §5 sets.
- * - **The close assembles rather than chooses** (§13's last ask): nine lines,
- *   one per arrival, entered or gap, under whichever reading the count earned.
+ * - **The page can be lost** (§6, §8, #2612). What counts is what a hull of the
+ *   watch heard: the dome lends its ears and files nothing, so a watch that
+ *   left the stalls at the start is not in the record.
+ * - **The close assembles rather than chooses** (§13's last ask): the debt's
+ *   line first, and then nine, one per arrival, entered or gap, under whichever
+ *   reading the count earned.
  * - **The best ears in the Rift, pointed at the one thing that does not
  *   resolve** (§4). The watch reaches Tier 3 and Tier 4 on the arrivals and
  *   learns nothing by it: there is no kind and no faction to name.
@@ -21,16 +25,25 @@
  *   in rectangles, the whole-cycle drive's orders route as they did, and an
  *   idle watch plays the same tracks.
  *
- * Two drives, memoised. Nobody is chasing the player in either, which is the
- * mission.
+ * A handful of drives, memoised. Nobody is chasing the player in any of them,
+ * which is the mission.
  */
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { defineQuery } from 'bitecs';
-import { Biome, MissionOutcome, SIM, type EchoSnapshot, type MissionView } from '@echoes/shared';
-import { Health, Position } from '../src/sim/components.ts';
+import {
+  Biome,
+  MissionOutcome,
+  ObjectiveStatus,
+  SIM,
+  STRUCTURE_AURAS,
+  type EchoSnapshot,
+  type MissionView,
+  type ObjectiveView,
+} from '@echoes/shared';
+import { Acoustic, Health, Position } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import type { MapDefinition, MapRect } from '../src/sim/maps/types.ts';
@@ -57,6 +70,12 @@ interface Run {
   anythingClassified: boolean;
   /** The best tier the player ever reached on anything. */
   bestTier: number;
+  /** Everything said in the water, in order, with the tick it was said at. */
+  said: { tick: number; speaker: string; text: string }[];
+  /** The panel as it stood on a tick. */
+  panelAt(tick: number): MissionView;
+  /** The result card's rows. */
+  card: ObjectiveView[];
 }
 
 /**
@@ -67,11 +86,13 @@ interface Run {
  * ones this mission is timed against. The hull ids are taken from the first
  * snapshot and then held: they are the player's own force and it never changes.
  */
-function play(drive: (match: Match, tick: number, ids: number[]) => void): Run {
+function play(drive: (match: Match, tick: number, ids: number[]) => void, seed = 5): Run {
   const map = missionMapById(ATTENDING_ATTENDANCE.mapId)!;
-  const match = new Match(map, { mission: ATTENDING_ATTENDANCE, fauna: false, seed: 5 });
+  const match = new Match(map, { mission: ATTENDING_ATTENDANCE, fauna: false, seed });
   let ids: number[] = [];
   let peakDebtS = 0;
+  const said: Run['said'] = [];
+  const panel: { tick: number; view: MissionView }[] = [];
   let anythingClassified = false;
   let bestTier = 0;
 
@@ -86,7 +107,11 @@ function play(drive: (match: Match, tick: number, ids: number[]) => void): Run {
     }
     if (ids.length > 0) drive(match, tick, ids);
     const view = match.takeMissionView() as MissionView | null;
-    if (view !== null) peakDebtS = Math.max(peakDebtS, view.debtS);
+    if (view !== null) {
+      peakDebtS = Math.max(peakDebtS, view.debtS);
+      panel.push({ tick, view });
+    }
+    for (const { speaker, text } of match.takeMissionLines()) said.push({ tick, speaker, text });
     if (match.missionOver !== null) break;
   }
 
@@ -101,6 +126,9 @@ function play(drive: (match: Match, tick: number, ids: number[]) => void): Run {
     resolvedAtTick: match.world.tick,
     anythingClassified,
     bestTier,
+    said,
+    panelAt: (tick) => panel.filter((seen) => seen.tick <= tick).at(-1)!.view,
+    card: [...over.objectives],
   };
 }
 
@@ -109,6 +137,28 @@ function seated(): Run {
   seatedRun ??= play(() => {});
   return seatedRun;
 }
+
+/** One hull in the ring the row names, from the sixth's call, and three in their seats (§12). */
+let asAskedRun: Run | null = null;
+function asAsked(): Run {
+  asAskedRun ??= play((match, tick, ids) => {
+    if (tick === T(8, 50)) match.orderMove(PLAYER, ids[0]!, ring().x, ring().y);
+  });
+  return asAskedRun;
+}
+
+/** The whole watch in that ring from the start: the stalls left with nobody in them. */
+let goneRun: Run | null = null;
+function gone(): Run {
+  goneRun ??= play((match, tick, ids) => {
+    if (tick === T(0, 5)) for (const id of ids) match.orderMove(PLAYER, id, ring().x, ring().y);
+  });
+  return goneRun;
+}
+
+const ring = () => ATTENDING_ATTENDANCE.markers.find(({ id }) => id === 'the-approach')!;
+const arrivals = (run: Run) => run.lines.filter((line) => line.startsWith('Entered: arrival'));
+const row = (view: MissionView, id: string) => view.objectives.find((each) => each.id === id)!;
 
 let detachedRun: Run | null = null;
 function detached(): Run {
@@ -129,7 +179,7 @@ describe('the watch, seated — docs/mission-attendance.md §6, §8', () => {
     // seated band reaches every arrival at the head and neither of the two
     // down the channel, and a watch that never travels never shoves.
     const run = seated();
-    assert.equal(run.lines.filter((l) => l.startsWith('Entered:')).length, 7);
+    assert.equal(arrivals(run).length, 7);
     assert.equal(run.peakDebtS, 0, 'a watch that never moved ran a silence debt');
   });
 
@@ -162,9 +212,45 @@ describe('the watch, seated — docs/mission-attendance.md §6, §8', () => {
 describe('the whole cycle costs a breach — §8', () => {
   it('attends nine of nine when a hull goes down the channel for them', () => {
     const run = detached();
-    assert.equal(run.lines.filter((l) => l.startsWith('Entered:')).length, 9);
+    assert.equal(arrivals(run).length, 9);
     assert.equal(run.outcome, MissionOutcome.Complete);
     assert.match(run.epilogue, /^Nine of nine\./);
+  });
+
+  it('attends nine of nine on what the panel asks for: one hull in the ring and three seated', () => {
+    const run = asAsked();
+    assert.equal(arrivals(run).length, 9);
+    assert.equal(run.outcome, MissionOutcome.Complete);
+  });
+
+  it('hears both far arrivals from anywhere in the ring, in debt or out of it', () => {
+    const { x, y, radiusM } = ring();
+    for (const [dx, dy] of [
+      [0, -1],
+      [0, 1],
+      [-1, 0],
+      [1, 0],
+      [-0.7, -0.7],
+      [0.7, -0.7],
+    ] as const) {
+      const run = play((match, tick, ids) => {
+        if (tick === T(8, 41)) {
+          match.orderMove(PLAYER, ids[3]!, x + dx * radiusM, y + dy * radiusM);
+        }
+      });
+      const heard = arrivals(run).join(' ');
+      assert.match(heard, /arrival six/, `${dx}, ${dy}`);
+      assert.match(heard, /arrival eight/, `${dx}, ${dy}`);
+    }
+  });
+
+  it('runs its length, so the best watch there is hears the stalls wake', () => {
+    // §8, §9 (#2612): nine of nine closed at 15:40, before the record was read at 17:00 and before
+    // the last thing Korrin says. The watch that heard less heard both.
+    const run = asAsked();
+    assert.ok(Math.abs(run.resolvedAtTick / SIM.TICK_HZ - 18 * 60) <= 1, 'the watch closed early');
+    assert.ok(run.said.some(({ text }) => text.includes('Then thirty-eight.')));
+    assert.ok(run.said.some(({ text }) => text.startsWith('Six thousand pages')));
   });
 
   it('runs a silence debt doing it, inside the cap the rite sets', () => {
@@ -180,16 +266,145 @@ describe('the whole cycle costs a breach — §8', () => {
   });
 });
 
-describe('the transcript, assembled — §12, §13', () => {
+describe('the page can be lost — §6, §8 (#2612)', () => {
+  it('counts what a hull of the watch heard, and the dome files nothing', () => {
+    // §6: "from any watch hull". The dome stands on the player's slot, and its own HYD 80 entered
+    // five of the nine with every hull gone, so the watch was read sufficient over empty stalls.
+    const run = gone();
+    assert.deepEqual(
+      arrivals(run).map((line) => line.split(/[ ,]/)[2]),
+      ['six', 'eight']
+    );
+    assert.equal(run.outcome, MissionOutcome.Lost);
+    assert.match(run.epilogue, /^Fewer than five lines, and a watch's worth of travelling\./);
+  });
+
+  it('still lends the watch its ears, and the chart is told it has none of its own', () => {
+    const match = new Match(missionMapById(ATTENDING_ATTENDANCE.mapId)!, {
+      mission: ATTENDING_ATTENDANCE,
+      fauna: false,
+      seed: 5,
+    });
+    let own: EchoSnapshot | undefined;
+    while (own === undefined) own = match.update(STEP_MS)?.get(PLAYER) as EchoSnapshot | undefined;
+    const dome = own.structures[0]!;
+    assert.equal(dome.deaf, true);
+    assert.equal(Acoustic.hyd[dome.id], 0);
+    for (const unit of own.units) {
+      assert.equal(Acoustic.hyd[unit.id], STRUCTURE_AURAS.CANTOR.HYD_CAP, 'a seat is not lent it');
+    }
+  });
+
+  it('goes south whole at the sixth call and attends no more than the seated watch', () => {
+    // §6: "trades the head's arrivals for the channel's, comes back to none, and has attended no
+    // more than the seated watch did with a ledger to show for it".
+    const run = play((match, tick, ids) => {
+      if (tick !== T(8, 41)) return;
+      for (const id of ids) match.orderMove(PLAYER, id, ring().x, ring().y);
+    });
+    assert.ok(arrivals(run).length <= arrivals(seated()).length);
+    assert.equal(run.outcome, MissionOutcome.Partial);
+    assert.match(run.lines[0]!, /^Read first: a silence was owed/);
+  });
+});
+
+describe('the transcript, assembled — §5, §12, §13', () => {
+  it('reads the debt first, in the reading the watch earned', () => {
+    // §5: "read aloud at the close with everything else". The card said *so is what it cost* over
+    // nine arrivals and no cost (#2612).
+    assert.equal(seated().lines[0], 'Read first: no silence was owed to the stalls.');
+    for (const run of [asAsked(), gone()]) {
+      assert.equal(
+        run.lines[0],
+        'Read first: a silence was owed to the stalls. A hull of the watch was under way.'
+      );
+    }
+  });
+
   it('reads back every arrival in authored order, entered or gap', () => {
     // The close assembles rather than chooses: one authored line per arrival,
     // and the run picks which of the two it was.
-    const run = seated();
-    assert.equal(run.lines.length, 9);
+    const lines = seated().lines.slice(1);
+    assert.equal(lines.length, 9);
     const ordinals = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-    for (const [index, line] of run.lines.entries()) {
+    for (const [index, line] of lines.entries()) {
       assert.match(line, new RegExp(`arrival ${ordinals[index]!}\\b`), `line ${index + 1}`);
     }
+  });
+});
+
+describe('what the panel says of a watch — §11, §12 (#2612)', () => {
+  const SIXTH = /^The sixth arrival sounds at T\+09:40, too far from the seats/;
+  const EIGHTH = /^The eighth arrival sounds at T\+13:00, farther still/;
+  const EVERY = /^Hear all 9 for a complete result/;
+
+  it('names the two the seats cannot hear, where to go and by when, from their calls and no sooner', () => {
+    const run = asAsked();
+    const shown: [number, RegExp, boolean][] = [
+      [T(0, 1), EVERY, false],
+      [T(8, 39), EVERY, false],
+      [T(8, 41), SIXTH, true],
+      [T(9, 59), SIXTH, true],
+      [T(10, 1), EVERY, false],
+      [T(11, 59), EVERY, false],
+      [T(12, 1), EIGHTH, true],
+      [T(13, 19), EIGHTH, true],
+      [T(13, 21), EVERY, false],
+    ];
+    for (const [tick, gloss, ringed] of shown) {
+      const view = run.panelAt(tick);
+      assert.match(row(view, 'cycle').gloss!, gloss, `tick ${tick}`);
+      assert.equal(
+        view.markers.some(({ id }) => id === 'the-approach'),
+        ringed,
+        `the ring at tick ${tick}`
+      );
+    }
+    // And every one of them from the same row: the sixth's call says it in the water as well.
+    const call = run.said.find(({ tick }) => Math.abs(tick - T(8, 40)) < 30)!;
+    assert.match(call.text, /past what the watch hears from its seats/);
+  });
+
+  it('says that the whole cycle is gone once one has gone by, and keeps asking for five', () => {
+    const before = seated().panelAt(T(9, 59));
+    assert.equal(row(before, 'cycle').status, ObjectiveStatus.Pending);
+    const after = seated().panelAt(T(10, 1));
+    assert.equal(row(after, 'cycle').status, ObjectiveStatus.Failed);
+    assert.equal(
+      row(after, 'cycle').text,
+      'A gap is entered. The record does not ask for a whole cycle.'
+    );
+    assert.equal(row(after, 'sufficiency').status, ObjectiveStatus.Met);
+    // What was heard is still counted, on the panel and on the card.
+    assert.deepEqual(row(after, 'cycle').progress, { done: 5, of: 9 });
+    assert.deepEqual(seated().card.find(({ id }) => id === 'cycle')!.progress, { done: 7, of: 9 });
+  });
+
+  it('says that the watch is lost at the fifth gap, and not before it', () => {
+    // Four calls for the head have gone by at 06:40, and five more sounds could still make five.
+    const run = gone();
+    assert.equal(row(run.panelAt(T(6, 41)), 'sufficiency').status, ObjectiveStatus.Pending);
+    const lost = row(run.panelAt(T(8, 21)), 'sufficiency');
+    assert.equal(lost.status, ObjectiveStatus.Failed);
+    assert.equal(lost.text, 'The shift will not be in the record.');
+    // And no other row holds out what this one says is gone.
+    const both = run.panelAt(T(8, 21)).objectives.map(({ gloss }) => gloss);
+    assert.ok(!both.some((gloss) => /still|partial/.test(gloss!)), both.join(' | '));
+  });
+
+  it('says what a silence owed has taken while it is owed, and whose SIG the head reads', () => {
+    // Under its own clock, for the row about the seats is met by then, and the other one is saying
+    // where to go.
+    const owing = asAsked().panelAt(T(9, 5));
+    assert.ok(owing.debtS > 0);
+    assert.match(owing.debtNote!, /SIG 25/);
+    assert.equal(row(owing, 'sufficiency').status, ObjectiveStatus.Met);
+    assert.match(row(owing, 'sufficiency').text, /^The watch is seated\./);
+    assert.match(row(owing, 'cycle').gloss!, SIXTH);
+    const paid = asAsked().panelAt(T(11, 0));
+    assert.equal(paid.debtS, 0);
+    assert.equal(paid.debtNote, undefined);
+    assert.equal(ATTENDING_ATTENDANCE.silenceSetName, 'watch');
   });
 });
 

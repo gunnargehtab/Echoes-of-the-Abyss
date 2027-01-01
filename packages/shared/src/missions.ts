@@ -1243,11 +1243,11 @@ export const ATTENDING_ATTENDANCE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hear at least 5 of the 9 arrivals: each sounds for 20 s along the axis and counts once your contact log shows it with a bearing.',
+        'Hear at least 5 of the 9 arrivals from where your Submersibles are seated: each sounds for 20 s and counts once the contact log shows it with a bearing.',
     },
     {
       gloss:
-        'Hear all 9 for a complete result; the log calls each arrival about 60 s before it sounds.',
+        'Hear all 9 for a complete result: a voice in the water calls each arrival 60 s before it sounds, and says when the seats cannot hear it.',
     },
   ],
   /**
@@ -2589,6 +2589,8 @@ export interface MissionView {
   sigBudget: number;
   /** Seconds of silence-debt owed. 0 while compliant (docs/mission-sorrowgate.md §4). */
   debtS: number;
+  /** The plain line beside it, while it is owed and no row says what it does (#2612). */
+  debtNote?: string;
   /**
    * The commander's one act, when the mission authors one. Absent is the
    * twelve missions written before docs/mission-convocation.md asked for one.
