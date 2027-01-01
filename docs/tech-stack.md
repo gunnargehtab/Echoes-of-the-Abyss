@@ -563,7 +563,7 @@ to hold a seat for, so a client that drops there has left, and its slot is free 
 (`MatchRoom.onDrop`).
 
 The server issues a new token with every reconnection and honours no older one, so the client
-persists the new one each time its signal is found (#2537).
+persists the new one each time it reconnects (#2537).
 
 **A link can stall without dropping, and the client notices by itself** (#2242). A socket
 reports a close and never a silence, so a frozen server, or a network that went away without
