@@ -1297,7 +1297,9 @@ detail.** §11 makes it the accessible mirror of the audio channel and the line 
 it copy-pasteable; a Pixi-drawn log could be neither, because canvas text is not selectable
 and not reachable by a screen reader. It is marked up as an `aria-live` log region so
 detections are announced as they happen, and it follows the tail only while the player has
-not scrolled up to read something.
+not scrolled up to read something. Nothing else stops it: not two rows landing together, not
+the oldest row leaving a full log, not its box changing size. The mission log follows on the
+same terms.
 
 **The log folds to its newest two rows, and its fold is the player's** (§2's four rules). The
 title strip is the button: `CONTACT LOG`, with `aria-expanded` saying which way it stands.

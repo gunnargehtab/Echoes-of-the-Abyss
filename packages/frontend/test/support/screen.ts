@@ -47,9 +47,26 @@ export class FocusableNode extends StubElement {
    * and the mission log both do, and both stop doing it the moment the player
    * scrolls up to read something (docs/ui-ux.md §10) — a rule that is only
    * observable if the host they write through remembers what they wrote.
+   *
+   * `scrollTop` is held to the foot, as a browser holds it: the logs write
+   * `scrollHeight` and read back where that put them (#2536).
    */
-  scrollTop = 0;
   scrollHeight = 0;
+  private top = 0;
+
+  /** Held both as it is written and as it is read, since the box can shrink between. */
+  private held(px: number): number {
+    return Math.max(0, Math.min(px, this.scrollHeight - this.clientHeight));
+  }
+
+  get scrollTop(): number {
+    this.top = this.held(this.top);
+    return this.top;
+  }
+
+  set scrollTop(px: number) {
+    this.top = this.held(px);
+  }
 
   constructor(tagName = 'div', name = '') {
     super(tagName);
