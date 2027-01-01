@@ -884,6 +884,20 @@ function speedMultiplier(world: SimWorld, eid: number): number {
 }
 
 /**
+ * Whether a hull under way has pressed at the crowd round its place for a second and got no
+ * nearer. It may press on for seconds more, to climb onto the ground its place is on
+ * (`crowdedOut`). A mission counting who has come does not wait for that (docs/ui-ux.md §10.5).
+ */
+export function pressesAtItsPlace(world: SimWorld, eid: number): boolean {
+  const plan = world.paths.get(eid);
+  return (
+    plan !== undefined &&
+    world.tick - plan.crowdTick <= MOVEMENT.CROWD_JOSTLE_TICKS &&
+    world.tick - plan.nearestOrderTick >= MOVEMENT.ROUTE_STALL_TICKS
+  );
+}
+
+/**
  * Whether a hull is as near the place it was sent to as its fleet lets it lie (#2400).
  *
  * One click sends a whole group to one point, and only one hull lies on it. The rest pressed

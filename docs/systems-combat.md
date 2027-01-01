@@ -117,7 +117,8 @@ carries one. This is the class the prototype already implements, and its rules s
   first gun, torpedo, blast or spore from another slot to hit any of it wakes the whole
   party: it loses the mark, and both sides fight as any two slots do. A corridor's bite, a
   creature's and the water's are not fire and wake nothing. Shooting a spared party is a
-  decision the player makes, the way breaking silence is.
+  decision the player makes, the way breaking silence is, and the shell says what it is before the
+  click ([ui-ux.md](ui-ux.md) §7, #2596).
 - **A hull on a plain move holds its fire too.** It has somewhere to be, so it does not stop to
   fight and does not fire back until it arrives. Its gun answers one thing on the way, a torpedo
   coming in (§5). The order that fights on the way is the attack-move ([ui-ux.md](ui-ux.md) §9).

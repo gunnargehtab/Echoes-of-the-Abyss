@@ -126,7 +126,9 @@ describe('a row that is met for good keeps the count that met it', () => {
   }
 
   it('when the tender that crossed has left the gate again', () => {
-    const match = matchFor(THIN_WATER);
+    // Without the strike at 13:00, past which a column still out reads as failed (§8, #2591).
+    const open = { ...THIN_WATER, beats: THIN_WATER.beats.filter(({ kind }) => kind !== 'strike') };
+    const match = matchFor(open);
     const own = second(match, THIN_WATER.playerSlot);
     const tender = own.units.find((unit) => unit.kind === UnitKind.Harvester)!.id;
     const gate = THIN_WATER.regions.find((region) => region.id === 'holdfast-gate')!;

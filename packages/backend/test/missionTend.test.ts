@@ -8,6 +8,13 @@
  *   conclusion — the turning's reading always lands first — and is read with
  *   Marr's spent-day sentence, never as a loss. An idle plateau is not quiet
  *   enough: the sweep passes twice and files it.
+ * - **The four minutes are the player's** (§6, #2587). Nothing is filed before
+ *   the first pass, nor after either, so a plateau that stops, goes silent
+ *   while the sweep is on the lane and works the rest of the tide comes home
+ *   unfiled with every job done, wherever the day had sent its hulls. The row
+ *   that asks for it says what the player's own hulls are doing, and only the
+ *   card says what the sweep made of it.
+ * - **A load says where it stands** (§3, #2587), and only a share counts as one.
  * - **The sweep files a working garden** (§6, §8): a tender parked on the
  *   drop lane during a pass latches *filed*, and the reading arrives with the
  *   tide — both sentences, because filed and unfiled cross with the work
@@ -32,6 +39,7 @@ import {
   FaunaSpecies,
   MARR_PLATEAU_FILED,
   MissionOutcome,
+  ObjectiveStatus,
   PROPAGATION_FACTOR,
   SIM,
   TETHERJELLY_KELP_BAND,
@@ -79,6 +87,67 @@ function regionAt(x: number, y: number): string {
     if (shapeContains(region, cx, cy)) name = region.note!.split(' — ')[0]!;
   }
   return name;
+}
+
+/** Stopped, and in Silent Running, for each pass and no longer: §6's times, a breath either side. */
+function stillForThePasses(
+  match: Match,
+  tick: number,
+  own: EchoSnapshot,
+  silenced: Set<number>
+): void {
+  const passing =
+    (tick >= T(10, 10) && tick <= T(10, 36)) || (tick >= T(11, 38) && tick <= T(11, 51));
+  for (const unit of own.units) {
+    if (passing === silenced.has(unit.id)) continue;
+    if (passing) match.orderStop(PLAYER, unit.id);
+    match.setSilentRunning(PLAYER, unit.id, passing);
+    if (passing) silenced.add(unit.id);
+    else silenced.delete(unit.id);
+  }
+}
+
+/** A click on the ground: the move the client sends, which follows the floor. */
+const goTo = (match: Match, eid: number, x: number, y: number): void =>
+  match.orderMove(PLAYER, eid, x, y, false, TERRAIN.floorAt(x, y));
+
+const byName = (own: EchoSnapshot, name: string): number =>
+  own.units.find((unit) => unit.callsign === name)!.id;
+
+type Point = { x: number; y: number };
+const ringOf = (id: string) => SEEDING_TEND.markers.find((marker) => marker.id === id)!;
+
+/**
+ * The whole day's work, at the pace of a player who starts at once: three loads, the jellies, the
+ * bread, and everybody home by 04:50, but for the watch, which stays where it worked, and for the
+ * bread's tender when it is left where it was taken.
+ */
+function theDaysWork(
+  match: Match,
+  {
+    watch = ringOf('west-lane'),
+    bread = ringOf('landing'),
+    breadHome = true,
+  }: { watch?: Point; bread?: Point; breadHome?: boolean } = {}
+): (tick: number, own: EchoSnapshot) => void {
+  const tenders = ['Tender One', 'Tender Two', 'Tender Three'];
+  const steps: [number, (own: EchoSnapshot) => void][] = [
+    [
+      T(0, 2),
+      (own) => {
+        tenders.forEach((name, i) => goTo(match, byName(own, name), 1085 + i * 40, 625));
+        goTo(match, byName(own, 'Watch One'), watch.x, watch.y);
+      },
+    ],
+    [T(2, 30), (own) => tenders.forEach((name) => goTo(match, byName(own, name), 2625, 375))],
+    [T(3, 10), (own) => goTo(match, byName(own, 'Tender Three'), 2375, 375)],
+    [T(3, 20), (own) => goTo(match, byName(own, 'Tender Three'), bread.x, bread.y)],
+    [T(4, 20), (own) => goTo(match, byName(own, 'Tender Three'), 2625, 375)],
+  ];
+  if (!breadHome) steps.pop();
+  return (tick, own) => {
+    while (steps[0] !== undefined && tick >= steps[0][0]) steps.shift()![1](own);
+  };
 }
 
 function runOut(
@@ -133,18 +202,7 @@ describe('the tide, run out untouched — docs/mission-tend.md §8', () => {
     const silenced = new Set<number>();
     const { epilogue } = runOut(match, (tick, own) => {
       if (own === undefined) return;
-      const inWindow =
-        (tick >= T(5, 50) && tick <= T(9, 40)) || (tick >= T(11, 20) && tick <= T(14, 10));
-      for (const unit of own.units) {
-        if (inWindow && !silenced.has(unit.id)) {
-          match.setSilentRunning(PLAYER, unit.id, true);
-          silenced.add(unit.id);
-        }
-        if (!inWindow && silenced.has(unit.id)) {
-          match.setSilentRunning(PLAYER, unit.id, false);
-          silenced.delete(unit.id);
-        }
-      }
+      stillForThePasses(match, tick, own, silenced);
     });
     assert.doesNotMatch(epilogue, /The sweep heard us/, 'a still plateau was filed anyway');
   });
@@ -247,21 +305,253 @@ describe('the sweep — docs/mission-tend.md §6, §8', () => {
     const silenced = new Set<number>();
     const unfiled = runOut(match, (tick, own) => {
       if (own === undefined) return;
-      const inWindow =
-        (tick >= T(5, 50) && tick <= T(9, 40)) || (tick >= T(11, 20) && tick <= T(14, 10));
-      for (const unit of own.units) {
-        if (inWindow && !silenced.has(unit.id)) {
-          match.setSilentRunning(PLAYER, unit.id, true);
-          silenced.add(unit.id);
-        }
-        if (!inWindow && silenced.has(unit.id)) {
-          match.setSilentRunning(PLAYER, unit.id, false);
-          silenced.delete(unit.id);
-        }
-      }
+      stillForThePasses(match, tick, own, silenced);
     });
     assert.doesNotMatch(unfiled.epilogue, /The sweep heard us/);
     assert.deepEqual(unfiled.scenes, []);
+  });
+});
+
+describe('the four minutes, and the row that asks for them — docs/mission-tend.md §6, §8, #2587', () => {
+  /** A day, with what its stillness row said on the way and the row on its card. */
+  function aDay(seed: number, still: boolean) {
+    const match = tendMatch(seed);
+    const work = theDaysWork(match);
+    const silenced = new Set<number>();
+    const said: string[] = [];
+    const spoken: string[] = [];
+    let last: EchoSnapshot | undefined;
+    for (let tick = 0; tick <= T(16, 30) && match.missionOver === null; tick++) {
+      last = match.update(STEP_MS)?.get(PLAYER) ?? last;
+      spoken.push(...match.takeMissionLines().map((line) => line.text));
+      if (last !== undefined) {
+        work(tick, last);
+        if (still) stillForThePasses(match, tick, last, silenced);
+      }
+      const row = match.takeMissionView()?.objectives.find(({ id }) => id === 'stillness');
+      if (row === undefined || match.missionOver !== null) continue;
+      const word = row.status === ObjectiveStatus.Met ? 'kept' : row.standsDown ? 'open' : 'broken';
+      const until = row.endsAtTick === undefined ? '' : ` to ${row.endsAtTick / SIM.TICK_HZ}`;
+      if (said.at(-1) !== word + until) said.push(word + until);
+    }
+    const over = match.missionOver!;
+    const card = over.objectives.find(({ id }) => id === 'stillness')!;
+    return { over, said, spoken, card, closeS: match.world.tick / SIM.TICK_HZ };
+  }
+
+  it('brings a day home unfiled that is still for the two passes and no longer', () => {
+    const { over, said, card } = aDay(41, true);
+    assert.equal(over.outcome, MissionOutcome.Complete, 'the work was not done');
+    assert.match(over.epilogue, /quiet, fed, unfiled/);
+    assert.doesNotMatch(over.epilogue, /The sweep heard us/);
+    assert.equal(card.status, ObjectiveStatus.Met, 'the card reads the stillness as broken');
+    // The call at 06:00 counts down to 10:12 and the pass to its end. Nobody calls the second.
+    assert.deepEqual(said, [
+      'open to 612',
+      'kept to 612',
+      'kept to 635',
+      'kept',
+      'open',
+      'open to 700',
+      'kept to 700',
+      'kept to 710',
+      'open',
+    ]);
+  });
+
+  it('ends a finished day at 16:00 too, with the sentence Marr should not say aloud', () => {
+    // Every row a result counts is met at 15:50, and the day used to close on the last of them.
+    const { spoken, closeS } = aDay(41, true);
+    assert.ok(Math.abs(closeS - 16 * 60) <= 1, `a finished day ended at ${closeS.toFixed(1)} s`);
+    assert.match(spoken.at(-1) ?? '', /nobody had to be brave in it/);
+  });
+
+  it('files the same day left idle, and says so on the card and not before it', () => {
+    const { over, said, card } = aDay(41, false);
+    assert.equal(over.outcome, MissionOutcome.Complete, 'the work was not done');
+    assert.doesNotMatch(over.epilogue, /unfiled/, 'a filed day was called unfiled');
+    assert.match(over.epilogue, /^Everything the tide had in it came home.* The sweep heard us/);
+    assert.notEqual(card.status, ObjectiveStatus.Met, 'the card keeps a stillness nobody kept');
+    // Broken is the player's own hulls while the sweep is on the lane. Past the last pass the
+    // row says nothing of what was heard, which is the ledger's to keep until the tide ends.
+    assert.deepEqual(said, [
+      'open to 612',
+      'broken to 635',
+      'open',
+      'open to 700',
+      'broken to 710',
+      'open',
+    ]);
+  });
+
+  it('hears nobody stopped and silent anywhere in the rings the day sends them to', () => {
+    // The hulls rest on the rims nearest the sweep, where their own rows had sent them, and are
+    // still from well before each pass to well after it. Two versions of this filed such a day
+    // with its row at KEPT 5 of 5 throughout: the bread's tender, whose landing the pair lies
+    // beside, and then Watch One, over half of the ring the West Lane had.
+    const rim = (id: string, degrees: number) => {
+      const { x, y, radiusM } = ringOf(id);
+      const [a, r] = [(degrees * Math.PI) / 180, 0.98 * radiusM];
+      return { x: x + r * Math.cos(a), y: y + r * Math.sin(a) };
+    };
+    const isStill = (tick: number) =>
+      (tick >= T(9, 50) && tick <= T(10, 36)) || (tick >= T(11, 34) && tick <= T(12, 10));
+    for (const [lane, landing, sentAt] of [
+      [90, 180, null],
+      [45, 164, null],
+      [135, 155, T(10, 50)],
+      [0, 196, T(11, 20)],
+    ] as const) {
+      const match = tendMatch(41);
+      const bread = rim('landing', landing);
+      const work = theDaysWork(match, {
+        watch: rim('west-lane', lane),
+        bread,
+        breadHome: sentAt !== null,
+      });
+      let away = sentAt === null;
+      let still = false;
+      let broken = false;
+      const { epilogue } = runOut(match, (tick, own) => {
+        if (own === undefined) return;
+        work(tick, own);
+        if (!away && tick >= sentAt!) {
+          goTo(match, byName(own, 'Tender Three'), bread.x, bread.y);
+          away = true;
+        }
+        if (still !== isStill(tick)) {
+          still = isStill(tick);
+          for (const { id } of own.units) {
+            if (still) match.orderStop(PLAYER, id);
+            match.setSilentRunning(PLAYER, id, still);
+          }
+        }
+        const row = match.missionView?.objectives.find(({ id }) => id === 'stillness');
+        if (still && tick % T(0, 1) === 0 && row !== undefined && tick > T(9, 52)) {
+          broken ||= row.status !== ObjectiveStatus.Met && !row.standsDown;
+        }
+      });
+      const day = `the watch at ${lane}° of its ring, the bread at ${landing}° of its own`;
+      assert.ok(!broken, `${day}: the premise, a stillness kept`);
+      assert.match(epilogue, /quiet, fed, unfiled/, day);
+    }
+  });
+
+  it('asks the same of the watch, which the sweep hears on the West Lane', () => {
+    // Watch One resting where the jellies were: SIG 6, and about 920 m from the lane.
+    const match = tendMatch(41);
+    const work = theDaysWork(match);
+    const tenders = new Set<number>();
+    let broken = false;
+    let keeping = '';
+    const { epilogue } = runOut(match, (tick, own) => {
+      if (own === undefined) return;
+      work(tick, own);
+      if (tick < T(9, 58)) return;
+      for (const unit of own.units) {
+        if (unit.kind !== UnitKind.Harvester || tenders.has(unit.id)) continue;
+        tenders.add(unit.id);
+        match.setSilentRunning(PLAYER, unit.id, true);
+      }
+      const row = match.missionView?.objectives.find(({ id }) => id === 'stillness');
+      if (row?.status === ObjectiveStatus.Met || row?.standsDown === true) return;
+      broken = true;
+      keeping = `${row?.progress?.done} of ${row?.progress?.of}`;
+    });
+    assert.match(epilogue, /The sweep heard us/);
+    assert.ok(broken, 'the row kept a stillness the watch was not part of');
+    // The hull that is not still is rarely the one on the screen, so the row counts them.
+    assert.equal(keeping, '3 of 5');
+  });
+});
+
+describe('a load says where it stands — docs/mission-tend.md §3; docs/ui-ux.md §10.5, #2587', () => {
+  it('runs, stops for a silence, waits for the hull to come back, and is aboard', () => {
+    const match = tendMatch(41);
+    const said: string[] = [];
+    let last: EchoSnapshot | undefined;
+    let tender = 0;
+    const steps: [number, () => void][] = [
+      [T(0, 2), () => goTo(match, tender, 1125, 625)],
+      [T(1), () => match.setSilentRunning(PLAYER, tender, true)],
+      [T(1, 10), () => match.setSilentRunning(PLAYER, tender, false)],
+      [T(1, 20), () => match.setEngineOff(PLAYER, tender, true)],
+      [T(1, 30), () => match.setEngineOff(PLAYER, tender, false)],
+      [T(1, 40), () => goTo(match, tender, 2000, 625)],
+      [T(2), () => goTo(match, tender, 1125, 625)],
+    ];
+    for (let tick = 0; tick <= T(4); tick++) {
+      last = match.update(STEP_MS)?.get(PLAYER) ?? last;
+      if (last !== undefined) {
+        tender = byName(last, 'Tender One');
+        while (steps[0] !== undefined && tick >= steps[0][0]) steps.shift()![1]();
+      }
+      const load = match
+        .takeMissionView()
+        ?.loads?.find(({ callsign }) => callsign === 'Tender One');
+      if (load === undefined) continue;
+      assert.equal(load.objectiveId, 'share', 'a share load is counted by no row');
+      const stands = `${load.phase}${load.by === undefined ? '' : ` by ${load.by}`}`;
+      if (said.at(-1) !== stands) said.push(stands);
+    }
+    assert.deepEqual(said, [
+      'waiting',
+      'working',
+      'stopped by silent',
+      'working',
+      'stopped by drive',
+      'working',
+      'away',
+      'working',
+      'aboard',
+    ]);
+  });
+
+  it('gives a row with one load its clock, and the bread the moment it is aboard', () => {
+    const match = tendMatch(41);
+    const work = theDaysWork(match);
+    let last: EchoSnapshot | undefined;
+    let clock = 0;
+    let bread = 0;
+    for (let tick = 0; tick <= T(4); tick++) {
+      last = match.update(STEP_MS)?.get(PLAYER) ?? last;
+      if (last !== undefined) work(tick, last);
+      const view = match.takeMissionView();
+      const row = view?.objectives.find(({ id }) => id === 'jellies');
+      if (row?.endsAtTick !== undefined) clock = row.endsAtTick - tick;
+      assert.ok(clock === 0 || clock <= T(1, 31), 'the clock runs longer than the work');
+      if (view?.loads?.some(({ done, phase }) => done === 'Bread aboard' && phase === 'aboard')) {
+        bread ||= tick;
+      }
+    }
+    assert.ok(clock > 0, 'the jellies ran with no clock');
+    // By the ovens on the way out at the start, and on the way home from the Gardens.
+    assert.ok(bread > 0 && bread < T(3, 20), 'nothing said the bread was aboard');
+  });
+
+  it('counts a share load as one, and the bread as none', () => {
+    const match = tendMatch(41);
+    let last: EchoSnapshot | undefined;
+    let sent = 0;
+    let most = 0;
+    let aboard = false;
+    for (let tick = 0; tick <= T(1); tick++) {
+      last = match.update(STEP_MS)?.get(PLAYER) ?? last;
+      if (last === undefined) continue;
+      const tender = byName(last, 'Tender Three');
+      if (sent === 0 && tick >= T(0, 1)) {
+        sent = 1;
+        goTo(match, tender, 2375, 375);
+      } else if (sent === 1 && tick >= T(0, 20)) {
+        sent = 2;
+        goTo(match, tender, 2700, 400);
+      }
+      const view = match.takeMissionView();
+      aboard ||= view?.loads?.some(({ done }) => done === 'Bread aboard') === true;
+      most = Math.max(most, view?.objectives.find(({ id }) => id === 'share')?.progress?.done ?? 0);
+    }
+    assert.ok(aboard, 'the bread was never picked up');
+    assert.equal(most, 0, 'bread was brought home as a share of the bloom');
   });
 });
 
@@ -681,8 +971,8 @@ describe('the ground both missions stand on — §11, drawn in shapes (#1148)', 
     const CROSSES: Record<string, string> = {
       'pack-a@0': 'The Drop',
       'pack-b@0': 'The Drop',
-      'sweep-one@6': 'The Drop > The Face > The Drop',
-      'sweep-two@6': 'The Drop',
+      'sweep-one@10': 'The Drop > The Face > The Drop',
+      'sweep-two@10': 'The Drop',
       'sweep-one@11.5': 'The Drop > The Face > The Drop',
       'sweep-two@11.5': 'The Drop',
       'assert-one@3.5': 'The Drop > The West Lane > The Gardens',

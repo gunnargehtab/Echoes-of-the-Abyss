@@ -58,12 +58,12 @@
  * - **§12 lists five "objective readings, in play" for three objectives.** The
  *   first three are the rows' own `text` and are authored below. The fourth
  *   ("The escort is at eight...") and the fifth ("One of two entered...") are
- *   live *state* readings, and the only two alternates an objective carries are
- *   `debtText`, which `view.ts` shows while `state.debtS > 0`, and `stallText`,
- *   which it shows while a walk is stalled. This mission runs no silence ledger
- *   (`arrayTag` is unset, §9) and no walk, so both fields would be authored
- *   text that could never be shown. They are dropped rather than smuggled into
- *   a mechanism that is not here — which is the call §13's own row now records
+ *   live *state* readings. Two of the alternates an objective carries could
+ *   never be shown here: `debtText`, which `view.ts` shows while
+ *   `state.debtS > 0`, and `stands`, which it shows while a walk stands any way
+ *   but waiting, for this mission runs no silence ledger (`arrayTag` is unset,
+ *   §9) and no walk. The third, `states`, could carry both, and nobody has asked
+ *   it to. They are dropped until somebody does, which §13's own row records
  *   ("A finding, not a request"), and it names the document as the side that
  *   moved: the last two are prose about what a panel would say if it could.
  *

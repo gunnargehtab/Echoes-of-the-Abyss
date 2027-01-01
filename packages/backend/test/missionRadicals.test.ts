@@ -35,6 +35,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { getAllEntities, hasComponent } from 'bitecs';
 import {
   Biome,
   DEPTH,
@@ -54,7 +55,9 @@ import {
   requiredPressureRating,
   statsFor,
   type EchoSnapshot,
+  type MissionView,
 } from '@echoes/shared';
+import { Fauna, Health, Position } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { SORROWGATE, mapById, missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import { SOLID } from '../src/sim/terrain.ts';
@@ -1061,12 +1064,12 @@ describe('the objectives, as docs/mission-radicals.md §8 chooses them', () => {
   });
 
   it('reads all three of Marr’s results, in the register', () => {
-    assert.match(SEEDING_RADICALS.epilogue[MissionOutcome.Complete], /^We asked you to take them/);
+    assert.match(SEEDING_RADICALS.epilogue[MissionOutcome.Complete], /^We asked you to see them/);
     assert.match(
       SEEDING_RADICALS.epilogue[MissionOutcome.Partial],
       /^Some of the seed's in the basin/
     );
-    assert.match(SEEDING_RADICALS.epilogue[MissionOutcome.Lost], /^The basin has the column/);
+    assert.match(SEEDING_RADICALS.epilogue[MissionOutcome.Lost], /^It didn't get there\./);
     // §8: none of the three is a rank, and the middle one is a result.
     assert.match(SEEDING_RADICALS.epilogue[MissionOutcome.Partial], /This is a result/);
     // §12: "the reading of the count, per §8, and then one sentence she should
@@ -1076,7 +1079,7 @@ describe('the objectives, as docs/mission-radicals.md §8 chooses them', () => {
     // a column which got through would never hear.
     const marr =
       "Thirty years of not owning any of it, and tonight thirty-three people went where I said they shouldn't, " +
-      "with our guns beside them, and I find I'd like to own that. I'm not going to. I'd like it heard that I'd like to.";
+      "and we asked our guns to go with them, and I find I'd like to own that. I'm not going to. I'd like it heard that I'd like to.";
     for (const outcome of [MissionOutcome.Complete, MissionOutcome.Partial, MissionOutcome.Lost]) {
       const reading = SEEDING_RADICALS.epilogue[outcome];
       assert.ok(
@@ -1113,6 +1116,8 @@ describe('the crossing, played', () => {
       );
     }
     assert.match(run.epilogue, /We're going to call it a tide/, '§8: the Complete reading');
+    // Nobody took them anywhere, and the guns never left the seat (#2608).
+    assert.doesNotMatch(run.epilogue, /you took them|louder than they were|beside them/);
     // §12, in the close the player actually gets: the count, then Marr's own
     // last sentence, then the four objective readings beneath, in authored
     // order and all four of them (§8).
@@ -1156,7 +1161,8 @@ describe('the crossing, played', () => {
     });
     assert.equal(run.resolvedAtTick, T(15), '§9: the close does not move because the player held');
     assert.equal(run.outcome, MissionOutcome.Lost, '§8: fewer than two in the far water');
-    assert.match(run.epilogue, /^The basin has the column/);
+    // Nobody was lost, so the basin has nobody (#2608).
+    assert.match(run.epilogue, /^It didn't get there\./);
     assert.equal(
       run.objectives.find((objective) => objective.id === 'the-column')?.status,
       ObjectiveStatus.Pending
@@ -1177,7 +1183,7 @@ describe('the crossing, played', () => {
     // anything closes.
     assert.ok(
       run.lines.some((line) => line.tick === T(12, 15) && line.text.startsWith("It's up.")),
-      '§12: the watch, at the span’s edge'
+      '§12: the watch, from wherever it is'
     );
     assert.ok(
       run.lines.some((line) => line.tick === T(13, 30) && line.text.startsWith("It's stopped")),
@@ -1187,5 +1193,81 @@ describe('the crossing, played', () => {
       !run.lines.some((line) => line.text.startsWith("One's in the far water")),
       '§12: nothing arrived, so the tally says nothing'
     );
+  });
+
+  /** The column's hulls by what they are: the barge, then the three tenders as they were seated. */
+  const column = (own: EchoSnapshot) => [
+    ...own.units.filter(({ kind }) => kind === UnitKind.Cruiser),
+    ...own.units.filter(({ kind }) => kind === UnitKind.Harvester),
+  ];
+  const FAR_WATER = SEEDING_RADICALS.markers.find(({ id }) => id === 'the-far-water')!;
+
+  it('leaves a hull that is through where it is, whatever leg its clock has reached (#2608)', () => {
+    // A player led the barge across by 06:27. At 06:30 it was ordered north again, and it was lost.
+    const match = radicalsMatch();
+    const at: number[][] = [];
+    let row: MissionView['objectives'][number] | undefined;
+    const run = runOut(match, (own) => {
+      const [barge] = column(own);
+      if (own.tick >= T(6, 20) && at.length === 0) {
+        Position.x[barge!.id] = FAR_WATER.x;
+        Position.y[barge!.id] = FAR_WATER.y;
+        Position.depth[barge!.id] = 2300;
+        match.orderMove(PLAYER, barge!.id, FAR_WATER.x, FAR_WATER.y, false);
+      }
+      if (own.tick >= T(6, 20)) at.push([barge!.x, barge!.y]);
+      if (own.tick === T(10))
+        row = match.missionView!.objectives.find(({ id }) => id === 'the-column');
+    });
+    const strayed = Math.max(
+      ...at.slice(2).map(([x, y]) => Math.hypot(x! - FAR_WATER.x, y! - FAR_WATER.y))
+    );
+    assert.ok(strayed < 60, `it went ${strayed.toFixed(0)} m`);
+    assert.deepEqual(row?.progress, { done: 1, of: 4 }, 'and is still counted, four minutes on');
+    assert.equal(run.outcome, MissionOutcome.Complete, 'the other three arrive to it');
+  });
+
+  it('says a hull is lost, and reads the count a minute after the last that can come (#2608)', () => {
+    // The row read OPEN, 3 of 4, from 06:50 to 15:00, four minutes of it with the three through.
+    const match = radicalsMatch();
+    let lost: MissionView['objectives'] = [];
+    let through = 0;
+    const run = runOut(match, (own) => {
+      const [barge, ...tenders] = column(own);
+      if (own.tick >= T(6) && lost.length === 0 && barge!.kind === UnitKind.Cruiser)
+        Health.hp[barge!.id] = 0;
+      if (own.tick >= T(6, 1) && lost.length === 0) lost = match.missionView!.objectives;
+      if (through === 0 && tenders.length === 2 && own.tick > T(7)) {
+        const in_ = [barge!, ...tenders].every(({ y }) => y >= 3750);
+        if (in_) through = own.tick;
+      }
+    });
+    const [theColumn, theSeed] = lost;
+    assert.equal(theColumn!.status, ObjectiveStatus.Failed);
+    assert.match(theColumn!.gloss!, /^A column hull is lost, so not all 4/);
+    assert.equal(theSeed!.status, ObjectiveStatus.Pending, '§8: two is still a seeding');
+    assert.equal(run.outcome, MissionOutcome.Partial);
+    assert.ok(through > T(11), 'the premise: three are through by their own clock');
+    assert.ok(
+      Math.abs(run.resolvedAtTick - through - T(1)) <= SIM.TICK_HZ,
+      `${run.resolvedAtTick}`
+    );
+    assert.ok(run.lines.some(({ text }) => text.startsWith("There's nobody else to come across.")));
+  });
+
+  it('prices no pack that the guns have shot, and counts one where there is one (#2608)', () => {
+    const PACK = /^One off the Descent's edge to the east/;
+    const spoken = (shot: boolean) =>
+      runOut(radicalsMatch(), (own, match) => {
+        if (!shot || own.tick < T(3)) return;
+        for (const eid of getAllEntities(match.world)) {
+          if (hasComponent(match.world, Fauna, eid) && Fauna.species[eid] === FaunaSpecies.Draymaw)
+            Health.hp[eid] = 0;
+        }
+      }).lines.map(({ text }) => text);
+    const whole = spoken(false);
+    assert.equal(whole.filter((text) => PACK.test(text)).length, 1, 'the control');
+    assert.ok(!whole.some((text) => /\bfive off\b/i.test(text)), '§6: a pack is one entity');
+    assert.equal(spoken(true).filter((text) => PACK.test(text)).length, 0);
   });
 });

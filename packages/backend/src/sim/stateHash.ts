@@ -609,7 +609,11 @@ export type CoveredWorldState =
   | 'flights'
   /** Through `hazards`. A bloom node *is* a bed, held by reference into that
    * same list rather than copied, precisely so the two cannot drift apart. */
-  | 'blooms';
+  | 'blooms'
+  /** Through `Health` in the entity walk: a truce ends on the tick a blow lands
+   * on a hull of the party, and its hit points are mixed. The tag that goes
+   * with it, `Spared`, is left out for the same reason (`systems/spared.ts`). */
+  | 'truces';
 
 /**
  * Fields that are not simulation state, and why.
@@ -647,6 +651,8 @@ export type DerivedWorldState =
   | 'pathfinder'
   | 'detour'
   | 'paths'
+  | 'movedEnds'
+  | 'hullsHeldAt'
   | 'draw'
   | 'driftNoise'
   // Per-tick scratch: written and read inside one step, cleared at the top of

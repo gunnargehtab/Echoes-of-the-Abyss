@@ -439,6 +439,37 @@ function notePutOut(world: SimWorld, eid: number, wedged: boolean): void {
   plan.wedged ||= wedged;
 }
 
+/** Where a move was ordered to, and whether a work stands there, so that it ends at the edge. */
+export interface OrderedEnd {
+  x: number;
+  y: number;
+  onWork: boolean;
+}
+
+/** An end the systems have put somewhere else, by where they put it. */
+export interface MovedEnd {
+  x: number;
+  y: number;
+  ordered: OrderedEnd;
+}
+
+/** Put a move's end at (x, y), remembering where it was ordered to. */
+function moveEnd(world: SimWorld, eid: number, x: number, y: number, onWork: boolean): void {
+  const was = orderedTo(world, eid);
+  const ordered = { ...was, onWork: was.onWork || onWork };
+  MoveOrder.x[eid] = x;
+  MoveOrder.y[eid] = y;
+  // Read back, since the component holds fewer digits than the sum that made the point.
+  world.movedEnds.set(eid, { x: MoveOrder.x[eid]!, y: MoveOrder.y[eid]!, ordered });
+}
+
+/** Where a hull's last move was ordered to, whatever a work or a wedge has made of it since. */
+export function orderedTo(world: SimWorld, eid: number): OrderedEnd {
+  const [x, y] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
+  const moved = world.movedEnds.get(eid);
+  return moved?.x === x && moved.y === y ? moved.ordered : { x, y, onWork: false };
+}
+
 /**
  * End the move of a hull in the notch between two footprints with no way round them (#1361).
  *
@@ -457,10 +488,7 @@ function notePutOut(world: SimWorld, eid: number, wedged: boolean): void {
  * movement step and steers as it did.
  */
 export function endIfWedged(world: SimWorld, eid: number): void {
-  if (MoveOrder.active[eid]) {
-    MoveOrder.x[eid] = Position.x[eid]!;
-    MoveOrder.y[eid] = Position.y[eid]!;
-  }
+  if (MoveOrder.active[eid]) moveEnd(world, eid, Position.x[eid]!, Position.y[eid]!, false);
   if (hasComponent(world, Posture, eid) && Posture.engage[eid]) {
     Posture.engageX[eid] = Position.x[eid]!;
     Posture.engageY[eid] = Position.y[eid]!;
@@ -668,8 +696,7 @@ function reachFootprintEdge(
     MoveOrder.active[eid] &&
     nearestEdge(sx, sy, minD, MoveOrder.x[eid]!, MoveOrder.y[eid]!, hx, hy)
   ) {
-    MoveOrder.x[eid] = edge.x;
-    MoveOrder.y[eid] = edge.y;
+    moveEnd(world, eid, edge.x, edge.y, true);
   }
   if (
     hasComponent(world, Posture, eid) &&

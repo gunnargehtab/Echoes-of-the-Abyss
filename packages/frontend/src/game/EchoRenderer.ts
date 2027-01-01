@@ -54,6 +54,7 @@ import {
   FREE_WATER_OPENING,
   ACTIVE_SONAR,
   affords,
+  crushAttritionPerSecond,
   BERTHS,
   BellCall,
   Biome,
@@ -144,6 +145,7 @@ import {
   type EscortEars,
   type MissionAbility,
   type MissionMarker,
+  type LoadView,
   type MissionView,
   type MovementHold,
   type OwnOrdnance,
@@ -259,6 +261,7 @@ import {
 import { cardTitleParts } from './cardTitle.ts';
 import { castingCard, castingFate, castingHint, type CastingFate } from './casting.ts';
 import { convoyHint, heldWholly, missionLineFor, movableIn, rescueHint } from './movementHolds.ts';
+import { foremostLoad, loadCard, loadHint } from './loads.ts';
 import { liftCard, liftHint } from './recovery.ts';
 import { shiftHint, watchLine } from './shiftWatch.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
@@ -333,7 +336,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
-import { toneCard, toneHint } from './tonePlaces.ts';
+import { toneCard, toneHint, toneRingAt, toneWord } from './tonePlaces.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
 import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
@@ -1042,6 +1045,9 @@ export const SILENT_WARN = 'silent running';
 
 /** The same warning for the dive no key gives: a right click under a silent hull (§7, #2573). */
 const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
+/** And over a hull whose side has held its fire, as every gun of the player's has (#2596). */
+const FIRE_CLICK_WARN =
+  'RMB opens fire and ends the truce with all of theirs  \u00b7  your guns hold until you do';
 
 /**
  * A posture key's light and its line, read over the whole selection (docs/ui-ux.md §7, #2573):
@@ -1629,12 +1635,11 @@ const SIG_COUNT_WIDEST = ['88 UNITS \u00b7 88 LOUD', 'ALL 88 UNITS \u00b7 88 LOU
 /**
  * The mix's word as §3's second line prints it: the band's name, and what
  * the plant is doing to your hearing. While a hull holds a tone it is the tone and the
- * seconds left of it, `toneS`, since the tone is in the plant's place (§5, #2465).
+ * seconds left of it, `tone`, since the tone is in the plant's place (§5, #2465).
  */
-function mixWord(mix: { label: string; worldGain: number }, toneS: number | null = null): string {
+function mixWord(mix: { label: string; worldGain: number }, tone: string | null = null): string {
   const deaf = mix.worldGain < 1 ? '  \u2013 masking' : mix.worldGain > 1 ? '  \u2013 open' : '';
-  const word = toneS === null ? mix.label.toUpperCase() : `TONE ${toneS} s`;
-  return `${word}${deaf}`;
+  return `${tone ?? mix.label.toUpperCase()}${deaf}`;
 }
 
 /**
@@ -1645,7 +1650,8 @@ function mixWord(mix: { label: string; worldGain: number }, toneS: number | null
  */
 const SIG_BAND_SLOTS = [
   ...[...SELF_BANDS, selfMixFor(0, true)].map((mix) => mixWord(mix)),
-  mixWord(selfMixFor(100, false), 88),
+  // The longest word a mission has for a hold: `missions.test.ts` holds `doing` to it.
+  mixWord(selfMixFor(100, false), 'SOWING 88 s'),
 ];
 
 /**
@@ -3014,6 +3020,8 @@ export class EchoRenderer {
   private atUnderworks = false;
   private castingFate: CastingFate = 'carried';
   private liftRows: MissionView['objectives'] = [];
+  /** The mission's other loads on the player's hulls, off the same view (`loads.ts`, #2587). */
+  private missionLoads: readonly LoadView[] = [];
   private watches: readonly WatchView[] = [];
   /** The tenders among them the hold keeps for want of an escort: the ring that asks, the mark on the hull. */
   private missionEarsAsking: ReadonlySet<number> = new Set();
@@ -5548,11 +5556,15 @@ export class EchoRenderer {
       // The Glider alone keeps way on with its drive cut (docs/units.md).
       const glides = first !== undefined && statsFor(first.kind).glideSpeedFraction !== undefined;
       const slower = Math.round((1 - silentSpeedMultiplierFor(this.faction)) * 100);
+      // Both postures stop a mission's load (docs/systems-echo.md §6), and the
+      // work is the price of the silence: said on the key that spends it (#2587).
+      const stopsLoad = units.some((unit) => this.atWork(unit)) ? { warn: 'stops the load' } : {};
       buttons.push({
         label: 'SILENT',
         bound: 'silentRunning',
         enabled: units.length > 0,
         ...postureOf(silent.length, units.length, this.silentWord(), 'silent'),
+        ...stopsLoad,
         does: 'quiet, slower',
         hover: `SILENT: quieter, and ${slower}% slower  \u00b7  a ping, a shot, a dive, a charge or a mine from a gun’s rack ends it`,
         action: () => this.commandToggleSilent(),
@@ -5574,6 +5586,7 @@ export class EchoRenderer {
           `ON \u2014 ${glides ? 'gliding' : 'stopped'}`,
           'off'
         ),
+        ...stopsLoad,
         does: 'cut the drive',
         hover: glides
           ? 'DRIVE OFF: cut the drive  \u00b7  it glides on at a third of its speed  \u00b7  quieter than silent running'
@@ -5598,12 +5611,14 @@ export class EchoRenderer {
         refusal: this.missionLock('activeSonar') ?? unselected('PING'),
         reason: withheld('activeSonar'),
       };
+      const onItem = this.pingOnItem(first);
       buttons.push(
-        this.pingUnseals
+        onItem !== null
           ? {
               ...ping,
-              warn: 'reads Item Nine',
-              hover: 'PING: reads Item Nine into the open record  \u00b7  it cannot be taken back',
+              // The key has room for the one name or the other word; the hover has both.
+              warn: onItem === 'reads' ? 'reads Item Nine' : 'may read it in',
+              hover: `PING: ${onItem} Item Nine into the open record  \u00b7  it cannot be taken back`,
             }
           : // The one hull P pings (`pinger`).
             warned(ping, first?.silentRunning === true, 'PING breaks silent running')
@@ -5614,27 +5629,38 @@ export class EchoRenderer {
         // Nothing selected first: `depthOffsetRefusal` of no hulls reads as
         // every hull already at its limit, which would be a false reason.
         const refusal = unselected(label) ?? heldAll ?? this.depthOffsetRefusal(units, direction);
-        // A dive ends every silent hull's silence; a climb keeps it.
+        // A dive ends every silent hull's silence; a climb keeps it. At Item Nine's sitting it is
+        // a shove as well, and one press may be both seconds the choice takes (#2585).
         const loud = direction > 0 && breaks(() => true);
+        const shove = direction > 0 && this.pingUnseals;
+        const [step, crush] = [DEPTH.CONTROL_STEP_M, 'pressure beyond your rating costs hull'];
+        const key = warned(
+          {
+            label,
+            bound: direction < 0 ? ('rise' as const) : ('dive' as const),
+            does: `${direction < 0 ? 'up' : 'down'} ${step} m`,
+            yieldRank: YIELD.DEPTH_SHORTCUT,
+            enabled: units.length > 0 && refusal === null,
+            active: false,
+            refusal: refusal ?? undefined,
+            hover:
+              direction < 0
+                ? `Rise ${step} m: slow and silent  \u00b7  the surface is sour`
+                : `Dive ${step} m: loud  \u00b7  ${crush}`,
+            action: () => this.commandDepthOffset(direction * step),
+          },
+          loud,
+          `Dive ${step} m: breaks silent running  \u00b7  ${crush}`
+        );
+        const cost = `${loud ? 'breaks silent running' : 'loud'}, may read Item Nine in`;
         buttons.push(
-          warned(
-            {
-              label,
-              bound: direction < 0 ? ('rise' as const) : ('dive' as const),
-              does: `${direction < 0 ? 'up' : 'down'} ${DEPTH.CONTROL_STEP_M} m`,
-              yieldRank: YIELD.DEPTH_SHORTCUT,
-              enabled: units.length > 0 && refusal === null,
-              active: false,
-              refusal: refusal ?? undefined,
-              hover:
-                direction < 0
-                  ? `Rise ${DEPTH.CONTROL_STEP_M} m: slow and silent  \u00b7  the surface is sour`
-                  : `Dive ${DEPTH.CONTROL_STEP_M} m: loud  \u00b7  pressure beyond your rating costs hull`,
-              action: () => this.commandDepthOffset(direction * DEPTH.CONTROL_STEP_M),
-            },
-            loud,
-            `Dive ${DEPTH.CONTROL_STEP_M} m: breaks silent running  \u00b7  pressure beyond your rating costs hull`
-          )
+          shove && key.enabled
+            ? {
+                ...key,
+                warn: 'may read it in',
+                hover: `Dive ${step} m: ${cost}  \u00b7  ${crush}`,
+              }
+            : key
         );
       }
       // The three standing orders (§9, #435). ENGAGE arms an attack-move the
@@ -5825,7 +5851,8 @@ export class EchoRenderer {
         });
       }
 
-      const harvester = units.find((u) => u.throttle !== undefined);
+      // The harvest throttle, where there is anything to harvest (#2585).
+      const harvester = this.worksField() ? units.find((u) => u.throttle !== undefined) : undefined;
       if (harvester !== undefined) {
         buttons.push({
           label: THROTTLE_CODE,
@@ -8300,11 +8327,12 @@ export class EchoRenderer {
     this.castingFate = this.atUnderworks ? castingFate(view.objectives) : 'carried';
     // A cut can stop or finish without changing a single marker.
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
+    this.missionLoads = view.loads ?? [];
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
     const open = new Set(
       view.objectives
         .filter((row) => row.status === ObjectiveStatus.Pending)
-        .flatMap((row) => [row.markerId, row.viaMarkerId])
+        .flatMap((row) => [row.markerId, row.viaMarkerId, ...(row.alsoMarkerIds ?? [])])
         .filter((id) => id !== undefined)
     );
     // A place one hull is to hold a tone at is named by no row of its own: it is sent while the
@@ -8449,6 +8477,7 @@ export class EchoRenderer {
     this.atUnderworks = false;
     this.castingFate = 'carried';
     this.liftRows = [];
+    this.missionLoads = [];
     this.watches = [];
     this.missionStruck = [];
     this.refusal = null;
@@ -8836,13 +8865,17 @@ export class EchoRenderer {
           this.toneSigUntil.set(event.unitId, snapshot.tick + SIM.TICK_HZ / SIM.ECHO_HZ);
           // One that breaks as it begins is a hull passing a mark, and no news.
           if (tone === undefined || tone.heldS < 1) break;
-          const { ofS } = tone;
+          const { ofS, doing } = tone;
+          const [broke, held] =
+            doing === undefined
+              ? ['broke its tone', `held its tone for ${ofS} s`]
+              : [`stopped ${doing}`, `finished ${doing}`];
           this.emitOwnForceEvent(
             snapshot.tick,
             event.unitId,
             tone.heldS < ofS
-              ? `broke its tone at ${Math.floor(tone.heldS)} s of ${ofS}`
-              : `held its tone for ${ofS} s${tone.answered === true ? ' \u2014 the crystal answers' : ''}`
+              ? `${broke} at ${Math.floor(tone.heldS)} s of ${ofS}`
+              : `${held}${tone.answered === true ? ' \u2014 the crystal answers' : ''}`
           );
           break;
         }
@@ -8854,7 +8887,7 @@ export class EchoRenderer {
           this.losses.push({ x, y, atMs: now });
           this.writeOwnRow(
             snapshot.tick,
-            { x, y, name: stats.name },
+            { x, y, name: this.ownEntity(event.unitId)?.name ?? stats.name },
             cause === undefined ? 'lost' : `lost — ${LOSS_CAUSE_WORDS[cause]}`
           );
           break;
@@ -9379,7 +9412,10 @@ export class EchoRenderer {
     const unit =
       this.units.find((u) => u.id === entityId) ??
       this.previousUnits.find((u) => u.id === entityId);
-    if (unit !== undefined) return { x: unit.x, y: unit.y, name: statsFor(unit.kind).name };
+    // By the name its card has, so a row says which of several it was (§9, #2600).
+    if (unit !== undefined) {
+      return { x: unit.x, y: unit.y, name: unit.callsign ?? statsFor(unit.kind).name };
+    }
     const structure =
       this.structures.find((s) => s.id === entityId) ??
       this.previousStructures.find((s) => s.id === entityId);
@@ -11575,16 +11611,21 @@ export class EchoRenderer {
 
     // What your own noise is doing to your hearing, in words, after the count.
     // The bed makes this audible; §11 requires it also be readable.
-    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent), this.toneLeftS());
+    this.bandLabel.text = mixWord(selfMixFor(peak, this.fleetSilent), this.toneNow());
     this.bandLabel.style.fill = this.fleetSilent ? CHROME.tells : CHROME.textDim;
   }
 
-  /** Seconds left of the tone nearest its end, or null where no hull is holding one (§5). */
-  private toneLeftS(): number | null {
-    const left = this.units.flatMap(({ sounding }) =>
-      sounding === undefined ? [] : [toneLeft(sounding)]
-    );
-    return left.length === 0 ? null : Math.min(...left);
+  /** The tone nearest its end, or undefined where no hull is holding one (§5). */
+  private toneHeld(): NonNullable<OwnUnit['sounding']> | undefined {
+    return this.units
+      .flatMap(({ sounding }) => sounding ?? [])
+      .sort((a, b) => toneLeft(a) - toneLeft(b))[0];
+  }
+
+  /** That one in the mix's place, by the mission's word for it: `TONE 12 s`, `SOWING 45 s`. */
+  private toneNow(): string | null {
+    const held = this.toneHeld();
+    return held === undefined ? null : `${toneWord(held.doing)} ${toneLeft(held)} s`;
   }
 
   /** Whether the Consortium's legend is this strip's to carry (§12.5, "Two legends"). */
@@ -12333,8 +12374,10 @@ export class EchoRenderer {
 
   /** What the mix's word means: the plant's band, or the tone in its place. */
   private wordDetail(band: string, worldGain: number): string {
-    const toneS = this.toneLeftS();
-    return toneS === null ? bandDetail(band, worldGain) : toneDetail(toneS, worldGain);
+    const held = this.toneHeld();
+    return held === undefined
+      ? bandDetail(band, worldGain)
+      : toneDetail(toneLeft(held), worldGain, held.doing);
   }
 
   /** One readout's line, in §7's register. */
@@ -13334,8 +13377,9 @@ export class EchoRenderer {
    * and never crushes: following the floor stops where the ground falls past a
    * hull's rating (docs/systems-depth.md §2). So over a floor below a selected
    * hull's rating the mark is a depth that hull will not reach, and
-   * `stopsShort` is what says so. Null off the water, as the console is (§9,
-   * #2375), or before a conn view.
+   * `stopsShort` is what says so. Inside the lead hull's own ring the click is
+   * the order to be at the place, and does go past it (`goesDownTo`). Null off
+   * the water, as the console is (§9, #2375), or before a conn view.
    */
   private clickPreview(selected: readonly OwnUnit[]): {
     x: number;
@@ -13372,8 +13416,9 @@ export class EchoRenderer {
     const breaksSilence = deeper && snaps && !follows && lead.silentRunning;
     const level = snaps && !breaksSilence;
     const rated = (unit: OwnUnit) => !this.wouldCrush(unit, depthM);
-    const crushes = !follows && !selected.every(rated);
-    const stopsShort = follows && !selected.every(rated);
+    const down = follows && this.goesDownTo(lead, toneRingAt(lead, this.missionMarks, water));
+    const crushes = down || (!follows && !selected.every(rated));
+    const stopsShort = !down && follows && !selected.every(rated);
     // At the navy's own rates: a Drive Refit dives and climbs faster
     // (docs/systems-progression.md §2), and the server moves the hull at that.
     const rate =
@@ -13381,6 +13426,15 @@ export class EchoRenderer {
     const seconds = Math.abs(depthM - lead.depth) / rate;
     const { x, y } = water;
     return { x, y, depthM, follows, dives, breaksSilence, level, crushes, stopsShort, seconds };
+  }
+
+  /**
+   * Whether a click in this ring takes the hull it waits for down past its rating. Following the
+   * floor would stop short of the place, and the order is to be at it (docs/ui-ux.md §10.5, #2600).
+   */
+  private goesDownTo(unit: OwnUnit, ring: MissionMarker | undefined): boolean {
+    const depthM = ring?.taker?.depthM;
+    return depthM !== undefined && this.wouldCrush(unit, depthM);
   }
 
   /**
@@ -15002,8 +15056,10 @@ export class EchoRenderer {
       const row = this.liftRows.find((entry) => entry.lift?.callsign === unit.callsign);
       const watch = this.watches.find((entry) => entry.callsign === unit.callsign);
       const noTone = toneCard(unit, this.missionMarks, metres);
+      const load = foremostLoad(unit, this.missionLoads);
+      const loading = load === undefined ? null : loadCard(load, this.lastTick);
       // Its throttle and its load, where there is a field to work or a hold to fill.
-      const mines = unit.throttle !== undefined && (this.nodes.length > 0 || this.atSorrowgate);
+      const mines = unit.throttle !== undefined && this.worksField();
       if (unit.depthOrder !== undefined) {
         // Ascent is the leg players underestimate, so both get a clock (§8).
         const descending = unit.depthOrder > unit.depth;
@@ -15015,8 +15071,21 @@ export class EchoRenderer {
         gloss = `to ${metres(unit.depthOrder)} \u00b7 ${seconds.toFixed(0)} s${descending ? ' \u00b7 loud' : ''}`;
         threat = descending;
       } else if (this.isCrushing(unit)) {
-        words = 'CRUSHING';
-        gloss = 'rise or lose the hull';
+        // At work the mission sent it there to do, the two clocks are the whole decision, and
+        // *rise* is the one thing it must not (#2600). Undone, what stops it is what matters.
+        const lastsS = Math.floor(
+          unit.hp / crushAttritionPerSecond(this.effectivePr(unit), unit.depth)
+        );
+        if (unit.sounding !== undefined) {
+          words = toneWord(unit.sounding.doing);
+          gloss = `${toneLeft(unit.sounding)} s to go \u00b7 hull for ${lastsS} s`;
+        } else if (noTone !== null) {
+          words = noTone[0];
+          gloss = `${noTone[1]} \u00b7 hull for ${lastsS} s`;
+        } else {
+          words = 'CRUSHING';
+          gloss = 'rise or lose the hull';
+        }
         threat = true;
       } else if ((unit.sourS ?? 0) >= LID.GRACE_S) {
         words = 'SOUR';
@@ -15028,7 +15097,7 @@ export class EchoRenderer {
         gloss = `${Math.max(0, LID.GRACE_S - (unit.sourS ?? 0)).toFixed(0)} s of grace`;
         warns = true;
       } else if (unit.sounding !== undefined) {
-        words = 'TONE';
+        words = toneWord(unit.sounding.doing);
         gloss = `${toneLeft(unit.sounding)} s to go \u00b7 turning away breaks it`;
       } else if (noTone !== null) {
         [words, gloss] = noTone;
@@ -15057,6 +15126,8 @@ export class EchoRenderer {
         [words, gloss] = this.atUnderworks
           ? castingCard(row.lift, this.castingFate)
           : liftCard(row.lift);
+      } else if (loading !== null) {
+        [words, gloss, warns] = loading;
       } else if (unit.followFloor === true && !mines) {
         words = 'FOLLOWING FLOOR';
       } else if (mines) {
@@ -15324,10 +15395,13 @@ export class EchoRenderer {
   private attackMovePrompt(): string | null {
     if (!this.pendingAttackMove) return null;
     // Its click is a move at the depth under the pointer, so it can be a dive as well (#2573).
-    const silent = this.silentAndFree(this.selectedUnits());
+    const crew = this.selectedUnits();
+    const silent = this.silentAndFree(crew);
     const dive = this.pointerOverWater && !this.menuOpen && this.pointerDives(silent);
     return [
       'ATTACK-MOVE armed: click the water',
+      // It passes such a hull by, and nothing else on the screen would say so.
+      ...(this.clickOpensFire(crew) ? ['your guns hold on this hull: RMB opens fire on it'] : []),
       ...(dive ? ['a dive here: breaks silent running'] : []),
       'SHIFT queues',
       'ESC cancels',
@@ -15441,7 +15515,71 @@ export class EchoRenderer {
     // silent lie as one that advertises a dead one.
     const crew = this.selectedUnits();
     const line = this.crewHint(crew);
-    return this.clickEndsSilence(crew) ? `${DIVE_CLICK_WARN}  \u00b7  ${line}` : line;
+    const loud = this.clickEndsSilence(crew);
+    // At Item Nine's sitting a dive is a shove, and two seconds of one is the choice made
+    // (docs/mission-item-nine.md §4, #2585). It costs a silent hull both.
+    if (this.pingUnseals && (loud || this.clickDives(crew))) {
+      const also = loud ? 'breaks silent running and ' : '';
+      return `RMB here is a loud dive: it ${also}counts toward the 2 s  \u00b7  ${line}`;
+    }
+    if (loud) return `${DIVE_CLICK_WARN}  \u00b7  ${line}`;
+    // An armed ENGAGE says it in its own prompt.
+    const fires = !this.pendingAttackMove && this.clickOpensFire(crew);
+    return fires ? `${FIRE_CLICK_WARN}  \u00b7  ${line}` : line;
+  }
+
+  /**
+   * Whether the right click under the pointer is the one that opens fire on a party its mission
+   * spares (docs/systems-combat.md §4, #2596). No gun volunteers on such a hull, so an attack-move
+   * comes to rest beside it and does nothing, and this one click ends that for all of them. Read
+   * in the press's own order: a harvest and a boarding come before a contact.
+   */
+  private clickOpensFire(crew: readonly OwnUnit[]): boolean {
+    // Most matches have no such party, and the line is read every frame.
+    if (![...this.tracked.values()].some(({ contact }) => contact.gunsHold === true)) return false;
+    if (!this.pointerOverWater || this.menuOpen || this.missionLock('weapons') !== null)
+      return false;
+    const { ids } = movableIn(
+      this.missionHolds,
+      crew.map((unit) => unit.id)
+    );
+    // A hull with a gun to fire is a hull with a suite (`carriesDecoy`).
+    if (!crew.some((unit) => ids.includes(unit.id) && carriesDecoy(unit))) return false;
+    const { x, y } = this.pointerClient;
+    if (this.nearestContactAt(x, y)?.gunsHold !== true) return false;
+    const mines = crew.some((unit) => unit.throttle !== undefined);
+    return this.carrierAt(x, y) === undefined && !(mines && this.nearestNodeAt(x, y) !== null);
+  }
+
+  /**
+   * Whether a harvest throttle has a field to work. Sorrowgate has none and keeps the key by its
+   * own document (docs/mission-sorrowgate.md §8).
+   */
+  private worksField(): boolean {
+    return this.nodes.length > 0 || this.atSorrowgate;
+  }
+
+  /**
+   * What this hull's ping does to the choice Item Nine is about, while that is open: from the
+   * rail it makes it, and from off it the chamber's open arrays may hear it or may not
+   * (docs/mission-item-nine.md §3). Null where a ping is a ping.
+   */
+  private pingOnItem(unit: OwnUnit | undefined): 'reads' | 'may read' | null {
+    if (!this.pingUnseals || unit === undefined) return null;
+    const rail = this.missionMarks.find(({ id }) => id === 'the-rail');
+    return rail !== undefined && Math.hypot(unit.x - rail.x, unit.y - rail.y) <= rail.radiusM
+      ? 'reads'
+      : 'may read';
+  }
+
+  /** Whether the click under the pointer is a move that takes any of these hulls down. */
+  private clickDives(crew: readonly OwnUnit[]): boolean {
+    if (!this.pointerOverWater || this.menuOpen || this.pendingAttackMove) return false;
+    const { ids } = movableIn(
+      this.missionHolds,
+      crew.map((unit) => unit.id)
+    );
+    return this.pointerDives(crew.filter((unit) => ids.includes(unit.id)));
   }
 
   /**
@@ -15489,12 +15627,33 @@ export class EchoRenderer {
     return silent.filter((unit) => ids.includes(unit.id));
   }
 
-  /** Whether a move to the water under the pointer dives any of these hulls. */
+  /**
+   * Whether a move to the water under the pointer dives any of these hulls. Inside a ring that
+   * waits for one, the click sends it to the ring's own middle, or nowhere while it holds its
+   * tone (docs/ui-ux.md §10.5).
+   */
   private pointerDives(sent: readonly OwnUnit[]): boolean {
     const click = this.clickPreview(sent);
     if (click === null) return false;
-    return sent.some((unit) =>
-      click.follows ? this.divesAlongTheFloor(unit, click.x, click.y) : click.depthM > unit.depth
+    return sent.some((unit) => {
+      if (!click.follows) return click.depthM > unit.depth;
+      const ring = toneRingAt(unit, this.missionMarks, click);
+      if (ring !== undefined && unit.sounding !== undefined) return false;
+      const { x, y } = ring ?? click;
+      if (this.goesDownTo(unit, ring) && this.terrain !== null) {
+        return this.floorStation(this.terrain, x, y) > unit.depth + DEPTH.ARRIVAL_EPSILON_M;
+      }
+      return this.divesAlongTheFloor(unit, x, y);
+    });
+  }
+
+  /** Whether a hull is working a load of the mission's, which a silence or a drive cut stops. */
+  private atWork(unit: OwnUnit): boolean {
+    return (
+      foremostLoad(unit, this.missionLoads)?.phase === 'working' ||
+      this.liftRows.some(
+        ({ lift }) => lift?.callsign === unit.callsign && lift?.phase === 'cutting'
+      )
     );
   }
 
@@ -15513,8 +15672,11 @@ export class EchoRenderer {
         })
       );
     }
-    const tone = heldAll === null ? toneHint(crew, this.missionMarks) : null;
-    if (tone !== null) return this.attackMovePrompt() ?? `${tone}  ·  ${this.standingHints()}`;
+    const work =
+      heldAll !== null
+        ? null
+        : (toneHint(crew, this.missionMarks) ?? loadHint(crew, this.missionLoads, this.lastTick));
+    if (work !== null) return this.attackMovePrompt() ?? `${work}  ·  ${this.standingHints()}`;
     const transport = this.units.find((u) => this.selected.has(u.id) && u.hold !== undefined);
     if (transport !== undefined && this.selected.size === 1) {
       const state = `transport [HOLD ${transport.hold!.used}/${transport.hold!.berths}]`;
@@ -15581,11 +15743,18 @@ export class EchoRenderer {
     }
     // No `D dive · A rise` any more: a right click carries its depth, and the
     // left + right drag is how the depth it carries is chosen (§9, #1132).
+    const onItem = this.pingOnItem(this.pinger());
+    const choice =
+      onItem !== null
+        ? `${this.keyHint('ping')} ping ${onItem} Item Nine into the open record  ·  `
+        : '';
     return (
       this.attackMovePrompt() ??
-      `${this.selected.size} selected  ·  ` +
+      // First, because the bar trims from its end in a narrow window.
+      `${choice}${this.selected.size} selected  ·  ` +
         this.unlockedHints([
-          'RMB move (SHIFT queue)',
+          // Over a hull the click would fire on, it is no move, and the line has said so.
+          ...(this.clickOpensFire(crew) ? [] : ['RMB move (SHIFT queue)']),
           ...(this.atSorrowgate ? ['Following the floor down is a loud dive'] : []),
           'L+R drag depth',
           // The `W` handler refuses on `weapons`, so the bar asks the same.
@@ -15602,10 +15771,9 @@ export class EchoRenderer {
       `${this.keyHint('holdPosition')} hold`,
       ['torpedoes', 'CTRL+RMB torpedo'],
       `${this.keyHint('silentRunning')} silent`,
-      [
-        'activeSonar',
-        `${this.keyHint('ping')} ping${this.pingUnseals ? ' reads Item Nine into the open record' : ''}`,
-      ],
+      ...(this.pingOnItem(this.pinger()) !== null
+        ? []
+        : ([['activeSonar', `${this.keyHint('ping')} ping`]] as [MissionAbility, string][])),
     ]);
   }
 

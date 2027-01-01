@@ -31,6 +31,7 @@ import { useEffect, useRef } from 'react';
 import {
   PROLOGUE_SORROWGATE_HEADER,
   WORLD,
+  missionHeaderById,
   worldRegionForMission,
   type WorldRegion,
 } from '@echoes/shared';
@@ -75,7 +76,8 @@ function plan(target: WorldTarget, prepare: typeof prepareRegion, view: WorldReg
     return { to: inView(boardFrame(board), board, view ?? board), prepared: Promise.resolve() };
   }
   const region = worldRegionForMission(target.missionId);
-  const to = region === undefined ? undefined : arrivalFrame(region);
+  const { musterAt } = missionHeaderById(target.missionId) ?? {};
+  const to = region === undefined ? undefined : arrivalFrame(region, musterAt);
   if (region === undefined || to === undefined) return null;
   return {
     to: inView(to, region, view ?? region),
