@@ -874,6 +874,42 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     );
   });
 
+  for (const [what, from] of [
+    [
+      'and given room where it is shut in on the shelf above, to come down beside the others',
+      [
+        [1850, 300],
+        [2000, 250],
+        [2150, 300],
+      ],
+    ],
+    [
+      'and by the way round, where there is one, rather than stay on that shelf',
+      [
+        [1800, 300],
+        [1900, 300],
+        [2000, 300],
+      ],
+    ],
+  ] as const) {
+    it(what, () => {
+      // Three haulers down to a place right below the shelf's edge, in a corner of rock.
+      const match = water((terrain) => {
+        terrain.fillGround(0, 0, 9000, 500, { floorM: 1100 });
+        terrain.fillGround(1500, 0, 1000, 500, { floorM: 900 });
+        terrain.fillGround(0, 500, 1250, 8500, SOLID);
+      });
+      const sent = from.map(([x, y]) => hull(match, OWN, [UnitKind.Harvester, x, y], 870));
+      match.orderMoves(0, sent, 1320, 520, false, 1800);
+      assert.ok(untilEnded(match, sent, 60) < 60, 'still under way after a minute');
+      assert.deepEqual(
+        sent.filter((eid) => Position.y[eid]! < 500).map(placeOf),
+        [],
+        'over the shelf'
+      );
+    });
+  }
+
   it('and the last of a fleet, shut in where that lies packed, pushes the first off it no more', () => {
     const match = water((terrain) => terrain.fillGround(0, 0, 4500, 9000, { floorM: 700 }));
     const fleet = (

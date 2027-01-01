@@ -291,10 +291,10 @@ its fleet passes through is held by none of them, and keeps its turn.
 
 **Where others lie on its place, a move ends beside them**: at the free water nearest the place
 that the hull can get to, and of what is about as near at the side it came from. Along the one
-that lies there it slides on for as long as that brings it nearer. For one of a fleet, all water
-in the disk the fleet fills when packed (below) is as near, and shut in there by the others it
-makes none of them move. It has to come to lie as deep as over the place: on the same ground
-where it follows the floor, or at the depth it was told. On volumetric ground
+that lies there it slides on for as long as that brings it nearer. It has to come to lie as deep
+as over the place: on the same ground where it follows the floor, or at the depth it was told. For
+one of a fleet, all such water in the disk the fleet fills when packed (below) is as near, and
+shut in there by the others it makes none of them move. On volumetric ground
 ([free-water-slice.md](free-water-slice.md) §9) a hull that is drawn clear over the place or under
 it does not lie on it. No move ends so at a turn where its route climbs or dives, since that can
 take it clear of them. There the others make room.
@@ -316,10 +316,11 @@ for the same place is in the way: one nearer it that has arrived, or any once a 
 pressing brings this one no nearer, and so for a hull that lies on the place with orders of
 its own. A hull that follows the floor and is not yet wholly on the ground its place is on
 presses on for five seconds before it stops, since at the edge of a terrace it would sink
-back. Both count within the disk the group fills when it lies packed about the point,
-or against one of the group that lies on the point itself: two Light Scouts meet 60 m apart,
-just outside their packed disk. Farther out a hull goes on round the others. A fleet that has
-arrived reads its idle SIG, and each hull goes on to its next leg.
+back. If even then it is over other ground, it goes on to free water beside over the right one.
+Both count within the disk the group fills when it lies packed about the point, or against one of
+the group that lies on the point itself: two Light Scouts meet 60 m apart, just outside their
+packed disk. Farther out a hull goes on round the others. A fleet that has arrived reads its idle
+SIG, and each hull goes on to its next leg.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

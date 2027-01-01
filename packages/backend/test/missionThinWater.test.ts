@@ -829,8 +829,11 @@ function atTheGate(mission: MissionDefinition = SEEDING_THIN_WATER, out = 0) {
   // A pass for the escort rule to see them there, or it refuses the order.
   run(1);
   const ids = told.own.units.map(({ id }) => id).filter((id) => !left.has(id));
-  const send = (x: number, y: number) =>
-    match.orderMoves(PLAYER, ids, x, y, false, match.world.terrain.floorAt(x, y));
+  /** A click on the ground there, or to a depth of `fixedM`. */
+  const send = (x: number, y: number, fixedM?: number) => {
+    const depthM = fixedM ?? match.world.terrain.floorAt(x, y);
+    match.orderMoves(PLAYER, ids, x, y, false, depthM, fixedM !== undefined);
+  };
   const row = (id = 'all-ten') => match.missionView!.objectives.find((o) => o.id === id);
   const escorts = () => told.own.units.filter(({ kind }) => kind === UnitKind.Corvette);
   const over = () => match.missionOver;
@@ -841,18 +844,27 @@ describe('who is at the gate — docs/ui-ux.md §10.5 (#2595)', () => {
   it('counts the whole column for a click anywhere in the gate’s ring', () => {
     // The gate's water ends at y 250 and its ring at y 250. Fourteen hulls sent to one point
     // lie round it, so a click in the ring's lower half left up to six of the ten uncounted.
-    for (const [x, y] of [
-      [750, 237],
-      [804, 215],
-      [662, 187],
-    ] as const) {
-      // To its length, so the close does not come between a hull and its being counted.
-      const { run, send, row, tenders } = atTheGate({ ...SEEDING_THIN_WATER, runsItsLength: true });
-      send(x, y);
-      run(45);
-      const past = tenders().filter((unit) => unit.y > 250).length;
-      assert.ok(past > 0, `the premise: some lie past the line for ${x}, ${y}`);
-      assert.equal(row()!.status, ObjectiveStatus.Met, `${x}, ${y}: ${past} lie past the line`);
+    // Told a depth they lie on both sides of the line, and on the floor mostly in the gate's own
+    // water, which is 20 m shallower than that beside it.
+    const gate = SEEDING_THIN_WATER.markers.find(({ id }) => id === 'holdfast-gate')!;
+    for (const fixedM of [200, undefined]) {
+      let acrossTheLine = 0;
+      for (const degrees of [15, 40, 65, 90, 115, 140, 165]) {
+        const [a, r] = [(degrees * Math.PI) / 180, 0.95 * gate.radiusM];
+        const [x, y] = [gate.x + r * Math.cos(a), gate.y + r * Math.sin(a)];
+        // To its length, so the close does not come between a hull and its being counted.
+        const { run, send, row, tenders } = atTheGate({
+          ...SEEDING_THIN_WATER,
+          runsItsLength: true,
+        });
+        send(x, y, fixedM);
+        run(45);
+        const past = tenders().filter((unit) => unit.y > 250).length;
+        if (past > 0) acrossTheLine++;
+        const where = `${degrees}° round the ring: ${past} lie past the line`;
+        assert.equal(row()!.status, ObjectiveStatus.Met, where);
+      }
+      if (fixedM !== undefined) assert.ok(acrossTheLine > 3, `the premise: ${acrossTheLine} of 7`);
     }
   });
 

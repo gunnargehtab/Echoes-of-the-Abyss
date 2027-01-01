@@ -174,9 +174,9 @@ export class Detour {
       const nearM = goal === null ? Infinity : Math.hypot(goal[0] - px, goal[1] - py);
       if (nearM < MOVEMENT.DETOUR_FARTHER_M && hull.mayEnd!(px, py)) return 'there';
       // Shut in where its own fleet lies packed, it is as near as it gets: let through, the last of
-      // one pushed the first off their place (#2547).
+      // one pushed the first off their place (#2547). But not where it would lie at another depth.
       const offM = Math.hypot(hull.route.at(-2)! - px, hull.route.at(-1)! - py);
-      if (goal === null && offM <= hull.packedM) return 'none';
+      if (goal === null && offM <= hull.packedM && hull.mayEnd!(px, py)) return 'none';
     }
     let inWay: Footprints = [...works, ...hulls];
     if (goal === null) {

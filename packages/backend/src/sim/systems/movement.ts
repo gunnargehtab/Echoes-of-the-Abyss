@@ -1104,7 +1104,8 @@ export function pressesAtItsPlace(world: SimWorld, eid: number): boolean {
  * ended its own move, or any, once a second of pressing has brought this one no nearer. A
  * hull that lies on the place, with whatever orders, counts as one that presses. But
  * no farther off than the group lies packed about the point: outside that a hull goes on
- * round the others, and they do not trail out in a line behind the first to stop.
+ * round the others, and they do not trail out in a line behind the first to stop. Nor over
+ * other ground than the place is on, while there is a way to water beside that is over it.
  *
  * Asked of a plain order alone. A craft, a hauler at work, a hull boarding and one on an
  * ordered target are sent afresh each tick by what they are doing.
@@ -1139,6 +1140,7 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
   const pressing = tick - plan.nearestOrderTick >= stalls * MOVEMENT.ROUTE_STALL_TICKS;
   const packedM = packAtPlace(world, eid);
   let there = false;
+  let beside = false;
   for (let i = 0; i < atPlace.length; i++) {
     const b = atPlace[i]!;
     const rb = unitRadiusM(Unit.kind[b] as UnitKind);
@@ -1148,7 +1150,7 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     const touches = Math.hypot(x - Position.x[b]!, y - Position.y[b]!) < contactM;
     if (onPlace && touches && !underWay(b)) {
       // Two alone touch outside the disk they fill when packed.
-      if (share && pressing && distanceM <= contactM) return true;
+      beside ||= share && pressing && distanceM <= contactM;
       // Along one it was not sent with it slides on for as long as that brings it nearer, and then
       // looks for the water beside. So it does not go round and round that one.
       const gains = tick - plan.nearestOrderTick <= MOVEMENT.CROWD_JOSTLE_TICKS;
@@ -1159,7 +1161,10 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     if (!share || !nearer || MoveOrder.active[b]) continue;
     if (touches) there = true;
   }
-  return ((there && level) || pressing) && distanceM <= packedM;
+  const ends = beside || (((there && level) || pressing) && distanceM <= packedM);
+  if (!ends || !offGroundOf(world, eid, toX, toY)) return ends;
+  plan.held = true;
+  return false;
 }
 
 /** Reused across hulls and ticks: who a hull shares its place with, and who else lies on it. */
