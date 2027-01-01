@@ -20,8 +20,9 @@
  * - **Boarding.** A hull ordered to embark carries `Embarking` and closes on
  *   its carrier — a move order re-aimed as the carrier moves, and a depth
  *   order to the carrier's depth, because a Freighter loads shallow or not at
- *   all (`HOLD.BOARD_DEPTH_M`). Within `HOLD.BOARD_RANGE_M` and that depth,
- *   with room in the hold, it boards: `Position` off, `Carried` on.
+ *   all (`HOLD.BOARD_DEPTH_M`). Within `HOLD.BOARD_RANGE_M` of it, hull to
+ *   hull, and that depth, with room in the hold, it boards: `Position` off,
+ *   `Carried` on.
  * - **Landing.** A carrier ordered to disembark lands its whole hold in a
  *   ring around itself at its own depth. What the Antiphon lands carries the
  *   Spire's grant on a clock (`LandingGrant`, HULL_EFFECTS.ANTIPHON).
@@ -282,10 +283,9 @@ export function carryingSystem(world: SimWorld, boarded: number[]): void {
     const dx = cx - Position.x[eid]!;
     const dy = cy - Position.y[eid]!;
     const dz = cd - Position.depth[eid]!;
-    if (
-      dx * dx + dy * dy <= HOLD.BOARD_RANGE_M * HOLD.BOARD_RANGE_M &&
-      Math.abs(dz) <= HOLD.BOARD_DEPTH_M
-    ) {
+    // On top of the distance separation holds the pair at, or a long pair never gets there (#2498).
+    const reachM = apart(carrier, eid) + HOLD.BOARD_RANGE_M;
+    if (dx * dx + dy * dy <= reachM * reachM && Math.abs(dz) <= HOLD.BOARD_DEPTH_M) {
       if (fits(carrier, eid)) {
         board(world, carrier, eid);
         boarded.push(eid);

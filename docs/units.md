@@ -539,7 +539,10 @@ taking the carrier's depth and Pressure Rating and dying with it — and the loa
 **+3 SIG per berth carried**, at every posture, Silent Running included, and as nothing else.
 Every SIG figure below is the *empty* figure; a full hold adds three times its capacity, and
 the full figures are written beside them. Embarking is an order given to the hull, which
-closes on its carrier and boards within 150 m of it and 100 m of its depth; disembarking is
+closes on its carrier and boards with 150 m of water or less between the two hulls, and
+within 100 m of its depth. The water is measured from hull to hull, half of each one's length
+off the distance between their middles, so no pair is too long to board
+([#2498](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2498)). Disembarking is
 an order given to the carrier, which lands its whole hold in a ring around itself, at its
 own depth. Where rock or the map's edge is in the way of its place on the ring, a hull takes
 the nearest free one that has water all the way, so none is landed inside a wall or past one

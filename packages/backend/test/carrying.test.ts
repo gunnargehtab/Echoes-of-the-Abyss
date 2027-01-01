@@ -45,6 +45,7 @@ import { REPLAY_FORMAT_VERSION, playReplay } from '../src/sim/replay.ts';
 import { orderTarget } from '../src/sim/systems/chase.ts';
 import { launchTorpedo } from '../src/sim/systems/ordnance.ts';
 import { enqueue } from '../src/sim/systems/orderQueue.ts';
+import { canBoard } from '../src/sim/systems/carrying.ts';
 import { wound } from '../src/sim/systems/fauna.ts';
 import {
   Acoustic,
@@ -153,6 +154,47 @@ describe('the hold — boarding and landing', () => {
     match.orderEmbark(0, second, freighter);
     assert.ok(!hasComponent(match.world, Embarking, second), 'a Freighter is never carried');
     assert.equal(holdBerths, 6, 'the doc’s six');
+  });
+
+  it('boards every hull a hold can take, from outside the range (#2498)', () => {
+    const kinds = Object.values(UnitKind).filter((kind) => typeof kind === 'number');
+    const holds = [
+      [Faction.Bathyarch, UnitKind.Freighter],
+      [Faction.Pelagia, UnitKind.Drifter],
+      [Faction.Directorate, UnitKind.Verger],
+      [Faction.Hadron, UnitKind.Antiphon],
+    ] as const;
+    for (const [faction, transport] of holds) {
+      const enemy = faction === Faction.Directorate ? Faction.Pelagia : Faction.Directorate;
+      const match = water(faction, enemy);
+      // A carrier to each hull, 1,600 m from the next, so that no pair meets another.
+      const pairs = kinds.map((kind, i) => {
+        const [x, y] = [1000 + 1600 * (i % 7), 800 + 1600 * Math.floor(i / 7)];
+        const carrier = hull(match, faction, transport, x, y);
+        const offM = unitRadiusM(transport) + unitRadiusM(kind) + HOLD.BOARD_RANGE_M + 100;
+        return { kind, x, y, carrier, eid: hull(match, faction, kind, x, y + offM) };
+      });
+      const taken = pairs.filter(({ carrier, eid }) => canBoard(match.world, carrier, eid));
+      for (const { carrier, eid } of taken) match.orderEmbark(0, eid, carrier);
+      advance(match, 0.1);
+      for (const { kind, eid } of taken) {
+        assert.ok(!hasComponent(match.world, Carried, eid), `${UnitKind[kind]} starts outside`);
+      }
+      advance(match, 30);
+      const left = taken.filter(({ eid }) => !hasComponent(match.world, Carried, eid));
+      assert.deepEqual(
+        left.map(({ kind }) => UnitKind[kind]),
+        [],
+        `never aboard the ${UnitKind[transport]}`
+      );
+      for (const { kind, x, y, carrier } of taken) {
+        const pushedM = Math.hypot(Position.x[carrier]! - x, Position.y[carrier]! - y);
+        assert.ok(pushedM < 1, `${UnitKind[kind]} pushed its carrier ${pushedM.toFixed(0)} m`);
+      }
+      const hulls = taken.map(({ kind }) => kind);
+      assert.ok(hulls.includes(UnitKind.LightScout), 'the premise: a hold takes a scout');
+      if (transport === UnitKind.Freighter) assert.ok(hulls.includes(UnitKind.Bulwark));
+    }
   });
 
   it('lands the whole hold in a ring around the carrier, at the carrier’s depth, with no orders', () => {
