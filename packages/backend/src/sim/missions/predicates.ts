@@ -36,12 +36,30 @@ export interface Progress {
  */
 export type RoleIds = (role: MissionRole) => ReadonlySet<number>;
 
+/** The hulls a `quiet` rule binds: a role's, or with none named every hull the player has. */
+export function boundBy(
+  role: MissionRole | undefined,
+  own: EchoSnapshot,
+  roleIds: RoleIds
+): ReadonlySet<number> {
+  return role === undefined ? new Set(own.units.map(({ id }) => id)) : roleIds(role);
+}
+
 export type RegionById = (id: string) => MissionRegion | undefined;
 
 /**
+ * The player's own hulls that have come to rest in the crowd round the point they were sent to,
+ * and that point (docs/ui-ux.md §10.5, #2595). Own-force state: an order the player gave.
+ */
+export type SentTo = ReadonlyMap<number, { x: number; y: number }>;
+
+/** The player's snapshot as the rows count it. */
+export type OwnForce = EchoSnapshot & { sentTo?: SentTo };
+
+/**
  * The player's own hulls currently carrying a completed lift, by id exactly as
- * `own.units` reports it — all of them for no argument, one named load's
- * carrier for a lift id. A function like `RoleIds`, for its reason: the caller
+ * `own.units` reports it — all of them for no argument, the carriers of the
+ * loads named for a lift id or several. A function like `RoleIds`, for its reason: the caller
  * cannot hand this file a table it has not filtered by owner. Own-force
  * information and nothing else: a lift is assigned to a player-party hull by
  * the literal (`missions.test.ts` holds it to that), so no set this returns
@@ -52,7 +70,7 @@ export type RegionById = (id: string) => MissionRegion | undefined;
  * gift reached the landing" is a fact about *that* load, not about the hull
  * being loaded at all (docs/mission-tend.md §5).
  */
-export type LoadedIds = (lift?: string) => ReadonlySet<number>;
+export type LoadedIds = (lift?: string | readonly string[]) => ReadonlySet<number>;
 
 /**
  * Sim ticks the observer's own force has spent resolved at a given tier *or
@@ -66,9 +84,10 @@ export type LoadedIds = (lift?: string) => ReadonlySet<number>;
  * Own-force information, like everything else in this list. It comes off
  * `EchoSnapshot.exposure`, which reports the best tier anybody holds on this
  * player and deliberately nothing about who holds it — so a tally over it can
- * say how loudly the party has been heard and can never say by whom.
+ * say how loudly the party has been heard and can never say by whom. Over the
+ * party's hulls alone where the predicate asks for those (`hulls`).
  */
-export type ExposedTicks = (tier: ResolutionTier) => number;
+export type ExposedTicks = (tier: ResolutionTier, hulls?: true) => number;
 
 /**
  * The observer's own structures that are holding a Standing Wave interval, by
@@ -83,7 +102,7 @@ export type PairedIds = ReadonlySet<number>;
 
 export function progressOf(
   predicate: MissionPredicate,
-  own: EchoSnapshot,
+  own: OwnForce,
   roleIds: RoleIds,
   regionById: RegionById,
   startedTick: number,
@@ -98,21 +117,34 @@ export function progressOf(
     case 'extract': {
       const region = regionById(predicate.region);
       if (region === undefined) return { done: 0, of: predicate.count };
+      if (predicate.sown === true && !(region.pressureBonus! > 0)) {
+        return { done: 0, of: predicate.count };
+      }
       const ids = roleIds(predicate.role);
       const loaded =
         predicate.loaded === undefined
           ? undefined
-          : loadedIds(typeof predicate.loaded === 'string' ? predicate.loaded : undefined);
+          : loadedIds(predicate.loaded === true ? undefined : predicate.loaded);
       const inside = own.units.filter(
         (u) =>
           ids.has(u.id) &&
           (predicate.callsign === undefined || u.callsign === predicate.callsign) &&
           (loaded === undefined || loaded.has(u.id)) &&
-          inRegion(region, u.x, u.y)
+          standsIn(region, u, own.sentTo)
       );
       // Capped, so a third hull arriving cannot render "2 of 1". The count
       // is what the court reads out, and a court does not over-count.
       return { done: Math.min(inside.length, predicate.count), of: predicate.count };
+    }
+    case 'beyond': {
+      const { role, x, y, radiusM, count } = predicate;
+      const ids = roleIds(role);
+      const past = (at: { x: number; y: number }): boolean =>
+        Math.hypot(at.x - x, at.y - y) > radiusM;
+      const out = own.units.filter(
+        (u) => ids.has(u.id) && past(u) && past(own.sentTo?.get(u.id) ?? u)
+      );
+      return { done: Math.min(out.length, count), of: count };
     }
     case 'survive': {
       const ids = roleIds(predicate.role);
@@ -129,9 +161,10 @@ export function progressOf(
       // grant it (docs/mission-sorrowgate.md §4). Reading it would have the
       // court telling a faultless flight it was shoving, and then telling it
       // it had complied at the moment the colossus destroyed the array.
-      const ids = roleIds(predicate.role);
-      const peak = peakSigOf(own, ids);
-      return { done: peak <= predicate.ceilingSig ? 1 : 0, of: 1 };
+      const peak = peakSigOf(own, boundBy(predicate.role, own, roleIds));
+      // Past its last pass the row claims nothing: the close reads it (types.ts, `during`).
+      const over = predicate.during !== undefined && own.tick > predicate.during.at(-1)!.untilTick;
+      return { done: !over && peak <= predicate.ceilingSig ? 1 : 0, of: 1 };
     }
     case 'attend':
       // A count of the observer's own resolutions, handed in as a number for
@@ -145,6 +178,17 @@ export function progressOf(
       // into somebody else's position, and a completed sounding is a fact about
       // a player hull standing at an authored point. Capped, like the rest.
       return { done: Math.min(sounded, predicate.count), of: predicate.count };
+    case 'working':
+    case 'worn': {
+      // Off the hull's own card, both of them: what it is at, and what it has left.
+      const hull = own.units.find(({ callsign }) => callsign === predicate.callsign);
+      const working = hull?.sounding !== undefined;
+      const holds =
+        predicate.kind === 'working'
+          ? working
+          : hull !== undefined && !working && hull.hp < predicate.underHp;
+      return { done: holds ? 1 : 0, of: 1 };
+    }
     case 'walk':
       // How far the plateau's own question has got, handed in as a number for
       // `sound`'s reason: this file is given nothing it could turn into
@@ -167,7 +211,10 @@ export function progressOf(
       // Capped for `attend` and `extract`'s reason — the reading is what the
       // chapter reads out, and a chapter does not over-count. §5 gives the
       // party thirty seconds and no interest in the thirty-first.
-      return { done: Math.min(exposed(predicate.tier), predicate.ticks), of: predicate.ticks };
+      return {
+        done: Math.min(exposed(predicate.tier, predicate.hulls), predicate.ticks),
+        of: predicate.ticks,
+      };
     case 'deliver':
       // The observer's own stockpile, read off the snapshot the player is
       // being sent this very tick: the named account is the figure their own
@@ -198,7 +245,7 @@ export function progressOf(
 
 export function isMet(
   predicate: MissionPredicate,
-  own: EchoSnapshot,
+  own: OwnForce,
   roleIds: RoleIds,
   regionById: RegionById,
   startedTick: number,
@@ -266,6 +313,12 @@ export function peakSigOf(own: EchoSnapshot, ids: ReadonlySet<number>): number {
   return peak;
 }
 
+/** How many of a set of the player's own hulls are at or under a ceiling, out of those in it. */
+export function quietOf(own: EchoSnapshot, ids: ReadonlySet<number>, ceilingSig: number): Progress {
+  const bound = own.units.filter(({ id }) => ids.has(id));
+  return { done: bound.filter(({ sig }) => sig <= ceilingSig).length, of: bound.length };
+}
+
 /**
  * Ticks spent at `tier` **or better**, out of a tally kept per observed tier.
  *
@@ -280,6 +333,21 @@ export function exposedAtLeast(byTier: readonly number[], tier: ResolutionTier):
   let total = 0;
   for (let t = Math.max(0, tier); t < byTier.length; t++) total += byTier[t] ?? 0;
   return total;
+}
+
+/**
+ * Whether a hull is in a region as a row counts it: it lies there, or it has come to rest in the
+ * crowd round a point of the region it was sent to (docs/ui-ux.md §10.5, #2595).
+ */
+export function standsIn(
+  region: MissionRegion,
+  unit: { id: number; x: number; y: number },
+  sentTo?: SentTo
+): boolean {
+  const sent = sentTo?.get(unit.id);
+  return (
+    inRegion(region, unit.x, unit.y) || (sent !== undefined && inRegion(region, sent.x, sent.y))
+  );
 }
 
 /** Inclusive of the edges: a hull on the concourse line is on the concourse. */

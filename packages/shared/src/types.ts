@@ -387,17 +387,30 @@ export interface Contact {
    */
   ordnance?: OrdnanceKind;
   /**
-   * The name of the place this sound belongs to, at Tier 3+ only and beside none
-   * of the four above (docs/ui-ux.md §10.5, #2567).
+   * The name this sound goes by, at Tier 3+ only and beside none of the four
+   * above (docs/ui-ux.md §10.5, docs/systems-echo.md §4).
    *
    * An authored sound is no hull, structure or creature, so classifying one
-   * names nothing. The exception is a sound the mission says is the voice of a
-   * place it sends the player to, such as Baffle's yard by its failing plant:
-   * the orders name that place from the first tick, and the player's own navy
-   * stands on it (`missions.test.ts` holds both). It carries no `hp`, because it
-   * is nobody to shoot.
+   * names nothing. There are two exceptions, both for sounds of the player's
+   * own navy (`missions.test.ts` holds each). One is the voice of a place the
+   * mission sends the player to, such as Baffle's yard by its failing plant:
+   * the orders name that place from the first tick (#2567). The other is a
+   * sound the mission calls by a name of its own, such as an item of Item
+   * Nine's agenda, which no marker shows and which is named only as it is
+   * heard (#2585). It carries no `hp`, because it is nobody to shoot.
    */
   place?: string;
+  /**
+   * Set while none of the observer's guns will volunteer fire on this hull or structure, at Tier 3+
+   * only: its mission spares the party, and nobody has fired on it (docs/systems-combat.md §4).
+   * Absent rather than false.
+   *
+   * It is the observer's own standing order and not a reading of the other side, which is why it
+   * may be told where a cold gun of somebody else's may not (`OwnUnit.weaponsCold`). Without it an
+   * attack-move came to rest beside a hull and did nothing, unsaid, and the click that would open
+   * fire read as a move (docs/ui-ux.md §7, #2596).
+   */
+  gunsHold?: true;
   /** Only known at Tier 4 (track). */
   hp?: number;
   maxHp?: number;
@@ -732,9 +745,10 @@ export interface OwnUnit {
    *
    * Sent because `sig` cannot say it: other work stands at 80 and at 45 too, and nothing
    * else tells the player that turning now would cost them the whole of it (#2465). Of two
-   * a hull is holding at once it is the one nearer its end.
+   * a hull is holding at once it is the one nearer its end. `doing` is the mission's own word
+   * for the work, where that is not a tone: *sowing* (#2600).
    */
-  sounding?: { heldS: number; ofS: number; sig: number };
+  sounding?: { heldS: number; ofS: number; sig: number; doing?: string };
   /** Holding position (docs/ui-ux.md §9): fires at what comes, chases nothing. */
   holding?: boolean;
   /**
@@ -1067,6 +1081,8 @@ export interface ToneEnd {
   ofS: number;
   /** Present on one held to the end over crystal, which answers. */
   answered?: true;
+  /** The mission's own word for it, where that is not a tone (`OwnUnit.sounding`). */
+  doing?: string;
 }
 
 export interface SelfEvent {

@@ -200,6 +200,10 @@ column is held is a second later it stands on the row the basin crosses, and the
 clock (§6) does not stretch to meet it — three holds of twenty-five seconds put the column on
 the lane at 12:25, which is the second the basin is on it (§9).
 
+**A hull that is through is left there** (#2608). Her orders pass by a seed hull that stands in the far
+water. A barge a player had led across by 06:27 was ordered north again at 06:30, to the leg its clock
+had reached, and was lost on the way; a hull that reaches the far water has crossed (§8).
+
 ### 2. The column can be made quiet, and cannot be made slow — and every climb is paid for in a dive
 
 The re-order costs nothing while the player agrees with it. `applyDepth` sets the target and
@@ -602,22 +606,23 @@ they're ours. We'd like four in the far water.* —
 `{ kind: 'extract'; role: 'tender'; region: 'the-far-water'; count: 4 }` — **terminal**, not
 keystone — revealed 00:00 — marker `the-far-water` (2500, 3875, r 125). Right as an
 extract-at-reveal: the far water is 3,500 m from the seat and a hull that reaches it has
-crossed, so the latch the judge's rule warns of is the fact the row wants. Reading met: *Four
+crossed, so the latch the judge's rule warns of is the fact the row wants. It fails with the first
+seed hull lost, which it read `OPEN` over until 15:00 before #2608. Reading met: *Four
 through. Thirty-three, by household, and one of them is Sefa.* Unmet: *Fewer than four in the
 far water. The rest are wherever the basin left them, and the basin doesn't count.*
 
-**`the-seed`** — *Two hulls in the far water is a seeding that still has seed in it. We agreed
-two at the Concourse, the way we agreed six at Kell.* —
+**`the-seed`** — *Two in the far water is still a seeding. We agreed two at the Concourse, the way we agreed six at Kell.* —
 `{ kind: 'extract'; role: 'tender'; region: 'the-far-water'; count: 2 }` — **terminal** — the
 middle rung, in *Thin Water*'s and *Sorrowgate*'s arrangement: the ladder reads how many
-terminal rows were met, so a three-row Results table needs two, and the ask is still four.
+terminal rows were met, so a three-row Results table needs two, and the ask is still four. It fails
+once fewer than two are left.
 Reading met: *Two at the least. That's a seeding.* Unmet: *Fewer than two. That isn't.*
 
 **`the-escorts`** — *Juno's three are yours to use, and so, this time, is the noise. We'd still like them
 home.* —
 `{ kind: 'survive'; role: 'escort'; count: 3 }` — **non-terminal**, standing, read at the
-close. Reading met: *Three guns are still three. The basin never heard them as anything but
-weather.* Unmet: *We spent a gun in the drowned city to be the loudest thing in it. Nobody's
+close. Reading met: *Three guns are still three.* (It went on, until #2608, that the basin had never
+heard them as anything but weather, over days it had chased one.) Unmet: *We spent a gun in the drowned city to be the loudest thing in it. Nobody's
 ever been able to say that about us before.* The met reading cannot say *came home*: `survive`
 counts hulls alive wherever they are, a reading must be true under every close it can print
 beneath, and a corvette alive over the basin at 15:00 is three and not home.
@@ -643,15 +648,23 @@ meets both terminal rows and the mission resolves there, with Anholt's line fire
 pass (§9) and the readings frozen as they stand — the count is read at the far water. A
 column that has fewer than four through runs to 15:00, through the basin rising at 12:00,
 and is read from the Concourse. That is the plan's sentence — *the count is read at the far
-water, or it is read from the Concourse* — as the runtime already behaves.
+water, or it is read from the Concourse* — as the runtime already behaves. One kind of day is read
+sooner (#2608): a seed hull is lost, and every other is in the far water or lost too. The watch says so,
+and a minute later the count is read as it stands. Three hulls through at 11:10 waited for it until
+15:00.
 
 ### Results
 
 | Result | Condition | Marr's reading |
 | --- | --- | --- |
-| **Four in the far water** | *the-column* and *the-seed* | "We asked you to take them where we said they shouldn't go, and you took them, and you were louder than they were the whole way. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here." |
+| **Four in the far water** | *the-column* and *the-seed* | "We asked you to see them through where we said they shouldn't go, and they're through. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here." |
 | **Some of the seed** | *the-seed* only — two or three | "Some of the seed's in the basin and some of it's south of it, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Sefa will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list." |
-| **The basin has the column** | Neither — fewer than two | "The basin has the column. We never turned it and it went anyway and it didn't get there, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
+| **The column did not get there** | Neither — fewer than two | "It didn't get there. We never turned it and it went anyway, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
+
+Two of the three were untrue of most days until #2608. The first had the player *taking* the column and
+being *louder than they were the whole way*, over a day on which nobody had given an order, and over one
+with three guns beside the barge at half its figure. The last had the basin holding a column that was
+alive and merely late.
 
 Beneath whichever row the run earned, in authored order and all four of them: *the-column*'s
 reading, then *the-seed*'s, then *the-escorts*' and *the-households*'. The close appends every
@@ -716,7 +729,7 @@ waits for an escort, and the only hold on the seed hulls is the `releaseTick` at
 | 02:30 | `move` × 4 — stood again: a column ordered up is dived again here, and one already at 850 is not touched. `say` — Teel (§12) |
 | 03:00, 03:30 | `move` × 4 → 2625, 1600 at 850 m, and again. The closest the lane comes to the pack, 783 m |
 | **04:00** | `move` × 4 → 1875, 1625 at **1,475 m** — **the second dive**: held at the Descent's 900 m floor until the hull is over Districts water, then 12.8 s at 72 at the lock's mouth |
-| 04:30 | `move` × 4 — stood again. `say` — the watch: one off the Descent's edge and whatever is with it; it heard the dive and did not turn (§12) |
+| 04:30 | `move` × 4 — stood again. `say` — the watch: one off the Descent's edge and whatever is with it; it heard the dive and did not turn (§12). Left out once the pack is dead |
 | 05:00, 05:30 | `move` × 4 → 2000, 1875 at 1,475 m — the lock's mouth, under the roof — and again |
 | 06:00, 06:30 | `move` × 4 → 2000, 2375 at 1,475 m — through the lock the fourteen came out of; the colossus at Track from here — and again |
 | 07:00, 07:30 | `move` × 4 → 2375, 2625 at 1,475 m — the Gate, the chamber's floor — and again |
@@ -922,13 +935,17 @@ what was agreed at the Concourse:
 
 - *Thirty-three are going south in four hulls, and we didn't turn it, and they're ours. We'd
   like four in the far water.*
-- *Two hulls in the far water is a seeding that still has seed in it. We agreed two at the
-  Concourse, the way we agreed six at Kell.*
+- *Two in the far water is still a seeding. We agreed two at the Concourse, the way we agreed six at Kell.*
 - *Juno's three are yours to use, and so, this time, is the noise. We'd still like them home.*
   (The row read *yours to spend* until #1883, beside a count met only if all three survive.)
 - *Four went down. We'd like four read, wherever they're read.*
 
-Four rows, four lines, and no fifth: what the watch calls in the water is a `say` beat and
+- *One of the four's gone. We'd agreed four.* — once a seed hull is lost. *There aren't two of them left to go through.* — once
+  fewer than two are.
+
+A row of its own stands for the minute before an early reading (§8): *There's nobody else to come across. We'll read the count.*
+
+Four rows, and no fifth of the mission's own: what the watch calls in the water is a `say` beat and
 not an objective, so nothing in the panel says it. The third line is the hardest sentence in
 the document and it is the one the mission is
 built on: it is not permission to fire and it is not an instruction to, and the word *noise*
@@ -963,7 +980,7 @@ the water is going to be heard.
 
 > One off the Descent's edge to the east, and whatever's with it. It heard the dive and it
 > didn't turn. It'd hear a ping — for three seconds, and three isn't four, and the fourth is
-> whatever you do next. The next dive takes the column under it: fourteen seventy-five is a
+> whatever you do next. The column's under it now: fourteen seventy-five is a
 > hundred and seventy-five under the floor of anything that'll chase, and a bite reaches a
 > hundred and sixty.
 
@@ -980,18 +997,25 @@ record she never received or changing this mission according to campaign history
 
 **The watch, on the first hull in the far water — fired by the tally**
 
-> One's in the far water. We've got it at a bearing from the arch's row, and it hasn't got us
-> at anything, and that's the right way round for once.
+> One's in the far water. That's one of ours on the other side of the basin, and that's the right
+> way round for once.
 
 **Bloomwright Sefa Anholt, in the far water — fired by the tally, if four are through**
 
 > We're through. However it's said at home, we'll be saying it at the rim.
 
-**The watch, at the span's edge — 12:15**
+**The watch, a minute before an early reading** (§8, #2608)
+
+> There's nobody else to come across. We'll give it a minute, and then the count's read as it stands.
+
+**The watch — 12:15**
 
 > It's up. It's crossing at twenty-three hundred, west to east, along the row the column was
-> told to stand on at ten, and it's crossing where the lane is. We've got it at a track from
-> here, calling, and there's nothing on the plateau that's ever had that at a track before.
+> told to stand on at ten, and it's crossing where the lane is. We've got it from here, calling, and
+> nobody on the plateau has ever heard that from this far off.
+
+It spoke from the span's edge, with a track, until #2608. The watch is the player's two scouts, and they
+are wherever the player left them: from the seat the calling voice is a Bearing (§7).
 
 **The watch — 13:30**
 
@@ -1003,8 +1027,8 @@ record she never received or changing this mission according to campaign history
 
 > The reading of the count, per §8, and then one sentence she should not say aloud and does:
 > "Thirty years of not owning any of it, and tonight thirty-three people went where I said they
-> shouldn't, with our guns beside them, and I find I'd like to own that. I'm not going to. I'd
-> like it heard that I'd like to."
+> shouldn't, and we asked our guns to go with them, and I find I'd like to own that. I'm not going
+> to. I'd like it heard that I'd like to."
 
 ### The reading at the close
 
@@ -1019,9 +1043,9 @@ log if the column is through.
 
 | Outcome | Marr's reading |
 | --- | --- |
-| **Complete** | "We asked you to take them where we said they shouldn't go, and you took them, and you were louder than they were the whole way. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here." |
+| **Complete** | "We asked you to see them through where we said they shouldn't go, and they're through. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here." |
 | **Partial** | "Some of the seed's in the basin and some of it's south of it, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Sefa will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list." |
-| **Lost** | "The basin has the column. We never turned it and it went anyway and it didn't get there, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
+| **Lost** | "It didn't get there. We never turned it and it went anyway, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
 
 Each line fails [culture.md](culture.md) §3 for the other three factions, which is that
 document's own test (§6). Marr's briefing names a decision as the thing she is not doing and
@@ -1044,10 +1068,13 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-column` | Get the barge Cruiser and all 3 Harvesters into the far water; they follow their own route, and an order of yours holds them for 30 s. |
-| `the-seed` | At least 2 of those 4 hulls in the far water. |
-| `the-escorts` | Keep all 3 Corvettes afloat; they may fire and be loud. |
+| `the-column` | Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, under everything that hunts: an order of yours takes them off it for 30 s. |
+| `the-column`, once one is lost | A column hull is lost, so not all 4 can reach the far water. |
+| `the-seed` | Get at least 2 of the 4 column hulls into the far water. |
+| `the-seed`, once two are not left | Fewer than 2 column hulls are left to reach the far water. |
+| `the-escorts` | Keep all 3 Corvettes afloat: firing or a ping can wake what hunts here, and it goes for the loudest hull it hears. |
 | `the-households` | Keep all 4 column hulls afloat. |
+| the minute before an early reading | No column hull is still out: the count is read when this clock ends. |
 
 ---
 
@@ -1077,6 +1104,7 @@ is unchanged.
 | **A placed, un-driven Sounder that answers the loudest thing** | **Built, with the findings that decide §6, stated so nobody corrects them into bugs or a balance pass.** `listen` re-chooses a creature's target every `SENSE_INTERVAL_S` (0.5 s) by detection ratio, horizontally, through the path's PF and the thermocline, with no Interest gate on the choice; the ping's ×3 applies only while `ActivePing.remainingS > 0`, which is `REVEAL_DURATION_S` (3 s); `advanceStage` needs `INTEREST_DWELL_S` (4 s) of *continuous* Interest from Ambient — `interestS` resets the tick the sound drops under — commits at Commit or after 20 s Interested, cools after 30 s under Interest or on a dead target, and re-commits from Cooling on any Commit-loud sound with no dwell; `act` climbs or sinks a chasing creature toward its target's depth at `VERTICAL_SPEED_MPS` within its band and never below the floor, refuses it cells it does not fit, ploughs a Sounder to its target and through it, and returns before damage for a Sounder and any non-structure; `transit` grinds structures and hulls of `TRANSIT_MIN_HULL_M` (95) and up within a body plus a radius in three dimensions along the swept segment; `wreckBonus` adds `WRECK_AGGRO_BONUS` × intensity for any battle mark within `WRECK_RADIUS_M` (800 m). Three consequences in §4 and §6: **a three-second ping is three seconds of a four-second dwell** and wakes nothing alone; **a cooling colossus re-commits at once**; and **a fight at the western doorway is +15 on the barge**. The plan priced the ping as the decoy; the engine prices it as the decoy's first three seconds, and this document is written against the engine. **None of §6's arithmetic moved in transcription** (#394): the lane re-derives at 21.0 from the lock, 27.9 at the arch's foot, 45.0 at the crossing, 50.7 beside it and 46.6 in the far water against an Interest of 55; the third dive at 49.9; and a dive taken *at* the tenth waypoint at 56.1, one over, which is the whole of the margin the player can spend in a hold |
 | **The four loud tools** | **Built.** The break-silence spike (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE` 40 for 2 s), the noisemaker (`ORDNANCE.NOISEMAKER`: 70, 8 s, 20 s cooldown, 60 m astern), the torpedo (`ORDNANCE.TORPEDO`: 60 running, +25 at launch, 160 m/s, 20 s, magazine 2 — no rearm here, there being no Bastion or Foundry — and a rating inherited from the launcher, so a corvette's torpedo implodes below 1,800 m), and the ping (`ACTIVE_SONAR`, which breaks silence by definition, `applyPing`). All four are the roster's; §4 prices them and §12 names them |
 | **A driven creature crossing the player's lane** | **Built** (#349; [mission-intake.md](mission-intake.md) §13), with `driveTo.depthM` 2,300 held every pass. Two findings the drive leans on: a driven creature climbs from wherever it was at 12 m/s, so a colossus placed at 2,000 m is at 2,300 after twenty-five seconds and 750 m of the drive — at the lane; and `holdCommitments` restores `homeDepth`, `senseS` and `driven` on release and does not restore `homeX`/`homeY`, so a released creature cools toward the *end* of its drive and stays there, which is what §6's *released where it stands* means and the reason it listens 783 m from the far water rather than swimming home. The plan's drive ended at 3250, 3300; this document ends it at 3250, 3650 so the line passes through the tenth waypoint and lands 783 m from the far water's marker — the distance the plan gave for a point it did not compute (945 m). **Authored, and the drive re-derived to the metre** (#394): 1,500 m due east at 30 m/s is fifty seconds, the 300 m climb at 12 m/s is the first twenty-five, the colossus is at 2,300 m before it reaches x 2,500 and crosses there at 12:25, and the release leaves it 783 m from the far water's marker |
+| **A hull that is through, a hull that is lost, and a count nobody can change** | **Built** (#2608), after a blind play of the earned campaign. `unlessIn` on a `move` beat names the region whose hulls it passes by; the two terminal rows carry `requiresAlive`; and `overCall`, *Deep Furrow*'s, is allowed here, on a mission that closes on its rows, for the days that cannot close on them |
 | **The middle rung as a second terminal row** | **Built** — Thin Water's `crossing` beneath `column`. `the-seed` at two beneath `the-column` at four; the plan's text for the rung said *one hull* against a count of two and a ladder that read one as Lost, and this document keeps the count and the ladder and corrects the sentence. Authored as the sentence now reads (#394): both rows terminal, neither a keystone, both revealed at 00:00, and the ladder counting how many of the two were met |
 | **The court's rule, kept** | **Built, and authored by omission.** `runsItsLength` is not set: the pass on which four seed hulls stand in the far water meets both terminal rows and closes the mission there, with Anholt's conditional line on the same pass, because a column that is through is through; a partial column runs to 15:00 through the basin rising. Stated because *Deep Furrow* and *In Writing* both set the flag, and a reviewer will ask. **Played** (#394): the column that takes every order resolves at 11:04 and never reaches the 12:00 drive, and the column held at the Concourse resolves at exactly 15:00 — the close moves, which is the fact the next row turns on |
 | **The close moves, and Marr's last sentence has to move with it** | **A finding the literal made where this document did not point, and §12 now carries it** (#394). §12 heads the sentence *at the close — from the Concourse at 15:00, or at the far water*, and its reading table used to print only §8's three readings without it. Transcription forced the choice: a `say` beat at T(15) would be heard by exactly the players who failed, because a column that took every order was read at 11:04. The sentence therefore rides all three `epilogue` strings, which is the one channel that prints at whatever tick the close lands on, and `resolve` emits the epilogue *before* the objective readings — which is §12's order exactly: the count, then the sentence she should not say aloud and does, then the four rows beneath. Where the document was ambiguous the code chose; §12's *reading at the close* now states the choice, so the document and the literal say one thing |

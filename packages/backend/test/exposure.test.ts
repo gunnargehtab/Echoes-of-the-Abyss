@@ -137,6 +137,34 @@ describe('exposure report', () => {
     );
   });
 
+  it('keeps the best anybody holds of its hulls, whoever listened last', () => {
+    // What a mission that counts hulls and not beds reads (docs/mission-in-writing.md §8): kept as
+    // the last tier written, it was the far ear's where the near one came first.
+    for (const near of [1, 2]) {
+      const match = new Match(undefined, { fauna: false, seed: 12 });
+      match.addPlayer(0, Faction.Bathyarch);
+      match.addPlayer(1, Faction.Pelagia);
+      match.addPlayer(2, Faction.Directorate);
+      const scout = { kind: UnitKind.LightScout, y: 4000 };
+      spawnUnit(match.world, {
+        kind: UnitKind.Cruiser,
+        slot: 0,
+        faction: Faction.Bathyarch,
+        x: 4000,
+        y: 4000,
+      });
+      const [by, off] = [near, near === 1 ? 2 : 1];
+      const factionOf = (slot: number) => (slot === 1 ? Faction.Pelagia : Faction.Directorate);
+      spawnUnit(match.world, { ...scout, slot: by, faction: factionOf(by), x: 4200 });
+      spawnUnit(match.world, { ...scout, slot: off, faction: factionOf(off), x: 300 });
+      const snapshots = nextSnapshot(match);
+      const held = (slot: number) =>
+        snapshots.get(slot)!.contacts.reduce((top, { tier }) => Math.max(top, tier), 0);
+      assert.ok(held(by) > held(off) && held(off) > 0, `${held(by)} over ${held(off)}`);
+      assert.equal(match.world.hullsHeldAt.get(0), held(by), `slot ${near} is the near one`);
+    }
+  });
+
   it('reports silence when the two sides are out of earshot', () => {
     // Corner to corner on an 8 km map: far past anything a corvette radiates.
     const { match } = twoSides(7000);

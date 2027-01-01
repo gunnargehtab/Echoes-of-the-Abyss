@@ -24,6 +24,7 @@ import { KELP_LABYRINTH, mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
+import { orderedTo } from '../src/sim/systems/separation.ts';
 import {
   Acoustic,
   Health,
@@ -718,6 +719,12 @@ describe('separation', () => {
           Math.sign(Position.y[hull]! - A.y) === Math.sign(fromY - A.y),
           `held on the side it came from (y=${Position.y[hull]!.toFixed(0)})`
         );
+        // The end was moved to the hull, and a mission counting who came still has to know where
+        // it was sent (docs/ui-ux.md §10.5, #2595).
+        const { x, y } = orderedTo(match.world, hull);
+        assert.deepEqual([x, y], [A.x + 100, A.y + 1]);
+        match.orderMove(0, hull, A.x + 100, fromY);
+        assert.equal(orderedTo(match.world, hull).y, fromY, 'a new order is its own');
       });
     }
 
