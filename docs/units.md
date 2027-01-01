@@ -1074,8 +1074,8 @@ Derrick (Foundry)
   turns. That is the one figure here that is a decision: this hull buys
   [systems-combat.md](systems-combat.md) §11's +12% by being *in* the fight, where the Caisson
   owns it by never dropping below 60 at all. Firing takes it past the active ping's own 95
-- HYD: 50 — a Corvette's, and the best ears on any Consortium gun. That is the entry rather
-  than a compliment: a hull that aims by loudness has to hear the difference
+- HYD: 50 — a Corvette's, and the best ears on any Consortium gun. They are for its player:
+  the gun takes the loudest hull in its range, heard or not
 - PR: 2 — the Consortium baseline
 - Cost: 330
 - Build time: 60s
@@ -1089,7 +1089,7 @@ Derrick (Foundry)
   unchanged, every existing filter unchanged, and an ordered target still overrides. So the
   shell goes to the hull that just fired (+25), broke silence (+40), crossed the layer (72) or
   is mining on Overburden (68), and never to the scout standing closest. It is the one gun in
-  the roster a player can decline by being quiet
+  the roster a player can decline by being quieter than somebody else in its range
 - Faction-locked: yes. "A Consortium fight happens next to the Consortium, on purpose"
   ([factions.md](factions.md)) — this is the hull that decides which fight that is. On any
   other navy it would be a targeting convenience; on the loudest navy in the game it is the

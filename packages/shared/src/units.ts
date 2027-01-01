@@ -1656,8 +1656,8 @@ export const UNIT_STATS: Record<UnitKind, UnitStats> = {
     sigIdle: 58,
     sigCruise: 66,
     sigFiringBurst: 30,
-    /** A Corvette's, and the best on any Consortium gun: it has to hear the
-     * difference between two enemies to choose between them. */
+    /** A Corvette's, and the best on any Consortium gun. For its player: the
+     * gun takes the loudest hull in its range, heard or not. */
     hyd: 50,
     pressureRating: 2,
     maxHp: 1050,

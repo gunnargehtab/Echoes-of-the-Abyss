@@ -483,8 +483,8 @@ export const CHORD_CONCLAVE: MissionDefinition = {
       /**
        * §3 — the lattice, prebuilt on the player's own party at the six voice
        * points. Structures and not emitters, which §13 calls the honest reason
-       * they are structures at all: an emitter would be inaudible to a gun and
-       * unshootable, which is exactly backwards here.
+       * they are structures at all: no gun acquires an emitter by itself, so the
+       * column could not core one, which is exactly backwards here.
        *
        * **Nothing pairs.** docs/mission-standing-wave.md §4 offers a node the
        * nearest unpaired node of the same commander within 1,500 m *at the

@@ -4816,7 +4816,7 @@ read, and the script's header gives the scales, as
 
 ```text
 UNIT — Derrick (pair with Consortium): the gun that aims by ear, 120 m —
-a mid-tier gun hull that shoots the loudest thing it can hear rather than
+a mid-tier gun hull that shoots the loudest thing in its range rather than
 the nearest, under the Klaxon's line at rest and over it the moment the
 drive turns (SIG 58 idle, 66 cruise, +30 firing; one heavy shell, 105 at
 700 m on a 3.0 s cycle; 1,050 hull; 50 m/s; PR 2; 330 nodules). A pier
