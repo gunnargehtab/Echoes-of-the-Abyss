@@ -48,9 +48,9 @@ import { eidOfLocalId } from './world.ts';
  *
  * 36: a hull boards its transport by the water between the two hulls, and never through
  * rock (#2498, docs/units.md "The transports"). It was by the distance between their
- * middles, so a v35 recording with a boarding in it diverges there. Hulls under way also
- * steer round each other rather than pushing (#2546), which went in without a bump. The
- * file layout is unchanged.
+ * middles, so a v35 recording with a boarding in it diverges there. Other changes to how
+ * hulls move went in since 35 without a bump, #2416, #2511 and #2546 among them. The file
+ * layout is unchanged.
  *
  * 35: the Kelp Labyrinth is another ground, and spacing on volumetric ground has
  * changed (#2368, #2370). Its walls, terraces and arches are floors and roofs, and
