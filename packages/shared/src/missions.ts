@@ -702,7 +702,7 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the barge 4 hull a second, and it seals only one aperture.',
+        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Casting Barge 4 hull a second, and it seals only one aperture.',
     },
     {
       gloss:
@@ -739,7 +739,7 @@ export const LEDGER_PROSPECT_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hold West reader and East reader in the face rings on their own side of the terraces, bow on the face and Silent Running off, 20 s each; any 4 prove the field.',
+        'Send West reader and East reader down into the face rings on their own side of the terraces, Silent Running off, 20 s at each; any 4 prove the field.',
     },
     {
       gloss:
@@ -749,8 +749,8 @@ export const LEDGER_PROSPECT_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'How long your column has been classified; keep it under 60 s by running silent, because the Cruiser is classified where it lies.',
-      form: ObjectiveForm.Budget,
+        'How long your column has been classified; the Cruiser lying still, every dive and every tone add to it, so it fills.',
+      form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
   ],

@@ -17,7 +17,7 @@
  * aim it.
  */
 
-import { Biome, DIRECTIONAL_SIGNATURE, directionalFactor } from '@echoes/shared';
+import { Biome, DIRECTIONAL_SIGNATURE, MISSION, directionalFactor } from '@echoes/shared';
 
 import type { Terrain } from '../terrain.ts';
 import type { MissionSounding } from './types.ts';
@@ -54,6 +54,46 @@ export function soundingHolds(
     directionalFactor(headingRad, hullX, hullY, sounding.x, sounding.y) ===
     DIRECTIONAL_SIGNATURE.CONE
   );
+}
+
+/** Bearings tried round a place for ground in reach of it: the hull's own side, then out from it. */
+const SIDES = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8] as const;
+const SIDE_RAD = Math.PI / 8;
+
+/**
+ * The legs that bring a hull to rest in reach of a ringed place with its bow on it —
+ * docs/ui-ux.md §10.5, "A right click inside such a ring is the order to hold the tone there"
+ * (#2581).
+ *
+ * A hull lies the way it last travelled and no order turns one, so a move to the place, or past
+ * it, or beside it, ends with the place anywhere but ahead. One leg that stops short of the
+ * middle on the hull's own side ends with the place dead ahead. A hull already nearer than that
+ * leg can turn it goes out first. So does one whose own side is ground out of reach, where a
+ * place lies under a lip: it comes in from the nearest side that is not.
+ */
+export function toneApproach(
+  place: Pick<MissionSounding, 'x' | 'y' | 'radiusM' | 'depthM'>,
+  hull: { x: number; y: number; headingRad: number },
+  floorAt: (x: number, y: number) => number
+): { x: number; y: number }[] {
+  const { TONE_SHORT_M, TONE_OUT_M } = MISSION;
+  const apartM = Math.hypot(hull.x - place.x, hull.y - place.y);
+  // Sitting on the place it has no side of its own but the one its stern is on.
+  const own =
+    apartM < 1 ? hull.headingRad + Math.PI : Math.atan2(hull.y - place.y, hull.x - place.x);
+  const out = (bearing: number, m: number) => ({
+    x: place.x + Math.cos(bearing) * m,
+    y: place.y + Math.sin(bearing) * m,
+  });
+  const inReach = (bearing: number): boolean => {
+    const { x, y } = out(bearing, TONE_SHORT_M);
+    const overM = place.depthM === undefined ? 0 : place.depthM - floorAt(x, y);
+    return Math.hypot(TONE_SHORT_M, overM) <= place.radiusM;
+  };
+  const side = SIDES.find((turns) => inReach(own + turns * SIDE_RAD)) ?? 0;
+  const bearing = own + side * SIDE_RAD;
+  const rest = out(bearing, TONE_SHORT_M);
+  return side === 0 && apartM >= 2 * TONE_SHORT_M ? [rest] : [out(bearing, TONE_OUT_M), rest];
 }
 
 /**

@@ -166,8 +166,13 @@ a survey that never left 1,400 m read four faces and was home by 01:28.
 **Each face is ringed on the chart until it is read**, at its own four hundred metres, and named for
 its bank: *West face 1* to *3* from the west, *East face 1* to *3* on from there. With a reader in
 hand the hint says which rings are that reader's. Inside one and reading nothing, the hint and the
-card say why: the bow is off the face, the hull is still above it, or it is running silent. When four
-are read the rings go, since the survey asks for no more.
+card say why: the hull is still above the face or has gone under it, it is running silent, or its bow
+is off it. When four are read the rings go, since the survey asks for no more.
+
+**A reader sent anywhere inside one of its rings comes to rest with its bow on the face**, 60 m short
+of the middle on the side it came from ([ui-ux.md](ui-ux.md) §10.5). A hull lies the way it last
+travelled and no order turns one, so a click on the middle read the face, and one ten metres past it
+or beside it mostly did not. That is four pixels on the chart a newcomer plays on (#2581).
 
 Twenty seconds at SIG eighty, on a resonance terrace, under the ears of three navies and
 whatever the lip's returns belong to: every sounding is a decision about *when* and *facing
@@ -219,7 +224,9 @@ faces, because the faces are one count for the whole survey (§6). Three hulls i
 while one reader takes the last face close the writ on that face.
 
 With fewer than three hulls afloat the row reads failed at once, since nobody is left to bring off
-(#2581). Nothing here shoots, so it is the riser's to cause (§7). The writ still turns at 22:00.
+(#2581). Nothing here shoots, and the riser takes no hull as small as a reader, so it takes at most
+the Cruiser (§7). Two lost is the water's own doing: the sour above 150 m, for a column that overshot
+the staging. The writ still turns at 22:00.
 
 **The ledger.** Sixty seconds of Classification or better, cumulative, across the writ — not
 a recall this time, and not a rule: a reading. The rim is crowded with the best ears in the
@@ -228,9 +235,13 @@ visit is already in three other navies' records, which mission 7 will care about
 this one does.
 
 The flagship idles at SIG 55, and the rim classifies it where it lies. So a column left as it starts
-spends the sixty seconds by 01:00, without an order given. Run silent, it spends none. A survey that
-goes quiet first, dives once, and reads on both banks at the same time keeps inside the sixty by a
-second or two. The row's plain line says to run silent, because nothing else does (#2581).
+spends the sixty seconds by 01:00, without an order given. Silent Running stops that, and nothing
+stops the rest: a dive is SIG 72 and a tone is SIG 80, in front of three navies. Of the thirty-six
+ways to choose four faces, two a bank, a survey silent but for its dives and its tones kept inside
+the sixty in one, with both readers at work at once, and by a second. So the row is a **record**:
+counted, named at the close, and graded by nothing, as the rim's other counts are
+([ui-ux.md](ui-ux.md) §10.5). It was a budget until #2581, and a player who kept silent for it read
+`SPENT`.
 
 ### Results
 
@@ -445,10 +456,10 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-field` | Hold West reader and East reader in the face rings on their own side of the terraces, bow on the face and Silent Running off, 20 s each; any 4 prove the field. |
+| `the-field` | Send West reader and East reader down into the face rings on their own side of the terraces, Silent Running off, 20 s at each; any 4 prove the field. |
 | `the-ascent` | Once 4 faces are read, bring 3 of your 4 hulls back to the staging, at the north edge, which ends the mission; T+22:00 ends it wherever they are. |
 | `the-ascent` with too few left | Fewer than 3 hulls are left, so the column cannot be brought back to the staging; the mission closes at T+22:00. |
-| `the-ledger` | How long your column has been classified; keep it under 60 s by running silent, because the Cruiser is classified where it lies. |
+| `the-ledger` | How long your column has been classified; the Cruiser lying still, every dive and every tone add to it, so it fills. |
 
 Osk spoke at 01:00 until #2581. He orders the descent, and a direct run was on the terraces by 00:30.
 

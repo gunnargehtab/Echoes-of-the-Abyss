@@ -58,6 +58,7 @@ import {
   LossCause,
   OrdnanceKind,
   depthBandFor,
+  onTheGround,
   depthChargeCarries,
   mineCapFor,
   ResolutionTier,
@@ -132,6 +133,7 @@ import {
   enqueue,
   keepSilence,
   orderQueueSystem,
+  planEnd,
   queueView,
 } from './systems/orderQueue.ts';
 import {
@@ -1356,8 +1358,35 @@ export class Match {
   ): void {
     const pace = this.missionRuntime?.paceFor(slot, eids) ?? 0;
     for (const eid of eids) {
-      this.orderMove(slot, eid, x, y, queued, depthM, eid === pace ? 0 : pace, fixedDepth);
+      const own = eid === pace ? 0 : pace;
+      const legs = this.toneLegs(slot, eid, x, y, queued, depthM, fixedDepth);
+      if (legs === null) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
+      legs?.forEach((leg, i) => {
+        const floorM = this.world.terrain.floorAt(leg.x, leg.y);
+        this.orderMove(slot, eid, leg.x, leg.y, queued || i > 0, floorM, own);
+      });
     }
+  }
+
+  /**
+   * Where a click on the ground inside a hull's own tone ring sends it (`MissionRuntime.toneLegs`),
+   * or null for any other click. Settled here, before the order is recorded, so a replay plays the
+   * legs the hull was given and needs no rule of its own. A click into open water names a depth
+   * the player chose, and is left alone.
+   */
+  private toneLegs(
+    slot: number,
+    eid: number,
+    x: number,
+    y: number,
+    queued: boolean,
+    depthM: number | undefined,
+    fixedDepth: boolean
+  ): { x: number; y: number }[] | null {
+    if (this.missionRuntime === null || fixedDepth || !this.owns(slot, eid)) return null;
+    if (depthM === undefined || !onTheGround(this.world.terrain.floorAt(x, y), depthM)) return null;
+    const from = queued ? planEnd(this.world, eid) : { x: Position.x[eid]!, y: Position.y[eid]! };
+    return this.missionRuntime.toneLegs(slot, eid, x, y, from);
   }
 
   /**

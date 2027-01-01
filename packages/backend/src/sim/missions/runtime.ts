@@ -87,7 +87,7 @@ import {
   type SimWorld,
 } from '../world.ts';
 import { postureStopsWork } from '../systems/work.ts';
-import { accrueSounding, soundingAnswers, soundingHolds } from './sounding.ts';
+import { accrueSounding, soundingAnswers, soundingHolds, toneApproach } from './sounding.ts';
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
 import {
   carriersOf,
@@ -644,7 +644,8 @@ export class MissionRuntime {
         // Seated on the party's slot so the Echo Layer resolves it per
         // observer like everything audible; classification names nothing
         // because there is nothing there to name (see `MissionEmitter`), but
-        // for the place whose marker calls this sound its own.
+        // for the place whose marker calls this sound its own, and a sound the
+        // mission calls by a name of its own.
         const eid = spawnEmitter(world, {
           slot: party.slot,
           faction: party.faction,
@@ -815,6 +816,38 @@ export class MissionRuntime {
       }
     }
     return pace;
+  }
+
+  /**
+   * The legs of a click inside a ring that waits for this hull, or null where the click is a move
+   * like any other (docs/ui-ux.md §10.5, #2581). Only while the ring is on the chart: a place
+   * already taken, or one nobody asks for any more, is ground.
+   */
+  toneLegs(
+    slot: number,
+    eid: number,
+    x: number,
+    y: number,
+    from: { x: number; y: number }
+  ): { x: number; y: number }[] | null {
+    const world = this.lastWorld;
+    if (world === null || slot !== this.definition.playerSlot) return null;
+    const asked = this.definition.objectives.some(
+      ({ id, initial, predicate }) =>
+        predicate.kind === 'sound' && (this.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
+    );
+    if (!asked) return null;
+    const waiting = new Set(
+      this.tonePlaces.filter(({ taker }) => taker.unitId === eid).map(({ markerId }) => markerId)
+    );
+    const apartM = (place: MissionSounding): number => Math.hypot(place.x - x, place.y - y);
+    const [place] = (this.definition.soundings ?? [])
+      .filter((sounding) => sounding.markerId !== undefined && waiting.has(sounding.markerId))
+      .filter((sounding) => apartM(sounding) <= sounding.radiusM)
+      .sort((a, b) => apartM(a) - apartM(b));
+    if (place === undefined) return null;
+    const hull = { ...from, headingRad: Heading.rad[eid] ?? 0 };
+    return toneApproach(place, hull, (px, py) => world.terrain.floorAt(px, py));
   }
 
   /** The tender tag behind this entity, or null when it is not a tender. */

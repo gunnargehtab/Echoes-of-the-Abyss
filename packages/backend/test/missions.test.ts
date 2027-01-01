@@ -68,6 +68,7 @@ import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
 import { Position } from '../src/sim/components.ts';
+import type { SimWorld } from '../src/sim/world.ts';
 import type {
   MissionConditionalBeat,
   MissionDefinition,
@@ -1113,28 +1114,30 @@ describe('the objectives', () => {
   it('lets nobody hear a sound before its own window opens (#2584)', () => {
     // docs/mission-attendance.md §13: "The pattern says what the sound does while it is
     // sounding, the window says when that is." The switch was first thrown on the mission's own
-    // pass, which runs after the first Echo pass, so six missions put the place of a sound that
-    // was minutes off on the player's chart at 00:00, Item Nine all nine of its agenda.
+    // pass, which runs after the first Echo pass: thirty-two sounds were heard minutes early, in
+    // seven missions, and Item Nine put all nine of its agenda on the chart.
+    //
+    // Asked of the Echo Layer and not of the contacts, because a sound heard faintly has no place
+    // on a contact to know it by. Each later sound is its own entity, whatever else stands there.
     let later = 0;
     for (const mission of MISSIONS) {
-      const sounds = mission.parties.flatMap((party) => party.emitters ?? []);
-      const due = sounds.filter((emitter) => (emitter.fromTick ?? 0) > SIM.TICK_HZ);
+      const due = mission.parties
+        .flatMap((party) => party.emitters ?? [])
+        .filter((emitter) => (emitter.fromTick ?? 0) > SIM.TICK_HZ);
       later += due.length;
       if (due.length === 0) continue;
       const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 5 });
+      const inside = match as unknown as {
+        echo: { tierFor(slot: number, eid: number): ResolutionTier };
+        missionRuntime: { eidOf(world: SimWorld, tag: string): number };
+      };
       while (match.world.tick < SIM.TICK_HZ) {
-        for (const [slot, heard] of match.update(1000 / SIM.TICK_HZ) ?? []) {
-          for (const { x, y } of heard.contacts) {
-            const early = due.find((emitter) => Math.hypot(emitter.x - x, emitter.y - y) < 1);
-            // A sound of now may stand on the same spot as one to come, as a ring's nodes do.
-            const now = sounds.some(
-              (emitter) => !due.includes(emitter) && Math.hypot(emitter.x - x, emitter.y - y) < 1
-            );
-            assert.ok(
-              early === undefined || now,
-              `${mission.id}: slot ${slot} hears "${early?.tag}" at 00:00`
-            );
-          }
+        if (match.update(1000 / SIM.TICK_HZ) === null) continue;
+        for (const { tag } of due) {
+          const eid = inside.missionRuntime.eidOf(match.world, tag);
+          assert.ok(eid !== 0, `${mission.id}: "${tag}" is not in the water`);
+          const tier = inside.echo.tierFor(mission.playerSlot, eid);
+          assert.equal(tier, ResolutionTier.Silent, `${mission.id}: "${tag}" is heard at 00:00`);
         }
       }
     }

@@ -123,6 +123,12 @@ export function progressOf(
       // is what the court reads out, and a court does not over-count.
       return { done: Math.min(inside.length, predicate.count), of: predicate.count };
     }
+    case 'beyond': {
+      const { role, x, y, radiusM, count } = predicate;
+      const ids = roleIds(role);
+      const out = own.units.filter((u) => ids.has(u.id) && Math.hypot(u.x - x, u.y - y) > radiusM);
+      return { done: Math.min(out.length, count), of: count };
+    }
     case 'survive': {
       const ids = roleIds(predicate.role);
       // A hull the player has lost is simply absent from their own snapshot,

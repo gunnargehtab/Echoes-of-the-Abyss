@@ -334,10 +334,12 @@ Detection is **graded**, not binary. This is the system's most important design 
 | **4 — Track** | Full resolution: exact unit, health, facing | 4× threshold, or active sonar |
 
 An authored sound, such as the taps of [mission-asset-recovery.md](mission-asset-recovery.md) §6,
-is none of the things a tier can name: at Tier 3 it has a place and a depth and nothing else. One
-exception is authored. A mission that sends the player somewhere may say that a sound is that
-place's own, and then Tier 3 names the place ([ui-ux.md](ui-ux.md) §10.5, #2567). It never has a
-health to read.
+is none of the things a tier can name: at Tier 3 it has a place and a depth and nothing else. Two
+exceptions are authored, and both are for sounds of the player's own navy. A mission that sends the
+player somewhere may say that a sound is that place's own, and then Tier 3 names the place
+([ui-ux.md](ui-ux.md) §10.5, #2567). And a mission whose subject is its own side's sounds may call
+each by name, as [Item Nine](mission-item-nine.md)'s agenda is, where nine sounds alike would
+otherwise be nine of one contact (#2585). Neither ever has a health to read.
 
 Health at Track is the hull's condition. A Plate Refit's extra hull
 ([systems-progression.md](systems-progression.md) §2) is its owner's purchase, and a glance does

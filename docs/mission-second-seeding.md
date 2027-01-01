@@ -450,7 +450,7 @@ The Order's reconnaissance never has the bed or the column above 0.54 on D and h
 the plateaus until Teel's element comes down at seventy-two, which is a Contact (1.15) from the
 seat it withdrew to at 17:00 and the only Commune sound in its day. That is what
 [mission-rim-deposits.md](mission-rim-deposits.md) inherits: on D+2 it hears the bed at Bearing
-and declines to discuss it. Osk's three lines — the works order at 01:00, the equipment fault
+and declines to discuss it. Osk's three lines — the works order at 00:00, the equipment fault
 at about 15:00, *Basin's awake* at 20:45 — are the concern's channel and are not heard here;
 the Commune hears the concern as a descent, six reads and a climb.
 
