@@ -2079,7 +2079,23 @@ describe('a right click that dives a silent hull (#2573)', () => {
       await armed(200),
       new RegExp(`${prompt.source}a dive here: breaks silent running`)
     );
-    assert.match(await armed(0), new RegExp(`${prompt.source}SHIFT queues`), 'a level one');
+    // A click that dives nobody ends no silence, and a silent hull sent by it holds its fire all
+    // the way: two in The Dome were shot down under this prompt without a shot (#2619).
+    const held = new RegExp(
+      `${prompt.source}silent hulls hold their fire {2}\u00b7 {2}SHIFT queues`
+    );
+    assert.match(await armed(0), held, 'a level one');
+    assert.match(await armed(-200), held, 'a climb');
+    assert.match(
+      await pointing(
+        0,
+        { silentRunning: false },
+        { with_: () => dispatchWindow('keydown', { code: 'KeyW' }) }
+      ),
+      new RegExp(`${prompt.source}SHIFT queues`),
+      'the control: a loud hull fires on the way'
+    );
+    dispatchWindow('keyup', { code: 'KeyW' });
   });
 
   it('says so of a place past the rating where the way there dives it all the same', async () => {

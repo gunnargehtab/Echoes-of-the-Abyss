@@ -759,13 +759,18 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       ]);
       for (const cell of warned) {
         const label = cell.label.split(' ')[0]!;
-        assert.equal(cell.warn, 'silent running');
         assert.equal(cell.enabled, calm.get(label)!.enabled, `${label}: silence greys nothing`);
+        // ENGAGE ends no silence: an attack-move is no order to shoot, and a silent hull never
+        // fires on its own (docs/systems-combat.md §4, #2619).
+        if (label === 'ENGAGE') continue;
+        assert.equal(cell.warn, 'silent running');
         assert.match(cell.hover ?? '', /breaks silent running/, `${label}'s hint says the cost`);
       }
-      for (const label of ['ENGAGE', 'CHARGE']) {
-        assert.match(silent.get(label)!.hover!, /\+40 SIG/, `${label} names the spike`);
-      }
+      assert.match(silent.get('CHARGE')!.hover!, /\+40 SIG/, 'CHARGE names the spike');
+      const engage = silent.get('ENGAGE')!;
+      assert.equal(engage.warn, 'holds fire');
+      assert.match(engage.hover!, /silent hulls go and hold their fire.*end SILENT first/);
+      assert.doesNotMatch(engage.hover!, /breaks|\+40/);
       assert.ok(
         textSaying(loud.app.stage, 'silent running') !== null,
         'a warned key draws its line'
@@ -1115,7 +1120,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   }
 
   type Bar = {
-    barButtons: Array<{ label: string; price?: string; x: number; w: number }>;
+    barButtons: Array<{ label: string; price?: string; warn?: string; x: number; w: number }>;
     barGraphics: Graphics;
     barPriceTexts: Text[];
   };
@@ -1146,7 +1151,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
               !text.startsWith('ON') &&
               !/^\d+ of \d+ silent$/.test(text) &&
               text !== 'standard' &&
-              text !== SILENT_WARN
+              text !== SILENT_WARN &&
+              !/^(holds|\d+ of \d+ hold) fire$/.test(text)
           );
         const silent = ids.some(
           (id) => cannedSnapshot().units.find((u) => u.id === id)!.silentRunning === true
@@ -1154,11 +1160,24 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         assert.deepEqual(
           shown,
           price === undefined || silent ? [] : [price],
-          'only ENGAGE prints a price, and not over a silent hull it fires'
+          'only ENGAGE prints a price, and not over a silent hull that would hold its fire'
         );
       } finally {
         world.teardown();
       }
+    }
+  });
+
+  it('counts the hulls that would hold their fire, while the rest would not (#2619)', async () => {
+    // The canned Light Scout, 12, runs silent, and the Corvette, 11, does not.
+    const mixed = await selecting(Faction.Bathyarch, [11, 12]);
+    const alone = await selecting(Faction.Bathyarch, [12]);
+    try {
+      assert.equal(engage(mixed)?.warn, '1 of 2 hold fire');
+      assert.equal(engage(alone)?.warn, 'holds fire');
+    } finally {
+      mixed.teardown();
+      alone.teardown();
     }
   });
 
@@ -2491,7 +2510,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
           STOP: null,
           DIVE: SILENT_WARN,
           PING: SILENT_WARN,
-          ENGAGE: SILENT_WARN,
+          ENGAGE: 'holds fire',
           DECOY: 'ready in 12 s',
         },
       ],

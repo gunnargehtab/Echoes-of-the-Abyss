@@ -1042,6 +1042,12 @@ const REFUSAL_MS = 4000;
  * silence (docs/ui-ux.md §7, #2182): the mode's name, whole, as a warning.
  */
 export const SILENT_WARN = 'silent running';
+/**
+ * And `ENGAGE`'s, which ends no silence: a silent hull goes and shoots at nothing (#2619). It
+ * counts them as `SILENT` does, while the others in hand would fire.
+ */
+const holdsFire = (holding: number, armed: number): string =>
+  holding === armed ? 'holds fire' : `${holding} of ${armed} hold fire`;
 
 /** The same warning for the dive no key gives: a right click under a silent hull (§7, #2573). */
 const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
@@ -5663,11 +5669,17 @@ export class EchoRenderer {
         // Greyed too for a selection with no hull that fights (`fights`): only
         // Harvester hulls, or none at all.
         reason: withheld('weapons'),
-        // The first shot of a silent hull with a gun ends its silence.
+        // An attack-move ends no silence, and a silent hull with a gun holds its fire on one
+        // (docs/systems-combat.md §4, #2619).
         ...(engageLive && breaks(carriesDecoy)
           ? {
-              warn: SILENT_WARN,
-              hover: `ENGAGE: the first shot breaks silent running  \u00b7  ${spike} on the hull that shoots`,
+              warn: holdsFire(
+                silent.filter(carriesDecoy).length,
+                units.filter(carriesDecoy).length
+              ),
+              hover:
+                'ENGAGE: silent hulls go and hold their fire  \u00b7  ' +
+                'end SILENT first to fight on the way',
             }
           : {}),
         refusal:
@@ -15362,7 +15374,12 @@ export class EchoRenderer {
       'ATTACK-MOVE armed: click the water',
       // It passes such a hull by, and nothing else on the screen would say so.
       ...(this.clickOpensFire(crew) ? ['your guns hold on this hull: RMB opens fire on it'] : []),
-      ...(dive ? ['a dive here: breaks silent running'] : []),
+      // And a dive ends the silence. Any other click leaves it, and a silent hull holds its fire.
+      ...(dive
+        ? ['a dive here: breaks silent running']
+        : silent.some(carriesDecoy)
+          ? ['silent hulls hold their fire']
+          : []),
       'SHIFT queues',
       'ESC cancels',
       `${this.selected.size} selected`,
