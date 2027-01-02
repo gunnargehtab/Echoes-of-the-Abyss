@@ -191,7 +191,7 @@ export class Detour {
       way = 'on';
       goal = this.wayOn(inWay, hull);
     }
-    if (goal === null && !hull.toPlace) {
+    if (goal === null && !hull.toPlace && !hull.stuck) {
       way = 'beside';
       goal = this.byTurn(terrain, hull);
       if (goal !== null && Math.hypot(goal[0] - px, goal[1] - py) < MOVEMENT.DETOUR_FARTHER_M) {
@@ -293,7 +293,9 @@ export class Detour {
    * The water nearest the turn at which a route climbs or dives, of what the hull can get to and
    * can do that in as well, or null where there is none about that turn. Shut in by its fleet 2 km
    * off, a hull would climb there, and be heard all the way (#2547). Its own place counts: held at
-   * a building it can be nearer than the middle of any cell it can get to.
+   * a building it can be nearer than the middle of any cell it can get to. Not asked for again and
+   * again from one spot (`Seeker.stuck`): in its berth on the crater a hull climbed to its next leg,
+   * sank back to the ground under it, and climbed again, for good.
    */
   private byTurn(terrain: Terrain, hull: Seeker): Goal | null {
     const [toX, toY] = [hull.route.at(-2)!, hull.route.at(-1)!];

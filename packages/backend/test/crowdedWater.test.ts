@@ -381,6 +381,15 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     return hull(match, who, [kind, x, y], depth);
   }
 
+  it('but where its route climbs close by, though it can do that in its berth', () => {
+    // Up to its next leg it did, sank back to the ground under it, and climbed again, for good.
+    const match = new Match(FREE_WATER_SLICE, { fauna: false, seed: 3 });
+    const eid = ringedIn(match, OWN, [UnitKind.Cruiser, 3345, 1717], 570);
+    match.orderMove(0, eid, 2839, 757, false, 400);
+    assert.ok(untilEnded(match, [eid], 90) < 90, 'still under way after 90 s');
+    assert.ok(offM(eid, [2839, 757]) < 10, `${offM(eid, [2839, 757]).toFixed(0)} m short`);
+  });
+
   it('but where its way on is out of sight past a corner of rock that its route cuts', () => {
     const match = onMap('ventfront-divide');
     const eid = ringedIn(match, OWN, [UnitKind.Harvester, 3508, 4715], 1300);

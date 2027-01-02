@@ -204,7 +204,10 @@ goes on with it from where that way comes back to it
 buildings, and one searched from there led back into the same gap. Where the turn at which it
 climbs or dives is shut, it does so as near that as it can get, within 500 m
 (`MOVEMENT.BESIDE_TURN_M`, TUNABLE), or where it is, if nothing makes room for it to come nearer.
-On a dive to the depth of its next leg nothing pushes it onto ground shallower than that.
+After five searches from one spot it does not do so again, and the others make room: shut in
+by its fleet on the crater, one climbed to its next leg, sank back and climbed again for
+good. On a dive to the depth of its next leg nothing pushes it onto ground shallower than
+that.
 
 **It climbs as late and as little as it can.** Shallow water costs such a route twice as
 much for every 250 m (TUNABLE), so it goes round a wall it can go round, and takes the climb
