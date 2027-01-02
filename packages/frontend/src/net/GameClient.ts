@@ -462,8 +462,8 @@ export class GameClient {
    * `client` is a seam only the headless tests use. The message-contract test
    * (#487) hands in a stand-in room, so `attach`'s wiring and every order this
    * class sends are verified without a socket, and a solo page's test (#2515)
-   * hands in its own door over a worker it runs itself. Production calls this
-   * with one or two arguments, and the page decides which door it gets.
+   * hands in its own door over a worker it runs itself. Production leaves it
+   * undefined, and then the page decides which door it gets.
    */
   constructor(
     handlers: GameClientHandlers,

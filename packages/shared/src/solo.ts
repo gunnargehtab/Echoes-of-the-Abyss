@@ -55,6 +55,6 @@ export type SoloEvent =
   | { kind: 'state'; patch: Uint8Array }
   /**
    * The room has ended itself. `reason` is the text of the error it could not go
-   * on from, which a server keeps in its log and a solo page has nowhere to keep.
+   * on from, which a server keeps in its log and a solo page only in its console.
    */
   | { kind: 'closed'; reason: string };

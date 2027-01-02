@@ -160,7 +160,7 @@ export class SoloWorkerRealm {
     this.faults.set('Date', { after: 0, message });
   }
 
-  /** Make the room throw as it is let go: the last thing it does is log what it cost. */
+  /** Make the room throw as it is let go: it logs what it cost on the way out. */
   tearDispose(message: string): void {
     this.faults.set('log', { after: 0, message });
   }

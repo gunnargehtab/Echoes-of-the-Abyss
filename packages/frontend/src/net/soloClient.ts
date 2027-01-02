@@ -4,7 +4,8 @@
  *
  * The room is the server's own, in a worker. This is the page's end of it: a
  * join that starts the worker, orders on the way in, and on the way out what the
- * room resolved for this seat. The world stays on the worker's side.
+ * room resolved for this seat, and the error's text if it stops over one. The
+ * world stays on the worker's side.
  */
 
 import { Reflection, type Decoder } from '@colyseus/schema';

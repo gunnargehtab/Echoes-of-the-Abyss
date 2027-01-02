@@ -111,7 +111,7 @@ export class Pair {
         this.decoder = Reflection.decode(event.handshake);
         this.decoder.decode(event.state);
       } else if (event.kind === 'state') this.decoder!.decode(event.patch);
-      // The page is sent nothing a client on a socket is not.
+      // While the match runs, the page is sent nothing a client on a socket is not.
       else assert.equal(event.kind, 'message');
     }
     assert.deepEqual(this.decoder!.state.toJSON(), this.room.state.toJSON(), 'the lobby');
