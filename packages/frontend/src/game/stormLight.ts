@@ -29,7 +29,7 @@ import {
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { blastHash as hash } from './blastTime.ts';
 
-const { CHARGE, MAX, RING, STRIKE } = HIGH_GRAPHICS.STORM;
+const { CHARGE, HOME_PX_PER_M, MAX, RING, STRIKE } = HIGH_GRAPHICS.STORM;
 
 /** A number as GLSL writes a float. */
 export const stormFloat = (value: number): string => {
@@ -86,7 +86,7 @@ export const STORM_UNIFORMS = {
   uStormNow: { value: vectors(MAX) },
   /** x the first of its stands and y past the last; z how far its charge has run from each, metres; w how tall its bank is, 0–1. */
   uStormHas: { value: vectors(MAX) },
-  /** A crystal stand: xy where; z its own turn, 0–1. */
+  /** A crystal stand: xy where; z the light of its pool now, of a whole one at 1. */
   uStormStand: { value: vectors(STORM_STANDS) },
   /** The strike that floods it: xy where; z its power now. */
   uStormFlood: { value: vectors(MAX) },
@@ -97,6 +97,8 @@ export const STORM_UNIFORMS = {
   uStormArcA: { value: vectors(STORM_LIGHTS) },
   uStormArcB: { value: vectors(STORM_LIGHTS) },
   uStormRings: { value: 0 },
+  /** Pixels of the page to a metre, a metre from the eye. */
+  uStormPagePx: { value: 1 },
   /** A ring of sound: xy where it started; z how far it has run, metres; w what is left of it. */
   uStormRing: { value: vectors(STORM_RINGS) },
   /** The crystals' token at full: its strongest channel at 1. */
@@ -156,8 +158,10 @@ export const STORM_STRIKE_GLSL = [
   '  vec3 ab = uStormArcB[ i ].xyz - a;',
   '  return a + ab * clamp( dot( p - a, ab ) / max( dot( ab, ab ), 1.0 ), 0.0, 1.0 );',
   '}',
+  // A small one's that is held small in the picture (storms.ts) is the same light drawn in.
   'float echoesArcFall( float d, float reach ) {',
   '  float window = max( 0.0, 1.0 - d / reach );',
+  `  d *= max( 1.0, ${glsl(STRIKE.REACH_M[0])} / reach );`,
   '  return window * window / ( 1.0 + d * d / 2500.0 );',
   '}',
   // The few whose light goes a long way.
@@ -189,6 +193,7 @@ export const STORM_LIGHT_GLSL = [
   STORM_STRIKE_GLSL,
   `uniform vec4 uStormStand[ ${STORM_STANDS} ];`,
   'uniform int uStormRings;',
+  'uniform float uStormPagePx;',
   `uniform vec4 uStormRing[ ${STORM_RINGS} ];`,
   'uniform mat4 uStormViewProj;',
   'uniform sampler2D tStorm;',
@@ -224,6 +229,12 @@ export const STORM_LIGHT_GLSL = [
   '  if ( s < 0 ) return 0.0;',
   `  return echoesStormLow( s, p.y ) * ( 1.0 - smoothstep( ${glsl(RING.DIES[0])}, ${glsl(RING.DIES[1])}, distance( p.xz, uStormAt[ s ].xy ) / uStormAt[ s ].z ) );`,
   '}',
+  // How long its wave is drawn there, metres, and its bend and its light by it: no larger on the
+  // page than it is from home. From near, the whole of it is a wide flash going by (docs/ui-ux.md
+  // §11), and folds a bolt it passes over on itself.
+  'float echoesStormLong( vec3 p ) {',
+  `  return ${glsl(RING.WAVE_M)} * min( 1.0, ${glsl(HOME_PX_PER_M)} * distance( uEye, p ) / uStormPagePx );`,
+  '}',
   // Its crests, each fainter and a wave behind the one before: none ahead of the first.
   'float echoesStormWave( float x ) {',
   '  return exp( - x * x * 0.18 ) * step( x, 1.6 );',
@@ -237,11 +248,12 @@ export const STORM_LIGHT_GLSL = [
   '  float runs = echoesStormRings( ground );',
   '  if ( runs <= 0.0 ) return pushed;',
   '  vec2 here = echoesStormOnScreen( ground );',
+  '  float wave = echoesStormLong( ground );',
   ...EACH_RING,
   '    vec2 d = ground.xz - uStormRing[ i ].xy;',
   '    float far = length( d );',
-  `    float x = ( far - uStormRing[ i ].z ) / ${glsl(RING.WAVE_M)};`,
-  `    float push = - sin( x * 1.9 ) * echoesStormWave( x ) * uStormRing[ i ].w * runs * ${glsl(RING.BEND_M)};`,
+  '    float x = ( far - uStormRing[ i ].z ) / wave;',
+  `    float push = - sin( x * 1.9 ) * echoesStormWave( x ) * uStormRing[ i ].w * runs * ${glsl(RING.BEND_M / RING.WAVE_M)} * wave;`,
   '    if ( abs( push ) < 0.02 ) continue;',
   '    vec2 out_ = d * ( push / max( far, 1.0 ) );',
   '    pushed += echoesStormOnScreen( ground - vec3( out_.x, 0.0, out_.y ) ) - here;',
@@ -258,16 +270,19 @@ export const STORM_LIGHT_GLSL = [
   '  int s = echoesStormOver( ground.xz );',
   '  float low = s < 0 ? 0.0 : echoesStormLow( s, ground.y );',
   '  if ( low > 0.0 ) {',
-  // Out from each stand on every side as it gathers, and back as it dies. The nearest stand
-  // keeps a pool of it, which beats.
+  // Out from each stand on every side as it gathers, and back as it dies. Each keeps a pool of
+  // it and no two beat together, so between two of them the light is shared out by how near each
+  // is: the nearest's alone would leave an edge halfway.
   '    float nearest = 1e12;',
-  '    float turn = 0.0;',
+  '    vec2 pools = vec2( 0.0, 1e-5 );',
   '    int past = int( uStormHas[ s ].y );',
   '    for ( int i = int( uStormHas[ s ].x ); i < past; i ++ ) {',
   '      vec2 d = ground.xz - uStormStand[ i ].xy;',
-  '      if ( dot( d, d ) >= nearest ) continue;',
-  '      nearest = dot( d, d );',
-  '      turn = uStormStand[ i ].z;',
+  '      float far = dot( d, d );',
+  '      nearest = min( nearest, far );',
+  `      if ( far > ${glsl(9 * CHARGE.POOL_M ** 2)} ) continue;`,
+  `      float near = exp( - far / ${glsl(CHARGE.POOL_M ** 2)} );`,
+  '      pools += near * vec2( near * uStormStand[ i ].z, 1.0 );',
   '    }',
   '    float clock = uStormNow[ s ].x;',
   '    float runs = uStormHas[ s ].z;',
@@ -275,9 +290,7 @@ export const STORM_LIGHT_GLSL = [
   '    float reached = 1.0 - smoothstep( 0.55 * runs, runs, sqrt( nearest ) );',
   `    float edge = smoothstep( ${glsl(CHARGE.BAND[0])}, ${glsl(CHARGE.BAND[1])}, distance( ground.xz, uStormAt[ s ].xy ) / uStormAt[ s ].z ) * uStormNow[ s ].w;`,
   '    if ( charged * reached > 0.0 ) veins = charged * reached * echoesStormVeins( ground.xz, clock, edge );',
-  `    float beat = ${glsl(1 - CHARGE.BEATS)} + ${glsl(CHARGE.BEATS)} * sin( clock * ( ${glsl(CHARGE.BEATS_RAD_S[0])} + ${glsl(CHARGE.BEATS_RAD_S[1] - CHARGE.BEATS_RAD_S[0])} * turn ) + 40.0 * turn );`,
-  `    float pool = low * beat * min( 1.0, runs / 300.0 ) * exp( - nearest / ${glsl(CHARGE.POOL_M ** 2)} );`,
-  `    sum += uStormInk * ( ${glsl(CHARGE.LIGHT)} * veins + ${glsl(CHARGE.POOL)} * pool );`,
+  `    sum += uStormInk * ( ${glsl(CHARGE.LIGHT)} * veins + ${glsl(CHARGE.POOL)} * low * pools.x / pools.y );`,
   '  }',
   // A strike shows the veins it wakes, so the light it lays is no smooth pool.
   `  sum += pale * ( echoesStormFlood( ground.xz ) * ( 0.55 + 0.45 * max( 0.0, normal.y ) ) * ( 1.0 + ${glsl(0.6 * STRIKE.WAKES)} * veins ) );`,
@@ -289,8 +302,9 @@ export const STORM_LIGHT_GLSL = [
   '  }',
   '  float ringed = echoesStormRings( ground );',
   '  if ( ringed > 0.0 ) {',
+  '    float wave = echoesStormLong( ground );',
   ...EACH_RING.map((line) => `  ${line}`),
-  `      float x = ( distance( ground.xz, uStormRing[ i ].xy ) - uStormRing[ i ].z ) / ${glsl(RING.WAVE_M)};`,
+  '      float x = ( distance( ground.xz, uStormRing[ i ].xy ) - uStormRing[ i ].z ) / wave;',
   '      float crest = max( 0.0, cos( x * 1.9 ) ) * echoesStormWave( x );',
   `      sum += pale * ( ${glsl(RING.LIGHT)} * uStormRing[ i ].w * ringed * crest * crest );`,
   '    }',

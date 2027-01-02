@@ -696,9 +696,10 @@ frame's size, `high-storm`: 32 reads of the silt along a pixel's line, in the pa
 crosses a bank and no more. Its bolts are one mesh, and a bolt is written into it once, as it
 strikes. Its debris is one instanced draw, 70 pieces a storm. Its light is in the composite, by a
 third program there and a third for the bloom's threshold, which have an own blast's light in them
-too. Every program a storm needs is asked for at the first snapshot that lists one, asleep or
-awake, and its target is made then, which the probe counts in `targetBytes`. Where the driver links
-off the frame, a storm is drawn once all of them have linked. A map that has no storm asks for none
+too. Where the driver links off the frame, every program a storm needs is asked for at the first
+snapshot that lists one, asleep or awake, its target is made then, which the probe counts in
+`targetBytes`, and a storm is drawn once all of them have linked. Where it does not, all of that
+waits for the first storm that is drawn. A map that has no storm asks for none
 of them, and every frame there is composited by the program it always was. One thing goes to every
 match: a crystal stand's own program carries the shake (`stormShake.ts`), a term that is nothing
 with no storm in the frame, so where crystals stand two programs are theirs alone. What a storm

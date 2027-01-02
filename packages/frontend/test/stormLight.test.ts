@@ -30,19 +30,20 @@ import {
   statsFor,
   type UnitKind,
 } from '@echoes/shared';
+import { WhiteFlashes } from '../src/game/blastTime.ts';
 import { propSpec } from '../src/game/environment.ts';
 import { buildTemplate } from '../src/game/environmentModels.ts';
 import { HighFrame } from '../src/game/highFrame.ts';
 import { HULL_LENGTH_M } from '../src/game/silhouettes.ts';
 import { STORM_BANK_FRAGMENT } from '../src/game/stormBank.ts';
-import { SHARD_VERTEX } from '../src/game/stormBodies.ts';
+import { GREATS, SHARD_VERTEX } from '../src/game/stormBodies.ts';
 import { STORM_UNIFORMS, stormLattice } from '../src/game/stormLight.ts';
 import { CRYSTAL_TALL_M, STORM_SHAKE_GLSL } from '../src/game/stormShake.ts';
-import { Storms } from '../src/game/storms.ts';
+import { Storms, type StormView } from '../src/game/storms.ts';
 import { glslProgram, type GlslSampler, type GlslValue } from './support/glslRun.ts';
 
-const { BANK, CHARGE, RING, SHARDS } = HIGH_GRAPHICS.STORM;
-const { WARNING_S, ACTIVE_S } = HAZARDS.STORM;
+const { BANK, CHARGE, HOME_PX_PER_M, RING, SHARDS, STRIKE } = HIGH_GRAPHICS.STORM;
+const { WARNING_S, ACTIVE_S, DECAY_S } = HAZARDS.STORM;
 const FLOOR_Y = -308;
 const R = 900;
 const MIDDLE = new Vector3(3000, FLOOR_Y, 3000);
@@ -80,21 +81,42 @@ const looking = (eye: Vector3, at: Vector3 = MIDDLE): PerspectiveCamera => {
   return camera;
 };
 
+type Bolt = Mesh<BufferGeometry, ShaderMaterial>;
+
+/** Crystal stands, metres from the middle: four well apart. */
+const APART = [
+  [-420, 60],
+  [-120, -330],
+  [180, 260],
+  [390, -140],
+];
+
 /** One storm over a level floor, `t` seconds after it began to gather, written as a frame is. */
-function storm(t: number, { still = false } = {}): Storms {
-  const storms = new Storms();
+function storm(
+  t: number,
+  {
+    still = false,
+    crystals = APART,
+    may = true,
+    view = { camera: looking(ABOVE), heightPx: 760, perPx: 1, reachM: 0 } as StormView,
+  } = {}
+): Storms {
+  const flashes = new WhiteFlashes();
+  flashes.ask = () => may;
+  const storms = new Storms(flashes);
   storms.setReducedMotion(still);
-  const stands = [
-    [-420, 60],
-    [-120, -330],
-    [180, 260],
-    [390, -140],
-  ].map(([dx, dz]) => ({ xM: MIDDLE.x + dx!, yM: MIDDLE.z + dz!, scale: 1 }));
+  const stands = crystals.map(([dx, dz]) => ({
+    xM: MIDDLE.x + dx!,
+    yM: MIDDLE.z + dz!,
+    scale: 1,
+  }));
   storms.stand(stands, () => FLOOR_Y, ...MAP_M);
   const [phase, progress] =
     t < WARNING_S
       ? [HazardPhase.Warning, t / WARNING_S]
-      : [HazardPhase.Active, (t - WARNING_S) / ACTIVE_S];
+      : t < WARNING_S + ACTIVE_S
+        ? [HazardPhase.Active, (t - WARNING_S) / ACTIVE_S]
+        : [HazardPhase.Decay, (t - WARNING_S - ACTIVE_S) / DECAY_S];
   const hazard: HazardState = {
     id: 1,
     kind: 'resonance-storm',
@@ -106,7 +128,7 @@ function storm(t: number, { still = false } = {}): Storms {
     remainingS: 1,
   };
   storms.hear([hazard], 1000);
-  storms.tick(1000, { camera: looking(ABOVE), heightPx: 760, reachM: 0 });
+  storms.tick(1000, view);
   assert.equal(storms.count, 1);
   return storms;
 }
@@ -135,11 +157,11 @@ function floorUnder(camera: PerspectiveCamera, [u, v]: number[]) {
 }
 
 /** A composite's own text over that floor, seen from `eye`, with no bank before it. */
-function composite(which: 'material' | 'stormMaterial', eye: Vector3) {
+function composite(which: 'material' | 'stormMaterial', eye: Vector3, at = MIDDLE) {
   const material = (new HighFrame() as unknown as Record<string, ShaderMaterial>)[which]!;
   const { fragmentShader, uniforms } = material;
   const program = glslProgram(fragmentShader.slice(0, fragmentShader.indexOf('void main() {')));
-  const camera = looking(eye);
+  const camera = looking(eye, at);
   const unproject = camera.matrixWorld.clone().multiply(camera.projectionMatrixInverse);
   const project = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
   return (uv: number[]) =>
@@ -217,8 +239,9 @@ describe('a storm in the composite', () => {
   });
 
   /** What the storm throws on a place, as its own half of the composite has it. */
+  let program: ReturnType<typeof composite> | undefined;
   const thrown = (at: number[], facing = [0, 1, 0]): number => {
-    const { call } = composite('stormMaterial', ABOVE)([0.5, 0.5]);
+    const { call } = (program ??= composite('stormMaterial', ABOVE))([0.5, 0.5]);
     return sum(call.echoesStormOnWorld!([0.02, 0.024, 0.022], at, facing) as number[]);
   };
 
@@ -233,6 +256,51 @@ describe('a storm in the composite', () => {
       'all the way round, its edge is lit'
     );
     for (const past of [1, 20, 400]) assert.equal(sum(at(R + past)), 0, `${past} m past the rim`);
+  });
+
+  it('comes up out of nothing as it gathers, and goes to nothing, at a crystal’s foot too', () => {
+    // A stand's pool lies there, the brightest of the charge (docs/art-direction.md "A storm").
+    const foot = [MIDDLE.x + 180, FLOOR_Y, MIDDLE.z + 260];
+    for (const still of [false, true]) {
+      const lit = (t: number): number => {
+        storm(t, { still });
+        STORM_UNIFORMS.uStormArcs.value = STORM_UNIFORMS.uStormRings.value = 0;
+        STORM_UNIFORMS.uStormFlood.value[0]!.z = 0;
+        return thrown(foot);
+      };
+      const how = still ? 'under reduced motion' : 'in full motion';
+      // A stand beats in full motion, so the standing storm is read over two seconds of it.
+      const stands = Math.max(...Array.from({ length: 21 }, (_, i) => lit(20 + i / 10)));
+      assert.ok(stands > 0);
+      for (const t of [0.02, 49.98]) assert.ok(lit(t) < 0.02 * stands, `${t} s, ${how}: ${lit(t)}`);
+      if (!still) continue;
+      const rises = [0.02, 2, 4, 8, 11, 20].map(lit);
+      const falls = [20, 44, 46, 48, 49.98].map(lit);
+      for (const [i, now] of rises.entries()) assert.ok(i === 0 || now > rises[i - 1]!, `${rises}`);
+      for (const [i, now] of falls.entries()) assert.ok(i === 0 || now < falls[i - 1]!, `${falls}`);
+    }
+  });
+
+  it('runs one crystal’s light into the next one’s, with no edge between two that beat apart', () => {
+    // 80 m apart, as the rift's stand: three to six of them within 150 m of one another.
+    const line = Array.from({ length: 161 }, (_, i) => [MIDDLE.x - 80 + i, FLOOR_Y, MIDDLE.z]);
+    let apart = 0;
+    for (let t = 20; t < 23; t += 0.25) {
+      storm(t, {
+        crystals: [
+          [-40, 0],
+          [40, 0],
+        ],
+      });
+      STORM_UNIFORMS.uStormArcs.value = STORM_UNIFORMS.uStormRings.value = 0;
+      STORM_UNIFORMS.uStormFlood.value[0]!.z = STORM_UNIFORMS.uStormNow.value[0]!.z = 0;
+      const lit = line.map((at) => thrown(at));
+      const most = Math.max(...lit);
+      const steps = lit.slice(1).map((now, i) => Math.abs(now - lit[i]!) / most);
+      assert.ok(Math.max(...steps) < 0.04, `${t} s: a step of ${Math.max(...steps)} in a metre`);
+      apart = Math.max(apart, Math.abs(lit[40]! - lit[120]!) / most);
+    }
+    assert.ok(apart > 0.3, 'and the two do beat apart');
   });
 
   it('charges its floor, and no hull over it', () => {
@@ -259,6 +327,75 @@ describe('a storm in the composite', () => {
     assert.ok(far! > 0);
   });
 
+  it('lights no more of the page by what does not ask the limit than it does from home', () => {
+    // So no small bolt is a wide flash, at any zoom or in any window: on film they cover under a
+    // quarter of ten degrees of sight at the worst (docs/screenshots/issue-2643/, "White flashes").
+    const { call } = composite('stormMaterial', ABOVE)([0.5, 0.5]);
+    /** How far out a strike of this reach lights a quarter as bright as at its line, metres. */
+    const litM = (reachM: number): number => {
+      let [near, far] = [0, reachM];
+      for (let i = 0; i < 30; i++) {
+        const mid = (near + far) / 2;
+        if ((call.echoesArcFall!(mid, reachM) as number) > 0.25) near = mid;
+        else far = mid;
+      }
+      return near;
+    };
+    /** How much of the page that is round a line so long, at so many pixels to a metre. */
+    const area = (reachM: number, longM: number, pxPerM: number): number => {
+      const r = litM(reachM);
+      return (2 * r * longM + Math.PI * r * r) * pxPerM ** 2;
+    };
+    const [whole] = STRIKE.REACH_M;
+    const down = (55 / 180) * Math.PI;
+    const seen = (awayM: number, heightPx: number, perPx: number): number => {
+      const eye = new Vector3(0, Math.sin(down), Math.cos(down)).multiplyScalar(awayM);
+      const camera = looking(eye.add(MIDDLE));
+      const onPage = (0.5 * heightPx * camera.projectionMatrix.elements[5]!) / perPx;
+      let [lights, least] = [0, Infinity];
+      for (let t = WARNING_S; t < WARNING_S + 8; t += 0.1) {
+        storm(t, { may: false, view: { camera, heightPx, perPx, reachM: 0 } });
+        assert.equal(STORM_UNIFORMS.uStormGreats.value, 0);
+        for (let i = 0; i < STORM_UNIFORMS.uStormArcs.value; i++) {
+          const from = STORM_UNIFORMS.uStormArcA.value[i]!;
+          const to = STORM_UNIFORMS.uStormArcB.value[i]!;
+          const ends = [from, to].map(({ x, y, z }) => new Vector3(x, y, z));
+          const longM = ends[0]!.distanceTo(ends[1]!);
+          const pxPerM = onPage / Math.min(...ends.map((end) => end.distanceTo(camera.position)));
+          const [here, home] = [area(to.w, longM, pxPerM), area(whole, longM, HOME_PX_PER_M)];
+          const from_ = `from ${awayM} m on ${heightPx / perPx} px: ${here} px of ${home}`;
+          assert.ok(here < home * 1.03, from_);
+          lights++;
+          least = Math.min(least, to.w);
+        }
+      }
+      assert.ok(lights > 20, 'and it does light it');
+      return least;
+    };
+    for (const [heightPx, perPx] of [
+      [760, 1],
+      [1440, 1],
+      [1620, 1.5],
+    ] as const) {
+      for (const awayM of [250, 400, 900, 2600]) seen(awayM, heightPx, perPx);
+    }
+    assert.equal(seen(2600, 760, 1), whole, 'and from far off its light is whole');
+  });
+
+  it('draws a small bolt’s light in where the picture holds it small, and cuts none of it', () => {
+    const { call } = composite('stormMaterial', ABOVE)([0.5, 0.5]);
+    const fall = (d: number, reach: number): number => call.echoesArcFall!(d, reach) as number;
+    const [whole, great] = STRIKE.REACH_M;
+    for (const share of [0.15, 0.4, 0.8]) {
+      for (const out of [0, 0.1, 0.3, 0.6, 0.95, 1]) {
+        const [held, free] = [fall(out * whole * share, whole * share), fall(out * whole, whole)];
+        assert.ok(Math.abs(held - free) < 1e-9, `${held} and ${free}, ${out} of the way`);
+      }
+    }
+    // A great one's goes on further, and is no wider at its heart.
+    assert.ok(fall(50, great) < 0.5 && fall(50, great) > fall(50, whole));
+  });
+
   it('bends the floor under a ring of sound, and no hull, and nothing at its rim', () => {
     const bend = (at: number[]): number => {
       const { call } = composite('stormMaterial', ABOVE)([0.5, 0.5]);
@@ -280,6 +417,60 @@ describe('a storm in the composite', () => {
       STORM_UNIFORMS.uStormRing.value[0]!.set(MIDDLE.x + R * past - 190, MIDDLE.z, 200, 1);
       assert.equal(bend([MIDDLE.x + R * past, FLOOR_Y, MIDDLE.z]), 0, `at ${past} of the radius`);
     }
+  });
+
+  it('draws a ring of sound no larger on the page than it is from home, its bend and its light', () => {
+    storm(20);
+    STORM_UNIFORMS.uStormArcs.value = 0;
+    STORM_UNIFORMS.uStormFlood.value[0]!.z = STORM_UNIFORMS.uStormNow.value[0]!.z = 0;
+    for (const stand of STORM_UNIFORMS.uStormStand.value) stand.z = 0;
+    STORM_UNIFORMS.uStormRings.value = 1;
+    STORM_UNIFORMS.uStormRing.value[0]!.set(MIDDLE.x, MIDDLE.z, 200, 1);
+    /** How much of the page its first crest lights half as bright as its brightest, and how far it bends, from so far over it. */
+    const onPagePx = (awayM: number, heightPx: number): { wide: number; bends: number } => {
+      const crest = new Vector3(MIDDLE.x + 200, FLOOR_Y, MIDDLE.z);
+      const eye = crest.clone().add(new Vector3(0, awayM, awayM / 2));
+      const onPage = 0.5 * heightPx * looking(eye).projectionMatrix.elements[5]!;
+      STORM_UNIFORMS.uStormPagePx.value = onPage;
+      const { call } = composite('stormMaterial', eye, crest)([0.5, 0.5]);
+      const line = Array.from({ length: 480 }, (_, i) => [
+        MIDDLE.x + 170 + i / 8,
+        FLOOR_Y,
+        MIDDLE.z,
+      ]);
+      const lit = line.map((at) =>
+        sum(call.echoesStormOnWorld!([0.02, 0.024, 0.022], at, [0, 1, 0]) as number[])
+      );
+      const bent = line.map((at) => {
+        const [across, down] = call.echoesStormBend!(at) as number[];
+        return Math.hypot(across! * (16 / 9), down!) * heightPx;
+      });
+      const most = Math.max(...lit);
+      assert.ok(most > 0);
+      const half = lit.filter((light) => light >= most / 2).length / 8;
+      return { wide: (half * onPage) / awayM, bends: Math.max(...bent) };
+    };
+    const home = onPagePx(900, 760);
+    assert.ok(
+      home.wide > 4 && home.wide < RING.WAVE_M * HOME_PX_PER_M,
+      `${home.wide} px from home`
+    );
+    assert.ok(home.bends > 10, `${home.bends} px from home`);
+    for (const [awayM, heightPx] of [
+      [250, 760],
+      [250, 1440],
+      [900, 1440],
+    ] as const) {
+      const near = onPagePx(awayM, heightPx);
+      const from = `from ${awayM} m in ${heightPx}`;
+      assert.ok(near.wide < home.wide * 1.2, `${near.wide} px ${from}, ${home.wide} from home`);
+      assert.ok(near.bends < home.bends * 1.2, `${near.bends} px ${from}, ${home.bends} from home`);
+    }
+    const far = onPagePx(2600, 760);
+    assert.ok(
+      far.wide < home.wide / 2 && far.bends < home.bends / 2,
+      'and from far off it is itself'
+    );
   });
 });
 
@@ -400,6 +591,71 @@ describe('a crystal stand in a storm', () => {
     const { footprintM, swayM } = propSpec(slug)!;
     const { heightM } = buildTemplate(scene, footprintM, swayM, 'standard', 'stand');
     assert.ok(Math.abs(heightM - CRYSTAL_TALL_M) < 0.5, `${heightM} m`);
+  });
+});
+
+describe('a bolt', () => {
+  it('is told whether it may flash, and a small one never may', () => {
+    for (const may of [true, false]) {
+      let [greats, others] = [0, 0];
+      for (let t = WARNING_S; t < WARNING_S + 6; t += 0.1) {
+        const { mesh } = (storm(t, { may }).bodies as unknown as { bolts: { mesh: Bolt } }).bolts;
+        const told = mesh.material.uniforms.uBoltLight!.value as Float32Array;
+        for (let slot = 0; slot < told.length / 2; slot++) {
+          if (told[slot * 2]! <= 0) continue;
+          const great = slot < GREATS;
+          const most = great && may ? STRIKE.PX_PER_M : HOME_PX_PER_M;
+          assert.equal(told[slot * 2 + 1], Math.fround(most));
+          if (great) greats++;
+          else others++;
+        }
+      }
+      assert.ok(greats > 5 && others > 20);
+    }
+  });
+
+  it('is a line at any distance, thinner where it may not flash', () => {
+    const storms = storm(20);
+    const bolts = storms.bodies.group.children.find(({ name }) => name === 'storm-bolts') as Bolt;
+    const program = glslProgram(
+      [
+        'attribute vec3 position;',
+        'uniform mat4 viewMatrix;',
+        'uniform mat4 projectionMatrix;',
+        bolts.material.vertexShader,
+      ].join('\n')
+    );
+    const camera = looking(ABOVE);
+    /** How far from a bolt's middle to the side of its heart, drawn so large at the most, in the canvas's pixels. */
+    const heartPx = (awayM: number, heightPx: number, most: number): number => {
+      const { call, out } = program({
+        ...boundAll(bolts.material.uniforms),
+        uBoltLight: [[1, most]],
+        uPxPerM: 0.5 * heightPx * camera.projectionMatrix.elements[5]!,
+        viewMatrix: new Matrix4().elements,
+        projectionMatrix: camera.projectionMatrix.elements,
+        position: [0, 0, -awayM],
+        aPrev: [-4, 0, -awayM],
+        aNext: [4, 0, -awayM],
+        aLine: [1, STRIKE.WIDE_M, 1],
+        aSlot: 0,
+      });
+      call.main!();
+      const [, y, , w] = out().gl_Position as number[];
+      return (Math.abs(y! / w!) * heightPx) / 2 / (out().vGlow as number);
+    };
+    const thin = STRIKE.THIN_PX;
+    const perM = 0.5 * 760 * camera.projectionMatrix.elements[5]!;
+    for (const most of [HOME_PX_PER_M, STRIKE.PX_PER_M]) {
+      const wide = STRIKE.WIDE_M * most;
+      for (const heightPx of [760, 1440, 2160]) {
+        const px = [30, 120, 250, 900, 2600, 9000].map((awayM) => heartPx(awayM, heightPx, most));
+        for (const one of px) assert.ok(one > thin - 1e-6 && one < wide + 1e-6, `${px}`);
+        assert.ok(Math.abs(px[0]! - wide) < 1e-6 && Math.abs(px[5]! - thin) < 1e-6, `${px}`);
+      }
+      // From home it is as wide as it is.
+      assert.ok(Math.abs(heartPx(910, 760, most) - (STRIKE.WIDE_M * perM) / 910) < 1e-6);
+    }
   });
 });
 

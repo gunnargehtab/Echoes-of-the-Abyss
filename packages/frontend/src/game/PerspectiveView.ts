@@ -7367,6 +7367,7 @@ export class PerspectiveView {
     const seen = {
       camera: this.camera,
       heightPx: renderer.getContext().drawingBufferHeight,
+      perPx: renderer.getPixelRatio(),
       reachM:
         this.scene.fog instanceof FogExp2 && this.scene.fog.density > 0
           ? 1 / this.scene.fog.density

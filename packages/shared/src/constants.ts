@@ -1373,8 +1373,13 @@ export const HIGH_GRAPHICS = {
    * are in the renderer's linear units, in the `crystal-seam` token's hue at full.
    * Plan lengths are metres, and what `_UP` or `CLIMBS` names is drawn metres.
    *
-   * `MAX` is how many are drawn at once: as many as any map stands. `FIRST` is how
-   * much of a storm there is as it starts to gather, of the whole at 1.
+   * `MAX` is how many are drawn at once: as many as any map stands.
+   *
+   * `HOME_PX_PER_M` is how large a storm is from home, pixels of the page to a metre. What does
+   * not ask the limit on white flashes (docs/ui-ux.md section 11) is drawn no larger than that
+   * from nearer, or it would be a wide flash there that nothing counts: a snap's light covers no
+   * more of the page, no bolt but one that may flash is wider, and a ring of sound has no longer
+   * a wave.
    *
    * `CHARGE`: the veins it lays on its floor run out from each crystal stand, from
    * the first of `RUNS_M` to the second by `EARLY_S` before it sets in, and draw
@@ -1384,17 +1389,24 @@ export const HIGH_GRAPHICS = {
    * until it sets in. The band at its edge, `BAND` in shares of its radius, closes
    * in the seconds of `CLOSES_S` round its setting in, from `OPEN` of itself, and
    * goes in `GOES_S` of its dying. None lies on what stands the second of `UP_M`
-   * over its floor. Each stand keeps a pool: `POOL` of light to 1/e at `POOL_M`, and
-   * it beats by `BEATS` at between the two of `BEATS_RAD_S`.
+   * over its floor. Each stand keeps a pool: `POOL` of light to 1/e at `POOL_M`,
+   * whole once the charge has run `POOL_BY_M`, and it beats by `BEATS` at between the
+   * two of `BEATS_RAD_S`.
    *
    * `STRIKE`: one arc in `GREAT_EVERY` is a great strike, which flashes white where the
-   * limit that own blasts ask leaves it one (docs/ui-ux.md section 11): at 4, two in a second
-   * at the most. `LASTS_S` is how long a snap, a great strike and one that floods each last,
-   * the least of it and the spread. `LIGHT` and `REACH_M` are what a snap and a great strike
-   * throw on what is round them, `WATER` what of it the water shows, and `FLOODS` how many of
-   * the great ones, while it stands, light the field to 1/e at `FLOOD_M`. A bolt is `WIDE_M`
-   * at its heart, a great one climbs up to `CLIMBS`, and it wakes the veins it lands on by
-   * `WAKES`.
+   * limit leaves it one of a second's. `ANSWERS` snaps off other stands answer it. An arc comes up to `LATE` of a turn after its own, so no two keep a
+   * beat; with one great in 4, that is two of those in a second at the most. `LASTS_S` is how
+   * long a snap, a great strike and one that floods each last, the least of it and the spread.
+   * `LIGHT` and `REACH_M` are what a snap and a great strike throw on what is round them, and
+   * `WATER` what of it the water shows. `FLOODS` is how many of the great ones, while it stands,
+   * light the field to 1/e at `FLOOD_M`. A bolt is `WIDE_M` at its heart to either side of its
+   * line, never under `THIN_PX` of the canvas, and one that may flash is never drawn larger than
+   * at `PX_PER_M` of the page. A great one climbs up to `CLIMBS`, and it wakes the veins it
+   * lands on by `WAKES`.
+   *
+   * `SPARK`: every stand crackles besides. On each of `BEATS_HZ` beats it throws a spark at
+   * the first of `CHANCE` with no storm in it and at the second with the whole, `LIGHT` as
+   * bright as a snap, which lights nothing but itself.
    *
    * `RING`: a ring of sound leaves each great strike and runs between the two of
    * `RUNS_M` in `RUNS_S`, a wave `WAVE_M` long. It bends the floor by `BEND_M` and
@@ -1419,7 +1431,7 @@ export const HIGH_GRAPHICS = {
    */
   STORM: {
     MAX: 4,
-    FIRST: 0.08,
+    HOME_PX_PER_M: 0.9,
     CHARGE: {
       LIGHT: 1,
       RUNS_M: [60, 1160],
@@ -1434,11 +1446,14 @@ export const HIGH_GRAPHICS = {
       UP_M: [6, 22],
       POOL: 0.5,
       POOL_M: 60,
+      POOL_BY_M: 300,
       BEATS: 0.4,
       BEATS_RAD_S: [5, 11],
     },
     STRIKE: {
       GREAT_EVERY: 4,
+      ANSWERS: 2,
+      LATE: 0.8,
       LASTS_S: [
         [0.1, 0.16],
         [0.45, 0.3],
@@ -1450,9 +1465,12 @@ export const HIGH_GRAPHICS = {
       FLOODS: 0.45,
       FLOOD_M: 460,
       WIDE_M: 2.4,
+      THIN_PX: 1.5,
+      PX_PER_M: 2,
       CLIMBS: 210,
       WAKES: 2.5,
     },
+    SPARK: { BEATS_HZ: 12, CHANCE: [0.2, 0.7], LIGHT: 0.3 },
     RING: {
       RUNS_S: 1.5,
       RUNS_M: [30, 460],

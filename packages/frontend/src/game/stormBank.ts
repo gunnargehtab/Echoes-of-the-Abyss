@@ -211,7 +211,7 @@ export class StormBank {
     this.uniforms.uStormTall.value[slot]!.set(lowY, highY, 0, 0);
   }
 
-  /** Bytes its target holds (gate 6): none until a storm has been drawn. */
+  /** Bytes its target holds (gate 6): none until its programs are asked for, or a storm is drawn. */
   get bytes(): number {
     return this.target === null ? 0 : this.target.width * this.target.height * 8;
   }

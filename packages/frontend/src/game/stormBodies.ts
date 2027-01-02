@@ -42,7 +42,7 @@ import {
 } from './stormLight.ts';
 import type { Spot, StormArc } from './stormTime.ts';
 
-const { MAX, SHARDS, STRIKE } = HIGH_GRAPHICS.STORM;
+const { HOME_PX_PER_M, MAX, SHARDS, STRIKE } = HIGH_GRAPHICS.STORM;
 
 /** `WORLD_LAYER` (highFrame.ts), which reads this file's storms: a cycle if it were asked for. */
 const WORLD = 1;
@@ -61,7 +61,7 @@ const SMALL_LIMBS = 2;
  * Arcs that may be laid at once. Three storms of a map are awake together at the most, and each
  * has three great strikes alive or fewer, seven snaps and a spark a stand.
  */
-const GREATS = 10;
+export const GREATS = 10;
 const SMALLS = 48;
 export const BOLT_SLOTS = GREATS + SMALLS;
 const GREAT_POINTS = TRUNK + GREAT_LIMBS * LIMB;
@@ -146,14 +146,16 @@ const BOLT_VERTEX = [
   // x which side of the line, -1 or 1; y how wide its heart is, metres; z its share of the light.
   'attribute vec3 aLine;',
   'attribute float aSlot;',
-  `uniform float uBoltLight[ ${BOLT_SLOTS} ];`,
+  // x its light; y the largest it is drawn, pixels of the canvas to a metre of it.
+  `uniform vec2 uBoltLight[ ${BOLT_SLOTS} ];`,
   'uniform float uPxPerM;',
   'uniform float uReachM;',
   'varying float vSide;',
   'varying float vLight;',
   'varying float vGlow;',
   'void main() {',
-  '  float lit = aLine.z * uBoltLight[ int( aSlot + 0.5 ) ];',
+  '  vec2 bolt = uBoltLight[ int( aSlot + 0.5 ) ];',
+  '  float lit = aLine.z * bolt.x;',
   '  vSide = aLine.x;',
   '  vLight = 0.0;',
   '  vGlow = 1.0;',
@@ -163,15 +165,15 @@ const BOLT_VERTEX = [
   '  vec4 after = viewMatrix * vec4( aNext, 1.0 );',
   '  vec2 along = after.xy / max( 1.0, - after.z ) - before.xy / max( 1.0, - before.z );',
   '  vec2 across = length( along ) > 1e-7 ? normalize( vec2( - along.y, along.x ) ) : vec2( 1.0, 0.0 );',
-  // Never under a pixel and a half at its heart. From far off it is a line that is fainter and
-  // not one that is fatter: its glow draws in.
+  // A line and no more, from near too: a band of it is a wide flash (docs/ui-ux.md §11). From
+  // far off it is a line that is fainter and not one that is fatter: its glow draws in.
   '  float far = max( 1.0, - here.z );',
-  '  float px = aLine.y * uPxPerM / far;',
-  '  float near = min( 1.0, px / 1.5 );',
+  '  float px = aLine.y * min( uPxPerM / far, bolt.y );',
+  `  float near = min( 1.0, px / ${glsl(STRIKE.THIN_PX)} );`,
   '  float swim = uReachM > 0.0 ? exp( - ( far * far ) / ( uReachM * uReachM ) ) : 1.0;',
   '  vGlow = 1.0 + 2.5 * near * near;',
   '  vLight = lit * near * sqrt( near ) * swim;',
-  '  vec2 aside = across * ( aLine.x * max( px, 1.5 ) * far / uPxPerM * vGlow );',
+  `  vec2 aside = across * ( aLine.x * max( px, ${glsl(STRIKE.THIN_PX)} ) * far / uPxPerM * vGlow );`,
   '  gl_Position = projectionMatrix * ( here + vec4( aside.x, aside.y, 0.0, 0.0 ) );',
   '}',
 ].join('\n');
@@ -195,9 +197,17 @@ const slotAt = (slot: number): { first: number; limbs: number } =>
     ? { first: slot * GREAT_POINTS, limbs: GREAT_LIMBS }
     : { first: GREATS * GREAT_POINTS + (slot - GREATS) * SMALL_POINTS, limbs: SMALL_LIMBS };
 
+/** An arc alive in the frame: its light now, 0–1, and whether it is one that may flash white. */
+export interface LitArc {
+  arc: StormArc;
+  light: number;
+  white: boolean;
+}
+
 class Bolts {
   readonly mesh: Mesh<BufferGeometry, ShaderMaterial>;
-  private readonly light = new Float32Array(BOLT_SLOTS);
+  /** Two for each slot, as its program reads them (`uBoltLight`). */
+  private readonly light = new Float32Array(BOLT_SLOTS * 2);
   /** The arc each slot holds. */
   private readonly held = new Array<number | null>(BOLT_SLOTS).fill(null);
   private readonly position = new BufferAttribute(new Float32Array(POINTS * 6), 3);
@@ -254,17 +264,17 @@ class Bolts {
 
   /** Bolts lit this frame. */
   get lit(): number {
-    return this.light.reduce((sum, light) => sum + (light > 0 ? 1 : 0), 0);
+    return this.light.reduce((sum, light, i) => sum + (i % 2 === 0 && light > 0 ? 1 : 0), 0);
   }
 
   /** Light each of these by its own share, laying any that has just struck, and no other. */
-  show(arcs: readonly { arc: StormArc; light: number }[]): void {
+  show(arcs: readonly LitArc[], perPx: number): void {
     this.light.fill(0);
     const wanted = new Set(arcs.map(({ arc }) => arc.key));
     for (let slot = 0; slot < BOLT_SLOTS; slot++) {
       if (this.held[slot] !== null && !wanted.has(this.held[slot]!)) this.held[slot] = null;
     }
-    for (const { arc, light } of arcs) {
+    for (const { arc, light, white } of arcs) {
       let slot = this.held.indexOf(arc.key);
       if (slot < 0) {
         const great = arc.kind === 'great';
@@ -273,7 +283,8 @@ class Bolts {
         this.held[slot] = arc.key;
         this.lay(slot, ribbonsOf(arc));
       }
-      this.light[slot] = light;
+      this.light[slot * 2] = light;
+      this.light[slot * 2 + 1] = (white ? STRIKE.PX_PER_M : HOME_PX_PER_M) * perPx;
     }
     this.mesh.visible = arcs.length > 0;
   }
@@ -489,19 +500,21 @@ export class StormBodies {
 
   /**
    * Per frame, before the draw: the arcs alive in the frame, each at its own light, and how
-   * many storms have debris in it.
+   * many storms have debris in it. `pxPerM` is in the canvas's pixels, `perPx` of them to one
+   * of the page's.
    */
   show(
-    arcs: readonly { arc: StormArc; light: number }[],
+    arcs: readonly LitArc[],
     storms: number,
     eye: Vector3,
     reachM: number,
-    pxPerM: number
+    pxPerM: number,
+    perPx: number
   ): void {
     this.uniforms.uEye.value.copy(eye);
     this.uniforms.uReachM.value = reachM;
     this.uniforms.uPxPerM.value = pxPerM;
-    this.bolts.show(arcs);
+    this.bolts.show(arcs, perPx);
     this.debris.geometry.instanceCount = storms * SHARDS.EACH;
     this.debris.visible = storms > 0;
   }

@@ -23,23 +23,23 @@ import { HIGH_GRAPHICS, type HazardState } from '@echoes/shared';
 import { WhiteFlashes } from './blastTime.ts';
 import { WORLD_LIGHT } from './palette.ts';
 import { BANK_TOP, StormBank } from './stormBank.ts';
-import { StormBodies } from './stormBodies.ts';
+import { type LitArc, StormBodies } from './stormBodies.ts';
 import { STORM_LIGHTS, STORM_RINGS, STORM_STANDS, STORM_UNIFORMS } from './stormLight.ts';
 import { CRYSTAL_TALL_M } from './stormShake.ts';
 import {
   arcPower,
+  beatAt,
   chargeAt,
   ringAt,
+  type Spot,
   STORM_OVER_S,
   StormArcs,
   stormClock,
   stormLevel,
-  type Spot,
-  type StormArc,
   type StormPlace,
 } from './stormTime.ts';
 
-const { BANK, CHARGE, MAX, SHAKE_M, STILL_S, STRIKE } = HIGH_GRAPHICS.STORM;
+const { BANK, CHARGE, HOME_PX_PER_M, MAX, SHAKE_M, STILL_S, STRIKE } = HIGH_GRAPHICS.STORM;
 
 /** The snapshots tell a storm's clock five times a second, and the page keeps it between them. */
 const CLOCK = {
@@ -52,11 +52,30 @@ const CLOCK = {
 /** What of a storm stands past its edge or over its floor: its highest bolt, world units. */
 const PAST_M = 220;
 
+/** How far out of its reach a strike lights a quarter as bright as at its line (`echoesArcFall`). */
+const LIT = 0.294;
+
+/**
+ * How far a small bolt so long lights, metres, where the page has so many pixels to a metre: no
+ * more of the page than it lights from home, since from near two of them would be a wide flash,
+ * and it asks no limit (docs/ui-ux.md §11).
+ */
+function smallReachM(longM: number, pxPerM: number): number {
+  const [whole] = STRIKE.REACH_M;
+  const shrinks = (HOME_PX_PER_M / pxPerM) ** 2;
+  if (shrinks >= 1) return whole;
+  // What is lit round a line, its sides and its two round ends, solved for how far out that is.
+  const lit = LIT * whole;
+  const area = shrinks * (2 * lit * longM + Math.PI * lit * lit);
+  return (Math.sqrt(longM * longM + Math.PI * area) - longM) / (Math.PI * LIT);
+}
+
 /** The frame the storms are about to be seen in. */
 export interface StormView {
   camera: PerspectiveCamera;
-  /** The canvas's height in its own pixels, for the width of a bolt. */
+  /** The canvas's height in its own pixels, and how many of them go to one of the page's. */
   heightPx: number;
+  perPx: number;
   /** How far the water reaches this frame, world units; 0 where it hides nothing. */
   reachM: number;
 }
@@ -216,18 +235,20 @@ export class Storms {
     const u = STORM_UNIFORMS;
     this.drawn = u.uStorms.value = storms.length;
     u.uStormViewProj.value.copy(VIEW_PROJ);
+    const pxPerM = 0.5 * view.heightPx * camera.projectionMatrix.elements[5]!;
+    u.uStormPagePx.value = pxPerM / view.perPx;
     // The active palette's own token, at full.
     const ink = u.uStormInk.value.setHex(WORLD_LIGHT.crystal);
     ink.multiplyScalar(1 / Math.max(ink.r, ink.g, ink.b));
     u.uStormShake.value = this.still ? 0 : SHAKE_M;
 
-    const alive: { arc: StormArc; light: number; level: number; white: boolean }[] = [];
+    const alive: (LitArc & { level: number })[] = [];
     let [stands, rings] = [0, 0];
     storms.forEach(({ kept, t }, i) => {
       const { place, arcs } = kept;
       const level = stormLevel(t);
-      const { runM, whole, band } = chargeAt(t);
-      // Reduced motion holds it at one moment of its own, and it only comes up and goes.
+      const { runM, whole, pool, band } = chargeAt(t);
+      // Reduced motion holds it at one moment of its own, and all of it comes up and goes as one.
       u.uStormAt.value[i]!.set(place.x, place.z, place.radiusM, level);
       u.uStormNow.value[i]!.set(this.still ? STILL_S : t, place.floorY, whole, band);
       const first = stands;
@@ -235,13 +256,13 @@ export class Storms {
       // never the frame's, where the nearer of two comes first.
       for (const [k, at] of (place.stands.length > 0 ? place.stands : [place]).entries()) {
         if (stands >= STORM_STANDS) break;
-        const turn = (k * 0.618 + (place.id - 1) * 0.37) % 1;
-        u.uStormStand.value[stands++]!.set(at.x, at.z, turn, 0);
+        const beat = beatAt(this.still ? STILL_S : t, (k * 0.618 + (place.id - 1) * 0.37) % 1);
+        u.uStormStand.value[stands++]!.set(at.x, at.z, beat * (this.still ? whole : pool), 0);
       }
       const tall = this.still ? 1 : 0.15 + 0.85 * level;
       u.uStormHas.value[i]!.set(first, stands, this.still ? CHARGE.RUNS_M[1] : runM, tall);
       this.bank.setTall(i, kept.low - 2, kept.high + BANK.HIGH_UP * BANK_TOP * tall);
-      u.uStormFlood.value[i]!.set(place.x, place.z, 0, 0);
+      const flood = u.uStormFlood.value[i]!.set(place.x, place.z, 0, 0);
       if (this.still) return;
       const now = arcs.at(place, t);
       for (const arc of now.alive) {
@@ -249,7 +270,6 @@ export class Storms {
         if (light <= 0) continue;
         const white = arc.kind === 'great' && this.mayFlash(arc.key, nowMs);
         alive.push({ arc, light, level, white });
-        const flood = u.uStormFlood.value[i]!;
         if (white && arc.floods && light > flood.z) flood.set(arc.from.x, arc.from.z, light, 0);
       }
       for (const arc of now.ringing) {
@@ -263,21 +283,25 @@ export class Storms {
       if (!alive.some(({ arc }) => arc.key === key)) this.whites.delete(key);
     }
     // What lights the frame, the white ones first: the bank takes those alone. A great strike
-    // that may not flash lights what a snap does, and a spark lights nothing but itself.
+    // that may not flash lights nothing but itself, as a spark does: it is as long as the frame.
     const lights = [
       ...alive.filter(({ white }) => white),
-      ...alive.filter(({ arc, white }) => !white && arc.kind !== 'spark'),
+      ...alive.filter(({ arc }) => arc.kind === 'snap'),
     ].slice(0, STORM_LIGHTS);
     u.uStormArcs.value = lights.length;
     u.uStormGreats.value = lights.filter(({ white }) => white).length;
+    const away = ({ x, y, z }: Spot): number => Math.hypot(x - eye.x, y - eye.y, z - eye.z);
     lights.forEach(({ arc, light, level, white }, i) => {
       const power = light * (white ? STRIKE.LIGHT[1] * (0.3 + 0.7 * level) : STRIKE.LIGHT[0]);
       const to = arc.mid ?? arc.to;
+      const onPage = u.uStormPagePx.value / Math.min(away(arc.from), away(to));
+      const longM = Math.hypot(to.x - arc.from.x, to.y - arc.from.y, to.z - arc.from.z);
+      const reachM = white ? STRIKE.REACH_M[1] : smallReachM(longM, onPage);
       u.uStormArcA.value[i]!.set(arc.from.x, arc.from.y, arc.from.z, power);
-      u.uStormArcB.value[i]!.set(to.x, to.y, to.z, STRIKE.REACH_M[white ? 1 : 0]);
+      u.uStormArcB.value[i]!.set(to.x, to.y, to.z, reachM);
     });
-    const pxPerM = 0.5 * view.heightPx * camera.projectionMatrix.elements[5]!;
-    this.bodies.show(alive, this.still ? 0 : storms.length, eye, view.reachM, pxPerM);
+    const hung = this.still ? 0 : storms.length;
+    this.bodies.show(alive, hung, eye, view.reachM, pxPerM, view.perPx);
   }
 
   /** Whether this great strike may be white, from the first frame that shows it to its last. */

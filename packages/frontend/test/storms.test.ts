@@ -71,14 +71,14 @@ const STANDS: StormStand[] = [
   { xM: 1800, yM: 2300, scale: 0.8 },
   { xM: 2300, yM: 2000, scale: 1.2 },
 ];
-const over = (x: number, z: number, height = 2600): PerspectiveCamera => {
+const over = (x: number, z: number, height = 2600, back = 900): PerspectiveCamera => {
   const camera = new PerspectiveCamera(50, 16 / 9, 1, 60_000);
-  camera.position.set(x, height, z + 900);
+  camera.position.set(x, height, z + back);
   camera.lookAt(x, FLOOR_Y, z);
   camera.updateMatrixWorld();
   return camera;
 };
-const seen = (camera = over(1700, 1900)) => ({ camera, heightPx: 760, reachM: 3000 });
+const seen = (camera = over(1700, 1900)) => ({ camera, heightPx: 760, perPx: 1, reachM: 3000 });
 const keeper = (stands = STANDS): Storms => {
   const storms = new Storms();
   storms.stand(stands, () => FLOOR_Y, 8000, 8000);

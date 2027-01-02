@@ -36,6 +36,8 @@ export const CAMERAS = {
   far: [760, 860, 2300, 55, 0, null],
   // Beside the harvester.
   close: [800, 960, 380, 34, 25, 1160],
+  // As near as the wheel goes, over storm 3, where the crystals of the map stand thickest.
+  near: [275, 5775, 250, 55, 0, null],
   // Storm 3 near, and storm 1 behind it up the map's west edge.
   two: [600, 5700, 1300, 13, 0, 1150],
 };

@@ -3,9 +3,9 @@
   {"name": "home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
  ],
  "live": [
-  {"name": "live-1, the room's clock at 16.73 s and the page's at 16.56", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 21.96}, {"id": 2, "clockS": 27.11}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "live-2, the room's clock at 26.93 s and the page's at 26.76", "storms": {"drawn": 1, "bolts": 9, "awake": [{"id": 1, "clockS": 32.16}, {"id": 2, "clockS": 37.31}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "live-3, the room's clock at 36.93 s and the page's at 36.76", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 42.34}, {"id": 2, "clockS": 47.49}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+  {"name": "live-1, the room's clock at 15.93 s and the page's at 15.76", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 21.36}, {"id": 2, "clockS": 26.51}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "live-2, the room's clock at 26.13 s and the page's at 25.96", "storms": {"drawn": 1, "bolts": 9, "awake": [{"id": 1, "clockS": 31.56}, {"id": 2, "clockS": 36.71}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "live-3, the room's clock at 36.33 s and the page's at 36.34", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 41.56}, {"id": 2, "clockS": 46.69}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
  ],
  "marks": [
   {"name": "marks, home, asleep", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 115, "triangles": 476947, "programs": 44, "targetBytes": 63870720, "plumeMotes": 0},
@@ -13,11 +13,31 @@
   {"name": "marks, home, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
   {"name": "marks, home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
   {"name": "marks, home, 27 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 1, "clockS": 27}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "marks, low, asleep", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 115, "triangles": 476935, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "marks, low, 8 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 8}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "marks, low, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "marks, low, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "marks, low, 27 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 1, "clockS": 27}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+  {"name": "marks, low, asleep", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 115, "triangles": 476937, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 8 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 8}]}, "drawCalls": 118, "triangles": 498747, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498747, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498747, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 27 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 1, "clockS": 27}]}, "drawCalls": 118, "triangles": 498747, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "near": [
+  {"name": "worst from 250 m, storm 2 at 37.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 37.11}]}, "drawCalls": 89, "triangles": 444546, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 1 at 17.840 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 1, "clockS": 17.85}]}, "drawCalls": 97, "triangles": 489554, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 2 at 44.760 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 44.77}]}, "drawCalls": 92, "triangles": 449922, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 4 at 19.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 4, "clockS": 19.11}]}, "drawCalls": 91, "triangles": 451854, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 4 at 16.440 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 4, "clockS": 16.46}]}, "drawCalls": 91, "triangles": 449838, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 4 at 13.140 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 4, "clockS": 13.15}]}, "drawCalls": 91, "triangles": 441774, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 2 at 37.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 37.11}]}, "drawCalls": 92, "triangles": 457314, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 2 at 33.080 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 2, "clockS": 33.09}]}, "drawCalls": 89, "triangles": 444546, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 4 at 27.880 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 4, "clockS": 27.89}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 3 at 33.120 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 3, "clockS": 33.13}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 2 at 21.200 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 21.22}]}, "drawCalls": 92, "triangles": 463362, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 3 at 32.460 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 3, "clockS": 32.47}]}, "drawCalls": 91, "triangles": 441102, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 37.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 37.12}]}, "drawCalls": 92, "triangles": 462690, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 33.080 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 2, "clockS": 33.1}]}, "drawCalls": 92, "triangles": 459330, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 22.440 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 22.45}]}, "drawCalls": 92, "triangles": 463362, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 39.840 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 2, "clockS": 39.86}]}, "drawCalls": 92, "triangles": 455970, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 23.780 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 2, "clockS": 23.79}]}, "drawCalls": 92, "triangles": 459330, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 3 at 37.200 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 3, "clockS": 37.22}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
  ],
  "protanopia": [
   {"name": "home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
@@ -37,8 +57,8 @@
   {"name": "home, 46 s", "storms": {"drawn": 1, "bolts": 5, "awake": [{"id": 1, "clockS": 46}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
   {"name": "home, 48 s", "storms": {"drawn": 1, "bolts": 2, "awake": [{"id": 1, "clockS": 48}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
   {"name": "home, 51 s", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 115, "triangles": 476947, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "low, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
-  {"name": "low, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "low, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498749, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "low, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498747, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
   {"name": "far, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 117, "triangles": 493969, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
   {"name": "close, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
   {"name": "close, 20 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 20}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
@@ -46,5 +66,25 @@
  ],
  "tritanopia": [
   {"name": "home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "wide": [
+  {"name": "worst from 250 m, storm 1 at 28.420 s", "storms": {"drawn": 1, "bolts": 13, "awake": [{"id": 1, "clockS": 28.43}]}, "drawCalls": 92, "triangles": 482178, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 4 at 42.540 s", "storms": {"drawn": 1, "bolts": 6, "awake": [{"id": 4, "clockS": 42.55}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 1 at 8.900 s", "storms": {"drawn": 1, "bolts": 9, "awake": [{"id": 1, "clockS": 8.91}]}, "drawCalls": 99, "triangles": 490034, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 1 at 26.480 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 26.49}]}, "drawCalls": 95, "triangles": 488890, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 2 at 44.760 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 44.77}]}, "drawCalls": 92, "triangles": 449250, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 250 m, storm 2 at 37.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 37.11}]}, "drawCalls": 89, "triangles": 444546, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 2 at 37.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 37.11}]}, "drawCalls": 92, "triangles": 454626, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 1 at 17.840 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 1, "clockS": 17.84}]}, "drawCalls": 107, "triangles": 490103, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 4 at 19.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 4, "clockS": 19.11}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 2 at 44.760 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 44.77}]}, "drawCalls": 92, "triangles": 459330, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 4 at 16.440 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 4, "clockS": 16.45}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 560 m, storm 2 at 37.860 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 37.87}]}, "drawCalls": 92, "triangles": 463362, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 37.100 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 37.11}]}, "drawCalls": 92, "triangles": 462690, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 33.080 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 2, "clockS": 33.09}]}, "drawCalls": 92, "triangles": 452610, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 3 at 33.120 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 3, "clockS": 33.13}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 2 at 21.200 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 2, "clockS": 21.21}]}, "drawCalls": 92, "triangles": 463362, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 3 at 32.460 s", "storms": {"drawn": 1, "bolts": 12, "awake": [{"id": 3, "clockS": 32.47}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0},
+  {"name": "worst from 900 m, storm 4 at 24.500 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 4, "clockS": 24.51}]}, "drawCalls": 88, "triangles": 439758, "programs": 49, "targetBytes": 249408000, "plumeMotes": 0}
  ]
 }

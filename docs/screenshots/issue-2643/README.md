@@ -28,7 +28,7 @@ are put away in these, as they were in the films.
 
 ![From low down at 12.5 s, a bolt arching between two stands behind the harvester, and from far out at 14 s, the whole storm inside its rim with a great strike by the north edge. Pick and build have the same bolts](low-far.jpg)
 
-The bolts, where they strike and when, the rings and the bank are the pick's. Five things differ:
+The bolts, where they strike and when, the rings and the bank are the pick's. Seven things differ:
 
 - **The veins lie elsewhere.** They are read off a table now. The mock-up's came off a hash that two graphics cards work
   out differently, and the floor would not have been one floor for two players.
@@ -38,10 +38,16 @@ The bolts, where they strike and when, the rings and the bank are the pick's. Fi
 - **The first bolt is a small one.** The mock-up opened on a great strike in its first tenth of a second, before the film
   began.
 - **A strike is one flash.** The mock-up's shivered as it faded.
+- **From near, it is drawn finer.** The mock-up's small bolts, their light and its rings of sound grew on the page as the
+  eye came nearer. Built that way, a storm flashed most of it four times in a second from 250 m. Now they are no larger
+  there than from home ("White flashes", below).
+- **One crystal's light runs into the next one's.** In the mock-up a straight line parted the two.
 
 ![The storm's life from home in eight moments: a ring of sound and the first veins at 6 s, bolts at 8, the whole field lit at 14, standing at 27, the bank still thick at 44 and in wisps at 46, a last faint vein at 48, and bare floor at 51](life.jpg)
 
 ![Close, 380 m from the harvester, at 14 and 20 s: veins run past a crystal stand, which shakes, and splinters hang round it. No splinter covers a ship](close.jpg)
+
+![Storm 3 from 250 m, as near as the wheel goes, at 12.2 and 14.7 s: small bolts as thin bright lines off the crystals, a ring of sound as one clean line, and a great strike flooding the top of the frame](near.jpg)
 
 [clip.mp4](clip.mp4) is the storm from 9 to 17 s with the camera turning about it. It is stills at fifteen a second, not
 a recording, so it says nothing about the frame rate.
@@ -50,8 +56,8 @@ a recording, so it says nothing about the frame rate.
 
 ![Two whole frames of a storm on the room's own clock, over the ships staged as before: the HUD's glass takes the storm's light through it, and every ring, glyph and lamp reads over it](live.jpg)
 
-Read at one instant, the room's clock and the page's stood at 16.73 and 16.56 s, at 26.93 and 26.76, and at 36.93 and
-36.76. The page's trails by less than the 0.2 s between two of the room's updates.
+Read at one instant, the room's clock and the page's stood at 15.93 and 15.76 s, at 26.13 and 25.96, and at 36.33 and
+36.34. The page's keeps within the 0.2 s between two of the room's updates.
 
 ## Two in one frame
 
@@ -61,23 +67,40 @@ Read at one instant, the room's clock and the page's stood at 16.73 and 16.56 s,
 
 ![Reduced motion at 4, 20, 27.3 and 46 s: one still picture of charge and bank, which comes up and goes. No bolt, no ring, no debris](reduced.jpg)
 
-From 20 to 27.3 s no pixel of the water changes at all. What moves in those frames is the HUD's own clock.
+From 20 to 27.3 s nothing of the storm changes, to the pixel. What does in those frames is the HUD's clock, the
+harvester's work light as it digs, and, by two parts in 255, a vent at the right edge.
 
 ![The standard palette and the three for colour vision at 14 s. The rim and the ships' rings take each palette's own inks. The storm takes its crystal light, which is much the same violet in all four](palettes.jpg)
 
 ## White flashes
 
-A storm strikes white twice in a second at the most, by its schedule, and its strikes and own blasts ask one ledger that
-lets three through. `packages/frontend/test/stormTime.test.ts` and `storms.test.ts` hold both, for sixty storms, and for
-three storms in one frame with a mine going off every 0.3 s.
+[ui-ux.md](../../ui-ux.md) §11 allows three in any second. [flashes.py](flashes.py) counts them on film as WCAG 2.3.1 does:
+a flash is a tenth more relative luminance over a quarter of ten degrees of sight, 341 × 256 px of the page. Its control
+reads a flicker of five a second as five, fading or not, one of two a second as two, and one too small to count as none.
+Eight seconds of a standing storm, fifteen frames to each:
 
-On film a strike lights a good part of the picture, so [flashes.py](flashes.py) counts as WCAG 2.3.1 does: pairs of changes
-of a tenth in relative luminance over a quarter of ten degrees of sight. From home, 12 to 20 s, fifteen frames a second,
-it finds one at the most in any second. Its control reads a flicker of five a second as over three, one of two a second
-as two, and one too small to count as none.
+| Film | The most in any second |
+| --- | ---: |
+| From home | 1 |
+| Storm 3 from 250 m, where the map's crystals stand thickest | 2 |
+
+Those are the great strikes, each where its light floods a part of the picture. They come twice in a second at the most,
+by the storm's schedule, and ask one limit with every other storm in the frame and every own blast. `packages/frontend/test/stormTime.test.ts` and `storms.test.ts` hold
+both, for sixty storms, and for three storms in one frame with a mine going off every 0.3 s.
+
+**The rest of its lightning does not ask, so it may never be wide.** The `worst` take of [storm.mjs](storm.mjs) refuses
+every flash, goes through the whole life of the map's four storms for the moments when the most lightning lies close
+together, and films the six worst from each distance. This is the widest flash in any of them, as a share of ten degrees
+of sight. At 25% it would count:
+
+| Window | From 250 m | From 560 m | From home, 900 m |
+| --- | ---: | ---: | ---: |
+| 1280 × 760 | 19% | 21% | 19% |
+| 2560 × 1440 | 18% | 19% | 20% |
 
 ```sh
 python3 docs/screenshots/issue-2643/flashes.py 15 /tmp/takes/film/film-*.png
+python3 docs/screenshots/issue-2643/flashes.py --worst /tmp/takes/near/worst-*.png
 python3 docs/screenshots/issue-2643/flashes.py --control
 ```
 
@@ -89,10 +112,12 @@ the same where the storm behind it is over half white:
 
 | Mark | Camera | Asleep | Gathering, 8 s | Standing, 12.5, 14 and 27 s | Over half white |
 | --- | --- | ---: | ---: | ---: | ---: |
-| An own ring | Home | 109 | 110 | 109 to 112 | none there |
-| An own ring | Low | 112 | 112 | 102 to 112 | 80 to 89 |
+| An own ring | Home | 107 | 108 | 107 to 110 | none of the storm's |
+| An own ring | Low | 112 | 112 | 103 to 114 | 79 to 89 |
 | The red rim | Home | 17 | 77 | 102 to 103 | none there |
 | The red rim | Low | 16 | 77 | 103 to 104 | 93 |
+
+From home 29 to 41 pixels of the harvester's ring lie over white with the storm asleep as well: that is its own work light.
 
 ```sh
 python3 docs/screenshots/issue-2643/marks.py /tmp/takes/marks

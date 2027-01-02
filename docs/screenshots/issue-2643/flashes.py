@@ -1,13 +1,18 @@
 """Count the wide flashes in a film, as WCAG 2.3.1 counts a general flash, for docs/ui-ux.md §11.
 
     python3 flashes.py <frames a second> <frame.png> <frame.png> ...
+    python3 flashes.py --worst <worst-*.png> ...
     python3 flashes.py --control
 
-A flash is a pair of opposing changes in relative luminance of 0.1 or more, the darker under 0.8.
-It counts where it covers a quarter of any block of 341 x 256, ten degrees of sight at a desk, and
-no block may hold more than three in any second. Prints the most that any block holds, and when.
-The control is a flicker of five a second and of two, and one too small to count.
+A pixel flashes as its relative luminance goes up by 0.1 or more from its lowest since it last
+did, out of under 0.8, and it cannot again until it has come as far down. A flash counts where
+that happens to a quarter of any block of 341 x 256, ten degrees of sight at a desk, within a
+fifteenth of a second. No block may hold more than three in any second. Prints the most that any
+holds and when, and the widest flash, as a share of a block. `--worst` reads storm.mjs's worst
+moments, each five frames that end on one, and prints how wide the widest is from each distance.
 """
+import itertools
+import os
 import sys
 
 import numpy as np
@@ -33,45 +38,55 @@ def shares(mask):
 
 
 def count(frames, fps):
-    low = None
-    worst = (0, 0.0)
+    """The most wide flashes in a second, when that was, and the widest."""
+    at_once = max(1, round(fps / 15))
+    most, when, widest = 0, 0.0, 0.0
     for i, now in enumerate(frames):
-        if low is None:
-            low, high, way = now.copy(), now.copy(), np.zeros(now.shape, np.int8)
-            shape = shares(now > 9).shape
-            last, times = np.zeros(shape, np.int8), np.full((4, *shape), -9.0)
+        if i == 0:
+            low, high, up = now.copy(), now.copy(), np.zeros(now.shape, bool)
+            rose = np.full(now.shape, -99)
+            told = np.full((8, *shares(up).shape), -99)
             continue
-        # A change is told once, when it has gone far enough from the last turn of that pixel.
         low, high = np.minimum(low, now), np.maximum(high, now)
-        up = (way <= 0) & (now - low >= 0.1) & (low < 0.8)
-        down = (way >= 0) & (high - now >= 0.1) & (now < 0.8)
-        way[up], high[up] = 1, now[up]
-        way[down], low[down] = -1, now[down]
-        for mask, turn in ((up, 1), (down, -1)):
-            wide = shares(mask) >= 0.25
-            pair = wide & (last == -turn)
-            if pair.any():
-                times[:, pair] = np.roll(times[:, pair], 1, 0)
-                times[0][pair] = i / fps
-                n = int((times[:, pair] > i / fps - 1).sum(0).max())
-                worst = max(worst, (n, i / fps), key=lambda w: w[0])
-                last[pair] = 0
-            last[wide & ~pair] = turn
-    return worst
+        rises = ~up & (now - low >= 0.1) & (low < 0.8)
+        falls = up & (high - now >= 0.1)
+        up[rises], high[rises], rose[rises] = True, now[rises], i
+        up[falls], low[falls] = False, now[falls]
+        share = shares(rose > i - at_once)
+        widest = max(widest, float(share.max()))
+        wide = (share >= 0.25) & (told[0] <= i - at_once)
+        told[:, wide] = np.roll(told[:, wide], 1, 0)
+        told[0][wide] = i
+        held = int((told > i - fps).sum(0).max())
+        if held > most:
+            most, when = held, i / fps
+    return most, when, widest
 
 
-def flicker(hz, area, n=60, fps=30):
+def flicker(hz, area, n=60, fps=30, fades=False):
     for i in range(n):
         frame = np.full((190, 320), 0.02)
-        if (i * hz / fps) % 1 < 0.5:
-            frame[:, : int(320 * area)] = 0.5
+        u = (i * hz / fps) % 1
+        light = 0.5 * (1 - u) ** 2 if fades else 0.5 * (u < 0.5)
+        # Fading, each column by its own share, so no wide part of it goes down at once.
+        across = np.linspace(1, 0.3, 320) if fades else 1
+        frame = np.maximum(frame, light * across * (np.arange(320) < 320 * area))
         yield frame
 
 
 if sys.argv[1] == '--control':
-    for hz, area in ((5, 1), (2, 1), (5, 0.05)):
-        print(f'{hz} a second over {area:.0%} of the width: {count(flicker(hz, area), 30)[0]}')
+    for hz, area, fades in ((5, 1, False), (5, 1, True), (2, 1, True), (5, 0.05, False)):
+        got = count(flicker(hz, area, fades=fades), 30)[0]
+        print(f'{hz} a second over {area:.0%} of the width{", fading" if fades else ""}: {got}')
+elif sys.argv[1] == '--worst':
+    of = lambda path: os.path.basename(path).rsplit('-', 1)[0]
+    found = {}
+    for name, frames in itertools.groupby(sorted(sys.argv[2:], key=lambda p: (of(p), p)), of):
+        found.setdefault(int(name.split('-')[1]), []).append(count(map(luminance, frames), 15)[2])
+    for away, widest in sorted(found.items()):
+        print(f'{away} m, {len(widest)} moments: the widest over {max(widest):.0%} of a block')
 else:
     fps, paths = float(sys.argv[1]), sorted(sys.argv[2:])
-    n, at = count((luminance(path) for path in paths), fps)
-    print(f'{len(paths)} frames, {len(paths) / fps:g} s: at most {n} in a second' + (f', at {at:.1f} s' if n else ''))
+    n, at, widest = count((luminance(path) for path in paths), fps)
+    found = f'at most {n} in a second' + (f', by {at:.1f} s' if n else '')
+    print(f'{len(paths)} frames, {len(paths) / fps:g} s: {found}; the widest over {widest:.0%} of a block')

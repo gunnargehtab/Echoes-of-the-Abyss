@@ -74,6 +74,9 @@ if have('takes'):
     sheet('life.jpg', [take('takes', 'home', s, f'{s} s, {what}', 540) for s, what in life], 3)
     sheet('close.jpg', [take('takes', 'close', s, None, 800, WHOLE) for s in (14, 20)], 2)
     sheet('two.jpg', [take('takes', 'two', 14, '14 s of both', 1200, WHOLE)], 1)
+if have('near'):
+    near = [(i, f'{12 + i / 15:.1f} s') for i in (3, 40)]
+    sheet('near.jpg', [cell(IN / f'near/near-{i:03d}.png', 'near', s, 800, WHOLE) for i, s in near], 2)
 if have('live'):
     live = [cell(IN / 'live' / f'live-{i}.png', 'home', f'live, {i}', 960, WHOLE) for i in (1, 2)]
     sheet('live.jpg', live, 2)

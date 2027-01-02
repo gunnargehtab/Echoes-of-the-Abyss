@@ -12,7 +12,7 @@ import { HAZARDS, HazardPhase, HIGH_GRAPHICS, type HazardState } from '@echoes/s
 import { STORM as SOUND } from '../audio/storm.ts';
 import { blastHash as hash } from './blastTime.ts';
 
-const { CHARGE, RING, STRIKE, ...STORM } = HIGH_GRAPHICS.STORM;
+const { CHARGE, RING, SPARK, STRIKE } = HIGH_GRAPHICS.STORM;
 const { WARNING_S, ACTIVE_S, DECAY_S } = HAZARDS.STORM;
 
 /** When a storm sets in, when it starts to die down and when it is over, seconds after it began to gather. */
@@ -42,7 +42,7 @@ export function stormClock({ phase, progress }: HazardState): number {
  */
 export function stormLevel(t: number): number {
   if (t <= 0 || t >= STORM_OVER_S) return 0;
-  if (t < STORM_STANDS_S) return STORM.FIRST + (1 - STORM.FIRST) * smooth(0, STORM_STANDS_S, t);
+  if (t < STORM_STANDS_S) return smooth(0, STORM_STANDS_S, t);
   return 1 - smooth(STORM_DIES_S, STORM_OVER_S, t);
 }
 
@@ -50,8 +50,9 @@ export function stormLevel(t: number): number {
 export interface Charge {
   /** How far it has run from each crystal stand, metres. */
   runM: number;
-  /** How much of it there is, 0–1. */
+  /** How much of it there is, 0–1, and of the pool each stand keeps. */
   whole: number;
+  pool: number;
   /** How far the band at the storm's edge has closed, 0–1. */
   band: number;
 }
@@ -62,11 +63,20 @@ export function chargeAt(t: number): Charge {
   const [from, by] = CHARGE.CLOSES_S;
   const closes = smooth(STORM_STANDS_S + from, STORM_STANDS_S + by, t);
   const goes = smooth(STORM_DIES_S, STORM_DIES_S + CHARGE.GOES_S, t);
+  const runM = between(CHARGE.RUNS_M, out * (1 - back));
+  const [least] = CHARGE.RUNS_M;
   return {
-    runM: between(CHARGE.RUNS_M, out * (1 - back)),
+    runM,
+    pool: clamp01((runM - least) / (CHARGE.POOL_BY_M - least)),
     whole: (CHARGE.HALF + (1 - CHARGE.HALF) * closes) * Math.sqrt(stormLevel(t)),
     band: (CHARGE.OPEN + (1 - CHARGE.OPEN) * closes) * (1 - goes),
   };
+}
+
+/** How bright a stand's pool beats at `t`, of its brightest at 1, by the stand's own turn, 0–1. */
+export function beatAt(t: number, turn: number): number {
+  const swing = Math.sin(t * between(CHARGE.BEATS_RAD_S, turn) + 40 * turn);
+  return 1 - CHARGE.BEATS + CHARGE.BEATS * swing;
 }
 
 // ------------------------------------------------------------- when it strikes
@@ -102,10 +112,6 @@ export function arcAt(n: number): number {
 
 /** How many arcs back one may still be seen, or its ring of sound: the most that strike in that long. */
 const BACK = Math.ceil(FAST_HZ * RING.RUNS_S) + 2;
-/** How far an arc may come after its turn, in turns, so that no two keep a beat. */
-const LATE = 0.8;
-/** Sparks a stand throws a second, on the beat of which each may throw one. */
-const SPARKS_HZ = 12;
 
 /** Where a storm stands, as the view finds it. */
 export interface StormPlace {
@@ -190,7 +196,7 @@ function beside(
 export function strikeOf(at: StormPlace, n: number): StormArc[] {
   const key = n + OWN_KEYS * (at.id - 1);
   const { stands } = at;
-  const struckS = arcAt(n + LATE * hash(key, 10));
+  const struckS = arcAt(n + STRIKE.LATE * hash(key, 10));
   // Not the first of all: a storm gathers, and does not open with its loudest.
   const kind: ArcKind = n > 0 && n % STRIKE.GREAT_EVERY === 0 ? 'great' : 'snap';
   const level = stormLevel(struckS);
@@ -240,8 +246,8 @@ export function strikeOf(at: StormPlace, n: number): StormArc[] {
     to = beside(at, from, key, 30, 220, 460);
   }
   const arcs: StormArc[] = [{ key, kind, struckS, lastsS, from, to, mid, wild, floods }];
-  // The stands beside a great strike answer it.
-  for (let k = 0; kind === 'great' && k < 2 && stands.length > 2; k++) {
+  // Other stands answer a great strike.
+  for (let k = 0; kind === 'great' && k < STRIKE.ANSWERS && stands.length > 2; k++) {
     const stand = other(hash(key, 40 + k));
     const ends = beside(at, stand, key, 44 + 2 * k, 20, 90);
     if (k === 0) ends.y += 15 + 40 * hash(key, 48);
@@ -262,18 +268,19 @@ export function strikeOf(at: StormPlace, n: number): StormArc[] {
 
 /** What each stand crackles with on one beat of its own: nothing, or a spark beside it. */
 export function sparksOf(at: StormPlace, beat: number): StormArc[] {
-  const level = stormLevel(beat / SPARKS_HZ);
+  const struckS = beat / SPARK.BEATS_HZ;
+  const chance = between(SPARK.CHANCE, stormLevel(struckS));
   const sparks: StormArc[] = [];
   at.stands.forEach((stand, k) => {
     const own = OWN_KEYS * 4 * (at.id - 1) + beat * 16 + k;
-    if (hash(own, 70) > 0.2 + 0.5 * level) return;
+    if (hash(own, 70) > chance) return;
     const to = beside(at, stand, own, 71, 12, 60);
     if (hash(own, 73) < 0.5) to.y += 10 + 34 * hash(own, 74);
     sparks.push({
       key: SPARK_KEYS + own,
       kind: 'spark',
-      struckS: beat / SPARKS_HZ,
-      lastsS: 1 / SPARKS_HZ,
+      struckS,
+      lastsS: 1 / SPARK.BEATS_HZ,
       from: stand,
       to,
       mid: null,
@@ -292,7 +299,7 @@ export function arcPower({ kind, lastsS }: Pick<StormArc, 'kind' | 'lastsS'>, ag
   const u = age / lastsS;
   if (u < 0 || u >= 1) return 0;
   const struck = Math.min(1, age / 0.012);
-  if (kind === 'spark') return 0.3 * (1 - u);
+  if (kind === 'spark') return SPARK.LIGHT * (1 - u);
   if (kind === 'snap') return struck * Math.pow(1 - u, 1.4);
   const shelves = u + Math.sin(u * 8 * Math.PI) / (8 * Math.PI);
   return struck * Math.pow(Math.max(0, 1 - shelves), 1.8);
@@ -338,7 +345,7 @@ export class StormArcs {
         if (arc.kind === 'great' && age < RING.RUNS_S) ringing.push(arc);
       }
     }
-    const beat = Math.floor(t * SPARKS_HZ);
+    const beat = Math.floor(t * SPARK.BEATS_HZ);
     if (beat !== this.beat) this.sparks = sparksOf(place, (this.beat = beat));
     alive.push(...this.sparks);
     return { alive, ringing };
