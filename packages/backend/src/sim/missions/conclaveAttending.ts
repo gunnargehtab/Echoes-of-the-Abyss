@@ -94,7 +94,13 @@ import {
   UnitKind,
 } from '@echoes/shared';
 
-import type { MissionDefinition, MissionEmitter, MissionObjective, MissionUnit } from './types.ts';
+import type {
+  MissionDefinition,
+  MissionEmitter,
+  MissionObjective,
+  MissionPredicate,
+  MissionUnit,
+} from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -221,26 +227,56 @@ type Reading = NonNullable<MissionObjective['states']>[number];
 /** §9 — Korrin closes the calling, and the last start from the seats that is still in time. */
 const CALLING_CLOSES = T(17);
 const TOO_LATE_TO_LEAVE = T(18);
+/** §8 — who of the sixteen is still at home, at least so many of them. */
+const atHome = (count: number): MissionPredicate => ({
+  kind: 'extract',
+  role: 'called',
+  region: 'north-terrace',
+  count,
+});
+/** §8 — and the four Submersibles at the axis already, where the muster's row lets them lie. */
+const FOUR_AT_THE_AXIS: MissionPredicate = {
+  kind: 'extract',
+  role: 'called',
+  region: 'the-axis',
+  count: 4,
+  hull: UnitKind.AbyssalSubmersible,
+};
+const SEND_THE_TWELVE = {
+  text: 'The calling closes at the cycle. What is assigned descends, and eight of sixteen is a column.',
+  gloss:
+    'Send the 12 Choristers to the axis now and leave them awake: they are 2 minutes on the way, and 8 hulls have to be inside it at T+20:00.',
+};
+const TOO_LATE = {
+  text: 'What is assigned has not descended.',
+  gloss: 'It is too late to leave the north terrace: any hull on its way to the axis goes on.',
+};
 const CALLING_BY_THE_HOUR: readonly Reading[] = [
   {
     when: { kind: 'extract', role: 'called', region: 'the-axis', count: 8 },
-    text: 'Eight of sixteen is a column, and eight are at the axis.',
-    gloss: '8 hulls are inside the axis: keep them there until T+20:00, when they are counted.',
-  },
-  {
-    // Nine still here are nine that cannot be there, and who is on the way is told to go on.
-    when: { kind: 'extract', role: 'called', region: 'north-terrace', count: 9 },
-    fromTick: TOO_LATE_TO_LEAVE,
-    text: 'What is assigned has not descended.',
+    text: 'Eight of sixteen is a column, and a column is at the axis.',
     gloss:
-      'It is too late for Choristers to leave the north terrace: any hull on its way to the axis goes on.',
+      'At least 8 hulls are inside the axis: keep them there until T+20:00, when they are counted.',
+  },
+  // Nine still here are nine that cannot be there, and who is on the way is told to go on. But the
+  // four are half a minute quicker than a Chorister and count as much, and a day that had four to seven
+  // of the twelve away at 18:00 was closed by this row with a winning click left in it (#2641).
+  // With the four there already it is the first four Choristers that are wanted, and not the eighth.
+  { when: FOUR_AT_THE_AXIS, also: atHome(9), fromTick: T(18, 10), ...TOO_LATE },
+  { when: FOUR_AT_THE_AXIS, also: atHome(9), fromTick: TOO_LATE_TO_LEAVE, ...SEND_THE_TWELVE },
+  { when: atHome(13), fromTick: TOO_LATE_TO_LEAVE, ...TOO_LATE },
+  { when: atHome(9), fromTick: T(18, 35), ...TOO_LATE },
+  {
+    when: atHome(9),
+    fromTick: TOO_LATE_TO_LEAVE,
+    text: 'The twelve have not descended. The four still may.',
+    gloss:
+      'It is too late for Choristers to leave the north terrace: send the 4 Submersibles to the axis now, awake, and any hull on its way goes on.',
   },
   {
     when: { kind: 'survive', role: 'called', count: 8 },
     fromTick: CALLING_CLOSES,
-    text: 'The calling closes at the cycle. What is assigned descends, and eight of sixteen is a column.',
-    gloss:
-      'Send the 12 Choristers to the axis now and leave them awake: they are 2 minutes on the way, and 8 hulls have to be inside it at T+20:00.',
+    ...SEND_THE_TWELVE,
   },
 ];
 
@@ -314,7 +350,7 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       y: 0,
       widthM: 3000,
       heightM: 750,
-      note: 'The Undermarshalcy, where the sixteen are seated. Nine still here at 18:00 cannot be a column at 20:00 (#2641)',
+      note: 'The Undermarshalcy, where the sixteen are seated. How many are still here at 18:00 says who can yet be a column at 20:00 (#2641)',
     },
   ],
 
@@ -493,8 +529,10 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
           when: { kind: 'survive', role: 'called', count: 12 },
           fromTick: T(9, 40),
           text: 'Something comes up the Ninth that does not attend. The muster is twelve of sixteen.',
+          // In one group, because a Submersible sent by itself out of a parked column is hemmed in by
+          // it and stays where the trench is crossed (#2621).
           gloss:
-            'Keep the 4 Submersibles silent on the north terrace or in the axis: what comes up the trench crushes one in its way, and no Chorister.',
+            'Send all that has crossed to the axis in one group, and keep the 4 Submersibles silent: what comes up the trench crushes one in its way.',
         },
       ],
       initial: ObjectiveStatus.Pending,
@@ -508,7 +546,7 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       id: 'the-cells',
       text: 'The calling is put. Who attends it is entered, and who does not.',
       gloss:
-        'Hear 3 of the 6 cells: the dome has 2 in your contact log with a bearing, and one Chorister sent to the south terrace adds the third.',
+        'Hear 3 of the 6 cells: 2 are heard before anybody moves, and one Chorister sent to the south terrace hears the third.',
       initial: ObjectiveStatus.Pending,
       markerId: 'south-terrace',
       // §8 — read out, never ranked. Three rows of the second cohort resolved
@@ -526,9 +564,9 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       id: 'the-crossing',
       text: 'The stalls are under the terraces. A hull under way between them is the only sound there is.',
       gloss:
-        'Keep every hull at SIG 25 or less: all 16 go silent at T+00:30, and awake and under way a Chorister reads 24 and a Submersible 28.',
+        'Keep every hull at SIG 25 or less: all 16 go silent at T+00:30. Awake and under way a Chorister reads 24, a Submersible 28, a dive 72.',
       debtGloss:
-        'A hull went over SIG 25. What is owed runs down while every hull keeps to it, and until it is paid the dome, if it stands, hears nothing.',
+        'A hull went over SIG 25. What is owed runs down while every hull keeps to it, and until then the dome, if it stands, lends no hull its ears.',
       // §8, §12 — the same rule as the stalls state it while the debt stands.
       // It replaces the line above and does not add a row: the ask has not
       // changed, only who is currently owed.
@@ -541,7 +579,7 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       predicate: { kind: 'quiet', role: 'called', ceilingSig: SILENCE_CEILING_SIG },
       reading: {
         // What the ledger reads at the close, and not that the day never broke it (#2641).
-        met: 'The order stands at the close, and no silence is owed.',
+        met: 'The order stands at the close.',
         unmet: 'The crossing was heard the length of the trench, and the debt is written.',
       },
     },
@@ -717,7 +755,7 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       atTick: T(14),
       kind: 'say',
       speaker: 'The stalls',
-      text: 'Nothing has crossed from the south terrace. The record notes it.',
+      text: 'Nothing of the second cohort has crossed. The record notes it.',
       note: 'The third, and the one that is entered',
     },
 

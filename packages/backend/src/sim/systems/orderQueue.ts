@@ -42,7 +42,8 @@ const ordered = defineQuery([Unit, MoveOrder, Position]);
 /**
  * One pending order. `x`/`y` are where it pointed when it was issued, and a
  * move's `depth` the depth it was given (#1132) — absent for a place alone.
- * An attack's `target` is 0 for a phantom, which has no entity behind it.
+ * An attack's `target` is 0 for a phantom, which has no entity behind it, and
+ * for a sound its mission calls the player's own side's, which is `ownSide`.
  */
 export type QueuedOrder =
   /**
@@ -54,7 +55,7 @@ export type QueuedOrder =
   (
     | { kind: 'move'; x: number; y: number; depth?: number; pace?: number; fixedDepth?: boolean }
     | { kind: 'attackMove'; x: number; y: number; depth?: number }
-    | { kind: 'attack'; x: number; y: number; target: number }
+    | { kind: 'attack'; x: number; y: number; target: number; ownSide?: true }
     | { kind: 'harvest'; x: number; y: number; node: number }
   ) & {
     /** The hull was told to run silent after this leg was queued (`keepSilence`). */
@@ -94,6 +95,37 @@ function busy(world: SimWorld, eid: number): boolean {
   if (hasComponent(world, Harvester, eid) && Harvester.mode[eid] !== HarvestMode.Idle) return true;
 
   return false;
+}
+
+/**
+ * An attack order with nobody to shoot behind it, as it begins: a phantom, or a
+ * sound its mission calls the player's own side's (docs/systems-combat.md §4).
+ * It becomes what it looks like from the outside, a move to where the contact
+ * was reported (#1264, #2641). A hull on hold stays on its post, as it does
+ * under an order on a real one (docs/ui-ux.md §7).
+ *
+ * The player's own side is a place on the ground, with a voice. So the hull
+ * stays there: the course of an attack-move it was on is not taken up again
+ * from it. And from below that ground it climbs to it, as a click on the water
+ * there has it do; at its own depth it pressed on the terrace's face for good.
+ */
+export function goToNobody(
+  world: SimWorld,
+  eid: number,
+  { x, y }: { x: number; y: number },
+  ownSide: boolean
+): void {
+  orderTarget(eid, 0, x, y, false);
+  if (!hasComponent(world, MoveOrder, eid)) return;
+  if (hasComponent(world, Posture, eid)) {
+    if (Posture.hold[eid] === 1) return;
+    if (ownSide) Posture.engage[eid] = 0;
+  }
+  MoveOrder.x[eid] = x;
+  MoveOrder.y[eid] = y;
+  MoveOrder.active[eid] = 1;
+  const floorM = world.terrain.floorAt(x, y);
+  if (ownSide && Position.depth[eid]! > floorM) orderDepthAt(world, eid, x, y, floorM);
 }
 
 /** Start an order that has reached the front of the queue. */
@@ -153,10 +185,7 @@ function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
         // (#1264, docs/systems-echo.md §3). It begins as the unqueued order
         // does: a move to where the contact was reported, and it finds water.
         taken();
-        orderTarget(eid, 0, order.x, order.y, false);
-        MoveOrder.x[eid] = order.x;
-        MoveOrder.y[eid] = order.y;
-        MoveOrder.active[eid] = 1;
+        goToNobody(world, eid, order, order.ownSide === true);
         break;
       }
       // The target may have died, or boarded a transport, while the order

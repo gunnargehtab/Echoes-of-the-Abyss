@@ -278,10 +278,11 @@ mission's whole editorial position:
 - **Not entered:** *the [ordinal] row. The record notes that the First Cantor was present.*
 
 **Each is called by name once it is classified**, *Cells, first row* to *Cells, sixth row* (`called`, #2641), as
-[Item Nine](mission-item-nine.md)'s items are, and nobody can shoot at one. A right click on a contact is an attack, so
-*go and hear them* was an order to open fire on them: in both first playthroughs that crossed, the Submersibles fired on
-the second cohort, and that broke the order they had been sent under. An order on a row of cells is a move to it now, at
-any tier ([systems-combat.md](systems-combat.md) §4).
+[Item Nine](mission-item-nine.md)'s items are, and no right click shoots at one. A right click on a contact is an
+attack, so *go and hear them* was an order to open fire on them: in both first playthroughs that crossed, the
+Submersibles fired on the second cohort, and that broke the order they had been sent under. An order on a row of cells is
+a move to it now, at any tier ([systems-combat.md](systems-combat.md) §4). A torpedo ordered at one still leaves the
+tube: a launcher that refused below Classification would say whose the sound is.
 
 **The ordinal is what makes the count a count.** Six emitters sharing one string would append the
 same two sentences to the close up to six times, and `the-cells`' count of three would read as one
@@ -373,8 +374,9 @@ of the hulls ([audio-direction.md](audio-direction.md)):
 - **The dome coming apart.** SIG 70 on a ground structure ([bestiary.md](bestiary.md) §4), at
   about 10:58 — a second and a half before the First Cantor names it, which is as close as
   authored geometry and an authored beat can be made to stand to each other.
-- **Nothing crossing.** The stalls say so at 02:00, at 05:00 and at 14:00, and each time of the south
-  terrace: the player's own may have crossed by then (#2641). That is the sound this mission is actually made of.
+- **Nothing crossing.** The stalls say so at 02:00 and at 05:00 of the south terrace, and at 14:00 of the second
+  cohort: the player's own may have crossed by then, and come back (#2641). That is the sound this mission is
+  actually made of.
 
 No second navy, no fauna the document did not place, no hazard sites, and no economy. The
 discipline is Attendance's read one campaign later: **the water is empty on purpose, and then it
@@ -417,20 +419,27 @@ order is still given at 17:00, and the row names that hour from the first tick.
 - **A dive reads SIG 72**, so the order is broken for the first seconds of it, and the debt is paid off on the way.
   That is the price of going, and §6 states it.
 - **Sent all twelve, eight are inside from any start up to 18:00**: eight of eight in three days of three, and seven
-  at 18:05. Sent eight, one is short from 17:50. So it asks for the twelve. From 18:00, while nine or more are still
-  on the north terrace, it says that it is too late, and calls back nobody on the way.
+  at 18:05. Sent eight, one is short from 17:50. So it asks for the twelve.
+- **From 18:00 it asks for whoever can still come.** A box that missed some of the twelve leaves four to seven on
+  the way, and the four Submersibles, which are quicker, make eight of them if they are sent by 18:35: 88 plays of 88.
+  With the four at the axis already, the first four Choristers do until 18:08. For thirteen still at home, and for
+  everybody from then on, it is too late, and the row calls back nobody on the way.
 - **Once eight are inside it asks that they stay.** Who went early lay in the axis from 00:40 to the close, silent or
   awake, and nothing that came up the trench touched them in four days of four.
 
 **What sinks a hull is said from 09:40**, with the stalls' call. A colossus grinds what is ninety-five metres long
-and in its way, silent or not, and bites what it hears near it (§6). On this roster that is the four Submersibles and no
+and in its way, silent or not (§6). On this roster that is the four Submersibles and no
 Chorister. In the first playthroughs four went up awake to where the first had stopped, and were sunk in fifteen
 seconds. On the north terrace and in the axis none was lost in any day. Where the second comes up, or that there is one,
 the row does not say: nobody in the water does.
 
+**And it sends away whatever lies across, in one group.** A column that went over early lies in the way of the second.
+Told only where the four may lie, a reader picked those four out of it, the Choristers at rest round them hemmed them in
+(#2621), and in 72 days 39 Submersibles were lost. Everything across by one click: 2 in 60 days.
+
 **And the cells' row says who hears the third.** Two are in the log before anybody has moved (§4). One Chorister sent
 to the south terrace's ring has the third 46 to 54 s later, at y 2,200. The ring is at the terrace's east end, 800 m
-from the second arrival's line and from where it stops. A dive leaves a hull awake, and a Chorister left awake under
+from the second arrival's line and 894 m from where it stops. A dive leaves a hull awake, and a Chorister left awake under
 either line fired at what passed, and broke the order for half a minute and more, in three days of three.
 
 `the-crossing` carries `debtText`: *The called owe the stalls a silence.* It replaces the
@@ -442,7 +451,7 @@ true beneath any of the three outcomes below:
 - `the-cells`, **met** — *Entered: the second cohort, in its cells, three rows or more, breathing.
   Not assigned. The First Cantor was present.* **Unmet** — *Not entered: the cells. The calling was
   put and the north terrace did not go far enough across to hear who did not answer it.*
-- `the-crossing`, **met** — *The order stands at the close, and no silence is owed.* (It said that the crossing was
+- `the-crossing`, **met** — *The order stands at the close.* (It said that the crossing was
   made under the order, over a day that had broken it three times: #2641.) **Unmet** — *The crossing was
   heard the length of the trench, and the debt is written.*
 
@@ -524,7 +533,7 @@ count is read as it stands — [mission-tend.md](mission-tend.md) §8's argument
 | **11:00** | **The ground.** `galleries-west` and `galleries-east` to floor 2,900 and biome Abyssal Trench, one beat each, at one tick / **Ossary, on the collapse**, in the formula and nothing else (§12) |
 | 11:42 | *(no beat)* The arrival reaches the head of the crossing and holds there |
 | 12:00 | The commitment lapses. The arrival is the Drift's own, deaf no longer, and begins to rise out of the cohorts' band toward its species' 2,000 m / The stalls: *It is in the head. It is not attending anything.* |
-| **14:00** | The stalls: *Nothing has crossed from the south terrace. The record notes it.* The third of three, and the mission's actual thesis |
+| **14:00** | The stalls: *Nothing of the second cohort has crossed. The record notes it.* The third of three, and the mission's actual thesis |
 | **16:00** | **The second.** A Sounder at the same sill, 2500, 3875, 2,800 m, driven up the axis's middle to 2500, 2250 at the same depth. `loud: true`, and **no say beat, from anybody** |
 | 16:54 | *(no beat)* It arrives at the crossing's southern edge and holds |
 | **17:00** | **Korrin closes the calling.** *What is assigned descends. Eight of sixteen is a column.* `the-calling` asks for the column now |
@@ -743,8 +752,8 @@ the arithmetic is stated rather than hidden, because it is the same ledger
 **The Upper Terraces is a mission map and is not in the public catalogue.** One seat, no
 resources, not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
-**Named on the chart** (#1617). *The axis* is printed with its marker's ring while a row that names
-it is open ([ui-ux.md](ui-ux.md) §10.5).
+**Named on the chart** (#1617). *The axis* and *The south terrace* are each printed with their
+marker's ring while a row that names them is open ([ui-ux.md](ui-ux.md) §10.5).
 
 ---
 
@@ -787,7 +796,8 @@ or the impersonal:
 
 - *What is assigned descends when the calling closes, and eight of sixteen is a column.* Until 17:00.
 - *The calling closes at the cycle. What is assigned descends, and eight of sixteen is a column.* From 17:00.
-- *Eight of sixteen is a column, and eight are at the axis.*
+- *Eight of sixteen is a column, and a column is at the axis.*
+- *The twelve have not descended. The four still may.*
 - *What is assigned has not descended.* From 18:00, with nine on the north terrace.
 - *Something comes up the Ninth that does not attend. The muster is twelve of sixteen.* From 09:40.
 - *Entered: the [first…sixth] row of the second cohort, in its cells. Called; not assigned;
@@ -821,7 +831,7 @@ or the impersonal:
 
 > It is in the head. It is not attending anything.
 >
-> Nothing has crossed from the south terrace. The record notes it.
+> Nothing of the second cohort has crossed. The record notes it.
 
 **Undermarshal Setha Korrin, closing the calling — 17:00**
 
@@ -858,13 +868,14 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | --- | --- |
 | `the-calling` | Between T+17:00 and T+18:00 send the 12 Choristers to the axis, awake: 8 of your 16 hulls have to be inside it at T+20:00. |
 | `the-calling`, from 17:00 | Send the 12 Choristers to the axis now and leave them awake: they are 2 minutes on the way, and 8 hulls have to be inside it at T+20:00. |
-| `the-calling`, with 8 inside | 8 hulls are inside the axis: keep them there until T+20:00, when they are counted. |
-| `the-calling`, from 18:00 with 9 or more on the north terrace | It is too late for Choristers to leave the north terrace: any hull on its way to the axis goes on. |
+| `the-calling`, with 8 inside | At least 8 hulls are inside the axis: keep them there until T+20:00, when they are counted. |
+| `the-calling`, from 18:00 with 9 to 12 on the north terrace | It is too late for Choristers to leave the north terrace: send the 4 Submersibles to the axis now, awake, and any hull on its way goes on. |
+| `the-calling`, from 18:00 with 13 or more there, from 18:35 with 9, or from 18:10 with the four at the axis | It is too late to leave the north terrace: any hull on its way to the axis goes on. |
 | `the-muster` | Keep at least 12 of your 16 hulls afloat. |
-| `the-muster`, from 09:40 | Keep the 4 Submersibles silent on the north terrace or in the axis: what comes up the trench crushes one in its way, and no Chorister. |
-| `the-cells` | Hear 3 of the 6 cells: the dome has 2 in your contact log with a bearing, and one Chorister sent to the south terrace adds the third. |
-| `the-crossing` | Keep every hull at SIG 25 or less: all 16 go silent at T+00:30, and awake and under way a Chorister reads 24 and a Submersible 28. |
-| `the-crossing`, while the debt runs | A hull went over SIG 25. What is owed runs down while every hull keeps to it, and until it is paid the dome, if it stands, hears nothing. |
+| `the-muster`, from 09:40 | Send all that has crossed to the axis in one group, and keep the 4 Submersibles silent: what comes up the trench crushes one in its way. |
+| `the-cells` | Hear 3 of the 6 cells: 2 are heard before anybody moves, and one Chorister sent to the south terrace hears the third. |
+| `the-crossing` | Keep every hull at SIG 25 or less: all 16 go silent at T+00:30. Awake and under way a Chorister reads 24, a Submersible 28, a dive 72. |
+| `the-crossing`, while the debt runs | A hull went over SIG 25. What is owed runs down while every hull keeps to it, and until then the dome, if it stands, lends no hull its ears. |
 
 ---
 
@@ -895,12 +906,12 @@ no scene to key on — one carry between missions that it does ask for, and a mi
 | A creature driven at an authored depth | **Built** — `driveTo.depthM`, built for [Intake](mission-intake.md) §13's transit and held every pass. Both arrivals run at 2,800 m rather than at the species' 2,000, and the margin is one metre: `Terrain.admits` is inclusive of the floor, so 2,800 crosses the terrace and 2,801 is a wall |
 | **A Sounder below the bestiary's 2,700 m** | **Landed** (#420), and still pinned. [bestiary.md](bestiary.md) §4 says "below 2,700 m the column is empty of animals" and now says of whom: the Drift, which is seeded in its bands — the band is where the Drift lives, not where a beat may send it, and `prospect.ts`'s colossus at 3,050 m on the rim's lip stands under the same rider. Both arrivals are authored exactly 100 m under the band's floor — and the floor, the species' 2,000 m working depth plus its 700 m band, is **2,700 m, the depth the called are seated at to the metre**, which is the arithmetic §6 prices the departure with. This document follows the literal and the prose together now, and still pays for it by never explaining it: every line about either arrival is *it is not the return* or *it is not attending anything*, no voice says where it came from, and the second gets no line at all |
 | **The dome ground by a driven transit's geometry** | **Built** (#349), placed by arithmetic rather than by a beat, and now timed in a running match. `transit` sweeps the tick's own segment, reach is the body's 37.5 m plus the target's radius — 80 m for a Cantor — horizontally against the swept segment and vertically against the depth difference, and damage is the species' 220 a second for as long as the overlap lasts. The line is authored 75 m off the dome: a 181 m chord, six seconds at 30 m/s, 1,327 damage against 1,200 hit points, and a margin of **127**. Run, the dome is first touched 12.8 s into the transit and is gone at 18.3 — **10:52.8 and 10:58.3** against the ~10:53 and ~10:58 §9 writes, which are the document's own roundings and load-bearing on nothing. Stating the geometry rather than a `lose` beat is what makes that checkable, and moving either coordinate spends the 127 |
-| Emitters are not in a transit's target set | **Built**, and stated so nothing is discovered later. `transit` reads structures and hulls of 95 m and over and skips everything else, so the cells cannot be ground when the first arrival crosses their row at their own 2,800 m. A gun never *auto-acquires* an emitter either (`combat.ts`, the mine's argument: a gun that swung onto one would find for its player what the mission asks them to listen for). An ordered shot did land until #2641, and the cells carry 5,000 hit points because of it; nothing on the map can touch them now |
+| Emitters are not in a transit's target set | **Built**, and stated so nothing is discovered later. `transit` reads structures and hulls of 95 m and over and skips everything else, so the cells cannot be ground when the first arrival crosses their row at their own 2,800 m. A gun never *auto-acquires* an emitter either (`combat.ts`, the mine's argument: a gun that swung onto one would find for its player what the mission asks them to listen for). An ordered shot did land until #2641, and the cells carry 5,000 hit points because of it. A torpedo ordered at one still does (§5): two took 700 off the third row |
 | **A row of cells is nobody to shoot** | **Built** (#2641): `called` on each, so the log names it from Classification, and an attack order on it, at any tier, is a move to where it was shown ([systems-combat.md](systems-combat.md) §4, invariants row 91). The row that sends a hull to hear them had been sending it to open fire |
 | **The column's row from the first tick** | **Built** (#2641): four readings, by the hour and by who is in the axis or still on the north terrace (§8). No hull, hour or count moved |
 | **The silence ledger measuring a dome that is down** | **A finding, and the document asks for nothing.** `applySilenceLedger` accrues and repays the debt *before* it looks for the array, and returns early when the tagged structure is gone. So after 10:58 the debt is still written, `debtText` still replaces the objective's line, and the withdrawal withdraws nothing. That is exactly the Directorate: the record keeps running when the instrument does not. If it is ever changed, the honest shape is to stop accruing when there is nothing to withdraw — and this document would rather it were not, and says so here so the choice is a choice. The literal changed nothing and asked for nothing, and the row is carried forward as it was written |
 | **A released colossus goes home** | **Built, and the departure is planned against it.** When a commitment lapses the runtime restores `Fauna.homeDepth` to the species' working depth, gives back `senseS` and clears `driven`, and leaves `homeX`/`homeY` at the beat's own point. So each arrival parks where the beat left it and rises eight hundred metres to 2,000 m at `DRIFT.VERTICAL_SPEED_MPS`' 12 m/s, seven hundred metres above the called, and comes back down only for a target and only to its band's edge, which is 2,700 m — the seat, to the metre. §6 prices it; nothing is asked for |
-| The map, its six regions and three mission regions | **Built** (#392) **and registered in `MISSION_MAPS`** (#393) — `upper-terraces`, one row of the literal per row of §11's table, in the document's order, and the axis painted last so the galleries become two benches; drawn in shapes in #1156, with the two terraces' outer ends slanted. No region shape a shipped map has not drawn, no roofed water, no hazard sites and no resource nodes; the only thing on it a shipped map has not carried is the pair of `ground` beats above. **The verifier pass that landed with the map corrected the literal and not this document:** `upperTerraces.ts` had stated the duct's floor from memory rather than from `THERMOCLINE`, which puts it at 1,300 m, and had conflated the shallowest floor the chart authors with the shallowest water any hull holds — 2,750 and 2,700 m, which mean different things. §11 had both right, and the code is the side that moved |
+| The map, its six regions and four mission regions | **Built** (#392) **and registered in `MISSION_MAPS`** (#393) — `upper-terraces`, one row of the literal per row of §11's table, in the document's order, and the axis painted last so the galleries become two benches; drawn in shapes in #1156, with the two terraces' outer ends slanted. No region shape a shipped map has not drawn, no roofed water, no hazard sites and no resource nodes; the only thing on it a shipped map has not carried is the pair of `ground` beats above. **The verifier pass that landed with the map corrected the literal and not this document:** `upperTerraces.ts` had stated the duct's floor from memory rather than from `THERMOCLINE`, which puts it at 1,300 m, and had conflated the shallowest floor the chart authors with the shallowest water any hull holds — 2,750 and 2,700 m, which mean different things. §11 had both right, and the code is the side that moved |
 | `fauna: false` with two authored creatures | **Built** — the flag is [Attendance](mission-attendance.md)'s and the beat is Asset Recovery's, and the reason is [Intake](mission-intake.md) §13's: the default seeder is a skirmish roster that gates on the floor rather than on the species' band and cannot put an animal at a named sill at a named tick |
 | The written silence order at the terraces | **Built** — `arrayTag`, `silenceRole`, `silenceCeilingSig` 25, `debtCapS` 45, and the court slot the aura is parked on. Unchanged from [Attendance](mission-attendance.md) §5, which is the point: this is the same order, read one city higher, and the numbers do not move because the galleries did not amend them |
 | **The missing half as sound** | **Built** (#396, `MissionEmitter` with a `reading` pair), **and a finding.** A friendly scripted party carrying hulls is not authorable while auto-acquire fires on the nearest live enemy on any other slot, and every party is an enemy of every other. So "never assigned" cohorts have to be sounds — which is also the truer reading of [habitats.md](habitats.md) §6, and the row is a finding rather than a request because the design is better for the constraint. Six emitters, each with its own ordinal reading, and the close prints two objective readings with the six rows' own lines beneath them, which is where §5's argument about the count being a count survives contact with the runtime. A mission that genuinely needed a non-hostile second party of its own faction would want an alliance term on `MissionParty`, and this one does not |

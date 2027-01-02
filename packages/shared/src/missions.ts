@@ -1500,12 +1500,12 @@ export const ATTENDING_CONCLAVE_HEADER: MissionHeader = {
     { gloss: 'Keep at least 12 of your 16 hulls afloat.', form: ObjectiveForm.Rule },
     {
       gloss:
-        'Hear 3 of the 6 cells: the dome has 2 in your contact log with a bearing, and one Chorister sent to the south terrace adds the third.',
+        'Hear 3 of the 6 cells: 2 are heard before anybody moves, and one Chorister sent to the south terrace hears the third.',
       weight: ObjectiveWeight.Optional,
     },
     {
       gloss:
-        'Keep every hull at SIG 25 or less: all 16 go silent at T+00:30, and awake and under way a Chorister reads 24 and a Submersible 28.',
+        'Keep every hull at SIG 25 or less: all 16 go silent at T+00:30. Awake and under way a Chorister reads 24, a Submersible 28, a dive 72.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },

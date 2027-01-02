@@ -135,7 +135,9 @@ carries one. This is the class the prototype already implements, and its rules s
   or as a thing of its own, the shell gives no order to shoot it from Tier 3 up: the click there is
   a move ([ui-ux.md](ui-ux.md) §10.5, #2567). Below that it is a return like any other, and nothing
   says whose it is, so the click is an attack order and the server takes it as it takes one on a
-  phantom: the hulls go to where the sound was shown, and open no fire (#2641). By the time they are
+  phantom: the hulls go to where the sound was shown, and open no fire (#2641). One on hold keeps its
+  post, as it does under an order on anything else. One that lies deeper than the ground the sound stands
+  on climbs to it, and an attack-move it was on is over. By the time they are
   there it is classified. In [Conclave](mission-conclave-attending.md) four Submersibles sent to hear
   a sleeping cohort at Bearing had stopped at gun range and shot at it.
 - **Every discharge is loud** (+25 kinetic / +10 energy) and lays battle-site residue at

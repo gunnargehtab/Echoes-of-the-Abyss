@@ -134,6 +134,7 @@ import { separationSystem } from './systems/separation.ts';
 import {
   clearQueue,
   enqueue,
+  goToNobody,
   keepSilence,
   orderQueueSystem,
   planEnd,
@@ -1776,6 +1777,7 @@ export class Match {
     // click on such a sound as a move. At Bearing it is a return like any other, so the order comes,
     // and hulls sent to hear a sleeping cohort stopped at gun range and fired on it.
     let nobody: { x: number; y: number } | undefined = phantom;
+    let ownSide = false;
     if (target === undefined) {
       if (phantom === undefined) return;
     } else {
@@ -1793,6 +1795,7 @@ export class Match {
       shown = solution;
       if (hasComponent(this.world, StaticEmitter, target) && StaticEmitter.place[target] !== 0) {
         nobody = solution;
+        ownSide = true;
       }
     }
     // Deliberately NOT refused here when the target is ordnance with no hull to
@@ -1817,26 +1820,27 @@ export class Match {
       if (nobody !== undefined) {
         // Its leg begins as the unqueued order below does, a move to the
         // anchor (`orderQueue.ts`, #1264).
-        enqueue(this.world, eid, { kind: 'attack', x: nobody.x, y: nobody.y, target: 0 });
+        enqueue(this.world, eid, {
+          kind: 'attack',
+          x: nobody.x,
+          y: nobody.y,
+          target: 0,
+          ...(ownSide ? { ownSide } : {}),
+        });
         return;
       }
       enqueue(this.world, eid, { kind: 'attack', x: shown!.x, y: shown!.y, target: target! });
       return;
     }
     this.replacePlan(eid);
-    if (nobody !== undefined) orderTarget(eid, 0, nobody.x, nobody.y, false);
-    else orderTarget(eid, target!, shown!.x, shown!.y, true);
     cancelEmbark(this.world, eid);
-    if (nobody !== undefined && hasComponent(this.world, MoveOrder, eid)) {
-      // A real ordered target is chased: combat.ts moves the hull to where its
-      // slot was last shown the target, every tick it is out of range. A hull
-      // that simply stood still would be the same tell in another field, so
-      // the order becomes what it looks like from the outside — go to where
-      // the contact was reported. It gets there and finds water.
-      MoveOrder.x[eid] = nobody.x;
-      MoveOrder.y[eid] = nobody.y;
-      MoveOrder.active[eid] = 1;
-    }
+    // A real ordered target is chased: combat.ts moves the hull to where its
+    // slot was last shown the target, every tick it is out of range. A hull
+    // that simply stood still would be the same tell in another field, so
+    // the order becomes what it looks like from the outside — go to where
+    // the contact was reported. It gets there and finds water.
+    if (nobody !== undefined) goToNobody(this.world, eid, nobody, ownSide);
+    else orderTarget(eid, target!, shown!.x, shown!.y, true);
   }
 
   /**
