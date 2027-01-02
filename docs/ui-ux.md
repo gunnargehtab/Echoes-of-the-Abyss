@@ -1679,15 +1679,24 @@ something new, and a log role would re-announce the whole panel every time a cou
   ends and that a row's gloss names each marker the row points at (#1922); whether a gloss
   is *true* of the runtime is review, as the anti-reveal rule is.
   **A gloss never gives an order to a hull the player has already lost for the campaign.**
-  Where a hull lost in one mission is not seated in a later one, a row that asks something of
-  it authors a gloss for each set of its hulls that can be missing (`spentGlosses`), in the
-  same §12. Each names the lost hull and either asks for the hulls that sailed or says the row
-  cannot be met. The choice is made once, when the mission is fielded, and still among
-  authored sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3
-  cutters afloat beside `KEPT 2 of 2` (#2475), and is the first to author them; the Order's
-  other missions do not yet. The reading, the counter and the status word
-  keep their own rules: a load nobody can bring stays `OPEN`, and a roll call with nobody left
-  reads `BROKEN`.
+  Where a hull lost in one mission is not seated in a later one, or in the same one opened
+  again, a row authors a gloss for every loss that makes its own one wrong (`spentGlosses`), in
+  the same §12. A row that names or counts its hulls has one for each set of them that can be
+  missing. A row that any one of several hulls can answer keeps its own while one of them sails,
+  and has one for the party with none left. Each names the lost hull and either asks for the
+  hulls that sailed or says the row cannot be met. A loss can also leave nobody who could break a
+  row, and such a row is kept by itself. Its gloss then says what the row asks and that nobody is
+  left to break it: without the Voice, [Conclave](mission-conclave-chord.md)'s tone *must not play
+  before T+14:30, and nothing can play it*. The second half alone reads as a failure. A party that
+  can only end lost is told that instead, on a row the briefing lists. Where every loss says the
+  same thing to a row, one gloss serves them all, and the rows that count the hulls one by one name
+  them: no party short of a hull can play [Nineteen](mission-nineteen.md)'s nineteen tones, whoever
+  it is short of. The choice is made once, when the mission is fielded, and still among authored
+  sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3 cutters
+  afloat beside `KEPT 2 of 2` (#2475), and was the first to author them. The other four of the
+  Order's that seat a hull the campaign can lose do now (#2566). The reading, the counter and the
+  status word keep their own rules: a load nobody can bring stays `OPEN`, and a roll call with
+  nobody left reads `BROKEN`.
   In [Asset Recovery](mission-asset-recovery.md) the opening gloss gives way to that
   lift's live work reading. Its clock is time left to load, not time left to deliver.
   The header calls out that SIG 65 is not a limit: a working lift exceeds it.
@@ -3221,8 +3230,9 @@ backend's mission suite holds every header's list to its literal's opening rows:
 its two codes. A briefing variant changes the prose and never the orders
 ([campaign.md](campaign.md) §1). The campaign's lost hulls do the reverse: they
 change the glosses and never the prose. The briefing reads the same record the join presents
-to the room, so a loss is on the screen before *Descend*, in the sentence the panel then
-opens with (§10.5, `spentGlosses`). *Descend* is never withheld for it.
+to the room, so a loss that changes one of these orders is on the screen before *Descend*, in
+the sentence the panel then opens with (§10.5, `spentGlosses`). *Descend* is never withheld for
+it.
 
 ### The record
 
