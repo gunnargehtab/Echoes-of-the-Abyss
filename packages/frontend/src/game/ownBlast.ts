@@ -133,10 +133,12 @@ export class OwnBlasts {
   /** Newest first. */
   private readonly live: LiveBlast[] = [];
   private readonly gone = new GoneOff();
-  private readonly flashes = new WhiteFlashes();
   private still = false;
   /** Where the last one went off, world units, so a drive can frame it. */
   lastAt: { x: number; y: number; z: number } | null = null;
+
+  /** `flashes` is the view's one ledger of white flashes, which a storm's strikes ask too. */
+  constructor(private readonly flashes = new WhiteFlashes()) {}
 
   setReducedMotion(reduced: boolean): void {
     this.still = reduced;

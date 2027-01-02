@@ -1364,6 +1364,131 @@ export const HIGH_GRAPHICS = {
     },
   },
   /**
+   * TUNABLE, in development (docs/art-direction.md, "A storm"; #2643): a
+   * resonance storm in the lit world (storms.ts). The owner picked it on
+   * 2 January 2027 from a software rasteriser's films of three, and has not seen
+   * it on the named GPU. Its clock and what it does to a hull are
+   * `HAZARDS.STORM`'s, its radius is the map's, and how often it strikes is its
+   * sound's (audio/storm.ts `RATE_HZ`): none of them is the look's to move. Lights
+   * are in the renderer's linear units, in the `crystal-seam` token's hue at full.
+   * Plan lengths are metres, and what `_UP` or `CLIMBS` names is drawn metres.
+   *
+   * `MAX` is how many are drawn at once: as many as any map stands. `FIRST` is how
+   * much of a storm there is as it starts to gather, of the whole at 1.
+   *
+   * `CHARGE`: the veins it lays on its floor run out from each crystal stand, from
+   * the first of `RUNS_M` to the second by `EARLY_S` before it sets in, and draw
+   * back as it dies. `LIGHT` is a vein's. `PER_M` and `PER_S` are how close its
+   * noise is and how fast it turns over where it lies: a warp, the veins, the fine
+   * ones and the patches they come up in. `HALF` is how much of them there is
+   * until it sets in. The band at its edge, `BAND` in shares of its radius, closes
+   * in the seconds of `CLOSES_S` round its setting in, from `OPEN` of itself, and
+   * goes in `GOES_S` of its dying. None lies on what stands the second of `UP_M`
+   * over its floor. Each stand keeps a pool: `POOL` of light to 1/e at `POOL_M`, and
+   * it beats by `BEATS` at between the two of `BEATS_RAD_S`.
+   *
+   * `STRIKE`: one arc in `GREAT_EVERY` is a great strike, which flashes white where the
+   * limit that own blasts ask leaves it one (docs/ui-ux.md section 11): at 4, two in a second
+   * at the most. `LASTS_S` is how long a snap, a great strike and one that floods each last,
+   * the least of it and the spread. `LIGHT` and `REACH_M` are what a snap and a great strike
+   * throw on what is round them, `WATER` what of it the water shows, and `FLOODS` how many of
+   * the great ones, while it stands, light the field to 1/e at `FLOOD_M`. A bolt is `WIDE_M`
+   * at its heart, a great one climbs up to `CLIMBS`, and it wakes the veins it lands on by
+   * `WAKES`.
+   *
+   * `RING`: a ring of sound leaves each great strike and runs between the two of
+   * `RUNS_M` in `RUNS_S`, a wave `WAVE_M` long. It bends the floor by `BEND_M` and
+   * shows by `LIGHT`, over the floor alone, and dies between the two of `DIES`, in
+   * shares of the storm's radius.
+   *
+   * `BANK`: silt stands up along the edge, whole from the second of `FROM` and gone
+   * between the two of `ENDS`, in shares of the radius. Its tops are about
+   * `HIGH_UP` over its floor. `THICK` is how fast it takes light, and it always
+   * lets `THROUGH` by. `PER_M`, `UP_PER_M` and `PER_S` are three noises: how close
+   * they are, and how fast they climb through it. It shows by `LID` of the water's
+   * own light at its tops, `UNDER` of the charge below, falling to 1/e in
+   * `UNDER_UP`, `STRUCK` of a great strike and `FLOODED` of a flood. `ALBEDO` is its silt's.
+   * A line through it is read `STEPS` times, at half the frame's size.
+   *
+   * `SHARDS`: `EACH` storm has so many pieces of debris, `SIZE_M` across, hanging
+   * within `ROUND_M` of the stands at between the two of `HANGS_UP`, the biggest the
+   * lowest. They start by up to `STARTS_M` and go nowhere.
+   *
+   * `SHAKE_M` is how far a crystal's tip shakes. `STILL_S` is the moment of its own
+   * clock that a storm is drawn at under reduced motion.
+   */
+  STORM: {
+    MAX: 4,
+    FIRST: 0.08,
+    CHARGE: {
+      LIGHT: 1,
+      RUNS_M: [60, 1160],
+      EARLY_S: 1,
+      HALF: 0.5,
+      PER_M: [0.006, 0.011, 0.037, 0.0042],
+      PER_S: [0.12, 0.16, 0.4, 0.55],
+      BAND: [0.9, 0.995],
+      OPEN: 0.12,
+      CLOSES_S: [-0.5, 0.4],
+      GOES_S: 5,
+      UP_M: [6, 22],
+      POOL: 0.5,
+      POOL_M: 60,
+      BEATS: 0.4,
+      BEATS_RAD_S: [5, 11],
+    },
+    STRIKE: {
+      GREAT_EVERY: 4,
+      LASTS_S: [
+        [0.1, 0.16],
+        [0.45, 0.3],
+        [0.6, 0.25],
+      ],
+      LIGHT: [2, 10],
+      REACH_M: [170, 620],
+      WATER: 0.12,
+      FLOODS: 0.45,
+      FLOOD_M: 460,
+      WIDE_M: 2.4,
+      CLIMBS: 210,
+      WAKES: 2.5,
+    },
+    RING: {
+      RUNS_S: 1.5,
+      RUNS_M: [30, 460],
+      WAVE_M: 22,
+      BEND_M: 30,
+      LIGHT: 1.6,
+      DIES: [0.8, 0.94],
+    },
+    BANK: {
+      FROM: [0.78, 0.93],
+      ENDS: [0.965, 1],
+      HIGH_UP: 105,
+      THICK: 0.035,
+      THROUGH: 0.4,
+      PER_M: [0.0085, 0.027, 0.071],
+      UP_PER_M: [0.016, 0.05, 0.11],
+      PER_S: [0.2, 0.5, 0.9],
+      LID: 3.2,
+      UNDER: 1.5,
+      UNDER_UP: 22,
+      STRUCK: 0.9,
+      FLOODED: 2.2,
+      ALBEDO: [0.34, 0.33, 0.38],
+      STEPS: 32,
+    },
+    SHARDS: {
+      EACH: 70,
+      SIZE_M: [6, 20],
+      ROUND_M: [35, 225],
+      HANGS_UP: [22, 150],
+      STARTS_M: 2.5,
+    },
+    SHAKE_M: 1.2,
+    STILL_S: 20,
+  },
+  /**
    * SPEC: marine snow in a searchlight (docs/art-direction.md, "Snow in a
    * beam"; #1855), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). The fine snow an own
    * hull's beam shows, drawn as matter that sends on the beam's light

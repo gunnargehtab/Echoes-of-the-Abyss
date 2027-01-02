@@ -21,6 +21,8 @@
  *    (lightVolumes.ts, searchlightVolumes.ts), and what the dust of a
  *    landmark's fall sends on while it is aloft (fallDust.ts), or the silt an
  *    own blast threw (blastMatter.ts).
+ *    While a resonance storm is awake in the frame its bank is drawn here too,
+ *    into a target of its own (stormBank.ts): matter that hides what is behind it.
  * 3. **The occlusion pass and the bloom passes** (highChain.ts): how much of
  *    the water above each point the ground round it hides, and the light
  *    over a soft threshold spread down four levels and back.
@@ -30,7 +32,8 @@
  *    sum, runs the curve, and writes the world's depth, so the pass after it
  *    is hidden by the world. While an own blast lights the frame it is
  *    another program, which adds the blast's light and bends the world behind
- *    its front (blastLight.ts).
+ *    its front (blastLight.ts), and while a storm is awake in it a third, which
+ *    draws the storm as well (stormLight.ts).
  * 5. **The tactical pass.** Everything else in the scene, drawn to the canvas
  *    unlit: its own materials, the per-material tone curve, and the fog that
  *    mixes toward the water's colour. So the world's light never reaches a mark,
@@ -69,6 +72,7 @@ import {
   WebGLRenderTarget,
   type FogExp2,
   type Material,
+  type Object3D,
   type PerspectiveCamera,
   type Texture,
   type WebGLRenderer,
@@ -76,7 +80,8 @@ import {
 import { Biome, HIGH_GRAPHICS, type PlanRect } from '@echoes/shared';
 import { BLAST_LIGHT_GLSL, BLAST_UNIFORMS } from './blastLight.ts';
 import type { BlastMatter } from './blastMatter.ts';
-import { STORM_LIGHT_GLSL, STORM_UNIFORMS, type Storms } from './storm.ts';
+import { STORM_LIGHT_GLSL, STORM_UNIFORMS } from './stormLight.ts';
+import type { Storms } from './storms.ts';
 import { BLOOM_THRESHOLD_GLSL, LightChain } from './highChain.ts';
 import type { FallDust } from './fallDust.ts';
 import { LightVolumes } from './lightVolumes.ts';
@@ -139,17 +144,30 @@ const COMPOSITE_VERTEX = [
 const vec3 = (values: readonly number[]): string =>
   `vec3( ${values.map((value) => glsl(value)).join(', ')} )`;
 
-/** Where the storm's own text goes, so an edited one can take its place in a running page. */
-const STORM_HERE = '// the storm';
-let stormText = STORM_LIGHT_GLSL;
-
-/** Lines of the composite that differ while an own blast lights the frame (blastLight.ts). */
+/**
+ * Lines of the composite that differ while an own blast lights the frame (blastLight.ts), and
+ * while a storm is awake in it (stormLight.ts), blast or none.
+ */
 interface EitherWay {
   plain?: string[];
   blasts?: string[];
-  /** #2643's mock-up: the lines while a storm is on. */
-  storm?: string[];
+  storms?: string[];
 }
+/** Which of the three a frame is composited by. */
+type Composite = 'plain' | 'blasts' | 'storms';
+
+/** Where the world stands behind a point of the frame. */
+const WORLD_AT = [
+  'vec3 echoesWorldAt( vec2 uv ) {',
+  '  vec4 at = uInvViewProj * vec4( uv * 2.0 - 1.0, texture2D( tDepth, uv ).r * 2.0 - 1.0, 1.0 );',
+  '  return at.xyz / at.w;',
+  '}',
+];
+/** The way the surface a pixel reads faces, off the depth beside it, toward the eye. */
+const FACE = [
+  '  vec3 face = normalize( cross( echoesWorldAt( seen + vec2( uWorldTexel.x, 0.0 ) ) - ground, echoesWorldAt( seen + vec2( 0.0, uWorldTexel.y ) ) - ground ) );',
+  '  face = dot( face, uEye - ground ) < 0.0 ? - face : face;',
+];
 const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
   'uniform sampler2D tWorld;',
   'uniform sampler2D tDepth;',
@@ -162,7 +180,7 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
   'uniform float uFocusDepthM;',
   'uniform float uReachM;',
   'uniform float uBorderStrength;',
-  { blasts: ['uniform vec2 uWorldTexel;'], storm: ['uniform vec2 uWorldTexel;'] },
+  { blasts: ['uniform vec2 uWorldTexel;'], storms: ['uniform vec2 uWorldTexel;'] },
   'varying vec2 vUv;',
   'varying vec4 vFarPoint;',
   EXTERIOR_FADE_GLSL,
@@ -170,21 +188,8 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
   WATER_MEDIUM_GLSL,
   BLOOM_THRESHOLD_GLSL,
   {
-    blasts: [
-      BLAST_LIGHT_GLSL,
-      // Where the world stands behind a point of the frame.
-      'vec3 echoesWorldAt( vec2 uv ) {',
-      '  vec4 at = uInvViewProj * vec4( uv * 2.0 - 1.0, texture2D( tDepth, uv ).r * 2.0 - 1.0, 1.0 );',
-      '  return at.xyz / at.w;',
-      '}',
-    ],
-    storm: [
-      'vec3 echoesWorldAt( vec2 uv ) {',
-      '  vec4 at = uInvViewProj * vec4( uv * 2.0 - 1.0, texture2D( tDepth, uv ).r * 2.0 - 1.0, 1.0 );',
-      '  return at.xyz / at.w;',
-      '}',
-      STORM_HERE,
-    ],
+    blasts: [BLAST_LIGHT_GLSL, ...WORLD_AT],
+    storms: [BLAST_LIGHT_GLSL, ...WORLD_AT, STORM_LIGHT_GLSL],
   },
   // The frame's light at this pixel, scene-referred, before the bloom, in two
   // parts: what the world's surfaces send, returned, and `medium`, what the
@@ -202,11 +207,12 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
       '  vec4 world = texture2D( tWorld, seen );',
       '  depth = texture2D( tDepth, seen ).r;',
     ],
-    storm: [
-      '  depth = texture2D( tDepth, vUv ).r;',
+    // And a ring of sound pushes the floor it runs over.
+    storms: [
       '  vec3 own = echoesWorldAt( vUv ) - uEye;',
       '  float ownM = length( own );',
-      '  vec2 seen = echoesStormBend( vUv, own + uEye, depth < 1.0 );',
+      '  vec2 seen = echoesBlastBend( vUv, uEye, own / ownM, ownM );',
+      '  if ( texture2D( tDepth, vUv ).r < 1.0 ) seen = clamp( seen + echoesStormBend( own + uEye ), vec2( 0.001 ), vec2( 0.999 ) );',
       '  vec4 world = texture2D( tWorld, seen );',
       '  depth = texture2D( tDepth, seen ).r;',
     ],
@@ -218,7 +224,7 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
   {
     plain: ['  vec4 at = uInvViewProj * vec4( vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );'],
     blasts: ['  vec4 at = uInvViewProj * vec4( seen * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );'],
-    storm: ['  vec4 at = uInvViewProj * vec4( seen * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );'],
+    storms: ['  vec4 at = uInvViewProj * vec4( seen * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );'],
   },
   '  vec3 ground = at.xyz / at.w;',
   '  vec3 ray = normalize( vFarPoint.xyz / vFarPoint.w - uEye );',
@@ -268,24 +274,22 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
     plain: [`  return world.rgb * mix( 1.0, open, ${glsl(HIGH_GRAPHICS.AO.STRENGTH)} );`],
     blasts: [
       `  vec3 lit = world.rgb * mix( 1.0, open, ${glsl(HIGH_GRAPHICS.AO.STRENGTH)} );`,
-      // The way the surface faces, off the depth beside it, toward the eye.
-      '  vec3 face = normalize( cross( echoesWorldAt( seen + vec2( uWorldTexel.x, 0.0 ) ) - ground, echoesWorldAt( seen + vec2( 0.0, uWorldTexel.y ) ) - ground ) );',
-      '  face = dot( face, uEye - ground ) < 0.0 ? - face : face;',
+      ...FACE,
       '  medium += echoesBlastLight( lit, uEye, own / ownM, ground, face, solid, ownM );',
       // The depth handed on is the pixel's own: no mark drawn after this is bent.
       '  depth = texture2D( tDepth, vUv ).r;',
       '  return lit + echoesBlastOnWorld;',
     ],
-    storm: [
+    storms: [
       `  vec3 lit = world.rgb * mix( 1.0, open, ${glsl(HIGH_GRAPHICS.AO.STRENGTH)} );`,
-      '  vec3 face = normalize( cross( echoesWorldAt( seen + vec2( uWorldTexel.x, 0.0 ) ) - ground, echoesWorldAt( seen + vec2( 0.0, uWorldTexel.y ) ) - ground ) );',
-      '  face = dot( face, uEye - ground ) < 0.0 ? - face : face;',
-      '  vec3 shown = echoesStormLight( lit, uEye, own / ownM, ground, face, solid, ownM );',
-      // The storm's matter stands before the world, and before most of the water's own light.
-      '  vec4 cloud = uStormCloud > 0.0 ? echoesStormCloud( vUv, ownM ) : vec4( 0.0, 0.0, 0.0, 1.0 );',
-      '  medium = ( medium + shown ) * mix( 1.0, cloud.a, 0.8 ) + cloud.rgb;',
+      ...FACE,
+      '  medium += echoesBlastLight( lit, uEye, own / ownM, ground, face, solid, ownM );',
+      '  vec3 struck = solid ? echoesStormOnWorld( lit, ground, face ) : vec3( 0.0 );',
+      // The bank stands before the world, and before most of the water's own light.
+      '  vec4 bank = echoesStormSeen( vUv, ownM );',
+      '  medium = medium * mix( 1.0, bank.a, 0.8 ) + bank.rgb;',
       '  depth = texture2D( tDepth, vUv ).r;',
-      '  return ( lit + echoesStormOnWorld ) * cloud.a;',
+      '  return ( lit + echoesBlastOnWorld + struck ) * bank.a;',
     ],
   },
   '}',
@@ -311,17 +315,13 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
   '}',
 ];
 /**
- * The composite's text. With `blasts` it is the one drawn while an own blast
- * lights the frame; without, it is what it was before there was one.
+ * The composite's text, for each of the three. A plain frame's is what it was before
+ * there was a blast or a storm.
  */
-const compositeFragment = (blasts: boolean | 'storm'): string =>
+const compositeFragment = (which: Composite): string =>
   COMPOSITE_FRAGMENT.flatMap((part) =>
-    typeof part === 'string'
-      ? [part]
-      : ((blasts === 'storm' ? part.storm : blasts ? part.blasts : part.plain) ?? [])
-  )
-    .map((line) => (line === STORM_HERE ? stormText : line))
-    .join('\n');
+    typeof part === 'string' ? [part] : (part[which] ?? [])
+  ).join('\n');
 
 /** What the composite reads of the frame beside the world pass's target. */
 export interface HighFrameView {
@@ -338,7 +338,7 @@ export interface HighFrameView {
   dust?: FallDust | null;
   /** What the player's own blasts have stirred up (blastMatter.ts), as last updated. */
   blasts?: BlastMatter | null;
-  /** #2643's mock-up. */
+  /** The resonance storms (storms.ts), as last ticked: drawn while one is awake in the frame. */
   storms?: Storms | null;
 }
 
@@ -385,18 +385,19 @@ export class HighFrame {
    * frame, before it draws (searchlights.ts `setSearchlights`).
    */
   private readonly beams = new SearchlightVolumes();
-  private readonly material = this.composite(false);
+  private readonly material = this.composite('plain');
   /** The same sum, cut by the bloom's threshold and drawn into its first level. */
-  private readonly prefilter = this.prefiltered(false);
+  private readonly prefilter = this.prefiltered('plain');
   /**
    * The two again with the player's own blasts in them (blastLight.ts), drawn
    * only while one lights the frame. Programs of their own, so that a frame
    * without one is drawn by the programs, and at the cost, it always was.
    */
-  private readonly blastMaterial = this.composite(true);
-  private readonly blastPrefilter = this.prefiltered(true);
-  private stormMaterial = this.composite('storm');
-  private stormPrefilter = this.prefiltered('storm');
+  private readonly blastMaterial = this.composite('blasts');
+  private readonly blastPrefilter = this.prefiltered('blasts');
+  /** And with the storms in them (stormLight.ts), drawn only while one is awake in the frame. */
+  private readonly stormMaterial = this.composite('storms');
+  private readonly stormPrefilter = this.prefiltered('storms');
   /** Ambient occlusion and bloom (highChain.ts). */
   private readonly chain = new LightChain();
   private readonly quad = new Mesh(new PlaneGeometry(2, 2), this.material);
@@ -412,22 +413,18 @@ export class HighFrame {
     this.scene.add(this.quad);
   }
 
-  /** #2643's mock-up: take the storm's text again, from a module edited since. */
-  swapStorm(text: string): void {
-    stormText = text;
-    this.stormMaterial.dispose();
-    this.stormPrefilter.dispose();
-    this.stormMaterial = this.composite('storm');
-    this.stormPrefilter = this.prefiltered('storm');
+  /** What each of the three reads beside the frame itself. */
+  private uniformsOf(which: Composite): ShaderMaterial['uniforms'] {
+    if (which === 'plain') return this.uniforms;
+    const blasts = { ...this.uniforms, ...BLAST_UNIFORMS };
+    return which === 'blasts' ? blasts : { ...blasts, ...STORM_UNIFORMS };
   }
 
-  private composite(blasts: boolean | 'storm'): ShaderMaterial {
+  private composite(which: Composite): ShaderMaterial {
     return new ShaderMaterial({
-      uniforms: blasts
-        ? { ...this.uniforms, ...(blasts === 'storm' ? STORM_UNIFORMS : BLAST_UNIFORMS) }
-        : this.uniforms,
+      uniforms: this.uniformsOf(which),
       vertexShader: COMPOSITE_VERTEX,
-      fragmentShader: compositeFragment(blasts),
+      fragmentShader: compositeFragment(which),
       // Every pixel takes the world's depth, whatever the canvas held.
       depthTest: true,
       depthFunc: AlwaysDepth,
@@ -435,14 +432,12 @@ export class HighFrame {
     });
   }
 
-  private prefiltered(blasts: boolean | 'storm'): ShaderMaterial {
+  private prefiltered(which: Composite): ShaderMaterial {
     return new ShaderMaterial({
-      uniforms: blasts
-        ? { ...this.uniforms, ...(blasts === 'storm' ? STORM_UNIFORMS : BLAST_UNIFORMS) }
-        : this.uniforms,
+      uniforms: this.uniformsOf(which),
       defines: { BLOOM_PREFILTER: '' },
       vertexShader: COMPOSITE_VERTEX,
-      fragmentShader: compositeFragment(blasts),
+      fragmentShader: compositeFragment(which),
       depthTest: false,
       depthWrite: false,
     });
@@ -527,6 +522,8 @@ export class HighFrame {
     this.prefilter.dispose();
     this.blastMaterial.dispose();
     this.blastPrefilter.dispose();
+    this.stormMaterial.dispose();
+    this.stormPrefilter.dispose();
     this.quad.geometry.dispose();
   }
 
@@ -584,7 +581,7 @@ export class HighFrame {
    * sees: every lit program asked for was one nothing drew, and the one
    * drawn linked in its first frame after all (#2259).
    */
-  compile(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): Set<Material> {
+  compile(renderer: WebGLRenderer, scene: Object3D, camera: PerspectiveCamera): Set<Material> {
     const target = this.sized(renderer);
     const mask = camera.layers.mask;
     camera.layers.set(WORLD_LAYER);
@@ -605,14 +602,48 @@ export class HighFrame {
    * and `blastsLinked` draws the frame without its light until both are there.
    */
   compileBlasts(renderer: WebGLRenderer): void {
-    if (this.blastPrograms(renderer).every((program) => program !== undefined)) return;
+    this.compileComposite(renderer, this.blastMaterial, this.blastPrefilter);
+  }
+
+  /**
+   * The same for every program a storm is drawn by: the two of the composite, the bank's, and
+   * its bolts' and its debris's as the world pass draws them. Asked for once a map is known to
+   * have a storm, and a map that has none asks for none. A storm sleeps for the first seconds
+   * of a match, and until all of them are there the frame is drawn without it (`stormsLinked`).
+   */
+  compileStorms(renderer: WebGLRenderer, storms: Storms, camera: PerspectiveCamera): void {
+    this.compileComposite(renderer, this.stormMaterial, this.stormPrefilter);
+    const { width, height } = this.sized(renderer);
+    try {
+      renderer.setRenderTarget(storms.bank.sized(width, height));
+      renderer.compile(storms.bank.scene, storms.bank.camera);
+    } finally {
+      renderer.setRenderTarget(null);
+    }
+    this.compile(renderer, storms.bodies.group, camera);
+  }
+
+  /** Whether all of those have linked. One never asked for links as it draws, as any program does. */
+  stormsLinked(renderer: WebGLRenderer, storms: Storms): boolean {
+    const materials = [this.stormMaterial, this.stormPrefilter, storms.bank.material];
+    return this.linked(renderer, [...materials, ...storms.bodies.materials]);
+  }
+
+  private compileComposite(
+    renderer: WebGLRenderer,
+    material: ShaderMaterial,
+    prefilter: ShaderMaterial
+  ): void {
+    if (this.programs(renderer, [material, prefilter]).every((program) => program !== undefined)) {
+      return;
+    }
     const { width, height } = this.sized(renderer);
     const drawn = this.quad.material;
     try {
-      this.quad.material = this.blastPrefilter;
+      this.quad.material = prefilter;
       renderer.setRenderTarget(this.chain.bloomSource(width, height));
       renderer.compile(this.scene, this.camera);
-      this.quad.material = this.blastMaterial;
+      this.quad.material = material;
       renderer.setRenderTarget(null);
       renderer.compile(this.scene, this.camera);
     } finally {
@@ -621,17 +652,24 @@ export class HighFrame {
     }
   }
 
-  private blastPrograms(renderer: WebGLRenderer): ({ isReady(): boolean } | undefined)[] {
-    return [this.blastMaterial, this.blastPrefilter].map(
+  private programs(
+    renderer: WebGLRenderer,
+    materials: readonly Material[]
+  ): ({ isReady(): boolean } | undefined)[] {
+    return materials.map(
       (material) =>
         (renderer.properties.get(material) as { currentProgram?: { isReady(): boolean } })
           .currentProgram
     );
   }
 
+  private linked(renderer: WebGLRenderer, materials: readonly Material[]): boolean {
+    return this.programs(renderer, materials).every((program) => program?.isReady() ?? true);
+  }
+
   /** Whether both have linked. One never asked for links as it draws, as any program does. */
   private blastsLinked(renderer: WebGLRenderer): boolean {
-    return this.blastPrograms(renderer).every((program) => program?.isReady() ?? true);
+    return this.linked(renderer, [this.blastMaterial, this.blastPrefilter]);
   }
 
   /**
@@ -710,11 +748,14 @@ export class HighFrame {
       this.uniforms.uReachM.value = view.reachM;
       this.uniforms.uWorldTexel.value.set(1 / target.width, 1 / target.height);
       const lit = BLAST_UNIFORMS.uBlastLit.value > 0 && this.blastsLinked(renderer);
-      const storm = (view.storms?.count ?? 0) > 0 ? view.storms! : null;
-      if (storm !== null) {
+      const storms = (view.storms?.count ?? 0) > 0 ? view.storms! : null;
+      if (storms !== null) {
         this.marker?.('high-storm');
-        storm.render(renderer, camera, target.depthTexture!, target.width, target.height);
+        const { depthTexture, width, height } = target;
+        storms.bank.render(renderer, camera, depthTexture!, width, height, view.reachM);
+        renderer.autoClear = true;
       }
+      const which = storms !== null ? 'storms' : lit ? 'blasts' : 'plain';
 
       // 3. The chain: what the ground hides of the water above it, then the
       // frame's light over the bloom's threshold, spread.
@@ -729,14 +770,20 @@ export class HighFrame {
       this.uniforms.uOcclusionTexel.value.set(2 / target.width, 2 / target.height);
       this.marker?.('high-bloom');
       this.uniforms.tBloom.value = this.dark;
-      this.quad.material =
-        storm !== null ? this.stormPrefilter : lit ? this.blastPrefilter : this.prefilter;
+      this.quad.material = {
+        plain: this.prefilter,
+        blasts: this.blastPrefilter,
+        storms: this.stormPrefilter,
+      }[which];
       renderer.setRenderTarget(this.chain.bloomSource(target.width, target.height));
       renderer.autoClear = true;
       renderer.render(this.scene, this.camera);
       this.uniforms.tBloom.value = this.chain.bloom(renderer);
-      this.quad.material =
-        storm !== null ? this.stormMaterial : lit ? this.blastMaterial : this.material;
+      this.quad.material = {
+        plain: this.material,
+        blasts: this.blastMaterial,
+        storms: this.stormMaterial,
+      }[which];
 
       // 4. The composite, to the canvas, writing the world's depth.
       this.marker?.('high-composite');
@@ -753,6 +800,7 @@ export class HighFrame {
       return [
         'high-world',
         ...(scattered ? ['high-scatter'] : []),
+        ...(storms !== null ? ['high-storm'] : []),
         'high-occlusion',
         'high-bloom',
         'high-composite',

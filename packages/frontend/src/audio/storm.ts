@@ -35,7 +35,7 @@ export const STORM = {
   FIRST: 0.7,
   /** And at the last of its subsiding, where it still takes hull and so is still heard. */
   LAST: 0.4,
-  /** Arcs a second at the first of the warning and once it stands. */
+  /** Arcs a second at the first of the warning and once it stands: the lightning's too (game/stormTime.ts). */
   RATE_HZ: [1.6, 6],
   /** Seconds to go once the hull is clear: the sound stopping is the all-clear. */
   AWAY_S: 0.6,

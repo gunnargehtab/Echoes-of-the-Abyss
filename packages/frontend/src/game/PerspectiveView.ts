@@ -175,8 +175,9 @@ import { HullWake, wakeStrength, type WakeSource } from './hullWake.ts';
 import { HullHits, flashedGlow, hitStrength } from './hullHit.ts';
 import { Wrecks } from './hullWreck.ts';
 import { GunFire, isSiegeHull } from './gunFire.ts';
+import { WhiteFlashes } from './blastTime.ts';
 import { hasGoneOff, OwnBlasts } from './ownBlast.ts';
-import { Storms } from './storm.ts';
+import { Storms } from './storms.ts';
 import { SiltPlume, plumeStrength, type PlumeSource } from './siltPlume.ts';
 import { WorkLights } from './workLight.ts';
 import { EnvironmentLayer, type StudySwitches } from './environmentLayer.ts';
@@ -1156,11 +1157,12 @@ export class PerspectiveView {
   private ordnance: OwnOrdnance[] = [];
   /** Own ordnance glides between ticks as own hulls do (ownMotion.ts). */
   readonly ordnanceMotion = new OwnMotion();
+  /** The white flashes of this view: no second holds more than three (docs/ui-ux.md §11). */
+  private readonly flashes = new WhiteFlashes();
   /** Own mines and depth charges going off (ownBlast.ts, #2512). */
-  private readonly blasts = new OwnBlasts();
-  /** #2643's mock-up. */
-  private storms = new Storms();
-  private standStorms: (() => void) | null = null;
+  private readonly blasts = new OwnBlasts(this.flashes);
+  /** The map's resonance storms (storms.ts, #2643): off the public hazards, and no one's. */
+  private readonly storms = new Storms(this.flashes);
   /** Every own hull's cavitation wake, one draw call (hullWake.ts, #1508). */
   private readonly wake = new HullWake();
   /** The wake's per-hull inputs, reused frame to frame: nothing allocated. */
@@ -1517,7 +1519,6 @@ export class PerspectiveView {
       this.hits.points,
       this.gunFire.points,
       this.blasts.matter.bubbles,
-      this.storms.world,
       this.plume.points,
       this.workLights.group,
       this.structureGroup,
@@ -1710,6 +1711,7 @@ export class PerspectiveView {
     this.hits.setReducedMotion(reduced);
     this.gunFire.setReducedMotion(reduced);
     this.blasts.setReducedMotion(reduced);
+    this.storms.setReducedMotion(reduced);
     this.plume.setReducedMotion(reduced);
     this.workLights.setReducedMotion(reduced);
     this.life.setReducedMotion(reduced);
@@ -2297,18 +2299,6 @@ export class PerspectiveView {
     if (before !== null) this.raiseRock(before, late);
   }
 
-  /** #2643's mock-up: take the look again from a module edited since. */
-  swapStorm(edited: { Storms: typeof Storms; STORM_LIGHT_GLSL: string }): void {
-    this.scene.remove(this.storms.world);
-    this.storms.dispose();
-    this.storms = new edited.Storms();
-    this.scene.add(this.storms.world);
-    this.standStorms?.();
-    this.storms.hear(this.lastHazards, performance.now());
-    this.high.swapStorm(edited.STORM_LIGHT_GLSL);
-  }
-  private lastHazards: EchoSnapshot['hazards'] = [];
-
   applySnapshot(snapshot: EchoSnapshot): void {
     // What each struck entity held before this tick, read before the arrays
     // are replaced: the blow's size is the difference (hullHit.ts).
@@ -2347,8 +2337,7 @@ export class PerspectiveView {
     if (struck !== null) this.throwHits(struck);
     this.fireGuns(snapshot);
     this.hearBlasts(snapshot.ordnance, arrivedAt);
-    this.lastHazards = snapshot.hazards;
-    this.storms.hear(snapshot.hazards, arrivedAt);
+    this.hearStorms(snapshot.hazards, arrivedAt);
     // The veil is a 5 Hz fact about where the fleet's ears are, so it moves
     // with the snapshot rather than with the frame (docs/ui-ux.md §4.5).
     this.refreshVeil();
@@ -2376,6 +2365,7 @@ export class PerspectiveView {
     this.gunFire.reset();
     this.lastShotAt = null;
     this.blasts.reset();
+    this.dropStorms();
     // A force of nobody is not a dark map (acousticVeil.ts): the veil comes
     // off with the fleet rather than closing over the whole chart.
     this.veil.clear();
@@ -2400,6 +2390,7 @@ export class PerspectiveView {
     this.disposeGround();
     this.passages = null;
     this.stones = [];
+    this.dropStorms();
     this.environment.reset();
     // The world round the mission is back in the frame its ground is not (#2369).
     this.snow.setBorder(null);
@@ -2533,6 +2524,7 @@ export class PerspectiveView {
     this.hits.dispose();
     this.gunFire.dispose();
     this.blasts.dispose();
+    this.storms.dispose();
     this.plume.dispose();
     this.workLights.dispose();
     this.models.dispose();
@@ -4357,6 +4349,7 @@ export class PerspectiveView {
         }
       }
       this.high.compileBlasts(renderer);
+      if (this.storms.known) this.high.compileStorms(renderer, this.storms, this.camera);
     }
     return materials;
   }
@@ -4444,15 +4437,12 @@ export class PerspectiveView {
       })),
       ...this.environment.worldLightSites(terrain),
     ];
-    this.standStorms = () =>
-      this.storms.stand(
-        this.lightSites.filter(({ family }) => family === 'crystal'),
-        groundY,
-        terrain.cols * terrain.cellM,
-        terrain.rows * terrain.cellM
-      );
-    this.standStorms();
-    (window as unknown as { __view?: unknown }).__view = this;
+    this.storms.stand(
+      this.lightSites.filter(({ family }) => family === 'crystal'),
+      groundY,
+      terrain.cols * terrain.cellM,
+      terrain.rows * terrain.cellM
+    );
     this.landmarkLamps = this.environment.lampPositions();
     const lights = [...this.siteLights(), ...lampLights(this.landmarkLamps)];
     this.worldLights = lights;
@@ -6902,6 +6892,27 @@ export class PerspectiveView {
     this.blasts.hear(ordnance, nowMs, place, (x, z) => this.groundUnderY(x, z));
   }
 
+  /**
+   * Read the public hazards' storms. The first snapshot that lists one is what says this map
+   * has any: its bodies join the scene then, and its programs are asked for off the frame.
+   */
+  private hearStorms(hazards: EchoSnapshot['hazards'], nowMs: number): void {
+    this.storms.hear(hazards, nowMs);
+    const { group } = this.storms.bodies;
+    if (!this.storms.known || group.parent !== null) return;
+    this.scene.add(group);
+    const { renderer } = this;
+    if (renderer === null || !this.high.on) return;
+    if (!renderer.extensions.has('KHR_parallel_shader_compile')) return;
+    this.high.compileStorms(renderer, this.storms, this.camera);
+  }
+
+  /** Let the map's storms go, and what draws them: the session is over, or another's begins. */
+  private dropStorms(): void {
+    this.storms.reset();
+    this.storms.bodies.group.removeFromParent();
+  }
+
   private mapDiagonal(): number {
     const terrain = this.terrain;
     if (terrain === null) return 8000;
@@ -7353,23 +7364,20 @@ export class PerspectiveView {
     this.hits.tick(now);
     this.kickRecoils(now);
     this.gunFire.tick(now);
+    const seen = {
+      camera: this.camera,
+      heightPx: renderer.getContext().drawingBufferHeight,
+      reachM:
+        this.scene.fog instanceof FogExp2 && this.scene.fog.density > 0
+          ? 1 / this.scene.fog.density
+          : 0,
+    };
+    if (this.high.on && this.high.stormsLinked(renderer, this.storms)) this.storms.tick(now, seen);
+    else this.storms.clear();
     this.blasts.tick(now, {
-      camera: this.camera,
-      heightPx: renderer.getContext().drawingBufferHeight,
+      ...seen,
       scale: this.drawScale,
-      reachM:
-        this.scene.fog instanceof FogExp2 && this.scene.fog.density > 0
-          ? 1 / this.scene.fog.density
-          : 0,
       glow: FACTION_PALETTE[this.faction].glow,
-    });
-    this.storms.tick(now, {
-      camera: this.camera,
-      heightPx: renderer.getContext().drawingBufferHeight,
-      reachM:
-        this.scene.fog instanceof FogExp2 && this.scene.fog.density > 0
-          ? 1 / this.scene.fog.density
-          : 0,
     });
     this.syncPlumes(now);
     // Programs still linking (`precompile`): no pass draws, so none waits on
@@ -7883,7 +7891,7 @@ export class PerspectiveView {
       // chart's is not, what it holds, and the GPU time it is bounded by.
       high: {
         on: this.high.on,
-        targetBytes: this.high.bytes,
+        targetBytes: this.high.bytes + this.storms.bank.bytes,
         groundBytes: this.litSurface === null ? 0 : litGroundBytes(this.litSurface),
         // The ground past the map's edge, where one stands (outerGround.ts):
         // its triangles, and its own lit bake's bytes.
@@ -8019,6 +8027,13 @@ export class PerspectiveView {
       // Own mines and charges going off, still drawn, and where the last one went (#2512).
       blasts: this.blasts.count,
       blastAt: this.blasts.lastAt,
+      // Resonance storms (#2643): how many the last frame drew and the bolts lit in it, and
+      // each that is awake, by its id and its own seconds.
+      storms: {
+        drawn: this.storms.count,
+        bolts: this.storms.bodies.lit,
+        awake: this.storms.awake(performance.now()),
+      },
       // The prop layer's own ledger (gate 6): a prop regression is a
       // number, not an impression.
       ...this.environment.stats(),

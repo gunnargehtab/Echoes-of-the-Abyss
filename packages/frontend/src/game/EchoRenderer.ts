@@ -38,7 +38,6 @@
  * `inverseScale = 1 / pxPerM`.
  */
 
-import { stagedHazards, stormHook } from './storm.ts';
 import {
   Application,
   CanvasTextMetrics,
@@ -10432,15 +10431,13 @@ export class EchoRenderer {
    *
    * Rung 5, map furniture, in every phase (docs/map-visuals.md §5). The rim
    * and the warning's countdown ring are the outlines the ladder weighs. The
-   * fills, a current's streaks and the two inner rings every other live
-   * hazard draws are interior. Its third ring falls on the rim and stacks on
-   * it, so the ladder weighs the two together.
+   * fills, a current's streaks and an eruption's two inner rings are interior.
+   * Its third ring falls on the rim and stacks on it, so the ladder weighs the
+   * two together. A storm has the rim and the countdown alone, by the owner's
+   * call (#2643): the storm itself is in the water inside them (storms.ts).
    */
   private drawHazards(g: Graphics): void {
-    for (const hazard of stagedHazards(this.hazards)) {
-      // #2643's mock-up: what a way leaves of the ring.
-      const stays = hazard.kind === 'resonance-storm' && stormHook().v > 0 ? stormHook().ring : 2;
-      if (stays === 0) continue;
+    for (const hazard of this.hazards) {
       const style = HAZARD_STYLE[hazard.phase];
       // Red warns you, cyan tells you (docs/style-neon-noir.md, "The neons").
       // An eruption and a storm take hull, and a whole storm takes more than a
@@ -10451,6 +10448,7 @@ export class EchoRenderer {
       const takesHull = hazard.kind === 'geothermal-eruption' || hazard.kind === 'resonance-storm';
       const color = takesHull ? UI.threat : UI.accent;
       const isCurrent = hazard.kind === 'cold-shock';
+      const isStorm = hazard.kind === 'resonance-storm';
 
       // A kelp field is permanent, so it is chart data rather than an event and
       // has to be drawn much quieter than one (docs/art-direction.md: "Terrain
@@ -10497,10 +10495,8 @@ export class EchoRenderer {
         }
       }
 
-      if (
-        stays === 2 &&
-        (hazard.phase === HazardPhase.Active || hazard.phase === HazardPhase.Decay)
-      ) {
+      if (isStorm) continue;
+      if (hazard.phase === HazardPhase.Active || hazard.phase === HazardPhase.Decay) {
         const heat = hazard.phase === HazardPhase.Active ? 1 : 1 - hazard.progress;
         this.fillCircle(g, hazard.x, hazard.y, hazard.radiusM, null, {
           color,

@@ -556,30 +556,36 @@ describe('a live hazard is red if it takes hull, and cyan if it does not (#2489)
     HazardPhase.Decay,
   ] as const;
 
+  /** The ink of every line and of every fill the hazards' own pass drew last. */
+  const noted = (world: Booted): { lines: number[]; fills: number[] } => {
+    const chart = world.chart as unknown as { drawHazards(g: Graphics): void };
+    const drawn = { lines: [] as number[], fills: [] as number[] };
+    const drawHazards = chart.drawHazards.bind(chart);
+    chart.drawHazards = (g) => {
+      // Only what this pass draws: the layer carries the rest of the chart too.
+      drawn.lines.length = drawn.fills.length = 0;
+      const { stroke, fill } = g;
+      const noting = (draw: typeof g.stroke | typeof g.fill, inks: number[]) =>
+        ((style: { color: number }) => {
+          inks.push(style.color);
+          return (draw as (style: object) => Graphics).call(g, style);
+        }) as never;
+      g.stroke = noting(stroke, drawn.lines);
+      g.fill = noting(fill, drawn.fills);
+      try {
+        drawHazards(g);
+      } finally {
+        g.stroke = stroke;
+        g.fill = fill;
+      }
+    };
+    return drawn;
+  };
+
   it('in every phase, and in every line and fill of it', async () => {
     const world = await boot();
     try {
-      const chart = world.chart as unknown as { drawHazards(g: Graphics): void };
-      const inks: number[] = [];
-      const drawHazards = chart.drawHazards.bind(chart);
-      chart.drawHazards = (g) => {
-        // Only what this pass draws: the layer carries the rest of the chart too.
-        inks.length = 0;
-        const { stroke, fill } = g;
-        const noting = (draw: typeof g.stroke | typeof g.fill) =>
-          ((style: { color: number }) => {
-            inks.push(style.color);
-            return (draw as (style: object) => Graphics).call(g, style);
-          }) as never;
-        g.stroke = noting(stroke);
-        g.fill = noting(fill);
-        try {
-          drawHazards(g);
-        } finally {
-          g.stroke = stroke;
-          g.fill = fill;
-        }
-      };
+      const drawn = noted(world);
       const snapshot = cannedSnapshot();
       const { x, y } = snapshot.units[0]!;
       let tick = 1000;
@@ -596,10 +602,37 @@ describe('a live hazard is red if it takes hull, and cyan if it does not (#2489)
           });
           world.frame(2);
           const at = `${kind}, ${HazardPhase[phase]}`;
+          const inks = [...drawn.lines, ...drawn.fills];
           assert.ok(inks.length > 0, `the premise: ${at} is drawn`);
           assert.deepEqual([...new Set(inks)], [ink], at);
         }
       }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  // docs/hazards.md §5: the storm itself is in the water inside them (storms.test.ts).
+  it('draws a storm its rim, and the ring that closes on it as it gathers, and no more (#2643)', async () => {
+    const world = await boot();
+    try {
+      const drawn = noted(world);
+      const { x, y } = cannedSnapshot().units[0]!;
+      const of = (kind: HazardKind, phase: HazardPhase, tick: number): [number, number] => {
+        world.chart.applySnapshot({
+          ...cannedSnapshot(tick),
+          hazards: [{ id: tick, kind, x, y, radiusM: 400, phase, progress: 0.5, remainingS: 5 }],
+        });
+        world.frame(2);
+        return [drawn.lines.length, drawn.fills.length];
+      };
+      const lines = { Dormant: 1, Warning: 2, Active: 1, Decay: 1 } as const;
+      for (const [i, phase] of PHASES.entries()) {
+        const name = HazardPhase[phase] as keyof typeof lines;
+        assert.deepEqual(of('resonance-storm', phase, 2000 + 12 * i), [lines[name], 0], name);
+      }
+      const [rings, fills] = of('geothermal-eruption', HazardPhase.Active, 2100);
+      assert.ok(rings > 1 && fills > 0, 'an eruption has its own still');
     } finally {
       world.teardown();
     }

@@ -690,6 +690,20 @@ for, and until both are linked a blast is drawn without its light. What it costs
 GPU ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)). The probe
 reports the blasts still drawn as `blasts`, and where the last went off as `blastAt`.
 
+A resonance storm (`storms.ts`, #2643) is three draws more for any number of storms in the
+frame, and none for one that is asleep or out of it. Its bank is a pass of its own at half the
+frame's size, `high-storm`: 32 reads of the silt along a pixel's line, in the part of it that
+crosses a bank and no more. Its bolts are one mesh, and a bolt is written into it once, as it
+strikes. Its debris is one instanced draw, 70 pieces a storm. Its light is in the composite, by a
+third program there and a third for the bloom's threshold, which have an own blast's light in them
+too. Every program a storm needs is asked for at the first snapshot that lists one, asleep or
+awake, and its target is made then, which the probe counts in `targetBytes`. Where the driver links
+off the frame, a storm is drawn once all of them have linked. A map that has no storm asks for
+nothing, and is drawn as it always was. What a storm costs is owed to the named GPU
+([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)). The probe reports
+`storms`: how many the last frame drew, the bolts lit in it, and each storm that is awake, by its
+id and its own seconds.
+
 An own harvester's silt plume is one more `Points` (`siltPlume.ts`, #1512): a fixed ring of
 960 motes, twenty-four for each of the 40 berths, so a berth list of harvesters all on
 Overburden fits it. That is one draw call for every plume and none once the last mote

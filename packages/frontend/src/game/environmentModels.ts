@@ -44,7 +44,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { mergeByMaterial } from './rosterModels.ts';
 import { swayWeight, type PropSpec } from './environment.ts';
-import { installStormShake } from './storm.ts';
+import { installStormShake } from './stormShake.ts';
 import { installPropSurface, type WorldLook } from './tutorialLook.ts';
 import { keepGlowOutsideToneMapping } from './modelLighting.ts';
 import { installPropVeil } from './veilShading.ts';
@@ -514,8 +514,6 @@ export function buildTemplate(
     }
     // Last: it wraps the glow's surface term (veilShading.ts).
     installPropVeil(material);
-    // #2643's mock-up: only a crystal stand's parts glow in the crystal's own token.
-    if (worldLit === 'stand' && scene.userData.storm === true) installStormShake(material);
     // The arch study's distance grade (§11) on the prologue's props, after
     // the fog it extends; the landmark's templates never come through here. The
     // chart's alone: in a match the water takes the far ground, and its props
@@ -542,6 +540,9 @@ export function buildTemplate(
     comb,
   };
 }
+
+/** The stand a resonance storm shakes (docs/hazards.md §5, "Crystals vibrating violently"). */
+const CRYSTAL_STAND = 'env-resonance-crystal';
 
 /**
  * The template for a prop slug, or null while it loads. `onReady` fires once
@@ -577,9 +578,12 @@ export function envTemplate(
   const started = generation;
   load
     .then((scene) => {
-      // #2643's mock-up: the crystals shake in a storm.
-      scene.userData.storm = slug === 'env-resonance-crystal';
-      return buildTemplate(scene, footprintM, swayM, look, worldLit);
+      const template = buildTemplate(scene, footprintM, swayM, look, worldLit);
+      // In a match a crystal stand shakes while a storm is on it (stormShake.ts).
+      if (slug === CRYSTAL_STAND && worldLit !== false) {
+        for (const { material } of template.parts) installStormShake(material);
+      }
+      return template;
     })
     .then(
       (template) => {
