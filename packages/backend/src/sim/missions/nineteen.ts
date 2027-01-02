@@ -100,6 +100,7 @@ import {
   SIM,
   UnitKind,
   faunaStatsFor,
+  type ToneInterval,
 } from '@echoes/shared';
 
 import type {
@@ -201,7 +202,23 @@ const STATION = { one: { x: 4800, y: AXIS_Y }, two: { x: 4850, y: 2080 } };
 const BASIN = { x: 4700, y: 2700 };
 
 /**
- * One of the nineteen — §6's table, as a point with a radius and a carrier.
+ * §6 — the interval each surname resolves to (#2571). By surname and not by sounding, because that is
+ * the rule: "the interval belongs to the name and the count belongs to the house", so a name that
+ * repeats cannot be given a second one.
+ */
+const RESOLVES_TO = {
+  tessaly: 'fifth',
+  orme: 'fourth',
+  brannock: 'sixth',
+  vale: 'third',
+  kalliso: 'octave',
+} as const satisfies Record<string, ToneInterval>;
+
+type Surname = keyof typeof RESOLVES_TO;
+
+/**
+ * One of the nineteen — §6's table, as a point with a radius and a carrier, and the interval its
+ * surname resolves to.
  *
  * The carrier is fixed at authoring because `MissionSounding` requires one, and
  * §4.4 spends that requirement rather than regretting it: a hull the mission
@@ -209,7 +226,7 @@ const BASIN = { x: 4700, y: 2700 };
  * the tide.
  */
 const interval = (
-  id: string,
+  id: `${string}-${Surname}`,
   tag: string,
   x: number,
   y: number,
@@ -222,6 +239,7 @@ const interval = (
   radiusM: SOUND_RADIUS_M,
   holdTicks: SOUND_HOLD_TICKS,
   sig: SOUND_SIG,
+  interval: RESOLVES_TO[id.slice(id.lastIndexOf('-') + 1) as Surname],
   note,
 });
 

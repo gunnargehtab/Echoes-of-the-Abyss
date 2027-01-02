@@ -25,6 +25,7 @@ import {
   UNIT_STATS,
   mineCapFor,
   type SelfEvent,
+  type ToneInterval,
 } from '@echoes/shared';
 import {
   BED_TRIM,
@@ -74,8 +75,9 @@ function recorder() {
   const bangs: ({ at: number } & BangHeard)[] = [];
   const bells: ({ at: number } & BellHeard)[] = [];
   const beds: SelfMix[] = [];
-  const tones: { gain: number; stop: ToneStop }[] = [];
+  const tones: { gain: number; stop: ToneStop; interval?: ToneInterval }[] = [];
   const replies: number[] = [];
+  const answers: (ToneInterval | undefined)[] = [];
   const sink: SelfSink = {
     bed: (mix) => {
       calls.push('bed');
@@ -95,8 +97,11 @@ function recorder() {
     loss: () => calls.push('loss'),
     bang: (at, bang) => bangs.push({ at, ...bang }),
     bell: (at, bell) => bells.push({ at, ...bell }),
-    tone: (gain, stop) => tones.push({ gain, stop }),
-    reply: (at) => replies.push(at),
+    tone: (gain, stop, _now, interval) => tones.push({ gain, stop, interval }),
+    reply: (at, interval) => {
+      replies.push(at);
+      answers.push(interval);
+    },
     crossing: () => calls.push('crossing'),
     sounderCall: () => calls.push('sounderCall'),
     notice: () => calls.push('notice'),
@@ -126,6 +131,7 @@ function recorder() {
     beds,
     tones,
     replies,
+    answers,
   };
 }
 
@@ -1709,5 +1715,27 @@ describe('a held tone in the plant’s place (§4, #2465)', () => {
       assert.equal(replies.length, times);
       if (times === 1) assert.ok(Math.abs(replies[0]! - at - REPLY_LAG_S) < 1e-9);
     }
+  });
+
+  it('says which interval it is where the mission does, and answers in the one it was (#2571)', () => {
+    const { send, mixer, tones, answers, now } = play();
+    send({ tone: { ...tone(0.5), interval: 'sixth' }, plantSig: 0 });
+    send({ tone: tone(0.5), plantSig: 0 });
+    assert.deepEqual(
+      tones.map(({ interval }) => interval),
+      ['sixth', undefined]
+    );
+    const end: SelfEvent = {
+      ...event(SelfEventKind.ToneEnded),
+      tone: { heldS: 20, ofS: 20, answered: true, interval: 'sixth' },
+    };
+    // Another hull's goes on in its own while the answer is waited for.
+    const other: ToneHeard = { ...tone(0.2), interval: 'third' };
+    send({ events: [end], tone: other });
+    send({ tone: other }, 10);
+    assert.deepEqual(answers, ['sixth']);
+    // And so is the one that decides a mission.
+    mixer.letGo(frame({ events: [end] }), now());
+    assert.deepEqual(answers, ['sixth', 'sixth']);
   });
 });

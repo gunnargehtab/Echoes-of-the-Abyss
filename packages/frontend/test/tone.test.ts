@@ -7,7 +7,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Text } from 'pixi.js';
-import { SelfEventKind, type OwnUnit, type SelfEvent, type ToneEnd } from '@echoes/shared';
+import {
+  SelfEventKind,
+  type OwnUnit,
+  type SelfEvent,
+  type ToneEnd,
+  type ToneInterval,
+} from '@echoes/shared';
 import {
   HeadlessAudioContext,
   type StubGainNode,
@@ -16,12 +22,13 @@ import {
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { quietChart } from './support/quietChart.ts';
 import {
-  REPLY_PARTS,
+  LOWER_HZ,
+  REPLIES,
   TONE,
-  TONE_BASE_HZ,
-  TONE_PARTS,
+  TONES,
   ToneBed,
   playReply,
+  type Voicing,
 } from '../src/audio/tone.ts';
 
 function rig() {
@@ -41,32 +48,54 @@ function rig() {
   };
 }
 
-const hz = (parts: Readonly<Record<number, number>>): number[] =>
-  Object.keys(parts).map((n) => Number(n) * TONE_BASE_HZ);
+/** What a voicing sounds, in hertz, and how much of each. */
+const sounds = ({ baseHz, parts }: Voicing): [hz: number, share: number][] =>
+  Object.entries(parts).map(([n, share]) => [Number(n) * baseHz, share]);
+const hz = (voicing: Voicing): number[] => sounds(voicing).map(([note]) => note);
+
+const ALL = Object.keys(TONES) as ToneInterval[];
 
 describe('the tone (§4)', () => {
-  it('is a fifth and its octaves, clear of the contacts’ band, and slides nowhere', () => {
-    assert.deepEqual(hz(TONE_PARTS), [220, 330, 440, 660, 880]);
-    const { ctx, out, oscillators } = rig();
+  it('is the fifth and its octaves where the mission says nothing, and slides nowhere', () => {
+    // What every mission but Nineteen is played, to the share (#2571).
+    assert.deepEqual(sounds(TONES.fifth), [
+      [220, 0.5],
+      [330, 0.4],
+      [440, 0.34],
+      [660, 0.16],
+      [880, 0.07],
+    ]);
+    assert.deepEqual(sounds(REPLIES.fifth), [
+      [440, 0.4],
+      [660, 0.3],
+      [880, 0.22],
+      [1320, 0.1],
+    ]);
+    const { ctx, bus, out, oscillators } = rig();
     const bed = new ToneBed(ctx, out);
     for (let i = 0; i < 100; i++) bed.update(0.1 + i / 500, null, i / 5);
+    const held = oscillators().filter((osc) => osc.reaches(bus));
+    assert.equal(held.length, 3, 'the one in the middle and a copy a side');
+    for (const { frequency } of held) assert.equal(frequency.value, TONES.fifth.baseHz);
     bed.update(0, 'held', 20);
+    const before = oscillators().length;
     playReply(ctx, out, 21);
-    for (const { frequency } of oscillators()) {
-      assert.equal(frequency.value, TONE_BASE_HZ);
-      assert.deepEqual(frequency.writes, []);
-    }
-    // The same notes back, and none of them lower.
-    assert.ok(Math.min(...hz(REPLY_PARTS)) > Math.min(...hz(TONE_PARTS)));
-    const notes = new Set(hz(TONE_PARTS).map((note) => Math.log2(note / 55) % 1));
-    for (const note of hz(REPLY_PARTS)) assert.ok(notes.has(Math.log2(note / 55) % 1), `${note}`);
+    const answer = oscillators().slice(before);
+    assert.equal(answer.length, 2);
+    for (const { frequency } of answer) assert.equal(frequency.value, REPLIES.fifth.baseHz);
+    for (const { frequency } of oscillators()) assert.deepEqual(frequency.writes, []);
   });
 
-  /** The bed's one level, and how it was moved. */
-  function level(ctx: AudioContext, out: AudioNode) {
+  /** The bed's levels, one for each interval, and how each was moved. */
+  function levels(ctx: AudioContext, out: AudioNode) {
     const bed = new ToneBed(ctx, out);
-    const { gain } = (bed as unknown as { out: { level: StubGainNode } }).out.level;
-    return { bed, gain };
+    const { tones } = bed as unknown as { tones: Record<ToneInterval, { level: StubGainNode }> };
+    return { bed, gainOf: (interval: ToneInterval) => tones[interval].level.gain };
+  }
+  /** The one of them a mission that says nothing is played. */
+  function level(ctx: AudioContext, out: AudioNode) {
+    const { bed, gainOf } = levels(ctx, out);
+    return { bed, gain: gainOf('fifth') };
   }
 
   it('is cut off where it broke and rings where it was held', () => {
@@ -119,14 +148,124 @@ describe('the tone (§4)', () => {
   });
 
   it('builds nothing on a tick, and is not rendered while nobody holds one', () => {
-    const { ctx, context, bus, out } = rig();
+    const { ctx, context, bus, out, oscillators } = rig();
     const bed = new ToneBed(ctx, out);
-    const [middle] = context.nodes.filter(({ kind }) => kind === 'OscillatorNode');
-    assert.ok(!middle!.reaches(bus));
+    const sounding = (): number => oscillators().filter((osc) => osc.reaches(bus)).length;
+    assert.equal(sounding(), 0);
     const built = context.nodes.length;
     for (let i = 0; i < 50; i++) bed.update(0.3, null, i / 5);
     assert.equal(context.nodes.length, built);
-    assert.ok(middle!.reaches(bus));
+    assert.equal(sounding(), 3);
+    // Nor any voice on the tick that brings in another interval.
+    const voices = oscillators().length;
+    for (const [i, interval] of ALL.entries()) bed.update(0.3, 'held', 20 + i, interval);
+    assert.equal(oscillators().length, voices);
+  });
+
+  describe('a name’s own interval (#2571)', () => {
+    it('is two notes in whole numbers over the one 220 Hz, and no two are alike', () => {
+      // docs/mission-nineteen.md §6: what two different numbers no greater than five can write,
+      // up to the octave.
+      const writable = new Set<number>();
+      for (let lower = 1; lower <= 5; lower++) {
+        for (let upper = lower + 1; upper <= 5; upper++) {
+          if (upper <= 2 * lower) writable.add(upper / lower);
+        }
+      }
+      const ratios = ALL.map((interval) => {
+        const { baseHz, parts } = TONES[interval];
+        const [lower, upper] = Object.keys(parts).map(Number);
+        assert.ok(Math.abs(lower! * baseHz - LOWER_HZ) < 1e-9, `${interval}: the lower note`);
+        return upper! / lower!;
+      });
+      assert.deepEqual(new Set(ratios), writable);
+      assert.equal(ratios.length, writable.size);
+      // And each as the document has it.
+      const upper = (interval: ToneInterval): number => Math.round(hz(TONES[interval])[1]!);
+      assert.deepEqual(Object.fromEntries(ALL.map((interval) => [interval, upper(interval)])), {
+        third: 275,
+        fourth: 293,
+        fifth: 330,
+        sixth: 367,
+        octave: 440,
+      });
+    });
+
+    it('is as loud as the fifth, and clear of the contacts’ band', () => {
+      const power = (voicing: Voicing): number =>
+        sounds(voicing).reduce((sum, [, share]) => sum + share ** 2, 0);
+      for (const voicings of [TONES, REPLIES]) {
+        for (const interval of ALL) {
+          const ratio = power(voicings[interval]) / power(voicings.fifth);
+          assert.ok(Math.abs(ratio - 1) < 1e-9, `${interval}: ${ratio}`);
+          assert.ok(Math.min(...hz(voicings[interval])) > 160, interval);
+        }
+      }
+    });
+
+    it('comes back from crystal as the same notes, and none of them lower', () => {
+      const octaves = (a: number, b: number): number => Math.log2(a / b);
+      for (const interval of ALL) {
+        const [played, answered] = [hz(TONES[interval]), hz(REPLIES[interval])];
+        assert.ok(Math.min(...answered) > Math.min(...played), interval);
+        for (const note of answered) {
+          const apart = played.map((each) => octaves(note, each));
+          const whole = apart.some((each) => Math.abs(each - Math.round(each)) < 1e-9);
+          assert.ok(whole, `${interval}: ${note}`);
+        }
+        const { ctx, out, oscillators } = rig();
+        playReply(ctx, out, 1, interval);
+        for (const { frequency } of oscillators()) {
+          assert.ok(Math.abs(frequency.value - REPLIES[interval].baseHz) < 1e-4, interval);
+        }
+      }
+    });
+
+    it('rings one off as the next comes in, and never sounds two', () => {
+      const { ctx, out } = rig();
+      const { bed, gainOf } = levels(ctx, out);
+      bed.update(0.3, null, 1, 'sixth');
+      // The first is finished, and another hull holds on.
+      bed.update(0.2, 'held', 5, 'octave');
+      const [off, on] = [gainOf('sixth').writes.at(-1)!, gainOf('octave').writes.at(-1)!];
+      assert.deepEqual([off.value, off.at, off.timeConstant], [0, 5, TONE.RING_S]);
+      assert.deepEqual([on.value, on.at, on.timeConstant], [0.2, 5, TONE.IN_S]);
+      // The ring is let ring.
+      const written = gainOf('sixth').writes.length;
+      for (let i = 1; i < 10; i++) bed.update(0.2, null, 5 + i / 5, 'octave');
+      assert.equal(gainOf('sixth').writes.length, written);
+      for (const interval of ['third', 'fourth', 'fifth'] as const) {
+        assert.deepEqual(gainOf(interval).writes, [], interval);
+      }
+    });
+
+    it('is cut off where it broke, and the other’s comes in after the same gap', () => {
+      const { ctx, out } = rig();
+      const { bed, gainOf } = levels(ctx, out);
+      bed.update(0.3, null, 1, 'third');
+      bed.update(0.2, 'broken', 5, 'fourth');
+      for (const at of [5.2, 5.4, 5.6]) bed.update(0.2, null, at, 'fourth');
+      const cut = gainOf('third').writes.at(-1)!;
+      assert.deepEqual([cut.value, cut.at, cut.timeConstant], [0, 5, TONE.CUT_S]);
+      const [back] = gainOf('fourth').writes;
+      assert.ok(back!.at! >= 5 + TONE.GAP_S, `${back!.at} s`);
+      // A hull lost with its tone is no break of the other's, which waits for nothing.
+      bed.update(0.3, null, 9, 'octave');
+      const [lost, next] = [gainOf('fourth').writes.at(-1)!, gainOf('octave').writes.at(-1)!];
+      assert.deepEqual([lost.value, lost.at, lost.timeConstant], [0, 9, TONE.CUT_S]);
+      assert.deepEqual([next.value, next.at], [0.3, 9]);
+    });
+
+    it('goes on where the next hull holds the same one, as it does with no name', () => {
+      for (const interval of ['fourth', undefined] as const) {
+        const { ctx, out } = rig();
+        const { bed, gainOf } = levels(ctx, out);
+        bed.update(0.3, null, 1, interval);
+        bed.update(0.2, 'held', 5, interval);
+        const { value, timeConstant } = gainOf(interval ?? 'fifth').writes.at(-1)!;
+        assert.deepEqual([value, timeConstant], [0.2, TONE.IN_S]);
+      }
+    });
   });
 });
 
@@ -233,9 +372,35 @@ describe('a held tone with the mix muted (docs/ui-ux.md §5)', () => {
       send({ heldS: 5, ofS: 20, sig: 80 });
       const { fleetSig, plantSig, tone } = heard.at(-1)!;
       assert.deepEqual([fleetSig, plantSig, tone], [80, 20, { sig: 80, share: 0.25 }]);
+      // And which interval it is, where the mission says (#2571).
+      send({ heldS: 5, ofS: 20, sig: 80, interval: 'sixth' });
+      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.25, interval: 'sixth' });
       send();
       assert.ok(!('tone' in heard.at(-1)!));
       assert.equal(heard.at(-1)!.plantSig, 20);
+    } finally {
+      chart.destroy();
+    }
+  });
+
+  it('hands it the one nearest its end, where two hulls hold different intervals (#2571)', async () => {
+    const { chart, heard, send } = await quietChart();
+    try {
+      const { units } = cannedSnapshot();
+      const holds = new Map<number, OwnUnit['sounding']>([
+        [units[0]!.id, { heldS: 5, ofS: 20, sig: 80, interval: 'sixth' }],
+        [units[1]!.id, { heldS: 12, ofS: 20, sig: 80, interval: 'octave' }],
+      ]);
+      const holding = (): OwnUnit[] =>
+        units.map((unit) => {
+          const sounding = holds.get(unit.id);
+          return sounding === undefined ? { ...unit, sig: 20 } : { ...unit, sig: 80, sounding };
+        });
+      send(1, { units: holding() });
+      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.6, interval: 'octave' });
+      holds.delete(units[1]!.id);
+      send(2, { units: holding() });
+      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.25, interval: 'sixth' });
     } finally {
       chart.destroy();
     }

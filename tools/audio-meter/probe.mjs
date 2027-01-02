@@ -522,7 +522,11 @@ for (const [name, crosses] of [
  * starts and as it ends, and the Second Chord's. Then the reply, and a tuning's last three
  * seconds with its ringing off and the reply, and the same three broken.
  */
-const holding = (sig, share) => ({ fleetSig: sig, plantSig: 0, tone: { sig, share } });
+const holding = (sig, share, over = {}) => ({
+  fleetSig: sig,
+  plantSig: 0,
+  tone: { sig, share, ...over },
+});
 const ends = (heldS, over = {}) => ({
   events: happened(SelfEventKind.ToneEnded, 1, { tone: { heldS, ofS: 20, ...over } }),
 });
@@ -534,6 +538,21 @@ for (const [name, sig, share] of [
 ]) {
   add(`tone:${name}`, { bus: 'self' }, () => ({ self: holding(sig, share) }));
 }
+/**
+ * The five a name can be (§4, #2571), each as it ends: none may be louder than another. Then one
+ * that is finished as another hull's is half done, which has to come in under the ringing.
+ */
+for (const interval of ['third', 'fourth', 'fifth', 'sixth', 'octave']) {
+  add(`tone:name-${interval}`, { bus: 'self' }, () => ({ self: holding(80, 1, { interval }) }));
+}
+add('tone:name-to-name', { bus: 'self', seconds: 8 }, (_, i) => ({
+  self: {
+    ...(i < 20
+      ? holding(80, (80 + i) / 100, { interval: 'sixth' })
+      : holding(80, (50 + i - 20) / 100, { interval: 'octave' })),
+    ...(i === 20 ? ends(20) : {}),
+  },
+}));
 cue('reply', 'self', ends(20, { answered: true }));
 for (const [name, end] of [
   ['held', ends(20, { answered: true })],
