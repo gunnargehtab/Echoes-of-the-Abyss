@@ -120,6 +120,52 @@ export function toneApproach(
   return legs(MISSION.TONE_SHORT_M, 0);
 }
 
+/** Whether a sounding's ring is where its hull is to lie, and not the place itself. */
+export const isStand = (ring: { x: number; y: number }, place: { x: number; y: number }): boolean =>
+  ring.x !== place.x || ring.y !== place.y;
+
+/** How finely room is looked for to either side of a stand. */
+const STAND_STEP_M = 30;
+
+/**
+ * The legs that bring a hull to rest in a ring that is a stand, with its bow on the place it is for —
+ * docs/mission-nineteen.md §6, docs/ui-ux.md §10.5 (#2668): back from the place by `STAND_BACK_M`, and
+ * in again to `STAND_IN_M` nearer than the middle of the ring.
+ *
+ * Short legs, and always from the stand's own side of the place, whatever side the hull came from:
+ * `toneApproach` would take it through the middle of what the stand is there to keep it off.
+ *
+ * Where its own navy lies there, beside it, as near as there is room: the bow is laid the same way, and
+ * the place is still in the cone over it.
+ */
+export function standApproach(
+  place: Pick<MissionSounding, 'x' | 'y' | 'radiusM'>,
+  ring: { x: number; y: number },
+  hull: { x: number; y: number; holds: boolean },
+  clear: (out: ToneRest, rest: ToneRest) => boolean = () => true
+): ToneRest[] {
+  if (hull.holds) return [{ x: hull.x, y: hull.y }];
+  const away = Math.atan2(ring.y - place.y, ring.x - place.x);
+  const at = (offM: number, asideM: number): ToneRest => ({
+    x: ring.x + Math.cos(away) * offM - Math.sin(away) * asideM,
+    y: ring.y + Math.sin(away) * offM + Math.cos(away) * asideM,
+  });
+  const legs = (asideM: number): [ToneRest, ToneRest] => [
+    at(MISSION.STAND_BACK_M, asideM),
+    at(-MISSION.STAND_IN_M, asideM),
+  ];
+  const offM = Math.hypot(ring.x - place.x, ring.y - place.y) - MISSION.STAND_IN_M;
+  // Three quarters of the way to the edge of the cone, and never out of reach.
+  const widest = Math.min(offM * 0.75, Math.sqrt(Math.max(0, place.radiusM ** 2 - offM ** 2)));
+  for (let m = 0; m <= widest; m += STAND_STEP_M) {
+    for (const asideM of m === 0 ? [0] : [m, -m]) {
+      const [out, rest] = legs(asideM);
+      if (clear(out, rest)) return [out, rest];
+    }
+  }
+  return legs(0);
+}
+
 /**
  * One Echo interval of the hold, and the one decision this mechanism makes that
  * `MissionLift` does not: **a broken hold resets.**

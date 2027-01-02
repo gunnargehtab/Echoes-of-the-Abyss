@@ -32,11 +32,12 @@
  *   Watch-Speaker, the sweep and `the-count` with them. The literal seats it
  *   south instead and this file states the rule §11 needed and did not.
  *
- * Two blocks step a match and nothing else does. The sweep block plays the
+ * Three blocks step a match and nothing else does. The sweep block plays the
  * watch for five minutes, because the bend it guards is a runtime behaviour a
  * table cannot show; the #1157 block plays an idle committal on the shapes and
  * on the old rectangles, because a reshape that keeps every point can still
- * move a route. Everywhere else the row above is why not stepping is a
+ * move a route; and the #2668 block plays whole committals by what the orders
+ * panel says, because that is the claim. Everywhere else the row above is why not stepping is a
  * decision rather than a policy: the seating rule is a *static* form of
  * something only a run showed, written as a distance because a distance is
  * what an author can check. The three claims that still need a run — that the sweep files, that a
@@ -48,6 +49,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import type { EchoSnapshot, MissionView } from '@echoes/shared';
 
 import {
   ACTIVE_SONAR,
@@ -83,9 +85,11 @@ import { Health, Owner, Position, Unit } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { THE_REST, mapById, missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import type { MapDefinition, MapRect } from '../src/sim/maps/types.ts';
-import { MISSIONS } from '../src/sim/missions/index.ts';
+import { MISSIONS, type MissionLine } from '../src/sim/missions/index.ts';
+import { ROLL_ROW_ID } from '../src/sim/missions/view.ts';
 import { CHORD_NINETEEN } from '../src/sim/missions/nineteen.ts';
 import { isStanding } from '../src/sim/missions/predicates.ts';
+import { soundingHolds, standApproach } from '../src/sim/missions/sounding.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { shapeContains } from '../src/sim/terrain.ts';
 
@@ -382,14 +386,21 @@ describe('the ground the committal stands on — §11, drawn in shapes (#1157)',
     return out;
   };
 
-  it('is played by Nineteen alone, which authors no mission region', () => {
+  it('is played by Nineteen alone, whose regions are two places the panel asks after', () => {
     // Every block below reads its points off this one mission; a second
     // mission on this map would need its own points pinned before it shipped.
     assert.deepEqual(
       missions.map((mission) => mission.id),
       [CHORD_NINETEEN.id]
     );
-    assert.equal(CHORD_NINETEEN.regions.length, 0, '§11: no mission region to pin');
+    assert.deepEqual(
+      CHORD_NINETEEN.regions.map(({ id, x, y, widthM, heightM }) => [id, x, y, widthM, heightM]),
+      [
+        ['the-head', 2000, 0, 1000, 750],
+        ['the-middle', 0, 1750, 5000, 500],
+      ],
+      '§11: the Head, and the middle of the trench between the two rows'
+    );
   });
 
   it('seats every authored point of the mission on the ground §11 gives it', () => {
@@ -420,7 +431,7 @@ describe('the ground the committal stands on — §11, drawn in shapes (#1157)',
       points.push([sounding.id, sounding.x, sounding.y, trench(sounding.x)]);
     }
     for (const marker of CHORD_NINETEEN.markers ?? []) {
-      points.push([`the ${marker.id} marker`, marker.x, marker.y, REST]);
+      points.push([`the ${marker.id} marker`, marker.x, marker.y, trench(marker.x)]);
     }
     for (const beat of CHORD_NINETEEN.beats) {
       if (beat.kind === 'move') points.push([beat.tag, beat.x, beat.y, trench(beat.x)]);
@@ -434,7 +445,7 @@ describe('the ground the committal stands on — §11, drawn in shapes (#1157)',
         points.push([`${beat.tag} ${how}`, at.x, at.y, hollow ? wall(at.y) : trench(at.x)]);
       }
     }
-    assert.equal(points.length, 59, 'the mission grew or lost a point');
+    assert.equal(points.length, 79, 'the mission grew or lost a point');
     for (const [what, x, y, expected] of points) {
       assert.deepEqual(groundAt(x, y), expected, `${what} at ${x},${y}`);
       assert.deepEqual(groundAt(x, y).slice(1), groundWas(x, y), `${what} moved off its ground`);
@@ -687,7 +698,6 @@ describe('the committal party, as docs/mission-nineteen.md §2 and §3 field it'
     assert.equal(CHORD_NINETEEN.arrayTag, undefined, '§9: no array to lend');
     assert.equal(CHORD_NINETEEN.startingNodules, 0, '§3: nothing to buy and nothing to spend');
     assert.equal(CHORD_NINETEEN.fauna, false, '§2: every animal here is authored');
-    assert.deepEqual(CHORD_NINETEEN.regions, [], '§11: this mission authors no regions');
   });
 
   it('prices Silent Running twice, exactly as §3 does', () => {
@@ -823,6 +833,62 @@ describe('the nineteen, as docs/mission-nineteen.md §6 lays them out', () => {
     );
     assert.equal(Math.round(nearestFree), 610);
     assert.equal(Math.round(nearestFree - REACH_M), 113, '§6, corrected: not two hundred and ten');
+  });
+
+  it('rings a stand for each, and no way to one goes near enough a wall to be struck (#2668)', () => {
+    // §6. The stand-off was the briefing's to give and the player's to work out, over marks nobody
+    // had shown. Each ring is where to lie for one name, 600 m off every coil. A coil strikes a hull
+    // within 500 m that is Commit-loud to it: a tone is, and a Corvette under way is from 336 m.
+    const marker = (id: string) => CHORD_NINETEEN.markers.find((candidate) => candidate.id === id)!;
+    const underWay = rangeAt(CORVETTE.sigCruise, HOLLOW.hyd, HOLLOW.commit);
+    assert.equal(Math.round(underWay), 336, '§4');
+    const middle = marker('the-middle');
+    const from = [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => ({
+      x: middle.x + Math.cos((deg * Math.PI) / 180) * middle.radiusM,
+      y: middle.y + Math.sin((deg * Math.PI) / 180) * middle.radiusM,
+    }));
+    for (const sounding of soundings) {
+      const ring = marker(sounding.markerId!);
+      assert.deepEqual([ring.x, ring.y], [sounding.x, 2000], `${sounding.id}: not abreast of it`);
+      const seats = soundings.map(({ markerId }) => marker(markerId!));
+      for (const start of [...from, ...seats]) {
+        const way = [start, ...standApproach(sounding, ring, { ...start, holds: false })];
+        for (let i = 1; i < way.length; i++) {
+          const [a, b] = [way[i - 1]!, way[i]!];
+          const last = i === way.length - 1;
+          for (const coil of coilPoints) {
+            const offM = toSegmentM(coil.x, coil.y, a, b);
+            const clearM = last ? DRIFT.HOLLOW_TRIGGER_RANGE_M : underWay;
+            assert.ok(offM > clearM + 40, `${sounding.id}: ${offM.toFixed(0)} m off a coil`);
+          }
+        }
+        const [out, rest] = [way.at(-2)!, way.at(-1)!];
+        const bow = Math.atan2(rest.y - out.y, rest.x - out.x);
+        assert.ok(soundingHolds(sounding, bow, rest.x, rest.y, 1670), `${sounding.id}: bow off it`);
+      }
+      for (const other of soundings) {
+        if (other === sounding) continue;
+        const apartM = Math.abs(marker(other.markerId!).x - ring.x);
+        assert.ok(apartM >= 2 * ring.radiusM, `${sounding.id}: one click in two rings`);
+      }
+    }
+  });
+
+  it('finds room beside a stand that one of its own lies on, and keeps the name in its cone', () => {
+    const sounding = soundings.find(({ id }) => id === 'yorrick-tessaly')!;
+    const ring = CHORD_NINETEEN.markers.find(({ id }) => id === sounding.id)!;
+    const hull = { x: 3000, y: 2000, holds: false };
+    for (let at = -150; at <= 150; at += 10) {
+      const parked = { x: ring.x + at, y: 2000 };
+      const clear = (...places: { x: number; y: number }[]): boolean =>
+        places.every(({ x, y }) => Math.hypot(x - parked.x, y - parked.y) > 90);
+      const [out, rest] = standApproach(sounding, ring, hull, clear);
+      assert.ok(clear(out!, rest!), `one at ${at} m: no room was found`);
+      const bow = Math.atan2(rest!.y - out!.y, rest!.x - out!.x);
+      assert.ok(soundingHolds(sounding, bow, rest!.x, rest!.y, 1670), `one at ${at} m: bow off it`);
+    }
+    const lies = standApproach(sounding, ring, { ...hull, holds: true }, () => false);
+    assert.deepEqual(lies, [{ x: 3000, y: 2000 }], 'and one that holds its tone stays where it is');
   });
 
   it('gives the Voice the nearest free point to the Head, which is not the nearest point', () => {
@@ -1078,8 +1144,12 @@ describe('the objective, as docs/mission-nineteen.md §8 chooses it', () => {
     }
     assert.deepEqual(objective('the-nineteen').predicate, { kind: 'sound', count: 19 });
     assert.equal(objective('the-nineteen').markerId, 'the-rest');
-    assert.equal(CHORD_NINETEEN.markers.length, 1, '§8: one circle, over the whole trench');
-    assert.equal(CHORD_NINETEEN.markers[0]!.radiusM, 2250);
+    assert.equal(CHORD_NINETEEN.markers[0]!.radiusM, 2250, '§8: one circle over the whole trench');
+    assert.equal(
+      CHORD_NINETEEN.markers.length,
+      21,
+      '§11: and the middle of it, and nineteen stands'
+    );
   });
 
   it('makes the six named rows standing, which is the substitution §8 is about', () => {
@@ -1340,45 +1410,50 @@ describe('the beat table, as docs/mission-nineteen.md §9 clocks it', () => {
     }
   });
 
-  it('speaks four times on the clock, and three times on a standing rule', () => {
-    // §9, §12. Kalliso speaks exactly twice in the whole mission — once on the
-    // first interval, whenever the party plays it, and once at 09:00 — and the
-    // mission spends its whole middle putting the one distance between them.
+  it('speaks three times on the clock, and five times on a standing rule', () => {
+    // §9, §12. Kalliso speaks exactly twice in the whole mission: on the first interval, whenever
+    // the party plays it, and once past the middle of the nineteen, or at 09:00 where it is not past
+    // it yet. That one was on the clock alone, and a committal whose marks are shown can be over by
+    // 03:00 (#2668).
     const says = beats.filter((beat) => beat.kind === 'say');
     assert.deepEqual(
       says.map((beat) => beat.atTick),
-      [0, T(4), T(9), T(12), T(16, 45)],
-      '§9: the committal order, the watch, Kalliso, Sull, and the basin'
+      [0, T(4), T(12), T(16, 45)],
+      '§9: the committal order, the watch, Sull, and the basin'
     );
-    const kalliso = says.filter((beat) => beat.kind === 'say' && beat.speaker.includes('Kalliso'));
-    assert.equal(kalliso.length, 1, '§2: she speaks once on the clock');
+    const conditionals = CHORD_NINETEEN.conditionalBeats ?? [];
+    assert.equal(conditionals.length, 5, '§9: five conditional beats, in no order');
+    for (const beat of conditionals) {
+      assert.equal(beat.kind, 'say', '§9: no conditional beat touches the walls');
+    }
+    const kalliso = conditionals.filter(
+      (beat) => beat.kind === 'say' && beat.speaker.includes('Kalliso')
+    );
+    assert.deepEqual(
+      kalliso.map((beat) => [beat.when, beat.notBeforeTick, beat.choiceGroup !== undefined]),
+      [
+        [{ kind: 'sound', count: 1 }, undefined, false],
+        [{ kind: 'sound', count: 10 }, undefined, true],
+        [{ kind: 'sound', count: 0 }, T(9), true],
+      ],
+      '§2, §9: the first interval, and the tenth or the ninth minute'
+    );
+    for (const beat of kalliso) assert.equal(beat.whileAfloat, 'the-voice', '§2: it is her hull');
+    const [first, tenth, ninth] = kalliso.map((beat) => (beat.kind === 'say' ? beat.text : ''));
+    assert.match(first!, /^That is one of them\./, '§12, on the tally rather than the clock');
     assert.match(
-      kalliso[0]!.kind === 'say' ? kalliso[0]!.text : '',
+      tenth!,
       /^Nineteen\. We can replace the hulls in a season and the Knights in never\.$/,
       '§12, verbatim'
     );
-    const conditionals = CHORD_NINETEEN.conditionalBeats ?? [];
-    assert.equal(conditionals.length, 3, '§9: three conditional beats, in no order');
-    for (const beat of conditionals) {
-      assert.equal(beat.kind, 'say', '§9: no conditional beat touches the walls');
-      assert.equal(beat.choiceGroup, undefined, 'a standing rule retires nothing');
-    }
+    assert.equal(tenth, ninth, 'one line, by whichever comes first');
     assert.deepEqual(
-      conditionals.map((beat) => beat.when),
+      conditionals.filter((beat) => !kalliso.includes(beat)).map((beat) => beat.when),
       [
-        { kind: 'sound', count: 1 },
         { kind: 'sound', count: 19 },
         { kind: 'tolerance', ticks: 60 * SIM.TICK_HZ, tier: ResolutionTier.Classification },
       ],
-      '§9: on the first interval, on the nineteenth, and on sixty seconds at Classification'
-    );
-    const second = conditionals.find(
-      (beat) => beat.kind === 'say' && beat.speaker.includes('Kalliso')
-    )!;
-    assert.match(
-      second.kind === 'say' ? second.text : '',
-      /^That is one of them\./,
-      '§12 — the first interval, on the tally rather than the clock'
+      '§9: on the nineteenth, and on sixty seconds at Classification'
     );
   });
 
@@ -1534,5 +1609,359 @@ describe('phantoms claim the order of battle — docs/systems-echo.md §3, #1319
       assertSeats(phantoms, seed);
     }
     assert.ok(seen > 0, 'a watch gone from the water is still in the order of battle');
+  });
+});
+
+/**
+ * The committal, played by what its panel, its chart and its hint say, and by nothing else (#2668).
+ * Blind, at 11a3ed241, it gave one name of nineteen by chance and a hull at 00:43.
+ */
+describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §8, §12 (#2668)', () => {
+  const STEP_MS = 1000 / SIM.TICK_HZ;
+  const TAGS = party.units.map(({ tag }) => tag);
+
+  class Day {
+    readonly match: Match;
+    own!: EchoSnapshot;
+    view!: MissionView;
+    readonly lines: MissionLine[] = [];
+    private random: number;
+
+    constructor(seed = 7) {
+      const map = missionMapById(CHORD_NINETEEN.mapId)!;
+      this.match = new Match(map, { mission: CHORD_NINETEEN, fauna: false, seed });
+      this.random = seed;
+      while (this.own === undefined || this.view === undefined) this.step();
+    }
+    get tick(): number {
+      return this.match.world.tick;
+    }
+    get over() {
+      return this.match.missionOver;
+    }
+    get runtime() {
+      return (this.match as unknown as { missionRuntime: unknown }).missionRuntime as {
+        eidOf(world: Match['world'], tag: string): number;
+        soundedIds: ReadonlySet<string>;
+        exposedByTier: readonly number[];
+      };
+    }
+    step(): boolean {
+      if (this.over !== null) return false;
+      this.own = this.match.update(STEP_MS)?.get(CHORD_NINETEEN.playerSlot) ?? this.own;
+      this.view = this.match.takeMissionView() ?? this.view;
+      this.lines.push(...this.match.takeMissionLines());
+      return this.over === null;
+    }
+    until(tick: number, each?: () => void): void {
+      while (this.tick < tick && this.step()) each?.();
+    }
+    roll(): number {
+      this.random = (this.random * 16807) % 2147483647;
+      return this.random / 2147483647;
+    }
+    eid(tag: string): number {
+      return this.runtime.eidOf(this.match.world, tag);
+    }
+    hull(tag: string) {
+      return this.own.units.find(({ id }) => id === this.eid(tag));
+    }
+    ids(tags: readonly string[] = TAGS): number[] {
+      return tags.map((tag) => this.eid(tag)).filter((eid) => eid !== 0);
+    }
+    row(id: string) {
+      return this.view.objectives.find((row) => row.id === id);
+    }
+    marker(id: string) {
+      return this.view.markers.find((marker) => marker.id === id);
+    }
+    /** A right click on the ground, anywhere in a ring of the chart. */
+    into(tags: readonly string[], ring: { x: number; y: number; radiusM: number }): void {
+      const [turn, out] = [this.roll() * 2 * Math.PI, Math.sqrt(this.roll()) * ring.radiusM];
+      this.click(tags, ring.x + Math.cos(turn) * out, ring.y + Math.sin(turn) * out);
+    }
+    click(tags: readonly string[], x: number, y: number): void {
+      const floorM = this.match.world.terrain.floorAt(x, y);
+      this.match.orderMoves(CHORD_NINETEEN.playerSlot, this.ids(tags), x, y, false, floorM);
+    }
+    /** All six down to the middle of the trench, and there. */
+    down(tags: readonly string[] = TAGS): void {
+      this.until(this.tick + T(0, 4));
+      this.into(tags, this.marker('the-middle')!);
+      this.until(this.tick + T(0, 45));
+    }
+    /** Every hull that has a ring of its own and holds no tone goes to the nearest of them. */
+    play(lateS: number): () => void {
+      const due = new Map<string, number>();
+      return () => {
+        if (this.tick % 12 !== 0) return;
+        for (const tag of TAGS) {
+          const unit = this.hull(tag);
+          if (unit === undefined) continue;
+          const mine = this.view.markers.filter(({ taker }) => taker?.unitId === unit.id);
+          if (unit.sounding !== undefined || mine.length === 0) {
+            due.delete(tag);
+            continue;
+          }
+          const at = due.get(tag) ?? this.tick + lateS * SIM.TICK_HZ;
+          due.set(tag, at);
+          if (this.tick < at) continue;
+          const [near] = mine.sort((a, b) => Math.abs(a.x - unit.x) - Math.abs(b.x - unit.x));
+          this.into([tag], near!);
+          // And again where the tone has not begun by then.
+          due.set(tag, this.tick + T(0, 50));
+        }
+      };
+    }
+    sink(tag: string): void {
+      Health.hp[this.eid(tag)] = 0;
+    }
+    spentS(): number {
+      const { exposedByTier } = this.runtime;
+      return exposedByTier.slice(ResolutionTier.Classification).reduce((a, b) => a + b, 0) / 60;
+    }
+  }
+
+  it('gives all nineteen and six hulls to whoever does what it says, early or late', () => {
+    for (const [lateS, seed] of [
+      [3, 7],
+      [3, 8],
+      [20, 9],
+    ] as const) {
+      const day = new Day(seed);
+      assert.match(day.row('the-nineteen')!.gloss!, /^Send every hull into the ring in the middle/);
+      day.down();
+      assert.match(day.row('the-nineteen')!.gloss!, /^Each hull has its own rings/);
+      day.until(T(12), day.play(lateS));
+      assert.ok(day.over !== null, `seed ${seed}: not over by 12:00`);
+      assert.equal(day.runtime.soundedIds.size, 19, `seed ${seed}`);
+      assert.equal(day.own.units.length, 6, `seed ${seed}: a hull was lost by the lines`);
+      assert.equal(day.over.outcome, MissionOutcome.Complete);
+    }
+  });
+
+  it('loses nobody on the way down, hull by hull or one a minute after the rest', () => {
+    for (const seed of [3, 4]) {
+      const apart = new Day(seed);
+      for (const tag of TAGS) {
+        apart.until(apart.tick + T(0, 2));
+        apart.into([tag], apart.marker('the-middle')!);
+      }
+      apart.until(apart.tick + T(1));
+      assert.equal(apart.own.units.length, 6, 'sent two seconds apart');
+    }
+    for (const left of ['the-voice', 'the-first']) {
+      const day = new Day(5);
+      day.down(TAGS.filter((tag) => tag !== left));
+      const row = day.row('the-nineteen')!;
+      const named = left === 'the-voice' ? /^Send the Voice, your Cruiser, / : /^Send the First, /;
+      assert.match(row.gloss!, named, 'and the line is about the one left behind');
+      assert.equal(row.markerId, 'the-middle');
+      assert.ok(day.own.units.every(({ id }) => id !== day.eid(left) || id > 0));
+      const rings = day.view.markers.filter(({ taker }) => taker?.unitId === day.eid(left));
+      assert.equal(rings.length, 0, 'it has no ring before it is down');
+      day.into([left], day.marker('the-middle')!);
+      day.until(day.tick + T(1));
+      assert.equal(day.own.units.length, 6, `${left}, sent alone a minute after`);
+      assert.match(day.row('the-nineteen')!.gloss!, /^Each hull has its own rings/);
+    }
+  });
+
+  it('sends down nobody that has played its names and gone back to the Head', () => {
+    const day = new Day(5);
+    const voice = ['the-voice'];
+    day.down();
+    day.into(voice, day.marker('ando-kalliso')!);
+    day.until(day.tick + T(0, 50));
+    assert.ok(day.runtime.soundedIds.has('ando-kalliso'), 'the premise: hers is played');
+    day.click(voice, 2625, 900);
+    day.click(voice, 2500, 400);
+    day.until(day.tick + T(0, 50));
+    assert.ok(day.hull('the-voice')!.y < 750, 'the premise: she is at the Head');
+    assert.match(day.row('the-nineteen')!.gloss!, /^Each hull has its own rings/);
+  });
+
+  it('rings each name for its own hull, in the middle of the trench, and says what it faces', () => {
+    const day = new Day();
+    const rings = () => day.view.markers.filter(({ taker }) => taker !== undefined);
+    assert.equal(rings().length, 0, 'clicked from the Head, the way to one is through a wall');
+    day.down();
+    assert.equal(rings().length, 19);
+    for (const ring of rings()) {
+      const sounding = soundings.find(({ markerId }) => markerId === ring.id)!;
+      assert.equal(ring.taker!.unitId, day.eid(sounding.tag), ring.id);
+      assert.deepEqual(ring.taker!.faces, { x: sounding.x, y: sounding.y });
+      assert.equal(ring.name!.toLowerCase().replace(' ', '-'), ring.id, 'by the name it is for');
+    }
+  });
+
+  it('keeps the rest of a squad off the one that plays', () => {
+    // Clicked into the ring together, five of them had shoved it off its bow on more than half of
+    // the clicks: fourteen names of nineteen by 18:00, for a party that had only kept together.
+    const day = new Day(6);
+    day.down();
+    for (const id of ['yorrick-tessaly', 'aled-orme']) {
+      day.into(TAGS, day.marker(id)!);
+      const due = day.tick + T(0, 45);
+      day.until(due, () => undefined);
+      assert.ok(day.runtime.soundedIds.has(id), `${id}: not played by 45 s, six clicked together`);
+      const ring = CHORD_NINETEEN.markers.find((marker) => marker.id === id)!;
+      for (const tag of TAGS) {
+        if (tag === 'the-third') continue;
+        const { x, y } = day.hull(tag)!;
+        assert.ok(Math.hypot(x - ring.x, y - ring.y) > 120, `${tag} lies on the stand`);
+      }
+    }
+  });
+
+  it('reads the six as one while they hold, and a lost one for itself', () => {
+    const day = new Day();
+    const rows = () => day.view.objectives.map(({ id }) => id);
+    assert.deepEqual(rows(), ['the-nineteen', ROLL_ROW_ID, 'the-count']);
+    const whole = day.row(ROLL_ROW_ID)!;
+    assert.equal(whole.gloss, CHORD_NINETEEN.roll!.all.gloss);
+    assert.deepEqual(whole.progress, { done: 6, of: 6 });
+    assert.equal(whole.status, ObjectiveStatus.Met);
+    day.sink('the-third');
+    day.until(day.tick + T(0, 1));
+    assert.deepEqual(rows(), ['the-nineteen', ROLL_ROW_ID, 'third-answers', 'the-count']);
+    assert.equal(day.row(ROLL_ROW_ID)!.gloss, CHORD_NINETEEN.roll!.some.gloss);
+    assert.deepEqual(day.row(ROLL_ROW_ID)!.progress, { done: 5, of: 5 });
+    const lost = day.row('third-answers')!;
+    assert.equal(lost.status, ObjectiveStatus.Pending, 'a rule that is broken');
+    assert.equal(lost.text, 'The Third does not answer the count.');
+    for (const tag of TAGS) if (day.eid(tag) !== 0) day.sink(tag);
+    day.until(day.tick + T(0, 1));
+    assert.ok(!rows().includes(ROLL_ROW_ID), 'nobody is left to answer');
+    assert.equal(rows().filter((id) => id.endsWith('-answers')).length, 6);
+  });
+
+  it('says the count is short while there is more to play, and reads the day when there is not', () => {
+    const day = new Day(8);
+    day.down();
+    day.sink('the-third');
+    day.until(day.tick + T(0, 1));
+    const row = () => day.row('the-nineteen')!;
+    assert.match(row().gloss!, /^A lost hull took its names with it\./);
+    assert.equal(row().status, ObjectiveStatus.Pending, 'each one more is counted all the same');
+    const played = day.play(3);
+    day.until(T(12), () => {
+      if (day.row('last-call') === undefined) played();
+    });
+    assert.equal(day.runtime.soundedIds.size, 15, 'all but the Third’s four');
+    assert.equal(day.over!.outcome, MissionOutcome.Partial);
+    const last = day.lines.at(-1)!;
+    assert.match(last.text, /^That is all there is to enter\./);
+    assert.ok(Math.abs(day.tick - last.tick - T(1)) <= SIM.TICK_HZ, 'a minute after it is said');
+    const card = day.over!.objectives.find(({ id }) => id === 'the-nineteen')!;
+    assert.equal(card.status, ObjectiveStatus.Failed);
+    assert.deepEqual(card.progress, { done: 15, of: 19 });
+    assert.equal(card.text, objective('the-nineteen').playedOut!.text);
+    assert.equal(day.over!.objectives.length, 8, 'and the card lists every hull');
+  });
+
+  it('runs on for one that has a name to play, and reads a party that is gone in a minute', () => {
+    const waits = new Day(8);
+    waits.down();
+    waits.sink('the-third');
+    waits.until(T(6));
+    assert.equal(waits.over, null, 'fifteen names are left to play');
+    const gone = new Day(8);
+    gone.until(T(0, 30));
+    for (const tag of TAGS) gone.sink(tag);
+    gone.until(T(3));
+    assert.equal(gone.over?.outcome, MissionOutcome.Lost, 'nobody afloat has a name to play');
+    const spoke = gone.lines.filter(({ tick }) => tick > T(0, 31)).map(({ speaker }) => speaker);
+    assert.ok(!spoke.some((who) => who.includes('Kalliso')), 'nor has she anything to say');
+  });
+
+  it('hands each hull the last of the names by name, and sends no one home through the walls', () => {
+    const day = new Day(9);
+    day.down();
+    const played = day.play(2);
+    const all = day.view.markers;
+    day.until(T(12), () => {
+      // Everybody but the Fifth, which is held back.
+      const view = day.view;
+      day.view = {
+        ...view,
+        markers: view.markers.filter(({ taker }) => taker?.unitId !== day.eid('the-fifth')),
+      };
+      played();
+      day.view = view;
+    });
+    assert.ok(all.length > 0);
+    assert.equal(day.runtime.soundedIds.size, 16, 'the premise: the Fifth’s three are left');
+    assert.match(day.row('the-nineteen')!.gloss!, /^Send the Fifth, a Corvette, into the rings/);
+    day.until(T(16, 46));
+    assert.match(day.lines.at(-1)!.text, /Bring the rest home\.$/, 'the premise: what Sull says');
+    const row = day.row('the-nineteen')!;
+    assert.match(row.gloss!, /every hull afloat at T\+18:00 is home where it lies/);
+    assert.equal(row.markerId, undefined, 'and no ring to go to');
+    day.until(T(19));
+    assert.equal(day.own.units.length, 6, 'where they lie, nothing takes them');
+  });
+
+  it('starts no record before anybody has sailed', () => {
+    // §11. All six are built lying east, which is bow-on to the watch: the Voice was classified
+    // from 2,816 m in the first pass, and sixty seconds of it were spent at 01:00.
+    const day = new Day();
+    day.until(T(5));
+    assert.equal(day.spentS(), 0);
+    for (const unit of party.units) {
+      assert.deepEqual(unit.facing, { x: unit.x, y: 0 }, 'bow to the house, stern to the trench');
+    }
+  });
+
+  it('opens on nothing that is left alone, until it turns on somebody', () => {
+    // §4, §5. *It answers being stood next to*, and being shot at: a Corvette at rest 545 m off a
+    // coil shot at it unasked, and was dead in 14 s. So was the Voice at the eastern end in 84, whose
+    // gun had opened on the basin's nine thousand hit points.
+    const lay = (day: Day, tag: string, x: number, y: number): void => {
+      const eid = day.eid(tag);
+      [Position.x[eid], Position.y[eid], Position.depth[eid]] = [x, y, 1670];
+    };
+    const day = new Day();
+    day.until(T(5));
+    lay(day, 'the-first', 1375, 1400 + 545);
+    lay(day, 'the-voice', 4750, 2000);
+    day.until(T(8));
+    assert.equal(Health.hp[day.eid('coil-north-two')], HOLLOW.maxHp, 'a coil nobody stood next to');
+    assert.equal(Health.hp[day.eid('the-basin')], SOUNDER.maxHp, 'and the basin');
+    assert.equal(day.own.units.length, 6);
+    // Stood next to, it strikes, and then every gun in reach answers.
+    lay(day, 'the-voice', 1375, 1400 + 430);
+    lay(day, 'the-second', 1275, 1400 + 430);
+    day.until(T(9));
+    assert.equal(day.eid('coil-north-two'), 0, 'three guns end it');
+    assert.equal(day.own.units.length, 6);
+    // And an order to shoot is the player's to give.
+    lay(day, 'the-third', 750, 1400 + 545);
+    day.until(day.tick + T(0, 5));
+    const coil = day.own.contacts.find(({ x, y }) => Math.hypot(x - 750, y - 1400) < 200)!;
+    assert.ok(coil !== undefined, 'the premise: it is heard');
+    day.match.orderAttackContact(CHORD_NINETEEN.playerSlot, day.eid('the-third'), coil.id);
+    day.until(day.tick + T(0, 4));
+    assert.ok(Health.hp[day.eid('coil-north-one')]! < HOLLOW.maxHp, 'ordered, it is shot at');
+  });
+
+  it('has Kalliso say it once, past the middle of the nineteen or at the ninth minute', () => {
+    const said = (day: Day) => day.lines.filter(({ text }) => text.startsWith('Nineteen. We can'));
+    const quick = new Day(7);
+    quick.down();
+    quick.until(T(12), quick.play(3));
+    assert.equal(said(quick).length, 1);
+    assert.ok(said(quick)[0]!.tick < T(4), 'on the tenth name');
+    const slow = new Day(7);
+    slow.until(T(10));
+    assert.deepEqual(
+      said(slow).map(({ tick }) => Math.round(tick / T(1))),
+      [9]
+    );
+    const bereft = new Day(7);
+    bereft.until(T(0, 30));
+    bereft.sink('the-voice');
+    bereft.until(T(10));
+    assert.equal(said(bereft).length, 0, '§2: the Voice is her hull');
   });
 });

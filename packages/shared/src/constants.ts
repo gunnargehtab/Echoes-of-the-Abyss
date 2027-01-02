@@ -3039,6 +3039,20 @@ export const MISSION = {
   /** SPEC — the same: where that last leg begins, whatever way the hull came to it. */
   TONE_OUT_M: 200,
   /**
+   * SPEC — the same, where the ring is the place to stand and not the place sounded: back this far
+   * from the place, past the middle of the ring, and in again to rest `STAND_IN_M` nearer than it.
+   * Together as short as will lay a bow, since what a stand keeps a hull off may be on both sides.
+   */
+  STAND_BACK_M: 45,
+  /** SPEC — the same. */
+  STAND_IN_M: 20,
+  /**
+   * SPEC — the same: how far to one side of a stand the rest of a squad lies that is sent there with
+   * the hull it waits for. Sent to the click with it, five of them shoved it off its bow on more than
+   * half the clicks.
+   */
+  STAND_CLEAR_M: 300,
+  /**
    * SPEC — docs/ui-ux.md §10.5: a hull at rest counts where it was sent while it lies this near
    * the point. Hulls sent to one point push each other off it, the furthest of fourteen by 225 m.
    */

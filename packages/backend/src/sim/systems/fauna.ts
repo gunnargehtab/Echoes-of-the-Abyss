@@ -60,6 +60,7 @@ import { activeCurrentAt } from './hazards.ts';
 import { creditTaken, removedHull } from './rank.ts';
 import { localIdOf, raiseSelfEvent, type SimWorld } from '../world.ts';
 import { anySongRunning, songWeightAt } from './siege.ts';
+import { rouseSpared } from './spared.ts';
 
 /** Slot fauna are owned by. Never a player, so every player can hear them. */
 export const DRIFT_SLOT = 200;
@@ -239,6 +240,11 @@ export function faunaSystem(world: SimWorld, destroyed: number[]): void {
     if (held !== 0 && !hasComponent(world, Position, held)) Fauna.targetEid[eid] = 0;
 
     advanceStage(world, eid, stats, dt);
+    // Left alone by its mission, and no longer leaving anybody else alone (`Spared`). One a beat is
+    // driving is still on its own way: its stage is the beat's.
+    if (Fauna.stage[eid] === FaunaStage.Committed && Fauna.targetEid[eid] !== 0) {
+      rouseSpared(world, eid);
+    }
     if (Fauna.species[eid] === FaunaSpecies.Sounder) answer(world, eid);
     act(world, eid, stats, dt, destroyed);
   }

@@ -1067,6 +1067,8 @@ const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
 /** And over a hull whose side has held its fire, as every gun of the player's has (#2596). */
 const FIRE_CLICK_WARN =
   'RMB opens fire and ends the truce with all of theirs  \u00b7  your guns hold until you do';
+/** An animal has no side to end a truce with, and it answers a shot (#2668). */
+const FIRE_ANIMAL_WARN = 'RMB opens fire, and it answers  \u00b7  your guns hold until you do';
 
 /**
  * A posture key's light and its line, read over the whole selection (docs/ui-ux.md §7, #2573):
@@ -13060,6 +13062,10 @@ export class EchoRenderer {
    * Every ring is traced before any name is placed, so each name knows every
    * line it could cross; and the names go in the mission's own marker order,
    * so an earlier one keeps its place and a later one moves along its ring.
+   *
+   * With a hull in hand that has rings of its own, another's keep their line and
+   * lose their name (#2668): nineteen names stood over one row of rings, and the
+   * four the hint had just listed were to be found among them.
    */
   private drawMissionMarks(): void {
     const g = this.ringLayer;
@@ -13074,6 +13080,9 @@ export class EchoRenderer {
       }
       ends.push(trace.length);
     }
+    const inHand = (mark: MissionMarker): boolean =>
+      mark.taker !== undefined && this.selected.has(mark.taker.unitId);
+    const ownOnly = this.missionMarks.some(inHand);
     const names = this.markNames.children as Text[];
     const placed = this.placedNames;
     placed.length = 0;
@@ -13081,6 +13090,10 @@ export class EchoRenderer {
     let shown = 0;
     for (let m = 0; m < this.missionMarks.length; m++) {
       const mark = this.missionMarks[m]!;
+      if (ownOnly && mark.taker !== undefined && !inHand(mark)) {
+        this.markHolds.delete(mark.id);
+        continue;
+      }
       let name = names[shown];
       if (name === undefined) {
         name = new Text({
@@ -15565,7 +15578,11 @@ export class EchoRenderer {
     return [
       'ATTACK-MOVE armed: click the water',
       // It passes such a hull by, and nothing else on the screen would say so.
-      ...(this.clickOpensFire(crew) ? ['your guns hold on this hull: RMB opens fire on it'] : []),
+      ...{
+        side: ['your guns hold on this hull: RMB opens fire on it'],
+        animal: ['your guns hold on this animal: RMB opens fire on it'],
+        none: [],
+      }[this.clickOpensFire(crew) ?? 'none'],
       // And a dive ends the silence. Any other click leaves it, and a silent hull holds its fire.
       ...(dive
         ? ['a dive here: breaks silent running']
@@ -15722,8 +15739,9 @@ export class EchoRenderer {
     }
     if (loud) return `${DIVE_CLICK_WARN}  \u00b7  ${line}`;
     // An armed ENGAGE says it in its own prompt.
-    const fires = !this.pendingAttackMove && this.clickOpensFire(crew);
-    return fires ? `${FIRE_CLICK_WARN}  \u00b7  ${line}` : line;
+    const fires = this.pendingAttackMove ? null : this.clickOpensFire(crew);
+    if (fires === null) return line;
+    return `${fires === 'animal' ? FIRE_ANIMAL_WARN : FIRE_CLICK_WARN}  \u00b7  ${line}`;
   }
 
   /**
@@ -15731,22 +15749,29 @@ export class EchoRenderer {
    * spares (docs/systems-combat.md §4, #2596). No gun volunteers on such a hull, so an attack-move
    * comes to rest beside it and does nothing, and this one click ends that for all of them. Read
    * in the press's own order: a harvest and a boarding come before a contact.
+   *
+   * Or the one that opens fire on an animal its mission leaves alone, which is a side by itself
+   * (docs/mission-nineteen.md §4, #2668). Null for any other click.
    */
-  private clickOpensFire(crew: readonly OwnUnit[]): boolean {
+  private clickOpensFire(crew: readonly OwnUnit[]): 'side' | 'animal' | null {
     // Most matches have no such party, and the line is read every frame.
-    if (![...this.tracked.values()].some(({ contact }) => contact.gunsHold === true)) return false;
+    if (![...this.tracked.values()].some(({ contact }) => contact.gunsHold === true)) return null;
     if (!this.pointerOverWater || this.menuOpen || this.missionLock('weapons') !== null)
-      return false;
+      return null;
     const { ids } = movableIn(
       this.missionHolds,
       crew.map((unit) => unit.id)
     );
     // A hull with a gun to fire is a hull with a suite (`carriesDecoy`).
-    if (!crew.some((unit) => ids.includes(unit.id) && carriesDecoy(unit))) return false;
+    if (!crew.some((unit) => ids.includes(unit.id) && carriesDecoy(unit))) return null;
     const { x, y } = this.pointerClient;
-    if (this.nearestContactAt(x, y)?.gunsHold !== true) return false;
+    const at = this.nearestContactAt(x, y);
+    if (at?.gunsHold !== true) return null;
     const mines = crew.some((unit) => unit.throttle !== undefined);
-    return this.carrierAt(x, y) === undefined && !(mines && this.nearestNodeAt(x, y) !== null);
+    if (this.carrierAt(x, y) !== undefined || (mines && this.nearestNodeAt(x, y) !== null)) {
+      return null;
+    }
+    return at.fauna === undefined ? 'side' : 'animal';
   }
 
   /**
@@ -15952,7 +15977,7 @@ export class EchoRenderer {
       `${choice}${this.selected.size} selected  ·  ` +
         this.unlockedHints([
           // Over a hull the click would fire on, it is no move, and the line has said so.
-          ...(this.clickOpensFire(crew) ? [] : ['RMB move (SHIFT queue)']),
+          ...(this.clickOpensFire(crew) === null ? ['RMB move (SHIFT queue)'] : []),
           ...(this.atSorrowgate ? ['Following the floor down is a loud dive'] : []),
           'L+R drag depth',
           // The `W` handler refuses on `weapons`, so the bar asks the same.

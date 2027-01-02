@@ -69,6 +69,22 @@ function closedAtOnce(mission: MissionDefinition): Close {
   return runToClose(match, SIM.TICK_HZ);
 }
 
+/**
+ * The card as the panel shows it: a roll that holds is one row there, and every row of it on the
+ * card, which has the room (docs/ui-ux.md §10.5, "Rows that repeat", #2668).
+ */
+function asThePanel(mission: MissionDefinition, card: ObjectiveView[]): ObjectiveView[] {
+  const named = new Set(
+    mission.objectives.filter(({ inRoll }) => inRoll === true).map(({ id }) => id)
+  );
+  const kept = card.filter(({ id, status }) => named.has(id) && status === ObjectiveStatus.Met);
+  if (mission.roll === undefined || kept.length < 2) return card;
+  const words = kept.length === named.size ? mission.roll.all : mission.roll.some;
+  const progress = { done: kept.length, of: kept.length };
+  const one = { ...kept[0]!, id: 'the-roll', ...words, progress };
+  return card.flatMap((row) => (row === kept[0] ? [one] : kept.includes(row) ? [] : [row]));
+}
+
 const rowOf = (rows: ObjectiveView[], id: string): ObjectiveView => {
   const row = rows.find((candidate) => candidate.id === id);
   assert.ok(row !== undefined, `no row ${id}`);
@@ -81,7 +97,7 @@ describe('the rows a result card lists', () => {
     let counted = 0;
     for (const mission of MISSIONS) {
       const { card, panel } = closedAtOnce(mission);
-      assert.deepEqual(card, panel, mission.id);
+      assert.deepEqual(asThePanel(mission, card), panel, mission.id);
       for (const row of card) {
         forms.add(row.form ?? ObjectiveForm.Task);
         if (row.progress !== undefined) counted++;

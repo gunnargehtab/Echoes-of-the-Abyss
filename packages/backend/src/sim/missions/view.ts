@@ -11,7 +11,14 @@
  * Widening it is how this stops being true, so it is the line to defend.
  */
 
-import { ObjectiveForm, ObjectiveStatus, ObjectiveWeight, SIM, spentGloss } from '@echoes/shared';
+import {
+  ObjectiveForm,
+  ObjectiveStatus,
+  ObjectiveWeight,
+  SIM,
+  rollOf,
+  spentGloss,
+} from '@echoes/shared';
 import type {
   AbilityLock,
   CommanderAbilityView,
@@ -169,6 +176,8 @@ export interface MissionState {
   struck?: ReadonlySet<number>;
   /** The hulls a reading waits on that are gone (types.ts, `states`, `whileAfloat`, `onceGone`). */
   sunk?: ReadonlySet<MissionTag>;
+  /** The counts of tones the player's hulls afloat can no longer make (types.ts, `onceShort`). */
+  short?: ReadonlySet<string>;
   /** The minute before an early count, while it runs (types.ts, `MissionLastCall`). */
   calling?: { words: RowReading; readsAtTick: number };
   /** What the failing ground last said — the `complaint` beat's own two fields. */
@@ -208,12 +217,39 @@ export function objectiveViews(
   );
 }
 
+/** The row a roll is read as. No literal's: an objective cannot be authored under it. */
+export const ROLL_ROW_ID = 'the-roll';
+
+/**
+ * The rows of a roll that hold, as one in the place of the first (`MissionHeader.roll`, #2668). The
+ * panel's alone: the card has room for each, and reads each.
+ */
+function foldRoll(definition: MissionDefinition, rows: ObjectiveView[]): ObjectiveView[] {
+  const named = new Set(
+    definition.objectives.filter(({ inRoll }) => inRoll === true).map(({ id }) => id)
+  );
+  const fold = rollOf(
+    rows,
+    ({ id }) => named.has(id),
+    ({ status }) => status === ObjectiveStatus.Met
+  );
+  if (definition.roll === undefined || fold === null) return rows;
+  const { kept, whole } = fold;
+  const one: ObjectiveView = {
+    ...kept[0]!,
+    id: ROLL_ROW_ID,
+    ...(whole ? definition.roll.all : definition.roll.some),
+    progress: { done: kept.length, of: kept.length },
+  };
+  return rows.flatMap((row) => (row === kept[0] ? [one] : kept.includes(row) ? [] : [row]));
+}
+
 export function projectMissionView(
   definition: MissionDefinition,
   state: MissionState,
   own: OwnForce
 ): MissionView {
-  const objectives = objectiveViews(definition, state, own);
+  const objectives = foldRoll(definition, objectiveViews(definition, state, own));
   // First, because it is the one thing there is a minute to do something about. A row of the
   // panel's alone: the card is what it was the last call for.
   if (state.calling !== undefined) {
@@ -451,7 +487,8 @@ function objectiveView(
     return done >= of;
   };
   const reading = statesOf(definition, objective, state, own.tick).find(
-    ({ when, also }) => holds(when) && (also === undefined || holds(also))
+    ({ when, also, unless }) =>
+      holds(when) && (also === undefined || holds(also)) && !(unless && holds(unless))
   );
   const view: ObjectiveView = {
     id: objective.id,
@@ -481,7 +518,7 @@ function objectiveView(
     }
     // A count of sounds keeps its counter: what was heard is still what was heard (#2612). So does
     // one of tones, that a beat has closed (#2649).
-    const said = objective.gapped ?? objective.failed;
+    const said = objective.gapped ?? objective.playedOut ?? objective.failed;
     if (said !== undefined) Object.assign(view, said);
   }
   // Another reading's place in its stead, and `null` is none (types.ts, `states`).
@@ -698,8 +735,9 @@ function statesOf(
   const settled = (status !== ObjectiveStatus.Pending && !kept) || over || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
   return (objective.states ?? []).filter(
-    ({ fromTick = 0, whileAfloat, onceGone, onceFired }) =>
+    ({ fromTick = 0, whileAfloat, onceGone, onceFired, onceShort }) =>
       tick >= fromTick &&
+      (onceShort !== true || state.short?.has(objective.id) === true) &&
       (whileAfloat === undefined || [whileAfloat].flat().some((tag) => !state.sunk?.has(tag))) &&
       (onceGone === undefined || [onceGone].flat().every((tag) => state.sunk?.has(tag))) &&
       (onceFired === undefined ||

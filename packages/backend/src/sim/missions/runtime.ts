@@ -62,6 +62,7 @@ import {
   type ToneEnd,
   type UnitKind,
   DEPTH,
+  FOLLOW_FLOOR,
 } from '@echoes/shared';
 import {
   Acoustic,
@@ -97,8 +98,10 @@ import { orderedTo, roomToLie } from '../systems/separation.ts';
 import { postureStopsWork } from '../systems/work.ts';
 import {
   accrueSounding,
+  isStand,
   soundingAnswers,
   soundingHolds,
+  standApproach,
   toneApproach,
   type ToneLeg,
 } from './sounding.ts';
@@ -130,6 +133,7 @@ import { pairedNodesOf } from '../systems/standingWave.ts';
 import { spare } from '../systems/spared.ts';
 import { rebuildPropagation } from '../systems/hazards.ts';
 import type {
+  AuthoredMarker,
   MissionBeatEffect,
   MissionBeat,
   MissionConditionalBeat,
@@ -443,6 +447,8 @@ export class MissionRuntime {
   private readonly completedHolds = new Set<string>();
   /** The holds somebody is standing in, by the objective each would fail: its words and its end. */
   private readonly holding = new Map<string, HoldStands>();
+  /** How many animals beats have put in the water for the guns to leave alone (`spared`). */
+  private sparedAnimals = 0;
   /** Whether the player has fired on a party the mission spares (`Spared`, `firedEpilogue`). */
   private fired = false;
   /** Set as the close is read, which is before there is a resolution to ask. */
@@ -643,6 +649,9 @@ export class MissionRuntime {
           // §3) — and a mission arms a hull only where its document does
           // (docs/mission-asset-recovery.md §3: the writ's escorts are guns).
           weaponsCold: unit.armed !== true,
+          ...(unit.facing === undefined
+            ? {}
+            : { heading: Math.atan2(unit.facing.y - unit.y, unit.facing.x - unit.x) }),
         });
         if (eid === 0) continue;
         this.register(world, unit.tag, eid);
@@ -895,12 +904,9 @@ export class MissionRuntime {
     const waiting = new Set(
       this.tonePlaces.filter(({ taker }) => taker.unitId === eid).map(({ markerId }) => markerId)
     );
-    const apartM = (place: MissionSounding): number => Math.hypot(place.x - x, place.y - y);
-    const [place] = (this.definition.soundings ?? [])
-      .filter((sounding) => sounding.markerId !== undefined && waiting.has(sounding.markerId))
-      .filter((sounding) => apartM(sounding) <= sounding.radiusM)
-      .sort((a, b) => apartM(a) - apartM(b));
-    if (place === undefined) return null;
+    const clicked = this.ringAt(waiting, x, y);
+    if (clicked === undefined) return null;
+    const { place, ring } = clicked;
     // Only where the hull is: where a plan ends, it will lie some other way.
     const here = from.x === Position.x[eid] && from.y === Position.y[eid];
     const holds =
@@ -909,13 +915,61 @@ export class MissionRuntime {
     // what the order is: to be down with it, at what the ground there costs (#2600).
     const rating = Pressure.rating[eid]! + Pressure.bonus[eid]!;
     const dives = place.depthM !== undefined && requiredPressureRating(place.depthM) > rating;
-    // And only where it can lie, at the end of the way in and all along it.
+    // And only where it can lie, at the end of the way in and all along it. Over ground past its
+    // rating it follows no floor, and lies at the depth it came at, beside whoever did the same.
     const clear = (out: { x: number; y: number }, rest: { x: number; y: number }): boolean => {
-      const depthM = Math.min(world.terrain.floorAt(rest.x, rest.y), DEPTH.MAX_M);
+      const floorM = Math.min(world.terrain.floorAt(rest.x, rest.y), DEPTH.MAX_M);
+      const over = requiredPressureRating(floorM - FOLLOW_FLOOR.CLEARANCE_M) > rating;
+      const depthM = over && !dives ? Position.depth[eid]! : floorM;
       const between = { x: (out.x + rest.x) / 2, y: (out.y + rest.y) / 2 };
       return [out, between, rest].every(({ x, y }) => roomToLie(world, eid, x, y, depthM));
     };
-    return toneApproach(place, { ...from, holds }, clear).map((leg) => ({ ...leg, dives }));
+    const hull = { ...from, holds };
+    const legs = isStand(ring, place)
+      ? standApproach(place, ring, hull, clear)
+      : toneApproach(place, hull, clear);
+    return legs.map((leg) => ({ ...leg, dives }));
+  }
+
+  /** The nearest of these rings that a click is inside, with the place it is for. */
+  private ringAt(
+    waiting: ReadonlySet<string>,
+    x: number,
+    y: number
+  ): { place: MissionSounding; ring: AuthoredMarker } | undefined {
+    const apartM = (ring: AuthoredMarker): number => Math.hypot(ring.x - x, ring.y - y);
+    return (this.definition.soundings ?? [])
+      .flatMap((place) => {
+        const ring = this.definition.markers.find(({ id }) => id === place.markerId);
+        return ring !== undefined && waiting.has(ring.id) ? [{ place, ring }] : [];
+      })
+      .filter(({ ring }) => apartM(ring) <= ring.radiusM)
+      .sort((a, b) => apartM(a.ring) - apartM(b.ring))[0];
+  }
+
+  /**
+   * Where the rest of a squad lies that is sent into a stand along with the hull it waits for, or null
+   * for any other click: to one side of it, each on the side it is on, `STAND_CLEAR_M` off
+   * (docs/ui-ux.md §10.5, #2668). Six clicked into a ring for one shoved that one off its bow.
+   */
+  besideStand(
+    slot: number,
+    squad: readonly number[],
+    x: number,
+    y: number
+  ): ((from: { x: number; y: number }) => { x: number; y: number }) | null {
+    if (slot !== this.definition.playerSlot || squad.length < 2) return null;
+    const theirs = this.tonePlaces.filter(({ taker }) => squad.includes(taker.unitId));
+    const clicked = this.ringAt(new Set(theirs.map(({ markerId }) => markerId)), x, y);
+    if (clicked === undefined || !isStand(clicked.ring, clicked.place)) return null;
+    const { ring, place } = clicked;
+    const away = Math.atan2(ring.y - place.y, ring.x - place.x);
+    const aside = { x: -Math.sin(away), y: Math.cos(away) };
+    return (from) => {
+      const side = (from.x - ring.x) * aside.x + (from.y - ring.y) * aside.y < 0 ? -1 : 1;
+      const offM = side * MISSION.STAND_CLEAR_M;
+      return { x: ring.x + aside.x * offM, y: ring.y + aside.y * offM };
+    };
   }
 
   /** The tender tag behind this entity, or null when it is not a tender. */
@@ -1150,6 +1204,8 @@ export class MissionRuntime {
       if (!this.conditionStartedAt.has(index)) this.conditionStartedAt.set(index, world.tick);
       if (beat.notBeforeTick !== undefined && world.tick < beat.notBeforeTick) return false;
       if (beat.unless !== undefined && this.meets(beat.unless, own, world.tick)) return false;
+      const aboard = beat.whileAfloat === undefined ? [] : [beat.whileAfloat].flat();
+      if (aboard.length > 0 && aboard.every((tag) => this.eidOf(world, tag) === 0)) return false;
       return this.meets(beat.when, own, this.conditionStartedAt.get(index) ?? world.tick);
     });
     for (const index of due) {
@@ -1248,6 +1304,10 @@ export class MissionRuntime {
           // until a storm boundary or another jelly's death happened to
           // rebuild the grid. Deep Furrow's three sat that way from #306.
           if (eid !== 0 && beat.species === FaunaSpecies.Tetherjelly) rebuildPropagation(world);
+          // Under a number nobody else has, so a shot at one wakes no other, and ends no party's truce.
+          if (eid !== 0 && beat.spared === true) {
+            spare(world, eid, this.definition.parties.length + this.sparedAnimals++);
+          }
         }
         if (eid === 0) return;
         // One creature, one commitment: a second beat for the same tag
@@ -1974,6 +2034,10 @@ export class MissionRuntime {
       const taker: TonePlace['taker'] = { unitId };
       if (depthM !== undefined) taker.depthM = depthM;
       if (doing !== undefined) taker.doing = doing;
+      const ring = this.definition.markers.find((marker) => marker.id === markerId);
+      if (ring !== undefined && isStand(ring, sounding)) {
+        taker.faces = { x: sounding.x, y: sounding.y };
+      }
       places.push({ markerId, taker });
     }
     return places;
@@ -3039,13 +3103,15 @@ export class MissionRuntime {
 
   /**
    * Whether a row has lost a hull it cannot do without (types.ts, `requiresAlive`), has one too
-   * worn to do it (`wornOut`), or has too few sounds left to make its count (`gapped`).
+   * worn to do it (`wornOut`), has too few sounds left to make its count (`gapped`), or none of the
+   * tones it is short of left to hold (`playedOut`).
    */
-  private cannotBeMet(
-    world: SimWorld,
-    own: OwnForce,
-    { predicate, requiresAlive, wornOut, gapped }: MissionObjective
-  ): boolean {
+  private cannotBeMet(world: SimWorld, own: OwnForce, objective: MissionObjective): boolean {
+    const { predicate, requiresAlive, wornOut, gapped, playedOut } = objective;
+    if (playedOut !== undefined && predicate.kind === 'sound') {
+      const left = this.tonesLeft(world, predicate.of);
+      if (left === 0 && this.isShortOfTones(world, objective)) return true;
+    }
     if (gapped !== undefined && predicate.kind === 'attend') {
       // With nobody left to hear them, what is still to sound counts for nothing
       // (docs/mission-shallow.md §8, #2626).
@@ -3064,6 +3130,39 @@ export class MissionRuntime {
     );
   }
 
+  /**
+   * The tones still to be held by a hull that is afloat, of the ones a row counts or of all: what is
+   * left that any order can add (types.ts, `onceShort`, `tonesLeft`; #2668).
+   */
+  private tonesLeft(world: SimWorld, of?: readonly string[]): number {
+    return (this.definition.soundings ?? []).filter(
+      ({ id, tag }) =>
+        (of === undefined || of.includes(id)) &&
+        !this.soundedIds.has(id) &&
+        this.eidOf(world, tag) !== 0
+    ).length;
+  }
+
+  /** The rows whose count of tones is out of reach of the hulls afloat. */
+  private shortCounts(): ReadonlySet<string> {
+    const world = this.lastWorld;
+    if (world === null) return new Set();
+    return new Set(
+      this.definition.objectives.filter((o) => this.isShortOfTones(world, o)).map(({ id }) => id)
+    );
+  }
+
+  private isShortOfTones(world: SimWorld, { predicate }: MissionObjective): boolean {
+    if (predicate.kind !== 'sound') return false;
+    const { count, of, including } = predicate;
+    const counted = [...this.soundedIds].filter((id) => of === undefined || of.includes(id));
+    const named =
+      including === undefined ||
+      this.soundedIds.has(including) ||
+      this.tonesLeft(world, [including]) > 0;
+    return !named || counted.length + this.tonesLeft(world, of) < count;
+  }
+
   /** A `survive` row with too few left: no hull comes back, and the row says so with its count. */
   private isShortForGood(own: OwnForce, { predicate }: MissionObjective): boolean {
     return predicate.kind === 'survive' && !this.meets(predicate, own, 0);
@@ -3079,7 +3178,9 @@ export class MissionRuntime {
     const open = this.definition.objectives.filter(
       (o) => o.terminal === true && this.statuses.get(o.id) !== ObjectiveStatus.Met
     );
-    const out = call.notWhile;
+    const waits = call.notWhile;
+    const tones = waits === 'tonesLeft';
+    const out = tones ? undefined : waits;
     const home = this.definition.regions.find((region) => region.id === out?.outside);
     // One not shown yet is asked too, since it will be as lost when it is. A met row that is asked
     // again on every pass is not met for good, but for a count of hulls afloat that are all in.
@@ -3088,12 +3189,13 @@ export class MissionRuntime {
         o.terminal === true &&
         !open.includes(o) &&
         (isStanding(o.predicate) || o.standing === true) &&
-        !(o.predicate.kind === 'survive' && o.predicate.role === out?.role)
+        !(o.predicate.kind === 'survive' && (tones || o.predicate.role === out?.role))
     );
-    const coming =
-      out !== undefined &&
-      home !== undefined &&
-      own.units.some((u) => this.idsFor(out.role).has(u.id) && !standsIn(home, u, own.sentTo));
+    const coming = tones
+      ? this.tonesLeft(world) > 0
+      : out !== undefined &&
+        home !== undefined &&
+        own.units.some((u) => this.idsFor(out.role).has(u.id) && !standsIn(home, u, own.sentTo));
     if (
       open.length > 0 &&
       !standing &&
@@ -3103,6 +3205,7 @@ export class MissionRuntime {
           (o) =>
             this.statuses.get(o.id) === ObjectiveStatus.Failed ||
             this.cannotBeMet(world, own, o) ||
+            this.isShortOfTones(world, o) ||
             this.isShortForGood(own, o)
         ))
     ) {
@@ -3287,6 +3390,7 @@ export class MissionRuntime {
       ears: this.ears,
       struck: this.struckIds,
       sunk: this.sunkTags(),
+      short: this.shortCounts(),
       ...(this.calling === null ? {} : { calling: this.calling }),
       // Lifted by the close, whichever way it came. The room sends the view of the
       // deciding tick after the result, and re-sends it to a client that comes back

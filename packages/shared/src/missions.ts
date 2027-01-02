@@ -349,8 +349,38 @@ export interface BriefingOrder {
   gloss: string;
   form?: ObjectiveForm;
   weight?: ObjectiveWeight;
+  /** One of the rows that are read as one while they hold (`MissionHeader.roll`). */
+  inRoll?: true;
   /** The row's glosses for a party the campaign has already cost a hull. */
   spentGlosses?: readonly SpentGloss[];
+}
+
+/**
+ * Rows that ask one thing of one hull each, read as one while they hold — docs/ui-ux.md §10.5,
+ * "Rows that repeat are one row while they hold" (#2668). Nineteen names its six hulls in six
+ * rows, and two of its eight were under the panel's foot at 1280 × 720.
+ *
+ * Both readings are authored whole. One that is broken leaves the roll for a row of its own.
+ */
+export interface MissionRoll {
+  /** While every one of them holds. */
+  all: { text: string; gloss: string };
+  /** While some do: the others are broken, each in its own row. */
+  some: { text: string; gloss: string };
+}
+
+/**
+ * Which of a roll's rows are read as one, off whether each holds: all that do, where that is two or
+ * more. One function for the briefing and for the panel, so the two cannot fold one mission two ways.
+ */
+export function rollOf<Row>(
+  rows: readonly Row[],
+  inRoll: (row: Row) => boolean,
+  holds: (row: Row) => boolean
+): { kept: readonly Row[]; whole: boolean } | null {
+  const named = rows.filter(inRoll);
+  const kept = named.filter(holds);
+  return kept.length < 2 ? null : { kept, whole: kept.length === named.length };
 }
 
 /**
@@ -446,6 +476,8 @@ export interface MissionHeader {
    * A briefing variant never changes this list (docs/campaign.md §1).
    */
   orders: readonly BriefingOrder[] | null;
+  /** What its rows marked `inRoll` are read as, together, while they hold. */
+  roll?: MissionRoll;
   /**
    * The briefing, in paragraphs, read before the socket opens.
    *
@@ -1720,43 +1752,60 @@ export const CHORD_NINETEEN_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        "Over the Rest, at 1,750 m, use each mark's assigned hull within 400 m horizontally and hold its tone bow-on for 20 s at SIG 80; an interrupted tone restarts.",
+        'Play the 19 names over the Rest, each with the hull its ring is for: 20 s there, out of Silent Running.',
     },
     {
       gloss: 'Keep your Cruiser afloat; a hull lost here is lost for the rest of the campaign.',
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the First, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Second, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Third, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Fourth, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Fifth, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
-      gloss: 'How long your party has been classified; keep it under 60 s.',
+      gloss:
+        'Under 60 s classified in all, or whoever hears it enters whose committal this was. A hull is loudest over the bow, and quietest over the stern.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
   ],
+  roll: {
+    all: {
+      text: 'Six answer the count.',
+      gloss: 'Keep all 6 hulls afloat: one lost here is lost for the rest of the campaign.',
+    },
+    some: {
+      text: 'The others answer the count.',
+      gloss: 'Keep the others afloat: a hull lost here is lost for the rest of the campaign.',
+    },
+  },
   /**
    * Choirmaster Ivane Sull, the committal order — docs/mission-nineteen.md §12,
    * verbatim. Public for Aptitude's reason: it names no hidden fact. It states
@@ -1775,7 +1824,7 @@ export const CHORD_NINETEEN_HEADER: MissionHeader = {
     'The Order has nineteen unentered. It has had nineteen unentered for three years and I have signed the reason twice, in the same words both times: nobody could go down and get them, and a committal is played over the body. The words were true. I am not signing them again.',
     'The floor is at two thousand one hundred and fifty metres and you are rated to eighteen hundred. That does not improve on the way down and I am not going to let anybody hear me suggest it might. You will play from seventeen fifty, which is the last fifty metres of your own rating, over water you may not enter, four hundred metres above the ground the names are on and more than that at the eastern end. It is the nearest the Order has stood to them since the raids and it is as near as we get.',
     'Nineteen intervals. Four hundred metres, bow to the ground, twenty seconds at the eightieth, and a tone you interrupt is a tone you have not played. Each one is a name. Where a name repeats, the interval repeats, and you will play it again — the interval belongs to the name and the count belongs to the house, and I would rather be told at the close that you played the same tone four times than that somebody was efficient about it.',
-    'The walls are theirs. Something lives on both of them, at three, and it works at seventeen hundred, which is fifty metres above where you will be standing. You will not hear it until you are inside a classification of it; it strikes at five hundred metres in three dimensions, which from your depth is four hundred and ninety-seven across the ground. It does not come to you and it does not answer a noise made a kilometre away. It answers being stood next to. Stand off your marks and play from behind them. The chapter would rather have eighteen entered than a fifth hull.',
+    'The walls are theirs. Something lives on both of them, at three, and it works at seventeen hundred, which is fifty metres above where you will be standing. You will not hear it until you are inside a classification of it; it strikes at five hundred metres in three dimensions, which from your depth is four hundred and ninety-seven across the ground. It does not come to you and it does not answer a noise made a kilometre away. It answers being stood next to. Stand off your marks and play from behind them: the stands are charted, down the middle of the trench, each under the name it is for. The chapter would rather have eighteen entered than a fifth hull.',
     'And you are carrying the survey array, and I have not struck it. I would rather you knew what it was before you pressed it. It is the one emission this Order owns that has no bow. It will hand you nine hundred metres of wall, exactly, for three seconds, and for those three seconds you are the loudest thing within fourteen hundred and thirty-four metres. The walls will not walk to you for that. Whatever is already beside you will answer it at once, and whatever is in the deep end and has been listening will start. It is not discourteous to use it. It is discourteous to use it without having decided to.',
     'Six of you. I will read the count at the close and I will read it hull by hull, because that is the count I actually have.',
   ],
@@ -2250,6 +2299,31 @@ export function missionBriefing(
   return variant?.briefing ?? header.briefing;
 }
 
+/**
+ * The orders as the briefing reads them: each with its line for the hulls this campaign has lost
+ * (`spentGloss`), and a roll that holds as one (`MissionRoll`). What the panel opens with, asked of the
+ * header alone, since there is no room yet to ask.
+ */
+export function briefingOrders(
+  header: MissionHeader,
+  spent: ReadonlySet<string>
+): readonly BriefingOrder[] {
+  const rows = (header.orders ?? []).map((order) => {
+    const lost = spentGloss(order.spentGlosses, spent);
+    return { order: lost === undefined ? order : { ...order, gloss: lost }, lost };
+  });
+  const fold = rollOf(
+    rows,
+    ({ order }) => order.inRoll === true,
+    ({ lost }) => lost === undefined
+  );
+  const { roll } = header;
+  if (roll === undefined || fold === null) return rows.map(({ order }) => order);
+  const { kept, whole } = fold;
+  const one = { ...kept[0]!.order, gloss: (whole ? roll.all : roll.some).gloss };
+  return rows.flatMap((row) => (row === kept[0] ? [one] : kept.includes(row) ? [] : [row.order]));
+}
+
 // --- Wire types -------------------------------------------------------------
 
 export enum ObjectiveStatus {
@@ -2385,9 +2459,16 @@ export interface MissionMarker {
    * (docs/ui-ux.md §10.5, #2581), and how deep the place lies where its reach is measured
    * through the water. Gone with the marker once the tone is held. Absent on every other
    * marker, which is for any hull the player sends. `doing` is the work, where the mission's word
-   * for it is not a tone (`OwnUnit.sounding`, #2600).
+   * for it is not a tone (`OwnUnit.sounding`, #2600). `faces` is what its bow has to be on, where
+   * the ring is the place to stand and not the place sounded: Nineteen's graves are played to from
+   * the middle of the trench (docs/mission-nineteen.md §6, #2668).
    */
-  taker?: { unitId: number; depthM?: number; doing?: string };
+  taker?: {
+    unitId: number;
+    depthM?: number;
+    doing?: string;
+    faces?: { x: number; y: number };
+  };
 }
 
 /** The player's own muster. No audit verdict crosses with the watch. */

@@ -252,6 +252,50 @@ describe("a mission's named markers on the chart (#1611)", () => {
     }
   });
 
+  it('names only the rings of the hull in hand, and draws the others’ (#2668)', async () => {
+    // Nineteen names over one line of rings, and the hint lists the four that are this hull's.
+    const ring = { label: 'A name.', radiusM: 100 };
+    const names = ['Sera Tessaly', 'Fen Tessaly', 'Ilar Orme', 'The middle'];
+    const world = await boot();
+    const chart = world.chart as unknown as Chart & { selected: Set<number> };
+    try {
+      world.frame(2);
+      const [first, second] = chart.units;
+      const at = (i: number) => ({ x: first!.x + i * 250, y: first!.y });
+      const takers = [first!.id, first!.id, second!.id, undefined];
+      const shown = (): string[] =>
+        (chart.markNames.children as Text[]).filter(({ visible }) => visible).map((n) => n.text);
+      const reads = (...ids: number[]): string[] => {
+        chart.selected.clear();
+        for (const id of ids) chart.selected.add(id);
+        chart.drawMissionMarks();
+        return shown().sort();
+      };
+      world.chart.setMissionMarkers(
+        view({
+          objectives: [{ ...station(ObjectiveStatus.Pending), markerId: 'mark-3' }],
+          markers: names.map((name, i) => ({
+            ...ring,
+            id: `mark-${i}`,
+            name,
+            ...at(i),
+            ...(takers[i] === undefined ? {} : { taker: { unitId: takers[i]! } }),
+          })),
+        })
+      );
+      world.frame(2);
+      const all = [...names].sort();
+      assert.deepEqual(reads(), all, 'nobody in hand');
+      assert.deepEqual(reads(first!.id), ['Fen Tessaly', 'Sera Tessaly', 'The middle']);
+      assert.deepEqual(reads(second!.id), ['Ilar Orme', 'The middle']);
+      assert.deepEqual(reads(first!.id, second!.id), all);
+      const other = chart.units.find(({ id }) => id !== first!.id && id !== second!.id)!;
+      assert.deepEqual(reads(other.id), all, 'a hull with no ring of its own');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('draws nothing for a marker the mission did not name', async () => {
     const { world, traced, names } = await charted((at) =>
       view({ objectives: [station(ObjectiveStatus.Pending)], markers: [ARCH(at, null)] })

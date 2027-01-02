@@ -152,6 +152,13 @@ export interface MissionUnit {
   /** Held by the runtime until this tick, whatever the player orders. */
   releaseTick?: number;
   /**
+   * The place its bow is on as it is seated; absent, it lies east, as every hull is built. A Knight is
+   * loud over the bow (docs/systems-echo.md §8), so a seat that says nothing of it says something:
+   * Nineteen's six lay bow-on to the watch, and its record was spent at 01:00 with no order given
+   * (docs/mission-nineteen.md §11, #2668).
+   */
+  facing?: { x: number; y: number };
+  /**
    * How many people are aboard, read out at the close. "Nine are out." The runtime reads
    * it where the mission authors a `headcount`; everywhere else the mission's own words
    * carry the number.
@@ -650,6 +657,11 @@ export interface MissionSounding {
    * The marker that rings it for the hull that takes it, while it is still to be taken.
    * Per sounding, for `MissionWalkRow.markerId`'s reason: the objective that counts them
    * points at one place, and they are several.
+   *
+   * Round the place, at its own reach. Or a stand: a ring inside that reach where the hull is to
+   * lie, with its bow on the place, for one that may not be gone up to. Nineteen's graves lie under
+   * walls that take a hull at 550 m, and its rings down the middle of the trench
+   * (docs/mission-nineteen.md §6, #2668).
    */
   markerId?: string;
   /**
@@ -1003,6 +1015,11 @@ export interface MissionObjective {
    */
   spentGlosses?: readonly SpentGloss[];
   /**
+   * One of the rows the panel and the briefing read as one while they hold (`MissionHeader.roll`,
+   * #2668): a rule about one hull each. The card lists every one.
+   */
+  inRoll?: true;
+  /**
    * The gloss for `debtText`, when the debt reading wants its own.
    *
    * `debtText`'s arrangement, one field over, and paired for its reason:
@@ -1122,6 +1139,11 @@ export interface MissionObjective {
     when: MissionPredicate;
     /** And this beside it: the same place asks something else once five are heard (#2626). */
     also?: MissionPredicate;
+    /**
+     * And not while this holds: nobody is sent down for names it has played, from the Head it has
+     * gone back to (docs/mission-nineteen.md §12, #2668). A conditional beat's field, on its terms.
+     */
+    unless?: MissionPredicate;
     /** Only from this tick: the same place asks something else later in the day (#2600). */
     fromTick?: number;
     /**
@@ -1162,6 +1184,12 @@ export interface MissionObjective {
      * rings the one wall that has an animal left, where it had gone on naming both.
      */
     onceGone?: MissionTag | readonly MissionTag[];
+    /**
+     * Only once the row's own count of tones is out of reach, a hull lost that had some still to
+     * hold. The row stays open, since what the others play is still counted, and has to say so
+     * (docs/mission-nineteen.md §8, #2668).
+     */
+    onceShort?: true;
   }[];
   /**
    * Its `states` say what to do next, and so nothing once the row is settled, once no order can
@@ -1183,6 +1211,12 @@ export interface MissionObjective {
    * stood open to the end over one that had gone by at 10:00 (docs/mission-attendance.md §12, #2612).
    */
   gapped?: { text: string; gloss: string };
+  /**
+   * A count of tones nobody afloat can add to any more, short of what it asks: it fails under these
+   * words. While somebody can it stays open, and its `states` say that it is short (`onceShort`), for
+   * each tone more is counted all the same (docs/mission-nineteen.md §8, #2668).
+   */
+  playedOut?: RowReading;
   /**
    * Its words once an `objective` beat has failed it, with every hull it needs still afloat: the
    * Third's recall takes what is not sounded off the chord (docs/mission-aptitude.md §5, #2649).
@@ -1305,6 +1339,13 @@ export type MissionBeatEffect =
       tag: MissionTag;
       species?: FaunaSpecies;
       spawnAt?: { x: number; y: number; depthM: number };
+      /**
+       * No gun opens on it of its own accord, as on a party that is `spared`, until one is ordered
+       * to or it turns on somebody itself (docs/systems-combat.md §4). On the beat that puts it in
+       * the water. Nineteen's walls answer being stood next to, and being shot at: a Corvette at rest
+       * 545 m off a coil shot at it unasked, and was dead in 14 s (docs/mission-nineteen.md §4, #2668).
+       */
+      spared?: true;
       /**
        * Drive the creature here until `untilTick`, re-asserted every Echo tick
        * so the Drift's own escalate/cool bookkeeping cannot quietly undo an
@@ -1575,6 +1616,11 @@ export type MissionConditionalBeat = Exclude<MissionBeatEffect, { kind: 'resolve
    * over two that came up together and hold (docs/mission-standing-wave.md §12, #2657).
    */
   unless?: MissionPredicate;
+  /**
+   * And only while this hull is afloat, or one of these: whoever speaks is aboard it. Nineteen's Voice
+   * had a line of her own at 09:00 over her own wreck (docs/mission-nineteen.md §9, #2668).
+   */
+  whileAfloat?: MissionTag | readonly MissionTag[];
 };
 
 /** A span in which something listens, and what the player is told of it beforehand. */
@@ -1909,8 +1955,11 @@ export interface MissionDefinition extends MissionHeader {
      * Not while a hull of this role is still out of this region: nothing it does can change the
      * result, and the people aboard it are counted all the same (docs/mission-in-writing.md §8).
      * With all of them in, a count of hulls afloat is as good as read, and holds nothing open.
+     *
+     * `tonesLeft`: not while a hull afloat has a tone still to hold. The count is out of reach, and
+     * each one more is counted all the same (docs/mission-nineteen.md §8, #2668).
      */
-    notWhile?: { role: MissionRole; outside: string };
+    notWhile?: { role: MissionRole; outside: string } | 'tonesLeft';
     /**
      * The row that is enough to stop on, by id: once it is met, the party all in is the player's
      * own close, whatever is still open (docs/mission-aptitude.md §8, #2649). One that goes out

@@ -55,7 +55,9 @@ function stoppedAt(
   }
   if (unit.silentRunning) return { place, stop: 'silent' };
   if (unit.engineOff) return { place, stop: 'drive' };
-  const aimed = directionalFactor(unit.heading, unit.x, unit.y, place.x, place.y);
+  // What the bow has to be on is the place itself, where the ring is only where to stand (#2668).
+  const { x, y } = place.taker?.faces ?? place;
+  const aimed = directionalFactor(unit.heading, unit.x, unit.y, x, y);
   return aimed === DIRECTIONAL_SIGNATURE.CONE ? null : { place, stop: 'bow' };
 }
 

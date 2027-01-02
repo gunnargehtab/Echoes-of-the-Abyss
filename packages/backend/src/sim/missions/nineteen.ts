@@ -6,7 +6,7 @@
  * the numbers and the text. Where this file and that document disagree, one of
  * them is wrong and the fix says which.
  *
- * Four things make this mission the shape it is, and all four are data:
+ * Five things make this mission the shape it is, and all five are data:
  *
  * - **Six hulls, six names, six rows** (§4.1, §8). Six roles, one hull each,
  *   six `survive` rows at count 1, and six authored met/unmet pairs. This is
@@ -30,11 +30,17 @@
  *   treats a missing carrier as the ultimate broken hold. So a hull the walls
  *   took at 09:00 takes its intervals down with it, and the count at 18:00 is
  *   what the Order has left rather than what it attempted.
+ * - **A name is played from the middle of the trench, and the ring says where**
+ *   (§6, #2668). Each sounding's marker is its stand, abreast of the point and
+ *   600 m and more off every coil, and no hull is shown its own before it is
+ *   down between the walls (`readyIn`).
  * - **The close is a failure the player can hear coming, and is therefore not
  *   a conclusion** (§8, §9). The basin lifts off the Deep End at 16:30 with
  *   `loud: true` and walks the axis west under the bench; the `resolve` is at
  *   18:00. Ninety seconds against campaign.md §10's sixty, paid by the one
- *   animal on this map that can take a hull the walls cannot.
+ *   animal on this map that can take a hull the walls cannot. A day on which
+ *   nobody afloat has a name left is read a minute after that is so
+ *   (`overCall`, #2668).
  *
  * **The court's rule is in force and `runsItsLength` is omitted** (§9), which
  * is safe for a reason worth stating rather than discovering: six standing
@@ -102,9 +108,11 @@ import {
 } from '@echoes/shared';
 
 import type {
+  AuthoredMarker,
   MissionBeat,
   MissionDefinition,
   MissionObjective,
+  MissionPredicate,
   MissionRole,
   MissionSounding,
   MissionUnit,
@@ -136,6 +144,13 @@ const SOUND_SIG = 80;
 
 /** §8, §9 — sixty seconds at Classification, cumulative, read out and never ranked. */
 const TOLERANCE_TICKS = 60 * SIM.TICK_HZ;
+
+/** §8 — the record kept: what is classified of the committal has a name on it. */
+const SPENT: MissionPredicate = {
+  kind: 'tolerance',
+  ticks: TOLERANCE_TICKS,
+  tier: ResolutionTier.Classification,
+};
 
 /** §11 — the Head, and the only ground on the map shallower than the trench. */
 const HEAD_DEPTH_M = 1600;
@@ -200,12 +215,31 @@ const STATION = { one: { x: 4800, y: AXIS_Y }, two: { x: 4850, y: 2080 } };
 const BASIN = { x: 4700, y: 2700 };
 
 /**
+ * The middle of the trench — §6, §11: the line the stands lie on, and the ring the party goes down to.
+ * Six hundred metres from every coil on either wall, which strikes at five hundred.
+ */
+const STAND_Y = 2000;
+const MIDDLE = { x: 2625, y: STAND_Y };
+/** A stand's ring: 250 m from the next, so no click is in two. */
+const STAND_RADIUS_M = 100;
+
+/** The names, off the ids the soundings go by. */
+const nameOf = (id: string): string =>
+  id
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+/**
  * One of the nineteen — §6's table, as a point with a radius and a carrier.
  *
  * The carrier is fixed at authoring because `MissionSounding` requires one, and
  * §4.4 spends that requirement rather than regretting it: a hull the mission
  * has lost takes its intervals with it, and they are unplayable for the rest of
  * the tide.
+ *
+ * Its ring is the stand and not the point (§6, #2668), and is its hull's own once that hull is in the
+ * middle of the trench: clicked from the Head, the way to it is through a wall.
  */
 const interval = (
   id: string,
@@ -221,7 +255,19 @@ const interval = (
   radiusM: SOUND_RADIUS_M,
   holdTicks: SOUND_HOLD_TICKS,
   sig: SOUND_SIG,
+  markerId: id,
+  readyIn: 'the-middle',
   note,
+});
+
+/** §11 — where a name is played from: in the middle of the trench, abreast of it. */
+const stand = ({ id, x, y }: MissionSounding): AuthoredMarker => ({
+  id,
+  name: nameOf(id),
+  label: `${nameOf(id)} lies to the ${y < STAND_Y ? 'north' : 'south'}. The Order stands here, and plays it over the bow.`,
+  x,
+  y: STAND_Y,
+  radiusM: STAND_RADIUS_M,
 });
 
 /**
@@ -259,6 +305,8 @@ const hull = (
   cadre: role,
   armed: true,
   souls,
+  // To the house they came from, and so their sterns to the trench and to whoever walks it (§11).
+  facing: { x, y: 0 },
   note,
 });
 
@@ -286,6 +334,16 @@ const answers = (id: string, role: MissionRole, name: string, gloss: string): Mi
   // Authored per hull at the call, never assembled: docs/mission-nineteen.md
   // §12's table is where each sentence lives (#1883).
   gloss,
+  // While it holds it is read with the others (`roll`), so *answers* never stands beside BROKEN.
+  inRoll: true,
+  states: [
+    {
+      when: ALWAYS,
+      onceGone: `the-${role}`,
+      text: `${name} does not answer the count.`,
+      gloss: `${name} is lost, here and for the rest of the campaign.`,
+    },
+  ],
   initial: ObjectiveStatus.Met,
   terminal: true,
   predicate: { kind: 'survive', role, count: 1 },
@@ -311,6 +369,8 @@ const coil = (tag: string, x: number, y: number, note: string): MissionBeat => (
   tag,
   species: FaunaSpecies.Hollow,
   spawnAt: { x, y, depthM: COIL_DEPTH_M },
+  // §4 — it answers being stood next to, and being shot at, and nobody shoots at it unasked (#2668).
+  spared: true,
   driveTo: { x, y },
   untilTick: 0,
   loud: false,
@@ -330,6 +390,206 @@ const coil = (tag: string, x: number, y: number, note: string): MissionBeat => (
 const leg = (minute: number, x: number, note: string): MissionBeat[] => [
   { atTick: T(minute), kind: 'move', tag: 'watch-one', x, y: AXIS_Y, note },
   { atTick: T(minute), kind: 'move', tag: 'watch-two', x: x + 50, y: 2080, note: '' },
+];
+
+/**
+ * §6 — nineteen soundings, nineteen names, two rows over a floor the party
+ * may not enter. Ten at y 1,750 from x 250 in steps of 500, nine at y 2,250
+ * from x 500 in steps of 500; neighbours 500 m apart along a row and 559 m
+ * across them.
+ *
+ * **The order is the document's and the mission enforces none of it.** The
+ * nineteen are the player's acts, taken in whatever order the party finds,
+ * and §9's beat table is the world's clock rather than theirs. What *is*
+ * authored is the carrier, and the distribution is the mission's argument
+ * stated as a roster: the Third carries four and every one has a coil inside
+ * its own metre, the Fifth carries three and none does, the Voice carries one
+ * and it is free.
+ */
+const NINETEEN: readonly MissionSounding[] = [
+  interval(
+    'sera-tessaly',
+    'the-first',
+    250,
+    1750,
+    'Sera Tessaly. Free at the point — 610 m off the nearest coil — and the western end, which is the longest transit on the map'
+  ),
+  interval(
+    'ilar-orme',
+    'the-first',
+    750,
+    1750,
+    'Ilar Orme. Inside: a coil 350 m north of the point, reaching 147 m past it. Held from the southern part of its disc, bow north'
+  ),
+  interval(
+    'wen-brannock',
+    'the-second',
+    1250,
+    1750,
+    "Wen Brannock. Inside, at 372 m. The north wall's second coil, west to east, and the one coil on the map no second interval shares — clearing it buys this name and nothing else"
+  ),
+  interval(
+    'marek-vale',
+    'the-second',
+    1750,
+    1750,
+    'Marek Vale. Inside by sixty-seven metres — the widest of the nine, and the one that reads as free'
+  ),
+  interval(
+    'fen-tessaly',
+    'the-third',
+    2250,
+    1750,
+    'Fen Tessaly. Inside, on the same coil as Marek Vale, which means clearing it buys two names'
+  ),
+  interval(
+    'ando-kalliso',
+    'the-voice',
+    2750,
+    1750,
+    "Ando Kalliso. Free at the point, and the nearest free metre to the Head — Fen Tessaly's is exactly as close and is contested. The first interval a competent party plays, and the Voice's only one"
+  ),
+  interval('ottiline-orme', 'the-third', 3250, 1750, 'Ottiline Orme. Inside, at 350 m'),
+  interval('hale-brannock', 'the-fourth', 3750, 1750, 'Hale Brannock. Free at the point'),
+  interval(
+    'ise-vale',
+    'the-fifth',
+    4250,
+    1750,
+    "Ise Vale. Free — the nearest coil is the south wall's, 886 m across the trench — over the Deep End's shoulder, where the floor is 2,400"
+  ),
+  interval(
+    'perrin-tessaly',
+    'the-fifth',
+    4750,
+    1750,
+    'Perrin Tessaly. Free, and the furthest metre from any coil on the map'
+  ),
+  interval(
+    'corin-orme',
+    'the-first',
+    500,
+    2250,
+    "Corin Orme. Free, and the nearest coil is the north wall's, across the trench"
+  ),
+  interval('neve-brannock', 'the-first', 1000, 2250, 'Neve Brannock. Free at the point'),
+  interval('talin-vale', 'the-second', 1500, 2250, 'Talin Vale. Inside, at 350 m'),
+  interval(
+    'emris-kalliso',
+    'the-second',
+    2000,
+    2250,
+    'Emris Kalliso. Free at the point, between two coils that each reach part of its disc'
+  ),
+  interval('yorrick-tessaly', 'the-third', 2500, 2250, 'Yorrick Tessaly. Inside, at 430 m'),
+  interval(
+    'aled-orme',
+    'the-third',
+    3000,
+    2250,
+    'Aled Orme. Inside, on the same coil as Yorrick Tessaly'
+  ),
+  interval('sunniva-brannock', 'the-fourth', 3500, 2250, 'Sunniva Brannock. Free at the point'),
+  interval('roelle-vale', 'the-fourth', 4000, 2250, 'Roelle Vale. Inside, at 350 m'),
+  interval(
+    'deri-kalliso',
+    'the-fifth',
+    4500,
+    2250,
+    "Deri Kalliso. Free at the point, and 390 m from the watch's own station"
+  ),
+];
+
+/** §3 — the six, by the tag, the role and the name each goes by, and what each is. */
+const PARTY = [
+  { tag: 'the-voice', role: 'voice', name: 'the Voice', what: 'your Cruiser' },
+  { tag: 'the-first', role: 'first', name: 'the First', what: 'a Corvette' },
+  { tag: 'the-second', role: 'second', name: 'the Second', what: 'a Corvette' },
+  { tag: 'the-third', role: 'third', name: 'the Third', what: 'a Corvette' },
+  { tag: 'the-fourth', role: 'fourth', name: 'the Fourth', what: 'a Corvette' },
+  { tag: 'the-fifth', role: 'fifth', name: 'the Fifth', what: 'a Corvette' },
+] as const;
+type Hull = (typeof PARTY)[number];
+
+const namesOf = ({ tag }: Hull): string[] =>
+  NINETEEN.filter((sounding) => sounding.tag === tag).map(({ id }) => id);
+const at = ({ role }: Hull, region: string): MissionPredicate => ({
+  kind: 'extract',
+  role,
+  region,
+  count: 1,
+});
+/** Every name of these hulls entered. */
+const entered = (hulls: readonly Hull[]): MissionPredicate => {
+  const of = hulls.flatMap(namesOf);
+  return { kind: 'sound', count: of.length, of };
+};
+const ALWAYS: MissionPredicate = { kind: 'sound', count: 0 };
+
+type Reading = NonNullable<MissionObjective['states']>[number];
+/** One reading, while any of the six is in the middle of the trench. */
+const inTheMiddle = (reading: Omit<Reading, 'when'>): Reading[] =>
+  PARTY.map((hull) => ({ when: at(hull, 'the-middle'), ...reading }));
+const capital = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
+
+/**
+ * §12 — what to do next, by where the party is and by what it has still to play. The order of the
+ * names is the player's own (§6), so no line gives one until a single hull has the rest.
+ */
+const WHAT_IS_LEFT: readonly Reading[] = [
+  // Sull's *bring the rest home*, in plain words. Nobody has to be anywhere (§8), and the way back to
+  // the Head is through the walls: obeyed as it stood, it cost the First at 16:59 (#2668).
+  {
+    when: ALWAYS,
+    fromTick: T(16, 45),
+    text: 'The basin has answered the eightieth. Whatever is entered is entered.',
+    gloss:
+      'Play on, or lie still in the middle of the trench: every hull afloat at T+18:00 is home where it lies. The Head is past the walls.',
+    markerId: null,
+  },
+  // A hull left behind has no ring of its own yet to say that it is wanted.
+  ...PARTY.flatMap((hull) =>
+    PARTY.filter((other) => other !== hull).map((other) => ({
+      when: at(hull, 'the-head'),
+      also: at(other, 'the-middle'),
+      unless: entered([hull]),
+      text: `${capital(hull.name)} is still at the Head.`,
+      gloss: `Send ${hull.name}, ${hull.what}, down as well, into the ring in the middle of the trench: its own rings are shown once it is there.`,
+      markerId: 'the-middle',
+    }))
+  ),
+  ...inTheMiddle({
+    onceShort: true,
+    text: 'Entered short. What is not played is a rest, and it is not on purpose.',
+    gloss:
+      'A lost hull took its names with it. Send each of the others into the rings that are its own, for a tone of 20 s in each, out of Silent Running.',
+    markerId: null,
+  }),
+  ...PARTY.map((hull) => ({
+    when: entered(PARTY.filter((other) => other !== hull)),
+    text:
+      hull.role === 'voice'
+        ? 'One name is left, and it is the Voice\u2019s to play.'
+        : `What is left is ${hull.name}\u2019s to play.`,
+    gloss:
+      hull.role === 'voice'
+        ? 'Send the Voice, your Cruiser, into the one ring left in the middle of the trench: a tone of 20 s there, out of Silent Running.'
+        : `Send ${hull.name}, ${hull.what}, into the rings that are left down the middle of the trench: a tone of 20 s in each, out of Silent Running.`,
+    markerId: null,
+  })),
+  ...inTheMiddle({
+    text: 'The interval is the name\u2019s; the count is the house\u2019s.',
+    gloss:
+      'Each hull has its own rings down the middle of the trench. Send it by itself into each for a tone of 20 s, out of Silent Running, and no nearer the walls.',
+    markerId: null,
+  }),
+  {
+    when: ALWAYS,
+    text: 'Nineteen stand over the Rest. The way down is between two walls, and neither is the Order\u2019s.',
+    gloss:
+      'Send every hull into the ring in the middle of the trench, out of reach of both walls: what lives on them strikes a loud hull within 500 m.',
+    markerId: 'the-middle',
+  },
 ];
 
 export const CHORD_NINETEEN: MissionDefinition = {
@@ -374,18 +634,34 @@ export const CHORD_NINETEEN: MissionDefinition = {
   attrition: true,
 
   /**
-   * §11 — **this mission authors no regions.** A mission restates only the
-   * places a predicate, a lift, a ground beat or a reader addresses, and
-   * nothing here addresses a place: no extraction, no cut, no ground beat, no
-   * grant. The only place in the mission is the one the party cannot reach,
-   * and it is a marker rather than a rectangle.
+   * §11 — two places, and both for the panel: whether a hull is still at the Head, and whether it is
+   * in the middle of the trench, where its own rings are offered to it (`readyIn`) and its line is
+   * another (#2668). No predicate the result counts asks after either.
    */
-  regions: [],
+  regions: [
+    {
+      id: 'the-head',
+      x: 2000,
+      y: 0,
+      widthM: 1000,
+      heightM: 750,
+      note: 'The spawn, and nobody has to come back to it (§8)',
+    },
+    {
+      id: 'the-middle',
+      x: 0,
+      y: 1750,
+      widthM: 5000,
+      heightM: 500,
+      note: 'Between the two rows of names, the whole length of the trench',
+    },
+  ],
 
   /**
-   * §8's one marker, and the first in the bible that points at ground the
-   * party is forbidden: it covers the whole trench because the whole trench is
-   * the objective and none of it can be entered.
+   * §8's one marker for the count, and the first in the bible that points at ground
+   * the party is forbidden: it covers the whole trench because the whole trench is
+   * the objective and none of it can be entered. Under it §11's twenty places the
+   * party is sent to: one they all go down to, and a stand for each name (#2668).
    */
   markers: [
     {
@@ -396,115 +672,18 @@ export const CHORD_NINETEEN: MissionDefinition = {
       y: 2000,
       radiusM: 2250,
     },
+    // §11 — and where the party goes first, all six together.
+    {
+      id: 'the-middle',
+      label: 'The middle of the trench, and out of reach of either wall.',
+      name: 'The middle of the trench',
+      ...MIDDLE,
+      radiusM: 150,
+    },
+    ...NINETEEN.map(stand),
   ],
 
-  /**
-   * §6 — nineteen soundings, nineteen names, two rows over a floor the party
-   * may not enter. Ten at y 1,750 from x 250 in steps of 500, nine at y 2,250
-   * from x 500 in steps of 500; neighbours 500 m apart along a row and 559 m
-   * across them.
-   *
-   * **The order is the document's and the mission enforces none of it.** The
-   * nineteen are the player's acts, taken in whatever order the party finds,
-   * and §9's beat table is the world's clock rather than theirs. What *is*
-   * authored is the carrier, and the distribution is the mission's argument
-   * stated as a roster: the Third carries four and every one has a coil inside
-   * its own metre, the Fifth carries three and none does, the Voice carries one
-   * and it is free.
-   */
-  soundings: [
-    interval(
-      'sera-tessaly',
-      'the-first',
-      250,
-      1750,
-      'Sera Tessaly. Free at the point — 610 m off the nearest coil — and the western end, which is the longest transit on the map'
-    ),
-    interval(
-      'ilar-orme',
-      'the-first',
-      750,
-      1750,
-      'Ilar Orme. Inside: a coil 350 m north of the point, reaching 147 m past it. Held from the southern part of its disc, bow north'
-    ),
-    interval(
-      'wen-brannock',
-      'the-second',
-      1250,
-      1750,
-      "Wen Brannock. Inside, at 372 m. The north wall's second coil, west to east, and the one coil on the map no second interval shares — clearing it buys this name and nothing else"
-    ),
-    interval(
-      'marek-vale',
-      'the-second',
-      1750,
-      1750,
-      'Marek Vale. Inside by sixty-seven metres — the widest of the nine, and the one that reads as free'
-    ),
-    interval(
-      'fen-tessaly',
-      'the-third',
-      2250,
-      1750,
-      'Fen Tessaly. Inside, on the same coil as Marek Vale, which means clearing it buys two names'
-    ),
-    interval(
-      'ando-kalliso',
-      'the-voice',
-      2750,
-      1750,
-      "Ando Kalliso. Free at the point, and the nearest free metre to the Head — Fen Tessaly's is exactly as close and is contested. The first interval a competent party plays, and the Voice's only one"
-    ),
-    interval('ottiline-orme', 'the-third', 3250, 1750, 'Ottiline Orme. Inside, at 350 m'),
-    interval('hale-brannock', 'the-fourth', 3750, 1750, 'Hale Brannock. Free at the point'),
-    interval(
-      'ise-vale',
-      'the-fifth',
-      4250,
-      1750,
-      "Ise Vale. Free — the nearest coil is the south wall's, 886 m across the trench — over the Deep End's shoulder, where the floor is 2,400"
-    ),
-    interval(
-      'perrin-tessaly',
-      'the-fifth',
-      4750,
-      1750,
-      'Perrin Tessaly. Free, and the furthest metre from any coil on the map'
-    ),
-    interval(
-      'corin-orme',
-      'the-first',
-      500,
-      2250,
-      "Corin Orme. Free, and the nearest coil is the north wall's, across the trench"
-    ),
-    interval('neve-brannock', 'the-first', 1000, 2250, 'Neve Brannock. Free at the point'),
-    interval('talin-vale', 'the-second', 1500, 2250, 'Talin Vale. Inside, at 350 m'),
-    interval(
-      'emris-kalliso',
-      'the-second',
-      2000,
-      2250,
-      'Emris Kalliso. Free at the point, between two coils that each reach part of its disc'
-    ),
-    interval('yorrick-tessaly', 'the-third', 2500, 2250, 'Yorrick Tessaly. Inside, at 430 m'),
-    interval(
-      'aled-orme',
-      'the-third',
-      3000,
-      2250,
-      'Aled Orme. Inside, on the same coil as Yorrick Tessaly'
-    ),
-    interval('sunniva-brannock', 'the-fourth', 3500, 2250, 'Sunniva Brannock. Free at the point'),
-    interval('roelle-vale', 'the-fourth', 4000, 2250, 'Roelle Vale. Inside, at 350 m'),
-    interval(
-      'deri-kalliso',
-      'the-fifth',
-      4500,
-      2250,
-      "Deri Kalliso. Free at the point, and 390 m from the watch's own station"
-    ),
-  ],
+  soundings: NINETEEN,
 
   /**
    * §5, §8 — the watch, listening. Two windows totalling eleven minutes, and
@@ -651,8 +830,15 @@ export const CHORD_NINETEEN: MissionDefinition = {
     {
       id: 'the-nineteen',
       text: 'Nineteen intervals stand over the Rest. Each is held twenty seconds at the eightieth, bow to the ground the name resolves to. A tone you interrupt is a tone you have not played.',
+      // The whole of it: the briefing and the card read this one (#2668).
       gloss:
-        "Over the Rest, at 1,750 m, use each mark's assigned hull within 400 m horizontally and hold its tone bow-on for 20 s at SIG 80; an interrupted tone restarts.",
+        'Play the 19 names over the Rest, each with the hull its ring is for: 20 s there, out of Silent Running.',
+      states: WHAT_IS_LEFT,
+      statesWhileOpen: true,
+      playedOut: {
+        text: 'Entered short. What is not played is a rest, and it is not on purpose.',
+        gloss: 'What is missing were the names of a hull that is lost, and no other can play them.',
+      },
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rest',
       terminal: true,
@@ -705,17 +891,22 @@ export const CHORD_NINETEEN: MissionDefinition = {
     {
       id: 'the-count',
       text: 'Those below are on the axis. What is classified of the committal is entered in a record that is not ours.',
-      gloss: 'How long your party has been classified; keep it under 60 s.',
+      gloss:
+        'Under 60 s classified in all, or whoever hears it enters whose committal this was. A hull is loudest over the bow, and quietest over the stern.',
+      states: [
+        {
+          when: SPENT,
+          text: 'Those below have entered the committal: whose it is, and at what.',
+          gloss:
+            '60 s classified in all. It changes what their record says, and nothing else here.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       // Non-terminal, deliberately (§8): read out at the close and unable to
       // touch Complete, Partial or Lost. Nothing else keys on the tolerance —
       // it is a record the player is not shown, and the only mechanism
       // attached to it is a sentence.
-      predicate: {
-        kind: 'tolerance',
-        ticks: TOLERANCE_TICKS,
-        tier: ResolutionTier.Classification,
-      },
+      predicate: SPENT,
       reading: {
         met: "The watch classified the committal at length and entered it. The Order's dead are in the Directorate's record, which the Order would find discourteous if it were told, and it will not be told.",
         unmet:
@@ -723,6 +914,20 @@ export const CHORD_NINETEEN: MissionDefinition = {
       },
     },
   ],
+
+  /**
+   * §8 — *the count is what the Order has left*: once no hull afloat has a name to play, the day is
+   * read a minute later. Short by one hull at 00:43 and with the rest played, it had run on to 18:00
+   * with nobody to give an order to (#2668).
+   */
+  overCall: {
+    graceTicks: T(1),
+    speaker: 'Choirmaster Ivane Sull',
+    line: 'That is all there is to enter. In one minute I read the count, hull by hull.',
+    text: 'What can be entered is entered.',
+    gloss: 'No hull afloat has a name left to play. The count is read when this clock ends.',
+    notWhile: 'tonesLeft',
+  },
 
   /**
    * §9's beat table — the **world's** clock, not the player's. The nineteen
@@ -785,6 +990,8 @@ export const CHORD_NINETEEN: MissionDefinition = {
       tag: 'the-basin',
       species: FaunaSpecies.Sounder,
       spawnAt: { x: BASIN.x, y: BASIN.y, depthM: BASIN_DEPTH_M },
+      // §5 — *left alone*, by the party's guns too until one is told to (#2668).
+      spared: true,
       driveTo: { x: BASIN.x, y: BASIN.y },
       untilTick: 0,
       loud: false,
@@ -810,16 +1017,6 @@ export const CHORD_NINETEEN: MissionDefinition = {
 
     // 07:00 — the western end of the patrol, and the first window closes.
     ...leg(7, 1000, 'The western end of the leg. Whatever it heard in six minutes, it has filed'),
-
-    // 09:00 — Kalliso, once, to nobody. The nineteen are said aloud, in the
-    // campaign, for the first time and the last (§2, §12).
-    {
-      atTick: T(9),
-      kind: 'say',
-      speaker: 'Voice Ren Kalliso, once, to nobody in particular',
-      text: 'Nineteen. We can replace the hulls in a season and the Knights in never.',
-      note: "§12 — culture.md §3's Knight line, given a mouth at last, at the ninth minute and never again",
-    },
 
     // 10:00 — the watch turns back east. Second window opens.
     ...leg(10, 2000, 'East again — the second window opens'),
@@ -860,6 +1057,7 @@ export const CHORD_NINETEEN: MissionDefinition = {
       kind: 'say',
       speaker: 'Choirmaster Ivane Sull',
       text: 'The basin has answered the eightieth. Whatever is entered is entered. Bring the rest home.',
+      whileAfloat: PARTY.map(({ tag }) => tag),
       note: '§12 — fifteen seconds after the animal, and seventy-five before the close',
     },
 
@@ -873,8 +1071,8 @@ export const CHORD_NINETEEN: MissionDefinition = {
   ],
 
   /**
-   * §9's three standing rules, in no order at all, because a standing rule has
-   * none. **No conditional beat touches the walls**: the Hollows and the basin
+   * §9's rules that wait on a tally and not on the clock, in no order at all,
+   * because a standing rule has none. **No conditional beat touches the walls**: the Hollows and the basin
    * answer the intervals, the guns and the ping by their own thresholds and by
    * nothing this mission scripts.
    */
@@ -885,6 +1083,29 @@ export const CHORD_NINETEEN: MissionDefinition = {
       text: 'That is one of them. The interval comes first and the name arrives after it, and nobody explains that to you at nine.',
       note: '§12 — on the first interval, whenever the party plays it. On the tally rather than the clock',
       when: { kind: 'sound', count: 1 },
+      whileAfloat: 'the-voice',
+    },
+    // The nineteen are said aloud, in the campaign, for the first time and the last (§2, §12). On the
+    // tenth name, or at 09:00 to a party that has not played so many: with its marks on the chart the
+    // committal can be over by 03:00, and she would never have said it (#2668).
+    {
+      kind: 'say',
+      speaker: 'Voice Ren Kalliso, once, to nobody in particular',
+      text: 'Nineteen. We can replace the hulls in a season and the Knights in never.',
+      note: "§12 — culture.md §3's Knight line, given a mouth at last, once past the middle and never again",
+      when: { kind: 'sound', count: 10 },
+      whileAfloat: 'the-voice',
+      choiceGroup: 'the-nineteen-said',
+    },
+    {
+      kind: 'say',
+      speaker: 'Voice Ren Kalliso, once, to nobody in particular',
+      text: 'Nineteen. We can replace the hulls in a season and the Knights in never.',
+      note: 'The same, at the ninth minute',
+      when: ALWAYS,
+      notBeforeTick: T(9),
+      whileAfloat: 'the-voice',
+      choiceGroup: 'the-nineteen-said',
     },
     {
       kind: 'say',
@@ -899,11 +1120,7 @@ export const CHORD_NINETEEN: MissionDefinition = {
       voice: 'cohorts',
       text: 'Entered: the Order, at the eightieth, over the trench, nineteen times or fewer. The count will say which.',
       note: '§12 — on sixty seconds at Classification. It enters a number it declines to complete, because the Undermarshalcy does not round and does not guess',
-      when: {
-        kind: 'tolerance',
-        ticks: TOLERANCE_TICKS,
-        tier: ResolutionTier.Classification,
-      },
+      when: SPENT,
     },
   ],
 

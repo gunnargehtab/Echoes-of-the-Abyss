@@ -33,6 +33,7 @@ import { defineQuery, hasComponent } from 'bitecs';
 import {
   ambientBandsFor,
   Biome,
+  briefingOrders,
   chorusOf,
   DEPTH,
   DIRECTIONAL_SIGNATURE,
@@ -72,7 +73,12 @@ import { LEDGER_EXPOSURE } from '../src/sim/missions/exposure.ts';
 import { ATTENDING_TRENCH_AWAKENING } from '../src/sim/missions/trenchAwakening.ts';
 import { Match } from '../src/sim/match.ts';
 import { dueConditionalBeats } from '../src/sim/missions/conditional.ts';
-import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
+import {
+  accrueSounding,
+  isStand,
+  soundingHolds,
+  standApproach,
+} from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
 import { inRegion, isStanding } from '../src/sim/missions/predicates.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
@@ -211,6 +217,7 @@ describe('the mission catalogue', () => {
         .map((objective) => ({
           gloss: objective.gloss,
           ...objectiveCodes(objective),
+          ...(objective.inRoll === true ? { inRoll: true } : {}),
           // What the row says once the campaign has lost its hulls (#2475), so
           // the briefing and the panel cannot tell a short raid two things.
           ...(objective.spentGlosses === undefined ? {} : { spentGlosses: objective.spentGlosses }),
@@ -218,6 +225,39 @@ describe('the mission catalogue', () => {
       assert.ok(opening.length > 0, `${mission.id}: opens with no row to list`);
       assert.deepEqual(header.orders, opening, `${mission.id}: the briefing's orders drifted`);
     }
+  });
+
+  it('reads a roll as one line while it holds, in the briefing as in the panel (#2668)', () => {
+    // docs/ui-ux.md §10.5, "Rows that repeat are one row while they hold". A row marked for it in a
+    // mission with no such line would be folded into nothing, and one that is not a rule about one
+    // hull would hide what is being asked under what is being kept.
+    let rolls = 0;
+    for (const mission of MISSIONS) {
+      const named = mission.objectives.filter(({ inRoll }) => inRoll === true);
+      assert.equal(named.length > 0, mission.roll !== undefined, `${mission.id}: half a roll`);
+      if (mission.roll === undefined) continue;
+      rolls++;
+      assert.ok(named.length > 1, `${mission.id}: a roll of one`);
+      for (const { id, predicate, markerId, viaMarkerId } of named) {
+        assert.ok(isStanding(predicate), `${mission.id}: "${id}" is a task, and not kept`);
+        assert.equal(markerId ?? viaMarkerId, undefined, `${mission.id}: "${id}" hides a ring`);
+      }
+      const map = missionMapById(mission.mapId)!;
+      const match = new Match(map, { mission, fauna: false, seed: 7 });
+      let view = null;
+      for (let tick = 0; view === null && tick < SIM.TICK_HZ; tick++) {
+        match.update(1000 / SIM.TICK_HZ);
+        view = match.takeMissionView();
+      }
+      const panel = view!.objectives;
+      const briefing = briefingOrders(missionHeaderById(mission.id)!, new Set());
+      const { all } = mission.roll;
+      assert.equal(panel.filter(({ gloss }) => gloss === all.gloss).length, 1, mission.id);
+      assert.equal(briefing.filter(({ gloss }) => gloss === all.gloss).length, 1, mission.id);
+      assert.equal(panel.length, briefing.length, `${mission.id}: folded two ways`);
+      assert.equal(panel.length, mission.objectives.length - named.length + 1);
+    }
+    assert.ok(rolls > 0, 'the control: some mission has one');
   });
 
   it('gives every authored thing a unique tag', () => {
@@ -1042,6 +1082,7 @@ describe('the objectives', () => {
           objective.requiresAlive?.gloss,
           objective.wornOut?.gloss,
           objective.gapped?.gloss,
+          objective.playedOut?.gloss,
           objective.failed?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
@@ -1173,18 +1214,31 @@ describe('the objectives', () => {
         const at = `${mission.id}: "${sounding.id}"`;
         const marker = mission.markers.find((candidate) => candidate.id === sounding.markerId);
         assert.ok(marker !== undefined, `${at} is ringed by a marker nobody authored`);
-        assert.deepEqual(
-          [marker.x, marker.y],
-          [sounding.x, sounding.y],
-          `${at} is ringed elsewhere`
-        );
-        assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
+        if (isStand(marker, sounding)) {
+          // Where to lie and not what is sounded (docs/mission-nineteen.md §6, #2668): the order
+          // given there has to end in reach of it, with the bow on it.
+          const hull = { x: marker.x, y: marker.y, holds: false };
+          const [out, rest] = standApproach(sounding, marker, hull).slice(-2);
+          assert.ok(out !== undefined && rest !== undefined, at);
+          const bow = Math.atan2(rest.y - out.y, rest.x - out.x);
+          const depthM = sounding.depthM ?? 0;
+          assert.ok(
+            soundingHolds(sounding, bow, rest.x, rest.y, depthM),
+            `${at} is out of reach of its stand`
+          );
+        } else {
+          assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
+        }
         // By the row that counts it, or by the reading of it that is that one's turn: Aptitude's
         // six are sent to in three lines (docs/mission-aptitude.md §12, #2649).
         const orders = mission.objectives
           .filter((row) => row.predicate.kind === 'sound')
           .flatMap((row) => [row.gloss, ...(row.states ?? []).map(({ gloss }) => gloss)]);
+        // One sentence carries six names and not nineteen: past that it says that there are rings,
+        // and the hint names each hull's own (`tonePlaces.ts`).
+        const many = mission.soundings!.filter(({ markerId }) => markerId !== undefined).length > 6;
         const said = (gloss = '') =>
+          (many && /\brings\b/.test(gloss)) ||
           marker.name!.split(' ').some((word) => !/^the$/i.test(word) && gloss.includes(word));
         assert.ok(
           orders.some(said),
@@ -1821,6 +1875,7 @@ describe('the objectives', () => {
           );
           check(state.when, `a reading of "${objective.id}"`);
           if (state.also !== undefined) check(state.also, `a reading of "${objective.id}"`);
+          if (state.unless !== undefined) check(state.unless, `a reading of "${objective.id}"`);
           // One that ends with a hull names one that is in the water from the start (#2618). With
           // the player's own it is an order to those hulls, and says so, or the row's own line for
           // now: what is lost with them is `requiresAlive`'s to say, or another reading's
@@ -1876,7 +1931,7 @@ describe('the objectives', () => {
         const states = objective.states ?? [];
         type State = (typeof states)[number];
         const asksMore = (earlier: State, state: State): boolean =>
-          (['also', 'whileAfloat', 'onceGone', 'onceFired'] as const).some(
+          (['also', 'unless', 'whileAfloat', 'onceGone', 'onceFired', 'onceShort'] as const).some(
             (field) =>
               earlier[field] !== undefined &&
               JSON.stringify(earlier[field]) !== JSON.stringify(state[field])
@@ -2077,12 +2132,13 @@ describe('the objectives', () => {
       );
       assert.equal(mission.lastCall, undefined, `${mission.id}: two rules for one early reading`);
       assert.ok(mission.overCall.graceTicks >= 60 * SIM.TICK_HZ, `${mission.id}: no minute given`);
-      for (const { id, terminal, requiresAlive, gapped, failed, predicate } of mission.objectives) {
+      for (const objective of mission.objectives) {
+        const { id, terminal, requiresAlive, gapped, playedOut, failed, predicate } = objective;
         // A muster says it with its own count: no hull comes back (docs/mission-the-dome.md §8).
         if (terminal !== true || predicate.kind === 'survive') continue;
         // And a transcript with its gaps, and with nobody left to hear the rest (#2626). Or a beat
         // settles it, in the row's own words (docs/mission-aptitude.md §5, #2649).
-        const says = predicate.kind === 'attend' ? gapped : (requiresAlive ?? failed);
+        const says = predicate.kind === 'attend' ? gapped : (playedOut ?? requiresAlive ?? failed);
         assert.ok(says !== undefined, `${mission.id}: "${id}" can never say it is lost`);
       }
       // Enough to stop on is a row the result counts, and only a place to be in can say *stop*.
@@ -2932,6 +2988,7 @@ describe('the words a player reads', () => {
           objective.requiresAlive?.gloss,
           objective.wornOut?.gloss,
           objective.gapped?.gloss,
+          objective.playedOut?.gloss,
           objective.failed?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
@@ -2949,8 +3006,10 @@ describe('the words a player reads', () => {
         }
       }
       // The minute before an early reading has a row of its own, and a gloss like any other.
-      const { lastCall, overCall, metCall } = mission;
+      const { lastCall, overCall, metCall, roll } = mission;
       for (const gloss of [
+        roll?.all.gloss,
+        roll?.some.gloss,
         lastCall?.fetch.gloss,
         lastCall?.settled.gloss,
         overCall?.gloss,

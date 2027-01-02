@@ -1351,7 +1351,8 @@ export class Match {
    * (docs/mission-sorrowgate.md §8, #1594), which only a move that knows its
    * whole party can decide. Decided once, before any of them is applied, so
    * the answer does not depend on which hull was ordered first. And a hull
-   * clicked inside its own tone ring goes to hold the tone (`toneLegs`).
+   * clicked inside its own tone ring goes to hold the tone (`toneLegs`), and where that ring is a
+   * stand the rest of the squad keeps clear of it (`besideStand`).
    */
   orderMoves(
     slot: number,
@@ -1363,10 +1364,19 @@ export class Match {
     fixedDepth = false
   ): void {
     const pace = this.missionRuntime?.paceFor(slot, eids) ?? 0;
+    const beside = fixedDepth ? null : (this.missionRuntime?.besideStand(slot, eids, x, y) ?? null);
     for (const eid of eids) {
       const own = eid === pace ? 0 : pace;
       const legs = this.toneLegs(slot, eid, x, y, queued, depthM, fixedDepth);
-      if (legs === null) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
+      if (legs === null) {
+        const to = beside?.({ x: Position.x[eid]!, y: Position.y[eid]! });
+        if (to === undefined) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
+        // On the ground there, and not at the depth of the ground under the click.
+        else {
+          const floorM = Math.min(this.world.terrain.floorAt(to.x, to.y), DEPTH.MAX_M);
+          this.orderMove(slot, eid, to.x, to.y, queued, floorM, own);
+        }
+      }
       legs?.forEach(({ x, y, dives }, i) => {
         // No deeper than an order may be, as a click there is (`onTheGround`): over the lip's 3,100 m
         // the leg was refused and the hull lay where it was (docs/mission-second-seeding.md, #2610).

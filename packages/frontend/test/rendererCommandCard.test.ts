@@ -11,6 +11,7 @@ import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
   Faction,
+  FaunaSpecies,
   FOLLOW_FLOOR,
   HarvestThrottle,
   LEDGER_ASSET_RECOVERY_HEADER,
@@ -1726,6 +1727,28 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
     }
   });
 
+  it('wants the bow on the place, where the ring is only where to stand (#2668)', async () => {
+    // docs/mission-nineteen.md §6: the ring is in the middle of the trench, and the name 250 m off it
+    // under a wall. A hull in the ring with its bow on the ring's middle plays nothing.
+    const { world, hull, face, say } = await reader();
+    try {
+      const faces = { x: hull.x + 20, y: hull.y - 230 };
+      const stand = { ...face(1, hull.x + 20), name: 'Sera Tessaly', radiusM: 100 };
+      const here = [{ ...stand, taker: { unitId: hull.id, faces } }];
+      const off = say({ heading: 0 }, here);
+      assert.match(
+        off.hint,
+        /^West reader at Sera Tessaly {2}· {2}RMB inside its ring to turn the bow to it/
+      );
+      assert.equal(off.card, 'NO TONE — turn the bow to Sera Tessaly');
+      const on = say({ heading: -Math.PI / 2 }, here);
+      assert.doesNotMatch(on.hint, /turn the bow/);
+      assert.doesNotMatch(on.card, /NO TONE/);
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('puts the work and both clocks on the card of a hull it is costing (#2600)', async () => {
     // docs/ui-ux.md §12.5. Deep Furrow sows on rock a tender lasts 75 s on, for 60 s. The card said
     // *rise or lose the hull* over an order to stay, and neither number.
@@ -1894,6 +1917,13 @@ describe('a right click that opens fire on a party that has held its own (#2596)
     const line = await over({ gunsHold: true }, UnitKind.Corvette);
     assert.match(line, OPENS);
     assert.doesNotMatch(line, /RMB move/, 'one click, and two things it does');
+  });
+
+  it('says of an animal that it answers, for it has no side to end a truce with (#2668)', async () => {
+    const coil = { gunsHold: true, kind: undefined, fauna: FaunaSpecies.Hollow } as const;
+    const line = await over(coil, UnitKind.Corvette);
+    assert.match(line, /^RMB opens fire, and it answers {2}\u00b7 {2}your guns hold until you do/);
+    assert.doesNotMatch(line, /truce|RMB move/);
   });
 
   it('and not over a hull the guns fire on by themselves, nor with no gun in hand', async () => {

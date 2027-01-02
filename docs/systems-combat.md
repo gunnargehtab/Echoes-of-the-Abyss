@@ -123,7 +123,10 @@ carries one. This is the class the prototype already implements, and its rules s
   own accord and no deck launches at one (§15), and its own guns, point defence included, and
   its decks hold the same way, as a silent hull's do. An ordered attack still lands, and the
   first gun, torpedo, blast or spore from another slot to hit any of it wakes the whole
-  party: it loses the mark, and both sides fight as any two slots do. A corridor's bite, a
+  party: it loses the mark, and both sides fight as any two slots do. An animal a mission puts in the
+  water may be marked the same way, by itself: nobody's gun opens on it unasked until one is ordered to,
+  or until it turns on somebody, which a party never does ([mission-nineteen.md](mission-nineteen.md) §4,
+  #2668). A corridor's bite, a
   creature's and the water's are not fire and wake nothing. Shooting a spared party is a
   decision the player makes, the way breaking silence is, and the shell says what it is before the
   click ([ui-ux.md](ui-ux.md) §7, #2596).
