@@ -132,6 +132,7 @@ function steerPoint(
       plan.climbs = false;
       plan.detour.length = 0;
       plan.noWay = 0;
+      plan.waits = 0;
       plan.leans = false;
       plan.metWorks.length = 0;
       plan.metHulls.length = 0;
@@ -217,11 +218,13 @@ function steerPoint(
         roundX: 0,
         roundY: 0,
         putOutTick: -Infinity,
+        jostledTick: -Infinity,
         wedged: false,
         held: false,
         heldX: NaN,
         heldY: NaN,
         noWay: 0,
+        waits: 0,
         tries: 0,
         leastLeftM: Infinity,
         mostLeftM: 0,
@@ -370,6 +373,9 @@ function heldByWork(
     plan.spotY = py;
     plan.spotTick = tick;
     plan.noWay = 0;
+    // Once it has waited so long that others make room it need not again: a crowd shoves it from spot
+    // to spot.
+    plan.waits = Math.min(plan.waits, MOVEMENT.ROOM_TRIES);
     plan.tries = 0;
     if (!putOut || speedMps === 0) plan.leans = false;
   }
@@ -512,11 +518,15 @@ function goRoundWorks(
   };
   // One under way makes no room, and a way leads round it. Where there is none, the hull waits for it
   // to sail on first: nobody at rest makes room for that, nor is a climb begun far from where its
-  // route has it.
-  let way = others
-    ? world.detour.find(terrain, [...works, ...moving], hulls, seeker, detour)
-    : 'none';
-  const waits = moving.length > 0 && (way === 'none' || way === 'through');
+  // route has it. But those at rest can hold them both, so after some searches they do make room,
+  // and the one under way counts as one of them.
+  const waited = plan.waits >= MOVEMENT.ROOM_TRIES;
+  const inWay = waited ? works : [...works, ...moving];
+  if (waited) hulls.push(...moving);
+  let way = others ? world.detour.find(terrain, inWay, hulls, seeker, detour) : 'none';
+  const shut = way === 'none' || (way === 'through' && !waited);
+  const patient = plan.waits < MOVEMENT.WAIT_TRIES;
+  const waits = patient && shut && moving.length > 0;
   if (waits) {
     way = 'none';
     detour.length = 0;
@@ -551,15 +561,19 @@ function goRoundWorks(
     return;
   }
   const settled = isSettled(world, eid, plan);
-  // One that comes on as the others make room is not held by them.
-  if (!held) plan.noWay = 0;
+  // One that comes on as the others make room is not held by them. And while one under way holds it,
+  // against it or ahead of it, it learns nothing of what those at rest do.
+  const jostled = world.tick - plan.jostledTick <= MOVEMENT.ROUTE_STALL_TICKS;
+  const behind = waits || (patient && way === 'through' && jostled);
+  if (!held || behind) plan.noWay = 0;
   else if (settled) plan.noWay++;
+  if (held && behind) plan.waits++;
   if (way === 'through') {
     plan.leans = true;
     plan.clears = clears || !hits(hulls, plan.targetX, plan.targetY);
   }
-  const tries = waits ? MOVEMENT.WAIT_TRIES : MOVEMENT.NO_WAY_TRIES;
-  if (plan.noWay >= tries || (wedged && settled && way === 'none')) plan.ends = ends;
+  const inNotch = wedged && settled && way === 'none' && !waits;
+  if (plan.noWay >= MOVEMENT.NO_WAY_TRIES || inNotch) plan.ends = ends;
 }
 
 /** Let a hull steer at the turn `index` of its route and as deep, or past the last at its order. */

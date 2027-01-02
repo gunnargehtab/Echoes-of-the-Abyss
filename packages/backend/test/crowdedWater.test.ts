@@ -2416,11 +2416,11 @@ describe('a move ends whatever is in its way (#2547)', () => {
     assert.ok(heldX > 3500, `it knows it was held at x ${heldX.toFixed(0)}, and not since`);
   });
 
-  /** A wall of rock with one gap in it, 250 m wide. */
-  function gapInWall(): Match {
+  /** A wall of rock with one gap in it. */
+  function gapInWall(wideM = 250, thickM = 500): Match {
     return water((terrain) => {
-      terrain.fillGround(5000, 0, 500, 9000, { floorM: 100 });
-      terrain.fillGround(5000, 4500, 500, 250, { floorM: 1800 });
+      terrain.fillGround(5000, 0, thickM, 9000, { floorM: 100 });
+      terrain.fillGround(5000, 4500, thickM, wideM, { floorM: 1800 });
     });
   }
 
@@ -2443,63 +2443,196 @@ describe('a move ends whatever is in its way (#2547)', () => {
     assert.ok(farM < 500, `one gave up ${farM.toFixed(0)} m off`);
   });
 
-  /** Two navies' hulls sent past each other through that gap: for how long, and how far off. */
-  function meetInGap(
-    kind: UnitKind,
-    ours: readonly Place[],
-    theirs: readonly Place[],
-    to: Place,
-    back: Place
-  ) {
-    const match = gapInWall();
-    const going = ours.map((at) => hull(match, OWN, [kind, ...at]));
-    const coming = theirs.map((at) => hull(match, THEIRS, [kind, ...at]));
-    match.orderMoves(0, going, ...to);
-    match.orderMoves(1, coming, ...back);
-    const seconds = untilEnded(match, [...going, ...coming], 400);
-    const offs = [...going.map((eid) => offM(eid, to)), ...coming.map((eid) => offM(eid, back))];
+  /** Hulls that are sent past each other through that gap. */
+  interface Meeting {
+    going: readonly Hull[];
+    to: Place;
+    coming?: readonly Hull[];
+    back?: Place;
+    /** Whose those are that come. */
+    comes?: typeof OWN;
+    /** Those that are parked in the gap and about it, and whose. */
+    parked?: readonly Hull[];
+    lies?: typeof OWN;
+    /** An enemy's buildings there. */
+    works?: readonly (readonly [StructureKind, number, number])[];
+    wideM?: number;
+  }
+
+  /** For how long those of a meeting are under way, and how far off their places they end. */
+  function meetInGap(meeting: Meeting) {
+    const { going, to, coming = [], back = to, comes = THEIRS, parked = [], lies = OWN } = meeting;
+    const match = gapInWall(meeting.wideM);
+    for (const [kind, ...at] of meeting.works ?? []) work(match, THEIRS, kind, at);
+    for (const it of parked) hull(match, lies, it);
+    const ours = going.map((it) => hull(match, OWN, it));
+    const others = coming.map((it) => hull(match, comes, it));
+    match.orderMoves(0, ours, ...to);
+    match.orderMoves(comes.slot, others, ...back);
+    const seconds = untilEnded(match, [...ours, ...others], 400);
+    const offs = [...ours.map((eid) => offM(eid, to)), ...others.map((eid) => offM(eid, back))];
     return { seconds, farM: Math.max(...offs) };
   }
 
   it('nor where others under way shut it off in the gap, who yet sail on', () => {
-    const { seconds, farM } = meetInGap(
-      UnitKind.Freighter,
-      [
-        [4063, 4235],
-        [4012, 4878],
+    const { seconds, farM } = meetInGap({
+      going: [
+        [UnitKind.Freighter, 4063, 4235],
+        [UnitKind.Freighter, 4012, 4878],
       ],
-      [
-        [6962, 4602],
-        [6465, 4485],
+      to: [7940, 4865],
+      coming: [
+        [UnitKind.Freighter, 6962, 4602],
+        [UnitKind.Freighter, 6465, 4485],
       ],
-      [7940, 4865],
-      [2596, 4993]
-    );
+      back: [2596, 4993],
+    });
     assert.ok(seconds < 250, `one is still under way after ${seconds.toFixed(0)} s`);
     assert.ok(farM < 300, `one gave up ${farM.toFixed(0)} m off`);
   });
 
   it('nor do two abreast that meet two in it, head-on: they go round each other', () => {
     // Each waited for the others to clear the gap, and after a minute of that they all gave up.
-    const abreast = (x: number): Place[] => [
-      [x, 4515],
-      [x, 4735],
+    const abreast = (x: number): Hull[] => [
+      [UnitKind.Bulwark, x, 4515],
+      [UnitKind.Bulwark, x, 4735],
     ];
-    const [ours, theirs] = [abreast(4200), abreast(6300)];
-    const { seconds, farM } = meetInGap(UnitKind.Bulwark, ours, theirs, [7900, 4625], [2600, 4625]);
+    const { seconds, farM } = meetInGap({
+      going: abreast(4200),
+      to: [7900, 4625],
+      coming: abreast(6300),
+      back: [2600, 4625],
+    });
     assert.ok(seconds < 160, `one is still under way after ${seconds.toFixed(0)} s`);
     assert.ok(farM < 200, `one gave up ${farM.toFixed(0)} m off`);
   });
 
-  it('but they do after a minute where neither can: in a dead end as wide as one of them', () => {
-    const match = water();
+  const AMONG_PARKED: readonly (readonly [which: string, Meeting])[] = [
+    [
+      // Each waited for the other, and nobody made room.
+      'do two that meet among parked hulls, which shut the way for both',
+      {
+        going: [[UnitKind.Bulwark, 3700, 4400]],
+        to: [7500, 4000],
+        coming: [[UnitKind.Cruiser, 6500, 4400]],
+        back: [3000, 5000],
+        parked: [
+          [UnitKind.Freighter, 5100, 4700],
+          [UnitKind.Bulwark, 5100, 4500],
+        ],
+        works: [[StructureKind.Refinery, 4800, 4700]],
+      },
+    ],
+    [
+      // Its way led round the other, and the parked one was not in it.
+      'do three that meet about one parked in the mouth, and lie against each other there',
+      {
+        going: [[UnitKind.Bulwark, 4000, 4600]],
+        to: [7500, 5000],
+        coming: [
+          [UnitKind.Freighter, 6600, 4500],
+          [UnitKind.Freighter, 6500, 4900],
+        ],
+        back: [3000, 4500],
+        parked: [[UnitKind.Cruiser, 5000, 4700]],
+      },
+    ],
+    [
+      // That one held it for five seconds, and it took that for the doing of those at rest.
+      'does one that presses on among parked hulls, and meets another under way there',
+      {
+        going: [[UnitKind.Cruiser, 3600, 4500]],
+        to: [8000, 4600],
+        coming: [[UnitKind.Harvester, 6700, 5100]],
+        back: [3000, 5000],
+        parked: [
+          [UnitKind.Freighter, 4900, 4500],
+          [UnitKind.Freighter, 5000, 4600],
+        ],
+        lies: THEIRS,
+      },
+    ],
+    [
+      // At each spot it began to wait anew, and never came to where the others make room.
+      'does one that is shoved from spot to spot as it waits',
+      {
+        going: [
+          [UnitKind.Freighter, 3800, 4500],
+          [UnitKind.Freighter, 3800, 4700],
+        ],
+        to: [7500, 4500],
+        coming: [[UnitKind.Bulwark, 6800, 4700]],
+        back: [2600, 4200],
+        comes: OWN,
+        parked: [
+          [UnitKind.Freighter, 5100, 4850],
+          [UnitKind.Freighter, 4950, 4700],
+          [UnitKind.Cruiser, 5100, 4600],
+        ],
+        wideM: 500,
+      },
+    ],
+    [
+      // It was taken for a gap that no hull fits, and its move ended at once.
+      'does one in the notch between two buildings that another under way holds in there',
+      {
+        going: [
+          [UnitKind.Freighter, 6300, 4500],
+          [UnitKind.Freighter, 7000, 5000],
+        ],
+        to: [2700, 4600],
+        parked: [[UnitKind.Corvette, 5310, 4520]],
+        works: [
+          [StructureKind.VentTap, 5450, 4750],
+          [StructureKind.BaffleBarge, 5500, 5000],
+          [StructureKind.VentTap, 5300, 5100],
+        ],
+        wideM: 500,
+      },
+    ],
+  ];
+  for (const [which, meeting] of AMONG_PARKED) {
+    it(`nor ${which}`, () => {
+      const { seconds, farM } = meetInGap(meeting);
+      assert.ok(seconds < 300, `one is still under way after ${seconds.toFixed(0)} s`);
+      assert.ok(farM < 300, `one gave up ${farM.toFixed(0)} m off`);
+    });
+  }
+
+  /** Pairs of Refineries from (3000, 3000) on east, as far apart across it as a Cruiser is wide. */
+  function narrowLane(match: Match, pairs: number): number {
     const { radiusM } = structureStatsFor(StructureKind.Refinery);
-    for (const i of [0, 2, 4]) {
+    for (let i = 0; i < pairs; i++) {
       for (const side of [-1, 1]) {
-        const at = [3000 + i * radiusM, 3000 + side * (radiusM + 75)] as const;
+        const at = [3000 + 2 * i * radiusM, 3000 + side * (radiusM + 75)] as const;
         work(match, OWN, StructureKind.Refinery, at);
       }
     }
+    return radiusM;
+  }
+
+  it('nor does one that has waited for a minute in all, but for less at any one spot', () => {
+    // The other is turned about after 50 seconds, comes back, and is turned about once more.
+    const match = water();
+    narrowLane(match, 5);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 2600, 3000]);
+    const other = hull(match, OWN, [UnitKind.Cruiser, 4500, 3000]);
+    match.orderMove(0, eid, 5400, 3000);
+    for (const waitS of [50, 30]) {
+      match.orderMove(0, other, 1500, 3000);
+      until(match, () => offM(eid, placeOf(other)) < 135);
+      advance(match, waitS);
+      match.orderMove(0, other, 5400, 4000);
+      advance(match, 5);
+    }
+    advance(match, 60);
+    const shortM = offM(eid, [5400, 3000]);
+    assert.ok(shortM < 10, `it gave up ${shortM.toFixed(0)} m off`);
+  });
+
+  it('but they do after a minute where neither can: in a dead end as wide as one of them', () => {
+    const match = water();
+    const radiusM = narrowLane(match, 3);
     work(match, OWN, StructureKind.Refinery, [3000 + 6 * radiusM, 3000]);
     const end: Place = [3000 + 4 * radiusM, 3000];
     const goes = hull(match, OWN, [UnitKind.Cruiser, ...end]);
@@ -2525,11 +2658,12 @@ describe('a move ends whatever is in its way (#2547)', () => {
     const lay = lie.map(placeOf);
     const eid = hull(match, OWN, [UnitKind.Harvester, 3200, 3000]);
     match.orderHarvest(0, eid, node);
-    // At the end of each leg: the hulls it ran into, the building, and whether it was held.
+    // At the end of each leg: the hulls it ran into, the building, whether it was held, and how
+    // often it has waited for one under way.
     const knows = (): number[] => {
-      const { metHulls, metWorks, heldX } = match.world.paths.get(eid)!;
+      const { metHulls, metWorks, heldX, waits } = match.world.paths.get(eid)!;
       const it = metWorks.filter(({ x }) => x === 4600);
-      return [metHulls.length, it.length, Number.isNaN(heldX) ? 0 : 1];
+      return [metHulls.length, it.length, Number.isNaN(heldX) ? 0 : 1, waits];
     };
     const knew: number[][] = [];
     let leg = Harvester.mode[eid]!;
@@ -2538,8 +2672,11 @@ describe('a move ends whatever is in its way (#2547)', () => {
       if (Harvester.mode[eid] === leg) continue;
       leg = Harvester.mode[eid]!;
       knew.push(knows());
+      // None is under way here, so as if one had been.
+      match.world.paths.get(eid)!.waits = 7;
       step(match);
-      if (leg !== HarvestMode.Mining) assert.deepEqual(knows(), [0, 0, 0], 'it knows the last leg');
+      if (leg === HarvestMode.Mining) continue;
+      assert.deepEqual(knows(), [0, 0, 0, 0], 'it knows the last leg');
     }
     assert.ok(knew.length >= 3, 'the premise: out, home and out again');
     // The one hull of the wall that is another navy's, and never those of its own.

@@ -140,12 +140,13 @@ export interface PathPlan {
   roundY: number;
   /**
    * What a building, another hull or a craft's carrier does to the hull (`steerPoint`'s
-   * `heldByWork`): the tick one last put it out, whether two buildings did into the notch
-   * between them (`separation.ts`), how many searches in a row found no way round from the one
-   * spot it is held at, that spot and since when, and where it was when a second of that was
-   * last begun.
+   * `heldByWork`): the tick one last put it out, and a hull under way did, whether two buildings
+   * did into the notch between them (`separation.ts`), how many searches in a row found no way
+   * round from the one spot it is held at, and how many it made while one under way held it as
+   * well, that spot and since when, and where it was when a second of that was last begun.
    */
   putOutTick: number;
+  jostledTick: number;
   wedged: boolean;
   /** Whether it is held so, and waits for its search (`Detour.grants`). */
   held: boolean;
@@ -153,6 +154,7 @@ export interface PathPlan {
   heldX: number;
   heldY: number;
   noWay: number;
+  waits: number;
   /**
    * How many it has made from that spot in all, whatever they found. Not the seconds it has been
    * there: in a crowd it can be jostled about one spot for long before it is held.

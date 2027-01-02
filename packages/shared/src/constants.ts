@@ -4025,11 +4025,18 @@ export const MOVEMENT = {
    */
   NO_WAY_TRIES: 5,
   /**
-   * How many it makes instead where one under way that comes against it shuts its way, since that
-   * may yet sail on (the same section, #2547). Of 1,600 pairs of fleets that met in one gap 190
-   * ships gave up short of their orders at five, 3 at this, and as many with no such limit.
+   * How many it makes while one under way holds it as well, against it or ahead of it, since that
+   * may yet sail on (the same section, #2547). Of 1,600 pairs of fleets that met in one gap 42
+   * ships gave up short of their orders at five, and none at this or with no such limit.
    */
   WAIT_TRIES: 60,
+  /**
+   * After how many of those, wherever on its way it made them, hulls at rest make room for the two
+   * (the same section, #2547). Of 800 such pairs with others parked in the gap 64 ships gave up at
+   * five, 43 at this and 142 where none made room. Of 1,586 fleets on any way 60 moved a parked
+   * hull at five, and 44 at this.
+   */
+  ROOM_TRIES: 15,
   /**
    * For how many ticks more than the way it has left takes it a hull comes no nearer its order
    * before its move ends, once something has put it out, whatever its searches found (the same

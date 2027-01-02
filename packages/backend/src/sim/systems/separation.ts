@@ -384,7 +384,10 @@ function noteHull(world: SimWorld, eid: number, other: number, keepM: number): v
   const plan = MoveOrder.active[eid] ? world.paths.get(eid) : undefined;
   if (plan === undefined) return;
   plan.putOutTick = world.tick;
-  if (underWay(other)) return;
+  if (underWay(other)) {
+    plan.jostledTick = world.tick;
+    return;
+  }
   noteMet(plan, eid, other);
   const { detour } = plan;
   if (detour.length === 0 || plan.leans) return;
