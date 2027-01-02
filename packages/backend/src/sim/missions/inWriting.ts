@@ -453,8 +453,8 @@ export const SEEDING_IN_WRITING: MissionDefinition = {
         {
           tag: 'watch-2',
           kind: UnitKind.LightScout,
-          x: 2720,
-          y: 2150,
+          x: 2635,
+          y: 2190,
           depthM: SEAT_DEPTH_M,
           role: 'watch',
           pressureRating: 3,

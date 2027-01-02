@@ -648,7 +648,7 @@ for the same reason. Three markers, all of them places on the player's own way h
 **Seats, checked against the floor and the band.** The households, the watch and the escorts
 at 1,790 m over the furrows' 2,200 — `tender-1` 1400, 2100 under the west bed; `tender-2` 2300, 2160 under the middle; `tender-3`
 2640, 1940, `escort-1` 2650, 2020, `escort-2` 2650, 2110, `escort-3` 2730, 2065, `watch-1` 2720, 1985
-and `watch-2` 2720, 2150 under the east — every seat inside 350 m of its bed's centre, PR-2 owns 1,790, and every one of the
+and `watch-2` 2635, 2190 under the east — every seat inside 350 m of its bed's centre, PR-2 owns 1,790, and every one of the
 eight is more than 499 m from the dome, so no hull opens the mission able to hear it. None is south
 of *y* 2,200, so none opens it heard (§4). `tender-2` and both scouts sat there until #2604, and one corvette; the other two corvettes stood in
 the way out of `the-last-bed`. **Three of the eight were seated again after that.** `tender-3`
@@ -656,7 +656,9 @@ already lay under the last bed, at 2700, 2150, and a corvette stood between it a
 it went round the bed by the south, 1,247 m for 297, and a player who left it where it lay lost it at
 the go. It lies in the ring now. Both scouts lay under the middle bed, which dies at 12:00, and were
 sunk there at 12:22 and 12:30 in every play that obeyed the panel, which speaks of Harvesters. They lie
-under the last bed now, and live. The
+under the last bed now, and live. `watch-2` lies 94 m south-west of where it went then (#2665): at 2720, 2150 it
+shut `escort-3` in between the trench wall and four hulls, and that corvette could not be sent anywhere by
+itself. The
 beds at 1,790 over 2,200; the dome at 2,000 m over 2,200; the Submersibles at 1,200 m over
 the cleft's 1,800; the line at 2,400 m over the sill's 2,600 with `pressureRating: 3`
 authored on a PR-2 hull (§13); the riser spawned at 2,200 m over 2,600 and driven at 1,750 m

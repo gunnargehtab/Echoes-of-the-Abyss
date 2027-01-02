@@ -568,7 +568,9 @@ rather than the basement it does not ([bestiary.md](bestiary.md) §4).
 | The East Overhang | polygon (4250, 1250) (4750, 1250) (4750, 2750) (4250, 2750) (3500, 2000) | Abyssal Trench | 2,150 | The other half, four kilometres from the first. The West Overhang's mirror image |
 | The Throat | rect 2000, 3250, 1000, 750 | Abyssal Trench | 2,400 | Where the Ninth leaves the map southward toward Sufficiency. The Sounder arrives through it. A box because it paints the Upper Ninth's own biome and floor, so any shape would paint the same ground; it is on the chart so the door has a name |
 
-One spawn, at the muster: 2500, 750, depth 1,900 m. **No resources, no hazard sites, no second
+One spawn, at the muster: 2500, 750, depth 1,900 m. The year lies round it in three rows of four, 150 m
+apart each way, so that any one of the twelve can be sent by itself (#2665): at 100 m the two in the
+middle touched four others, and lay there all shift when they were the ones asked. **No resources, no hazard sites, no second
 spawn, and `fauna` off** — every creature on this map is authored, for Attendance's reason and one
 of its own (§13).
 

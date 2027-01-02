@@ -405,7 +405,7 @@ export const SEEDING_CONVOCATION: MissionDefinition = {
         {
           tag: 'tender-four',
           kind: UnitKind.Harvester,
-          x: 2500,
+          x: 2450,
           y: 480,
           depthM: PLATEAU_DEPTH_M,
           role: 'tender',

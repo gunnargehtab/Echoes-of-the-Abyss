@@ -365,7 +365,7 @@ describe('the furrow’s people, as §3 seats them', () => {
         ['tender-2', 2300, 2160],
         ['tender-3', 2640, 1940],
         ['watch-1', 2720, 1985],
-        ['watch-2', 2720, 2150],
+        ['watch-2', 2635, 2190],
         ['escort-1', 2650, 2020],
         ['escort-2', 2650, 2110],
         ['escort-3', 2730, 2065],

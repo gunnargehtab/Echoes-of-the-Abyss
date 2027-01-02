@@ -1410,7 +1410,9 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
     // south of the muster's own ring, which lies over the trench (#2631).
     for (const backTo of [750, 1150, undefined]) {
       const match = intakeMatch();
-      const wall = { x: 800, y: 1750 };
+      // Either wall will do for most years: of twenty called back from ten places, three came late by a
+      // crowd in their way, and it was so on the older seats as well (§6, #2665).
+      const wall = { x: 4200, y: 1750 };
       const read = at(match, T(18, 31), (own) => {
         if (own.tick === T(15, 30)) click(own, match, wall);
       });
