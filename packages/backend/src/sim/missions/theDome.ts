@@ -184,7 +184,7 @@ const STOOD_INTO = {
 const COME_SOUTH = {
   text: "The northern half of the trench is the convoy's until it comes south.",
   gloss:
-    'The convoy stays in the north until T+10:00, and its guns reach 900 m: bring your northern Submersibles along the seabed to the southern seats.',
+    "Until T+10:00 the convoy's guns reach 900 m in the north: bring every Submersible on its seabed along it to the southern seats; a fight already begun goes on.",
   ...SOUTH,
 };
 /**
@@ -206,12 +206,18 @@ const COME_SOUTH_OR_ENGAGE = {
 const THREE_IN_THE_NORTH = {
   text: 'Three are stood into, and three are not a watch and a second. The water may be yielded.',
   gloss:
-    'Three do not win this fight: bring every Submersible in the north along the seabed to the southern seats; a fight already begun goes on.',
+    'Three lose a hull in this fight: bring every Submersible on the northern seabed along it to the southern seats; a fight already begun goes on.',
   ...SOUTH,
 };
 const ENGAGE_IN_THE_NORTH =
   'The first watch is stood into, and the second is with it. It may engage.';
-/** §12 — what the convoy's guns reach and the way out of it, latest first (#2618, #2627). */
+/**
+ * §12 — what the convoy's guns reach and the way out of it, latest first (#2618, #2627).
+ *
+ * From 02:30 every line that sends a hull south says that a fight already begun goes on, and sends only
+ * those on the seabed: one that waits above is told to stay there by a line of its own, and to come down
+ * is to dive through the guns.
+ */
 const PICKET_BY_THE_HOUR: readonly Reading[] = [
   reads(T(10), afloat(1), {
     text: 'The convoy stands in the trench. It does not stand above it.',
@@ -226,7 +232,7 @@ const PICKET_BY_THE_HOUR: readonly Reading[] = [
     {
       text: 'The first watch is stood into, and the second is not with it.',
       gloss:
-        "Your Submersibles are apart, and the convoy's guns reach 900 m, silent or not: bring every one in the north along the seabed to the southern seats.",
+        "Your Submersibles are apart, and the convoy's guns reach 900 m, silent or not: bring every one on the northern seabed along it to the southern seats.",
       ...SOUTH,
     },
     downIn('the-way-up', 1)
@@ -253,7 +259,7 @@ const PICKET_BY_THE_HOUR: readonly Reading[] = [
   }),
   ...NORTHERN.flatMap((place) => [
     reads(T(9), downIn(place, 1), COME_SOUTH),
-    reads(T(3), downIn(place, 1), COME_SOUTH_OR_ENGAGE, afloat(4)),
+    reads(CONVOY_IS_DOWN, downIn(place, 1), COME_SOUTH_OR_ENGAGE, afloat(4)),
     reads(T(3), downIn(place, 1), COME_SOUTH),
     reads(0, downIn(place, 1), STOOD_INTO),
   ]),

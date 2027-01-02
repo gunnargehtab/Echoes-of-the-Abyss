@@ -110,9 +110,10 @@ A third review read the lines to pickets of three and to a pair that waits, whic
 
 | Obeyed as it read | Lost | Now |
 | --- | --- | --- |
-| *Attack-move with every Submersible in the north together*, with three there | The picket short of three on 46 days of 63, all lost on ten | [*Three do not win this fight*](third-three.jpg): south instead, 40 of 40 kept |
+| *Attack-move with every Submersible in the north together*, with three there | The picket short of three on 46 days of 63, all lost on ten | [*Three lose a hull in this fight*](third-three.jpg), which the frame has in its older words: south instead, 40 of 40 kept |
 | *Keep them no deeper than 600 m*, to a pair above the north, while the other lay in its seats | One of those, on 30 days of 41 that read the next line 25 to 40 s late | From 08:30 [both pairs are spoken to](third-above.jpg): 54 days of 54 whole, never hit |
-| *Bring them south*, to the first of four on their way to a fight the row had offered | Nobody. But the page said that no fight is called back | Every such line says that a fight already begun goes on |
+| *Bring them south*, to the first of four on their way to a fight the row had offered | Nobody. But the page said that no fight is called back | Every such line says that a fight already begun goes on, since a fourth review those of 02:30 to 03:00 and from 09:00 too |
+| *Bring your northern Submersibles south*, over one that waited 600 m above the north, with three afloat | It dived through the guns: the third hull, and the row, on 20 days of 78 | It asks for those on the seabed: 78 of 78 whole |
 
 Replayed live on them, both on the same save. `5505` kept the first watch 470 m deep over the trench from 01:06 and
 sent the second up at 08:33: `MISSION COMPLETE`, all four. `6606` had three half way at 02:32, sent them south, and

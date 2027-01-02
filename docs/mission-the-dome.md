@@ -347,13 +347,16 @@ player never stood on this side of it, is the arithmetic. Here it is, and it is 
   each of the four is, and how deep (§12). Two that stopped short on their way south go to the other two before a
   fight is offered them. A second watch still on its way up at 02:10 is called back with the first. At the
   southern seats the fight is offered from 02:30, when there is something to fight, until 08:30. One begun goes
-  on, and every line that sends a hull south says so, since the first of four on their way are in the north
-  before the others. Fought by its words from there in 240 plays, with up to 25 s of delay at each line, the guns
+  on, and every line that sends a hull south while there is one to fight says so, since the first of four on their
+  way are in the north before the others. Two did not until #2627's fourth review: from 02:30 to 03:00, and from 09:00
+  on, a player who looks at the panel every few seconds called back 12 fights of 100, and ended none of them short.
+  Nor does any of them call down a hull that waits above the north: they ask for who is on the seabed there. With
+  three afloat and one of them 600 m up, that had cost the row in 20 days of 78. Fought by its words from there in 240 plays, with up to 25 s of delay at each line, the guns
   were sunk in 238, and three or more came through 231.
 - **It takes four.** The line to four was read to three as well. Sent at the convoy from half way, a picket that had
   lost one was short of three on 46 days of 63, and all lost on ten. Sent south from there it was whole on all 63.
   Three of four at the first seats, with the fourth in the south, were short on 36 days of 46. So three down in the
-  north are told that three do not win it. A fight in which one is lost is three in the north as well, and goes on.
+  north are told that three lose a hull in it. A fight in which one is lost is three in the north as well, and goes on.
 - **Above the convoy is a place to stay, and not one to come down from.** Six hundred metres deep over the
   northern berths no gun reaches a hull, and a dive from there goes through all of them. So a watch that waits
   there is told to stay until 20:00, and from 08:30 it reads the line to the watch that is still in its seats, which
@@ -832,11 +835,11 @@ passive or the impersonal:
 - *The mouth is attended at the whistle, from over its north lip.* (while one of the convoy's three guns is afloat)
 - *The mouth cannot be attended. A watch is two hulls, and two are not left.* (with fewer than two hulls)
 - *Three of four attend. The Undermarshalcy does not round up.*
-- *The first watch is seated where the convoy will stand. It is not required to remain there.* (until 03:00, while one of the four is down in the trench's northern half)
-- *The first watch is stood into, and the second is with it. It may engage.* (all four down at the first seats; from 02:30 to 10:00 all four anywhere down in the north)
+- *The first watch is seated where the convoy will stand. It is not required to remain there.* (until 02:30, while one of the four is down in the trench's northern half, and until 03:00 with fewer than four afloat)
+- *The first watch is stood into, and the second is with it. It may engage.* (all four down at the first seats; from 02:30 to 10:00 all four down in the trench's northern half, and none in the pocket beside it)
 - *Three are stood into, and three are not a watch and a second. The water may be yielded.* (02:30 to 10:00, three of them down in the north)
 - *The first watch is stood into, and the second is not with it.* (from 02:10, one down at the first seats and one on the way up to them)
-- *The northern half of the trench is the convoy's until it comes south.* (03:00 to 10:00, with one or two down there)
+- *The northern half of the trench is the convoy's until it comes south.* (02:30 to 10:00 with four afloat, and from 03:00 with fewer, one or two of them down there)
 - *The second watch is seated where the convoy will stand next. It may engage, or the water may be yielded.* (02:30 to 08:30, all four clear of the north)
 - *The second watch is seated where the convoy will stand next. The water may be yielded.* (the same with fewer than four, with four before 02:30, and wherever they are clear of the northern seabed from 08:30 to 10:00)
 - *The convoy is to stand in the trench, and not above it.* (until 08:30, over a watch that waits above the northern half)
@@ -963,14 +966,14 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-mouth`, while a gun of the convoy's is afloat | Have 2 of your Submersibles over the mouth at T+20:00, no deeper than 600 m: lower down, the convoy's guns may reach them. |
 | `the-mouth`, with fewer than 2 afloat | Fewer than 2 Submersibles are left, so the mouth cannot be attended. |
 | `the-picket` | Keep at least 3 of your 4 Submersibles afloat. |
-| `the-picket`, until 03:00, one or more down in the north | The convoy stops where your northern Submersibles stand at T+02:30, with guns that reach 900 m: bring them along the seabed to the southern seats. |
+| `the-picket`, until 02:30, or 03:00 with fewer than four afloat, one or more down in the north | The convoy stops where your northern Submersibles stand at T+02:30, with guns that reach 900 m: bring them along the seabed to the southern seats. |
 | `the-picket`, until 02:30, all four down at the first seats | The convoy stops where your four stand at T+02:30: attack-move at it together then, not silent, or by then bring them along the seabed to the southern seats. |
-| `the-picket`, 02:10 to 10:00, one down at the first seats and one on the way up to them | Your Submersibles are apart, and the convoy's guns reach 900 m, silent or not: bring every one in the north along the seabed to the southern seats. |
+| `the-picket`, 02:10 to 10:00, one down at the first seats and one on the way up to them | Your Submersibles are apart, and the convoy's guns reach 900 m, silent or not: bring every one on the northern seabed along it to the southern seats. |
 | `the-picket`, 02:30 to 10:00, all four down at the first seats | Attack-move at the convoy with every Submersible in the north together, and not silent: a silent one holds its fire. |
-| `the-picket`, 02:30 to 10:00, all four down in the north otherwise | If every Submersible in the north is together on the seabed, attack-move at the convoy, not silent; if not, bring them all along it to the southern seats. |
-| `the-picket`, 02:30 to 10:00, three down in the north | Three do not win this fight: bring every Submersible in the north along the seabed to the southern seats; a fight already begun goes on. |
-| `the-picket`, 03:00 to 09:00, one or two down in the north and four afloat | Bring every Submersible on the northern seabed along it to the southern seats; attack-move only from there, all four; a fight already begun goes on. |
-| `the-picket`, 03:00 to 10:00, one or two down in the north otherwise | The convoy stays in the north until T+10:00, and its guns reach 900 m: bring your northern Submersibles along the seabed to the southern seats. |
+| `the-picket`, 02:30 to 10:00, all four down in the trench's northern half otherwise | If every Submersible in the north is together on the seabed, attack-move at the convoy, not silent; if not, bring them all along it to the southern seats. |
+| `the-picket`, 02:30 to 10:00, three down in the north | Three lose a hull in this fight: bring every Submersible on the northern seabed along it to the southern seats; a fight already begun goes on. |
+| `the-picket`, 02:30 to 09:00, one or two down in the north and four afloat | Bring every Submersible on the northern seabed along it to the southern seats; attack-move only from there, all four; a fight already begun goes on. |
+| `the-picket`, 03:00 to 10:00, one or two down in the north otherwise | Until T+10:00 the convoy's guns reach 900 m in the north: bring every Submersible on its seabed along it to the southern seats; a fight already begun goes on. |
 | `the-picket`, until 08:30, one or more over the north and none down in it | The convoy stands under your northern Submersibles from T+02:30: keep them no deeper than 600 m until T+20:00, out of its guns' reach. |
 | `the-picket`, 02:30 to 08:30, none in the north and four afloat | At T+10:00 the convoy comes on south: by then have all four no deeper than 600 m, out of its guns' reach, or gather them and attack-move at it, not silent. |
 | `the-picket`, until 10:00, none down in the north otherwise | At T+10:00 the convoy comes on south: by then have every Submersible no deeper than 600 m, out of its guns' reach; a fight already begun goes on. |

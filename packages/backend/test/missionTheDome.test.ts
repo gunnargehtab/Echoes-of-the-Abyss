@@ -1929,6 +1929,40 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     }
   });
 
+  it('calls back no fight that it has offered, from the first second to the last', () => {
+    // §6: taken up in the half minute after the guns are down, and in the last one it is offered in,
+    // which runs on past 09:00. Each read a line that sent a hull south and said nothing of the fight.
+    for (const begins of [T(2, 36), T(8, 26)]) {
+      let sunkAt = 0;
+      const during = new Set<string>();
+      const tide = played(
+        [
+          [
+            T(0, 20),
+            (match, first, second) =>
+              match.orderMoves(PLAYER, [...first, ...second], 1500, 3550, false),
+          ],
+          [begins, (match, first, second) => engage(match, 1350, first, second)],
+        ],
+        (match) => {
+          if (sunkAt === 0 && gunsOf(match).length === 0) sunkAt = match.world.tick;
+          if (sunkAt > 0 || match.world.tick <= begins) return;
+          during.add(match.missionView!.objectives.find(({ id }) => id === 'the-picket')!.gloss!);
+        }
+      );
+      assert.ok(sunkAt > begins && sunkAt < begins + T(3), `the guns went at ${sunkAt} ticks`);
+      assert.ok(tide.left >= 3, `${tide.left} of four came through it`);
+      const calledBack = [...during].filter(
+        (line) => /southern seats/.test(line) && !/already begun goes on|If every /.test(line)
+      );
+      assert.deepEqual(calledBack, [], `begun at ${begins / SIM.TICK_HZ} s`);
+      assert.ok(
+        [...during].some((line) => /already begun goes on/.test(line)),
+        'the premise: none of it was read from there'
+      );
+    }
+  });
+
   it('fights as four gathered beforehand, and not from two seats by one order', () => {
     // §6, §12: the briefing said *as four hulls and not as two*. Ordered together from where they
     // are seated, they arrive as two and then two.
@@ -1971,12 +2005,12 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     const LINES: Record<string, Said> = {
       A: [/^The convoy stops where your four stand at T\+02:30/, SEATS],
       B: [/^The convoy stops where your northern Submersibles stand at T\+02:30/, SEATS],
-      S: [/^Your Submersibles are apart/, SEATS],
+      S: [/^Your Submersibles are apart, .* every one on the northern seabed along it/, SEATS],
       C: [/^Attack-move at the convoy with every Submersible in the north/, undefined],
       K: [/^If every Submersible in the north is together on the seabed, attack-move/, SEATS],
-      T: [/^Three do not win this fight: bring every .* already begun goes on\.$/, SEATS],
+      T: [/^Three lose a hull in this fight: bring every .* already begun goes on\.$/, SEATS],
       D: [/^Bring every Submersible on the northern seabed .* begun goes on\.$/, SEATS],
-      E: [/^The convoy stays in the north until T\+10:00, and its guns reach 900 m/, SEATS],
+      E: [/^Until T\+10:00 the convoy's guns .* on its seabed along it .* goes on\.$/, SEATS],
       U: [/^The convoy stands under your northern Submersibles/, undefined],
       G: [/^At T\+10:00 .* have all four .* or gather them and attack-move/, undefined],
       F: [/^At T\+10:00 .* have every Submersible .* begun goes on\.$/, undefined],
@@ -2005,12 +2039,12 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     // The hours a reading turns at: to 2:10, 2:30, 3:00, 8:30, 9:00, 10:00 and the close.
     const TURNS = [T(0, 1), T(2, 10), T(2, 30), T(3), T(8, 30), T(9), T(10), T(20)];
     const TABLE: [place: string, at: readonly At[], cells: string][] = [
-      ['as seated', [...seat, ...south.slice(0, 2)], 'B B B D D E I'],
+      ['as seated', [...seat, ...south.slice(0, 2)], 'B B D D D E I'],
       ['gathered at the first seats', gathered, 'A A C C C C I'],
       ['the second on its way up', [...seat, [1420, 2200], [1580, 2230]], 'B S S S S S I'],
       ['four half way', halfWay, 'B B K K K K I'],
-      ['two stopped short', [[1400, 2400], [1600, 2430], ...south.slice(0, 2)], 'B B B D D E I'],
-      ['two in the pocket', [[1080, 1800], [1180, 1950], ...south.slice(0, 2)], 'B B B D D E I'],
+      ['two stopped short', [[1400, 2400], [1600, 2430], ...south.slice(0, 2)], 'B B D D D E I'],
+      ['two in the pocket', [[1080, 1800], [1180, 1950], ...south.slice(0, 2)], 'B B D D D E I'],
       [
         'two above, two seated',
         [...deep(halfWay.slice(0, 2), 600), ...south.slice(0, 2)],
@@ -2024,7 +2058,7 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       [
         'two above, two short',
         [...deep(halfWay.slice(0, 2), 600), ...halfWay.slice(2)],
-        'B B B D D E I',
+        'B B D D D E I',
       ],
       ['four above', deep(gathered, 600), 'U U U U F F I'],
       ['all at the southern seats', south, 'F F G G F F I'],
@@ -2048,7 +2082,7 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       // §11: the first seats end at y 1,400 and the north at 3,000, and *down* is 1,350 m.
       ['at the edge of the first seats', [...gathered.slice(0, 3), [1500, 1400]], 'A A C C C C I'],
       ['a metre past it', [...gathered.slice(0, 3), [1500, 1401]], 'B B K K K K I'],
-      ['one at y 3,000', [[1500, 3000], ...south.slice(0, 3)], 'B B B D D E I'],
+      ['one at y 3,000', [[1500, 3000], ...south.slice(0, 3)], 'B B D D D E I'],
       ['one a metre past it', [[1500, 3001], ...south.slice(0, 3)], 'F F G G F F I'],
       ['four 1,350 m down', deep(gathered, 1350), 'A A C C C C I'],
       ['four a metre higher', deep(gathered, 1349), 'U U U U F F I'],
@@ -2106,7 +2140,7 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
   it('takes three in the north south, where the same three sent at the convoy are short', () => {
     // §6: the line to four was read to three, and three do not win it: short on 46 days of 63.
     const lost: Order = [T(0, 20), (_, __, second) => void (Health.hp[second[0]!] = 0)];
-    const line = /^Three do not win this fight: bring every Submersible in the north along the sea/;
+    const line = /^Three lose a hull in this fight: bring every Submersible on the northern seabed/;
     for (const at of [T(3, 20), T(4)]) {
       const halfWay: Order = [
         T(0, 30),

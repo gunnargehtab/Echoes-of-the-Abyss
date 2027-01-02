@@ -1362,8 +1362,8 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
         );
       }
     }
-    // The two clicks that lost somebody while the hour was 17:10, ten and seven seconds before it:
-    // twelve metres past the rim and thirty-nine, on its south side, where the line goes on.
+    // The two clicks that lost somebody while the hour was 17:10, three seconds and one before it:
+    // thirty-nine metres past the rim and twelve, on its south side, where the line goes on.
     for (const to of [
       { x: 2395, y: 1228 },
       { x: 2419, y: 1205 },
