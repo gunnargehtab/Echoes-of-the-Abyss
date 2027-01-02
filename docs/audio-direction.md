@@ -209,7 +209,9 @@ A hull taking a sounding holds one tone for twenty seconds, thirty or sixty, and
 
 **It is as loud as the hold is.** At SIG 80 it ends as loud as the full plant it stands for, and it is 0.15 dB more or less for each SIG either way. The Second Chord's, at SIG 100, is 3 dB over a tuning's, and a sowing's, at 45, is 5 dB under one. It stands back for a strike or a ping as the plant does (§13), and it deafens as any SIG does: only the plant's place is taken, and the table above still sets the water.
 
-**The rest of the fleet keeps its plant.** The bed follows the loudest hull that is not holding, and does not creak under a tone. Several hulls holding are one tone, as loud as the loudest, and it is cut off and comes in again when one of theirs breaks. Where they hold different intervals it is the loudest's that is heard, which at one SIG is the one nearest its end. When that one is finished it rings off, and the next comes in over the ringing. All of them at once would be a chord, and no name resolves to one.
+**The rest of the fleet keeps its plant.** The bed follows the loudest hull that is not holding, and does not creak under a tone. Several hulls holding are one tone, as loud as the loudest, and it is cut off and comes in again when one of theirs breaks.
+
+**Two names are two tones** (#2571). Names held side by side are still heard one at a time, and it is the loudest that is heard, which at one SIG is the one nearest its end. All of them at once would be a chord, and no name resolves to one. But the one that is heard rings off when it is finished, whoever still holds another, and the next comes in over the ringing. One that follows its own surname waits for the gap a break leaves, or two Tessalys would run together into one long tone, where the Order plays a tone for each. What it costs is that a name begun beside another is heard only for what is left of it, and one begun on the same tick not at all.
 
 **Only crystal answers.** The server looks at the ground the sounding is aimed at. A tuning's formations and a survey's faces stand in Resonance Field, and they reply. The Rest is a trench with names in it ([mission-nineteen.md](mission-nineteen.md)), a furrow is bare rock, and the Second Chord is aimed at the Mouth, whose reply is not shown ([mission-second-chord.md](mission-second-chord.md) §6). After those there is the ringing off, and then the water.
 
@@ -785,7 +787,7 @@ It plays on the same `music` bus the score will, which is how the Music slider a
 
 ## 11. Accessibility — Audio-Only Information Is a Bug
 
-Because audio carries primary information, every audible fact **must** have a visual equivalent, and the game must be fully playable with the mix muted. This is a hard requirement, not a setting to be added later.
+Because audio carries primary information, every audible fact **must** have a visual equivalent, and the game must be fully playable with the mix muted. This is a hard requirement, not a setting to be added later. One fact has none: which interval a name's tone is (§4, #2571). The game plays the same without it, and [ui-ux.md](ui-ux.md) §11 records the exception in its table.
 
 - **Contact log** — a running, timestamped text feed of every detection event, at the fidelity the player earned: `T+04:12 · HEARD · bearing unknown`. Specified in [ui-ux.md](ui-ux.md) §10.
 - **Visual-first preset** — inverts the precedence law: marks appear at ≤ 30 ms and audio follows. One toggle, no other behavioural change.

@@ -540,19 +540,25 @@ for (const [name, sig, share] of [
 }
 /**
  * The five a name can be (§4, #2571), each as it ends: none may be louder than another. Then one
- * that is finished as another hull's is half done, which comes in over the ringing.
+ * that is finished as another hull's is half done: another name's, which comes in over the
+ * ringing, and the same one's, which waits for a gap.
  */
 for (const interval of ['third', 'fourth', 'fifth', 'sixth', 'octave']) {
   add(`tone:name-${interval}`, { bus: 'self' }, () => ({ self: holding(80, 1, { interval }) }));
 }
-add('tone:name-to-name', { bus: 'self', seconds: 8 }, (_, i) => ({
-  self: {
-    ...(i < 20
-      ? holding(80, (80 + i) / 100, { interval: 'sixth' })
-      : holding(80, (50 + i - 20) / 100, { interval: 'octave' })),
-    ...(i === 20 ? ends(20) : {}),
-  },
-}));
+for (const [name, next] of [
+  ['name-to-name', 'octave'],
+  ['name-twice', 'sixth'],
+]) {
+  add(`tone:${name}`, { bus: 'self', seconds: 8 }, (_, i) => ({
+    self: {
+      ...(i < 20
+        ? holding(80, (80 + i) / 100, { interval: 'sixth' })
+        : holding(80, (50 + i - 20) / 100, { interval: next })),
+      ...(i === 20 ? ends(20, { interval: 'sixth' }) : {}),
+    },
+  }));
+}
 cue('reply', 'self', ends(20, { answered: true }));
 for (const [name, end] of [
   ['held', ends(20, { answered: true })],

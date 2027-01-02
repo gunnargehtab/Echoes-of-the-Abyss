@@ -256,15 +256,32 @@ describe('the tone (§4)', () => {
       assert.deepEqual([next.value, next.at], [0.3, 9]);
     });
 
-    it('goes on where the next hull holds the same one, as it does with no name', () => {
-      for (const interval of ['fourth', undefined] as const) {
+    it('plays two hulls on one surname as two tones, where two on no name are one', () => {
+      // docs/mission-nineteen.md §6: "the Order does not play one tone for four people, it plays
+      // four tones". The fifth is a Tessaly's and every other mission's, so it is asked as both.
+      const played = (interval?: ToneInterval) => {
         const { ctx, out } = rig();
         const { bed, gainOf } = levels(ctx, out);
         bed.update(0.3, null, 1, interval);
         bed.update(0.2, 'held', 5, interval);
-        const { value, timeConstant } = gainOf(interval ?? 'fifth').writes.at(-1)!;
-        assert.deepEqual([value, timeConstant], [0.2, TONE.IN_S]);
+        for (const at of [5.2, 5.4, 5.6]) bed.update(0.2, null, at, interval);
+        return gainOf(interval ?? 'fifth').writes.slice(1);
+      };
+      for (const interval of ALL) {
+        const [rung, ...back] = played(interval);
+        assert.deepEqual(
+          [rung!.value, rung!.at, rung!.timeConstant],
+          [0, 5, TONE.RING_S],
+          interval
+        );
+        assert.ok(back.length > 0 && back.every(({ value }) => value === 0.2), interval);
+        assert.ok(back[0]!.at >= 5 + TONE.GAP_S, `${interval}: back at ${back[0]!.at} s`);
       }
+      const plain = played();
+      assert.equal(plain.length, 4);
+      assert.ok(
+        plain.every(({ value, timeConstant }) => value === 0.2 && timeConstant === TONE.IN_S)
+      );
     });
   });
 });
