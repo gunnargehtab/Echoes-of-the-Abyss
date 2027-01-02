@@ -1075,6 +1075,20 @@ and no row below is open.
 | Prospect showing none of its six faces, and giving late or untrue orders | [#2581](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2581) |
 | Six missions putting a later sound on the chart at 00:00 | [#2584](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2584) |
 | Item Nine naming none of its items, and taking an answer before it asks | [#2585](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2585) |
+| Deep Furrow naming neither its sower, its safe ground nor the sowing under way | [#2600](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2600) |
+| Ten mission lines showing the player their Markdown asterisks | [#2602](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2602) |
+| In Writing calling the climb under the guns, and never saying where is safe | [#2604](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2604) |
+| Four missions opening the camera 860 to 3,850 m from the player’s hulls | [#2605](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2605) |
+| Radicals sending a hull back out of the far water, and never saying one is lost | [#2608](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2608) |
+| The Second Seeding counting a garden nobody planted, and naming no sower | [#2610](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2610) |
+| Two docs offering the layer and quiet ground as a defence against the Responsory | [#2624](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2624) |
+| An order repeated every second or two holding a hull between two buildings for good | [#2629](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2629) |
+| A move to a place under a roof never ending where the hull’s depth does not fit | [#2630](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2630) |
+| A retry cut before its answer giving up the seat with the grace still running | [#2651](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2651) |
+| A swallowed retry holding up the next for two minutes, past the seat’s 90 s | [#2652](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2652) |
+| The lost-signal overlay promising a fleet and a held slot in the ready room | [#2653](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2653) |
+| A match screen that crashes resigning the match, unsaid | [#2655](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2655) |
+| The UI doc saying every Return to port clears the held seat, when one keeps it | [#2656](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2656) |
 
 **How the project runs**
 
@@ -1216,6 +1230,39 @@ is tagged from a green `main`.
 | A column sent into a counted ring coming to rest outside the count | [#2595](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2595) |
 | Convocation never saying when a row turns, why one stops, or that its guns wait | [#2596](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2596) |
 | Convocation’s plateau losing its Holdfast before the bell’s window if it never fires | [#2597](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2597) |
+| Deep Furrow’s work done by 03:00, and nothing asked until 15:30 | [#2601](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2601) |
+| In Writing waiting twelve minutes under one bed, with nothing to decide | [#2606](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2606) |
+| Radicals won at 11:05 by giving no order at all | [#2609](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2609) |
+| The Second Seeding sown at 00:12, then asking nothing for nineteen minutes | [#2611](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2611) |
+| Attendance that cannot be lost, and closes before its record is read | [#2612](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2612) |
+| Whether one silent hull may hear all of Attendance and owe nothing | [#2613](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2613) |
+| Six lines in three Commune missions costing a hull when obeyed, or quoting the lost | [#2615](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2615) |
+| Intake warning of the one place its Sounder harms nobody | [#2616](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2616) |
+| Intake’s fifteen-minute hunt over in one or two | [#2617](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2617) |
+| The Dome losing the picket on every choice its briefing offers | [#2618](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2618) |
+| ENGAGE promising a silent hull’s first shot, which never comes | [#2619](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2619) |
+| The Dome’s yielding taking two orders in twenty minutes, and nobody choosing the Call | [#2620](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2620) |
+| A hull picked out of a resting crowd unable to leave it, its order ending in silence | [#2621](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2621) |
+| Five missions’ orders costing a hull when obeyed late or at a ring’s edge | [#2622](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2622) |
+| Shift + click on the water highlighting the text of every panel | [#2623](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2623) |
+| Shallow’s briefing sending all eleven hulls under the guns | [#2626](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2626) |
+| Four lines in The Dome and on HOLD still costing the picket when obeyed | [#2627](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2627) |
+| Two lines in Deep Furrow and Intake still costing hulls or the filing | [#2631](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2631) |
+| Shallow’s five heard by 02:47, then eleven minutes without a decision | [#2632](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2632) |
+| A click on an order, a log row or a readout leaving every key dead | [#2633](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2633) |
+| Trench Awakening announcing its second half as something to keep clear of | [#2634](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2634) |
+| Trench Awakening completing itself without an order, with a nine-minute wait inside | [#2635](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2635) |
+| Intake impossible to complete from its third or fourth attempt on | [#2637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2637) |
+| HOLD promising fire for the 24 hull kinds that have no gun | [#2639](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2639) |
+| Conclave’s click on the second cohort opening fire on it, and its column asked for late | [#2641](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2641) |
+| Conclave that cannot be lost, and asks for nothing from 02:32 to 17:00 | [#2642](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2642) |
+| The strip dropping its clock at 1,280 px while the orders name hours | [#2644](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2644) |
+| The Dome’s flagship kept out of its first lay-by by its own escorts | [#2646](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2646) |
+| First Arrival saying what decides it two minutes before it ends | [#2647](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2647) |
+| First Arrival won by one order at 00:30, and asking nothing until 18:30 | [#2648](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2648) |
+| Aptitude showing none of its six formations, and its recall settling nothing | [#2649](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2649) |
+| Standing Wave won by two clicks, or lost by its own ring without a word | [#2657](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2657) |
+| Again after Nineteen seating a hull that run lost for the campaign | [#2658](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2658) |
 
 ---
 
@@ -1260,6 +1307,7 @@ recorded and left.
 | Whether a navy’s HUD dress may move an instrument, not only restyle it | [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182) |
 | Switching on the weekly docs check and the pull request review | [#2306](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2306) |
 | Hearing the roused creature’s thump on a real device | [#2490](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2490) |
+| A resonance storm drawn as a real storm, from mock-ups the owner picks between | [#2643](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2643) |
 
 A reading of the world is worth less done by the hands that wrote it, so no unattended run
 takes this one.
