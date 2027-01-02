@@ -851,6 +851,31 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 `the-count` is authored `record` (#1883): met by about 00:30 by design, a reading rather than a rung, so the panel counts its seconds under
 *RECORD* and grades nothing, where a budget would read *SPENT* in amber.
 
+### Plain lines when Nineteen has kept a hull
+
+A hull lost in [Nineteen](mission-nineteen.md) is not seated here (§13), so a gloss that counts it
+gives an order to a missing ship. The rows below take the gloss for what that player's campaign has
+lost, in the briefing's orders and in the panel alike ([ui-ux.md](ui-ux.md) §10.5, #2566). Only the
+escort carries names from Nineteen. The carriers and the Choirmaster's hull always sail.
+
+Her hull moves only with an escort inside 600 m (§3), and the one that waits beside her is the
+Fifth. With the Fifth lost another has to be there by 15:30, and her row says so. With all three
+lost she never leaves the Staging and no tone is played. Only the plain line moves. The readings,
+Sull's briefing and every row, count and region stay as authored.
+
+| Row | Lost in Nineteen | Gloss |
+| --- | --- | --- |
+| `the-choirmaster` | Voice, Fourth and Fifth | Keep your Cruiser afloat; it cannot move without an escort within 600 m, and the Voice, Fourth and Fifth were all lost in Nineteen. |
+| `the-choirmaster` | Fifth, alone or with one other | Keep the Cruiser released at T+15:30 afloat; the Fifth, its escort, was lost in Nineteen: bring another within 600 m by then, or it cannot move. |
+| `the-escort` | Voice, Fourth and Fifth | No escort sails: the Voice, the Fourth and the Fifth were lost in Nineteen. |
+| `the-escort` | Voice and Fourth | Keep the Fifth, your one escort Corvette, afloat; the Voice and the Fourth were lost in Nineteen. |
+| `the-escort` | Voice and Fifth | Keep the Fourth, your one escort Corvette, afloat; the Voice and the Fifth were lost in Nineteen. |
+| `the-escort` | Fourth and Fifth | Keep the Voice, your other Cruiser, afloat; the Fourth and Fifth were lost in Nineteen. |
+| `the-escort` | Voice | Keep the Fourth and Fifth, your escort Corvettes, afloat; the Voice was lost in Nineteen. |
+| `the-escort` | Fourth | Keep the Voice, your other Cruiser, and the Fifth, your escort Corvette, afloat; the Fourth was lost in Nineteen. |
+| `the-escort` | Fifth | Keep the Voice, your other Cruiser, and the Fourth, your escort Corvette, afloat; the Fifth was lost in Nineteen. |
+| `the-transmission` | Voice, Fourth and Fifth | Your Cruiser cannot reach the sounding point: it moves only with an escort within 600 m, and the Voice, Fourth and Fifth were all lost in Nineteen. |
+
 ---
 
 ## 13. Scaffold Status
@@ -892,7 +917,7 @@ player's, which is the sentence §1 was already writing.
 | **1,800 m is the Abyssal band's first metre** | **A finding carried from [mission-rim-deposits.md](mission-rim-deposits.md) §13.** `DEPTH_BANDS[MidWater].max` is exclusive, so `requiredPressureRating(1800)` is 3 and the free depth is 1,799. Every figure in §6 and §11 is authored at 1,750 m and the climbs are quoted to that line: 56.7 s from the terraces, 83.3 s from the lip |
 | `pressureRating` on scripted hulls | **A test finding, carried.** `missions.test.ts` reads `statsFor(kind).pressureRating`, not `effectivePressureRating`, so the Directorate's baseline does not rescue a PR-2 Chorister authored at 3,000 m; all twelve carry `pressureRating: 3`, as do the plateaus' two Light Scouts at 2,100 m. Sixth mission to field the hull, sixth document to say so |
 | **Cross-mission Drift Health** | **Built** ([campaign.md](campaign.md) §11, #379), and keyed by map, so this mission gets it for free. This is the fifth mission on `mouth-rim` inside one authored week — *Prospect* and *The Second Seeding* on D, *First Arrival* on D+1, *The Rim Deposits* on D+2 — and the third loud one, and [campaign.md](campaign.md) §2 rule 5's promise is exactly that this tide arrives quieter, deader and more legible than the last. It now does, and the document still does not depend on it: what the carried ledger finds is a rim whose 4 × 4 cells around the terraces have spent two tides of eighty-SIG instrument and a raid, and a basin that may not rise at all |
-| **Permanent roster attrition, and a roster carried between missions** | **Built** (#380) — [campaign.md](campaign.md) §11's record has its second sibling key, and [mission-nineteen.md](mission-nineteen.md) §13 carries the mechanism. Three of the six carry cadre ids: the Voice as `voice`, and the raid's escort pair `escort-a` and `escort-b` as `fourth` and `fifth`, the names they carry on the same tags in [The Rim Deposits](mission-rim-deposits.md). The Choirmaster's hull and the two carriers carry none — §3 gives the carriers a load each and no name, and a hull the document does not identify with one of the six is not one the record can have spent — so they are seated whatever the Rest kept. `survive escort 3` clamps to the escort that came and is removed if none did; `survive tender 1` and `survive carrier 2` are untouched, and this mission spends nothing further. Whether the terraces' two nodes were corrected on D+2 is still not carried: the roster carry is hulls by name, and a structure has none |
+| **Permanent roster attrition, and a roster carried between missions** | **Built** (#380) — [campaign.md](campaign.md) §11's record has its second sibling key, and [mission-nineteen.md](mission-nineteen.md) §13 carries the mechanism. Three of the six carry cadre ids: the Voice as `voice`, and the raid's escort pair `escort-a` and `escort-b` as `fourth` and `fifth`, the names they carry on the same tags in [The Rim Deposits](mission-rim-deposits.md). The Choirmaster's hull and the two carriers carry none — §3 gives the carriers a load each and no name, and a hull the document does not identify with one of the six is not one the record can have spent — so they are seated whatever the Rest kept. `survive escort 3` clamps to the escort that came. If none did it keeps its count and reads unmet, since no row is removed ([campaign.md](campaign.md) §11, #612). `survive tender 1` and `survive carrier 2` are untouched, the plain lines follow the party (§12, #2566), and this mission spends nothing further. Whether the terraces' two nodes were corrected on D+2 is still not carried: the roster carry is hulls by name, and a structure has none |
 | **Progression, and the witnessed ending** | **Built** as [witnessed conclusions](ui-ux.md#witnessed-conclusions). The Record keeps each distinct full closing reading under this mission, including the transmission's non-terminal reading, separately from the best outcome. Neither transmitting nor remaining silent replaces or outranks the other; the saved words carry no new world state or roster changes into another mission, and the named cadre carry in the preceding row remains a separate mechanism |
 | The seven locks | **Built.** One is authored — `construction`, *three nodes stand; the ledger is empty* — and the six that are not are the point: `activeSonar` has been the Order's since mission 3 and is priced rather than fenced, `weapons` and `torpedoes` are live because the lip has to be held, and Silent Running cannot be locked at all |
 | `sigBudget` as metadata | **Built** — shipped to the HUD under a label as a budget, never as a ceiling and never a live threshold, which is the only reason 100 can be the figure the mission *is* without becoming a rule a player is failed against |
