@@ -860,8 +860,9 @@ escort carries names from Nineteen. The carriers and the Choirmaster's hull alwa
 
 Her hull moves only with an escort inside 600 m (§3), and the one that waits beside her is the
 Fifth. With the Fifth lost another has to be there by 15:30, and her row says so. With all three
-lost she never leaves the Staging and no tone is played. Only the plain line moves. The readings,
-Sull's briefing and every row, count and region stay as authored.
+lost she never leaves the Staging and no tone is played. Only the plain line moves, and the count
+of `the-escort`, which is of the escort that sailed where any did (§13). The readings, Sull's
+briefing and every row, region and other count stay as authored.
 
 | Row | Lost in Nineteen | Gloss |
 | --- | --- | --- |

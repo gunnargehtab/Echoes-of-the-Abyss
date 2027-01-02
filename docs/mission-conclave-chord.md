@@ -835,9 +835,10 @@ A hull lost in [Nineteen](mission-nineteen.md) is not seated here (§13), so a g
 gives an order to a missing ship. The rows below take the gloss for what that player's campaign has
 lost, in the briefing's orders and in the panel alike ([ui-ux.md](ui-ux.md) §10.5, #2566). Two rows
 speak to one hull, the Voice: every tone is rigged to it and to nothing else (§3), and it is the one
-that idles over the ceiling (§4). The six voices ask for a hull each and any hull will do, so their
-glosses change only when nobody sails. Five hulls still read six of them, and which voice goes
-unstood is the player's to choose.
+that idles over the ceiling (§4). Without it no tone can play, so `the-rest` is kept whatever the
+others do. Its gloss says that the tone must not play and that nothing can play it. The six voices
+ask for a hull each and any hull will do, so their glosses change only when nobody sails. Five hulls
+still read six of them, and which voice goes unstood is the player's to choose.
 
 With nobody left the Drone is not stood and the mission can only end lost. That row comes at 13:30,
 so `the-rest` says it too, and it is read before the descent. *Descend* still launches. Only the
@@ -845,8 +846,8 @@ plain line moves. The readings, Vrey's briefing and every row, count and region 
 
 | Row | Lost in Nineteen | Gloss |
 | --- | --- | --- |
-| `the-rest` | all six | This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30, or play the tone before it. |
-| `the-rest` | Voice | Nothing can play the tone before T+14:30: the Voice, your Cruiser, was lost in Nineteen, and no other hull can. |
+| `the-rest` | all six | This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30. |
+| `the-rest` | Voice | The tone must not play before T+14:30, and nothing can play it: the Voice, your Cruiser, was lost in Nineteen, and no other hull can. |
 | `the-quiet` | all six | Nothing to keep quiet: all six of your hulls were lost in Nineteen. |
 | `the-quiet` | Voice | Keep every hull at SIG 28 or less; the Voice, your Cruiser, was lost in Nineteen. |
 | `descant-stood` | all six | No hull sails to be inside the Descant marker at T+14:30: all six were lost in Nineteen. |

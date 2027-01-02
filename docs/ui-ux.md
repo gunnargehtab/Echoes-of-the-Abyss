@@ -1684,10 +1684,14 @@ something new, and a log role would re-announce the whole panel every time a cou
   the same §12. A row that names or counts its hulls has one for each set of them that can be
   missing. A row that any one of several hulls can answer keeps its own while one of them sails,
   and has one for the party with none left. Each names the lost hull and either asks for the
-  hulls that sailed or says the row cannot be met. Where every loss says the same thing to a
-  row, one gloss serves them all, and the rows that count the hulls one by one name them: no
-  party short of a hull can play [Nineteen](mission-nineteen.md)'s nineteen tones, whoever it is
-  short of. The choice is made once, when the mission is fielded, and still among authored
+  hulls that sailed or says the row cannot be met. A loss can also leave nobody who could break a
+  row, and such a row is kept by itself. Its gloss then says what the row asks and that nobody is
+  left to break it: without the Voice, [Conclave](mission-conclave-chord.md)'s tone *must not play
+  before T+14:30, and nothing can play it*. The second half alone reads as a failure. A party that
+  can only end lost is told that instead, on a row the briefing lists. Where every loss says the
+  same thing to a row, one gloss serves them all, and the rows that count the hulls one by one name
+  them: no party short of a hull can play [Nineteen](mission-nineteen.md)'s nineteen tones, whoever
+  it is short of. The choice is made once, when the mission is fielded, and still among authored
   sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3 cutters
   afloat beside `KEPT 2 of 2` (#2475), and was the first to author them. The other four of the
   Order's that seat a hull the campaign can lose do now (#2566). The reading, the counter and the
