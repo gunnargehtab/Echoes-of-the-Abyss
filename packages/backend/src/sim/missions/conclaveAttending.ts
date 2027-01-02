@@ -231,9 +231,16 @@ const CALLING_CLOSES = T(17);
  * with little to spare, and the four are half a minute quicker and count as much. So one click wins
  * from whatever a box has missed, to 18:05 with nobody gone before and to 18:35 with four away.
  */
-const EVERY_HULL_GOES = T(17, 45);
-/** With thirteen still at home no click makes eight, and from the other nobody at home does. */
-const TOO_LATE_FOR_THIRTEEN = T(18, 10);
+const EVERY_HULL_GOES = T(17, 40);
+/**
+ * Said once, by a beat of this `choiceGroup`, and then both rows go on by it to the close. They went by
+ * whether a Chorister was at home, so the last one's leaving turned them back: *send the twelve*, over
+ * twelve on their way, and *keep the four silent*, over four that had just been sent awake. Ten days of
+ * forty that did as they read ended `PARTIAL`.
+ */
+const ALL_OF_IT = 'all-of-it';
+/** With nine of the twelve still at home no click makes eight, and from the other nobody at home does. */
+const TOO_LATE_FOR_NINE = T(18, 10);
 const TOO_LATE_TO_LEAVE = T(18, 35);
 /** §8 — who of the sixteen is still at home, at least so many of them. */
 const atHome = (count: number, hull?: UnitKind): MissionPredicate => ({
@@ -243,7 +250,7 @@ const atHome = (count: number, hull?: UnitKind): MissionPredicate => ({
   count,
   ...(hull === undefined ? {} : { hull }),
 });
-/** The twelve have not all gone. Once they have, the row goes on asking for what they are doing. */
+/** The twelve have not all gone. */
 const A_CHORISTER_AT_HOME = atHome(1, UnitKind.Chorister);
 const TOO_LATE = {
   text: 'What is assigned has not descended.',
@@ -258,13 +265,14 @@ const CALLING_BY_THE_HOUR: readonly Reading[] = [
       'At least 8 hulls are inside the axis: keep them there until T+20:00, when they are counted.',
   },
   { when: A_CHORISTER_AT_HOME, fromTick: TOO_LATE_TO_LEAVE, ...TOO_LATE },
-  { when: atHome(13), fromTick: TOO_LATE_FOR_THIRTEEN, ...TOO_LATE },
+  { when: atHome(9, UnitKind.Chorister), fromTick: TOO_LATE_FOR_NINE, ...TOO_LATE },
   {
-    when: A_CHORISTER_AT_HOME,
-    fromTick: EVERY_HULL_GOES,
+    when: { kind: 'survive', role: 'called', count: 1 },
+    onceFired: { group: ALL_OF_IT },
     text: 'What is called descends, all of it. Eight of sixteen is a column.',
+    // And what it costs, or the order of the fourth row puts the four to sleep on the way.
     gloss:
-      'Send every hull to the axis now, in one group and awake: 8 have to be inside it at T+20:00, and a Chorister is 2 minutes on the way.',
+      'Send every hull to the axis now, in one group and awake, though the 4 Submersibles go over SIG 25: 8 have to be inside it at T+20:00.',
   },
   {
     when: { kind: 'survive', role: 'called', count: 8 },
@@ -349,7 +357,7 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       y: 0,
       widthM: 3000,
       heightM: 750,
-      note: 'The Undermarshalcy, where the sixteen are seated. How many are still here at 18:00 says who can yet be a column at 20:00 (#2641)',
+      note: 'The Undermarshalcy, where the sixteen are seated. Who is still here from 17:40 says who can yet be a column at 20:00 (#2641)',
     },
   ],
 
@@ -521,8 +529,12 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       id: 'the-muster',
       ...THE_MUSTER,
       states: [
-        // Under a row that sends every hull off awake it asks nobody to lie silent.
-        { when: A_CHORISTER_AT_HOME, fromTick: EVERY_HULL_GOES, ...THE_MUSTER },
+        // Under a row that sends every hull off awake it asks nobody to lie silent, to the close.
+        {
+          when: { kind: 'survive', role: 'called', count: 1 },
+          onceFired: { group: ALL_OF_IT },
+          ...THE_MUSTER,
+        },
         {
           // §6, §8 — from the stalls' call on, since nothing comes up the Ninth before it. It names
           // no second arrival and no line of theirs, because nobody in the water does (#2641).
@@ -571,6 +583,19 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
       // It replaces the line above and does not add a row: the ask has not
       // changed, only who is currently owed.
       debtText: 'The called owe the stalls a silence.',
+      // §8 — the order gives way to the calling once that closes, and says so. It had gone on asking for
+      // SIG 25 over a column that dives at 72 and has to stay awake: kept beside the first row, the twelve
+      // were put to sleep on the way in 34 days of 80.
+      states: [
+        {
+          when: { kind: 'survive', role: 'called', count: 1 },
+          fromTick: CALLING_CLOSES,
+          inDebt: true,
+          text: 'The stalls are under the terraces. A hull under way between them is the only sound there is.',
+          gloss:
+            'From T+17:00 the way to the axis comes before SIG 25: leave awake whoever is on it. A dive reads 72, and what that owes is entered.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       // §8 — standing, and read out rather than ranked. `quiet` reads the
       // water at the tick it is asked, so what carries the history of a shove
@@ -820,6 +845,15 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
    * enough across the crossing to hear who did not answer.
    */
   conditionalBeats: [
+    {
+      kind: 'say',
+      speaker: 'Undermarshal Setha Korrin',
+      text: 'What is called descends, all of it. Eight of sixteen is a column.',
+      note: '§12 — from 17:40, to a terrace that has a Chorister on it yet. Never to a column that has gone',
+      when: A_CHORISTER_AT_HOME,
+      notBeforeTick: EVERY_HULL_GOES,
+      choiceGroup: ALL_OF_IT,
+    },
     {
       kind: 'say',
       speaker: 'The stalls',

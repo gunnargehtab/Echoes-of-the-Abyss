@@ -104,6 +104,17 @@ attack-move does, and the six went on. Both `MISSION COMPLETE`.
 
 The muster's line in the frames above is the shorter one of before.
 
+## After the fourth review
+
+- **The line of 17:30 called a party off a wall where it had woken an animal.** Waiting at the Foundry is a right click, so
+  it holds its fire, and the animal came after it: 10 days of 48 lost hulls, and one the day. That was my own answer to
+  the third review, measured with 330 banked and not with 365. Who stands on a wall with one animal all that is short
+  hunts it out now.
+- **With neither Submersible afloat** the walls come first at any hour, since six Choristers never kill the second in time.
+
+By the review's own reader, 2 to 25 s late: 96 days of 96 met the 400, nobody lost. They are 24 each with the west
+wall empty, with the east, with two animals of the west, and with the Choristers alone.
+
 ## Calls taken
 
 - **Nothing says at 13:00 where the animal goes.** The other side: a warning would save the hull a row loses at its own
@@ -112,7 +123,8 @@ The muster's line in the frames above is the shorter one of before.
 - **The rows read by the animals and not by the bank.** The other side: the bank needs no new field. But it grows
   hulls, and sent a row back to two empty walls.
 - **One wall short, the optional row goes to the walls, until 17:30.** The other side: wait for the second, which is its
-  point. It cannot be harmed before 18:30 and the close is at 20:00. After 17:30 it lies between the two walls.
+  point. It cannot be harmed before 18:30 and the close is at 20:00. After 17:30 it lies between the two walls, and only
+  who is at one already stays.
 - **The plant is named as what every hull goes down with, and not what comes for it.** The other side: say that a Hollow
   can. The log says who is under fire as it happens, and a day that goes west first never meets it.
 

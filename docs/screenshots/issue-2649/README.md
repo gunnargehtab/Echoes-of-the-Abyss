@@ -86,6 +86,29 @@ its words, and I have measured what each left out:
 - The card and the last minute read the first step over a day closed on four voices. They read the whole task now.
 - A sixth tone that ended on the very pass the thirtieth second was counted on was not entered. It is.
 
+## After the second review
+
+The lines still asked a player to be quick, and to reckon. The review obeyed them slowly, and in another order:
+
+| The line said | What came of it | Now |
+| --- | --- | --- |
+| *As an odd minute begins* | Twenty seconds late for it every time, a step took four minutes and the day closed on five | The row [keeps a hull where it waits, on a clock](kept-on-a-clock.jpg), and says [*now*](now.jpg) for half a minute |
+| *To the waiting place* | In an odd minute the way there cost each hull 5 s. Five of those and no step is left | The place is due south of the house. The way is free in any minute |
+| *Without a stop* | The next ring was clicked under way, and the way cut its corner: 22 days of 24 recalled | Each ring once the hull lies still in the last. Waiting costs nothing |
+| Nothing of Descant, where Tenor or Treble was in first | The Second was held to a tone it had played, to 16:00, on two voices | Descant's line stands until it is in, whatever else is |
+
+By a reader who clicks anywhere in a ring, each day with a slowness of its own:
+
+| Late at every line | Result |
+| --- | --- |
+| 2 to 8 s | 24 of 24 *In tune*, 12 to 17 s of the thirty, closed by 10:00 |
+| 2 to 20 s | 24 of 24, 14 to 27 s |
+| 8 to 16 s | 23 of 24, and one certified with five |
+| 20 to 28 s | 10 of 24, and 14 certified with five |
+
+Live, seed `6610`, four seconds late at each: [6 of 6 at 09:48](second-card.jpg), on 14 s. One click of mine never reached
+its hull, and the row kept it there for the next odd minute. The tables above this section are of the older lines.
+
 ## Calls taken
 
 - **Each voice has its ring and its name from the start.** The other side: bearings and metres in the line alone, as it
@@ -94,9 +117,9 @@ its words, and I have measured what each left out:
   recall is to stay, and the panel read *KEPT* over it.
 - **The day closes a minute after the last hull is in.** The other side: run to 16:00. Blind, that was from
   02:38, with no order that could change anything.
-- **Each step is two lines, by a place beside Descant.** The other side: one line, and *from Descant* read as an order.
-  Nor would Descant's own ring do, 400 m round: the way from its south-east to Alto costs 22 s where the others cost 6.
-- **The panel tells the picket's minute from 00:38**, and its south hull is first heard at 01:00. The other side: wait
+- **Each step is three readings of one line: go there, wait, now.** The other side: one line that names the odd minute,
+  as it was. That asks a newcomer to watch two clocks while they read.
+- **The panel tells the picket's minute from 00:40**, and its south hull is first heard at 01:00. The other side: wait
   until both are. The house has watched that gate for years, and the line gives neither a class nor a count.
 - **The Corvettes are seated behind the Cruiser.** The other side: before it. It steered round them on its way south,
   and lay bow-on to the survey for three of the thirty seconds.

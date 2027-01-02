@@ -1594,7 +1594,7 @@ export const CHORD_APTITUDE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Under 30 s classified in all, or the Third calls you home and no more tones count. Show the survey your stern or flank, not your bow.',
+        'Under 30 s classified in all, or the house calls you home and no more tones count. Show the survey your stern or flank, not your bow.',
       form: ObjectiveForm.Budget,
     },
   ],
@@ -1694,13 +1694,12 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
     },
     { gloss: 'Keep at least 4 of your 6 Submersibles afloat.', form: ObjectiveForm.Rule },
     {
-      gloss:
-        'Hear both sounds on the lip; each counts once your contact log shows it with a bearing.',
+      gloss: 'Hear both sounds on the lip; each counts once it has a bearing.',
       weight: ObjectiveWeight.Optional,
     },
     {
       gloss:
-        'Stay silent, and move off from whoever comes close: keep your hulls under 60 s of being classified.',
+        'Stay silent, and move 500 m along the terraces from whoever comes close: keep your hulls under 60 s classified.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },

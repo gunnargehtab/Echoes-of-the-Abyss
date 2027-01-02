@@ -1931,11 +1931,32 @@ describe('the objectives', () => {
         const states = objective.states ?? [];
         type State = (typeof states)[number];
         const asksMore = (earlier: State, state: State): boolean =>
-          (['also', 'unless', 'whileAfloat', 'onceGone', 'onceFired', 'onceShort'] as const).some(
+          (
+            [
+              'also',
+              'unless',
+              'during',
+              'whileAfloat',
+              'onceGone',
+              'onceFired',
+              'onceShort',
+            ] as const
+          ).some(
             (field) =>
               earlier[field] !== undefined &&
               JSON.stringify(earlier[field]) !== JSON.stringify(state[field])
           );
+        // A clock that counts down to *now* counts down to a reading that says it (#2649).
+        for (const { during, until } of states) {
+          if (during !== undefined) {
+            assert.ok(during.forTicks > 0 && during.forTicks < during.everyTicks, objective.id);
+          }
+          if (until === undefined) continue;
+          assert.ok(
+            states.some((state) => JSON.stringify(state.during) === JSON.stringify(until)),
+            `${mission.id}: "${objective.id}" counts down to nothing`
+          );
+        }
         states.forEach((state, i) => {
           const shadow = states
             .slice(0, i)

@@ -396,8 +396,8 @@ read out and never ranked.
 | `the-row` | *Six of eight muster. The Undermarshalcy does not round up.* | `{ kind: 'survive', role: 'yard', count: 6 }` | **Yes** |
 | `the-second` | *Nobody said how many would answer.* | `{ kind: 'deliver', account: 'biomass', amount: 400 }` | No — read out, never ranked |
 
-No reveal ticks and no regions: no predicate here addresses a rectangle, so the mission authors no
-`MissionRegion`. **Two markers, one per wall** (#1886). `the-band` is answered by hunting, so the
+No reveal ticks, and no region that a row counts into: the two the mission authors are for one reading of
+`the-second`'s, below. **Two markers, one per wall** (#1886). `the-band` is answered by hunting, so the
 row is sent to the two overhangs where the six Hollows lie (§5), and the chart names them while the
 row is open: *The West Overhang*, a 500 m ring centred at 525, 1850, and *The East Overhang*, a 500
 m ring at 4475, 1900 (§11). Each stands on its wall's painted polygon, centred on the polygon's
@@ -454,14 +454,20 @@ the mission's turn (§10), and the row names the Foundry only once the grower is
 `the-second` is read only once 260 is banked, so the two rows never order the same hulls to two places. With one
 wall's animals short of 400, which is 295 banked, it sends them to what is left on the walls and not to the second.
 That cannot be harmed before 18:30 and is a minute in dying: waiting for it, 24 rows of 28 met the count that
-acted on each line within 25 s, and none of ten that took half a minute. At the walls 27 of 30 had it between 16:36
-and 18:30, and six Choristers alone, who never kill the second in time, in 6 plays of 10.
+acted on each line within 25 s, and none of ten that took half a minute. At the walls 27 of 30 had it, most of them
+by 18:30. With neither Submersible afloat it goes on sending them to the walls at any hour, since six Choristers never
+kill the second in time.
 
 **From 17:30 it sends nobody to a wall** (#2634). Between the two lies the second's way. A row that had one
 animal left on the west and three on the east was sent from one to the other between 17:46 and 18:12, stopped
 to shoot at what lay on the axis, and was under it at 18:30: one or both heavy hulls in 31 plays of 50, and the
-count met in 39. Waiting from 17:30 instead, one play of 50 lost a hull and 48 met it. Before that hour a wall is
-there and back. And once the second is dead there is no time left for one.
+count met in 39. Waiting from 17:30 instead, one play of 50 lost a hull and 48 met it. A wall is 75 s off from the
+Foundry, so who set out at 16:54 was not there yet at 17:30. And once the second is dead there is no time left for one.
+
+**But it calls nobody off a wall where an animal is left and one is all that is short** (#2634). With 365 banked it had
+sent a party that stood there, over an animal it had woken, to wait at the Foundry. That is a plain move and holds
+its fire, and the animal came after it: ten rows of 48 lost hulls and one the day. Left at the wall, they have the
+four hundred in a minute. Of 72 rows that did as this line says all met it, and nobody was lost.
 
 Otherwise, from 16:30 it has them wait at the Foundry, 830 m north of where the second stops. Nobody was lost in
 ten waits 650 m and more from the middle of its ring, and somebody in three of ten inside 450: awake beside it at
@@ -682,7 +688,7 @@ West Overhang, is three cells where it was six, and beside the stalls one where 
 
 Every hull, structure and emitter, the spawn, all six Hollows, and both colossi's spawns and drives
 stand on the ground they stood on in rectangles, and so do the apron and the two points the colossi
-park at. The mission authors no region, and its two markers came later (§8). Each colossus's drive,
+park at. The mission authored no region then, and its two and its markers came later (§8). Each colossus's drive,
 asked from every 25 m of its line at every 25 m of its depth span, has the straight segment and the
 route it had in rectangles. Played with no input to the close at 20:00, every hull, structure and
 creature keeps the position and hit points it kept in rectangles, sampled every five seconds, with

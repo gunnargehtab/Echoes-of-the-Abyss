@@ -1147,6 +1147,14 @@ export interface MissionObjective {
     /** Only from this tick: the same place asks something else later in the day (#2600). */
     fromTick?: number;
     /**
+     * Only in this part of a cycle: an order that is right for some seconds of every two minutes
+     * says *now* in them, and is not left for the player to reckon (docs/mission-aptitude.md §12,
+     * #2649).
+     */
+    during?: MissionCycle;
+    /** The row's clock counts down to when one of these next begins, while this reading stands. */
+    until?: MissionCycle;
+    /**
      * Only once the conditional beats of this `choiceGroup` have fired, and where a tick is named, no
      * sooner than that one. The third asking brings the escort over the strip until its next leg, so
      * the hour it was made at says until when (docs/mission-shallow.md §8, #2626). A beat the player
@@ -1184,6 +1192,12 @@ export interface MissionObjective {
      * rings the one wall that has an animal left, where it had gone on naming both.
      */
     onceGone?: MissionTag | readonly MissionTag[];
+    /**
+     * Said while the silence ledger runs a debt too, in place of `debtText`. What is owed is a silence,
+     * and there is an hour in which the order gives way to another row: the Conclave's column has to be
+     * awake on its way, and was put to sleep by who kept both (docs/mission-conclave-attending.md §8).
+     */
+    inDebt?: true;
     /**
      * Only once the row's own count of tones is out of reach, a hull lost that had some still to
      * hold. The row stays open, since what the others play is still counted, and has to say so
@@ -1979,6 +1993,13 @@ export interface MissionDefinition extends MissionHeader {
      */
     unlessMet?: MissionLastCallWords & { id: string };
   };
+}
+
+/** A part of a cycle that comes round: from its first tick, and every so many after it. */
+export interface MissionCycle {
+  fromTick: number;
+  everyTicks: number;
+  forTicks: number;
 }
 
 /**

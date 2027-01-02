@@ -67,6 +67,13 @@ shows [the seven done](the-board.jpg).
 
 The frames above show both lines in their older words.
 
+## After a second
+
+- **The row said *move off*, and straight away was over the edge.** The Order comes to stand over the sixth face at
+  17:30, north-east of its pair. Straight away from it, 400 or 500 m is past the terraces: a dive, the silence gone, and
+  122 s. The row says *500 m along the terraces* now. So done, 16 cohorts of 16 kept the minute again.
+- Of 28 watches, 24 lost nobody, and not 26.
+
 What is left is a design call, and it is the owner's: one order at 00:30 wins it, and nothing else is asked until 18:30
 ([#2648](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2648)).
 

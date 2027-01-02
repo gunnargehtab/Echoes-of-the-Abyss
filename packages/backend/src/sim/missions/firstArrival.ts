@@ -696,8 +696,7 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
     {
       id: 'the-attending',
       text: 'The rim is attended. What is heard is entered, and the gap is entered too.',
-      gloss:
-        'Hear both sounds on the lip; each counts once your contact log shows it with a bearing.',
+      gloss: 'Hear both sounds on the lip; each counts once it has a bearing.',
       initial: ObjectiveStatus.Pending,
       // §4, §8, §13 — met from the seat on the first pass, and authored
       // **non-terminal** for exactly that reason: the attending is a condition
@@ -715,9 +714,11 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
     {
       id: 'the-record',
       text: 'What is heard of the column is entered in accounts that are not ours.',
-      // §8 — silence alone does not keep it: three navies come and stand about.
+      // §8 — silence alone does not keep it: three navies come and stand about. And along the
+      // terraces, for straight away from the one that stands over the sixth face is off their edge, and
+      // a dive there ends the silence.
       gloss:
-        'Stay silent, and move off from whoever comes close: keep your hulls under 60 s of being classified.',
+        'Stay silent, and move 500 m along the terraces from whoever comes close: keep your hulls under 60 s classified.',
       initial: ObjectiveStatus.Pending,
       // §8 — sixty seconds, cumulative, at Classification or better. Read out
       // and never ranked: being heard is not a failure, it is an entry in

@@ -1661,6 +1661,11 @@ something new, and a log role would re-announce the whole panel every time a cou
   called has no clock. Where the rule is for the sake of somebody else's hearing, nothing before the
   close says whether they heard: after the last span the row is `OPEN`, and the card reads it
   `KEPT` or `BROKEN` off what they did.
+- **An order that is right for part of a cycle says *now* in it, and counts down to it before** (#2649).
+  [Aptitude](mission-aptitude.md)'s picket stands out of the way for one minute in two, and the line named
+  the minute and left the player to find it. One who was twenty seconds late for it every time closed the
+  day a voice short. So the row has a hull kept where it waits, with a clock beside the word to when it may
+  go, and then reads *now* for as long as going is cheap.
 - **The result card lists the rows the panel last showed.** Each row stands as it did on the
   tick that decided the mission: the same reading, status word and counter. So Item Nine's
   choice reads `RECORD` with its seconds whichever way the chair went, `0 of 2 s` or

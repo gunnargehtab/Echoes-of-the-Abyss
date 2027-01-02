@@ -1308,7 +1308,7 @@ describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, �
     );
     // Two to a face, on the faces' own metres: nobody files anything of them until the Order comes to
     // stand over the sixth at 17:30, and its pair has most of a minute to move off in.
-    const spread = (moves: boolean): ReturnType<typeof day> => {
+    const spread = (to?: { x: number; y: number }): ReturnType<typeof day> => {
       const d = day();
       d.until(T(0, 30));
       const pairs = FACES.map((_, i) => d.cohort().slice(i * 2, i * 2 + 2));
@@ -1317,13 +1317,17 @@ describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, �
       assert.equal(d.row('the-record').progress!.done, 0, 'silent, two to a face');
       d.until(T(17, 57));
       assert.ok(d.row('the-record').progress!.done > 10, 'the panel counts it as it happens');
-      if (moves) d.send(pairs[5]!, { x: 4300, y: 2600 });
+      if (to !== undefined) d.send(pairs[5]!, to);
       d.until(T(20, 59));
       assert.equal(d.row('the-rim').progress!.done, 8, 'and the rim is held');
       return d;
     };
-    assert.ok(spread(true).row('the-record').progress!.done < 60, 'moved off, it is kept');
-    assert.equal(spread(false).row('the-record').status, ObjectiveStatus.Met, 'left, it is spent');
+    const along = { x: FACES[5]!.x - 500, y: FACES[5]!.y };
+    assert.ok(spread(along).row('the-record').progress!.done < 60, 'moved 500 m, it is kept');
+    assert.equal(spread().row('the-record').status, ObjectiveStatus.Met, 'left, it is spent');
+    // Straight away from whoever stands there is off the terraces' edge: a dive, and awake.
+    const over = spread({ x: 4900, y: 3150 });
+    assert.equal(over.row('the-record').status, ObjectiveStatus.Met, 'over the edge, it is spent');
     const awake = day();
     awake.until(T(0, 30));
     awake.silent(false, UnitKind.Chorister);
@@ -1344,7 +1348,7 @@ describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, �
       assert.ok(d.match.world.tick < T(12), 'the premise: they are read there');
       assert.match(
         d.row('the-record').gloss!,
-        /^Stay silent, and move off from whoever comes close: keep your hulls under 60 s/
+        /^Stay silent, and move 500 m along the terraces from whoever comes close: keep your/
       );
       if (movesAfterS !== undefined) {
         d.until(d.match.world.tick + movesAfterS * SIM.TICK_HZ);

@@ -392,9 +392,9 @@ twenty-four days. It is not out of everybody's hearing: the reconnaissance stand
 **The watch is told of the line once it is heard.** Nobody is told of the riser before it lifts off at 18:30. From
 then on a Submersible on the middle terraces, or on the lip below them, is sent half a kilometre east or west, and away
 from it: across its line one of six was lost that had been whole lying still. In twenty-eight plays at up to forty-five
-seconds late twenty-six lost nobody. The other two watches had lain on the lip where it comes up, and were short three
-and four before the line was read. At 19:30 it stands at the head of its line and lifts no further, so the row lets go:
-six hulls put on the line then were all afloat at the close.
+seconds late twenty-four lost nobody. The other four watches had lain on the lip where it comes up, and were short three
+and four before the line was read. At 19:30 it stands at the head of its line, and only lifts from there, 330 m more in
+half a minute. So the row lets go: six hulls put on the line then were all afloat at the close.
 
 **`the-watch` is standing, so it reads what is true at the close.** Met: four of the six ears
 are whole. Unmet: the lip took three or more of what stood on the riser's line. Neither terminal
@@ -416,12 +416,15 @@ banked, which is what keeps the count the lip's own.
 **`the-record` counts hulls** (#2647). The dome idles at 35 and can be neither silenced nor moved, and the
 reconnaissance alone holds it at Classification for a good three minutes of the tide. So the budget was spent at
 12:01 by a column that had lain silent and still since 00:00. Silent hulls are read from a few hundred metres
-and no farther, so the row can be kept by silence **and by moving off from whoever comes close**, and it says both.
+and no farther, so the row can be kept by silence **and by moving 500 m along the terraces from whoever comes close**,
+and it says both, with how far and which way. Straight away from the hull that stands over the sixth face is past the
+terraces' edge, and the dive there ends the silence: 122 s of the sixty. At 300 m it was not far enough, in 7 cohorts of 8.
 Silence alone does not do it. Two to a face on the faces' own metres, nobody is classified but the pair on the sixth,
 which the Order comes to stand over at 17:30. Up to 50 m off them, the charting pair reads the first face for five to
 ten minutes, in eight cohorts of ten. In the ring, where one silent click sends all twelve, the reconnaissance spent
-the minute on three cohorts of eight. Sent 500 m off whoever the log had classified within 700 m, up to 25 s after
-it did, sixteen cohorts of sixteen kept it, in the ring and on the faces. Awake, one crowd on the terraces is
+the minute on three cohorts of eight. Sent 500 m east or west of whoever the log had classified within 700 m, up to 25 s
+after it did, sixteen cohorts of sixteen kept it, in the ring and on the faces. So did seven of eight that waited until
+they were being classified themselves. Awake, one crowd on the terraces is
 classified for three to nine minutes.
 
 **`the-record`'s readings.** Met: *"The column was classified for a minute of the tide by three
@@ -807,8 +810,8 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-rim`, from 19:00, with 5 or more still on the lip | Send the Choristers due north off the lip now: the terraces begin at its edge, and 8 of the 12 have to be on them at T+21:00. |
 | `the-watch` | Keep at least 4 of your 6 Submersibles afloat. |
 | `the-watch`, 18:30–19:30, with one on the riser's line | Move any Submersible on or south of the middle terraces 500 m east or west now, away from what came up: it crosses there until T+19:30. |
-| `the-attending` | Hear both sounds on the lip; each counts once your contact log shows it with a bearing. |
-| `the-record` | Stay silent, and move off from whoever comes close: keep your hulls under 60 s of being classified. |
+| `the-attending` | Hear both sounds on the lip; each counts once it has a bearing. |
+| `the-record` | Stay silent, and move 500 m along the terraces from whoever comes close: keep your hulls under 60 s classified. |
 | Under `silence owed`, while the debt runs (`debtNote`) | A Chorister went over SIG 25: the dome lends no hearing until all 12 have kept under it for as long, 45 s at most. |
 
 ---

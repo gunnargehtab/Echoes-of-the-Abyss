@@ -45,6 +45,7 @@ import {
 import { worksRuleOf } from './works.ts';
 import type {
   AuthoredMarker,
+  MissionCycle,
   MissionDefinition,
   MissionLift,
   MissionObjective,
@@ -556,6 +557,9 @@ function objectiveView(
     state.soundsAtTick <= close
   ) {
     view.endsAtTick = state.soundsAtTick;
+  } else if (reading?.until !== undefined && nextOf(reading.until, own.tick) <= close) {
+    // Or what the reading waits for, on the same terms (#2649).
+    view.endsAtTick = nextOf(reading.until, own.tick);
   }
   // What ends first is what the clock is for: the row turning or the walk starting over, and the
   // minute somebody has to be got off the player's own ground in (#2596).
@@ -701,7 +705,9 @@ function textFor(
   state: MissionState,
   reading: StateReading | undefined
 ): string {
-  if (objective.debtText !== undefined && state.debtS > 0) return objective.debtText;
+  if (objective.debtText !== undefined && state.debtS > 0 && reading?.inDebt !== true) {
+    return objective.debtText;
+  }
   // The plateau's other readings of the same rule, by how the walk stands —
   // docs/mission-convocation.md §12. `debtText`'s arrangement, and checked
   // after it for the same reason it is checked at all: a mission authors at
@@ -714,6 +720,12 @@ function textFor(
 }
 
 type StateReading = NonNullable<MissionObjective['states']>[number];
+
+/** Whether a cycle's part is running, and when it next begins (`MissionCycle`). */
+const inCycle = ({ fromTick, everyTicks, forTicks }: MissionCycle, tick: number): boolean =>
+  tick >= fromTick && (tick - fromTick) % everyTicks < forTicks;
+const nextOf = ({ fromTick, everyTicks }: MissionCycle, tick: number): number =>
+  fromTick + Math.max(0, Math.ceil((tick - fromTick) / everyTicks)) * everyTicks;
 
 /** Whether these are the words of the minute before a day nothing can change is read (`overCall`). */
 export const isOverCall = ({ overCall }: MissionDefinition, words: RowReading): boolean =>
@@ -739,8 +751,9 @@ function statesOf(
   const settled = (status !== ObjectiveStatus.Pending && !kept) || over || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
   return (objective.states ?? []).filter(
-    ({ fromTick = 0, whileAfloat, onceGone, onceFired, onceShort }) =>
+    ({ fromTick = 0, during, whileAfloat, onceGone, onceFired, onceShort }) =>
       tick >= fromTick &&
+      (during === undefined || inCycle(during, tick)) &&
       (onceShort !== true || state.short?.has(objective.id) === true) &&
       (whileAfloat === undefined || [whileAfloat].flat().some((tag) => !state.sunk?.has(tag))) &&
       (onceGone === undefined || [onceGone].flat().every((tag) => state.sunk?.has(tag))) &&
@@ -816,7 +829,9 @@ function glossFor(
 ): string | undefined {
   // The same order `textFor` picks its reading in, so the two halves of a row
   // always describe one state.
-  if (objective.debtText !== undefined && state.debtS > 0) return objective.debtGloss;
+  if (objective.debtText !== undefined && state.debtS > 0 && reading?.inDebt !== true) {
+    return objective.debtGloss;
+  }
   const now = standing(objective, state);
   if (now !== undefined) return now.reading.gloss;
   if (reading !== undefined) return reading.gloss;

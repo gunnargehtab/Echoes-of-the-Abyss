@@ -416,7 +416,39 @@ const WAIT_FOR_THE_SECOND = {
   markerId: 'the-axis-head',
   viaMarkerId: 'the-grower',
 } as const;
-const SECOND_BY_THE_HOUR: readonly Reading[] = [
+/** §8 — one animal short of it. */
+const ONE_SHORT: MissionPredicate = {
+  kind: 'deliver',
+  account: 'biomass',
+  amount: SECOND_READING - faunaStatsFor(FaunaSpecies.Hollow).biomass,
+};
+/** What is left on the walls, for who is a wall's animals short of it, or has come to one (`stays`). */
+const WALLS_YET = {
+  text: 'What is short of four hundred is on the walls yet.',
+  gloss: (walls: string) =>
+    `At most 105 Biomass are short of 400: attack-move at what is left on the ${walls}, where an animal holds up to 35.`,
+};
+/**
+ * §8 — who stands on a wall one animal short, with one left on it, hunts it out, whatever the hour: it
+ * is awake by then and it follows. Called off it from 17:30 to wait at the Foundry, which is a right
+ * click and so holds its fire, ten rows of forty-eight lost hulls to the animal behind them (#2634).
+ */
+const stays = (
+  region: string,
+  wall: string,
+  whileAfloat: readonly string[],
+  markerId: string
+): Reading => ({
+  when: ONE_SHORT,
+  also: { kind: 'extract', role: 'yard', region, count: 1 },
+  fromTick: PAST_THE_WALLS,
+  whileAfloat,
+  text: WALLS_YET.text,
+  gloss: WALLS_YET.gloss(wall),
+  markerId,
+});
+/** What the second asks, in the order it asks it. */
+const THE_SECOND_ITSELF: readonly Reading[] = [
   {
     when: BAND_BANKED,
     fromTick: SECOND_RELEASED,
@@ -429,13 +461,21 @@ const SECOND_BY_THE_HOUR: readonly Reading[] = [
   // Dead, and short yet: no wall is there by the close.
   { when: BAND_BANKED, fromTick: SECOND_RELEASED, ...FOUR_HUNDRED },
   { ...WAIT_FOR_THE_SECOND, fromTick: PAST_THE_WALLS },
-  ...byWall({
-    when: A_WALL_SHORT,
-    fromTick: IN_THE_WATER,
-    text: 'What is short of four hundred is on the walls yet.',
-    gloss: (walls) =>
-      `At most 105 Biomass are short of 400: attack-move at what is left on the ${walls}, where an animal holds up to 35.`,
-  }),
+];
+/** The two it can crush, and the two without which it is not dead by the close. */
+const A_HEAVY_HULL: MissionPredicate = {
+  kind: 'survive',
+  role: 'yard',
+  count: 1,
+  hull: UnitKind.AbyssalSubmersible,
+};
+const SECOND_BY_THE_HOUR: readonly Reading[] = [
+  stays('west-wall', 'West Overhang', ON_THE_WEST_WALL, 'west-overhang'),
+  stays('east-wall', 'East Overhang', ON_THE_EAST_WALL, 'east-overhang'),
+  // With neither afloat the walls are all there is, and nothing of theirs to keep out of its way.
+  ...THE_SECOND_ITSELF.map((reading) => ({ ...reading, also: A_HEAVY_HULL })),
+  ...byWall({ when: A_WALL_SHORT, fromTick: IN_THE_WATER, ...WALLS_YET }),
+  ...THE_SECOND_ITSELF,
   { ...WAIT_FOR_THE_SECOND, fromTick: SECOND_COMES },
 ];
 
@@ -478,11 +518,27 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
   escortRadiusM: 0,
 
   /**
-   * §13 — empty, and empty on purpose. No predicate here addresses a
-   * rectangle, so the mission authors no region. The map paints all eight of
-   * §11's; none of them is a rule.
+   * §13 — two, and for one reading alone: who stands on a wall from 17:30 (§8, #2634). No row counts
+   * into either, and the map paints all eight of §11's with none of them a rule.
    */
-  regions: [],
+  regions: [
+    {
+      id: 'west-wall',
+      x: 0,
+      y: 750,
+      widthM: 1250,
+      heightM: 2000,
+      note: 'The West Overhang and the apron under it: who is here with an animal awake hunts it out',
+    },
+    {
+      id: 'east-wall',
+      x: 3750,
+      y: 750,
+      widthM: 1250,
+      heightM: 2000,
+      note: 'The same of the East Overhang',
+    },
+  ],
   /**
    * §8 — the two walls `the-band` is hunted on (#1886). Not regions: nothing
    * counts a hull inside them. Places the chart names, so the gloss's "West

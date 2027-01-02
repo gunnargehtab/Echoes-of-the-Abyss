@@ -420,15 +420,18 @@ order is still given at 17:00, and the row names that hour from the first tick.
   That is the price of going, and §6 states it.
 - **Sent all twelve, eight are inside from any start up to 18:00**: eight of eight in three days of three, and seven
   at 18:05. Sent eight, one is short from 17:50. So it asks for the twelve.
-- **From 17:45 it asks for every hull, while a Chorister is still at home.** The four Submersibles are quicker by half
-  a minute and count as much, so one click on all of them makes up for Choristers that leave late, or that a box
-  missed. From ten states it brought eight and more inside in 88 plays of 88, at any second to 18:35, or to 18:05 with
-  nobody gone before, and lost nobody. It had asked for the twelve, or for the four, by how many were at home. With one
-  Chorister left on the south terrace, or a Submersible lost or parked across, that count was wrong, and it went on
-  asking for Choristers that could not come. And with nobody gone it called it too late from 18:00. Who has sent all
-  twelve by then reads what he read.
-- **It says that it is too late when it is.** From 18:10 with thirteen at home, and from 18:35 for anybody. Whoever has
-  left the terrace is sent on.
+- **From 17:40 it asks for every hull, where a Chorister is still at home then, and goes on asking for that.** The four
+  Submersibles are quicker by half a minute and count as much, so one click on all of them makes up for Choristers that
+  leave late, or that a box missed. From ten states it brought eight and more inside in 88 plays of 88, at any second to
+  18:35, or to 18:05 with nobody gone before, and lost nobody. It had asked for the twelve, or for the four, by how many
+  were at home. With one Chorister left on the south terrace, or a Submersible lost or parked across, that count was
+  wrong, and it went on asking for Choristers that could not come. And with nobody gone it called it too late from 18:00.
+  Korrin says it in the water as well, once. Who has sent all twelve by then reads and hears what he did before.
+- **And the order gives way to it, and says so.** A dive reads 72 and a Submersible awake 28, over the order's 25. The
+  fourth row had gone on asking for that, and a player who kept both put the column to sleep on its way: in 34 days of 80
+  eight were not there. From 17:00 it says that the way to the axis comes first.
+- **It says that it is too late when it is.** From 18:10 with nine of the twelve at home, since no more than seven hulls
+  are then away, and from 18:35 for anybody. Whoever has left the terrace is sent on.
 - **Once eight are inside it asks that they stay.** Who went early lay in the axis from 00:40 to the close, silent or
   awake, and nothing that came up the trench touched them in four days of four.
 
@@ -441,8 +444,9 @@ the row does not say: nobody in the water does.
 **And it sends away whatever lies across, in one group.** A column that went over early lies in the way of the second.
 Told only where the four may lie, a reader picked those four out of it, the Choristers at rest round them hemmed them in
 (#2621), and in 72 days 39 Submersibles were lost. Everything across by one click: 2 in 60 days. Once the column's row
-sends every hull it asks for the twelve of sixteen and no more. It had gone on asking the four to lie silent under a
-row that sent them off awake, and 30 days of 30 that did both, in that order, ended `PARTIAL`.
+has sent every hull it asks for the twelve of sixteen and no more, to the close. It had gone on asking the four to lie
+silent under a row that sent them off awake, and 30 days of 30 that did both, in that order, ended `PARTIAL`. Then it
+did so for as long as a Chorister was at home, and turned back as the last one left: 10 days of 40.
 
 **And the cells' row says who hears the third.** Two are in the log before anybody has moved (§4). One Chorister sent
 to the south terrace's ring has the third 46 to 54 s later, at y 2,200. The ring is at the terrace's east end, 800 m
@@ -544,6 +548,7 @@ count is read as it stands — [mission-tend.md](mission-tend.md) §8's argument
 | **16:00** | **The second.** A Sounder at the same sill, 2500, 3875, 2,800 m, driven up the axis's middle to 2500, 2250 at the same depth. `loud: true`, and **no say beat, from anybody** |
 | 16:54 | *(no beat)* It arrives at the crossing's southern edge and holds |
 | **17:00** | **Korrin closes the calling.** *What is assigned descends. Eight of sixteen is a column.* `the-calling` asks for the column now |
+| **17:40** | **And calls for all of it**, where a Chorister is still on the north terrace: the sixteen, in one group. To a column that has gone by then nothing is said |
 | 18:00 | *(no beat)* The second's commitment lapses where it stands, on the `untilTick` the 16:00 beat carried |
 | 19:00 | The stalls: *The column is counted at the axis.* |
 | **20:00** | **Ossary says nothing, and it is entered** (§12) / the calling closes and the count is read |
@@ -680,7 +685,7 @@ every cell of the galleries is a cell one of those beats names. The Axis is the 
 | `galleries-west` | 1250, 3250, 750, 500 | The ground beat at 11:00 |
 | `galleries-east` | 3000, 3250, 750, 500 | The ground beat at 11:00 |
 | `the-axis` | 2000, 3250, 1000, 750 | `the-calling`, and the marker `axis` at 2500, 3625, r 375 |
-| `north-terrace` | 1000, 0, 3000, 750 | `the-calling`, for who has not left by 18:00 (#2641) |
+| `north-terrace` | 1000, 0, 3000, 750 | `the-calling` and Korrin's second call, for who has not left by 17:40 (#2641) |
 
 **A stated deviation from the chart [Attendance](mission-attendance.md) §11 built.** On
 `attending-galleries` the channel is cut north to the galleries' southern edge and does not run
@@ -804,8 +809,8 @@ or the impersonal:
 - *What is assigned descends when the calling closes, and eight of sixteen is a column.* Until 17:00.
 - *The calling closes at the cycle. What is assigned descends, and eight of sixteen is a column.* From 17:00.
 - *Eight of sixteen is a column, and a column is at the axis.*
-- *What is called descends, all of it. Eight of sixteen is a column.* From 17:45, with a Chorister on the north terrace.
-- *What is assigned has not descended.* From 18:35 with one there, and from 18:10 with thirteen hulls.
+- *What is called descends, all of it. Eight of sixteen is a column.* Once Korrin has said it, from 17:40.
+- *What is assigned has not descended.* From 18:35 with a Chorister on the north terrace, and from 18:10 with nine.
 - *What comes up the Ninth attends nothing. Twelve of sixteen.* From 09:40.
 - *Entered: the [first…sixth] row of the second cohort, in its cells. Called; not assigned;
   breathing.*
@@ -844,6 +849,10 @@ or the impersonal:
 
 > The calling closes. What is assigned descends. Eight of sixteen is a column.
 
+**Undermarshal Setha Korrin, where a Chorister is still on the terrace — from 17:40, once**
+
+> What is called descends, all of it. Eight of sixteen is a column.
+
 **First Cantor Vehl Ossary, at the close — 20:00**
 
 > *Nothing.* The record notes that the First Cantor was present.
@@ -876,13 +885,14 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-calling` | Between T+17:00 and T+18:00 send the 12 Choristers to the axis, awake: 8 of your 16 hulls have to be inside it at T+20:00. |
 | `the-calling`, from 17:00 | Send the 12 Choristers to the axis now and leave them awake: they are 2 minutes on the way, and 8 hulls have to be inside it at T+20:00. |
 | `the-calling`, with 8 inside | At least 8 hulls are inside the axis: keep them there until T+20:00, when they are counted. |
-| `the-calling`, from 17:45 with a Chorister on the north terrace | Send every hull to the axis now, in one group and awake: 8 have to be inside it at T+20:00, and a Chorister is 2 minutes on the way. |
-| `the-calling`, from 18:35 with a Chorister there, or from 18:10 with 13 hulls | It is too late to leave the north terrace: send every hull that has left it on to the axis now, awake. |
+| `the-calling`, once Korrin has called for all of it, at 17:40 with a Chorister on the north terrace | Send every hull to the axis now, in one group and awake, though the 4 Submersibles go over SIG 25: 8 have to be inside it at T+20:00. |
+| `the-calling`, from 18:35 with a Chorister there, or from 18:10 with nine | It is too late to leave the north terrace: send every hull that has left it on to the axis now, awake. |
 | `the-muster` | Keep at least 12 of your 16 hulls afloat. |
-| `the-muster`, from 09:40, and from 17:45 with no Chorister on the north terrace | Send all that has crossed to the axis in one group, and keep the 4 Submersibles silent: what comes up the trench crushes one in its way. |
+| `the-muster`, from 09:40 until then | Send all that has crossed to the axis in one group, and keep the 4 Submersibles silent: what comes up the trench crushes one in its way. |
 | `the-cells` | Hear 3 of the 6 cells: 2 are heard before anybody moves, and one Chorister sent to the south terrace hears the third. |
 | `the-crossing` | Keep every hull at SIG 25 or less: all 16 go silent at T+00:30. Awake and under way a Chorister reads 24, a Submersible 28, a dive 72. |
-| `the-crossing`, while the debt runs | A hull went over SIG 25. What is owed runs down while every hull keeps to it, and until then the dome, if it stands, lends no hull its ears. |
+| `the-crossing`, from 17:00, whatever is owed | From T+17:00 the way to the axis comes before SIG 25: leave awake whoever is on it. A dive reads 72, and what that owes is entered. |
+| `the-crossing`, while the debt runs, until then | A hull went over SIG 25. What is owed runs down while every hull keeps to it, and until then the dome, if it stands, lends no hull its ears. |
 
 ---
 
@@ -925,6 +935,7 @@ no scene to key on — one carry between missions that it does ask for, and a mi
 | **§4's sentence about who can enter the cells** | **Was wrong, corrected, and the finding the transcription paid for.** §4 argued the cells "can be entered only by a hull that has crossed more than three quarters of that water". `attend` counts what the observer's *slot* resolved, and the dome is on that slot: an ear at HYD 80 standing 527 and 631 m from the second and third rows through cut structure, so **two of the six rows are entered on the first mission pass with nothing having moved**, and §9's condition-fired line fires on that same pass rather than on the first crossing. §8's count of three therefore buys one crossing rather than three; the third row still costs a hull, so it is an objective and not a formality. The literal transcribes the three unchanged, because §8 owns the count, and the test names both entered rows so that the day the count or the dome's seat moves it is a failing assertion rather than a surprise in a playthrough. **§4 and §9 now carry the correction, and this row is where it was found** |
 | **A calling that runs its length** | **Built** — `MissionDefinition.runsItsLength`, and this mission needs it as much as [Intake](mission-intake.md) did. `the-muster` is met from tick zero, sixteen being at least twelve, so on the pass an early column's eighth hull is in the axis both terminal rows are met and the court's default rule resolves there — costing 19:00, 20:00, and the line the whole campaign has been walking toward. Played exactly that way the mission still resolves on the `resolve` beat at 20:00, with all four rows Met and Ossary's last line in the log and out of the count. Omitted is the default, and every other literal omits it |
 | The calling as an extract read at the close | **Built** — `extract` is not standing and `runtime.ts` never re-derives a Met non-standing row, so `the-calling` is authored `standing` (`MissionObjective.standing`, #1886) and counts the column that is in the axis when the cycle closes at 20:00, not the one that passed through it after 17:00. It was shown on Korrin's own beat at 17:00 until #2641, and stands from the first tick since: eight of sixteen on the counter from the pass the eighth hull is in, and read at the close |
+| **An order that gives way** | **Built** (#2641): a reading may stand in place of a debt's own words while that runs (`inDebt`). From 17:00 the fourth row says that the way to the axis comes first (§8) |
 | **A predicate over a breach that happened** | **Not built, and named rather than asked for.** `quiet` is standing and reads the water at the tick it is asked; nothing in the union asks whether a ceiling was ever exceeded. Demonstrated now rather than argued: a column taken out of Silent Running at 01:00 and run across at cruise reads `the-crossing` **Met** at the close. §8 says so, and the debt is what carries the history — imperfectly, because it repays a second for a second. The shape a real one would take is a monotone sibling (`{ kind: 'breached'; role; ceilingSig }`), and this document does not want it: a faction whose sanction is the record should be read on the record, and the record here is the debt and Ossary's line |
 | A predicate over another party's stillness | **Not expressible, by construction, and correctly so.** `MissionPredicate` carries no `party`, `slot` or `group` field and `predicates.ts` is handed nothing it could turn into somebody else's position. The Cantorate's refusal is therefore authored as the absence of any beat that would move a cantor, and read out rather than counted. Stated because a mission about somebody else not moving is the case that makes a reader reach for the field |
 | The dome's aura, and what it is worth to whom | **Built** — `STRUCTURE_AURAS.CANTOR`, +25 HYD capped at 95 within 1,200 m, granted through `Structure.grantSlot` and measured horizontally (`auras.ts`, `Math.hypot` over x and y), which is why the dome's depth moves the transit and not the disc. §3's arithmetic is a consequence of the shipped cap and this mission's roster rather than a change to either, and it reproduces: sixteen per cent of range on a Chorister's 75, seven on a Submersible's 85, and nothing at all on a row of hulls too far off to be in the disc. **One correction, and §3 is the loose side:** its 2,875 and 3,025 m are read up the chart, and an aura is measured as a range — the nearest seated hull is 2,879 m from the dome. Nothing turns on it, because the disc is 1,200 |

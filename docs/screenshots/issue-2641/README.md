@@ -36,7 +36,7 @@ No hull, hour, count or number moved.
   Classification. The rule holds for every sound a mission calls the player's own side's: Baffle's yard was still
   shot at from Bearing. A torpedo ordered at one is launched as before, since a refusal would show.
 - **The column's row stands from the first tick** ([the orders](the-orders.jpg)). It says when to go, who, and awake;
-  then to go now; then, with eight inside, [to stay](eight-inside.jpg); and at the end who can still be in time.
+  then to go now; then, with eight inside, [to stay](eight-inside.jpg); and at the end that it is too late.
 - **From 09:40 [the second row](keep-the-four.jpg) says what is in danger**, and where to take it.
 - Korrin says that the sixteen are silent in the second they go silent.
 
@@ -79,13 +79,26 @@ It obeyed the rows in states the first had not reached. Two failed there:
 - **The second row asked the four to lie silent while the first sent them off awake.** Both obeyed, in that order, made 30
   partial days of 30. Under the first row's *every hull* it asks for the twelve of sixteen, and no more.
 
-A reader of both rows, up to 25 s late at each, completes 120 days of 120 from six states. Live, seed `6101`: two
-Submersibles in the trench since 00:42, five Choristers sent at 17:05, every hull at 17:57. Sixteen inside or near it,
-`MISSION COMPLETE`, all afloat. The Orders fit with a debt on them too, which they did not by 7 px.
+Live, seed `6101`: two Submersibles in the trench since 00:42, five Choristers sent at 17:05, every hull at 17:57.
+Sixteen inside or near it, `MISSION COMPLETE`, all afloat. The Orders fit with a debt on them too, which they did not by
+7 px. This page gave 120 days of 120 here, from a reader that had taken the line of 16:59 for news, sent all twelve
+before 17:24, and so never read the line it was there to try.
 
 And two orders are right now that were not. A hull called to a cell while it dives climbs to it. On `H`, an order on a
 phantom stands as one on a true return does
 ([#2666](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2666)).
+
+## After a third review
+
+- **The rows turned back as the last Chorister left.** *Every hull, awake* stood while one was at home. Obeyed, it gave
+  way to *the twelve* and *keep the four silent*, over four just sent awake: 10 days of 40 were partial. Korrin calls for
+  all of it once now, at 17:40, and both rows go by that to the close.
+- **The fourth row asked for SIG 25 over a column that dives at 72.** Kept too, it put the column to sleep on its way, in
+  34 days of 80. From 17:00 it says that the way to the axis comes first, and the first row says that the four go over.
+- **Too late is told by the Choristers at home**, nine of the twelve at 18:10, and not by thirteen hulls.
+
+By the review's own reader, 2 to 25 s late at every line, all four rows kept, from six states: 110 days of 110 complete,
+nobody lost. At 15 to 25 s late every time, 60 of 60.
 
 ## Calls taken
 
@@ -94,7 +107,8 @@ phantom stands as one on a true return does
 | A right click on the player's own side's sound below Classification | A move to it | Its name from Bearing, which gives away a tier. Or a refusal, which says whose it is |
 | The column's row | From 00:00 | At 16:00. Or at 17:00 as it was, with *awake* in it |
 | The cells' ring | The terrace's east end | Its middle, where an awake Chorister fires at what passes and breaks the order for half a minute |
-| From 17:45, with a Chorister at home | Every hull | The twelve, or the four, by who is gone: fewer hulls, and wrong in four states |
+| From 17:40, with a Chorister at home | Every hull, and it stays so | The twelve, or the four, by who is gone: fewer hulls, and wrong in four states |
+| The order of 25, once the calling closes | It gives way, in words | It stands, and costs the column to who keeps it |
 
 The board opens First Arrival after a reload, and the Record holds the day.
 

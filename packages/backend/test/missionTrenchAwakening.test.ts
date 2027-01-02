@@ -429,8 +429,24 @@ describe('the ground the row stands on — §11, drawn in shapes (#1155)', () =>
     }
   });
 
-  it('names no region, so no predicate reads a cell, and marks the walls and the two stands', () => {
-    assert.deepEqual(ATTENDING_TRENCH_AWAKENING.regions, [], '§13: no predicate names a region');
+  it('counts into no region, and marks the walls and the two stands', () => {
+    // §13: two, for one reading of the optional row, and no row's own predicate names either.
+    const { regions, objectives } = ATTENDING_TRENCH_AWAKENING;
+    assert.deepEqual(
+      regions.map(({ id }) => id),
+      ['west-wall', 'east-wall']
+    );
+    assert.ok(objectives.every(({ predicate }) => predicate.kind !== 'extract'));
+    for (const [i, wall] of (['west-overhang', 'east-overhang'] as const).entries()) {
+      const { x, y, widthM, heightM } = regions[i]!;
+      const {
+        x: atX,
+        y: atY,
+        radiusM,
+      } = ATTENDING_TRENCH_AWAKENING.markers.find(({ id }) => id === wall)!;
+      assert.ok(atX - x >= radiusM && x + widthM - atX >= radiusM, `${wall}'s ring is not in it`);
+      assert.ok(atY - y >= radiusM && y + heightM - atY >= radiusM, `${wall}'s ring is not in it`);
+    }
     // §8 (#1886): a marker is a place the chart names, never a rule.
     assert.deepEqual(
       ATTENDING_TRENCH_AWAKENING.markers.map(({ id, x, y, radiusM }) => [id, x, y, radiusM]),
@@ -1261,7 +1277,9 @@ describe('the objective, as docs/mission-trench-awakening.md §8 chooses it', ()
       role: 'yard',
       count: 6,
     });
-    assert.deepEqual(ATTENDING_TRENCH_AWAKENING.regions, [], '§13: no predicate names a rectangle');
+    for (const { id, predicate } of ATTENDING_TRENCH_AWAKENING.objectives) {
+      assert.ok(!('region' in predicate), `§13: "${id}" counts into no rectangle`);
+    }
     // §8 (#1886): the band's row names both walls; the muster names none.
     assert.equal(objective('the-band').markerId, 'west-overhang');
     assert.equal(objective('the-band').viaMarkerId, 'east-overhang');
@@ -2363,6 +2381,46 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
     crosses.engage(all(crosses), ring('east-overhang'));
     crosses.until(T(19, 30));
     assert.ok(crosses.hulls().length < 8, 'the premise: a heavy hull stops beside it');
+  });
+
+  it('calls nobody off a wall where an animal is awake and is all that is short', () => {
+    // §8: one wall emptied and the first rendered is 365. At 17:30 the row called who had come to the
+    // other off it, by a plain move, which holds its fire, with an animal behind them.
+    const SHORT = 'At most 105 Biomass are short of 400';
+    const met = (d: ReturnType<typeof day>): boolean =>
+      d.row('the-second').status === ObjectiveStatus.Met;
+    const oneShort = (setsOutAt: number, loseHeavy = false): ReturnType<typeof day> => {
+      const d = day();
+      hunt(d, 'east-overhang');
+      d.until(T(14, 32));
+      d.engage(all(d), ring('the-grower'));
+      d.until(T(16, 30), () => d.own().biomass >= 365);
+      assert.equal(d.own().biomass, 365, 'the premise: a wall and the first');
+      if (loseHeavy) {
+        for (const { id, kind } of d.hulls()) {
+          if (kind === UnitKind.AbyssalSubmersible) Health.hp[id] = 0;
+        }
+      }
+      d.until(setsOutAt);
+      return d;
+    };
+    const d = oneShort(T(16, 58));
+    d.engage(all(d), ring('west-overhang'));
+    const atTheWall = (): boolean => d.hulls().some(({ x }) => x < 1250);
+    d.until(T(18), () => d.match.world.tick > T(17, 31) && atTheWall());
+    assert.ok(!met(d) && atTheWall(), 'the premise: there, and none of this wall is dead yet');
+    d.until(d.match.world.tick + T(0, 1));
+    assert.deepEqual(said(d, 'the-second'), ['west-overhang', undefined, SHORT]);
+    d.until(T(18, 29), () => met(d));
+    assert.ok(met(d), `${d.own().biomass} banked`);
+    assert.equal(d.hulls().length, 8);
+
+    // Who is not there is told to wait, as before: between the two walls lies the second's way.
+    const atHome = oneShort(T(17, 31));
+    assert.match(atHome.row('the-second').gloss!, /^A second comes up the trench to the head of/);
+    // But for a party without a heavy hull, which cannot kill the second by the close.
+    const light = oneShort(T(17, 31), true);
+    assert.deepEqual(said(light, 'the-second'), ['west-overhang', undefined, SHORT]);
   });
 
   it('names the plant beside the muster, because one of the west wall’s can take it', () => {

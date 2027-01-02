@@ -1344,12 +1344,14 @@ describe('the objective, as docs/mission-conclave-attending.md §8 counts it', (
   });
 
   it('says the cells’ line on the first row entered, and asks for three', () => {
-    // §9's one conditional beat, fired by the tally rather than by the clock.
+    // §9's two conditional beats: this one is fired by the tally rather than by the clock, and the
+    // other by who is still at home.
     const conditionals = ATTENDING_CONCLAVE.conditionalBeats ?? [];
-    assert.equal(conditionals.length, 1, '§9: one condition-fired line');
-    assert.deepEqual(conditionals[0]!.when, { kind: 'attend', count: 1 });
-    assert.equal(conditionals[0]!.kind, 'say');
-    assert.equal(conditionals[0]!.choiceGroup, undefined, 'nothing retires it');
+    assert.equal(conditionals.length, 2, '§9: two condition-fired lines');
+    const cells = conditionals.find(({ when }) => when.kind === 'attend')!;
+    assert.deepEqual(cells.when, { kind: 'attend', count: 1 });
+    assert.equal(cells.kind, 'say');
+    assert.equal(cells.choiceGroup, undefined, 'nothing retires it');
   });
 
   it('counts the column in the axis when the cycle closes, not the one that passed through it', () => {
@@ -1590,14 +1592,14 @@ describe('the rows, obeyed as they read — docs/mission-conclave-attending.md �
     for (const [start, turn, out] of [
       [T(17, 1), 0, 0],
       [T(17, 20), 1, 0.95],
-      [T(17, 40), 3, 0.95],
+      [T(17, 38), 3, 0.95],
       [T(17, 59), 5, 0.95],
     ] as const) {
       const d = day();
       d.until(start);
-      // From 17:45 the line sends the four as well. The twelve alone are in time to 18:00, as the
+      // From 17:40 the line sends the four as well. The twelve alone are in time to 18:00, as the
       // line of the seventeen minutes before says.
-      assert.match(gloss(d, 'the-calling'), start < T(17, 45) ? THE_TWELVE : EVERY_HULL);
+      assert.match(gloss(d, 'the-calling'), start < T(17, 40) ? THE_TWELVE : EVERY_HULL);
       d.sendTo(d.choristers(), 'axis', turn, out);
       d.until(T(19, 59));
       assert.match(
@@ -1626,24 +1628,25 @@ describe('the rows, obeyed as they read — docs/mission-conclave-attending.md �
   const TOO_LATE =
     /^It is too late to leave the north terrace: send every hull that has left it on to the axis/;
   const EVERY_HULL =
-    /^Send every hull to the axis now, in one group and awake: 8 have to be inside/;
+    /^Send every hull to the axis now, in one group and awake, though the 4 Submersibles go over SIG 25/;
   const THE_TWELVE = /^Send the 12 Choristers to the axis now and leave them awake/;
   const AFLOAT = /^Keep at least 12 of your 16 hulls afloat\.$/;
   const SILENT_FOUR = /^Send all that has crossed .*, and keep the 4 Submersibles silent/;
 
   it('says that it is too late when it is, and not before, and to nobody on the way', () => {
     const gone = day();
-    gone.until(T(17, 59));
+    gone.until(T(17, 20));
     gone.sendTo(gone.choristers(), 'axis');
-    for (const at of [T(18, 20), T(18, 40)]) {
+    for (const at of [T(17, 50), T(18, 40)]) {
       gone.until(at);
       assert.match(gloss(gone, 'the-calling'), THE_TWELVE, 'the twelve are on their way');
       assert.match(gloss(gone, 'the-muster'), SILENT_FOUR);
+      assert.ok(!gone.lines.some(({ text }) => /all of it/.test(text)), 'nor is anybody called');
     }
 
     // It said so from 18:00 to who had sent nobody, and a click on all of them won until 18:05.
     const d = day();
-    d.until(T(17, 44));
+    d.until(T(17, 39));
     assert.match(gloss(d, 'the-calling'), THE_TWELVE);
     d.until(T(18, 5));
     assert.match(gloss(d, 'the-calling'), EVERY_HULL);
@@ -1658,6 +1661,73 @@ describe('the rows, obeyed as they read — docs/mission-conclave-attending.md �
     late.sendTo(late.units(), 'axis');
     late.until(T(20, 1));
     assert.ok(inside(late) < 8, `and it is: ${inside(late)} were inside`);
+
+    // By the Choristers at home, and not by the hulls: with the four in the axis since 05:00 it asked
+    // for the twelve to 18:35, and five were inside.
+    const four = day();
+    four.until(T(5));
+    four.sendTo(four.subs(), 'axis');
+    four.until(T(18, 11));
+    assert.match(gloss(four, 'the-calling'), TOO_LATE);
+    four.sendTo(four.choristers(), 'axis');
+    four.until(T(20, 1));
+    assert.ok(inside(four) < 8, `and it is: ${inside(four)} were inside`);
+  });
+
+  it('lets the order give way to the column once the calling closes, debt or none', () => {
+    const d = day();
+    d.until(T(16, 59));
+    assert.match(gloss(d, 'the-crossing'), /^Keep every hull at SIG 25 or less/);
+    d.until(T(17, 2));
+    const first =
+      /^From T\+17:00 the way to the axis comes before SIG 25: leave awake whoever is on it/;
+    assert.match(gloss(d, 'the-crossing'), first);
+    d.sendTo(d.choristers(), 'axis');
+    d.until(T(17, 12));
+    assert.ok(d.match.missionView!.debtS > 0, 'the premise: the dive owes');
+    assert.match(gloss(d, 'the-crossing'), first, 'and nobody is asked to lie silent for it');
+    // Before that hour a debt reads as it did.
+    const early = day();
+    early.until(T(3));
+    early.sendTo(early.choristers().slice(0, 1), 'axis');
+    early.until(T(3, 10));
+    assert.match(gloss(early, 'the-crossing'), /^A hull went over SIG 25\. What is owed runs down/);
+  });
+
+  it('goes on asking for every hull once it has, and turns nobody round on the way', () => {
+    // As the last Chorister left the terrace, row two asked for the four to lie silent again. Both
+    // rows obeyed, each time either of them changed, and ten seconds after: ten days of forty short.
+    for (const boxed of [0, 2, 5]) {
+      const d = day();
+      d.until(T(17, 15));
+      if (boxed > 0) d.sendTo(d.choristers().slice(0, boxed), 'axis', 1, 0.5);
+      const read: Record<string, string> = {};
+      const due: [number, () => void][] = [];
+      const changes: string[] = [];
+      while (d.match.world.tick < T(20, 1) && d.match.missionOver === null) {
+        d.until(d.match.world.tick + ECHO_TICK_INTERVAL);
+        for (const id of ['the-calling', 'the-muster']) {
+          const line = gloss(d, id);
+          if (read[id] === undefined || d.match.world.tick < T(17, 40)) read[id] = line;
+          if (read[id] === line) continue;
+          read[id] = line;
+          changes.push(line);
+          due.push([
+            d.match.world.tick + 20 * SIM.TICK_HZ,
+            () => {
+              if (EVERY_HULL.test(line)) d.sendTo(d.units(), 'axis', 2, 0.6);
+              if (THE_TWELVE.test(line)) d.sendTo(d.choristers(), 'axis', 2, 0.6);
+              if (!SILENT_FOUR.test(line)) return;
+              for (const { id: eid } of d.subs()) d.match.setSilentRunning(PLAYER, eid, true);
+            },
+          ]);
+        }
+        while (due[0] !== undefined && due[0][0] <= d.match.world.tick) due.shift()![1]();
+      }
+      assert.equal(d.match.missionOver?.outcome, MissionOutcome.Complete, `${boxed} boxed`);
+      const asked = changes.filter((line) => THE_TWELVE.test(line) || SILENT_FOUR.test(line));
+      assert.deepEqual(asked, [], `${boxed} boxed: the rows turned back`);
+    }
   });
 
   it('asks for every hull while a Chorister is still at home, and one click wins from any state', () => {
@@ -1729,7 +1799,7 @@ describe('the rows, obeyed as they read — docs/mission-conclave-attending.md �
       const d = day();
       before(d);
       d.until(T(17, 46));
-      if (!name.startsWith('eight')) assert.match(gloss(d, 'the-calling'), EVERY_HULL, name);
+      assert.match(gloss(d, 'the-calling'), EVERY_HULL, name);
       d.until(at);
       assert.match(gloss(d, 'the-calling'), EVERY_HULL, `${name}, at the click`);
       assert.match(gloss(d, 'the-muster'), AFLOAT, `${name}: and nobody is to lie silent`);

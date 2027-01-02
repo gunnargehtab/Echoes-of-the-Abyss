@@ -54,6 +54,7 @@ import {
 import type {
   AuthoredMarker,
   MissionBeat,
+  MissionCycle,
   MissionDefinition,
   MissionObjective,
   MissionPredicate,
@@ -111,30 +112,102 @@ const liesAt = (region: string, callsign: string): MissionPredicate => ({
 });
 
 type Reading = NonNullable<MissionObjective['states']>[number];
+
 /**
- * §12 — one step: to the waiting place first, for no way to a formation is quiet from the house
- * (§6), and from there as an odd minute begins. Sent from where they lay, a line that said only
- * *from Descant* brought home none of ten. And not anywhere in Descant's ring: from its south-east
- * the way to Alto has the survey on its bow, for 22 s and not 6.
+ * §9, §12 — when a hull is sent on from the waiting place: as an odd minute begins, with the picket
+ * together in the middle, and for the half minute in which setting out is cheap enough (§6). Left to the
+ * player to reckon until the second review of #2649, and a reader twenty seconds late for it every time
+ * closed the day on five.
+ */
+const GO: MissionCycle = { fromTick: T(0, 58), everyTicks: T(2), forTicks: T(0, 32) };
+
+/** *the First and the Second* */
+const named = (who: readonly string[]): string =>
+  who.map((name) => name.replace('The', 'the')).join(' and ');
+
+/**
+ * Whoever of these lies in a region, one reading for all of them together and one for each that is
+ * there alone. *Send the First and the Second* stood over one that had gone, and called it back.
+ */
+const whoLies = (
+  who: readonly string[],
+  region: string,
+  when: MissionPredicate,
+  reading: (names: readonly string[]) => Omit<Reading, 'when'>
+): Reading[] => [
+  ...(who.length > 1
+    ? who.map((callsign) => ({
+        when,
+        also: liesAt(region, callsign),
+        unless: liesAt(
+          region,
+          who.find((other) => other !== callsign)!
+        ),
+        ...reading([callsign]),
+      }))
+    : []),
+  { when, also: liesAt(region, who[0]!), ...reading(who) },
+];
+
+/**
+ * §12 — one step: to the waiting place, for no way to a formation is quiet from the house (§6); kept
+ * there until the row's clock has run; and then *now*. Sent from where they lay, a line that said only
+ * *from Descant* brought home none of ten. The place is due south of the house, so that the way to it
+ * is quiet in any minute: 300 m farther west, until the same review, it cost 5 s a hull in an odd one.
  */
 const step = (
   when: MissionPredicate,
   who: readonly string[],
   text: string,
-  go: Pick<Reading, 'gloss' | 'markerId' | 'viaMarkerId'>,
-  minutes = ''
+  way: (names: readonly string[], now: boolean) => string,
+  places: Pick<Reading, 'markerId' | 'viaMarkerId'> = {}
 ): Reading[] => [
-  ...who.map((callsign) => ({
-    when,
-    also: liesAt('approach', callsign),
+  ...whoLies(who, 'approach', when, (names) => ({
     text,
-    gloss: `Send ${who.map((name) => name.replace('The', 'the')).join(' and ')} to the waiting place, west of Descant, until an odd minute begins${minutes}.`,
+    gloss: `Send ${named(names)} to the waiting place, 1.1 km south: this line says when to go on from there.`,
     markerId: 'the-wait',
   })),
-  { when, text, ...go },
+  ...whoLies(who, 'at-the-wait', when, (names) => ({
+    during: GO,
+    text,
+    gloss: way(names, true),
+    ...places,
+  })),
+  ...whoLies(who, 'at-the-wait', when, (names) => ({
+    until: GO,
+    text,
+    gloss: `Keep ${named(names)} at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then.`,
+    markerId: 'the-wait',
+  })),
+  { when, text, gloss: way(who, false), ...places },
 ];
+
+/** Straight into their rings, each its own. */
+const straight =
+  (rings: Readonly<Record<string, string>>) =>
+  (names: readonly string[], now: boolean): string => {
+    const on = now ? '' : 'on ';
+    const ways = names.map(
+      (name) => `${named([name])} straight ${on}into the ring of ${rings[name]}`
+    );
+    return `${now ? 'Now send' : 'Send'} ${ways.join(', and ')}.`;
+  };
+/**
+ * Round the survey, one place at a time. Said *without a stop* until the second review: with a hull in
+ * hand that has a ring of its own the hint has no room for the key that queues, so the next place was
+ * clicked under way, the way cut its corner, and 22 days of 24 were recalled. Stopping costs nothing.
+ */
+const round =
+  (passage: string, voice: string) =>
+  (names: readonly string[], now: boolean): string =>
+    now
+      ? `Now send ${named(names)} into the ${passage} passage, then the turn at ${voice}, then the ring of ${voice}: each once it lies still in the last.`
+      : `Send ${named(names)} on by the ${passage} passage and the turn at ${voice} into the ring of ${voice}: each once it lies still in the last.`;
+
+const DESCANT_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['descant'] };
 const TENOR_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['tenor'] };
 const TREBLE_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['treble'] };
+const SOMEBODY: MissionPredicate = { kind: 'survive', role: 'party', count: 1 };
 /**
  * §12 — what to do next, by what is in and not by the hour: the order stays the player's (§6).
  *
@@ -142,7 +215,8 @@ const TREBLE_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['treble'] };
  * quarter of Descant's ring only, and that is the quarter nearest the house. And the two that go
  * together are two lines once one of them is in. Its line went on sending both, over the other that
  * was holding its tone: obeyed then, it broke that, and the clicks ten seconds apart lost half the
- * days of sixteen (#2649).
+ * days of sixteen (#2649). While it holds, and not while it lies somewhere near: a hull clicked off
+ * its tone was told to stay.
  */
 const CHORD_BY_WHAT_IS_IN: readonly Reading[] = [
   {
@@ -161,36 +235,10 @@ const CHORD_BY_WHAT_IS_IN: readonly Reading[] = [
       'Send the Third home to the approach before the minute ends: their picket comes back to within 250 m of Alto.',
     markerId: 'approach',
   },
-  ...step(entered(5), ['The Third'], 'One voice is left, under the leg that their picket walks.', {
-    gloss:
-      'From the waiting place, as an odd minute begins, send the Third straight into the ring of Alto: their picket is back beside it when the minute ends.',
-    markerId: 'alto',
-  }),
-  ...step(
-    entered(4),
-    ['The Fourth'],
-    'The Drone is entered. Bass lies past the survey as the Drone did, on its other side.',
-    {
-      gloss:
-        'From the waiting place, as an odd minute begins and without a stop, send the Fourth by the north passage and the turn at Bass into the ring of Bass.',
-      markerId: 'bass-turn',
-      viaMarkerId: 'north-passage',
-    }
-  ),
-  ...step(
-    entered(3),
-    ['The Fifth'],
-    'Three are entered. The Drone lies past the survey. You may go west; you may not point west.',
-    {
-      gloss:
-        'From the waiting place, as an odd minute begins and without a stop, send the Fifth by the south passage and the turn at the Drone into the ring of the Drone.',
-      markerId: 'drone-turn',
-      viaMarkerId: 'south-passage',
-    }
-  ),
   {
     when: TENOR_IN,
-    also: liesAt('at-treble', 'The Second'),
+    also: { kind: 'working', callsign: 'The Second' },
+    unless: TREBLE_IN,
     text: 'Treble answers. A tone you interrupt is a tone you have not played.',
     gloss:
       'Leave the Second in the ring of Treble, out of Silent Running, until Treble is entered.',
@@ -198,38 +246,71 @@ const CHORD_BY_WHAT_IS_IN: readonly Reading[] = [
   },
   {
     when: TREBLE_IN,
-    also: liesAt('at-tenor', 'The First'),
+    also: { kind: 'working', callsign: 'The First' },
+    unless: TENOR_IN,
     text: 'Tenor answers. A tone you interrupt is a tone you have not played.',
     gloss: 'Leave the First in the ring of Tenor, out of Silent Running, until Tenor is entered.',
     markerId: 'tenor',
   },
-  ...step(TENOR_IN, ['The Second'], 'Tenor is entered, and Treble is not.', {
-    gloss:
-      'From the waiting place, as an odd minute begins, send the Second straight into the ring of Treble.',
-    markerId: 'treble',
-  }),
-  ...step(TREBLE_IN, ['The First'], 'Treble is entered, and Tenor is not.', {
-    gloss:
-      'From the waiting place, as an odd minute begins, send the First straight into the ring of Tenor.',
-    markerId: 'tenor',
-  }),
-  ...step(
-    entered(1),
-    ['The First', 'The Second'],
-    'Descant is entered. As the odd minute begins their picket stands together in the middle.',
-    {
-      gloss:
-        'From the waiting place, as an odd minute begins, send the First straight into the ring of Tenor and the Second into the ring of Treble.',
-    },
-    ' (T+03:00, 05:00)'
-  ),
+  // Until it is in, whatever else is: six orders of the six that took the First or the Second before
+  // it were never offered it, and ended on two voices.
   {
-    when: { kind: 'survive', role: 'party', count: 1 },
+    when: SOMEBODY,
+    unless: DESCANT_IN,
     text: 'The chord begins at Descant. A tone you interrupt is a tone you have not played.',
     gloss:
       'Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s.',
     markerId: 'descant',
   },
+  {
+    when: SOMEBODY,
+    fromTick: T(15, 8),
+    text: 'The year is measured at sixteen minutes, and it is read as it stands.',
+    gloss:
+      'No odd minute is left before the chord is read at T+16:00: let a hull that is on its way hold its tone, and send out no other.',
+    markerId: null,
+  },
+  ...step(
+    entered(5),
+    ['The Third'],
+    'One voice is left, under the leg that their picket walks.',
+    straight({ 'The Third': 'Alto' }),
+    { markerId: 'alto' }
+  ),
+  ...step(
+    entered(4),
+    ['The Fourth'],
+    'The Drone is entered. Bass lies past the survey as the Drone did, on its other side.',
+    round('north', 'Bass'),
+    { markerId: 'bass-turn', viaMarkerId: 'north-passage' }
+  ),
+  ...step(
+    entered(3),
+    ['The Fifth'],
+    'Three are entered. The Drone lies past the survey. You may go west; you may not point west.',
+    round('south', 'the Drone'),
+    { markerId: 'drone-turn', viaMarkerId: 'south-passage' }
+  ),
+  ...step(
+    TENOR_IN,
+    ['The Second'],
+    'Tenor is entered, and Treble is not.',
+    straight({ 'The Second': 'Treble' }),
+    { markerId: 'treble' }
+  ),
+  ...step(
+    TREBLE_IN,
+    ['The First'],
+    'Treble is entered, and Tenor is not.',
+    straight({ 'The First': 'Tenor' }),
+    { markerId: 'tenor' }
+  ),
+  ...step(
+    DESCANT_IN,
+    ['The First', 'The Second'],
+    'Descant is entered. As the odd minute begins their picket stands together in the middle.',
+    straight({ 'The First': 'Tenor', 'The Second': 'Treble' })
+  ),
 ];
 
 const SIX_OF_YOU = {
@@ -401,6 +482,14 @@ export const CHORD_APTITUDE: MissionDefinition = {
       heightM: 500,
       note: 'The same at Alto, under the south leg',
     },
+    {
+      id: 'at-the-wait',
+      x: 4300,
+      y: 1500,
+      widthM: 200,
+      heightM: 200,
+      note: 'The waiting place, and 10 m about its ring: who lies there is told when to go on (§12)',
+    },
   ],
 
   /**
@@ -488,10 +577,10 @@ export const CHORD_APTITUDE: MissionDefinition = {
     // §6, §11 — where a hull waits for its minute. From anywhere in it each voice costs the same.
     {
       id: 'the-wait',
-      label: 'West of Descant. The ways to the other five begin here.',
+      label: 'South of the house, past Descant. The ways to the other five begin here.',
       name: 'The waiting place',
-      x: 4080,
-      y: 1580,
+      x: 4400,
+      y: 1600,
       radiusM: 90,
     },
     // §11 — and where each of them turns, 75 m outside the ring of its voice and on the quiet side of
@@ -812,7 +901,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
       id: 'the-tolerance',
       text: 'A concern is coring in the middle of it. What is classified of you is entered against their log, and a log is added up.',
       gloss:
-        'Under 30 s classified in all, or the Third calls you home and no more tones count. Show the survey your stern or flank, not your bow.',
+        'Under 30 s classified in all, or the house calls you home and no more tones count. Show the survey your stern or flank, not your bow.',
       states: [
         {
           when: ENTERED,
