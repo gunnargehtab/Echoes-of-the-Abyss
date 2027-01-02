@@ -161,7 +161,7 @@ export class ToneBed {
   private readonly way: GainNode;
   private readonly sources: AudioScheduledSourceNode[] = [];
   private given = 1;
-  /** The one that is sounding. Another may still be ringing off under it. */
+  /** The one being held. Another may still be ringing off under it. */
   private sounding: ToneInterval | null = null;
   /** When it may come in again after a cut. */
   private backAt = 0;
@@ -170,7 +170,7 @@ export class ToneBed {
   constructor(context: AudioContext, destination: AudioNode) {
     this.way = context.createGain();
     this.way.connect(destination);
-    // One walk a side for all five to wander by, since one of them sounds at a time.
+    // One walk a side for all five to wander by: two are heard together only as one rings off.
     const sides = [-1, 1].map((side) => {
       const drift = createDrift(context, SIDES.TURNS_HZ);
       const cents = context.createGain();

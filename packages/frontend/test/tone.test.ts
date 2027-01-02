@@ -221,7 +221,7 @@ describe('the tone (§4)', () => {
       }
     });
 
-    it('rings one off as the next comes in, and never sounds two', () => {
+    it('rings one off as the next comes in, and touches no other', () => {
       const { ctx, out } = rig();
       const { bed, gainOf } = levels(ctx, out);
       bed.update(0.3, null, 1, 'sixth');

@@ -540,7 +540,7 @@ for (const [name, sig, share] of [
 }
 /**
  * The five a name can be (§4, #2571), each as it ends: none may be louder than another. Then one
- * that is finished as another hull's is half done, which has to come in under the ringing.
+ * that is finished as another hull's is half done, which comes in over the ringing.
  */
 for (const interval of ['third', 'fourth', 'fifth', 'sixth', 'octave']) {
   add(`tone:name-${interval}`, { bus: 'self' }, () => ({ self: holding(80, 1, { interval }) }));
