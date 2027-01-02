@@ -581,7 +581,9 @@ describe('the shell: the title offers a seat only while one is held', () => {
   /** The match the last press opened is joined, and its room seats the player. */
   const joined: Step = async ({ view, room, net }) => {
     await until(view, () => net.calls.length > 0, 'the join');
-    await view.act(() => room.emit(SERVER_MSG.assigned, { slot: 0, faction: Faction.Bathyarch }));
+    await view.act(() => {
+      room.emit(SERVER_MSG.assigned, { slot: 0, faction: Faction.Bathyarch });
+    });
     assert.ok(hasStoredSession(), 'the premise: in the match, this tab holds its seat');
   };
   const phase =
