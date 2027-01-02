@@ -762,6 +762,19 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     until(match, () => Weapon.orderedTargetEid[eid] === 0);
   });
 
+  it('and those launched on one spot part every way, and do not end in a line', () => {
+    const match = water();
+    const stack = Array.from({ length: 6 }, () =>
+      hull(match, OWN, [UnitKind.Corvette, 3000, 3000])
+    );
+    advance(match, 10);
+    for (const at of [Position.x, Position.y]) {
+      const along = stack.map((eid) => at[eid]!);
+      const wideM = Math.max(...along) - Math.min(...along);
+      assert.ok(wideM > unitRadiusM(UnitKind.Corvette), `${wideM.toFixed(0)} m wide`);
+    }
+  });
+
   it('and two at rest that lie in one another part as fast as they did', () => {
     const match = water();
     const pair = [3000, 3010].map((x) => hull(match, OWN, [UnitKind.Cruiser, x, 3000]));
@@ -978,6 +991,27 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
     const bent = sail(true).findIndex((at, tick) => `${at}` !== `${stands[tick]}`);
     assert.equal(bent, -1, `it did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
   });
+
+  for (const whose of ['its own', 'an enemy’s'] as const) {
+    it(`nor does one on the same spot as one of ${whose} part from it otherwise for more of them`, () => {
+      // By how many ships the map had had: two Harvesters launched at one Foundry lay elsewhere for
+      // a hidden scout that was launched 14 km off.
+      function part(foes: number): Place[] {
+        const match = water();
+        for (let i = 0; i < foes; i++) {
+          hull(match, THEIRS, [UnitKind.LightScout, 8500, 8500 - 100 * i]);
+        }
+        const pair = [OWN, whose === 'its own' ? OWN : THEIRS].map((who) => {
+          return hull(match, who, [UnitKind.Harvester, 3000, 3000]);
+        });
+        advance(match, 5);
+        return pair.map(placeOf);
+      }
+      const alone = part(0);
+      assert.ok(Math.hypot(alone[0]![0] - alone[1]![0], alone[0]![1] - alone[1]![1]) > 50, 'apart');
+      for (const foes of [1, 2, 3]) assert.deepEqual(part(foes), alone, `with ${foes} far off`);
+    });
+  }
 
   it('and it stops no sooner beside its place for one of an enemy’s that lies there', () => {
     // Theirs is at the far side of the place, and neither of the two that are sent there runs into it.

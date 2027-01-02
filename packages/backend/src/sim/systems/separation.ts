@@ -208,17 +208,19 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       let overlap: number;
       if (d2 < SEPARATION.COINCIDENT_EPSILON_M * SEPARATION.COINCIDENT_EPSILON_M) {
         // Exactly stacked — spawned on the same spot, or pushed there. There
-        // is no axis to separate along, so pick one from the ids.
+        // is no axis to separate along, so pick one by the order of spawning.
         //
-        // Match-local ids, never the bitecs entity ids: those count from
-        // wherever the process happens to be, so the same match replayed in a
-        // fresh process picks different axes and every hull in the stack ends
-        // up somewhere else. The state hash and the fauna sense stagger were
-        // both bitten by this (world.ts, stateHash.ts); a tie-break is the
-        // quietest place for it to hide, since only a stacked crowd reaches it.
-        const la = localIdOf(world, a) ?? 0;
-        const lb = localIdOf(world, b) ?? 0;
-        const angle = ((la * 2654435761 + lb) % 628) / 100;
+        // Never by the bitecs entity ids: those count from wherever the
+        // process happens to be, so the same match replayed in a fresh process
+        // picks different axes and every hull in the stack ends up somewhere
+        // else. The state hash and the fauna sense stagger were both bitten by
+        // this (world.ts, stateHash.ts); a tie-break is the quietest place for
+        // it to hide, since only a stacked crowd reaches it. Nor by the
+        // match-local ones, which count every navy's: two Harvesters launched
+        // at one Foundry lay elsewhere for a hidden scout 14 km off (#2547).
+        const own = Owner.slot[a] === Owner.slot[b];
+        const [na, nb] = own ? [rankInNavy(units, a), rankInNavy(units, b)] : [0, 0];
+        const angle = ((na * 2654435761 + nb) % 628) / 100;
         nx = Math.cos(angle);
         ny = Math.sin(angle);
         overlap = clearD;
@@ -300,6 +302,15 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       settle(world, b, Position.x[b]! + nx * push, Position.y[b]! + ny * push);
     }
   }
+}
+
+/** How many hulls of its own navy's in the water, `units`, were spawned before hull `eid`. */
+function rankInNavy(units: ArrayLike<number>, eid: number): number {
+  let rank = 0;
+  for (let i = 0; i < units.length && units[i] !== eid; i++) {
+    if (Owner.slot[units[i]!] === Owner.slot[eid]) rank++;
+  }
+  return rank;
 }
 
 /**
