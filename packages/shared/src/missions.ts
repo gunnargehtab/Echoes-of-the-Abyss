@@ -1832,12 +1832,14 @@ export const CONCLAVE_SPENT_GLOSSES = {
     {
       spent: CHORD_CADRE,
       gloss:
-        'This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30, or play the tone before it.',
+        'This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30.',
     },
+    // Nobody is left to break the row, and it says what it asks all the same: that nothing can
+    // play the tone reads as a failure on its own (docs/ui-ux.md §10.5).
     {
       spent: ['voice'],
       gloss:
-        'Nothing can play the tone before T+14:30: the Voice, your Cruiser, was lost in Nineteen, and no other hull can.',
+        'The tone must not play before T+14:30, and nothing can play it: the Voice, your Cruiser, was lost in Nineteen, and no other hull can.',
     },
   ],
 } as const satisfies Record<string, readonly SpentGloss[]>;

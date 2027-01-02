@@ -24,6 +24,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   MissionOutcome,
@@ -481,9 +482,9 @@ function countsOn(
 
 describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5, #2475, #2566', () => {
   it('has a sentence for every loss that makes a row’s own one wrong', () => {
-    // #2475 mended The Rim Deposits, and the other four went on saying *keep your Cruiser
-    // afloat* with no Cruiser in the water. So every mission that seats a hull the campaign can
-    // have lost is walked, over every set of its hulls.
+    // #2475 mended The Rim Deposits, and the other four went on giving orders to hulls that were
+    // not there. So every mission that seats a hull the campaign can have lost is walked, over
+    // every set of its hulls.
     assert.ok(SHORTABLE.length >= 5, 'Nineteen, and the four missions after it');
     for (const mission of SHORTABLE) {
       for (const spent of everySpend(mission)) {
@@ -564,6 +565,37 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     }
   });
 
+  it('says what its document’s table says, for each loss the table names', () => {
+    // §12 is where each sentence is written, and `missions.test.ts` holds that the literal has no
+    // other. This is the way back. A sentence the literal drops leaves the row its own, or the one
+    // for a lighter loss, and either can ask nothing of a lost hull and still mislead: *bring
+    // another within 600 m*, to a party with no escort left.
+    for (const mission of SHORTABLE) {
+      const doc = readFileSync(new URL(`../../../${mission.doc}`, import.meta.url), 'utf8');
+      const table = /^### Plain lines when .* kept a hull$([^]*?)^---$/m.exec(doc)?.[1] ?? '';
+      const rows = [...table.matchAll(/^\| `([^`]+)` \| ([^|]+) \| ([^|]+) \|$/gm)];
+      const fielded = cadreOf(mission);
+      for (const [, id, loss, gloss] of rows) {
+        const objective = mission.objectives.find((row) => row.id === id)!;
+        const named = fielded.filter((hull) => says(loss!, bareName(hull)));
+        const losses = {
+          'all six': [fielded],
+          'any of the six': fielded.map((hull) => [hull]),
+        }[loss!] ?? [named];
+        for (const lost of losses) {
+          const where = `${mission.id} ${id} [${lost.join(',')}]`;
+          assert.ok(lost.length > 0, `${where}: who is "${loss}"?`);
+          assert.equal(lineFor(objective, new Set(lost)), gloss, where);
+        }
+      }
+      const written = mission.objectives.flatMap((row) =>
+        (row.spentGlosses ?? []).map(({ gloss }) => `${row.id}: ${gloss}`)
+      );
+      const tabled = rows.map(([, id, , gloss]) => `${id}: ${gloss}`);
+      assert.deepEqual([...new Set(written)].sort(), tabled.sort(), mission.doc);
+    }
+  });
+
   it('opens the panel with the sentences the briefing read, and moves nothing else', () => {
     // The briefing reads the client's record and the panel the set the room
     // was given, so the two are compared rather than trusted.
@@ -618,25 +650,34 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
       }
     }
     // And it is so. Nobody left loses Nineteen here, and Conclave below. One Corvette can still
-    // be inside the Drone's marker as Conclave closes, coming in where only a Cruiser's gun bears.
+    // be inside the Drone's marker as Conclave closes.
     const nobody = play(CHORD_NINETEEN, null, new Set(cadreOf(CHORD_NINETEEN)));
     assert.equal(nobody.seated, 0);
     assert.equal(nobody.outcome, MissionOutcome.Lost);
-    const way: Record<number, readonly [number, number]> = {
-      700: [400, 1500],
-      790: [420, 2520],
-      865: [770, 2770],
-    };
-    const { over } = sail(
-      CHORD_CONCLAVE,
-      cadreOf(CHORD_CONCLAVE).filter((id) => id !== 'first'),
-      CHORD_CONCLAVE.lengthBandS[1],
-      (match, atS, hull) => {
-        const to = way[atS];
-        if (to) match.orderMove(CHORD_CONCLAVE.playerSlot, hull('first'), to[0], to[1]);
+    assert.equal(loneCorvette().over?.outcome, MissionOutcome.Partial);
+  });
+
+  it('says of a row nobody is left to break what it asks, and that nobody can', () => {
+    // Such a row is kept by itself. *Nothing can play the tone* was true of Conclave without the
+    // Voice, and beside CRITICAL and a countdown it read as the thing that had gone wrong.
+    for (const mission of SHORTABLE) {
+      for (const spent of everySpend(mission)) {
+        for (const objective of mission.objectives) {
+          const { predicate } = objective;
+          if (predicate.kind !== 'quiet') continue;
+          const under = playerUnits(mission).filter(({ role }) => role === predicate.role);
+          if (!under.every(({ cadre }) => cadre !== undefined && spent.has(cadre))) continue;
+          assert.match(lineFor(objective, spent), /^Nothing to keep (?:quiet|silent): /);
+        }
       }
+    }
+    const { gloss, over } = loneCorvette();
+    assert.match(
+      gloss('the-rest')!,
+      /^The tone must not play before T\+14:30, and nothing can play it: /
     );
-    assert.equal(over?.outcome, MissionOutcome.Partial);
+    const rest = CHORD_CONCLAVE.objectives.find(({ id }) => id === 'the-rest')!;
+    assert.ok(over!.epilogue.includes(rest.reading!.met!), 'and it was kept to the close');
   });
 
   it('closes Lost on one cutter that did everything it could', () => {
@@ -711,11 +752,31 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     return { at, gloss, view: view!, over: match.missionOver };
   }
 
+  /** Conclave with the First alone, sent in where only a Cruiser's gun bears: played once. */
+  const loneCorvette = (() => {
+    let run: ReturnType<typeof sail> | undefined;
+    const way: Record<number, readonly [number, number]> = {
+      700: [400, 1500],
+      790: [420, 2520],
+      865: [770, 2770],
+    };
+    return () =>
+      (run ??= sail(
+        CHORD_CONCLAVE,
+        cadreOf(CHORD_CONCLAVE).filter((id) => id !== 'first'),
+        CHORD_CONCLAVE.lengthBandS[1],
+        (match, atS, hull) => {
+          const to = way[atS];
+          if (to) match.orderMove(CHORD_CONCLAVE.playerSlot, hull('first'), to[0], to[1]);
+        }
+      ));
+  })();
+
   it('leaves the First’s tender where it began, and deaf, with no escort to move it', () => {
     // What The Three's three lines say of that party. Sent to the room and down to it every
     // second, the tender never moves, neither sound is heard, and a silence nobody can break is
     // kept: the tide closes on its middle reading.
-    const { at, view, over } = sail(
+    const { at, gloss, view, over } = sail(
       CHORD_THE_THREE,
       ['voice', 'first', 'second'],
       CHORD_THE_THREE.lengthBandS[1],
@@ -728,7 +789,9 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     assert.deepEqual([tender.x, tender.y, tender.depth], [2000, 300, 2300]);
     const row = (id: string) => view.objectives.find((objective) => objective.id === id)!;
     assert.equal(row('the-room').status, ObjectiveStatus.Pending);
+    assert.match(gloss('the-room')!, /cannot reach the sealed room/);
     assert.equal(row('the-house-hears').progress?.done, 0);
+    assert.match(gloss('the-house-hears')!, /cannot go near enough to hear/);
     assert.equal(row('the-hush').status, ObjectiveStatus.Met);
     assert.equal(over?.outcome, MissionOutcome.Partial);
   });
@@ -750,7 +813,7 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     };
     const slot = released.playerSlot;
     const gone = { alone: Number.NaN, fetched: Number.NaN };
-    sail(released, ['fifth'], 130, (match, atS, hull) => {
+    const { gloss } = sail(released, ['fifth'], 130, (match, atS, hull) => {
       const cruiser = hull('the-choirmaster');
       const offM = Math.hypot(Position.x[cruiser]! - 3000, Position.y[cruiser]! - 300);
       // The other two are at the Chord, as the orders have them, and then one is sent for.
@@ -765,12 +828,14 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     });
     assert.equal(gone.alone, 0, 'ordered, and nobody within 600 m of it');
     assert.ok(gone.fetched > 300, `fetched, it has gone ${gone.fetched.toFixed(0)} m`);
+    assert.match(gloss('the-choirmaster')!, /bring another within 600 m/);
 
-    const { at } = sail(released, ['voice', 'fourth', 'fifth'], 60, (match, _, hull) =>
+    const none = sail(released, ['voice', 'fourth', 'fifth'], 60, (match, _, hull) =>
       match.orderMove(slot, hull('the-choirmaster'), 4800, 3200)
     );
-    const { x, y } = at('the-choirmaster');
+    const { x, y } = none.at('the-choirmaster');
     assert.deepEqual([x, y], [3000, 300], 'and with none left it stays where it is');
+    assert.match(none.gloss('the-choirmaster')!, /cannot move without an escort/);
   });
 
   it('says it on a row that comes later too', () => {
