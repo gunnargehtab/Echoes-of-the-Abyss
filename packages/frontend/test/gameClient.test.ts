@@ -1053,10 +1053,13 @@ describe('the match client: a signal lost for a while', () => {
   };
   afterEach(letGo);
 
+  /** What a client last heard of its room: the phase, and whether its player had readied. */
+  type Heard = Parameters<CutLine['tell']>;
+
   /**
    * A client whose line goes down `ageS` after it took its seat, which with
-   * `late` was given to a player who had already left. `phase` is the last it
-   * heard of the room, and nothing yet when it is left out.
+   * `late` was given to a player who had already left. With no `heard` the room
+   * has told it nothing yet.
    */
   async function lost(
     down: Down,
@@ -1064,8 +1067,8 @@ describe('the match client: a signal lost for a while', () => {
       ageS = 60,
       noticedS = LATEST_S,
       late = false,
-      phase,
-    }: { ageS?: number; noticedS?: number; late?: boolean; phase?: MatchPhase } = {}
+      heard,
+    }: { ageS?: number; noticedS?: number; late?: boolean; heard?: Heard } = {}
   ): Promise<{ client: GameClient; line: CutLine; log: HandlerLog }> {
     letGo();
     // Not from zero, which the SDK reads as a room never joined.
@@ -1081,7 +1084,7 @@ describe('the match client: a signal lost for a while', () => {
     await joining;
     line.pass(ageS);
     line.left = false; // a leave sent just before the line went reached nobody
-    if (phase !== undefined) line.room.state.phase = phase;
+    if (heard !== undefined) line.tell(...heard);
     line.cut(down, noticedS);
     return { client, line, log };
   }
@@ -1105,6 +1108,18 @@ describe('the match client: a signal lost for a while', () => {
     }
   });
 
+  it('finds the seat of a match that may have begun as the signal went', async () => {
+    // The last to ready starts the match, or the rematch, with everybody the
+    // room has not yet noticed gone. So a player who had readied may be in it.
+    for (const phase of [MatchPhase.Lobby, MatchPhase.Ended]) {
+      const { line, log } = await lost('refuses', { heard: [phase, true] });
+      line.pass(75);
+      line.restore();
+      line.pass(WAIT_S);
+      assert.equal(log.statuses().at(-1), 'connected', MatchPhase[phase]);
+    }
+  });
+
   it('is given the whole grace each time it is lost', async () => {
     const { line, log } = await lost('refuses');
     for (const loss of ['first', 'second', 'third']) {
@@ -1117,7 +1132,7 @@ describe('the match client: a signal lost for a while', () => {
   });
 
   it('is given up once no room can hold its seat, and not before', async () => {
-    const { line, log } = await lost('refuses', { phase: MatchPhase.Playing });
+    const { line, log } = await lost('refuses', { heard: [MatchPhase.Playing] });
     line.pass(GRACE_S + LATEST_S);
     assert.equal(log.statuses().at(-1), 'reconnecting', 'the room may hold it until now');
     line.pass(WAIT_S);
@@ -1129,22 +1144,22 @@ describe('the match client: a signal lost for a while', () => {
     assert.equal(line.tries.length, made, 'and none is made after it');
   });
 
-  it('is tried for no longer than the SDK does alone where the room holds no seat', async () => {
+  it('is tried for no longer than the SDK does alone where there is no seat to find', async () => {
     const { maxRetries } = new StubRoom().reconnection;
+    // Each time after a loss that had the SDK's limits lifted, and was mended.
     for (const phase of [MatchPhase.Lobby, MatchPhase.Ended]) {
-      const young = await lost('refuses', { phase, ageS: 0 });
-      assert.equal(young.log.statuses().at(-1), 'closed', `${MatchPhase[phase]}, just joined`);
-
-      // After a match that lost its signal too, and had the SDK's limits lifted for it.
-      const { line, log } = await lost('refuses', { phase: MatchPhase.Playing });
-      line.restore();
-      line.pass(1);
-      assert.equal(log.statuses().at(-1), 'connected', 'the premise: the match was found again');
-      line.room.state.phase = phase;
-      line.cut('refuses', LATEST_S);
-      line.pass(GRACE_S);
-      assert.equal(log.statuses().at(-1), 'closed', MatchPhase[phase]);
-      assert.equal(line.tries.length, maxRetries, MatchPhase[phase]);
+      for (const ageS of [0, 60]) {
+        const { line, log } = await lost('refuses', { ageS });
+        line.restore();
+        line.pass(1);
+        assert.equal(log.statuses().at(-1), 'connected', 'the premise: it was found again');
+        line.tell(phase);
+        line.cut('refuses', LATEST_S);
+        line.pass(GRACE_S);
+        const how = `${MatchPhase[phase]}, ${ageS} s old, not readied`;
+        assert.equal(log.statuses().at(-1), 'closed', how);
+        assert.equal(line.tries.length, ageS === 0 ? 0 : maxRetries, how);
+      }
     }
   });
 

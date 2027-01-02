@@ -17,9 +17,9 @@ import { mock } from 'node:test';
 import { CloseCode, Protocol, Room } from '@colyseus/sdk';
 import { WebSocketTransport } from '@colyseus/sdk/transport/WebSocketTransport';
 import { schema, t } from '@colyseus/schema';
-import { LIFECYCLE } from '@echoes/shared';
+import { LIFECYCLE, type MatchPhase } from '@echoes/shared';
 
-/** The state before its first patch: no roster, and a phase nobody has told yet. */
+/** The state before its first patch: no roster, and a phase the room has not told yet. */
 const BareState = schema({ phase: t.number() }, 'BareState');
 
 /** What a line that is down does with a try: refuse it at once, or leave it unanswered. */
@@ -59,6 +59,12 @@ export class CutLine {
     this.room.sessionId = 'seat-1';
     this.room.connect('ws://test/process/room-1?sessionId=seat-1', {});
     this.seat();
+  }
+
+  /** What the room last told the client: its phase, and whether this player has readied. */
+  tell(phase: MatchPhase, ready = false): void {
+    const players = new Map([[this.room.sessionId, { ready }]]);
+    Object.assign(this.room.state, { phase, players });
   }
 
   /** Let `seconds` go by, in steps of the SDK's shortest wait between two tries. */

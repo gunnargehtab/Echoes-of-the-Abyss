@@ -702,8 +702,10 @@ export class GameClient {
    * grace from when it notices the drop itself. A room that can be reached
    * refuses the first try after that, and the SDK takes a refusal for the end.
    *
-   * The ready room and a result hold no seat (`MatchRoom.onDrop`), so there the
-   * SDK's own limits stand: a longer wait would be for nothing.
+   * In the ready room and at a result the room holds no seat (`MatchRoom.onDrop`),
+   * and the SDK's own limits stand, since a longer wait would be for nothing. Not
+   * for a player who had readied, though: the last to ready may have begun the
+   * match as the signal went, and the room holds a seat in that.
    */
   private keepTrying(room: MatchRoom): void {
     const { reconnection } = room;
@@ -713,9 +715,10 @@ export class GameClient {
     // Each try that fails is a drop too, and straight after these handlers the
     // SDK (0.18.4) asks how old the room is and whether it has a try left.
     room.onDrop(() => {
-      // Undefined until the room's first patch, when it may well be a match.
-      const { phase } = room.state;
-      if (phase === MatchPhase.Lobby || phase === MatchPhase.Ended) {
+      // Both undefined until the room's first patch, when it may well be a match.
+      const { phase, players } = room.state;
+      const between = phase === MatchPhase.Lobby || phase === MatchPhase.Ended;
+      if (between && players?.get(room.sessionId)?.ready !== true) {
         Object.assign(reconnection, { maxRetries, minUptime });
         return;
       }

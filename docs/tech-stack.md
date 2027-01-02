@@ -580,8 +580,13 @@ sooner: after fifteen tries, which is 56 s where each fails at once, and at the 
 room joined less than five seconds before. So `GameClient` ends the tries by the clock, at the
 grace and `LIFECYCLE.STALL_DROP_S` more. The room counts its 90 s from when it notices the drop
 itself, which can be nine seconds after a browser that has gone offline does. The first try to
-reach a room that has let the seat go is refused, and that ends them sooner. The ready room and
-a result hold no seat, so the SDK's own limits stand there.
+reach a room that has let the seat go is refused, and that ends them sooner.
+
+In the ready room and at a result the room holds no seat, so the SDK's own limits stand there. A
+player who had readied is tried for like one in a match: the last to ready may have begun the
+match, or the rematch, in the seconds before the room noticed the drop, and the room holds a seat
+in that. One case is left. A Ready that reached the room, and whose answer never reached the
+client, still gets the SDK's limits.
 
 A page reloaded while the signal is gone keeps its token too. Only an answer can say the seat is
 lost, and until one does Retry asks for it again.
