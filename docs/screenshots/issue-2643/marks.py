@@ -1,14 +1,26 @@
-"""How far a mark stands out of what is under it: python3 marks.py <with.png> <without.png> ...
+"""How far a mark stands out of what is under it: python3 marks.py <the marks take's folder>
 
-Each pair is one frame with the marks over it and the same frame without them. A mark's stroke is
-read by its own ink, the amber of an own hull's ring and the red of the rim, and measured against
-what it covers, in levels of 255 of luma and in CIELAB dE (76). Prints the median and the tenth
-least of each.
+Each moment is one frame with the marks over it and the same frame without them, and 0 is the
+storm asleep. The ships and the camera stand still, so a mark lies on the same pixels in every
+one. Its pixels are those that wear its ink, an own ring's amber or the rim's red, in at least
+half of the frames, and every frame is read on all of them: a strike that washed the ink out
+would be missed if each frame were asked where its own marks are.
+
+Prints CIELAB dE (76) between the mark and what it covers, the median and the least of the best
+nineteen in twenty, and the same where what it covers is over half white.
 """
+import pathlib
 import sys
 
 import numpy as np
 from PIL import Image
+
+# The films' crop of the frame, which the HUD's own panels stand outside.
+X, Y, W, H = 60, 66, 1080, 490
+
+
+def read(path):
+    return np.asarray(Image.open(path).convert('RGB').crop((X, Y, X + W, Y + H))).astype(float)
 
 
 def lab(rgb):
@@ -24,18 +36,16 @@ INKS = {
     'own ring': lambda r, g, b: (r > 190) & (g > 120) & (g < 200) & (b < 110),
     'red rim': lambda r, g, b: (r > 190) & (g < 90) & (b < 90),
 }
-for marked, bare in zip(sys.argv[1::2], sys.argv[2::2]):
-    a, b = (np.asarray(Image.open(p).convert('RGB')).astype(float) for p in (marked, bare))
-    drawn = np.abs(a - b).max(-1) > 24
-    dE = np.sqrt(((lab(a) - lab(b)) ** 2).sum(-1))
-    luma = np.abs((a - b) @ np.array([0.299, 0.587, 0.114]))
-    under = b @ np.array([0.299, 0.587, 0.114])
+folder = pathlib.Path(sys.argv[1])
+for camera in ('home', 'low'):
+    paths = sorted(p for p in folder.glob(f'marks-{camera}-*.png') if not p.stem.endswith('-bare'))
+    pairs = [(p.stem.split('-')[-1], read(p), read(p.with_name(f'{p.stem}-bare.png'))) for p in paths]
     for name, ink in INKS.items():
-        on = drawn & ink(*np.moveaxis(a, -1, 0))
-        if on.sum() < 40:
-            continue
-        tenth = [np.percentile(v[on], 10) for v in (dE, luma)]
-        print(
-            f'{marked.split("/")[-1]:32} {name:9} {on.sum():5} px  dE {np.median(dE[on]):5.1f}, a tenth under {tenth[0]:5.1f}'
-            f'  luma {np.median(luma[on]):4.0f}, {tenth[1]:3.0f}  brightest under it {under[on].max():3.0f}'
-        )
+        worn = sum((ink(*np.moveaxis(a, -1, 0)) & (np.abs(a - b).max(-1) > 24)).astype(int) for _, a, b in pairs)
+        on = worn * 2 >= len(pairs)
+        for ms, a, b in pairs:
+            stands = np.sqrt(((lab(a) - lab(b)) ** 2).sum(-1))[on]
+            white = (b @ np.array([0.299, 0.587, 0.114]))[on] > 128
+            over = f', and {np.median(stands[white]):.0f} over half white ({white.sum()} px)' if white.sum() > 20 else ''
+            when = 'asleep' if int(ms) == 0 else f'{int(ms) / 1000:g} s'
+            print(f'{camera:4} {name} {when:>8}: dE {np.median(stands):3.0f}, {np.percentile(stands, 5):3.0f}{over}')

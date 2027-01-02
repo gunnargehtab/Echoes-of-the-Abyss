@@ -3,6 +3,7 @@
 `target/` is frames of the films the owner picked from, cropped as they were filmed, and goes on
 top of the build at the same camera and the same second of the storm.
 """
+import json
 import pathlib
 import subprocess
 import sys
@@ -90,3 +91,8 @@ if have('clip'):
         check=True,
     )
     print('clip.mp4', (HERE / 'clip.mp4').stat().st_size // 1024, 'KB')
+# What the probe read at each frame, a take to a line.
+read = {p.parent.name: json.loads(p.read_text()) for p in sorted(IN.glob('*/readings.json'))}
+lines = [f'{json.dumps(name)}: [\n  ' + ',\n  '.join(map(json.dumps, rows)) + '\n ]' for name, rows in read.items() if rows]
+(HERE / 'readings.json').write_text('{\n ' + ',\n '.join(lines) + '\n}\n')
+print('readings.json', {name: len(rows) for name, rows in read.items()})

@@ -11,7 +11,8 @@
 //   __hold(at)               its clock and its frames stop, now or at `at` ms of its own
 //   __frame(ms, { 1: t })    one frame, so much later, with storm 1 at `t` seconds of its own and
 //                            the others asleep; without the second, as the last one left them
-//   __deaf = true            no update is drawn from now on, so two builds draw the same one
+//   __last = tick            no update after that tick of the room is drawn, and `__deaf` says one
+//                            has been turned away, so two builds stand on the same one
 //   __release()              its own clock again, and each storm by the room's
 //   __run({ 1: t })          storm 1 from `t` seconds on by the page's own clock, which runs
 
@@ -96,6 +97,8 @@ export const stage = (page, ships = SHIPS) =>
         const [x, y, depth, heading] = spot;
         const stood = { ...unit, x, y, depth, heading, hp: unit.maxHp };
         delete stood.depthOrder;
+        // The room's harvester digs on, and here its silt would pile up in one place.
+        if (stood.cargo !== undefined) stood.cargo = 0;
         return stood;
       });
     };
@@ -104,13 +107,18 @@ export const stage = (page, ships = SHIPS) =>
     for (const drawer of [EchoRenderer, PerspectiveView]) {
       const apply = drawer.prototype.applySnapshot;
       drawer.prototype.applySnapshot = function (snapshot, ...rest) {
-        if (window.__deaf === true) return undefined;
+        if (snapshot.tick > (window.__last ?? Infinity)) {
+          window.__deaf = true;
+          return undefined;
+        }
         if (!copies.has(snapshot)) {
           heard = snapshot.hazards;
           copies.set(snapshot, {
             ...snapshot,
             units: placed(snapshot.units),
             contacts: [],
+            // The room's own storm goes on hitting the room's own ships: no spray of it here.
+            selfEvents: [],
             hazards: staged(snapshot.hazards),
           });
         }

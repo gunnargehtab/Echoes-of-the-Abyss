@@ -1,0 +1,50 @@
+{
+ "deuteranopia": [
+  {"name": "home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "live": [
+  {"name": "live-1, the room's clock at 16.73 s and the page's at 16.56", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 21.96}, {"id": 2, "clockS": 27.11}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "live-2, the room's clock at 26.93 s and the page's at 26.76", "storms": {"drawn": 1, "bolts": 9, "awake": [{"id": 1, "clockS": 32.16}, {"id": 2, "clockS": 37.31}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "live-3, the room's clock at 36.93 s and the page's at 36.76", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 42.34}, {"id": 2, "clockS": 47.49}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "marks": [
+  {"name": "marks, home, asleep", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 115, "triangles": 476947, "programs": 44, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "marks, home, 8 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 8}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, home, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, home, 27 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 1, "clockS": 27}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, asleep", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 115, "triangles": 476935, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 8 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 8}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "marks, low, 27 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 1, "clockS": 27}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "protanopia": [
+  {"name": "home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "reduced": [
+  {"name": "home, 4 s", "storms": {"drawn": 1, "bolts": 0, "awake": [{"id": 1, "clockS": 4}]}, "drawCalls": 116, "triangles": 476949, "programs": 47, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 20 s", "storms": {"drawn": 1, "bolts": 0, "awake": [{"id": 1, "clockS": 20}]}, "drawCalls": 116, "triangles": 476949, "programs": 47, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 27.3 s", "storms": {"drawn": 1, "bolts": 0, "awake": [{"id": 1, "clockS": 27.3}]}, "drawCalls": 116, "triangles": 476949, "programs": 47, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 46 s", "storms": {"drawn": 1, "bolts": 0, "awake": [{"id": 1, "clockS": 46}]}, "drawCalls": 116, "triangles": 476949, "programs": 47, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "takes": [
+  {"name": "home, 6 s", "storms": {"drawn": 1, "bolts": 9, "awake": [{"id": 1, "clockS": 6}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 8 s", "storms": {"drawn": 1, "bolts": 10, "awake": [{"id": 1, "clockS": 8}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 27 s", "storms": {"drawn": 1, "bolts": 7, "awake": [{"id": 1, "clockS": 27}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 44 s", "storms": {"drawn": 1, "bolts": 9, "awake": [{"id": 1, "clockS": 44}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 46 s", "storms": {"drawn": 1, "bolts": 5, "awake": [{"id": 1, "clockS": 46}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 48 s", "storms": {"drawn": 1, "bolts": 2, "awake": [{"id": 1, "clockS": 48}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "home, 51 s", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 115, "triangles": 476947, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "low, 12.533 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 12.53}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "low, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498745, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "far, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 117, "triangles": 493969, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "close, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "close, 20 s", "storms": {"drawn": 1, "bolts": 8, "awake": [{"id": 1, "clockS": 20}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "two, 14 s", "storms": {"drawn": 2, "bolts": 24, "awake": [{"id": 1, "clockS": 14}, {"id": 3, "clockS": 14}]}, "drawCalls": 116, "triangles": 459978, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "tritanopia": [
+  {"name": "home, 14 s", "storms": {"drawn": 1, "bolts": 11, "awake": [{"id": 1, "clockS": 14}]}, "drawCalls": 118, "triangles": 498757, "programs": 49, "targetBytes": 65816320, "plumeMotes": 0}
+ ]
+}
