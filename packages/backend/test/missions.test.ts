@@ -3013,6 +3013,7 @@ describe('the words a player reads', () => {
         lastCall?.fetch.gloss,
         lastCall?.settled.gloss,
         overCall?.gloss,
+        overCall?.unlessMet?.gloss,
         metCall?.gloss,
       ]) {
         if (gloss === undefined) continue;

@@ -568,8 +568,8 @@ Row radius 400 m; hold sixty seconds; ceiling 26 SIG. The circuit — rows 1 thr
 to the first — is **6,579 m** of holdfast line against a force of nine hulls, four of which
 move at 40 m/s.
 
-The nine are seated on the Holdfast, north of its row: the four tenders and the two scouts 80 to 160 m
-apart, and the element 450 m east of them. Each can leave by itself, whichever way the walk goes
+The nine are seated on the Holdfast, north of its row: the four tenders and the two scouts each 80 to 125 m
+from the nearest of the others, and the element 450 m east of them. Each can leave by itself, whichever way the walk goes
 (#2665). The westernmost tender lies 50 m further out than it did, because one of the others had
 three round it and could not go east, where the walk opens.
 

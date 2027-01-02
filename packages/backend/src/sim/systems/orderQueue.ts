@@ -21,6 +21,7 @@ import { hasComponent } from 'bitecs';
 import { defineQuery } from '../query.ts';
 import {
   DepthOrder,
+  Flightdeck,
   Harvester,
   HarvestMode,
   Health,
@@ -82,6 +83,7 @@ function busy(world: SimWorld, eid: number): boolean {
     // alone, which sorted the ping's lies from the truth (#2666).
     const held = hasComponent(world, Posture, eid) && Posture.hold[eid] === 1;
     if (held && Weapon.onNobody[eid] !== OnNobody.No) return true;
+    if (waitsOnPhantom(world, eid)) return true;
     const target = Weapon.orderedTargetEid[eid]!;
     // A target aboard a transport is out of reach, so the plan moves on
     // (#1318). Combat lets a gun's order go and the deck a carrier's
@@ -103,12 +105,20 @@ function busy(world: SimWorld, eid: number): boolean {
 }
 
 /**
+ * Under an order on a phantom that takes it nowhere. A carrier has no gun to bring to bear: its deck
+ * opens from where it lies (`flight.ts`), and ordered onto a hull in the water it stays, with its plan
+ * waiting behind the order. So it does on a lie, or the click sorts the two (#2666).
+ */
+export const waitsOnPhantom = (world: SimWorld, eid: number): boolean =>
+  hasComponent(world, Flightdeck, eid) && Weapon.onNobody[eid] === OnNobody.Phantom;
+
+/**
  * An attack order with nobody to shoot behind it, as it begins: a phantom, or a
  * sound its mission calls the player's own side's (docs/systems-combat.md §4).
  * It becomes what it looks like from the outside, a move to where the contact
  * was reported (#1264, #2641). A hull on hold stays on its post, and keeps the
  * order, as it does under one on a real one (docs/ui-ux.md §7); `takeUpNobody`
- * is how it goes once the hold is off.
+ * is how it goes once the hold is off. A carrier stays too (`waitsOnPhantom`).
  *
  * The player's own side is a place on the ground, with a voice. So the hull
  * stays there: the course of an attack-move it was on is not taken up again
@@ -126,6 +136,7 @@ export function goToNobody(
   orderTarget(eid, 0, x, y, false);
   if (!hasComponent(world, MoveOrder, eid)) return;
   Weapon.onNobody[eid] = ownSide ? OnNobody.OwnSide : OnNobody.Phantom;
+  if (waitsOnPhantom(world, eid)) return;
   if (hasComponent(world, Posture, eid)) {
     if (Posture.hold[eid] === 1) return;
     if (ownSide) Posture.engage[eid] = 0;

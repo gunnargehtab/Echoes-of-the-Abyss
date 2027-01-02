@@ -337,10 +337,7 @@ describe('the Fifth, open', () => {
       `§8: ${JSON.stringify(run.lines)}`
     );
     const interval = run.view?.objectives.find((o) => o.id === 'the-interval');
-    assert.equal(
-      interval?.text,
-      'The Fifth is open, and no voice raised now would be heard in time.'
-    );
+    assert.equal(interval?.text, 'The Fifth is open, and no voice raised now is in time.');
     assert.equal(interval?.status, ObjectiveStatus.Failed, '§9: lost at 15:30, and not at 18:00');
   });
 });
@@ -658,7 +655,7 @@ describe('the rows, by what has been placed (§12, #2657)', () => {
       assert.equal(rising.text, 'Two voices, and no interval yet.');
       assert.match(
         rising.gloss!,
-        /8 hull a second.*within 125 m: bring all 6 to the North Gallery/
+        /8 hull a second within 125 m: bring every hull that is out of the North Gallery into it/
       );
       assert.equal(rising.markerId, 'north-gallery');
       assert.equal(works.row('the-third-voice').markerId, 'narrows');
@@ -733,6 +730,82 @@ describe('the rows, by what has been placed (§12, #2657)', () => {
     assert.ok(works.view.objectives.some(({ id }) => id === 'last-call'));
     works.run(31);
     assert.equal(works.over(), MissionOutcome.Complete);
+  });
+
+  it('waits for a third that has been placed, whoever is home, and for none that has not', () => {
+    // Its hull had to stay out until it stood and then cross the line before the close: placed
+    // after 14:30, with nobody lost, that cost the result.
+    for (const at of [T(12, 20), T(14, 50), T(15, 28)]) {
+      const works = new Works();
+      const [one, two, three] = works.corvettes();
+      works.seat(one!, { x: 2000, y: 1100 });
+      works.seat(two!, { x: 3000, y: 1100 });
+      works.seat(three!, { x: 2500, y: 1900 });
+      works.run(0.3);
+      works.site(WEST);
+      works.site(EAST);
+      works.send([one!, two!], HOME);
+      works.until(at);
+      assert.match(works.row('the-third-voice').gloss!, /until you have placed it\.$/);
+      works.site({ x: 2500, y: 2100 });
+      assert.match(works.row('the-third-voice').gloss!, /read only once it stands\.$/);
+      works.send([three!], HOME);
+      works.run(145);
+      assert.equal(works.over(), undefined, 'read over a Spire half built');
+      assert.ok(!works.view.objectives.some(({ id }) => id === 'last-call'), 'nor is it called');
+      works.until(Math.min(T(18, 1), works.match.world.tick + T(0, 40)));
+      assert.equal(works.over(), MissionOutcome.Complete);
+      const third = works.match.missionOver!.objectives.find(({ id }) => id === 'the-third-voice')!;
+      assert.equal(third.status, ObjectiveStatus.Met);
+    }
+  });
+
+  it('loses nobody it calls in once the line is up, on either side of it', () => {
+    // §8 — half of them lie to its north, and *any hull south of it* left those there.
+    for (const [north, lateS] of [
+      [100, 5],
+      [100, 15],
+      [-100, 15],
+      [60, 20],
+    ] as const) {
+      const works = new Works();
+      const [one, two] = works.corvettes();
+      works.seat(one!, { x: 2030, y: 1200 - north });
+      works.seat(two!, { x: 2970, y: 1200 - north });
+      works.run(0.3);
+      works.site(WEST);
+      works.site(EAST);
+      works.until(works.match.world.tick + T(0, 151 + lateS));
+      const held = works.row('the-interval');
+      assert.equal(held.text, 'The interval is held. The Fifth carries at two.');
+      assert.match(held.gloss!, /bring every hull still out into the North Gallery now/);
+      const gallery = CHORD_STANDING_WAVE.regions.find(({ id }) => id === held.markerId)!;
+      const out = works.own.units.filter(({ y }) => y > gallery.y + gallery.heightM);
+      assert.equal(out.length, 2);
+      works.send(
+        out.map(({ id }) => id),
+        HOME
+      );
+      works.run(75);
+      assert.equal(works.over(), MissionOutcome.Complete, `${north} m north, ${lateS} s late`);
+    }
+  });
+
+  it('reads a day with a hull lost and no line as open, in its last minute too', () => {
+    const works = new Works();
+    const [one] = works.corvettes();
+    works.until(T(8));
+    Health.hp[one!] = 0;
+    works.until(T(15, 29));
+    assert.ok(!works.view.objectives.some(({ id }) => id === 'last-call'), 'there is time yet');
+    works.until(T(15, 32));
+    const clock = works.row('last-call');
+    assert.equal(clock.text, 'The Fifth is open, and nobody else is coming north.');
+    assert.match(clock.gloss!, /^No line can stand now/);
+    assert.match(works.row('the-interval').text, /^The Fifth is open/);
+    for (const row of works.view.objectives) assert.doesNotMatch(row.text, /interval is held/);
+    works.run(61);
+    assert.equal(works.over(), MissionOutcome.Lost);
   });
 
   it('tells a hull lost in its own line by that name, and reads the day a minute later', () => {

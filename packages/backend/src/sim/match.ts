@@ -141,6 +141,7 @@ import {
   planEnd,
   queueView,
   takeUpNobody,
+  waitsOnPhantom,
 } from './systems/orderQueue.ts';
 import {
   canBoard,
@@ -1571,8 +1572,8 @@ export class Match {
       if (held) takeUpNobody(this.world, eid);
       return;
     }
-    // It has been there by now, and that order is done.
-    const there = !held && MoveOrder.active[eid] === 0;
+    // It has been there by now, and that order is done. A carrier never went.
+    const there = !held && MoveOrder.active[eid] === 0 && !waitsOnPhantom(this.world, eid);
     if (there && hasComponent(this.world, Weapon, eid)) Weapon.onNobody[eid] = OnNobody.No;
     clearQueue(this.world, eid);
     this.missionRuntime?.dropHeldRoute(eid);

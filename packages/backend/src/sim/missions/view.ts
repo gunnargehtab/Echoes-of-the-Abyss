@@ -715,6 +715,10 @@ function textFor(
 
 type StateReading = NonNullable<MissionObjective['states']>[number];
 
+/** Whether these are the words of the minute before a day nothing can change is read (`overCall`). */
+export const isOverCall = ({ overCall }: MissionDefinition, words: RowReading): boolean =>
+  overCall !== undefined && (words === overCall || words === overCall.unlessMet);
+
 /**
  * The `states` of a row that may speak now: none before its tick or the beat it waits for, none about
  * a hull that is gone,
@@ -731,7 +735,7 @@ function statesOf(
   // A rule is never settled before the close: it is kept now, and can be broken yet (#2616). Nor is
   // a count that is taken at it (`standing`, #2618).
   const kept = isStanding(objective.predicate) || objective.standing === true;
-  const over = state.calling !== undefined && state.calling.words === definition.overCall;
+  const over = state.calling !== undefined && isOverCall(definition, state.calling.words);
   const settled = (status !== ObjectiveStatus.Pending && !kept) || over || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
   return (objective.states ?? []).filter(

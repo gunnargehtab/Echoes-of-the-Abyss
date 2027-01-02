@@ -12,8 +12,9 @@
  *   are the same 1,500 m by decision (#372), so against a Bastion at (2500,
  *   400) and a defile a kilometre wide the buildable band is the northern
  *   thirteen hundred metres of the Fifth, a wall-to-wall line is 900–1,000 m,
- *   and reaching south of the narrows costs a third structure (§11). Nothing
- *   below scripts any of that.
+ *   and reaching south of the narrows costs a third structure (§11). What is
+ *   scripted since #2657 is which fifth of that band the order is for: a strip
+ *   along either wall, and the Narrows after (`works.sites`).
  * - **The economy is a clock the player reads, not a system they operate.**
  *   1,530 nodules and a tithe of one a second against a node at 750: two nodes
  *   are paid for at 00:00 and a third costs twelve and a half minutes (§4).
@@ -551,14 +552,14 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
           },
           text: 'The interval is sour.',
           gloss:
-            'One of the paired Sounding Spires is badly damaged, and the line is failing: bring all 6 hulls to the North Gallery before it falls.',
+            'One of the paired Sounding Spires is badly damaged, and the line is failing: bring every hull that is out of the North Gallery into it before it falls.',
           markerId: 'north-gallery',
         },
         {
           when: CORRIDOR_STANDS,
           text: 'The interval is held. The Fifth carries at two.',
           gloss:
-            'The line is up: bring any hull south of it to the North Gallery without stopping on the way, as it takes 8 hull a second within 125 m.',
+            'The line is up, and takes 8 hull a second within 125 m: bring every hull still out into the North Gallery now, without stopping.',
           markerId: 'north-gallery',
         },
         // It stood and does not. §4 pairs a node once, so what the rows below ask would hold nothing.
@@ -571,12 +572,13 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
           markerId: null,
         },
         // Before the line and not after: a hull left beside its Spire is in it as it comes up, and
-        // a Corvette lasts 52 s there (§8).
+        // a Corvette lasts 52 s there (§8). On either side of it: half of them lie to its north, and
+        // *any hull south of it* left those in it.
         {
           when: placed(2),
           text: 'Two voices, and no interval yet.',
           gloss:
-            'Both Spires are rising, and the line between them will take 8 hull a second from any hull within 125 m: bring all 6 to the North Gallery now.',
+            'Both Spires are rising, and the line between them will take 8 hull a second within 125 m: bring every hull that is out of the North Gallery into it now.',
           markerId: 'north-gallery',
         },
         otherWall('West Wall', 'the-west-wall', 'East Wall', 'east-wall'),
@@ -584,7 +586,7 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       ],
       // From 15:30, by the beat below. Not its `states`' to say: the row is lost, and not late.
       failed: {
-        text: 'The Fifth is open, and no voice raised now would be heard in time.',
+        text: 'The Fifth is open, and no voice raised now is in time.',
         gloss:
           'A Sounding Spire takes 150 s to rise, so one placed now would stand after the close at T+18:00.',
       },
@@ -624,18 +626,19 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       id: 'the-third-voice',
       text: 'A third voice is twelve and a half minutes of stipend.',
       gloss:
-        'Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until it stands.',
+        'Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until you have placed it.',
       initial: ObjectiveStatus.Pending,
       predicate: { kind: 'build', structure: StructureKind.SoundingSpire, count: 3 },
       // What to do next, and so nothing once it stands. All six at home end the mission, which the
-      // row above asks for: until #2657 nobody who obeyed it could have this one.
+      // row above asks for: until #2657 nobody who obeyed it could have this one. Once it is placed
+      // the day waits for it (`finishes`).
       statesWhileOpen: true,
       states: [
         {
           when: placed(3),
           text: 'A third voice, rising. It has not spoken yet.',
           gloss:
-            'The 3rd Spire is rising, and takes 150 s: keep one hull out of the North Gallery until it stands, then bring it home.',
+            'The 3rd Spire is rising, and takes 150 s. Every hull can be in the North Gallery meanwhile: the Fifth is read only once it stands.',
         },
         {
           when: AT_ANY_RATE,
@@ -648,7 +651,7 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
           when: placed(2),
           text: 'A third voice is twelve and a half minutes of stipend.',
           gloss:
-            'For a 3rd Sounding Spire, in the Narrows, wait for 750 nodules, at T+12:00, with one hull back out of the North Gallery until it stands.',
+            'For a 3rd Sounding Spire, in the Narrows, wait for 750 nodules, at T+12:00, with one hull back out of the North Gallery until you have placed it.',
           markerId: 'narrows',
         },
       ],
@@ -659,6 +662,16 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       },
     },
   ],
+
+  /**
+   * §8 — and not while a third Spire is going up, whoever is home. A hull had to be kept out until it
+   * stood and then brought in, past the line, before the close: placed after 14:30, with nobody lost,
+   * it cost the result.
+   */
+  finishes: {
+    begun: placed(3),
+    done: { kind: 'build', structure: StructureKind.SoundingSpire, count: 3 },
+  },
 
   /**
    * §8 — the count is read thirty seconds after both rows are met. A party already home when its
@@ -681,6 +694,14 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
     gloss:
       'Every hull that is left is in the North Gallery: the Fifth is read when this clock ends, unless one goes out again.',
     notWhile: { role: 'works', outside: 'north-gallery' },
+    // A day that never had its line says so, and not that it is held.
+    unlessMet: {
+      id: 'the-interval',
+      line: 'That is everybody who is coming north. In one minute I read the Fifth, and the count with it.',
+      text: 'The Fifth is open, and nobody else is coming north.',
+      gloss:
+        'No line can stand now, and every hull left is in the North Gallery: the Fifth is read when this clock ends.',
+    },
   },
 
   /**

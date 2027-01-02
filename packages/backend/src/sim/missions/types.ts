@@ -1942,6 +1942,12 @@ export interface MissionDefinition extends MissionHeader {
    */
   metCall?: RowReading & { graceTicks: number };
   /**
+   * Work the player has begun that a day read early waits for, by `metCall` or by `overCall`: not
+   * while the first holds and the second does not yet (docs/mission-standing-wave.md §8). A third
+   * Spire is an offer, and bringing everybody home closed the day on it half built.
+   */
+  finishes?: { begun: MissionPredicate; done: MissionPredicate };
+  /**
    * The minute before a mission that runs its length is read early, because nothing the player
    * does can change its result (docs/mission-deep-furrow.md §8, #2600): each row it counts is met
    * for good or has lost the hulls it needs (`requiresAlive`, or a `survive` short of its own
@@ -1966,6 +1972,12 @@ export interface MissionDefinition extends MissionHeader {
      * again goes on with it. Only beside `notWhile`, which says what *in* is.
      */
     enough?: string;
+    /**
+     * Said in place of the rest while this row is not met, where the minute is given over two
+     * kinds of day (docs/mission-standing-wave.md §8): *the interval is held, and not everybody is
+     * north of it* was the last thing read over a Fifth that had never been closed.
+     */
+    unlessMet?: MissionLastCallWords & { id: string };
   };
 }
 

@@ -2,9 +2,9 @@
  * Every hull a mission gives its player can leave its seat by itself (docs/invariants.md, #2665).
  *
  * A hull at rest does not give way to one that moves (docs/systems-combat.md; #2621), so a seat with
- * neighbours on every side is a cage. Four hulls were in one. The Cruiser of *Standing Wave* lay
- * against its Bastion, and *Intake* had two Submersibles in the middle of a year 100 m apart. Sent
- * alone each pressed on its neighbours for some seconds and stayed for good, and nothing said why.
+ * neighbours on every side is a cage. Seven hulls of four missions were in one, some of them only
+ * toward one side: three of *Standing Wave*'s beside its Bastion, two Submersibles in the middle of
+ * *Intake*'s year, and in *In Writing* and *Convocation*. Sent alone each pressed on its neighbours for some seconds and stayed for good, and nothing said why.
  *
  * So each is sent alone, with the rest at rest in theirs, every way the water is open for 500 m. A
  * hull with fewer than two neighbours nearer than its own beam has a way round, and is not asked.

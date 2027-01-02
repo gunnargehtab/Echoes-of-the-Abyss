@@ -60,6 +60,23 @@ No price, hour, range or hurt moved. The six are seated wider.
 Ten pieces were undone one at a time. Each turned its own test red. The panel holds every reading it can show, 357 px
 of 361 at the most.
 
+## After the first review
+
+A reviewer obeyed each line by its words, late and from every side of the line:
+
+| The line said | What came of it | Now |
+| --- | --- | --- |
+| *Keep one hull out until the 3rd stands, then bring it home* | Placed after 14:30 it was too late for its own hull: 28 days of 28 from 14:50 were `PARTIAL`, nobody lost | [The day waits for a third once it is placed](the-day-waits.jpg), and its hull comes home meanwhile. Forty of forty, placed from 12:10 to 15:29 |
+| *Bring any hull south of it* to the Gallery | Half of the hulls the line comes up on lie to its north. Left there, a quarter of those beside a Spire were lost | *Every hull still out*. None lost |
+| *The interval is held*, in the last minute of a day with no line | | It says that the Fifth is open |
+| *Bring all 6* | One click on all six packed those at home beside the Bastion, where one sent out again could not leave | Only those who are out are called |
+
+Live, seed `5606`: the third placed at 15:06 and its builder home at once. `MISSION COMPLETE` at 18:00, with the
+reading for it.
+
+On HOLD, a carrier told a ping's lie from its truth: it sailed for a phantom and for nothing else. Now it goes after
+neither.
+
 ## Calls taken
 
 - **A site off the order's places is refused.** The other side: build anywhere, and count only a line that crosses. Then

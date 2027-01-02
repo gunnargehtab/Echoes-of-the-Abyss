@@ -500,10 +500,19 @@ that is home before its nodes are up is the best-run day there is, and it ended 
 as the pairing: the line, Sull's line and the column's were under the result before anybody had read
 them. So the clock stands in the panel, and a hull that leaves the Gallery stops it. That is also
 how the third voice is had: six at home is the end of the mission, and the stipend is not done.
+**Once the third is placed the day waits for it**, and its builder can come home meanwhile. It had to
+stand first and its hull come in after, past the line and before the close: one placed after 14:30
+cost the result with nobody lost, in an hour the row still offered.
 
 **A hull lost settles the withdrawal.** All six cannot be north of it any more, the row fails and
 says so, and with the line up and everybody left in the Gallery the Fifth is read a minute later.
-Two Corvettes lost at 04:08 were fourteen minutes of an order nobody could keep.
+Two Corvettes lost at 04:08 were fourteen minutes of an order nobody could keep. A day with a hull
+lost and no line by 15:30 is read the same way, and that minute says the Fifth is open: it had said
+that the interval was held.
+
+**Everybody outside the Gallery is called in, and not only those south of the line.** Of the hulls it
+comes up on, half lie to its north. Left there by players who did as the row said, a quarter of all
+that had stayed beside a Spire were lost.
 
 ### The failure, and the sounds that precede it
 
@@ -653,7 +662,8 @@ existing own structure" — and the pairing range is the same **1,500 m**
 ([systems-echo.md](systems-echo.md)). One number, against a Bastion at (2500, 400) and a
 defile a kilometre wide, produces the whole decision space without anything being scripted:
 
-- **The buildable band is the northern thirteen hundred metres of the Fifth.** Both walls are
+- **The buildable band is the northern thirteen hundred metres of the Fifth.** The works order is for
+  a fifth of it, along the two walls, and for the Narrows after (below). Both walls are
   inside 1,500 m of the Bastion down to about y = 1,800; below that, nothing can be sited without
   something else being sited first. (It was the northern eleven hundred, to y = 1,400, when the
   radius was 1,200 m — #372 moved it, and §4's stipend timing has not been re-tuned against the
@@ -673,7 +683,7 @@ defile a kilometre wide, produces the whole decision space without anything bein
 
 | Region | Rect | Ring | What fits in it |
 | --- | --- | --- | --- |
-| `the-west-wall` | 1850, 950, 300, 740 | *The West Wall*, 2000, 1200, 150 m | 150 m either side of the wall, from 450 m south of the Gallery to where the Bastion's 1,500 m ends |
+| `the-west-wall` | 1850, 950, 300, 740 | *The West Wall*, 2000, 1200, 150 m | 150 m either side of the wall, from 450 m south of the Gallery to 1,690 m down the map, just inside the Bastion's 1,500 m |
 | `the-east-wall` | 2850, 950, 300, 740 | *The East Wall*, 3000, 1200, 150 m | The same of the other. The farthest two points of the two are 1,496 m apart |
 | `the-narrows` | 2000, 1900, 1000, 400 | *The Narrows*, 2500, 2100, 200 m | Past the Bastion's reach down the axis, 900 m south of the walls' rings, and within 1,500 m of one wall's node wherever the two stand. Only once both walls have theirs |
 
@@ -772,7 +782,8 @@ formality:
 - *The interval was held. It is not held now.*
 - *The interval is held and the works are north of it.*
 - *The interval is held, and not everybody is north of it.*
-- *The Fifth is open, and no voice raised now would be heard in time.*
+- *The Fifth is open, and no voice raised now is in time.*
+- *The Fifth is open, and nobody else is coming north.*
 - *A third voice is twelve and a half minutes of stipend.*
 - *A third voice, rising. It has not spoken yet.*
 - *There are not twelve and a half minutes left.*
@@ -833,22 +844,23 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-interval` | Send a hull to each ring, the West Wall and the East Wall, and place a Sounding Spire in both by T+15:20: a site needs a hull within 400 m. |
-| `the-interval`, while one node of the pair is badly damaged | One of the paired Sounding Spires is badly damaged, and the line is failing: bring all 6 hulls to the North Gallery before it falls. |
-| `the-interval`, once the pair holds | The line is up: bring any hull south of it to the North Gallery without stopping on the way, as it takes 8 hull a second within 125 m. |
+| `the-interval`, while one node of the pair is badly damaged | One of the paired Sounding Spires is badly damaged, and the line is failing: bring every hull that is out of the North Gallery into it before it falls. |
+| `the-interval`, once the pair holds | The line is up, and takes 8 hull a second within 125 m: bring every hull still out into the North Gallery now, without stopping. |
 | `the-interval`, once a line that stood has fallen | A Spire of the pair is gone, and the line with it: a Spire pairs only once, so a new one beside the other would hold nothing. |
-| `the-interval`, once both are placed | Both Spires are rising, and the line between them will take 8 hull a second from any hull within 125 m: bring all 6 to the North Gallery now. |
+| `the-interval`, once both are placed | Both Spires are rising, and the line between them will take 8 hull a second within 125 m: bring every hull that is out of the North Gallery into it now. |
 | `the-interval`, lost at 15:30 with fewer than two placed | A Sounding Spire takes 150 s to rise, so one placed now would stand after the close at T+18:00. |
 | `the-interval`, with the West Wall's placed | One Sounding Spire is placed on the West Wall: send a hull to the ring on the East Wall, and place the other there by T+15:20. |
 | `the-interval`, with the East Wall's placed | One Sounding Spire is placed on the East Wall: send a hull to the ring on the West Wall, and place the other there by T+15:20. |
 | `the-withdrawal` | Have all 6 hulls in the North Gallery with the line up, for 30 s: then the Fifth is read, and the mission is over. |
 | `the-withdrawal`, once a hull is lost | A hull is lost: bring the others to the North Gallery, and with the line up the day is read a minute later. |
 | `untouched` | Keep all 6 hulls afloat: the line harms your own as well. |
-| `the-third-voice` | Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until it stands. |
-| `the-third-voice`, once both are placed | For a 3rd Sounding Spire, in the Narrows, wait for 750 nodules, at T+12:00, with one hull back out of the North Gallery until it stands. |
-| `the-third-voice`, while it rises | The 3rd Spire is rising, and takes 150 s: keep one hull out of the North Gallery until it stands, then bring it home. |
+| `the-third-voice` | Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until you have placed it. |
+| `the-third-voice`, once both are placed | For a 3rd Sounding Spire, in the Narrows, wait for 750 nodules, at T+12:00, with one hull back out of the North Gallery until you have placed it. |
+| `the-third-voice`, while it rises | The 3rd Spire is rising, and takes 150 s. Every hull can be in the North Gallery meanwhile: the Fifth is read only once it stands. |
 | `the-third-voice`, from 15:30 without it | It is too late for a 3rd Sounding Spire: one placed now would stand after the close at T+18:00. |
 | the thirty seconds before a day with both rows met is read | The line is up and all 6 hulls are north of it: the Fifth is read when this clock ends, unless one leaves the North Gallery. |
 | the minute before a day that has lost a hull is read | Every hull that is left is in the North Gallery: the Fifth is read when this clock ends, unless one goes out again. |
+| the same minute, with no line and no time left for one | No line can stand now, and every hull left is in the North Gallery: the Fifth is read when this clock ends. |
 
 ---
 
@@ -883,7 +895,7 @@ works left standing in it.
 | **`quiet` cannot see the corridor, and this is correct** | **Built and deliberately not used.** `{ kind: 'quiet'; role; ceilingSig }` reads emitted SIG, and a hull inside the corridor emits exactly what it emitted outside it — the 2.00 is on the *path*, not on the emitter. So the union genuinely cannot express "stay quiet in the megaphone", and it should not: §7's whole first reading is that nothing about the hull changed. This is [mission-thin-water.md](mission-thin-water.md) §1's distinction reached from the other side, and the format was right the first time |
 | **Construction offered, rather than locked** | **Built, and for a while too widely.** `MissionAbility` carries `'construction'` precisely so a mission that has no economy can grey the build pages out with a reason attached ([ui-ux.md](ui-ux.md) §7), and this is the first specified mission that simply does not author that lock. Omitting the row opened all seven entries and both yards, over a §3 that says one. `'base'` is the other half of that lock (#2657): every structure but the navy's own, and whatever a yard would make or fit |
 | **Where a site may go** | **Built** (#2657): `MissionWorks.sites`, each a region and one structure to it, with one reason for anywhere else. `hullRadiusM` was the one rule, and the seats are 400 m from the defile's mouth (§8). The rule is asked by the server and by the client, which learns it from `MissionView.works` and refuses before the press. What only the server knows, another commander's structure in the way, is still refused without a word. The line is likewise told by name to a hull of whoever raised it, and to nobody else (`SelfEvent.ownLine`) |
-| **The close, thirty seconds on** | **Built** (#2657): `MissionDefinition.metCall`, a pause between the last row met and the reading, which a row unmet again stops. And `overCall`, as [mission-aptitude.md](mission-aptitude.md) §8 has it, for the day a hull is lost |
+| **The close, thirty seconds on** | **Built** (#2657): `MissionDefinition.metCall`, a pause between the last row met and the reading, which a row unmet again stops, and `finishes`, the work it waits for once that is begun. And `overCall`, as [mission-aptitude.md](mission-aptitude.md) §8 has it, for the day a hull is lost |
 | **The tithe, paid to a mission's player slot** | **Built** (#140), and it works here without modification: `titheSystem` pays `HADRON.TITHE_PER_S` per second to any slot owning a completed, Hadron-owned Bastion, and §11 places one. Two consequences worth stating rather than discovering. The Bastion is **the mission's stake by accident** — the tithe stops if it falls and the third node becomes unaffordable — which is why §5 has the column never attack it and why the map gives it no reason to. And `startingNodules` is on `MissionDefinition` and takes the 1,530 §4 authors |
 | **Starting crystal** | **Built** (#382): `MissionDefinition.startingCrystal`, beside the nodules and zero unless the document says, and this one says 360 — three Spires' worth, since the third voice is priced in stipend and not in crystal. `missionStandingWave.test.ts` reads both figures off the first snapshot |
 | **Detune — a structure whose damage state is audible** | **Built, both halves** (#382 for the panel, #402 for the ear). `STANDING_WAVE.DETUNE_HP_FRACTION` is the 40% (SPEC, this §8), the `build` predicate's `detuned` flag counts paired nodes under it, and *The interval is sour* is the first `states` reading on the interval objective — listed before *held*, because a held interval that is going flat is going flat. It is held to the runtime in the test: a paired node cut to 35% reads sour on the next view and is still met. **And [audio-direction.md](audio-direction.md) §9 has now said what a fifth going flat sounds like.** The corridor's fifth is dragged flat, twelve cents at the crossing and fifty — a quarter-tone — at zero hull, tracking the worse of the two nodes downward. Fifty because a quarter-tone is the widest error still unambiguously *this interval, wrong*: wider reads as a different interval, which would be the party retuning rather than the party being shot. Twelve at the crossing rather than zero because a flat that grew from nothing would make the crossing inaudible, and the crossing is the warning. **The flat is on the corridor's fifth and never on the canyon's**, which is not a mixing convenience but what is happening — the ground goes on ringing true, the instrument stops agreeing with it, and what the player hears is the beat between the two, about 9 Hz at 40% and widening as the node falls. It is a slide and not a step, because §8 asks for the line to be heard *failing* |

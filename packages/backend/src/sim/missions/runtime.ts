@@ -108,6 +108,7 @@ import {
 import { accrueRowHold, accrueStall, insideRow } from './walk.ts';
 import {
   carriersOf,
+  isOverCall,
   objectiveViews,
   projectMissionView,
   regionById,
@@ -3022,13 +3023,25 @@ export class MissionRuntime {
    */
   private applyMetCall(world: SimWorld, own: OwnForce): void {
     const call = this.definition.metCall;
-    if (call === undefined) this.readEarly(world, own);
+    if (this.isFinishing(own)) {
+      if (this.calling?.words === call) this.calling = null;
+    } else if (call === undefined) this.readEarly(world, own);
     else if (this.calling?.words !== call) {
       const readsAtTick = world.tick + call.graceTicks;
       const close = this.definition.beats.find(({ kind }) => kind === 'resolve');
       if (close !== undefined && readsAtTick > close.atTick) return;
       this.calling = { words: call, readsAtTick };
     } else if (world.tick >= this.calling.readsAtTick) this.readEarly(world, own);
+  }
+
+  /** Whether work the player has begun is still to be waited for (types.ts, `finishes`). */
+  private isFinishing(own: OwnForce): boolean {
+    const { finishes } = this.definition;
+    return (
+      finishes !== undefined &&
+      this.meets(finishes.begun, own, 0) &&
+      !this.meets(finishes.done, own, 0)
+    );
   }
 
   /** Whether every row the result counts is met, in a mission that has one. */
@@ -3196,10 +3209,13 @@ export class MissionRuntime {
       : out !== undefined &&
         home !== undefined &&
         own.units.some((u) => this.idsFor(out.role).has(u.id) && !standsIn(home, u, own.sentTo));
+    const { unlessMet } = call;
+    const words = unlessMet !== undefined && !this.isMetForNow(unlessMet.id) ? unlessMet : call;
     if (
       open.length > 0 &&
       !standing &&
       !coming &&
+      !this.isFinishing(own) &&
       ((call.enough !== undefined && this.isMetForNow(call.enough)) ||
         open.every(
           (o) =>
@@ -3209,8 +3225,12 @@ export class MissionRuntime {
             this.isShortForGood(own, o)
         ))
     ) {
-      this.giveMinute(world, own, call, call);
-    } else if (this.calling?.words === call && world.tick >= this.calling.readsAtTick) {
+      this.giveMinute(world, own, call, words);
+    } else if (
+      this.calling !== null &&
+      isOverCall(this.definition, this.calling.words) &&
+      world.tick >= this.calling.readsAtTick
+    ) {
       // One has gone out again, and is waited for: a whole minute once it is back. Not before its
       // clock ends, or the row comes and goes with a hull on the region's own edge (#2604).
       this.calling = null;

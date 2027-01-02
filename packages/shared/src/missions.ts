@@ -1648,7 +1648,7 @@ export const CHORD_STANDING_WAVE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until it stands.',
+        'Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until you have placed it.',
       weight: ObjectiveWeight.Optional,
     },
   ],

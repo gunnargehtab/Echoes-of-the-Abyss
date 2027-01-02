@@ -1113,6 +1113,56 @@ describe('phantoms on a ping — docs/systems-echo.md §3, docs/audio-direction.
     }
   });
 
+  it('keeps a carrier where it is under an order on either, held or not, with its plan waiting', () => {
+    // The one hull that goes nowhere on a true return: its deck opens from where it lies. It sailed
+    // for a phantom, so for a carrier one right click sorted a ping (#2666).
+    const scripts = {
+      order: ['attack'],
+      'and a move behind it': ['attack', 'then'],
+      'under HOLD': ['hold', 'attack'],
+      'then HOLD': ['attack', 'hold'],
+      'HOLD, and a move behind it': ['attack', 'hold', 'then'],
+      'HOLD, and off again': ['hold', 'attack', 'release'],
+      'off again, with a move behind it': ['hold', 'attack', 'then', 'release'],
+      'behind a move': ['there', 'then attack', 'then'],
+    } as const;
+    for (const [kind, faction] of [
+      [UnitKind.Gantry, Faction.Bathyarch],
+      [UnitKind.Rootstock, Faction.Pelagia],
+      [UnitKind.Succentor, Faction.Hadron],
+      [UnitKind.Offertory, Faction.Directorate],
+    ] as const) {
+      for (const [name, acts] of Object.entries(scripts)) {
+        const probe = (pick: 'phantom' | 'real') => {
+          const { match, phantoms, real } = ping(fieldsMap());
+          match.addPlayer(0, faction);
+          match.addPlayer(1, faction === Faction.Pelagia ? Faction.Hadron : Faction.Pelagia);
+          const at = { x: 4000, y: 4700 };
+          const eid = spawnUnit(match.world, { kind, slot: 0, faction, ...at });
+          const { id } = pick === 'phantom' ? phantoms[0]! : real[0]!;
+          for (const act of acts) {
+            if (act === 'attack') match.orderAttackContact(0, eid, id);
+            if (act === 'then attack') match.orderAttackContact(0, eid, id, true);
+            if (act === 'hold') match.orderHold(0, eid, true);
+            if (act === 'release') match.orderHold(0, eid, false);
+            if (act === 'there') match.orderMove(0, eid, at.x + 60, at.y);
+            if (act === 'then') match.orderMove(0, eid, 2500, 5500, true);
+          }
+          for (let i = 0; i < 6 * SIM.TICK_HZ; i++) match.update(STEP_MS);
+          const unit = nextOwnUnit(match, eid);
+          return {
+            plan: unit.queuedOrders?.map((order) => order.kind) ?? [],
+            holding: unit.holding === true,
+            went: Math.hypot(unit.x - at.x, unit.y - at.y) > 70,
+          };
+        };
+        const truth = probe('real');
+        assert.equal(truth.went, false, `${UnitKind[kind]}, ${name}: it goes after nobody`);
+        assert.deepEqual(probe('phantom'), truth, `${UnitKind[kind]}, ${name}`);
+      }
+    }
+  });
+
   it('lets go of an order on a phantom with any other order, and once it has been there', () => {
     // What a held hull remembers is the order it has. One it was taken off, or has carried out, is
     // none: a later HOLD would go back to the lie, and hold up every plan behind it.
