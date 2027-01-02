@@ -22,7 +22,7 @@ export interface NoLightProps {
   seated: boolean;
   /** Leaving decides that match, as resigning would: two commanders are seated. */
   decides: boolean;
-  /** Return to port. The caller clears the reconnection token. */
+  /** Return to port. The caller leaves the room, if one was joined, and clears its token. */
   onExit(): void;
 }
 

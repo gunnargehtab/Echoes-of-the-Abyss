@@ -15,12 +15,13 @@
  */
 
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { createElement } from 'react';
 import {
   Faction,
   MatchPhase,
   MissionOutcome,
+  ObjectiveStatus,
   PROLOGUE_SORROWGATE_HEADER,
   SERVER_MSG,
 } from '@echoes/shared';
@@ -610,6 +611,21 @@ describe('the shell: the title offers a seat only while one is held', () => {
     gl.extensionNames.delete('EXT_color_buffer_float');
     gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
   };
+  /** The match screen crashes: a render throws, here on an order whose words are no text. */
+  const crash: Step = ({ room }) => {
+    // React prints what a boundary catches. `go` gives the console back.
+    mock.method(console, 'error', () => {});
+    room.emit(SERVER_MSG.mission, {
+      missionId: PROLOGUE_SORROWGATE_HEADER.id,
+      tick: 1,
+      objectives: [{ id: 'order', text: {}, status: ObjectiveStatus.Pending }],
+      markers: [],
+      locks: [],
+      held: [],
+      sigBudget: 8,
+      debtS: 0,
+    });
+  };
   const firstSlot: Step = ({ view }) => {
     (view.allByClass('campaign-slot').at(0)!.props as { onClick?: () => void }).onClick?.();
   };
@@ -620,7 +636,7 @@ describe('the shell: the title offers a seat only while one is held', () => {
   const debrief: Step[] = ['Tutorial', 'Descend', joined, concluded, phase(MatchPhase.Ended)];
   const abandon: Step[] = [escape, 'Return to port', 'Abandon the water'];
 
-  /** From the title into a match, out of it, and back to the title. */
+  /** From the title and back to it: out of a match by each of its doors, or from a failed join. */
   const WAYS: Record<string, Step[]> = {
     'the ready room, by the menu': [...solo, phase(MatchPhase.Lobby), ...abandon],
     'the ready room, as the display fails': [
@@ -641,6 +657,7 @@ describe('the shell: the title offers a seat only while one is held', () => {
       ({ room }) => room.finishLeave(4002),
       'Return to port',
     ],
+    'a match, as its screen crashes': [...match, crash, 'Back'],
     'a match taken back after a reload': [
       'Resume match',
       joined,
@@ -707,6 +724,7 @@ describe('the shell: the title offers a seat only while one is held', () => {
       // view outlives its match by design (#1458).
       await view.unmount();
       worldView.dispose();
+      mock.restoreAll();
     }
   }
 

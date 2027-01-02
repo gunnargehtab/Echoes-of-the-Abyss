@@ -188,9 +188,10 @@ export interface GameCanvasProps {
    */
   returnsToBoard?: boolean;
   /**
-   * Return to the shell. The room has been left by then (`exit`), which clears
-   * the reconnection token, so the title screen does not offer to resume a seat
-   * left on purpose. The rest of the teardown is the unmount effect's.
+   * Return to the shell. A room that was joined has been left by then (`exit`)
+   * and its reconnection token cleared, so the title screen does not offer to
+   * resume a seat left on purpose. The rest of the teardown is the unmount
+   * effect's.
    */
   onExit(): void;
   /** Leave a concluded mission for the record rather than the title (docs/ui-ux.md §14). */
