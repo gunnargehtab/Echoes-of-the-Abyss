@@ -29,6 +29,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  FLIGHT,
   ACTIVE_SONAR,
   Biome,
   DEPTH,
@@ -72,7 +73,7 @@ import { VENTFRONT_DIVIDE, missionMapById } from '../src/sim/maps/index.ts';
 import { CHORD_CONCLAVE } from '../src/sim/missions/conclaveChord.ts';
 import { CHORD_NINETEEN } from '../src/sim/missions/nineteen.ts';
 import { wakeSpared } from '../src/sim/systems/spared.ts';
-import { defineQuery, hasComponent, removeEntity } from 'bitecs';
+import { defineQuery, hasComponent, removeComponent, removeEntity } from 'bitecs';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const MAP_M = 8000;
@@ -1159,6 +1160,54 @@ describe('phantoms on a ping — docs/systems-echo.md §3, docs/audio-direction.
         const truth = probe('real');
         assert.equal(truth.went, false, `${UnitKind[kind]}, ${name}: it goes after nobody`);
         assert.deepEqual(probe('phantom'), truth, `${UnitKind[kind]}, ${name}`);
+      }
+    }
+  });
+
+  it('opens a carrier’s deck for either, and sends its flight to where each was shown', () => {
+    // Its flight goes where the hull does not (docs/systems-combat.md §15). Kept on its ring for a
+    // phantom, and a silent carrier's deck shut, the same right click sorted the ping by its craft.
+    for (const [kind, faction] of [
+      [UnitKind.Gantry, Faction.Bathyarch],
+      [UnitKind.Rootstock, Faction.Pelagia],
+      [UnitKind.Succentor, Faction.Hadron],
+      [UnitKind.Offertory, Faction.Directorate],
+    ] as const) {
+      for (const how of ['loud', 'silent', 'on HOLD'] as const) {
+        const probe = (pick: 'phantom' | 'real') => {
+          // The one enemy in the water shoots at nobody, so that nothing but the order is in it.
+          const { match, phantoms, real } = ping(fieldsMap(), 31, undefined, (made, enemy) =>
+            removeComponent(made.world, Weapon, enemy)
+          );
+          match.addPlayer(0, faction);
+          match.addPlayer(1, faction === Faction.Pelagia ? Faction.Hadron : Faction.Pelagia);
+          // Off the point that was shown by as much for either, and with its bow on it.
+          const { id, x, y } = pick === 'phantom' ? phantoms[0]! : real[0]!;
+          const at = { x, y: y + 900, heading: -Math.PI / 2 };
+          const eid = spawnUnit(match.world, { kind, slot: 0, faction, ...at });
+          if (how === 'silent') match.setSilentRunning(0, eid, true);
+          if (how === 'on HOLD') match.orderHold(0, eid, true);
+          // At once, or a deck that the truth stands before opens for it unasked.
+          match.orderAttackContact(0, eid, id);
+          const seen: { craft: number; silent: boolean }[] = [];
+          let outM = 0;
+          for (let i = 0; i < 9 * SIM.TICK_HZ; i++) {
+            const own = match.update(STEP_MS)?.get(0)?.units;
+            if (own === undefined) continue;
+            const unit = own.find((u) => u.id === eid)!;
+            const craft = own.filter((u) => match.world.flights.get(eid)?.includes(u.id));
+            seen.push({ craft: craft.length, silent: unit.silentRunning === true });
+            outM = Math.max(outM, ...craft.map((u) => Math.hypot(u.x - unit.x, u.y - unit.y)));
+          }
+          return { seen, away: outM > FLIGHT.STATION_RING_M + 60 };
+        };
+        const truth = probe('real');
+        const name = `${UnitKind[kind]}, ${how}`;
+        assert.ok(
+          truth.away && truth.seen.at(-1)!.craft > 0,
+          `${name}: the premise, for the truth`
+        );
+        assert.deepEqual(probe('phantom'), truth, name);
       }
     }
   });

@@ -259,8 +259,9 @@ for a true return, the hull is sent to the point the phantom was reported at, an
 find water. A chase after a true return the slot has since lost ends the same way, on arrival
 ([systems-combat.md](systems-combat.md) §7), so the plan moves on behind both alike. A hull on hold
 keeps its post and the order under either: the plan behind it waits, and the hull goes once the hold
-is off (#2666). A carrier goes after neither, held or not: it has no gun to bring to bear, and its deck
-opens from where it lies. Refusing at the order was the mistake — the refusal returned before the plan was
+is off (#2666). A carrier goes after neither, held or not. Its deck opens for either, silent or not, and
+its flight goes to the point that was shown: to guns that find a hull near it, or to water
+([systems-combat.md](systems-combat.md) §15). Refusing at the order was the mistake — the refusal returned before the plan was
 touched, and a plan is published back to its owner, so a single click sorted the lies from the
 truth for free. A torpedo launched at a phantom is *spent*: the round leaves the
 tube, swims to the point the phantom was reported at, and finds water. Refusing it left a magazine

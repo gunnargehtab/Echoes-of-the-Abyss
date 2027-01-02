@@ -802,7 +802,7 @@ One craft leaves the deck at a time, at most one every 4 s, when all of these ho
 - the carrier is alive, built, and not inside a hold;
 - a craft is aboard;
 - there is a live enemy within the **tether**, 1,200 m of the carrier, heard or not, as
-  §4's guns fire;
+  §4's guns fire, or the player ordered an attack on a contact that was shown inside it;
 - the carrier is not running silent or spared (§4), **unless** the player ordered the attack.
   A launch is loud and a silent hull volunteers nothing, which is §4's rule for guns applied
   to the one hull that has no gun. An order overrides it, as an order always does;
@@ -828,7 +828,9 @@ In order, every tick:
 1. **The carrier's target, if it has one.** An attack order given to a carrier is given to
    its flight — the deck is the carrier's fire control, and it is the only thing a carrier's
    `Weapon` is for. Every craft in the water takes that target and chases it the way any
-   ordered hull does.
+   ordered hull does (§7): to where its slot was shown it, if that is inside the tether, and a
+   phantom is shown like any other return ([systems-echo.md](systems-echo.md) §3). By the target's own
+   place, the craft left their ring for a ping's true return and stood by for its lie (#2666).
 2. **Whatever it can reach, if the carrier has no target.** A craft is an armed hull and
    auto-acquires like one (§4), inside its own 300–500 m.
 3. **Station, otherwise.** It holds a ring around its carrier and follows it there, by the

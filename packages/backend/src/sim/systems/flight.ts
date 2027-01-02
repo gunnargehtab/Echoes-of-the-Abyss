@@ -42,6 +42,7 @@ import {
   DIRECTIONAL_SIGNATURE,
   FLIGHT,
   Faction,
+  MOVEMENT,
   SelfEventKind,
   faunaStatsFor,
   statsFor,
@@ -68,7 +69,7 @@ import {
   Weapon,
 } from '../components.ts';
 import { applyFiringSpike } from './acoustics.ts';
-import { clearQueue } from './orderQueue.ts';
+import { clearQueue, waitsOnPhantom } from './orderQueue.ts';
 import { orderTarget } from './chase.ts';
 import { inWork } from './separation.ts';
 import { raiseSelfEvent, spawnUnit } from '../world.ts';
@@ -120,13 +121,10 @@ function worthLaunchingAt(world: SimWorld, eid: number): boolean {
   return true;
 }
 
-/** Is `target` inside this hull's own cone? The Lance's gate (§5, §15). */
-function insideCone(world: SimWorld, carrier: number, target: number): boolean {
+/** Is this point inside the hull's own cone? The Lance's gate (§5, §15). */
+function insideCone(world: SimWorld, carrier: number, x: number, y: number): boolean {
   if (!hasComponent(world, Heading, carrier)) return false;
-  const bearing = Math.atan2(
-    Position.y[target]! - Position.y[carrier]!,
-    Position.x[target]! - Position.x[carrier]!
-  );
+  const bearing = Math.atan2(y - Position.y[carrier]!, x - Position.x[carrier]!);
   let off = bearing - Heading.rad[carrier]!;
   off = Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
   return off <= (DIRECTIONAL_SIGNATURE.CONE_HALF_ANGLE_DEG * Math.PI) / 180;
@@ -135,6 +133,29 @@ function insideCone(world: SimWorld, carrier: number, target: number): boolean {
 /** Flat distance between two entities that both have a position. */
 function rangeM(a: number, b: number): number {
   return Math.hypot(Position.x[b]! - Position.x[a]!, Position.y[b]! - Position.y[a]!);
+}
+
+/**
+ * Has this carrier an order its flight can take: on a hull that lives, or on a phantom, shown inside
+ * the tether?
+ *
+ * By the point its slot was shown and never by the hull's own place, as the chase itself goes
+ * (docs/systems-combat.md §7). So a ping's lies and its true returns open the same deck and send the
+ * same craft (docs/systems-echo.md §3). Read off the hull, with no hull behind a phantom, one right
+ * click sorted the two: craft left their ring for the truth and stood by for the lie.
+ */
+function orderInReach(world: SimWorld, carrier: number): boolean {
+  if (!hasComponent(world, Weapon, carrier)) return false;
+  const target = Weapon.orderedTargetEid[carrier]!;
+  const stands =
+    target === 0
+      ? waitsOnPhantom(world, carrier)
+      : hasComponent(world, Health, target) &&
+        Health.hp[target]! > 0 &&
+        hasComponent(world, Position, target);
+  const offX = Weapon.chaseX[carrier]! - Position.x[carrier]!;
+  const offY = Weapon.chaseY[carrier]! - Position.y[carrier]!;
+  return stands && Math.hypot(offX, offY) <= FLIGHT.TETHER_M;
 }
 
 /**
@@ -158,7 +179,7 @@ function triggerFor(world: SimWorld, carrier: number, coneGated: boolean): numbe
     if (!worthLaunchingAt(world, other)) continue;
     const d = rangeM(carrier, other);
     if (d > bestD) continue;
-    if (coneGated && !insideCone(world, carrier, other)) continue;
+    if (coneGated && !insideCone(world, carrier, Position.x[other]!, Position.y[other]!)) continue;
     bestD = d;
     best = other;
   }
@@ -275,16 +296,10 @@ export function flightSystem(world: SimWorld, destroyed: number[]): void {
     // the craft simply holds its course until reap makes both deaths real.
     if (!hasComponent(world, Position, carrier) || Health.hp[carrier]! <= 0) continue;
 
-    const ordered = Weapon.orderedTargetEid[carrier] ?? 0;
-    const targetLives =
-      ordered !== 0 && hasComponent(world, Health, ordered) && Health.hp[ordered]! > 0;
     // A target the carrier has left behind is not the flight's business: the
     // tether bounds what a flight may be sent at, not only where it may go, so
     // the two halves of §15's one figure cannot disagree.
-    const inReach =
-      targetLives && hasComponent(world, Position, ordered)
-        ? rangeM(carrier, ordered) <= FLIGHT.TETHER_M
-        : false;
+    const inReach = orderInReach(world, carrier);
 
     if (rangeM(eid, carrier) > FLIGHT.TETHER_M) {
       // Recalled. Whatever it was doing is dropped — the craft is outside the
@@ -300,14 +315,19 @@ export function flightSystem(world: SimWorld, destroyed: number[]): void {
     if (inReach) {
       // Chased to the point the carrier's slot was shown, as the carrier
       // would chase it (#1247).
+      const ordered = Weapon.orderedTargetEid[carrier]!;
+      const x = Weapon.chaseX[carrier]!;
+      const y = Weapon.chaseY[carrier]!;
       if (hasComponent(world, Weapon, eid)) {
-        orderTarget(
-          eid,
-          ordered,
-          Weapon.chaseX[carrier]!,
-          Weapon.chaseY[carrier]!,
-          Weapon.chaseHeard[carrier] === 1
-        );
+        orderTarget(eid, ordered, x, y, Weapon.chaseHeard[carrier] === 1);
+      }
+      // Behind a phantom there is nobody for `combatSystem` to chase, so the
+      // craft is moved there, and lies there as one does that lost the truth.
+      if (ordered === 0) {
+        const offM = Math.hypot(x - Position.x[eid]!, y - Position.y[eid]!);
+        MoveOrder.x[eid] = x;
+        MoveOrder.y[eid] = y;
+        MoveOrder.active[eid] = offM > MOVEMENT.ARRIVAL_EPSILON_M ? 1 : 0;
       }
       continue;
     }
@@ -384,16 +404,10 @@ export function flightSystem(world: SimWorld, destroyed: number[]): void {
     if (Flightdeck.aboard[eid]! <= 0) continue;
 
     const coneGated = deck.coneGatedLaunch === true;
-    const ordered = Weapon.orderedTargetEid[eid] ?? 0;
-    const orderStands =
-      ordered !== 0 &&
-      hasComponent(world, Health, ordered) &&
-      Health.hp[ordered]! > 0 &&
-      hasComponent(world, Position, ordered) &&
-      rangeM(eid, ordered) <= FLIGHT.TETHER_M &&
-      (!coneGated || insideCone(world, eid, ordered));
-
-    if (orderStands) {
+    if (
+      orderInReach(world, eid) &&
+      (!coneGated || insideCone(world, eid, Weapon.chaseX[eid]!, Weapon.chaseY[eid]!))
+    ) {
       launch(world, eid);
       continue;
     }
