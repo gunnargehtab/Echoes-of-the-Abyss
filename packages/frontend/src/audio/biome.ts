@@ -36,19 +36,15 @@ export interface BiomeVoicing {
  * Voicings per biome, transcribed from §9's table. What a contact leaves behind it, which
  * is the table's *Space*, is `tail.ts`.
  *
- * Two rows in that table have no counterpart here and are not modelled:
+ * The thermocline boundary has no row here, because it is a pair of depths and
+ * not a biome. Its low-pass is the voice's own (`VoiceInputs.across` in
+ * `contactVoice.ts`, #2527), and crossing it has a sound (`crossing.ts`).
  *
- * The thermocline boundary. The simulation *does* model it now, but as a
- * property of a listening pair's depths rather than of any cell — there is no
- * biome to key a voicing to, and this table is indexed by biome. The crossing
- * has a sound of its own (`crossing.ts`). The low-pass across it would mean
- * keying off the local hull's own depth instead, which is a real gap rather
- * than an impossibility (#2527).
- *
- * The Abyssal Trench's *axial* behaviour — the trench is neutral on-axis and
- * loses highs off-axis, which needs PF as a function of bearing. The
- * simulation does not model that (see the note in sim/terrain.ts), so voicing
- * it would be the mix claiming to know something the game does not.
+ * The Abyssal Trench's *axial* behaviour is not modelled — the trench is
+ * neutral on-axis and loses highs off-axis, which needs PF as a function of
+ * bearing. The simulation does not model that (see the note in
+ * sim/terrain.ts), so voicing it would be the mix claiming to know something
+ * the game does not.
  */
 export const BIOME_VOICING: Record<Biome, BiomeVoicing> = {
   [Biome.OpenWater]: {

@@ -22,6 +22,7 @@
 
 import {
   ResolutionTier,
+  THERMOCLINE,
   type Biome,
   type Faction,
   type FaunaSpecies,
@@ -55,7 +56,7 @@ const FALLOFF_REFERENCE_M = 900;
 const VEIL_REFERENCE_M = 1800;
 
 /**
- * As far down as range may take that corner, Hz. TUNABLE.
+ * As far down as range and the layer may take that corner, Hz. TUNABLE.
  *
  * Over the thump's own partials, the highest of which is 216 Hz: what distance
  * takes is the water's part of the sound, and a contact a small speaker can no
@@ -71,6 +72,9 @@ const VEIL_FLOOR_HZ = 320;
  * this is the whole of what tells them apart by ear: the same thump and the
  * same wash, coming out from behind the water. It names nothing, so it may
  * sound whether or not the families do.
+ *
+ * The thermocline can stand in front of Tiers 3 and 4 as well (`across`). Only behind it
+ * is either duller than a Tier-2 contact as far off in the same water.
  */
 export const VEIL: Readonly<Record<ResolutionTier, number>> = {
   [ResolutionTier.Silent]: 0.45,
@@ -248,7 +252,8 @@ const ROUSED_DUTY =
  * Carried by every tier from 2 up: it is where the voice's low-pass can be
  * heard working, so it is what says how far and how veiled (`VEIL`), and a
  * contact that lost it on being classified would sound like less is known
- * about it rather than more.
+ * about it rather than more. Across the thermocline most of it does go, since
+ * what has just been learnt is that the contact is on the far side (§9).
  *
  * `DECAY_S` is SPEC, for it is all the tail there is in kelp: 60 dB in three quarters of a
  * second, against §9's ~0.8. It is the last of a contact in the ruins too, and in the other
@@ -591,6 +596,12 @@ export interface VoiceInputs {
    */
   roused?: true;
   biome: Biome;
+  /**
+   * Whether the thermocline is between it and the hull in hand, at Tier 3+ only (§9,
+   * "Crossing the layer"). No depth is sent under that tier, and a voice the layer had
+   * dulled would tell one.
+   */
+  across?: true;
   /** 0-1, where 1 is a fresh detection and 0 a fully decayed ghost. */
   freshness: number;
   /**
@@ -962,7 +973,13 @@ export class ContactVoice {
     // not, and a corner that moved would be the range it is not allowed to say.
     const reach =
       isContactTier || inputs.rangeM === undefined ? 1 : 1 / (1 + inputs.rangeM / VEIL_REFERENCE_M);
-    const corner = voicing.cutoffHz * (VEIL[inputs.tier] ?? 1) * reach;
+    // And water with the layer in it is duller yet, at the tiers that were sent a depth: by
+    // the factor the layer has in the detection maths, since §9 has the two agree. A gentler
+    // one would hide it: at 0.45 a track across the layer is no duller than a contact at
+    // Tier 2, and passes for one.
+    const across = inputs.across === true && inputs.tier >= ResolutionTier.Classification;
+    const layer = across ? THERMOCLINE.ACROSS : 1;
+    const corner = voicing.cutoffHz * (VEIL[inputs.tier] ?? 1) * reach * layer;
     this.topHz = Math.max(VEIL_FLOOR_HZ, corner);
     this.aim(this.filter.frequency, this.topHz, now, 0.2);
     this.aim(this.filter.Q, voicing.q, now, 0.2);

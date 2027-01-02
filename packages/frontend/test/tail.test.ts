@@ -389,6 +389,8 @@ describe('a tail takes nothing from what its contact says (§3, §9)', () => {
       return own;
     };
     assert.ok(opens({ rangeM: 4000 }) < opens({ rangeM: 300 }));
+    const track = { tier: ResolutionTier.Track };
+    assert.ok(opens({ ...track, across: true }) < opens(track), 'the layer takes it too (#2527)');
     // Eight of these, let through whole, were half a decibel off the exposure strike (§12).
     assert.ok(opens({ tier: ResolutionTier.Track, rangeM: 200 }) > TAIL_TOP_HZ);
   });
