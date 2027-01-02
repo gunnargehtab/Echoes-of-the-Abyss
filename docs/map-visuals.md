@@ -469,6 +469,9 @@ the Echo Layer knows.
   ([#2512](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2512)). A current carries
   everything one way. This leaves the blast on every side at once, slows and settles
   ([art-direction.md](art-direction.md#ui-fx)), so it points nowhere and states no current.
+- **A storm's rings of sound go outward** the same way, off each great strike, by the owner's pick
+  of 2 January 2027 ([#2643](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2643)).
+  Everything else in a storm keeps to its place ([art-direction.md](art-direction.md#a-storm)).
 - **Classified animals are stipple agents (rung 7).** At Tier 3 a fauna contact is drawn as its
   species' shape in dots. Tier 4 draws the same shape denser, so more dots means more knowledge.
 - **A roused creature has its hackles up** ([bestiary.md](bestiary.md) §3, #2235): eight short

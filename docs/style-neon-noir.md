@@ -1031,6 +1031,15 @@ the world's matter, so rule 5 holds as it holds for the beam, and rule 4 is not 
 it: the snow is placed by a fixed table and answers nothing, and the light on it answers
 its hull's SIG, as gate 3 has it.
 
+**A storm's light at High.** *In development, by the owner's pick of 2 January 2027
+([#2643](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2643)).* A resonance storm is
+the charge of the crystals let go, so its light is theirs: `crystal-seam`, the active palette's, at
+full, and toward white only where a bolt strikes. It takes no token of its own, and no navy's
+violet. It is the one world light that answers anything, and what
+it answers is its own public clock, which no hull moves ([hazards.md](hazards.md) §1): a storm is a
+warning, and this is how it is read ([art-direction.md](art-direction.md#a-storm)). Rules 1 to 3 are
+released for it as for every light in a match, and rule 5 holds.
+
 Every family obeys the same five rules, and they are gates, not suggestions:
 
 1. **World light is points and seams, never area glow.** No lit ground, no
@@ -1100,7 +1109,9 @@ a soft fill, as §5 of [map-visuals.md](map-visuals.md) leaves a haze unweighed.
 Silt an own mine or depth charge throws (#2512, [art-direction.md](art-direction.md#ui-fx))
 is matter too, lit as the arch's dust is, below. It keeps the silt colour's red whole, 0.80 of
 its green and 0.55 of its blue: the owner picked it in that warm tone, and under the Lid's blue
-the colour as it stands read as snow.
+the colour as it stands read as snow. The bank along a storm's edge and the debris inside it
+(#2643) are matter as well, a cool grey and a dark stone, in the Lid's glow and the storm's own
+light.
 
 The arch study adds two more kinds of the ground's matter, on its landmark alone. Silt sifts
 from the arch's fractures and fittings: at most 256 motes from at most eight sites, sinking

@@ -1,0 +1,38 @@
+{
+ "the storm map, main-a": [
+  {"name": "asleep-home", "drawCalls": 106, "triangles": 476947, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-low", "drawCalls": 106, "triangles": 476937, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-far", "drawCalls": 106, "triangles": 472159, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-close", "drawCalls": 106, "triangles": 476947, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0}
+ ],
+ "the storm map, main-b": [
+  {"name": "asleep-home", "drawCalls": 106, "triangles": 476947, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-low", "drawCalls": 106, "triangles": 476937, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-far", "drawCalls": 106, "triangles": 472159, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-close", "drawCalls": 106, "triangles": 476947, "programs": 41, "targetBytes": 63870720, "plumeMotes": 0}
+ ],
+ "the storm map, branch": [
+  {"name": "asleep-home", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 106, "triangles": 476947, "programs": 48, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "asleep-low", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 106, "triangles": 476937, "programs": 48, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "asleep-far", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 106, "triangles": 472159, "programs": 48, "targetBytes": 65816320, "plumeMotes": 0},
+  {"name": "asleep-close", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 106, "triangles": 476947, "programs": 48, "targetBytes": 65816320, "plumeMotes": 0}
+ ],
+ "Ventfront Divide, main-a": [
+  {"name": "asleep-home", "drawCalls": 113, "triangles": 1376734, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-low", "drawCalls": 118, "triangles": 1360950, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-far", "drawCalls": 117, "triangles": 1344600, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-close", "drawCalls": 112, "triangles": 1376778, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0}
+ ],
+ "Ventfront Divide, main-b": [
+  {"name": "asleep-home", "drawCalls": 113, "triangles": 1376734, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-low", "drawCalls": 118, "triangles": 1360950, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-far", "drawCalls": 117, "triangles": 1344600, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-close", "drawCalls": 112, "triangles": 1376778, "programs": 45, "targetBytes": 63870720, "plumeMotes": 0}
+ ],
+ "Ventfront Divide, branch": [
+  {"name": "asleep-home", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 113, "triangles": 1376734, "programs": 47, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-low", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 118, "triangles": 1360950, "programs": 47, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-far", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 117, "triangles": 1344600, "programs": 47, "targetBytes": 63870720, "plumeMotes": 0},
+  {"name": "asleep-close", "storms": {"drawn": 0, "bolts": 0, "awake": []}, "drawCalls": 112, "triangles": 1376778, "programs": 47, "targetBytes": 63870720, "plumeMotes": 0}
+ ]
+}

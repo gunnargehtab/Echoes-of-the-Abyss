@@ -99,6 +99,13 @@ the scatter pass, and the arch comes down in its own stones (#2435, `archFall.ts
 An own mine or charge going off (#2512, `ownBlast.ts`) lights the frame by a second
 program of the composite, drawn only while a blast does (`blastLight.ts`), and its
 silt, milk and bubbles are a draw each for any number of blasts (`blastMatter.ts`).
+A resonance storm (#2643, `storms.ts`) is a third, which has the blast's in it (`stormLight.ts`),
+with its bank a half-size pass of its own (`stormBank.ts`) and its bolts and debris in the world
+pass (`stormBodies.ts`). Where the driver links off the frame, its programs are asked for once a
+snapshot lists one. What it draws comes of its public clock, its id and the map alone
+(`stormTime.ts`), so it is one storm for every player. A white flash of a blast's or of a great
+strike asks the view's one ledger (`blastTime.ts` `WhiteFlashes`). What of a storm does not ask is
+held small on the page; a blast's front, and the glow a refused one keeps, are not yet (#2678).
 The lit ground's silt is relief (#2227, #2247, `seabedDetail.ts`): a few long
 ridges over a low swell of dunes, and on a Thermal Vein's floor the cracks between plates
 of basalt, all hollows, with the grain alone painted. Past the survey knee the crater's floors also

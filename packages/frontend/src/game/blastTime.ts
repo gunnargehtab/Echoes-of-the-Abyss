@@ -252,17 +252,18 @@ export function siltAt(s: number, skirt: Skirt): SiltNow {
 
 /**
  * The limit on white flashes (docs/ui-ux.md §11): no second of play holds more than
- * `BLAST.WHITES_PER_S`, one blast's or a whole minefield's. Asked in the order they come.
+ * `BLAST.WHITES_PER_S`, whatever they come of. The view keeps one of these, and a blast, every
+ * mine of a field and each great strike of a resonance storm (storms.ts) ask it.
  */
 export class WhiteFlashes {
-  private readonly shown: number[] = [];
+  private shown: number[] = [];
 
   /** Whether the flash at `atMs` may be white. One that may is counted. */
   ask(atMs: number): boolean {
-    if (this.shown.length === BLAST.WHITES_PER_S) {
-      if (atMs - this.shown[0]! < 1000) return false;
-      this.shown.shift();
-    }
+    this.shown = this.shown.filter((at) => at > atMs - 2000);
+    // Two that ask in one frame may ask out of their order by less than it, so one that is
+    // counted already and comes a little after this is in this one's second too.
+    if (this.shown.filter((at) => at > atMs - 1000).length >= BLAST.WHITES_PER_S) return false;
     this.shown.push(atMs);
     return true;
   }
