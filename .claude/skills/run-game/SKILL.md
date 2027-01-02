@@ -122,8 +122,12 @@ node .claude/skills/run-game/scripts/drive.mjs --solo --url http://localhost:417
 
 `npm run build:solo` makes a page that runs the match in a worker of its own (#2515,
 `docs/tech-stack.md`, "Solo play with no server"). `--solo` drives it, and refuses to start while
-a game server answers on :3000, so a run that passes was played in the page. Everything below
-works there too. Stop the preview when you are done. `dev.sh` does not know of it.
+a game server answers on :3000, so a run that passes was played in the page. Stop the preview when
+you are done. `dev.sh` does not know of it.
+
+Of what is below, `--faction`, `--entry tutorial` and `escFocus.mjs` have been run there and pass.
+`readoutGuards.mjs` and `logFit.mjs` cannot: each reloads the page and resumes its match, and here
+a reload ends it. It is a production build, so no study flag works.
 
 ### Driving something else
 

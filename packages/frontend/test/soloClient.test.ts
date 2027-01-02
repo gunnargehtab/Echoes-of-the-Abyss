@@ -25,6 +25,7 @@ import { clearStorage, installStorage } from './support/headless.ts';
 import {
   GameClient,
   hasStoredSession,
+  storedMissionId,
   type ConnectOptions,
   type ConnectionStatus,
   type GameClientHandlers,
@@ -192,6 +193,35 @@ describe('what a page with no server does not promise', () => {
     const { client } = await join({ missionId: PROLOGUE_SORROWGATE_HEADER.id });
     assert.equal(hasStoredSession(), false, 'a reload takes the match with it');
     assert.equal(client.roomId, null, 'nobody else can reach the room');
+  });
+
+  it('neither offers nor clears a seat this tab holds from a page that has a server', async () => {
+    // One site can serve both pages, and a tab's storage belongs to the site.
+    const seat = [
+      ['echoes.reconnection', 'a-seat-on-a-server'],
+      ['echoes.reconnection.mission', PROLOGUE_SORROWGATE_HEADER.id],
+    ] as const;
+    for (const [key, value] of seat) window.sessionStorage.setItem(key, value);
+    const untouched = (after: string): void => {
+      assert.equal(hasStoredSession(), false, `${after}: not offered`);
+      assert.equal(storedMissionId(), null, `${after}: and no mission to go back to`);
+      for (const [key, value] of seat) {
+        assert.equal(window.sessionStorage.getItem(key), value, `${after}: ${key}`);
+      }
+    };
+    untouched('at the title');
+
+    // The mission the seat is in, which is when a client would try to resume it.
+    const left = await join({ missionId: PROLOGUE_SORROWGATE_HEADER.id });
+    untouched('in a match');
+    left.client.disconnect();
+    untouched('after leaving one');
+
+    const stopped = await join({ missionId: PROLOGUE_SORROWGATE_HEADER.id });
+    stopped.worker.realm.tearNextStep('the step tore');
+    await stopped.worker.play(1);
+    assert.equal(stopped.heard.statuses.at(-1)?.[0], 'closed');
+    untouched('after one that stopped');
   });
 
   it('never says the signal is lost, however long the water is quiet', async () => {

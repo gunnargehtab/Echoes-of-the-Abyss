@@ -151,4 +151,13 @@ describe('a solo room', () => {
     await worker.request({ kind: 'order', type: CLIENT_MSG.ability, payload: {} });
     assert.equal(worker.posted.length, last);
   });
+
+  it('says it has ended, and over what, where letting go of the match throws as well', async () => {
+    const worker = await alone();
+    worker.tearNextStep('the step tore');
+    worker.tearDispose('and so did letting go');
+    worker.advance(50);
+    assert.deepEqual(worker.posted.at(-1), { kind: 'closed', reason: 'the step tore' });
+    assert.match(worker.errors.at(-1)!, /onDispose .*dropped[^]*and so did letting go/);
+  });
 });

@@ -33,6 +33,9 @@ function script(): Promise<string> {
   return bundled;
 }
 
+/** What of the realm's own a test can make throw, where the room is known to use it. */
+type Torn = 'performance' | 'Date' | 'log';
+
 interface Timer {
   run(): void;
   /** When it goes off, or `null` for an interval, which goes off on every `advance`. */
@@ -50,8 +53,8 @@ export class SoloWorkerRealm {
   /** The bytes the next handle key is drawn from, or null for whatever is drawn. */
   nextKey: string | null = null;
 
-  /** What the realm's next reading of a clock throws, and how many it lets by first. */
-  private fault: { clock: 'performance' | 'Date'; after: number; message: string } | null = null;
+  /** What the next use of each throws, and how many uses it lets by first. */
+  private readonly faults = new Map<Torn, { after: number; message: string }>();
 
   private readonly self: { onmessage?: (event: { data: SoloRequest }) => void };
   private readonly timers = new Map<number, Timer>();
@@ -89,11 +92,11 @@ export class SoloWorkerRealm {
         },
       },
       console: {
-        log: (): void => {},
+        log: (): void => this.use('log'),
         error: (...words: unknown[]): void => void this.errors.push(words.map(String).join(' ')),
       },
-      performance: { now: () => this.read('performance') },
-      wallClock: () => this.read('Date'),
+      performance: { now: () => (this.use('performance'), this.nowMs) },
+      wallClock: () => (this.use('Date'), this.wallMs),
       crypto: {
         getRandomValues: (bytes: Uint8Array): Uint8Array =>
           this.nextKey === null
@@ -149,21 +152,24 @@ export class SoloWorkerRealm {
    * and the host reads it once before it: so the second reading is the one.
    */
   tearNextStep(message: string): void {
-    this.fault = { clock: 'performance', after: 1, message };
+    this.faults.set('performance', { after: 1, message });
   }
 
   /** Make the next order's handler throw: the first thing one does is ask the time. */
   tearNextOrder(message: string): void {
-    this.fault = { clock: 'Date', after: 0, message };
+    this.faults.set('Date', { after: 0, message });
   }
 
-  private read(clock: 'performance' | 'Date'): number {
-    if (this.fault?.clock === clock && this.fault.after-- === 0) {
-      const { message } = this.fault;
-      this.fault = null;
-      // The realm's own, or what is thrown is no `Error` to the room that catches it.
-      throw new this.RealmError(message);
-    }
-    return clock === 'performance' ? this.nowMs : this.wallMs;
+  /** Make the room throw as it is let go: the last thing it does is log what it cost. */
+  tearDispose(message: string): void {
+    this.faults.set('log', { after: 0, message });
+  }
+
+  private use(what: Torn): void {
+    const fault = this.faults.get(what);
+    if (fault === undefined || fault.after-- > 0) return;
+    this.faults.delete(what);
+    // The realm's own, or what is thrown is no `Error` to the room that catches it.
+    throw new this.RealmError(fault.message);
   }
 }

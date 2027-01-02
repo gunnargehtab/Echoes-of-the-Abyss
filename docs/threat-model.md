@@ -31,11 +31,13 @@ routes in `packages/backend/src/index.ts` and `src/http/`; `deploy/` and the dep
 render tooling under `tools/`, CI other than `deploy.yml` (the loop's section takes the rest), and the VPS's own hardening (SSH,
 firewall, OS updates), which no file here describes.
 
-**The solo page** (`npm run build:solo`, #2515) is out of scope too, because it has nothing to
-attack. It is static files with no server behind them, and it sends nothing anywhere. It does hold
-the world, in a worker of the player's own browser. That is the owner's one exception to the rule
-below, for a match with nobody else in it to cheat ([tech-stack.md](tech-stack.md), "Solo play with
-no server"). Each threat here starts at a server or a second player, and it has neither.
+**The solo page** (`npm run build:solo`, #2515) is out of scope too. It is static files with no
+server behind them, it sends nothing anywhere, and nobody else is in its match, so TM-001 to TM-007
+have no target there. It does hold the world, in a worker of the player's own browser, which is the
+owner's one exception to server authority ([tech-stack.md](tech-stack.md), "Solo play with no
+server"). What could reach somebody who plays on it is a hostile change on `main`, by a stolen
+credential (TM-008) or through the loop (TM-009 to TM-011), once something publishes the page.
+Nothing does yet.
 
 **Assumptions**, each recorded rather than confirmed, as #1920 asks of an unattended run:
 

@@ -6,7 +6,7 @@
  * state it has not resolved — see packages/backend/src/rooms/MatchRoom.ts.
  *
  * On a solo page the same room runs in a worker and not on a server (#2515,
- * `soloClient.ts`), and every word of that still holds.
+ * `soloClient.ts`), and this is no thicker a terminal to it there.
  */
 
 import { Callbacks, Client, CloseCode } from '@colyseus/sdk';
@@ -261,8 +261,15 @@ const TOKEN_KEY = 'echoes.reconnection';
 const TOKEN_MISSION_KEY = 'echoes.reconnection.mission';
 const TOKEN_STUDY_KEY = 'echoes.reconnection.study';
 
-/** Storage throws in some privacy modes; a missing token is only a re-join. */
+/**
+ * Storage throws in some privacy modes; a missing token is only a re-join.
+ *
+ * A solo page has no seat to park (#2515). One that is parked here anyway belongs
+ * to a page with a server on the same site, in the same tab, and is that page's to
+ * offer and to clear.
+ */
 function rememberToken(token: string | null, missionId = ''): void {
+  if (soloPage()) return;
   try {
     if (token === null) {
       window.sessionStorage.removeItem(TOKEN_KEY);
@@ -279,6 +286,7 @@ function rememberToken(token: string | null, missionId = ''): void {
 }
 
 function recallToken(): string | null {
+  if (soloPage()) return null;
   try {
     return window.sessionStorage.getItem(TOKEN_KEY);
   } catch {
@@ -451,10 +459,11 @@ export class GameClient {
   private readonly seen = new Map<number, LobbyPlayerView>();
 
   /**
-   * `client` is a seam with exactly one non-default caller: the headless
-   * message-contract test (#487) hands in a stand-in room, so `attach`'s
-   * wiring and every order this class sends are verified without a socket.
-   * Production calls this with one or two arguments.
+   * `client` is a seam only the headless tests use. The message-contract test
+   * (#487) hands in a stand-in room, so `attach`'s wiring and every order this
+   * class sends are verified without a socket, and a solo page's test (#2515)
+   * hands in its own door over a worker it runs itself. Production calls this
+   * with one or two arguments, and the page decides which door it gets.
    */
   constructor(
     handlers: GameClientHandlers,
@@ -646,8 +655,7 @@ export class GameClient {
     this.seen.clear();
     this.room = room;
     setReportRoom(room.roomId);
-    // None from a solo page's room (#2515), so the title offers no seat to resume.
-    rememberToken(room.reconnectionToken === '' ? null : room.reconnectionToken, this.missionId);
+    rememberToken(room.reconnectionToken, this.missionId);
 
     // A join after the match wrote the ground is sent the opening ground and
     // its writes (#1496): replayed here as the ground and then its delta, in

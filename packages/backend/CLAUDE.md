@@ -12,10 +12,10 @@ generated — and `Terrain.demo()` is a test fixture, not a map. Built as a Node
 bundle.
 
 **The room also runs in a browser** (#2515, `docs/tech-stack.md`, "Solo play with no server"), so
-neither `src/rooms/MatchRoom.ts` nor anything it imports may reach for Node, or for Colyseus by
-name. What its host gives it comes from `#host`, and the handle key's crypto from
-`#handle-crypto`. `package.json`'s
-`imports` answers each with the server's file, or with `src/solo/`'s under the condition `solo`.
+neither `src/rooms/MatchRoom.ts` nor anything it imports may reach for Node or for
+`@colyseus/core`. What its host gives it comes from `#host`, and the handle key's crypto from
+`#handle-crypto`. `package.json`'s `imports` answers each with the server's file, or with
+`src/solo/`'s under the condition `solo`.
 `npm run type-check` compiles the room against both, so a new thing asked of one host is an error
 until the other has it.
 

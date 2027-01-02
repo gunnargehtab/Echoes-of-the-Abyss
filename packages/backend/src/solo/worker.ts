@@ -3,9 +3,9 @@
  * with no server"). Built into the client by `npm run build:solo` and into
  * nothing else.
  *
- * A worker, so that the 60 Hz step is off the thread that draws, and so that
- * the page is only ever told what the room resolved for it: what the room knows
- * stays on this side of `postMessage`.
+ * A worker, so that the 60 Hz step is off the thread that draws, and so that the
+ * world stays on this side of `postMessage`. `solo.ts` in `@echoes/shared` is the
+ * whole of what crosses.
  */
 
 import type { SoloRequest } from '@echoes/shared';

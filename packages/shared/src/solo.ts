@@ -8,7 +8,8 @@
  * room: the join, the lobby's state, and the room's end.
  *
  * The rule the socket kept is kept here. Every event is a message the room
- * resolved for its one seat, or a fact its lobby tells everyone.
+ * resolved for its one seat, or a fact its lobby tells everyone. Only the last
+ * can be more: the text of the error a room stopped over, with no match left.
  */
 
 import type { ClientMessageName, ServerMessageName, ServerMessages } from './wire.js';
@@ -52,5 +53,8 @@ export type SoloEvent =
   | SoloMessage
   /** What changed in the lobby's state since the last one. */
   | { kind: 'state'; patch: Uint8Array }
-  /** The room has ended itself. `reason` is the text of what it could not go on from. */
+  /**
+   * The room has ended itself. `reason` is the text of the error it could not go
+   * on from, which a server keeps in its log and a solo page has nowhere to keep.
+   */
   | { kind: 'closed'; reason: string };

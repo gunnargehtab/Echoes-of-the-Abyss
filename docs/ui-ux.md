@@ -2860,7 +2860,7 @@ player is told the server is not answering and that nothing they did caused it.
 | What failed | Heading | What it says, and offers |
 | --- | --- | --- |
 | A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again. It names no time to wait, because the seat a reload asks for is held for 90 s at most. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
-| A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player. Retry and Back |
+| A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player, which a page with no server words as a match that could not be opened. Retry and Back |
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
 | No WebGL, or a display that cannot draw the lit world ([graphics-standards.md](graphics-standards.md) gate 6) | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
@@ -3361,7 +3361,9 @@ answer keeps it: Retry asks for the same seat again, and Back leaves Resume on t
 
 A page with no server holds no seat, because the match is in the page and goes with it. So its
 title never offers Resume, and while a match is under way the browser asks before the page is
-reloaded or closed (§1.5). It does not ask in the ready room or over a result.
+reloaded or closed (§1.5). It does not ask in the ready room or over a result. A tab can hold a
+seat from a page on the same site that has a server, and this page neither offers that seat nor
+clears it.
 
 ### The port has a sound
 

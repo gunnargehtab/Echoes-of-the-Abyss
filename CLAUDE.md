@@ -90,8 +90,9 @@ opaque per-observer handles that cannot be counted into a map-wide total. Never 
 client anything it has not resolved: not "temporarily", not behind a debug flag that ships.
 
 One exception, the owner's (#2515): a match with **one person in it** may run its room in a worker
-of that person's browser, on the page `npm run build:solo` makes. The page is still sent only what
-the room resolved (`docs/tech-stack.md`, "Solo play with no server"). Versus play keeps the server.
+of that person's browser, on the page `npm run build:solo` makes. While it runs, the page is still
+sent only what the room resolved (`docs/tech-stack.md`, "Solo play with no server"). Versus play
+keeps the server.
 
 ### Constants live in exactly one place
 

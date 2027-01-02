@@ -114,6 +114,25 @@ describe('the shell: where it opens', () => {
     }
   });
 
+  it('offers no Resume on a page with no server, whatever seat its tab holds elsewhere (#2515)', async () => {
+    // One site can serve both pages, and a tab's storage belongs to the site.
+    window.sessionStorage.setItem('echoes.reconnection', 'a-seat-on-a-server');
+    const served = await shell();
+    try {
+      assert.equal(served.allByClass('menu-resume').length, 1, 'the premise: a served page does');
+    } finally {
+      await served.unmount();
+    }
+    process.env.VITE_SOLO_PAGE = 'true';
+    const view = await shell();
+    try {
+      assert.equal(view.allByClass('menu-resume').length, 0);
+    } finally {
+      await view.unmount();
+      delete process.env.VITE_SOLO_PAGE;
+    }
+  });
+
   it('goes straight into the water for `?map=` and `?mission=`', async () => {
     // The developer's door and the harness's, deliberately skipping the
     // fiction — App.tsx says so, and the run-game skill depends on it.

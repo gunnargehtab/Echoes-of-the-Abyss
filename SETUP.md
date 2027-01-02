@@ -210,7 +210,7 @@ npm -w packages/frontend exec -- vite preview --mode solo   # to try it here
 
 `dist-solo` is a folder of static files that plays the tutorial, the campaign and a
 solo skirmish with no game server anywhere (#2515). Put it on any static host, at any
-path: every address in it is relative. It reads none of the variables above, and it
+path: every address in it is relative. None of the variables above changes it, and it
 sends nothing to anyone. The match runs in the player's own browser, in
 `MatchRoom` as the server runs it, so a reload ends it where a server would hold the
 seat. Multiplayer is closed there, and says why. How it works, and what it may and may

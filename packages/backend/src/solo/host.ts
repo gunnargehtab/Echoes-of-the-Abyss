@@ -5,7 +5,7 @@
  *
  * It is the part of Colyseus's `Room` that the room uses, and it keeps the one
  * habit of Colyseus's the room leans on (#627): a throw out of a handler, the
- * step or a timer goes to `onUncaughtException` and no further.
+ * step, a timer or `onDispose` goes to `onUncaughtException` and no further.
  *
  * What only a network needs does nothing here. One player holds the one seat for
  * as long as the page is open, and nobody looks for the room.
@@ -62,7 +62,7 @@ export type RoomException<R extends { onLeave?(client: Client): void }> =
 const nothing = async (): Promise<void> => {};
 
 /** The calls a throw can come out of here. `MatchRoom` names the rest of Colyseus's too. */
-type Guarded = 'onMessage' | 'setTimestep' | 'setTimeout';
+type Guarded = 'onMessage' | 'setTimestep' | 'setTimeout' | 'onDispose';
 
 export class Room<T extends { state: object; metadata: object }> {
   readonly roomId: string = 'solo';
@@ -144,8 +144,14 @@ export class Room<T extends { state: object; metadata: object }> {
     if (this.closed) return;
     this.closed = true;
     this.setTimestep();
-    this.onDispose?.();
-    this.onClosed(this.lastFault);
+    // What ended the room, kept from a throw out of letting it go.
+    const reason = this.lastFault;
+    this.turn(
+      'onDispose',
+      () => this.onDispose?.(),
+      (cause) => new RoomFault(cause)
+    );
+    this.onClosed(reason);
   }
 
   // Nobody can find this room, so there is no listing to keep and no door to lock.
