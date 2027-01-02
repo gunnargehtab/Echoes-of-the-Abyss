@@ -253,7 +253,8 @@ being on it when the tide turns.
 
 **The order the cohort walks under is Attendance's, carried to the rim.** A ceiling of SIG 25
 per hull over the twelve, debt at 0.2 s per mission tick, capped at 45 s, and the dome withdrawn
-from the whole cohort while any debt stands ([mission-attendance.md](mission-attendance.md) §5).
+from the whole cohort while any debt stands ([mission-attendance.md](mission-attendance.md) §5). The panel
+says what it has taken and how it is paid (§12, #2647).
 Read against the hull: a Chorister idles at 16, cruises at 24, and is 4.3 under Silent Running,
 so **the cohort can do everything this mission asks of it and never breach.** The +40
 break-silence spike is a *firing* spike and every weapon on the hull is locked, so nothing in
@@ -361,21 +362,35 @@ Four rows. Two decide the count and two are read out beneath it.
 
 | Objective | Text, as the panel carries it | Predicate | Standing |
 | --- | --- | --- | --- |
-| `the-rim` | *The rim is held at the tide's turn. Eight of twelve on the terraces is a hold, and the Undermarshalcy does not round up.* | `{ kind: 'extract'; role: 'cohort'; region: 'the-terraces'; count: 8 }` | **Terminal**, read at the close (`standing`). `revealAtTick` T(19), marker `terraces` (3000, 2500, r 500, the widest circle the terraces rectangle holds; Prospect's r 2,500 over the six faces left 75% of its ring off the terraces, where no Chorister counts, until #1971), region `the-terraces` = 0, 2000, 6000, 1000 |
+| `the-rim` | *The rim is held at the tide's turn. Eight of twelve on the terraces is a hold, and the Undermarshalcy does not round up.* | `{ kind: 'extract'; role: 'cohort'; region: 'the-terraces'; count: 8 }` | **Terminal**, from 00:00, read at the close (`standing`). Marker `terraces` (4000, 2500, r 500, the widest circle the terraces rectangle holds), region `the-terraces` = 0, 2000, 6000, 1000 |
 | `the-watch` | *Six attend the lip. Four is a watch.* | `{ kind: 'survive'; role: 'watch'; count: 4 }` | **Terminal**, and standing — re-derived every tick (`isStanding`) |
 | `the-attending` | *The rim is attended. What is heard is entered, and the gap is entered too.* | `{ kind: 'attend'; count: 2 }` | Non-terminal, monotone. Read out, never ranked |
-| `the-record` | *What is heard of the column is entered in accounts that are not ours.* | `{ kind: 'tolerance'; ticks: 3600; tier: Classification }` | Non-terminal. Sixty seconds, cumulative |
+| `the-record` | *What is heard of the column is entered in accounts that are not ours.* | `{ kind: 'tolerance'; ticks: 3600; tier: Classification; hulls: true }` | Non-terminal. Sixty seconds, cumulative, of the hulls and not of the dome |
 
-**`the-rim` is read at the close, and revealed late.** An `extract` row left to itself latches
-Met the first pass it is satisfied and is never re-derived, so a cohort that stood on the faces
-at 19:00 and drifted off them by 21:00 would still have held the rim. The row is therefore
-authored `standing`, re-derived every pass as [Prospect](mission-prospect.md)'s return is (#1210),
-and the tide turns at 21:00, when the terraces are read as they stand (§9). The reveal at 19:00,
-sharing a tick with the stalls' line because a reveal needs a beat under it, is when the panel
-and the marker give the player the question; the panel reads it `OPEN` until the close
-([ui-ux.md](ui-ux.md) §10.5). Met: eight Choristers stand inside the terraces rectangle when the
-tide turns at 21:00. Unmet: fewer. **Nothing on this map can kill a Chorister**, so the only way
-to be short is to be somewhere else.
+**`the-rim` is asked for from the first tick, and read at the close** (#2647). An `extract` row left to
+itself latches Met the first pass it is satisfied and is never re-derived, so a cohort that stood on the
+faces at 19:00 and drifted off them by 21:00 would still have held the rim. The row was hidden until 19:00
+for that, and it has been `standing` since #1886, re-derived every pass as
+[Prospect](mission-prospect.md)'s return is (#1210), with the tide turning at 21:00 (§9). So the late reveal had
+nothing left to do, and it cost the day. Until 19:00 nothing asked for anybody to be anywhere. Played blind, a
+column lay in its seat, read the row with two minutes left, went to its ring eight seconds later, silent as it
+lay, and was 600 m short of it. The panel reads the row `OPEN` until the close
+([ui-ux.md](ui-ux.md) §10.5). Met: eight Choristers stand inside the terraces rectangle when the tide turns.
+Unmet: fewer. **Nothing on this map can kill a Chorister**, so the only way to be short is to be somewhere else.
+
+**Anywhere on the terraces counts, and the row says so.** The briefing's *two to a face* is how the cohort
+stands on them, and nothing reads it. From 19:00, with five or more still on the lip, the row gives the short
+way: due north, the terraces begin at the lip's edge, two to four hundred and fifty metres from the seats.
+
+**The ring is where a column can go** (#2647). It stood on Prospect's point at x 3,000, which is the riser's line,
+and it was the one place the chart showed: of twenty-four watches sent into it with the cohort, eleven lost
+somebody and four lost three or more. It lies at x 4,000 now, half a kilometre clear of that line and 650 m of where the Order's
+hulls come to stand. Sent there by one click at any second up to 19:00, sixteen cohorts of sixteen held the rim,
+and no watch that went along lost a hull in twenty-four days.
+
+**The watch is told of the line once it is heard.** Nobody is told of the riser before it lifts off at 18:30. From
+then on a Submersible on the middle terraces, or on the lip below them, is sent half a kilometre east or west,
+and in twelve plays at twenty-five seconds late nobody was lost.
 
 **`the-watch` is standing, so it reads what is true at the close.** Met: four of the six ears
 are whole. Unmet: the lip took three or more of what stood on the riser's line. Neither terminal
@@ -393,6 +408,14 @@ the lip regardless."*
 deliberately is not.** An emitter counts toward `attend` only if it carries a reading; the
 Order's twenty seconds at 80 carries none, so the loudest thing on the rim this tide cannot be
 banked, which is what keeps the count the lip's own.
+
+**`the-record` counts hulls** (#2647). The dome idles at 35 and can be neither silenced nor moved, and the
+reconnaissance alone holds it at Classification for a good three minutes of the tide. So the budget was spent at
+12:01 by a column that had lain silent and still since 00:00. Silent hulls are read from a few hundred metres
+and no farther, so the row can be kept by silence, as it says, and by moving off from whoever comes close. Two to
+a face from 00:30 on, nobody is classified but the pair on the sixth, which the Order comes to stand over at
+17:30. Moved off within forty seconds it costs them under a minute, and left there two. Awake, one crowd on the
+terraces is classified for three to nine minutes.
 
 **`the-record`'s readings.** Met: *"The column was classified for a minute of the tide by three
 navies' ears. It was heard arriving; everything is. What it was doing on the terraces is in
@@ -463,10 +486,10 @@ is 1,200–1,320 s and the `resolve` lands at 1,260.
 
 **The tide runs its length.** `runsItsLength` is authored, and this ending needs it as much as
 [Conclave](mission-conclave-attending.md) §9 did. `the-watch` is met at tick zero, six being at
-least four, so the pass that reveals `the-rim` over a cohort already standing on the terraces
-meets both terminal rows at once, and the court's default rule — every terminal objective met,
-resolve on that pass — would close the mission at 19:00. That would cost the withdrawal at
-19:30, Korrin's count at 20:30 and the silence the whole campaign has been walking toward.
+least four, and `the-rim` by the eighth Chorister on the terraces, so the court's default rule — every
+terminal objective met, resolve on that pass — would close the mission in its second or third minute. That
+would cost the Order's sounding at 18:00, Korrin's count at 20:30 and the silence the whole campaign has been
+walking toward.
 Omitted is the default, and most literals omit it ([mission-intake.md](mission-intake.md) §13).
 
 **SIG budget: 24**, a description rather than a ceiling — §4. **Silence ceiling: 25 per hull**
@@ -492,7 +515,7 @@ over the cohort, debt capped at 45 s — §6.
 | **18:00** | **Adze, on the Order's sounding** (§12). The order the campaign has been holding for them, held |
 | **18:30** | **The riser lifts off the lip**, loud. 3000, 3600 at 3,050 m, driven to 3000, 2400 until 19:30 — Prospect's literal, on the next tide |
 | **18:45** | **Adze, at the riser** (§12) |
-| **19:00** | The stalls: the tide turns at the count. **The reveal tick of `the-rim`** |
+| **19:00** | The stalls: the tide turns at the count |
 | 19:30 | The party climbs back to the staging seats at 1,400 m — an ascent, and silent |
 | **20:30** | **Korrin reads the count** (§12), and then nothing, for the first time in the campaign. **Ossary, immediately after** |
 | **21:00** | **The tide turns.** The terraces are read as they stand and the ears are counted (§8) |
@@ -616,6 +639,10 @@ creature is a `creature` beat. **The Rim is a mission map and is not in the publ
 One seat, no resources, not balanced, resolved by mission id and nothing else
 ([maps.md](maps.md)).
 
+**Mission regions** (#2647). `the-terraces` is the map's row to the metre, and the only one that is counted into.
+Two more are read by and add nothing to the chart: `the-lip` — 0, 3000, 6000, 1000 — where a cohort has not yet
+gone up, and `the-risers-line` — 2600, 1500, 800, 2500 — five hundred metres and less from what comes up at 18:30.
+
 **Named on the chart** (#1617). *The terraces* is printed with its marker's ring while a row that
 names it is open ([ui-ux.md](ui-ux.md) §10.5).
 
@@ -668,7 +695,9 @@ The Directorate states conditions rather than issuing tasks, and every reading i
 or the impersonal:
 
 - *The rim is held at the tide's turn. Eight of twelve on the terraces is a hold, and the Undermarshalcy does not round up.*
+- *The tide turns at the count. The cohort is on the lip, and the rim is north of it.* From 19:00, with five or more there.
 - *Six attend the lip. Four is a watch.*
+- *One is up off the lip. Its line is the middle terraces.* From 18:30, with a Submersible on that line.
 - *The rim is attended. What is heard is entered, and the gap is entered too.*
 - *Entered: the western return, bearing and period. It is not said what it is.*
 - *Not entered: the eastern return. The gap is entered too.*
@@ -767,10 +796,13 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-rim` | Have 8 of your 12 Choristers on the terraces when the mission closes at T+21:00. |
+| `the-rim` | Have 8 of your 12 Choristers on the terraces, anywhere on them, when the mission closes at T+21:00. |
+| `the-rim`, from 19:00, with 5 or more still on the lip | Send the Choristers due north off the lip now: the terraces begin at its edge, and 8 of the 12 have to be on them at T+21:00. |
 | `the-watch` | Keep at least 4 of your 6 Submersibles afloat. |
+| `the-watch`, from 18:30, with one on the riser's line | Move any Submersible on or south of the middle terraces 500 m east or west now: what came up crosses there until T+21:00. |
 | `the-attending` | Hear both sounds on the lip; each counts once your contact log shows it with a bearing. |
-| `the-record` | How long your column has been classified; keep it under 60 s. |
+| `the-record` | Stay silent: keep your hulls under 60 s of being classified. |
+| Under `silence owed`, while the debt runs (`debtNote`) | A Chorister went over SIG 25: the dome lends no hearing until all 12 have kept under it for as long, 45 s at most. |
 
 ---
 
@@ -780,7 +812,7 @@ What exists against this document and what does not, continuing the list
 [mission-asset-recovery.md](mission-asset-recovery.md) §13 started and the documents after it
 extended. **This mission is built** (#397): `packages/backend/src/sim/missions/firstArrival.ts`,
 registered in `missions/index.ts`, on `mouth-rim` unchanged, and read back against this document
-by the thirty-four tests in `missionFirstArrival.test.ts`. It is an ending document whose
+by the thirty-nine tests in `missionFirstArrival.test.ts`. It is an ending document whose
 headline row never needed building — the ending is a lock and a silence, and both shipped long
 before the literal did — so what the transcription had to look for was errors of *reading*, and
 it found two: a tier label in §7 and a *because* in §1, each of them sitting on a number that is
@@ -796,9 +828,9 @@ this ending carries nothing out of the six missions that came before it.
 | The map, reused unchanged | **Decided, and not a build — and now asserted** (#397). `mouth-rim` is `packages/backend/src/sim/maps/missions/mouthRim.ts`, authored for [mission-prospect.md](mission-prospect.md) §11; §11's table is that literal's table, row for row, and the literal for this mission adds no region and moves no metre — `missionFirstArrival.test.ts` holds the mission's one rectangle to the map's painted Terraces cell for cell, a box still when #1146 drew the Slopes in shapes, so that claim fails the day either literal moves. The format grew a region `pressureBonus` in the same batch (#391); this mission authors none anywhere, because the terraces are 2,600 m of ordinary Abyssal rock and the hulls that stand on them are rated for it by refit and by baseline rather than by a grant somebody sowed. Cross-mission Drift Health on a shared map — [campaign.md](campaign.md) §2 rule 5 — is **built** (#379) and keyed by map, so this mission inherits the chart *and* what D's two tides did to the ground: a rim surveyed loudly on D is a rim with a ledger on D+1, and nothing tells the player so |
 | **The ending, as one outcome with three readings and no fork** | **Built on the outcome ladder.** The Ledger's ending forks because a chair transmits or does not, and it needed readings-per-objective to keep the branches unranked ([mission-item-nine.md](mission-item-nine.md) §13). This one does not fork at all: [campaign.md](campaign.md) §9's Directorate row is one sentence, all three of its clauses appear under all three readings, and the ladder grades only the hold. No new mechanism, and the row is here so a reviewer can check that the refusal to fork was a decision rather than an omission — which is now checkable rather than merely stated: `missionFirstArrival.test.ts` reads all three of §12's epilogues for the rim and for the attending, so a fork introduced later fails a test instead of passing quietly (#397) |
 | **Campaign progression — this ending recorded, and read back** | **The record is built, the briefing that reads it back is built, and this ending authors neither half** (#371, #374, #395). `packages/frontend/src/progression/store.ts` keeps a per-mission history the campaign board reads and a seen-scene set `BriefingScreen` reads, so it is no longer true that nothing remembers a mission was played ([campaign.md](campaign.md) §11; [mission-the-dome.md](mission-the-dome.md) §13 and [mission-shallow.md](mission-shallow.md) §13 say the same from earlier in the campaign). **The mechanism this row used to list among the absences now exists**: `MissionHeader.briefingVariants` is an ordered list of `{ scene, briefing }`, first match wins, chosen client-side off that scene set so the room is never told which text was read (#378, shipped in #395). `ATTENDING_FIRST_ARRIVAL_HEADER` authors none, and the reason is that there is nothing for it to key on: the only scene id in the game is `marr-plateau-filed`, the Commune's, latched by *Tend*'s sweep and read by `seeding-thin-water` and `seeding-convocation`, and no Directorate mission witnesses it. The variant this ending wants — *the ping was handed over in mission 3 and is locked here* — would have to key on a scene `theDome.ts` does not emit: it authors a `MissionSweep` already and carries no `scene` on it, and a sweep latches what a scripted hull *heard*, so a handover needs a second latch source beside it (`types.ts`, `MissionSweep.scene`) as well as an id. The gap is authoring — a scene on mission 3's literal and a variant on this header — and not mechanism ([mission-the-dome.md](mission-the-dome.md) §13 owes the other end of it and records the absence from mission 3's side). **The roster is the concrete half of the absence, and the literal is now the proof rather than the prediction.** §2's twelve are the cohort grown at the shallow band ([mission-trench-awakening.md](mission-trench-awakening.md) §6) and called at the head of the Ninth ([mission-conclave-attending.md](mission-conclave-attending.md) §8); `firstArrival.ts` seats them by hand — twelve `chorister(...)` calls at x 5,400–5,900 in steps of a hundred on y 3,200 and y 3,450, each carrying its own `pressureRating: 3` — and `missionFirstArrival.test.ts` pins that geometry, so the continuity is prose in the code exactly as this row said it would be. A spent roster is one of the two sibling keys `Progression` was shaped to receive and still does not have, the other being per-map Drift Health. Both neighbouring documents record the same missing field from their own end — [mission-trench-awakening.md](mission-trench-awakening.md) §13 for the yard the cohort was grown in, [mission-conclave-attending.md](mission-conclave-attending.md) §13 for the column that crossed the head of the Ninth — and this row is the third statement of it |
-| **A tide that runs its length** | **Built** — `MissionDefinition.runsItsLength` ([mission-intake.md](mission-intake.md) §13) — **and authored here** (#397), for the reason [Conclave](mission-conclave-attending.md) §13 states from its own end. `the-watch` is met from tick zero and `the-rim` is revealed at 19:00, so both terminal rows land on one pass and the court's default rule would resolve the mission there — before the Order withdraws, before Korrin reads the count, and before the one silence the campaign is for. **The trap is demonstrated rather than asserted**: `missionFirstArrival.test.ts` drives `MissionRuntime` over a two-row fixture and it closes on the pass that reveals the second row without the flag and on the resolve beat with it, and six of §9's beats sit after 19:00 and would have been eaten. Omitted is the default, and most literals omit it |
+| **A tide that runs its length** | **Built** — `MissionDefinition.runsItsLength` ([mission-intake.md](mission-intake.md) §13) — **and authored here** (#397), for the reason [Conclave](mission-conclave-attending.md) §13 states from its own end. `the-watch` is met from tick zero and `the-rim` by the eighth Chorister on the terraces, so the court's default rule would resolve the mission there, in its second or third minute — before the Order comes down, before Korrin reads the count, and before the one silence the campaign is for. **The trap is demonstrated rather than asserted**: `missionFirstArrival.test.ts` drives `MissionRuntime` over a two-row fixture and it closes on the pass that meets the second row without the flag and on the resolve beat with it, and every beat of §9 after the walk would have been eaten. Omitted is the default, and most literals omit it |
 | A carried dome | **Not built, and the mission is authored around not having it.** Structures do not move; a Cantor cannot be walked to a rim. So the dome is a `MissionStructure` seated prebuilt at 5000, 3400 where the column stopped, and §3 says so out loud rather than implying the column dragged it four kilometres. The roster gap is the same one [mission-baffle.md](mission-baffle.md) §13 records for a mobile Baffle Barge, and neither document asks for it |
-| **An `extract` row read at the close** | **Built.** `predicates.ts` makes only `quiet` and `survive` standing, and the runtime never re-derives a Met non-standing row, so an `extract` latches the first pass it is satisfied unless the literal authors it `standing` (`MissionObjective.standing`, after [mission-standing-wave.md](mission-standing-wave.md) §8). `the-rim` is authored `standing` (#1886), so the hold is read at 21:00 and not on the first pass after its reveal. It still carries `revealAtTick` T(19), the stalls' beat shares that tick because a reveal needs one, and an unrevealed objective is not scored ([mission-intake.md](mission-intake.md) §13's roll, at its second spender). **Authored** (#397), and the marker rides the same tick: `terraces` is the mission's only marker and a marker ships only while an objective naming it is shown, so the six faces are pointed at for the last two minutes of a twenty-one-minute tide and never before |
+| **An `extract` row read at the close** | **Built.** `predicates.ts` makes only `quiet` and `survive` standing, and the runtime never re-derives a Met non-standing row, so an `extract` latches the first pass it is satisfied unless the literal authors it `standing` (`MissionObjective.standing`, after [mission-standing-wave.md](mission-standing-wave.md) §8). `the-rim` is authored `standing` (#1886), so the hold is read at 21:00 and not on the first pass it is satisfied. It was hidden until 19:00 against that latch, and the marker with it, so the terraces were pointed at for the last two minutes of a twenty-one-minute tide and never before. Since #2647 both stand from 00:00 (§8) |
 | The two attendants, with readings | **Built** (#240, #246) — `MissionEmitter` with `reading`, on a scripted party, at Prospect's coordinates, periods and loudness exactly. `attend` counts a Tier-2 resolution while the emitter is sounding, monotone |
 | **`attend 2`, met from the seat on the first pass** | **Built, and deliberate.** Both attendants sound at tick zero and both are inside Bearing from the column's seat, so the row is satisfied before an order is given. It is authored **non-terminal** for exactly that reason (§8): the attending is a condition of the water rather than a task, and a row that cannot be failed must not be allowed to grade anything. Stated here because a reviewer looking at the literal will see a terminal-looking objective that is met at 00:00 and should be able to tell a decision from a mistake |
 | The Order's sounding, carrying no reading | **Built by omission**, and the omission is the mechanism. `attend.count` is bounded by the number of emitters that carry a `reading` (`missions.test.ts`), so an emitter without one is audible, loud, and uncountable. It is what keeps the count the lip's own |

@@ -1651,6 +1651,11 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
   // column has stood on for eighteen.
   lengthBandS: [1200, 1320],
   orders: [
+    {
+      gloss:
+        'Have 8 of your 12 Choristers on the terraces, anywhere on them, when the mission closes at T+21:00.',
+      form: ObjectiveForm.Close,
+    },
     { gloss: 'Keep at least 4 of your 6 Submersibles afloat.', form: ObjectiveForm.Rule },
     {
       gloss:
@@ -1658,7 +1663,7 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'How long your column has been classified; keep it under 60 s.',
+      gloss: 'Stay silent: keep your hulls under 60 s of being classified.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
