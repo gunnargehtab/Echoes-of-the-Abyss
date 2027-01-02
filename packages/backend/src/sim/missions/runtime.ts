@@ -3043,8 +3043,8 @@ export class MissionRuntime {
   }
 
   /** A `survive` row with too few left: no hull comes back, and the row says so with its count. */
-  private isShortForGood({ predicate }: MissionObjective): boolean {
-    return predicate.kind === 'survive' && this.idsFor(predicate.role).size < predicate.count;
+  private isShortForGood(own: OwnForce, { predicate }: MissionObjective): boolean {
+    return predicate.kind === 'survive' && !this.meets(predicate, own, 0);
   }
 
   /**
@@ -3081,7 +3081,7 @@ export class MissionRuntime {
           (o) =>
             this.statuses.get(o.id) === ObjectiveStatus.Failed ||
             this.cannotBeMet(world, own, o) ||
-            this.isShortForGood(o)
+            this.isShortForGood(own, o)
         ))
     ) {
       this.giveMinute(world, own, call, call);

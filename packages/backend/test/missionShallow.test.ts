@@ -877,6 +877,9 @@ describe('the objective, as docs/mission-shallow.md §8 chooses it', () => {
       'east-end': [1060, 1870, 60],
       'west-slope': [1100, 2800, 125],
       rock: [560, 2390, 75],
+      rows: [950, 300, 75],
+      'north-east': [3900, 500, 75],
+      'east-shoulder': [3850, 2400, 75],
       closure: [1020, 1335, 75],
     });
   });
@@ -1616,63 +1619,213 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     // §8, §12, one cell at a time and every one of them: the view is a function of the mission, its
     // state and the player's own hulls, so a cell is a state and no day has to be played to it.
     //
-    // Every line with its rings, the way first. A row's own place is where no reading moves it.
-    type Said = readonly [words: RegExp, via: string | undefined, at: string | undefined];
+    // Every line whole, with its rings, the way first. A row's own place is where no reading moves it.
+    type Said = readonly [words: string, via: string | undefined, at: string | undefined];
+    const upTo = (then: string): string =>
+      `Once they have stopped diving, go silent and send the Submersibles on the western slope up to the rock, ${then}.`;
+    const split = (then: string): string =>
+      `Send one Submersible, silent, to the strip's west end and one to its east end: together they hear 5, ${then}.`;
+    const hold = (then: string): string =>
+      `Hold one Submersible silent in the west end and one in the east end until 5 are heard: ${then}.`;
+    const alone = (then: string): string =>
+      `One Submersible alone hears 5: hold it silent in the west end or the east end until 4 are heard, then in the other for the 5th, ${then}.`;
+    const onTheRock = (until: string): string =>
+      `Until ${until} keep any Submersible on the rock in its ring, silent: corridor guns come over the strip's west end and its east end.`;
+    const overTheRows = (until: string): string =>
+      `Until ${until} keep any Submersible near the rows in the ring over them, silent: corridor guns come between there and the strip.`;
+    const OUT: Said = [
+      'Guns come: take any Submersible in or near the strip to the rock, and any in the closure or near the rows to the ring over them, not silent.',
+      'rows',
+      'rock',
+    ];
+    const BY_THE_EAST: Said = [
+      "Bring any Submersible in the corridor's east, or north of it, home by the north-east and the eastern shoulder, silent, clear of every gun.",
+      'north-east',
+      'east-shoulder',
+    ];
     const TRANSCRIPT: Record<string, Said> = {
-      '-': [/^Hear 5 of the 10 plateau sounds/, undefined, 'west-end'],
-      S: [/^Send only the 2 Submersibles to the western slope/, 'west-slope', 'west-end'],
-      b: [/^Send the Submersible that is still short of the west/, undefined, 'west-slope'],
-      U: [/^Once .* up to the rock, on the way to the strip's west end\.$/, 'rock', 'west-end'],
-      W: [/^Once .* up to the rock, and keep them there until T\+09:15\.$/, undefined, 'rock'],
-      w: [/^Once .* up to the rock, and keep them there until T\+13:15\.$/, undefined, 'rock'],
-      P: [/^Send one Submersible, .* and are out by T\+05:00\.$/, 'east-end', 'west-end'],
-      p: [/^Send one Submersible, .* hear 5, before T\+16:00\.$/, 'east-end', 'west-end'],
-      H: [/^Hold one Submersible .* come to both at T\+05:00\.$/, 'east-end', 'west-end'],
-      h: [/^Hold one Submersible .* sounds stop at T\+16:00\.$/, 'east-end', 'west-end'],
-      I: [/^One Submersible alone .* and be out by T\+05:00\.$/, 'east-end', 'west-end'],
-      i: [/^One Submersible alone .* the 5th, before T\+16:00\.$/, 'east-end', 'west-end'],
-      G: [/^Until T\+09:15 keep any Submersible on the rock/, undefined, 'rock'],
-      g: [/^Until T\+13:15 keep any Submersible on the rock/, undefined, 'rock'],
-      R: [/^Until T\+16:00 keep any Submersible on the rock/, undefined, 'rock'],
-      O: [/^Take any Submersible in the strip or the .* T\+09:15\.$/, 'west-end', 'rock'],
-      o: [/^Take any Submersible in the strip or the .* T\+13:15\.$/, 'west-end', 'rock'],
-      Q: [/^Take any Submersible in the strip or the .* T\+16:15\.$/, 'west-end', 'rock'],
-      N: [/^Until T\+09:15 keep any Submersible north of/, undefined, undefined],
-      n: [/^Until T\+13:15 keep any Submersible north of/, undefined, undefined],
-      m: [/^Until T\+16:15 keep any Submersible north of/, undefined, undefined],
-      B: [/^Bring any Submersible in the closure or north of it back/, undefined, 'east-end'],
-      C: [/^Corridor guns cover the strip until the sounds stop/, undefined, undefined],
-      L: [/^The sounds stop at T\+16:00: a Submersible not on/, undefined, undefined],
-      X: [/^No Submersible is left to hear the rest/, undefined, undefined],
+      '-': [
+        "Hear 5 of the 10 plateau sounds from the strip's west end and east end; each counts once your contact log shows it with a bearing.",
+        undefined,
+        'west-end',
+      ],
+      S: [
+        "Send only the 2 Submersibles to the western slope, silent after the dive, on the way to the strip's west end: corridor guns reach 900 m.",
+        'west-slope',
+        'west-end',
+      ],
+      b: [
+        'Send the Submersible that is still short of the western slope to it, silent after the dive: corridor guns cover every shorter way to the strip.',
+        undefined,
+        'west-slope',
+      ],
+      U: [upTo("on the way to the strip's west end"), 'rock', 'west-end'],
+      W: [upTo('and keep them there until T+09:15'), undefined, 'rock'],
+      w: [upTo('and keep them there until T+13:15'), undefined, 'rock'],
+      P: [split('and are out by T+05:00'), 'east-end', 'west-end'],
+      p: [split('before T+16:00'), 'east-end', 'west-end'],
+      H: [hold('corridor guns come to both at T+05:00'), 'east-end', 'west-end'],
+      h: [hold('the sounds stop at T+16:00'), 'east-end', 'west-end'],
+      I: [alone('and be out by T+05:00'), 'east-end', 'west-end'],
+      i: [alone('before T+16:00'), 'east-end', 'west-end'],
+      G: [onTheRock('T+09:15'), undefined, 'rock'],
+      g: [onTheRock('T+13:15'), undefined, 'rock'],
+      R: [
+        'Until T+16:00 keep any Submersible on the rock in its ring, silent: corridor guns come over the strip, and no more is heard from it.',
+        undefined,
+        'rock',
+      ],
+      O: OUT,
+      N: [
+        'Take any Submersible in the closure or near the rows north of it to the ring over the rows, silent, and hold it there: it hears 5, out of every corridor gun.',
+        undefined,
+        'rows',
+      ],
+      F: [
+        'Take any Submersible far to the east, north of the corridor, west to the ring over the rows, silent, and hold it there: it hears 5, out of every gun.',
+        undefined,
+        'rows',
+      ],
+      E: BY_THE_EAST,
+      C: [
+        'Corridor guns come over the strip until the sounds stop at T+16:00: no more is heard, so keep the Submersibles silent where they are.',
+        undefined,
+        undefined,
+      ],
+      L: [
+        'The sounds stop at T+16:00: a Submersible not on its way to the strip by now hears no more of them, and any on its way goes on.',
+        undefined,
+        undefined,
+      ],
+      X: [
+        "No Submersible is left to hear the rest: keep the Choristers and the Cruiser silent where they began, out of the corridor's guns.",
+        undefined,
+        undefined,
+      ],
     };
-    const { O, o, Q, N, n, m } = TRANSCRIPT as Record<string, Said>;
     const EARS: Record<string, Said> = {
-      '-': [/^Have 2 of your 3 listeners/, undefined, 'slope'],
-      e: [/^Bring any Submersible in the strip to the western slope/, undefined, 'west-slope'],
-      w: [/^Bring any Submersible in the strip home by the west/, 'west-slope', 'slope'],
-      c: [/^Bring any .* to the strip's east end first, silent/, 'east-end', 'slope'],
-      a: [/^Take any Submersible on the western slope on to/, undefined, 'slope'],
-      z: [/^Send 2 of your 3 listeners/, undefined, 'slope'],
-      x: [/^It is too late to go by the western slope/, undefined, 'slope'],
-      ...{ O: O!, o: o!, Q: Q!, N: N!, n: n!, m: m! },
+      '-': [
+        'Have 2 of your 3 listeners, Submersibles and Cruiser, on the Kell Slope at T+19:00, and leave the Cruiser silent where it began until T+16:00.',
+        undefined,
+        'slope',
+      ],
+      e: [
+        'Bring any Submersible in the strip to the western slope now, and go silent there: corridor guns come by T+05:00 and leave at T+09:00.',
+        undefined,
+        'west-slope',
+      ],
+      w: [
+        'Bring any Submersible in the strip home by the western slope, and go silent there: straight east to the Kell Slope is under corridor guns.',
+        'west-slope',
+        'slope',
+      ],
+      c: [
+        "Bring any Submersible over the rows, or south of them, to the strip's east end, silent: straight to the Kell Slope is under corridor guns.",
+        'east-end',
+        'slope',
+      ],
+      d: [
+        'Bring any Submersible over the rows, or south of them, to the rock, silent: straight on to the Kell Slope it is under corridor guns.',
+        'rock',
+        'slope',
+      ],
+      f: [
+        'Take any Submersible in the closure or near the rows to the ring over them first, silent: other ways to the Kell Slope are under corridor guns.',
+        'rows',
+        'slope',
+      ],
+      a: [
+        "Take any Submersible on the western slope on to the Kell Slope's ring, silent, and keep it there until T+19:00.",
+        undefined,
+        'slope',
+      ],
+      z: [
+        'Send 2 of your 3 listeners, the Submersibles and the Cruiser, to the Kell Slope now: they have to be on it at T+19:00.',
+        undefined,
+        'slope',
+      ],
+      x: [
+        "It is too late to go by the western slope: send any Submersible in the strip straight to the Kell Slope's ring now, under corridor guns.",
+        undefined,
+        'slope',
+      ],
+      k: [
+        "Send any Submersible on the rock down to the Kell Slope's ring now, and go silent there: it has to be on the slope at T+19:00.",
+        undefined,
+        'slope',
+      ],
+      l: [
+        'Leave any Submersible near the rows there, silent, out of corridor guns, and send the others to the Kell Slope now, the Cruiser with them.',
+        undefined,
+        'slope',
+      ],
+      1: [overTheRows('T+09:15'), undefined, 'rows'],
+      2: [overTheRows('T+13:15'), undefined, 'rows'],
+      3: [overTheRows('T+16:15'), undefined, 'rows'],
+      O: OUT,
+      E: BY_THE_EAST,
     };
     const WHOLE: Record<string, Said> = {
-      '-': [/^Hear 8 of the 10/, undefined, undefined],
-      r: [/^For the Holdfast's, hold a Submersible on the rock/, 'rock', undefined],
-      2: [/^For the Holdfast's, send a Submersible up to the rock/, 'rock', undefined],
-      3: [/^For the Holdfast's, send a Submersible to the east/, 'east-end', undefined],
-      4: [/^For the Holdfast's, hold a .* in the closure's ring/, 'closure', undefined],
+      '-': ["Hear 8 of the 10, the Holdfast's among them.", undefined, undefined],
+      r: [
+        "For the Holdfast's, hold a Submersible on the rock, silent, to T+09:15.",
+        'rock',
+        undefined,
+      ],
+      2: ["For the Holdfast's, send a Submersible up to the rock first.", 'rock', undefined],
+      3: ["For the Holdfast's, send a Submersible to the east end first.", 'east-end', undefined],
+      4: [
+        "For the Holdfast's, hold a Submersible, silent, in the closure's ring.",
+        'closure',
+        undefined,
+      ],
+      5: ["For the Holdfast's, hold a Submersible, silent, over the rows.", 'rows', undefined],
     };
 
-    const AT: Record<string, Point> = {
-      seat: { x: 3400, y: 2350 },
-      'half way': { x: 2600, y: 2600 },
-      slope: inRing('west-slope'),
-      rock: inRing('rock'),
-      strip: inRing('east-end'),
-      closure: inRing('closure'),
-      gardens: { x: 900, y: 480 },
+    // Each place is §11's rectangle, or what is left of it beside another, and is read at every one of
+    // its corners. By one point to a place, seven rectangles moved a hundred metres went unnoticed.
+    type Rect = readonly [x0: number, y0: number, x1: number, y1: number];
+    const AT: Record<string, Rect[]> = {
+      seat: [
+        [2001, 1751, 2999, 2499],
+        [3001, 2201, 4999, 2499],
+        [1901, 2501, 4999, 2999],
+      ],
+      slope: [[301, 2501, 1899, 2999]],
+      rock: [[301, 2251, 699, 2499]],
+      'short of it': [
+        [301, 2001, 1699, 2249],
+        [701, 2251, 1699, 2499],
+      ],
+      strip: [[1, 1751, 1899, 1999]],
+      closure: [
+        [1, 701, 849, 1749],
+        [1201, 701, 1699, 1749],
+      ],
+      lane: [[851, 701, 1199, 1749]],
+      rows: [
+        [1, 1, 849, 549],
+        [1201, 1, 1699, 549],
+      ],
+      'the ring over them': [[851, 1, 1199, 549]],
+      'west of the lane': [[1, 701, 849, 1749]],
+      'east of the lane': [[1201, 701, 1699, 1749]],
+      'the western rows': [[1, 1, 849, 549]],
+      'the eastern rows': [[1201, 1, 1699, 549]],
+      'by the frame': [[1701, 1, 2849, 699]],
+      'far east': [[2851, 1, 4999, 699]],
+      'corridor east': [
+        [1701, 701, 4999, 1749],
+        [3001, 1751, 4999, 2199],
+      ],
     };
+    const corners = (place: string): Point[] =>
+      AT[place]!.flatMap(([x0, y0, x1, y1]) => [
+        { x: x0, y: y0 },
+        { x: x1, y: y0 },
+        { x: x0, y: y1 },
+        { x: x1, y: y1 },
+      ]);
     // Every hour a reading turns at, and each span between two of them is read at both its ends.
     const TURNS = [T(0, 1), T(3, 30), T(4), T(9), T(9, 15), T(10, 15), T(11, 30), T(12, 10)];
     TURNS.push(T(13), T(13, 15), T(14, 15), T(15, 25), T(16), T(16, 15), T(17, 25), T(19));
@@ -1688,29 +1841,43 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             heard: 0,
             cells: {
               'seat, seat': 'SSSSSSSSLLLL',
-              'half way, half way': 'SSSSSSSSLLLL',
               'slope, slope': 'UUWWUUUUUULL',
               'rock, rock': 'PPGGpppppppL',
+              'short of it, short of it': 'PPOOpppppppL',
               'strip, strip': 'HHOOhhhhhhhh',
-              'closure, closure': 'BBOO----BBBB',
-              'gardens, gardens': 'BNNN----BBBB',
+              'closure, closure': 'NNOO----NNNN',
+              'lane, lane': 'NNOO----NNNN',
+              'rows, rows': 'NNNNNNNNNNNN',
+              'the ring over them, the ring over them': 'NNNNNNNNNNNN',
+              'by the frame, by the frame': 'NNNNNNNNNNNN',
+              'far east, far east': 'FFFFFFFFFFEE',
+              'corridor east, corridor east': 'EEEEEEEEEEEE',
               'slope, seat': 'bbbbbbbbUULL',
               'rock, seat': 'bbbbbbbbiiiL',
               'strip, seat': 'bbOObbbbiiii',
-              'closure, seat': 'BBOObbbbBBBB',
-              'gardens, seat': 'BNNNbbbbBBBB',
+              'closure, seat': 'NNOObbbbNNNN',
+              'rows, seat': 'NNNNbbbbNNNN',
               'rock, slope': 'UUWWUUUUUUiL',
               'strip, slope': 'UUOOUUUUUUii',
               'strip, rock': 'PPOOppppppph',
-              'closure, rock': 'BBOO----BBBB',
-              'closure, strip': 'BBOO----BBBB',
-              'gardens, strip': 'BNOO----BBBB',
-              'closure, gardens': 'BNOO----BBBB',
+              'closure, rock': 'NNOO----NNNN',
+              'closure, strip': 'NNOO----NNNN',
+              'rows, strip': 'NNOONNNNNNNN',
+              'closure, rows': 'NNOO----NNNN',
+              'far east, seat': 'FFFFFFFFFFEE',
+              'far east, rock': 'FFFFFFFFiiiE',
+              'far east, strip': 'FFOOFFFFiiii',
+              'corridor east, seat': 'EEEEEEEEEEEE',
+              'corridor east, slope': 'EEEEEEEEUUEE',
+              'corridor east, rock': 'EEEEEEEEiiiE',
+              'corridor east, rows': 'EEEEEEEENNNN',
               seat: 'bbbbbbbbLLLL',
               slope: 'UUWWUUUUUULL',
               rock: 'IIGGiiiiiiiL',
               strip: 'IIOOiiiiiiii',
-              closure: 'BBOO----BBBB',
+              closure: 'NNOO----NNNN',
+              rows: 'NNNNNNNNNNNN',
+              'far east': 'FFFFFFFFFFEE',
               '': 'XXXXXXXXXXXX',
             },
           },
@@ -1721,18 +1888,29 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'seat, seat': 'SSSSSSSSLLLL',
               'slope, slope': 'WWWWUUUUUULL',
               'rock, rock': 'GGGGpppppppL',
+              'short of it, short of it': 'OOOOpppppppL',
               'strip, strip': 'OOOOhhhhhhhh',
-              'closure, closure': 'OOOO----BBBB',
-              'gardens, gardens': 'NNNN----BBBB',
+              'closure, closure': 'OOOO----NNNN',
+              'rows, rows': 'NNNNNNNNNNNN',
+              'by the frame, by the frame': 'OOOONNNNNNNN',
+              'far east, far east': 'EEEEEEEEEEEE',
+              'corridor east, corridor east': 'EEEEEEEEEEEE',
               'slope, seat': 'bbbbbbbbUULL',
               'rock, seat': 'bbbbbbbbiiiL',
               'strip, seat': 'OOOObbbbiiii',
+              'rows, rock': 'NNNNNNNNNNNN',
+              'far east, by the frame': 'OOOOEEEENNNN',
+              'far east, rock': 'EEEEEEEEiiiE',
             },
           },
           {
             heard: 4,
             asked: T(9) - 1,
-            cells: { 'strip, strip': '...Ohhhhhhhh', 'rock, rock': '...GpppppppL' },
+            cells: {
+              'strip, strip': '...Ohhhhhhhh',
+              'rock, rock': '...GpppppppL',
+              'by the frame, by the frame': '...ONNNNNNNN',
+            },
           },
           {
             heard: 4,
@@ -1741,19 +1919,23 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'seat, seat': '...SSSSSLLLL',
               'slope, slope': '...WwwwwwULL',
               'rock, rock': '...GgggggppL',
-              'strip, strip': '...Oooooohhh',
-              'closure, closure': '...OoooooBBB',
-              'gardens, gardens': '...NnnnnnBBB',
+              'short of it, short of it': '...OOOOOOppL',
+              'strip, strip': '...OOOOOOhhh',
+              'closure, closure': '...OOOOOONNN',
+              'rows, rows': '...NNNNNNNNN',
+              'by the frame, by the frame': '...OOOOOONNN',
+              'far east, far east': '...EEEEEEEEE',
               'slope, seat': '...bbbbbwULL',
               'rock, seat': '...bbbbbgiiL',
-              'strip, seat': '...Ooooooiii',
-              'closure, rock': '...OoooooBBB',
+              'strip, seat': '...OOOOOOiii',
+              'closure, rock': '...OOOOOONNN',
+              'far east, rock': '...EEEEEgiiE',
             },
           },
           {
             heard: 4,
             asked: T(13) - 1,
-            cells: { 'strip, strip': '........ohhh', 'slope, slope': '........wULL' },
+            cells: { 'strip, strip': '........Ohhh', 'slope, slope': '........wULL' },
           },
           {
             heard: 4,
@@ -1762,12 +1944,16 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'seat, seat': '........CCCC',
               'slope, slope': '........CCCC',
               'rock, rock': '........RRRR',
+              'short of it, rock': '........OOOO',
               'rock, seat': '........RRRR',
               'rock, slope': '........RRRR',
-              'strip, strip': '........QQQQ',
-              'strip, rock': '........QQQQ',
-              'closure, seat': '........QQQQ',
-              'gardens, rock': '........mmmm',
+              'strip, strip': '........OOOO',
+              'strip, rock': '........OOOO',
+              'closure, seat': '........OOOO',
+              'rows, rock': '........NNNN',
+              'by the frame, rows': '........OOOO',
+              'far east, seat': '........EEEE',
+              'far east, rock': '........RRRR',
             },
           },
         ],
@@ -1780,10 +1966,17 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             cells: {
               'seat, seat': '------------zzz',
               'slope, slope': '------------aaa',
-              'rock, rock': '------------zzz',
+              'rock, rock': '------------kkk',
               'strip, strip': '------------wwx',
-              'closure, closure': '------------ccc',
-              'gardens, gardens': '------------ccc',
+              'west of the lane, west of the lane': '------------ddd',
+              'east of the lane, east of the lane': '------------fff',
+              'lane, lane': '------------ddd',
+              'the western rows, the western rows': '------------ddd',
+              'the eastern rows, the eastern rows': '------------fff',
+              'the ring over them, the ring over them': '------------ddd',
+              'by the frame, by the frame': '------------fff',
+              'far east, far east': '------------EEE',
+              'corridor east, seat': '------------EEE',
             },
           },
           {
@@ -1791,32 +1984,53 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             cells: {
               'seat, seat': '------------zzz',
               'slope, slope': 'aaaaaaaaaaaaaaa',
-              'rock, rock': '------------zzz',
-              'strip, strip': 'eeeewwwwwwwwwwx',
-              'closure, closure': 'ccOO----ccccccc',
-              'gardens, gardens': 'cNNN----ccccccc',
-              'closure, strip': 'ccOO----ccccccc',
-              'gardens, strip': 'cNee----ccccccc',
-              'strip, slope': 'eeeewwwwwwwwwwx',
+              'rock, rock': '------------kkk',
+              'short of it, short of it': '--OO--------kkk',
+              'strip, strip': 'eeOOwwwwwwwwwwx',
+              'west of the lane, west of the lane': 'ffOO----ffddddd',
+              'east of the lane, east of the lane': 'ffOO----fffffff',
+              'lane, lane': 'ccOO----ccddddd',
+              'the western rows, the western rows': 'f111----ffddddd',
+              'the eastern rows, the eastern rows': 'f111----fffffff',
+              'the ring over them, the ring over them': 'c111----ccddddd',
+              'by the frame, by the frame': 'f111----fffffff',
+              'far east, far east': 'EEEEEEEEEEEEEEE',
+              'corridor east, corridor east': 'EEEEEEEEEEEEEEE',
+              'west of the lane, strip': 'ffOO----ffddddd',
+              'east of the lane, strip': 'ffOO----fffffff',
+              'the western rows, strip': 'f1OO----ffddddd',
+              'the eastern rows, strip': 'f1OO----fffffff',
+              'strip, slope': 'eeOOwwwwwwwwwwx',
               'slope, seat': 'aaaaaaaaaaaaaaa',
-              strip: 'eeeewwwwwwwwwwx',
+              'far east, strip': 'EEOOEEEEEwwwwwx',
+              'far east, rock': 'EEEEEEEEEEEEkkk',
+              'far east, lane': 'EEOOEEEEccddddd',
+              strip: 'eeOOwwwwwwwwwwx',
             },
           },
           {
             heard: 8,
             cells: {
-              'closure, closure': 'ccOOccccccccccc',
-              'closure, slope': 'ccOOccccccccccc',
-              'strip, strip': 'eeeewwwwwwwwwwx',
+              'west of the lane, west of the lane': 'ffOOffffffddddd',
+              'east of the lane, east of the lane': 'ffOOfffffffffff',
+              'lane, slope': 'ccOOccccccddddd',
+              'the ring over them, slope': 'c111ccccccddddd',
+              'strip, strip': 'eeOOwwwwwwwwwwx',
             },
           },
           {
             heard: 5,
             asked: T(0, 1),
             cells: {
-              'strip, strip': 'eeeewwwwwwwwwwx',
-              'closure, closure': 'OOOO----ccccccc',
-              'gardens, gardens': 'NNNN----ccccccc',
+              'strip, strip': 'OOOOwwwwwwwwwwx',
+              'short of it, short of it': 'OOOO--------kkk',
+              'west of the lane, west of the lane': 'OOOO----ffddddd',
+              'east of the lane, east of the lane': 'OOOO----fffffff',
+              'the western rows, the western rows': '1111----ffddddd',
+              'the eastern rows, the eastern rows': '1111----fffffff',
+              'by the frame, by the frame': 'OOOO----fffffff',
+              'far east, the western rows': 'EEEEEEEEffddddd',
+              'far east, the eastern rows': 'EEEEEEEEfffffff',
               'slope, slope': 'aaaaaaaaaaaaaaa',
             },
           },
@@ -1824,28 +2038,68 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             heard: 5,
             asked: T(9),
             cells: {
-              'strip, strip': '...eooooowwwwwx',
-              'closure, closure': '...Oooooocccccc',
-              'gardens, gardens': '...Nnnnnncccccc',
+              'strip, strip': '...OOOOOOwwwwwx',
+              'west of the lane, west of the lane': '...OOOOOOfddddd',
+              'east of the lane, east of the lane': '...OOOOOOffffff',
+              'the western rows, the western rows': '...1----2fddddd',
+              'the eastern rows, the eastern rows': '...1----2ffffff',
+              'by the frame, by the frame': '...OOOOOOffffff',
+              'far east, far east': '...EEEEEEEEEEEE',
               'slope, slope': '...aaaaaaaaaaaa',
-              'rock, rock': '...---------zzz',
+              'rock, rock': '...---------kkk',
+              'short of it, short of it': '...OOOOOO---kkk',
+              'short of it, slope': '...OOOOOOaaakkk',
             },
+          },
+          {
+            heard: 8,
+            asked: T(9),
+            cells: { 'the ring over them, seat': '...122222cddddd' },
           },
           {
             heard: 5,
             asked: T(13),
             cells: {
-              'strip, strip': '........QQQQwwx',
-              'closure, closure': '........QQQQccc',
-              'gardens, gardens': '........mmmmmcc',
+              'strip, strip': '........OOOOOwx',
+              'west of the lane, west of the lane': '........OOOOOdd',
+              'east of the lane, east of the lane': '........OOOOOff',
+              'the western rows, the western rows': '........33333dd',
+              'the eastern rows, the eastern rows': '........33333ff',
+              'by the frame, the western rows': '........OOOOOdd',
+              'by the frame, the eastern rows': '........OOOOOff',
+              'short of it, short of it': '........OOOOOkk',
+              'short of it, slope': '........OOOOOkk',
+              'short of it, far east': '........OOOOOkk',
+              'rock, rows': '........3333kkk',
+              'far east, the western rows': '........EEEE3dd',
+              'far east, the eastern rows': '........EEEE3ff',
             },
           },
           {
             heard: 0,
             asked: T(13),
             cells: {
-              'strip, strip': '........----wwx',
-              'gardens, gardens': '........----mcc',
+              'strip, strip': '........----Owx',
+              'west of the lane, west of the lane': '........----Odd',
+              'east of the lane, east of the lane': '........----Off',
+              'the western rows, the western rows': '........----3dd',
+              'the eastern rows, the eastern rows': '........----3ff',
+            },
+          },
+          {
+            // §9: the nine dive as they come down, and it is made then in most days.
+            heard: 5,
+            asked: T(16),
+            cells: {
+              'strip, strip': '............OOO',
+              'short of it, slope': '............OOO',
+              'lane, slope': '............OOO',
+              'rows, slope': '............lll',
+              'by the frame, slope': '............OOO',
+              'far east, rows': '............EEE',
+              'slope, slope': '............aaa',
+              'rock, rock': '............kkk',
+              'rock, rows': '............kkk',
             },
           },
         ],
@@ -1860,8 +2114,10 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': '----2----------',
               'rock, rock': '----33---------',
               'strip, strip': '----444--------',
-              'closure, closure': '----4444-------',
-              'gardens, gardens': '----4444-------',
+              'lane, lane': '----4444-------',
+              'rows, rows': '55555555-------',
+              'by the frame, by the frame': '55555555-------',
+              'far east, far east': '---------------',
             },
           },
           {
@@ -1871,8 +2127,9 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': '----2----------',
               'rock, rock': 'rrrr33---------',
               'strip, strip': 'rrrr444--------',
-              'closure, closure': '----4444-------',
-              'closure, strip': 'rrrr4444-------',
+              'lane, lane': '----4444-------',
+              'lane, strip': 'rrrr4444-------',
+              'the ring over them, strip': '55555555-------',
             },
           },
           {
@@ -1882,6 +2139,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': '----2----------',
               'rock, rock': '----33---------',
               'strip, strip': '----444--------',
+              'rows, rows': '55555555-------',
             },
           },
           {
@@ -1891,7 +2149,8 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': '...------------',
               'rock, rock': '...------------',
               'strip, strip': '...------------',
-              'closure, closure': '...------------',
+              'lane, lane': '...------------',
+              'rows, rows': '...55555-------',
             },
           },
         ],
@@ -1932,25 +2191,33 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       const force = { ...own, tick, units: [...subs, { ...cruiser, ...third }, ...cohort] };
       return objectiveViews(ATTENDING_SHALLOW, state, force as never).find(({ id }) => id === row)!;
     };
+    const thirds = [inRing('east-shoulder'), inRing('west-slope'), inRing('east-end')];
     let read = 0;
     for (const [row, { said, tables }] of Object.entries(ROWS))
       for (const table of tables)
         for (const [places, cells] of Object.entries(table.cells))
           for (const [i, code] of [...cells].entries()) {
             if (code === '.') continue;
-            const both = places.split(', ').filter((place) => place !== '');
-            for (const at of [both, [...both].reverse()].map((pair) => pair.map((p) => AT[p]!)))
-              for (const tick of [TURNS[i]!, TURNS[i + 1]! - 1])
-                for (const third of [AT.seat!, AT.slope!, AT.strip!]) {
+            const ways = places
+              .split(', ')
+              .filter((place) => place !== '')
+              .map(corners);
+            const reach = Math.max(1, ...ways.map(({ length }) => length));
+            for (let corner = 0; corner < reach; corner++) {
+              const both = ways.map((way) => way[corner % way.length]!);
+              for (const at of [both, [...both].reverse()])
+                for (const tick of [TURNS[i]!, TURNS[i + 1]! - 1]) {
+                  const third = thirds[read % thirds.length]!;
                   const { gloss, viaMarkerId, markerId } = cell(row, at, third, tick, table);
-                  const where = `${row}: ${places} at ${(tick / SIM.TICK_HZ).toFixed(1)} s, ${table.heard} heard, asked ${table.asked}`;
+                  const where = `${row}: ${places} at ${(tick / SIM.TICK_HZ).toFixed(1)} s, ${table.heard} heard, asked ${table.asked}, ${JSON.stringify(at)}`;
                   const [words, via, marker] = said[code]!;
-                  assert.match(gloss!, words, `${where}: not ${code}`);
+                  assert.equal(gloss, words, `${where}: not ${code}`);
                   assert.deepEqual([viaMarkerId, markerId], [via, marker], `${where}: its rings`);
                   read++;
                 }
+            }
           }
-    assert.ok(read > 9000, `${read} readings`);
+    assert.ok(read > 20_000, `${read} readings`);
   });
 
   it('holds five from any place in the two rings, outside every gun and clear of the closure', () => {
@@ -1998,6 +2265,42 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     d.until(T(19, 1));
     assert.equal(d.match.missionOver?.outcome, MissionOutcome.Lost);
     assert.ok(d.match.world.tick < T(2, 30), `and not at ${d.match.world.tick / SIM.TICK_HZ} s`);
+  });
+
+  it('counts a surviving class by itself, where the day is read early', () => {
+    // types.ts, `hull`: a Cruiser left of three ears is not one of two Submersibles. No mission asks
+    // for a class to survive yet, and its readings do, so the count has to mean one thing.
+    const match = new Match(missionMapById(ATTENDING_SHALLOW.mapId)!, {
+      mission: {
+        ...ATTENDING_SHALLOW,
+        objectives: ATTENDING_SHALLOW.objectives
+          .filter(({ id }) => id === 'the-ears')
+          .map((row) => ({
+            id: row.id,
+            text: row.text,
+            gloss: row.gloss,
+            initial: row.initial,
+            terminal: true,
+            predicate: {
+              kind: 'survive' as const,
+              role: 'ears' as const,
+              hull: UnitKind.AbyssalSubmersible,
+              count: 2,
+            },
+          })),
+      },
+      fauna: false,
+      seed: 4,
+    });
+    let own: EchoSnapshot | undefined;
+    const until = (tick: number): void => {
+      while (match.world.tick < tick && match.missionOver === null)
+        own = match.update(STEP_MS)?.get(PLAYER) ?? own;
+    };
+    until(T(0, 5));
+    Health.hp[own!.units.find(({ kind }) => kind === UnitKind.AbyssalSubmersible)!.id] = 0;
+    until(T(3));
+    assert.ok(match.missionOver !== null, 'it stood open over a Cruiser and one Submersible');
   });
 
   it('hears five by any click in the rings, comes home by the rows, and nobody is fired on', () => {
@@ -2152,7 +2455,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       d.until(T(12), () => heard(d, 'the-whole'));
       assert.ok(heard(d, 'the-whole'), `by ${turn}`);
       // Home by the strip, and not straight: that way is round by the vents, under the turret.
-      assert.match(gloss(d, 'the-ears'), /to the strip's east end first, silent: straight to the/);
+      assert.match(gloss(d, 'the-ears'), /, to the strip's east end, silent: straight to the Kell/);
       d.send(d.subs(), inRing('east-end', turn + 3, 0.9));
       still(d);
       home(d, turn, 0.9);
@@ -2263,7 +2566,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     d.until(d.match.world.tick + SIM.TICK_HZ);
     assert.match(
       gloss(d, 'the-ears'),
-      /^Bring any Submersible in the closure or north of it to the strip's east end first/
+      /^Bring any Submersible over the rows, or south of them, to the strip's east end/
     );
     assert.equal(d.row('the-ears').viaMarkerId, 'east-end');
     d.send(
@@ -2385,17 +2688,37 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     d.until(d.match.world.tick + SIM.TICK_HZ);
     const row = heard(d) ? 'the-ears' : 'the-transcript';
     const { gloss: out, viaMarkerId, markerId } = d.row(row);
-    assert.match(out!, /^Take any Submersible in the strip or the closure to the rock now/);
-    assert.match(out!, /not silent: corridor guns come over both until T\+13:15\.$/);
-    assert.deepEqual([viaMarkerId, markerId], ['west-end', 'rock']);
-    d.until(d.match.world.tick + T(0, 4));
+    assert.match(
+      out!,
+      /^Guns come: take any Submersible in or near the strip to the rock, and any in the/
+    );
+    assert.match(out!, / any in the closure or near the rows to the ring over them, not silent\.$/);
+    assert.deepEqual([viaMarkerId, markerId], ['rows', 'rock']);
     const stays = d.match.world.tick;
-    d.send(d.subs(), inRing('west-end'), inRing('rock'));
+    // Each by its own half of it, the one in the closure first.
+    const [inside, outside] = d.subs();
+    d.until(stays + T(0, 5));
+    d.send([inside!], inRing('rows', 1, 0.9));
+    d.until(stays + T(0, 17));
+    d.send([outside!], inRing('rock'));
     still(d);
-    assert.ok(whole(d), 'and five seconds later they were out of it in time');
+    assert.ok(whole(d), 'and they were out of it in time');
     d.hush(d.subs());
     d.until(T(13, 10));
-    assert.ok(whole(d), 'on the rock');
+    assert.ok(whole(d), 'on the rock and over the rows');
+    // §7: and up there it hears all the rest.
+    assert.ok(heard(d, 'the-whole'), `${d.row('the-whole').progress?.done} heard over the rows`);
+
+    // §8: later than that it is fired on, and afloat yet.
+    const slow = into(false);
+    const late = slow.subs()[0]!;
+    slow.until(slow.match.world.tick + T(0, 18));
+    slow.send([late], inRing('rows'));
+    slow.until(slow.match.world.tick + T(0, 50));
+    assert.ok(
+      slow.subs().some(({ id }) => id === late.id),
+      'by the north, 18 s late'
+    );
 
     const control = into(false);
     control.until(stays + T(0, 40));
@@ -2403,33 +2726,262 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     assert.ok(!asked(into(true)), 'and a silent pair is never asked');
   });
 
-  it('keeps one that went up to the rows themselves where it is, while the escort is between', () => {
-    // North of the closure, where the sounds are. It was called back to the strip at every hour but
-    // the Holdfast's, and from 05:14 the escort stands on the way: 4 of 4 sunk, and 0 of 4 that stayed.
-    const up = (): Day => {
+  it('names one that is on its way up from the rock, and it is not under the guns', () => {
+    // It read *on the rock*, and went on: with the other in the closure 9 of 24 walked in under them.
+    const into = (): readonly [Day, number] => {
       const d = day();
-      d.until(T(0, 10));
-      toTheRock(d, 0, 0);
+      d.until(T(9, 20));
+      for (const place of ['west-slope', 'rock']) {
+        d.send(d.subs(), inRing(place));
+        still(d);
+        d.hush(d.subs());
+      }
       const [one, other] = d.subs();
-      d.send([other!], inRing('rock', 1, 0.5));
-      d.send([one!], inRing('east-end'), { x: 900, y: 480 });
+      d.send([one!], inRing('east-end'), inRing('closure'));
+      still(d);
+      d.send([other!], inRing('east-end'));
+      d.until(d.match.world.tick + T(0, 11));
+      assert.ok(d.subs()[1]!.y > 2000, 'the premise: it is short of the strip yet');
+      for (const { id } of d.of()) d.match.setSilentRunning(PLAYER, id, false);
+      d.until(T(13), () => asked(d));
+      return [d, other!.id];
+    };
+    const [d, other] = into();
+    d.until(d.match.world.tick + SIM.TICK_HZ);
+    const row = heard(d) ? 'the-ears' : 'the-transcript';
+    assert.match(
+      gloss(d, row),
+      /^Guns come: take any Submersible in or near the strip to the rock, and/
+    );
+    d.until(d.match.world.tick + T(0, 10));
+    d.send(
+      d.subs().filter(({ id }) => id === other),
+      inRing('rock')
+    );
+    d.send(
+      d.subs().filter(({ id }) => id !== other),
+      inRing('rows')
+    );
+    still(d);
+    d.until(T(12, 30));
+    assert.ok(whole(d));
+  });
+
+  it('has who went north hear all ten over the rows, out of every gun, and brings it home', () => {
+    // North of the closure, where the sounds are. It was called back to the strip at every hour but
+    // the Holdfast's, from the edge of the closure under the asked Cruiser, and by the gate.
+    const d = day();
+    d.until(T(0, 10));
+    toTheRock(d, 0, 0);
+    const [one, other] = d.subs();
+    d.send([other!], inRing('rock', 1, 0.5));
+    d.send([one!], inRing('east-end'), { x: 1200, y: 640 });
+    still(d);
+    d.hush(d.subs());
+    const up = (): { id: number }[] => d.subs().filter(({ id }) => id === one!.id);
+    if (!heard(d)) {
+      assert.match(gloss(d, 'the-transcript'), /^Take any Submersible in the closure or near the/);
+      assert.equal(d.row('the-transcript').markerId, 'rows');
+    }
+    d.send(up(), inRing('rows', 2, 0.9));
+    d.until(T(3, 50), () => heard(d));
+    assert.ok(heard(d), 'five of them, in the day before the escort');
+    d.until(T(5, 30));
+    assert.match(gloss(d, 'the-ears'), /^Until T\+09:15 keep any Submersible near the rows in the/);
+    assert.equal(d.row('the-ears').markerId, 'rows');
+    assert.match(gloss(d, 'the-whole'), /hold a Submersible, silent, over the rows\.$/);
+    d.until(T(9, 20));
+    assert.ok(whole(d), 'nobody came for it');
+    assert.match(gloss(d, 'the-ears'), /^Have 2 of your 3 listeners/, 'and it stays for the rest');
+    d.until(T(12), () => heard(d, 'the-whole'));
+    assert.ok(heard(d, 'the-whole'), 'the Holdfast’s too, from there');
+    d.until(d.match.world.tick + SIM.TICK_HZ);
+    assert.match(
+      gloss(d, 'the-ears'),
+      /^Bring any Submersible over the rows, or south of them, to/
+    );
+    d.send(up(), inRing('east-end', 1, 0.5));
+    still(d);
+    assert.match(gloss(d, 'the-ears'), /^Bring any Submersible in the strip home by the western/);
+    d.send(up(), inRing('west-slope'));
+    still(d);
+    d.hush(up());
+    d.until(T(15));
+    assert.ok(whole(d), 'and is home');
+  });
+
+  it('brings one home from the rows by the rock once the closure’s own two have walked east', () => {
+    // §9: they leave its west end at 14:00, and were all that stood between. By the strip it was one
+    // stop more, and a slow reader was in it at 17:25, with no way home but the one under the guns.
+    for (const leaves of [T(14, 16), T(16, 40)]) {
+      const d = day();
+      d.until(T(9, 20));
+      for (const place of ['west-slope', 'rock', 'east-end', 'rows']) {
+        d.send(d.subs(), inRing(place));
+        still(d);
+        d.hush(d.subs());
+      }
+      d.until(leaves);
+      assert.ok(heard(d), 'the premise: five are heard');
+      assert.match(
+        gloss(d, 'the-ears'),
+        /^Bring any Submersible over the rows, or south of them, to/
+      );
+      assert.deepEqual(
+        [d.row('the-ears').viaMarkerId, d.row('the-ears').markerId],
+        ['rock', 'slope']
+      );
+      d.send(d.subs(), inRing('rock', 2, 0.9));
       still(d);
       d.hush(d.subs());
+      d.until(T(16, 1));
+      assert.match(
+        gloss(d, 'the-ears'),
+        /^Send any Submersible on the rock down to the Kell Slope/
+      );
+      d.send(d.subs(), inRing('slope', 1, 0.9));
+      still(d);
+      assert.ok(whole(d), `left the rows at ${leaves / SIM.TICK_HZ} s`);
+      assert.ok(d.subs().every(({ y }) => y >= 2500) && d.match.world.tick < T(19));
+    }
+  });
+
+  it('loses nobody over the rows, whenever the third asking is made and whoever stands where', () => {
+    // §9, §11: the ring is where three lines have a hull wait, so no gun may reach any of it: from a
+    // stand of the escort's, the asked Cruiser's, the closure's two or the Holding's five.
+    const rows = ring('rows');
+    const seats = ATTENDING_SHALLOW.parties
+      .filter(({ slot }) => slot !== PLAYER)
+      .flatMap(({ units }) => units);
+    const stands = [...ATTENDING_SHALLOW.beats, ...(ATTENDING_SHALLOW.conditionalBeats ?? [])]
+      .filter((beat) => beat.kind === 'move')
+      .map(({ tag, x, y }) => ({ tag, x, y }));
+    let asked = 0;
+    for (const { tag, kind, x: seatX, y: seatY } of seats) {
+      const range = statsFor(kind).attackRangeM;
+      // The Holding's column is silent in its seat, and holds its fire there.
+      const at = stands.filter((stand) => stand.tag === tag);
+      if (!tag.startsWith('holding')) at.push({ tag, x: seatX, y: seatY });
+      for (const { x, y } of at) {
+        const clear = rangeM({ x, y }, rows) - rows.radiusM - range;
+        assert.ok(clear > 150, `${tag} at ${x},${y} is ${clear.toFixed(0)} m short of it`);
+        asked++;
+      }
+    }
+    assert.ok(asked > 12, `${asked} stands`);
+  });
+
+  it('takes who went round by the east to the rows, and home by the north-east once it is asked', () => {
+    // The first playthrough's next idea, after its first. The row sent it to the western slope,
+    // through every gun there is: 24 of 24 lost a hull.
+    const into = (): Day => {
+      const d = day();
+      d.until(T(0, 10));
+      d.send(d.subs(), { x: 3500, y: 560 });
+      still(d);
+      assert.ok(whole(d), 'the premise: round by the east nobody fires');
       return d;
     };
-    const d = up();
-    d.until(T(5, 30));
-    const row = heard(d) ? 'the-ears' : 'the-transcript';
-    assert.match(gloss(d, row), /^Until T\+09:15 keep any Submersible north of the closure silent/);
-    assert.deepEqual([d.row(row).viaMarkerId, d.row(row).markerId], [undefined, undefined]);
-    d.until(T(9, 14));
-    assert.ok(whole(d), 'nobody came for it');
+    const d = into();
+    assert.match(gloss(d, 'the-transcript'), /^Take any Submersible far to the east, north of the/);
+    assert.deepEqual(
+      [d.row('the-transcript').viaMarkerId, d.row('the-transcript').markerId],
+      [undefined, 'rows']
+    );
+    d.send(d.subs(), inRing('rows', 1, 0.9));
+    d.until(T(4), () => heard(d));
+    assert.ok(heard(d), 'and five are heard there');
+    d.until(T(6));
+    assert.ok(whole(d));
 
-    const called = up();
-    called.until(T(5, 30));
-    called.send(called.subs().slice(0, 1), inRing('east-end'));
-    called.until(T(7));
-    assert.equal(called.subs().length, 1, 'the premise: the way back is under the escort');
+    const late = into();
+    for (const { id } of late.of()) late.match.setSilentRunning(PLAYER, id, false);
+    late.until(T(4), () => asked(late));
+    assert.ok(asked(late), 'the premise: a loud column is asked');
+    for (const { id } of late.of()) late.match.setSilentRunning(PLAYER, id, true);
+    late.until(late.match.world.tick + T(0, 10));
+    const { gloss: home, viaMarkerId, markerId } = late.row('the-transcript');
+    assert.match(
+      home!,
+      /^Bring any Submersible in the corridor's east, or north of it, home by the/
+    );
+    assert.deepEqual([viaMarkerId, markerId], ['north-east', 'east-shoulder']);
+    late.send(late.subs(), inRing('north-east', 1, 0.9), inRing('east-shoulder', 2, 0.9));
+    still(late);
+    assert.ok(whole(late), 'whole, by the edge of the map');
+    assert.match(
+      gloss(late, 'the-transcript'),
+      /^Send only the 2 Submersibles to the western slope/
+    );
+
+    const control = into();
+    control.send(control.subs(), inRing('west-slope'));
+    control.until(control.match.world.tick + T(2));
+    assert.ok(!whole(control), 'the premise: the old line was a way through the guns');
+  });
+
+  it('calls out who has heard five as well, before the escort’s hour and after the last row', () => {
+    // §9: *corridor guns come by T+05:00* stood over the strip where the third asking had them fire in
+    // 32 s. And made after 16:00, by the nine who dive as they come down, no line knew of it.
+    const early = day();
+    early.until(T(0, 10));
+    toTheRock(early, 0, 0);
+    split(early, 0, 0);
+    early.until(T(3), () => heard(early));
+    assert.ok(heard(early), 'the premise: five are heard');
+    for (const { id } of early.of()) early.match.setSilentRunning(PLAYER, id, false);
+    early.until(T(3, 50), () => asked(early));
+    assert.ok(asked(early), 'and it is made before the escort’s own hour');
+    early.until(early.match.world.tick + T(0, 1));
+    assert.match(
+      gloss(early, 'the-ears'),
+      /^Guns come: take any Submersible in or near the strip to/
+    );
+    early.until(early.match.world.tick + T(0, 12));
+    early.send(early.subs(), inRing('rock'));
+    still(early);
+    early.until(T(5));
+    assert.ok(whole(early));
+
+    const into = (): Day => {
+      const d = day();
+      d.until(T(14));
+      for (const place of ['west-slope', 'rock', 'east-end', 'closure']) {
+        d.send(d.subs(), inRing(place));
+        still(d);
+        d.hush(d.subs());
+      }
+      d.until(T(16, 1));
+      assert.ok(!asked(d), 'the premise: nobody has asked yet');
+      for (const { id } of d.of()) d.match.setSilentRunning(PLAYER, id, false);
+      d.until(T(18), () => asked(d));
+      assert.ok(asked(d), 'the premise: and then somebody does');
+      d.until(d.match.world.tick + T(0, 1));
+      return d;
+    };
+    const late = into();
+    assert.match(
+      gloss(late, 'the-ears'),
+      /^Guns come: take any Submersible in or near the strip to/
+    );
+    late.until(late.match.world.tick + T(0, 5));
+    late.send(late.subs(), inRing('rows'));
+    late.until(late.match.world.tick + T(1));
+    assert.ok(whole(late), 'out of the closure in time');
+    assert.match(
+      gloss(late, 'the-ears'),
+      /^Leave any Submersible near the rows there, silent, out/
+    );
+
+    const control = into();
+    control.until(control.match.world.tick + T(0, 5));
+    control.hush(control.subs());
+    control.send(control.subs(), inRing('east-end'));
+    control.until(control.match.world.tick + T(1));
+    assert.ok(
+      !whole(control),
+      'the premise: silent to the strip, as it read, is under the Cruiser'
+    );
   });
 
   it('sends nobody into the strip once both Submersibles are lost', () => {
@@ -2488,7 +3040,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     late.until(late.match.world.tick + SIM.TICK_HZ);
     assert.match(
       gloss(late, 'the-transcript'),
-      /^Until T\+16:00 keep any Submersible on the rock in its ring, silent: .* no more is heard\.$/
+      /^Until T\+16:00 keep any Submersible on the rock in its ring, silent: .* heard from it\.$/
     );
     assert.equal(late.row('the-transcript').markerId, 'rock');
     late.until(T(15, 50));

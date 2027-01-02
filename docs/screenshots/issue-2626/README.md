@@ -117,6 +117,54 @@ Live, on the same two saves:
 
 The first of those days ended partial through my own script, which sent nobody down at 16:00.
 
+## After the third review
+
+The critic went where the first two reviews had not: north of the corridor, by the east, after 16:00, and between the
+rock and the strip. Every line there read as if the hull were somewhere else.
+
+| Where | Before | Now |
+| --- | --- | --- |
+| Round the guns by the east, which my own first slip was | *To the western slope*, through all of them: 24 of 24 lost a hull | [West to the rows](fourth-far-east.jpg). All ten sounds are [heard from among them](fourth-over-the-rows.jpg), out of every gun |
+| The same, once the third asking is made | The same | Home by the edge of the map: whole at ten hours of ten |
+| In the closure or near the rows as the guns come | Out by the strip's west end, or called south through them | [North, to the rows](fourth-guns-come.jpg), in one line with who goes to the rock |
+| On its way from the rock to the strip | *On the rock*, and it walked in under them: 9 of 24 | The same line names it |
+| Asked after 16:00, by the nine as they dive | Nothing knew of it: 9 of 10 lost | Out, and who is over the rows stays there |
+| Five heard and asked before 05:00 | *Guns come by T+05:00*, and they fired in 32 s | The same line, in that second |
+
+Then I put each Submersible anywhere on the map that no gun reached just then, at any hour, with the asking made in
+that second, earlier or never, and obeyed the lines to the close with up to 25 s over each:
+
+| | Days | A hull lost |
+| --- | --- | --- |
+| The rows before | 189 | 80 |
+| These, on the same days | 182 | 3 |
+| These, on days they had not seen | 190 | 6 |
+| Ordinary days, from the seat on | 80 | 0, all complete |
+| The same, and never silent again | 40 | 0, all complete |
+
+Of the six, three read their line in the closure more than 20 s late. By either way out a hull is hit 12 s late, and
+24 s late half are sunk by the north and seven of eight by the west end. My first measure of that had said *whole 25 s
+late*: I had put two hulls there, and the nearer one took the fire.
+
+Live, on the partial save:
+
+| Seed | What I did | Result |
+| --- | --- | --- |
+| `9902` | Both by the east, then each line | Six heard at 03:45 and eight at 10:04, not one second classified. Home at 12:41, `MISSION COMPLETE`, eleven afloat |
+| `9903` | One in the closure, one in the strip, both awake | The third asking at 10:45. Seven seconds later each by its half of the line, both whole |
+
+## Calls taken
+
+- **Who is north goes to the rows and not home.** The other side: call it back, since the strip is the mission's place
+  to listen from. But from there it hears all ten, no gun reaches it, and the way back is the dangerous part.
+- **Out of the closure by the north.** The other side: the strip's west end, which is nearer home.
+- **One line for who is under the guns, wherever it is.** The other side: one for each place, shorter. But the two may be
+  in one each, and a row speaks once.
+- **The Cruiser comes down by the Choristers' line.** The other side: its own row says so, as soon as no Submersible has
+  an order. That came at 18:43 in one day.
+- **Who reads the closure's line 24 s late may be sunk.** The other side: call them out before the asking. Nothing the
+  player has heard says that it is near.
+
 ## What is left
 
 What is left is a design call, and it is the owner's: after 04:33 nothing is asked until 16:00
