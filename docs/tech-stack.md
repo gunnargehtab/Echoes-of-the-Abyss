@@ -49,6 +49,9 @@ proxy under one host name, and `.github/workflows/deploy.yml` ships each green
 commands and the environment variables, including `CORS_ORIGIN`, which the
 server refuses to start without when `NODE_ENV=production`.
 
+A page for one player needs none of that: see
+[Solo play with no server](#solo-play-with-no-server).
+
 ## Audio assets: size budget and loading
 
 The client ships no audio file. Every voice, bed and cue is synthesised in code
@@ -101,7 +104,7 @@ adds the first file adds the check that fails the build over a cap.
 
 ## Echo Layer Implementation Notes
 
-Detection (see [systems-echo.md](systems-echo.md)) is **server-authoritative and per-player** — in a game about hidden information, a client-side maphack is the whole threat model, so acoustic resolution tiers must be computed server-side and only the resolved result sent to each client.
+Detection (see [systems-echo.md](systems-echo.md)) is **server-authoritative and per-player** — in a game about hidden information, a client-side maphack is the whole threat model, so acoustic resolution tiers must be computed server-side and only the resolved result sent to each client. The one exception is a match with one person in it ([Solo play with no server](#solo-play-with-no-server)).
 
 - The Echo Layer runs on a **spatial hash**, evaluated at **5 Hz**
 - Hard budget: **2 ms/tick** for the full detection pass, to stay inside the simulation's frame budget under Colyseus
@@ -751,7 +754,7 @@ it would put what the other is hiding.
 
 **It is a build of its own.** `npm run build:solo` writes `packages/frontend/dist-solo`, a folder
 of static files that any host can serve, at any path. It plays the tutorial, the campaign and a
-solo skirmish. `npm run build` has no part of it: a page that has a server still plays solo
+solo skirmish. The ordinary client has no part of it. A page that has a server still plays solo
 there, because a server keeps a seat through a reload and a page cannot.
 
 **The room is the same room.** `MatchRoom` runs in a worker of the page, with its lobby, its
@@ -759,10 +762,13 @@ commanders, its missions and its results. Only what it stands on differs. On the
 Colyseus (`packages/backend/src/rooms/host.ts`). In the browser it is a stand-in for the few
 things the room asks of Colyseus (`packages/backend/src/solo/host.ts`). The room imports `#host`,
 and `packages/backend/package.json` answers with the one or, under the condition `solo`, the
-other. So there is no second room to keep in step with the first, only the stand-in, and two
-things hold that: `tsconfig.solo.json` compiles the room against it, with no Node type in reach,
-and `test/soloRoom.test.ts` plays one seed and one set of orders on both and compares what the
-player is sent.
+other. So there is no second room to keep in step with the first, only the stand-in, and three
+things hold that:
+
+- `tsconfig.solo.json` compiles the room against it, with no Node type in reach.
+- `soloRoom.test.ts` and `soloMission.test.ts` play a skirmish and a mission on both, on one seed
+  and one set of orders, and compare every message the player is sent.
+- `soloCondition.mjs` fails a solo build that took a server's half of anything.
 
 **The rule holds at the worker's edge.** The page is sent what a client on a socket is sent and
 nothing else: the messages of `wire.ts`, resolved for its seat, and the lobby's state. What draws
@@ -778,8 +784,9 @@ own tools and read the world there. It is their match, with nobody else in it.
 | Multiplayer | Open | Closed, and the entry says why |
 | An error nothing caught | Goes to the server's log | Stays in the browser's console |
 
-The water does not wait there either. The worker steps on while the esc menu is up or the tab is
-behind another, as the server does.
+The water does not wait there either. The worker steps on while the esc menu is up, and while the
+tab is behind another: in Chromium, which cuts a hidden page's own timers to one a second, it
+still sent its five snapshots.
 
 Related: [ui-ux.md](ui-ux.md) §14 · [threat-model.md](threat-model.md) · `SETUP.md` (Deployment)
 

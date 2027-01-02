@@ -9,6 +9,11 @@ The shape of the package: a React shell over a two-canvas renderer — the three
 view (the world) under a transparent PixiJS HUD, on one shared camera
 (`EchoRenderer.setConn`). A terminal, not a simulation.
 
+**One build runs the room too** (#2515, `docs/tech-stack.md`, "Solo play with no server"): `npm run
+build:solo`, where `GameClient` opens `soloClient.ts` and the server's own room runs in a worker. It
+is still a terminal, sent what a socket would have sent it. A sentence on screen that speaks of a
+server, a held seat or a room code asks `soloPage()` (`src/net/soloPage.ts`) first.
+
 The conn view lights its models with the
 shared `MODEL_LIGHTING` rig and a static PMREM water environment, baked once per mounted
 view, and tone-maps each material with ACES as it draws to the canvas (#974). Emission is
@@ -137,12 +142,12 @@ Four rules hold over every test in `packages/frontend/test/`:
 
 Why there is no jsdom is at the foot of `packages/frontend/test/support/screen.ts`.
 
-Six production seams exist for these and have no other caller: an optional `Application`
+Seven production seams exist for these and have no other caller: an optional `Application`
 on `EchoRenderer`, renderer/environment factories on `PerspectiveView.mount`, `Client` on `GameClient`,
 `harness` on `GameCanvas` (and on `App`, which hands it down) — which *constructs* the other
 three, so a GPU-less boot without it stops at `mount()` — `devices` on `WorldBackdrop`, the same
-factories for the board's world, and `listRooms` on `BrowseScreen`. All default to the real
-thing; none is a feature.
+factories for the board's world, `listRooms` on `BrowseScreen`, and `open` on `SoloClient`. All
+default to the real thing; none is a feature.
 
 ## The HUD wears its navy
 

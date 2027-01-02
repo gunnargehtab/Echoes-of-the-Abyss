@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 // Plain JS, and deliberately: a node:test imports the same module to check
 // the expectation arithmetic, and the config tree has no TypeScript loader.
 import { modelManifestGate } from './vite/modelManifest.mjs';
+import { soloConditionGate } from './vite/soloCondition.mjs';
 
 /** Which vendor chunk a module belongs in, by its resolved id; undefined leaves it to Rollup. */
 function vendorChunk(id: string): string | undefined {
@@ -26,18 +27,19 @@ function vendorChunk(id: string): string | undefined {
  * The page that plays with no server behind it (#2515, docs/tech-stack.md "Solo
  * play with no server"), built by `--mode solo`. `solo` is the condition both
  * packages' `imports` answer to: it puts the room's worker into this build, and
- * the room on its browser host. The rest lets any host serve the folder from any
- * path.
+ * the room on its browser host. Every address in it is relative, so any host can
+ * serve the folder from any path.
  */
 const soloBuild = {
   base: './',
   resolve: { conditions: ['solo', ...defaultClientConditions] },
+  worker: { plugins: () => [soloConditionGate()] },
 };
 
 export default defineConfig(({ mode }) => ({
   ...(mode === 'solo' ? soloBuild : {}),
   define: { 'import.meta.env.VITE_SOLO_PAGE': JSON.stringify(mode === 'solo' ? 'true' : '') },
-  plugins: [react(), modelManifestGate()],
+  plugins: [react(), modelManifestGate(), ...(mode === 'solo' ? [soloConditionGate()] : [])],
   server: {
     port: 5173,
     strictPort: false,

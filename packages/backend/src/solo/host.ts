@@ -3,13 +3,12 @@
  * docs/tech-stack.md "Solo play with no server"): `rooms/host.ts` with no
  * Colyseus under it and no Node.
  *
- * It is the part of Colyseus's `Room` that the room uses, and behaves as that
- * does in two ways the room relies on. A throw out of a handler, the step or a
- * timer goes to `onUncaughtException` and no further. And a handler is told the
- * client first and the message second.
+ * It is the part of Colyseus's `Room` that the room uses, and it keeps the one
+ * habit of Colyseus's the room leans on (#627): a throw out of a handler, the
+ * step or a timer goes to `onUncaughtException` and no further.
  *
- * What only a network needs is left out or does nothing: one player holds the
- * one seat for as long as the page is open, and nobody looks for the room.
+ * What only a network needs does nothing here. One player holds the one seat for
+ * as long as the page is open, and nobody looks for the room.
  */
 
 /** The one player, as the room knows them. */
@@ -26,7 +25,7 @@ export interface AuthContext {
 }
 
 /** A throw the room is told of, with what was thrown under it as `cause`. */
-export class RoomFault extends Error {
+class RoomFault extends Error {
   constructor(
     readonly cause: Error,
     message: string = cause.message
@@ -107,10 +106,10 @@ export class Room<T extends { state: object; metadata: object }> {
     this.handlers.set(type, handler);
   }
 
-  /** One message from the player, through the handler registered for it. */
+  /** One message from the player, through the handler registered for it. A closed room hears none. */
   deliver(client: Client, type: string, payload: unknown): void {
     const handler = this.handlers.get(type);
-    if (handler === undefined) return;
+    if (handler === undefined || this.closed) return;
     this.turn(
       'onMessage',
       () => handler(client, payload),

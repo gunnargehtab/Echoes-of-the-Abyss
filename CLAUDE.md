@@ -52,6 +52,7 @@ Run everything from the repository root. `package.json` holds every script, and
 | --- | --- |
 | Install / check the install | `npm ci` / `npm run preflight` |
 | Dev (server + client) / build all | `npm run dev` / `npm run build` |
+| Build the solo page alone, which needs no server | `npm run build:solo` |
 | Test all / type-check / lint | `npm test` / `npm run type-check` / `npm run lint` |
 | Formatting check / fix | `npm run format:check` / `npm run format` |
 | Hull scripts ↔ GLBs ↔ outlines | `npm run check:models` |
@@ -87,6 +88,10 @@ maphack whatever it draws. Detection resolves per player in
 `packages/backend/src/sim/systems/echoLayer.ts`, and only the result crosses the wire, under
 opaque per-observer handles that cannot be counted into a map-wide total. Never send the
 client anything it has not resolved: not "temporarily", not behind a debug flag that ships.
+
+One exception, the owner's (#2515): a match with **one person in it** may run its room in a worker
+of that person's browser, on the page `npm run build:solo` makes. The page is still sent only what
+the room resolved (`docs/tech-stack.md`, "Solo play with no server"). Versus play keeps the server.
 
 ### Constants live in exactly one place
 

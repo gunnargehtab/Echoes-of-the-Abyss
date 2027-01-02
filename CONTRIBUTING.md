@@ -12,7 +12,8 @@ short contract every change is reviewed against.
    your PR says which one you are changing and why.
 2. **Server-authoritative is a hard rule.** The whole game is hidden information. Never
    send the client anything it has not resolved — not "temporarily", not behind a debug
-   flag that ships. Why, and what the opaque per-observer handles buy, is in
+   flag that ships. Why, what the opaque per-observer handles buy, and the one exception, a
+   match with one person in it, are in
    [CLAUDE.md](CLAUDE.md#server-authoritative-is-a-hard-rule-not-a-preference).
 3. **Every mechanic is an argument about sound or depth.** A unit ability or faction
    trait anchored to neither is arbitrary; reconsider it before implementing it.

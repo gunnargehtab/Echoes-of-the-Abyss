@@ -63,7 +63,7 @@ function markFor(index: number): number {
 }
 
 /**
- * Campaign is open, and so is every other entry on a page with a server.
+ * No entry on this screen is disabled any more, on a page with a server.
  *
  * Campaign was the last one, and dimming it was always a statement about the
  * build rather than about the game: it waited first on a mission runtime and

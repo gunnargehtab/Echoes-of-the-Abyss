@@ -2772,6 +2772,9 @@ title screen, and reads the briefing on the way in.
   briefing on the prologue directly, one mission behind two doors. With no seat held the
   focus starts on Tutorial as well, so a first run's Enter goes where the list points
   ([#1587](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1587)).
+  On a page with no server behind it ([tech-stack.md](tech-stack.md), "Solo play with no
+  server") Multiplayer is listed and closed, and its note says that the page has no game server
+  to meet anyone on.
 - **Campaign** — the board of four campaigns and their slots. A board rather than a list
   because the order is free after the prologue ([campaign.md](campaign.md) §1): a list
   would assert a sequence the campaign refuses to have, and mission ids are namespaced by
@@ -2818,7 +2821,8 @@ them: it launches the prologue, *Sorrowgate*
 ([mission-sorrowgate.md](mission-sorrowgate.md)), which is the same content the campaign's
 first slot will launch — one mission behind two doors, because a separate tutorial would be
 a second first mission teaching the same four systems ([campaign.md](campaign.md) §10).
-Campaign is no longer one of them either, and this screen now has none. Dimming it was
+Campaign is no longer one of them either, and this screen now has none but the Multiplayer of a
+page with no server. Dimming it was
 always a statement about the build rather than about the game — it waited first on a
 mission runtime and then on the missions themselves — and neither is what a *board* waits
 on. The board exists, so Campaign is a live entry onto it, and a door there that does not
@@ -2839,8 +2843,9 @@ port's register; the sentence under it is plain.
 
 A raw error is not a sentence. Where the client can tell what failed, it says so in its own
 words and shows nothing else. Only a failure it cannot explain — a match screen that crashed,
-an error the room raised mid-match — keeps the error's own text, small, under the sentence,
-as something the player can quote in a report.
+an error the room raised mid-match, a match that stopped itself on a page with no server —
+keeps the error's own text, small, under the sentence, as something the player can quote in a
+report.
 
 **Whether the server answered decides the sentence.** A join that got an answer and was
 turned down was refused. The room's reason is shown only for a refusal from the room's own
@@ -2861,6 +2866,9 @@ player is told the server is not answering and that nothing they did caused it.
 | No WebGL, or a display that cannot draw the lit world ([graphics-standards.md](graphics-standards.md) gate 6) | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
 | A display that loses the lit world in a match | No light in the water | The browser lost that 3D view and could not start it again, the match goes on, and a reload may bring it back with the seat held for 90 s. Reload and Return to port |
 | The match screen crashed, or did not load outside a board launch | The match stopped | Something went wrong with the match screen, Retry reloads the game and usually clears it, and the error's text. Retry and Back |
+| A match that did not load, on a page with no server | No signal | The match did not load, the connection may have dropped, and nothing the player did caused it. It names no server. Retry and Back |
+| A match that stopped, on a page with no server | The match stopped | Something went wrong in the game itself and the match cannot go on, it can be started again from the port, and the error's text. Return to port |
+| A display that loses the lit world in a match, on a page with no server | No light in the water | The browser lost that 3D view, and the page runs the match itself, so reloading ends it: return to port, then reload before the next. Return to port |
 | The match browser got no answer | (in the list) | The server is not answering, so no rooms can be listed. The code field and both doors stay |
 
 **A display that fails in a match costs a seat only if the player gives it up.** It loses its
@@ -2871,7 +2879,9 @@ under the esc menu. The notice stands aside for a result, which needs no water b
 lost signal and a closed room, whose own notices say what is left of the seat. It goes by itself if
 the display loses its graphics once more and gets them back whole. Before the match
 begins a reload keeps no seat ([tech-stack.md](tech-stack.md), "Reconnection"), so a display that
-fails in the ready room gets the first of the two notices.
+fails in the ready room gets the first of the two notices. On a page with no server a reload keeps
+none at any time. There the notice offers Return to port alone, armed as it always is, with the
+focus.
 
 ### The listening room
 
@@ -3316,7 +3326,7 @@ opposition. Neither offers a toggle, because neither has a question to ask.
 
 The host's room code is shown in the ready room, and only there: it is the one piece of a
 private room worth handing to somebody, and the ready room is where the host is standing
-when they want to.
+when they want to. A page with no server shows none, because nobody else can reach its room.
 
 ### The ready room
 
@@ -3348,6 +3358,10 @@ one keypress back into the match. Resuming is offered, never automatic: the play
 reloading precisely because they are done. Leaving on purpose — "Return to port" — clears
 the token, so a stale banner never offers a seat that is gone. A resume the server does not
 answer keeps it: Retry asks for the same seat again, and Back leaves Resume on the title (#2538).
+
+A page with no server holds no seat, because the match is in the page and goes with it. So its
+title never offers Resume, and while a match is under way the browser asks before the page is
+reloaded or closed (§1.5). It does not ask in the ready room or over a result.
 
 ### The port has a sound
 

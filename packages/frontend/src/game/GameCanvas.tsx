@@ -1421,7 +1421,7 @@ export function GameCanvas({
           {status === 'closed' && (
             <p>
               {solo
-                ? 'Something went wrong in the match, and it cannot go on. Nothing you did caused it. You can start it again from the port.'
+                ? 'Something went wrong in the game itself, and this match cannot go on. You can start it again from the port.'
                 : 'The room has closed, or the signal was gone too long to hold your seat. The match cannot be rejoined from here.'}
             </p>
           )}

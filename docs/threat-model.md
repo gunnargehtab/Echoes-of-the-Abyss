@@ -31,6 +31,12 @@ routes in `packages/backend/src/index.ts` and `src/http/`; `deploy/` and the dep
 render tooling under `tools/`, CI other than `deploy.yml` (the loop's section takes the rest), and the VPS's own hardening (SSH,
 firewall, OS updates), which no file here describes.
 
+**The solo page** (`npm run build:solo`, #2515) is out of scope too, because it has nothing to
+attack. It is static files with no server behind them, and it sends nothing anywhere. It does hold
+the world, in a worker of the player's own browser. That is the owner's one exception to the rule
+below, for a match with nobody else in it to cheat ([tech-stack.md](tech-stack.md), "Solo play with
+no server"). Each threat here starts at a server or a second player, and it has neither.
+
 **Assumptions**, each recorded rather than confirmed, as #1920 asks of an unattended run:
 
 1. The playtest link is shared with a small group, but the host is public: anyone who learns

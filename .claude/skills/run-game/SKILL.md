@@ -112,6 +112,19 @@ The clearest single indicator that input reached the server and came back is
 the **SIG bar changing colour** — amber around 40 at rest, full red at 95 the
 instant a ping fires, then decaying. If that happens, the whole loop works.
 
+### The page with no server
+
+```bash
+npm run build:solo
+npm -w packages/frontend exec -- vite preview --mode solo --port 4173 &
+node .claude/skills/run-game/scripts/drive.mjs --solo --url http://localhost:4173/ --out /tmp/run-solo
+```
+
+`npm run build:solo` makes a page that runs the match in a worker of its own (#2515,
+`docs/tech-stack.md`, "Solo play with no server"). `--solo` drives it, and refuses to start while
+a game server answers on :3000, so a run that passes was played in the page. Everything below
+works there too. Stop the preview when you are done. `dev.sh` does not know of it.
+
 ### Driving something else
 
 `--entry tutorial` takes the title screen's **Tutorial → briefing → Descend** door
