@@ -16,8 +16,9 @@
  * So on its first call in a world, a query's members are re-sorted by their
  * match-local id, which `registerEntity` hands out in spawn order. bitecs'
  * dense array keeps its sparse index in step through `sort`, so the query is
- * reordered in place and stays reordered. On fresh ids the two orders are the
- * same, so a match nobody recycled for reads exactly as it did before.
+ * reordered in place and stays reordered until a member leaves it
+ * (`inSpawnOrder`). On fresh ids the two orders are the same, so a match nobody
+ * recycled for reads exactly as it did before.
  */
 
 import { defineQuery as defineBitecsQuery, type Query } from 'bitecs';
