@@ -421,17 +421,19 @@ export class Detour {
     // was always the best, and it went half round who lies there (#2547).
     let [best, leastM] = [-1, Infinity];
     let [other, otherM] = [-1, Infinity];
+    const beyond = Math.max(farthest, 2 * packed);
     for (let cell = 0; cell < open.length; cell++) {
-      const near = away[cell]! <= farthest;
-      if (cost[cell]! < 0 || !(near || packed > 0) || !suits(cell)) continue;
+      if (cost[cell]! < 0 || away[cell]! > beyond || !suits(cell)) continue;
       const offM = Math.hypot(this.xOf(cell) - hull.x, this.yOf(cell) - hull.y);
       const wayM = Math.max(offM, cost[cell]! * perCost);
       const byM = wayM + MOVEMENT.WAY_PER_M_NEARER * away[cell]! * perCost;
+      const near = away[cell]! <= farthest;
       if (near && byM < leastM) [best, leastM] = [cell, byM];
       if (!near && byM < otherM) [other, otherM] = [cell, byM];
     }
-    // To come in among its fleet is worth a way once round that, and no more: with walls about the
-    // place the last of eleven sailed 5 km round them, to lie 90 m nearer (#2547).
+    // For one beside its fleet, to come in among that is worth a way once round it, and no more:
+    // with walls about the place the last of eleven sailed 5 km round them, to lie 90 m nearer
+    // (#2547).
     if (best !== -1 && leastM > otherM + 2 * Math.PI * hull.packedM) best = other;
     return best === -1 ? null : [this.xOf(best), this.yOf(best)];
   }

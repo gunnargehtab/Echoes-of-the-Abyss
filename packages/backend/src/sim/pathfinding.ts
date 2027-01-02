@@ -205,13 +205,6 @@ export interface PathPlan {
   goesOnAt: number;
   /** Whether it climbs or dives beside a turn that is shut, and keeps its route until then. */
   climbs: boolean;
-  /**
-   * The hull under way that it presses on while that presses on it, on opposing courses, since which
-   * tick, and when it last did (`isHeadOn` in systems/separation.ts).
-   */
-  headOnEid: number;
-  headOnSince: number;
-  headOnTick: number;
 }
 
 /** A building that a hull ran into: where and how deep it stands, its radius and its height. */

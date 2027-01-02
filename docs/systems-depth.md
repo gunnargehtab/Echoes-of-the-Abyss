@@ -295,15 +295,15 @@ station, and a transport is boarded from any side. Where hulls at rest lie on al
 they make room there, and not at the place alone: a field on the edge of a shelf is mined from
 the deep beside it.
 
-**A hull under way is in nobody's way, but for one that stands as well.** It is gone by the time
-the other is there. But two that meet head-on in a gap each wait for the other to clear it, and
-neither does. So after five searches from one spot a hull goes round those that touch it there
-and have stood for as long, as it does round hulls at rest. So it does round one that it has
-pressed on head-on for five seconds, wherever the two have got to: at a corner of rock two turned
-about each other until the clock ended their moves. Where they leave it no way it waits for them,
-and its move does not end before a minute of that: where two fleets crossed in a gap, one that
-gave up in the crowd lay kilometres short of its order. One that waits at a gap while its fleet
-passes through is held by none of them, and keeps its turn.
+**A hull under way is in nobody's way, but for one that it comes against.** It is gone by the
+time the other is there. But of two that meet head-on in a gap each waited for the other to clear
+it, and neither did. So a hull that stands goes round one under way that touches it and comes the
+other way, as it does round a building, and after five searches from one spot round any that
+touches it there and has stood for as long. It moves none of those at rest aside for one that may
+yet sail on. Where they leave it no way it waits for them, and its move does not end before a
+minute of that: where two fleets crossed in a gap, one that gave up in the crowd lay kilometres
+short of its order. One that waits at a gap while its fleet passes through is held by none of
+them, and keeps its turn.
 
 **Where others lie on its place, a move ends beside them**: at the free water nearest the place
 that the hull can get to, and of what is about as near at the side it came from. Along the one
@@ -312,11 +312,11 @@ or more, before it ends there, and goes on to the place if that is free by then.
 to lie as deep as over the place: on the same ground where it follows the floor, or at the depth
 it was told. For one of a fleet, all such water in the disk the fleet fills when packed (below)
 is as near, and shut in there by the others it makes none of them move. To come into that disk
-from outside is worth a way once round it: with walls about the place the last of eleven sailed 5
-km round them to lie 90 m nearer, and now it ends where it is. On volumetric ground only those
-count that it would touch at the depth it is to lie at there: past the others it climbs or dives.
-No move ends so at a turn where its route climbs or dives, since that can take it clear of them.
-There the others make room.
+from no more than its radius outside is worth a way once round it: with walls about the place the
+last of eleven sailed 5 km round them to lie 90 m nearer, and now it ends where it is. On
+volumetric ground only those count that it would touch at the depth it is to lie at there: past
+the others it climbs or dives. No move ends so at a turn where its route climbs or dives, since
+that can take it clear of them. There the others make room.
 
 **A way round shows a player nothing they have not met.** It is made of the hull's own navy's
 buildings and hulls, and of what the hull has run into since its order. Another navy's ship or

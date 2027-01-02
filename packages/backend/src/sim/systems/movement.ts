@@ -69,7 +69,7 @@ import {
   underWay,
 } from './separation.ts';
 import { STATION_TOLERANCE_M } from './flight.ts';
-import { allWater, hits, type Seeker } from '../detour.ts';
+import { allWater, hits, type Seeker, type Way } from '../detour.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -247,9 +247,6 @@ function steerPoint(
         endsBeside: false,
         goesOnAt: 0,
         climbs: false,
-        headOnEid: 0,
-        headOnSince: tick,
-        headOnTick: -Infinity,
       };
       world.paths.set(eid, plan);
     }
@@ -428,9 +425,10 @@ function doneFromM(world: SimWorld, eid: number): number {
 /**
  * Send a hull that buildings or other hulls hold round by the side that is open (`Detour`).
  *
- * Where hulls at rest leave it no way round, they make room (`PathPlan.leans`). Once a few
- * searches have brought it no farther, one under way that touches it and has stood for as long
- * is gone round like those at rest, or waited for a while (docs/systems-depth.md §2, #2547).
+ * Where hulls at rest leave it no way round, they make room (`PathPlan.leans`). One under way that
+ * touches it and comes against it makes none, and is gone round like a building, or waited for a
+ * while. So is any other that touches it and has stood for as long as it has, once a few searches
+ * have brought it no farther (docs/systems-depth.md §2, #2547).
  *
  * Where the turn at which its route climbs or dives is shut, or the last of one that stops short of
  * its order, it goes on with that from as near as it gets (#2391). In a notch with no way round the
@@ -497,29 +495,31 @@ function goRoundWorks(
   const routeM = world.volumetricRoutes && !plan.exhausted ? plan.depthM : depthM;
   const heldM = pastHeldM(plan, px, py);
   if (heldM === 0) [plan.heldX, plan.heldY] = [px, py];
-  const way = others
-    ? world.detour.find(
-        terrain,
-        works,
-        [...hulls, ...moving],
-        {
-          x: px,
-          y: py,
-          depthM: Number.isNaN(legM) ? routeM : legM,
-          route: ahead,
-          toPlace,
-          nextM,
-          pastM: heldM,
-          mayEnd,
-          within,
-          packedM: packAtPlace(world, eid),
-          doneM: toPlace ? doneFromM(world, eid) : 0,
-          stuck,
-          givenRoom: givenRoom(world, eid, plan),
-        },
-        detour
-      )
-    : 'none';
+  const seeker: Seeker = {
+    x: px,
+    y: py,
+    depthM: Number.isNaN(legM) ? routeM : legM,
+    route: ahead,
+    toPlace,
+    nextM,
+    pastM: heldM,
+    mayEnd,
+    within,
+    packedM: packAtPlace(world, eid),
+    doneM: toPlace ? doneFromM(world, eid) : 0,
+    stuck,
+    givenRoom: givenRoom(world, eid, plan),
+  };
+  const look = (shut: number[]): Way => {
+    return world.detour.find(terrain, shut, hulls, seeker, detour);
+  };
+  // One under way makes no room, and a way leads round it. Where that led through those at rest, and
+  // none of them has to make room once it has sailed on, the hull waits for that.
+  let way = others ? look([...works, ...moving]) : 'none';
+  if (way === 'through' && moving.length > 0 && look(works) !== 'through') {
+    way = 'none';
+    detour.length = 0;
+  }
   const looked = plan.endsBeside;
   plan.endsBeside = way === 'beside';
   if (way === 'on' && keeps !== null) {
@@ -1225,8 +1225,7 @@ function hasCome(world: SimWorld, eid: number): boolean {
   const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
   return atPlace.some((b) => {
     const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
-    if (MoveOrder.active[b] || !sharePlace(world, eid, b, minD)) return false;
-    return liesOnPlace(world, eid, b, minD);
+    return sharePlace(world, eid, b, minD) && liesOnPlace(world, eid, b, minD);
   });
 }
 

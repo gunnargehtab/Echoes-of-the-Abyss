@@ -2311,14 +2311,36 @@ describe('a move ends whatever is in its way (#2547)', () => {
     assert.ok(farM < 300, `one gave up ${farM.toFixed(0)} m off`);
   });
 
-  it('but does within two minutes where none of them can', () => {
+  it('nor do two abreast that meet two in it, head-on: they go round each other', () => {
+    // Each waited for the others to clear the gap, and after a minute of that they all gave up.
     const abreast = (x: number): Place[] => [
       [x, 4515],
       [x, 4735],
     ];
     const [ours, theirs] = [abreast(4200), abreast(6300)];
     const { seconds, farM } = meetInGap(UnitKind.Bulwark, ours, theirs, [7900, 4625], [2600, 4625]);
-    assert.ok(farM > 2000, 'the premise: two abreast meet two in the gap, and stand');
+    assert.ok(seconds < 160, `one is still under way after ${seconds.toFixed(0)} s`);
+    assert.ok(farM < 200, `one gave up ${farM.toFixed(0)} m off`);
+  });
+
+  it('but they do after a minute where neither can: in a dead end as wide as one of them', () => {
+    const match = water();
+    const { radiusM } = structureStatsFor(StructureKind.Refinery);
+    for (const i of [0, 2, 4]) {
+      for (const side of [-1, 1]) {
+        const at = [3000 + i * radiusM, 3000 + side * (radiusM + 75)] as const;
+        work(match, OWN, StructureKind.Refinery, at);
+      }
+    }
+    work(match, OWN, StructureKind.Refinery, [3000 + 6 * radiusM, 3000]);
+    const end: Place = [3000 + 4 * radiusM, 3000];
+    const goes = hull(match, OWN, [UnitKind.Cruiser, ...end]);
+    const comes = hull(match, OWN, [UnitKind.Cruiser, 2850, 3000]);
+    match.orderMove(0, goes, 1400, 3000);
+    match.orderMove(0, comes, ...end);
+    const seconds = untilEnded(match, [goes, comes], 400);
+    assert.ok(offM(comes, end) > 200, 'the premise: they meet in there');
+    assert.ok(seconds > 60, `they waited for ${seconds.toFixed(0)} s and no longer`);
     assert.ok(seconds < 120, `one is still under way after ${seconds.toFixed(0)} s`);
   });
 

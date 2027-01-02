@@ -277,10 +277,6 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
         const intoA = Math.max(0, Velocity.x[a]! * nx + Velocity.y[a]! * ny);
         const intoB = Math.max(0, -Velocity.x[b]! * nx - Velocity.y[b]! * ny);
         const closing = intoA + intoB;
-        if (intoA > 0 && intoB > 0 && areOpposed(a, b)) {
-          noteHeadOn(world, a, b);
-          noteHeadOn(world, b, a);
-        }
         if (closing > 0) {
           const perSpeed = Math.min(world.dt, overlap / closing);
           if (intoA > 0) {
@@ -364,6 +360,11 @@ export function underWay(eid: number): boolean {
   return Velocity.x[eid] !== 0 || Velocity.y[eid] !== 0;
 }
 
+/** Whether two hulls under way go more against than along each other. */
+function areOpposed(a: number, b: number): boolean {
+  return Velocity.x[a]! * Velocity.x[b]! + Velocity.y[a]! * Velocity.y[b]! < 0;
+}
+
 /**
  * Whether hull `eid` leans on `other` for room (`PathPlan.leans`). Never on a transport it
  * boards, which it is there to come alongside.
@@ -389,33 +390,6 @@ function noteHull(world: SimWorld, eid: number, other: number, keepM: number): v
   if (detour.length === 0 || plan.leans) return;
   const offM = Math.hypot(detour[0]! - Position.x[other]!, detour[1]! - Position.y[other]!);
   if (offM < keepM) plan.held = true;
-}
-
-/** Whether two hulls under way are on opposing courses. */
-function areOpposed(a: number, b: number): boolean {
-  return Velocity.x[a]! * Velocity.x[b]! + Velocity.y[a]! * Velocity.y[b]! < 0;
-}
-
-/**
- * Tell a hull's route which one it presses on head-on, and since when (`PathPlan.headOnEid`). One at
- * a time, for as long as the two touch: of several by turns none would be it for long.
- */
-function noteHeadOn(world: SimWorld, eid: number, other: number): void {
-  const plan = MoveOrder.active[eid] ? world.paths.get(eid) : undefined;
-  if (plan === undefined) return;
-  const { tick } = world;
-  const lately = tick - plan.headOnTick <= MOVEMENT.ROUTE_STALL_TICKS;
-  if (lately && plan.headOnEid !== other) return;
-  if (!lately) plan.headOnSince = tick;
-  plan.headOnEid = other;
-  plan.headOnTick = tick;
-}
-
-/** Whether a hull and another have pressed on each other head-on for as long as five searches take. */
-function isHeadOn(world: SimWorld, { headOnEid, headOnSince, headOnTick }: PathPlan, b: number) {
-  const second = MOVEMENT.ROUTE_STALL_TICKS;
-  if (headOnEid !== b || world.tick - headOnTick > second) return false;
-  return world.tick - headOnSince >= MOVEMENT.NO_WAY_TRIES * second;
 }
 
 /**
@@ -781,11 +755,11 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  *
  * Its own navy's, and what it has run into of another's (`noteMet`), until it is beside where
  * that was and finds it gone or leaving. A hull under way is gone by the time this one is there.
- * But where this one has been about one spot since `heldFrom`, one that touches it and has been
- * about its own for as long is in its way too, and goes into `moving`: two that meet head-on in a
- * gap each wait for the other to clear it. So is one that it has pressed on head-on for as long,
- * wherever they have got to: two turned about each other at a corner of rock till the clock ended
- * their moves (#2547). One of a stream that passes is not.
+ * But one that touches it and comes against it is in its way too, and goes into `moving`: two that
+ * meet head-on in a gap each waited for the other to clear it, and at a corner of rock they turned
+ * about each other till the clock ended their moves (#2547). And so is any that touches it, where
+ * this one has been about one spot since `heldFrom` and that about its own for as long. One of a
+ * stream that passes is not.
  *
  * False where the hull is at such a work already: it is as near its order as it gets.
  */
@@ -808,8 +782,7 @@ export function inWayAbout(
   const x = Position.x[eid]!;
   const y = Position.y[eid]!;
   const depthM = Position.depth[eid]!;
-  const plan = world.paths.get(eid);
-  const { metWorks = [], metHulls = [] } = plan ?? {};
+  const { metWorks = [], metHulls = [] } = world.paths.get(eid) ?? {};
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
   const toEdge = orderedTo(world, eid).onWork;
   const boards = hasComponent(world, Embarking, eid) ? Embarking.carrier[eid] : 0;
@@ -851,9 +824,7 @@ export function inWayAbout(
     if (!hasComponent(world, Unit, b) || !hasComponent(world, Position, b)) continue;
     const known = Owner.slot[b] === slot && !underWay(b);
     const stands =
-      underWay(b) &&
-      ((world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom ||
-        (plan !== undefined && isHeadOn(world, plan, b)));
+      underWay(b) && ((world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom || areOpposed(eid, b));
     if (!known && !stands) continue;
     world.stepWork.separationPairs++;
     const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
