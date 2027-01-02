@@ -28,7 +28,7 @@ are put away in these, as they were in the films.
 
 ![From low down at 12.5 s, a bolt arching between two stands behind the harvester, and from far out at 14 s, the whole storm inside its rim with a great strike by the north edge. Pick and build have the same bolts](low-far.jpg)
 
-The bolts, where they strike and when, the rings and the bank are the pick's. Seven things differ:
+The bolts, where they strike and when, the rings and the bank are the pick's. Eight things differ:
 
 - **The veins lie elsewhere.** They are read off a table now. The mock-up's came off a hash that two graphics cards work
   out differently, and the floor would not have been one floor for two players.
@@ -41,6 +41,9 @@ The bolts, where they strike and when, the rings and the bank are the pick's. Se
 - **From near, it is drawn finer.** The mock-up's small bolts, their light and its rings of sound grew on the page as the
   eye came nearer. Built that way, a storm flashed most of it four times in a second from 250 m. Now they are no larger
   there than from home ("White flashes", below).
+- **On a taller screen it is finer from home too**, by the same rule, since the limit counts pixels. The films were 760 px
+  high. At 1080 px a small bolt lights half as much of the picture as in them, and a ring's wave is 15 m long and not 22.
+  At 1440 px it lights a little over a quarter as much.
 - **One crystal's light runs into the next one's.** In the mock-up a straight line parted the two.
 
 ![The storm's life from home in eight moments: a ring of sound and the first veins at 6 s, bolts at 8, the whole field lit at 14, standing at 27, the bank still thick at 44 and in wisps at 46, a last faint vein at 48, and bare floor at 51](life.jpg)

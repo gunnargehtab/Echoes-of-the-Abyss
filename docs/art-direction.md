@@ -2543,11 +2543,13 @@ every other storm in the frame and every own blast ([ui-ux.md](ui-ux.md) §11). 
 strikes. One that would be the fourth keeps its bolt and its ring, and lights nothing else.
 
 **What does not ask that limit is never wide enough in the picture to count.** From near the floor
-it would be, so it is drawn no larger on the page than it is from home, which is 0.9 px to a metre.
-A small bolt's light covers no more of the page from nearer than it does from there. A ring's wave
-is no longer, and its bend and its light shrink with it. No bolt is thicker, but for a great strike
-that may flash, which is held at 2 px to a metre. So the nearer the eye, the finer the storm is
-drawn. A strike is one flash: it is there at once, and only ever less after.
+it would be, so it is drawn no larger on the page than it is from home in a window 760 px high,
+which is 0.9 px to a metre. A small bolt's light covers no more of the page from nearer than it does
+from there. A ring's wave is no longer, and its bend and its light shrink with it. No bolt is
+thicker, but for a great strike that may flash, which is held at 2 px to a metre. So the nearer the
+eye and the higher the window, the finer the storm is drawn: in one of 1080 px, a small bolt from
+home lights half as much of the picture, and a ring's wave is 15 m long and not 22. A strike is one
+flash: it is there at once, and only ever less after.
 
 Reduced motion holds the storm at one moment of its own. The charge and the bank come up as it
 gathers and go as it dies, and nothing strikes, runs, boils, hangs or shakes.

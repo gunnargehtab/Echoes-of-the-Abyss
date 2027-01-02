@@ -365,6 +365,8 @@ describe('a storm in the composite', () => {
           const [here, home] = [area(to.w, longM, pxPerM), area(whole, longM, HOME_PX_PER_M)];
           const from_ = `from ${awayM} m on ${heightPx / perPx} px: ${here} px of ${home}`;
           assert.ok(here < home * 1.03, from_);
+          // Nor is that a wide flash by itself, as a great strike's would be: refused, it lights nothing.
+          assert.ok(here < (341 * 256) / 4, `${from_}, and a quarter of ten degrees of sight`);
           lights++;
           least = Math.min(least, to.w);
         }

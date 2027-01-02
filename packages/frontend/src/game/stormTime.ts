@@ -189,6 +189,12 @@ function beside(
   return onFloor(at, from.x + Math.cos(turn) * r, from.z + Math.sin(turn) * r);
 }
 
+/** How long an arc lasts, by which of `LASTS_S` it is and its own number, 0–1. */
+function lasts(which: number, dice: number): number {
+  const [least, spread] = STRIKE.LASTS_S[which]!;
+  return least + spread * dice;
+}
+
 /**
  * The `n`th arc a storm strikes, with the snaps that answer it. One in `GREAT_EVERY` is a
  * great strike: up into the water, over to another stand, or a long way along the floor.
@@ -205,8 +211,7 @@ export function strikeOf(at: StormPlace, n: number): StormArc[] {
     struckS >= STORM_STANDS_S &&
     struckS < STORM_DIES_S &&
     hash(key, 80) < STRIKE.FLOODS;
-  const [least, spread] = STRIKE.LASTS_S[floods ? 2 : kind === 'great' ? 1 : 0]!;
-  const lastsS = least + spread * hash(key, 11);
+  const lastsS = lasts(floods ? 2 : kind === 'great' ? 1 : 0, hash(key, 11));
   const which = Math.floor(hash(key, 13) * stands.length);
   const other = (share: number): Spot =>
     stands[(which + 1 + Math.floor(share * (stands.length - 1))) % stands.length]!;
@@ -255,7 +260,7 @@ export function strikeOf(at: StormPlace, n: number): StormArc[] {
       key: key * 8 + k + 1,
       kind: 'snap',
       struckS,
-      lastsS: 0.1 + 0.12 * hash(key, 42 + k),
+      lastsS: lasts(3, hash(key, 42 + k)),
       from: stand,
       to: ends,
       mid: null,

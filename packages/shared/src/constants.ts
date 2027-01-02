@@ -1375,11 +1375,11 @@ export const HIGH_GRAPHICS = {
    *
    * `MAX` is how many are drawn at once: as many as any map stands.
    *
-   * `HOME_PX_PER_M` is how large a storm is from home, pixels of the page to a metre. What does
-   * not ask the limit on white flashes (docs/ui-ux.md section 11) is drawn no larger than that
-   * from nearer, or it would be a wide flash there that nothing counts: a snap's light covers no
-   * more of the page, no bolt but one that may flash is wider, and a ring of sound has no longer
-   * a wave.
+   * `HOME_PX_PER_M` is how large a storm is from home in a window 760 px high, pixels of the
+   * page to a metre. What does not ask the limit on white flashes (docs/ui-ux.md section 11) is
+   * drawn no larger than that from nearer or in a higher one, or it would be a wide flash there
+   * that nothing counts: a snap's light covers no more of the page, no bolt but one that may
+   * flash is wider, and a ring of sound has no longer a wave.
    *
    * `CHARGE`: the veins it lays on its floor run out from each crystal stand, from
    * the first of `RUNS_M` to the second by `EARLY_S` before it sets in, and draw
@@ -1393,16 +1393,16 @@ export const HIGH_GRAPHICS = {
    * whole once the charge has run `POOL_BY_M`, and it beats by `BEATS` at between the
    * two of `BEATS_RAD_S`.
    *
-   * `STRIKE`: one arc in `GREAT_EVERY` is a great strike, which flashes white where the
-   * limit leaves it one of a second's. `ANSWERS` snaps off other stands answer it. An arc comes up to `LATE` of a turn after its own, so no two keep a
-   * beat; with one great in 4, that is two of those in a second at the most. `LASTS_S` is how
-   * long a snap, a great strike and one that floods each last, the least of it and the spread.
-   * `LIGHT` and `REACH_M` are what a snap and a great strike throw on what is round them, and
-   * `WATER` what of it the water shows. `FLOODS` is how many of the great ones, while it stands,
-   * light the field to 1/e at `FLOOD_M`. A bolt is `WIDE_M` at its heart to either side of its
-   * line, never under `THIN_PX` of the canvas, and one that may flash is never drawn larger than
-   * at `PX_PER_M` of the page. A great one climbs up to `CLIMBS`, and it wakes the veins it
-   * lands on by `WAKES`.
+   * `STRIKE`: one arc in `GREAT_EVERY` is a great strike, which flashes white where the limit
+   * leaves it one of a second's. `ANSWERS` snaps off other stands answer it. An arc comes up to
+   * `LATE` of a turn after its own, so no two keep a beat; with one great in 4, that is two of
+   * those in a second at the most. `LASTS_S` is how long a snap, a great strike, one that floods
+   * and a snap that answers each last, the least of it and the spread. `LIGHT` and `REACH_M` are
+   * what a snap and a great strike throw on what is round them, and `WATER` what of it the water
+   * shows. `FLOODS` is how many of the great ones, while it stands, light the field to 1/e at
+   * `FLOOD_M`. A bolt is `WIDE_M` at its heart to either side of its line, never under `THIN_PX`
+   * of the canvas, and one that may flash is never drawn larger than at `PX_PER_M` of the page.
+   * A great one climbs up to `CLIMBS`, and it wakes the veins it lands on by `WAKES`.
    *
    * `SPARK`: every stand crackles besides. On each of `BEATS_HZ` beats it throws a spark at
    * the first of `CHANCE` with no storm in it and at the second with the whole, `LIGHT` as
@@ -1458,6 +1458,7 @@ export const HIGH_GRAPHICS = {
         [0.1, 0.16],
         [0.45, 0.3],
         [0.6, 0.25],
+        [0.1, 0.12],
       ],
       LIGHT: [2, 10],
       REACH_M: [170, 620],
