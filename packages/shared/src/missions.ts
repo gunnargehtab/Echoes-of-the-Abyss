@@ -357,9 +357,9 @@ export interface BriefingOrder {
  * #2475. The Rim Deposits seats no hull Nineteen kept, and its orders still
  * sent that hull for two loads.
  *
- * Authored whole for each set of the row's own hulls that can be missing, and
- * never assembled from their names, so docs/invariants.md row 24 keeps
- * holding: a gloss on the panel is a sentence the mission wrote.
+ * Authored whole for each loss that changes what the row asks, and never
+ * assembled from the hulls' names, so docs/invariants.md's row on the plain
+ * gloss keeps holding: a gloss on the panel is a sentence the mission wrote.
  */
 export interface SpentGloss {
   /** The cadre ids that are all gone for this one to apply. */
@@ -618,14 +618,15 @@ export const LEDGER_BAFFLE_HEADER: MissionHeader = {
   /**
    * The relief writ, read to the convoy at muster — docs/mission-baffle.md
    * §12, verbatim. Public for Sorrowgate's reason: it names no hidden fact.
-   * The stations are on every chart including theirs, the picket announces
-   * its own law, and the one thing the writ withholds — a transit request —
-   * it withholds from the inquiry, not from the player.
+   * The stations are on every chart including theirs, the picket they hear is
+   * in the player's own first snapshot (§4, #2570), the picket announces its
+   * own law, and the one thing the writ withholds — a transit request — it
+   * withholds from the inquiry, not from the player.
    */
   briefing: [
     'The Deep Yard’s plant fails in twenty minutes of transit time. The replacement is crated and the escort is funded. The long route misses the arithmetic by two tides. This writ takes the short one.',
     'The Fourth Trench is closed to chartered freight while the exchange inquiry runs. The concern has reviewed the closure and finds it is not the concern’s. No transit request has been filed: a request enters the yard’s condition into the inquiry’s record, and that exposure is priced above yours. You are advised of the pricing so that nobody mistakes it for an oversight.',
-    'Two baffle stations are moored at the chartered lay-bys. Advance station to station. Fight at the mouths, where the bubble bends the water your way; do not fight in the open corridor, which is theirs from end to end and carries everything. The escort carries the survey array. Transmit once, late, and commit on what it returns. The trench will hear the transmission. The trench hears everything; that is what a trench is.',
+    'Two baffle stations are moored at the chartered lay-bys. They mask, and they listen: your chart names the picket because they have heard it. Advance station to station. Fight at the mouths, where the bubble bends the water your way; do not fight in the open corridor, which is theirs from end to end and carries everything. The escort carries the survey array. Do not transmit for what the chart already names. For what it does not, transmit once, late, and commit on what it returns. The trench will hear the transmission. The trench hears everything; that is what a trench is.',
     'The picket will announce the closure. It will be correct. Proceed.',
     'Forty-one berths are on the yard’s complement. The plant you are hauling is the line item above them. Exposure is authorised. Sentiment is not. Signed for the Board.',
   ],
@@ -635,7 +636,7 @@ export const LEDGER_BAFFLE_HEADER: MissionHeader = {
       briefing: [
         'The Deep Yard’s plant fails in twenty minutes of transit time. The replacement is crated and the escort is funded. The long route misses the arithmetic by two tides. This writ takes the short one.',
         'The Fourth Trench is closed to chartered freight while the exchange inquiry runs. The concern has reviewed the closure and finds it is not the concern’s. No transit request has been filed: a request enters the yard’s condition into the inquiry’s record, and that exposure is priced above yours. You are advised of the pricing so that nobody mistakes it for an oversight.',
-        'Two baffle stations are moored at the chartered lay-bys. Advance station to station. Fight at the mouths, where the bubble bends the water your way; do not fight in the open corridor, which is theirs from end to end and carries everything. The escort carries the survey array. Transmit once, late, and commit on what it returns. The trench will hear the transmission. The trench hears everything; that is what a trench is.',
+        'Two baffle stations are moored at the chartered lay-bys. They mask, and they listen: your chart names the picket because they have heard it. Advance station to station. Fight at the mouths, where the bubble bends the water your way; do not fight in the open corridor, which is theirs from end to end and carries everything. The escort carries the survey array. Do not transmit for what the chart already names. For what it does not, transmit once, late, and commit on what it returns. The trench will hear the transmission. The trench hears everything; that is what a trench is.',
         'The closure has been heard from the picket’s side: what enters is being counted, not threatened. This writ purchases a transit, not an exemption from their count. The picket will announce the closure. It will be correct. Proceed.',
         'Forty-one berths are on the yard’s complement. The plant you are hauling is the line item above them. Exposure is authorised. Sentiment is not. Signed for the Board.',
       ],
@@ -1669,6 +1670,72 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
   ],
 };
 
+/** The Order's six hulls by cadre id, as docs/mission-nineteen.md §8 names and counts them. */
+export const CHORD_CADRE = ['voice', 'first', 'second', 'third', 'fourth', 'fifth'] as const;
+
+/**
+ * docs/mission-nineteen.md §12, "Plain lines when an earlier run has kept a
+ * hull", by row id: opened again, the mission seats what an earlier run left.
+ */
+export const NINETEEN_SPENT_GLOSSES = {
+  'the-nineteen': [
+    {
+      spent: CHORD_CADRE,
+      gloss:
+        'This mission can only end lost: all six hulls were lost in an earlier run of Nineteen, so none sails to play a tone over the Rest.',
+    },
+    // Whoever is gone took tones nobody else can play, so one sentence serves
+    // any loss and the six rows under it say who.
+    ...CHORD_CADRE.map((hull) => ({
+      spent: [hull],
+      gloss:
+        "Not all 19 can be played: a hull lost in an earlier run took its tones. Play the others over the Rest, at 1,750 m: each mark's hull within 400 m, bow-on, 20 s.",
+    })),
+  ],
+  'the-voice-answers': [
+    {
+      spent: ['voice'],
+      gloss:
+        'The Voice, your Cruiser, was lost in an earlier run of Nineteen and does not sail; nothing here brings it back.',
+    },
+  ],
+  'first-answers': [
+    {
+      spent: ['first'],
+      gloss:
+        'The First was lost in an earlier run of Nineteen and does not sail; nothing here brings it back.',
+    },
+  ],
+  'second-answers': [
+    {
+      spent: ['second'],
+      gloss:
+        'The Second was lost in an earlier run of Nineteen and does not sail; nothing here brings it back.',
+    },
+  ],
+  'third-answers': [
+    {
+      spent: ['third'],
+      gloss:
+        'The Third was lost in an earlier run of Nineteen and does not sail; nothing here brings it back.',
+    },
+  ],
+  'fourth-answers': [
+    {
+      spent: ['fourth'],
+      gloss:
+        'The Fourth was lost in an earlier run of Nineteen and does not sail; nothing here brings it back.',
+    },
+  ],
+  'fifth-answers': [
+    {
+      spent: ['fifth'],
+      gloss:
+        'The Fifth was lost in an earlier run of Nineteen and does not sail; nothing here brings it back.',
+    },
+  ],
+} satisfies Record<string, readonly SpentGloss[]>;
+
 export const CHORD_NINETEEN_HEADER: MissionHeader = {
   id: 'chord-nineteen',
   campaign: 'chord',
@@ -1688,34 +1755,41 @@ export const CHORD_NINETEEN_HEADER: MissionHeader = {
     {
       gloss:
         "Over the Rest, at 1,750 m, use each mark's assigned hull within 400 m horizontally and hold its tone bow-on for 20 s at SIG 80; an interrupted tone restarts.",
+      spentGlosses: NINETEEN_SPENT_GLOSSES['the-nineteen'],
     },
     {
       gloss: 'Keep your Cruiser afloat; a hull lost here is lost for the rest of the campaign.',
+      spentGlosses: NINETEEN_SPENT_GLOSSES['the-voice-answers'],
       form: ObjectiveForm.Rule,
     },
     {
       gloss:
         'Keep the First, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
+      spentGlosses: NINETEEN_SPENT_GLOSSES['first-answers'],
       form: ObjectiveForm.Rule,
     },
     {
       gloss:
         'Keep the Second, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
+      spentGlosses: NINETEEN_SPENT_GLOSSES['second-answers'],
       form: ObjectiveForm.Rule,
     },
     {
       gloss:
         'Keep the Third, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
+      spentGlosses: NINETEEN_SPENT_GLOSSES['third-answers'],
       form: ObjectiveForm.Rule,
     },
     {
       gloss:
         'Keep the Fourth, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
+      spentGlosses: NINETEEN_SPENT_GLOSSES['fourth-answers'],
       form: ObjectiveForm.Rule,
     },
     {
       gloss:
         'Keep the Fifth, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
+      spentGlosses: NINETEEN_SPENT_GLOSSES['fifth-answers'],
       form: ObjectiveForm.Rule,
     },
     {
@@ -1748,6 +1822,29 @@ export const CHORD_NINETEEN_HEADER: MissionHeader = {
   ],
 };
 
+/**
+ * docs/mission-conclave-chord.md §12, "Plain lines when Nineteen has kept a
+ * hull": the one row the mission opens with that has any. The ceiling and the
+ * six voices come at 13:30, so theirs are in the mission's literal and not here,
+ * where the client would hold them from the start.
+ */
+export const CONCLAVE_SPENT_GLOSSES = {
+  'the-rest': [
+    {
+      spent: CHORD_CADRE,
+      gloss:
+        'This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30.',
+    },
+    // Nobody is left to break the row, and it says what it asks all the same: that nothing can
+    // play the tone reads as a failure on its own (docs/ui-ux.md §10.5).
+    {
+      spent: ['voice'],
+      gloss:
+        'The tone must not play before T+14:30, and nothing can play it: the Voice, your Cruiser, was lost in Nineteen, and no other hull can.',
+    },
+  ],
+} as const satisfies Record<string, readonly SpentGloss[]>;
+
 export const CHORD_CONCLAVE_HEADER: MissionHeader = {
   id: 'chord-conclave',
   campaign: 'chord',
@@ -1766,6 +1863,7 @@ export const CHORD_CONCLAVE_HEADER: MissionHeader = {
     {
       gloss:
         'Until T+14:30, never hold your Cruiser within 400 m of one of the six markers, facing it, out of Silent Running: that plays the tone.',
+      spentGlosses: CONCLAVE_SPENT_GLOSSES['the-rest'],
       weight: ObjectiveWeight.Critical,
     },
     {
@@ -1798,6 +1896,65 @@ export const CHORD_CONCLAVE_HEADER: MissionHeader = {
   ],
 };
 
+/**
+ * docs/mission-the-three.md §12, "Plain lines when Nineteen has kept a hull",
+ * by row id. The room wants any one escort, so it has a line only for the party
+ * with none, and then neither sound can be heard either.
+ */
+export const THE_THREE_SPENT_GLOSSES = {
+  'the-room': [
+    {
+      spent: ['voice', 'first', 'second'],
+      gloss:
+        'Your tender cannot reach the sealed room: it moves only with an escort within 600 m, and the Voice, First and Second were all lost in Nineteen.',
+    },
+  ],
+  'the-hush': [
+    {
+      spent: ['voice', 'first', 'second'],
+      gloss:
+        'Nothing to keep silent: the Voice, First and Second, your escort, were all lost in Nineteen, and the 12:00 count excludes the tender.',
+    },
+    {
+      spent: ['voice', 'first'],
+      gloss:
+        'Keep the Second, your one escort, in Silent Running at SIG 8 or less; the 12:00 count excludes the tender. The Voice and First were lost in Nineteen.',
+    },
+    {
+      spent: ['voice', 'second'],
+      gloss:
+        'Keep the First, your one escort, in Silent Running at SIG 8 or less; the 12:00 count excludes the tender. The Voice and Second were lost in Nineteen.',
+    },
+    {
+      spent: ['first', 'second'],
+      gloss:
+        'Keep the Voice, your one escort, in Silent Running at SIG 8 or less; the 12:00 count excludes the tender. The First and Second were lost in Nineteen.',
+    },
+    {
+      spent: ['voice'],
+      gloss:
+        'Keep the First and Second in Silent Running at SIG 8 or less; the 12:00 count excludes the tender. The Voice, your other escort, was lost in Nineteen.',
+    },
+    {
+      spent: ['first'],
+      gloss:
+        'Keep the Voice and Second in Silent Running at SIG 8 or less; the 12:00 count excludes the tender. The First, your other escort, was lost in Nineteen.',
+    },
+    {
+      spent: ['second'],
+      gloss:
+        'Keep the Voice and First in Silent Running at SIG 8 or less; the 12:00 count excludes the tender. The Second, your other escort, was lost in Nineteen.',
+    },
+  ],
+  'the-house-hears': [
+    {
+      spent: ['voice', 'first', 'second'],
+      gloss:
+        'Your tender cannot go near enough to hear either sound: it moves only with an escort, and the Voice, First and Second were all lost in Nineteen.',
+    },
+  ],
+} as const satisfies Record<string, readonly SpentGloss[]>;
+
 export const CHORD_THE_THREE_HEADER: MissionHeader = {
   id: 'chord-the-three',
   campaign: 'chord',
@@ -1817,15 +1974,18 @@ export const CHORD_THE_THREE_HEADER: MissionHeader = {
     {
       gloss:
         'Keep an escort within 600 m of your tender so it can reach the sealed room at 2,900 m.',
+      spentGlosses: THE_THREE_SPENT_GLOSSES['the-room'],
     },
     {
       gloss:
         'Keep the three escort hulls in Silent Running at SIG 8 or less; the 12:00 count excludes the tender.',
+      spentGlosses: THE_THREE_SPENT_GLOSSES['the-hush'],
       form: ObjectiveForm.Rule,
     },
     {
       gloss:
         'Hear both sounds in the house; each counts once your contact log shows it with a bearing.',
+      spentGlosses: THE_THREE_SPENT_GLOSSES['the-house-hears'],
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -2086,6 +2246,62 @@ export const CHORD_RIM_DEPOSITS_HEADER: MissionHeader = {
   ],
 };
 
+/**
+ * docs/mission-second-chord.md §12, "Plain lines when Nineteen has kept a
+ * hull", by row id. The tone's row comes at 16:00, so its line is in the
+ * mission's literal and not here.
+ */
+export const SECOND_CHORD_SPENT_GLOSSES = {
+  'the-choirmaster': [
+    {
+      spent: ['voice', 'fourth', 'fifth'],
+      gloss:
+        'Keep your Cruiser afloat; it cannot move without an escort within 600 m, and the Voice, Fourth and Fifth were all lost in Nineteen.',
+    },
+    {
+      spent: ['fifth'],
+      gloss:
+        'Keep the Cruiser released at T+15:30 afloat; the Fifth, its escort, was lost in Nineteen: bring another within 600 m by then, or it cannot move.',
+    },
+  ],
+  'the-escort': [
+    {
+      spent: ['voice', 'fourth', 'fifth'],
+      gloss: 'No escort sails: the Voice, the Fourth and the Fifth were lost in Nineteen.',
+    },
+    {
+      spent: ['voice', 'fourth'],
+      gloss:
+        'Keep the Fifth, your one escort Corvette, afloat; the Voice and the Fourth were lost in Nineteen.',
+    },
+    {
+      spent: ['voice', 'fifth'],
+      gloss:
+        'Keep the Fourth, your one escort Corvette, afloat; the Voice and the Fifth were lost in Nineteen.',
+    },
+    {
+      spent: ['fourth', 'fifth'],
+      gloss:
+        'Keep the Voice, your other Cruiser, afloat; the Fourth and Fifth were lost in Nineteen.',
+    },
+    {
+      spent: ['voice'],
+      gloss:
+        'Keep the Fourth and Fifth, your escort Corvettes, afloat; the Voice was lost in Nineteen.',
+    },
+    {
+      spent: ['fourth'],
+      gloss:
+        'Keep the Voice, your other Cruiser, and the Fifth, your escort Corvette, afloat; the Fourth was lost in Nineteen.',
+    },
+    {
+      spent: ['fifth'],
+      gloss:
+        'Keep the Voice, your other Cruiser, and the Fourth, your escort Corvette, afloat; the Fifth was lost in Nineteen.',
+    },
+  ],
+} as const satisfies Record<string, readonly SpentGloss[]>;
+
 export const CHORD_SECOND_CHORD_HEADER: MissionHeader = {
   id: 'chord-second-chord',
   campaign: 'chord',
@@ -2110,10 +2326,12 @@ export const CHORD_SECOND_CHORD_HEADER: MissionHeader = {
     },
     {
       gloss: 'Keep the Cruiser your escort guards afloat; it is released at T+15:30.',
+      spentGlosses: SECOND_CHORD_SPENT_GLOSSES['the-choirmaster'],
       form: ObjectiveForm.Rule,
     },
     {
       gloss: 'Keep your other Cruiser and both escort Corvettes afloat.',
+      spentGlosses: SECOND_CHORD_SPENT_GLOSSES['the-escort'],
       form: ObjectiveForm.Rule,
     },
     { gloss: 'Keep both carrier Corvettes afloat.', form: ObjectiveForm.Rule },

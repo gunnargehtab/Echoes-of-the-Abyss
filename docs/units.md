@@ -241,6 +241,8 @@ Baffle Barge (Structure — Consortium)
 
 - Role: Noise masking support
 - SIG: 30 idle / 40 active
+- HYD: 40 (poor ears that cannot move, and enough where the water carries: moored in the lay-bys
+  of a PF 1.6 trench, a pair of them names a whole picket, [mission-baffle.md](mission-baffle.md) §4)
 - PR: 2
 - Cost: 600
 - Build time: 120s
