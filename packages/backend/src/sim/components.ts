@@ -482,6 +482,13 @@ export const Weapon = defineComponent({
    * a point at 0 ends on arrival, as a phantom's leg does (#1381).
    */
   chaseHeard: Types.ui8,
+  /**
+   * Who is not there, of an order with nobody to shoot behind it (`OnNobody`,
+   * chase.ts), whose point is the chase point above. Read on hold alone: the
+   * hull keeps its post and its order, as under one on a true return, and
+   * takes it up once the hold is off (#2666).
+   */
+  onNobody: Types.ui8,
 });
 
 /**

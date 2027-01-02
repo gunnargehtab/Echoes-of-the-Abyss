@@ -122,7 +122,7 @@ import { aurasSystem } from './systems/auras.ts';
 import { rankSystem } from './systems/rank.ts';
 import { standingWaveSystem } from './systems/standingWave.ts';
 import { combatSystem } from './systems/combat.ts';
-import { orderTarget } from './systems/chase.ts';
+import { OnNobody, orderTarget } from './systems/chase.ts';
 import { constructionSystem } from './systems/construction.ts';
 import {
   depthSystem,
@@ -140,6 +140,7 @@ import {
   orderQueueSystem,
   planEnd,
   queueView,
+  takeUpNobody,
 } from './systems/orderQueue.ts';
 import {
   canBoard,
@@ -1510,6 +1511,7 @@ export class Match {
     clearQueue(this.world, eid);
     this.world.paths.delete(eid);
     DepthOrder.breaksSilence[eid] = 1;
+    if (hasComponent(this.world, Weapon, eid)) Weapon.onNobody[eid] = OnNobody.No;
   }
 
   /**
@@ -1527,7 +1529,10 @@ export class Match {
     MoveOrder.active[eid] = 0;
     Posture.engage[eid] = 0;
     Posture.hold[eid] = 0;
-    if (hasComponent(this.world, Weapon, eid)) Weapon.orderedTargetEid[eid] = 0;
+    if (hasComponent(this.world, Weapon, eid)) {
+      Weapon.orderedTargetEid[eid] = 0;
+      Weapon.onNobody[eid] = OnNobody.No;
+    }
     if (hasComponent(this.world, Harvester, eid)) {
       Harvester.mode[eid] = HarvestMode.Idle;
       Harvester.idleReason[eid] = 0;
@@ -1539,6 +1544,7 @@ export class Match {
    * Hold position: fire at what comes into range, chase nothing, go nowhere.
    * Any move order releases it. An ordered target is kept — a held hull told
    * to attack a contact shoots it if it comes close, which is the whole use.
+   * So is an order on a phantom, or the two are told apart (`Weapon.onNobody`).
    */
   orderHold(slot: number, eid: number, active: boolean): void {
     this.recordCommand({
@@ -1549,8 +1555,15 @@ export class Match {
       active,
     });
     if (!this.owns(slot, eid) || !hasComponent(this.world, MoveOrder, eid)) return;
+    const held = Posture.hold[eid] === 1;
     Posture.hold[eid] = active ? 1 : 0;
-    if (!active) return;
+    if (!active) {
+      if (held) takeUpNobody(this.world, eid);
+      return;
+    }
+    // It has been there by now, and that order is done.
+    const there = !held && MoveOrder.active[eid] === 0;
+    if (there && hasComponent(this.world, Weapon, eid)) Weapon.onNobody[eid] = OnNobody.No;
     clearQueue(this.world, eid);
     this.missionRuntime?.dropHeldRoute(eid);
     this.world.paths.delete(eid);

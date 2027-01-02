@@ -733,7 +733,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | `W`, then click | Attack-move: go there, and stop to fight whatever is met on the way, then carry on. The one order that advances a force into water it cannot hear — which is most of it. `Esc` disarms; `Shift` + click queues it |
 | `X` | Stop: drop the plan, the route, the chase and the posture, and stand. Depth is a commitment and is left alone, floor-following included |
 | `S` / `D` | Rise / dive the selected hulls by 150 m, without moving the camera or cancelling their horizontal orders. The SQUAD card offers the same two controls |
-| `H` | Hold position: fire at what comes into range, chase nothing, go nowhere. Any move releases it |
+| `H` | Hold position: fire at what comes into range, chase nothing, go nowhere. Any move releases it. An attack order given to a held hull stands, and is taken up once the hold is off |
 | `1`–`9` | Recall control group; `Ctrl` + digit assigns; `Shift` + digit adds the selection; recall twice to glide there and follow the group. A hull aboard a transport stays in its group, and is in hand again when it lands; it counts at its transport when the group is centred (#1337) |
 | `0` | Select the army — every hull that fights, wherever it is. A carrier is in it and its craft are not |
 | Middle drag | Pan |

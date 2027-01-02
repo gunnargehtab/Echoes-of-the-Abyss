@@ -1855,5 +1855,25 @@ describe('the rows, obeyed as they read â€” docs/mission-conclave-attending.md Â
       assert.ok(deep.offM <= 10, `out of the trench it ended ${deep.offM.toFixed(0)} m off`);
       assert.ok(deep.at.sig < 28, `and lies there at SIG ${deep.at.sig}`);
     }
+    // On its way down it is above that ground yet, and bound under it: read by where it was, it dived
+    // on and pressed on the face. Sent to the axis and called to a cell, 9 to 11 of sixteen did.
+    for (const afterS of [4, 5, 10]) {
+      const diving = sentAt((d, id) => {
+        d.send([{ id }], 2238, 1500);
+        d.until(d.match.world.tick + T(0, afterS));
+      });
+      const when = `called back ${afterS} s into its dive`;
+      assert.ok(diving.offM <= 10, `${when} it ended ${diving.offM.toFixed(0)} m off`);
+      assert.ok(diving.at.sig < 28, `${when} it lies there at SIG ${diving.at.sig}`);
+    }
+    // And one on its way up from there keeps the depth it is bound for.
+    const rising = sentAt((d, id) => {
+      d.send([{ id }], 2238, 1500);
+      d.until(d.match.world.tick + T(1, 50));
+      d.match.orderDepth(PLAYER, id, 600);
+      d.until(d.match.world.tick + T(0, 10));
+    });
+    assert.ok(rising.offM <= 10, `on its way up it ended ${rising.offM.toFixed(0)} m off`);
+    assert.ok(Math.abs(rising.at.depth - 600) <= 10, `at ${rising.at.depth.toFixed(0)} m`);
   });
 });

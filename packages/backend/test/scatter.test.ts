@@ -1058,6 +1058,108 @@ describe('phantoms on a ping — docs/systems-echo.md §3, docs/audio-direction.
     );
   });
 
+  it('keeps an order on a phantom under HOLD, as one on a true return is kept', () => {
+    // A held hull keeps its post and its order (docs/ui-ux.md §7). On a phantom it kept its post and
+    // lost the order, so the plan behind it ran on and the hull left, where a true return's waited.
+    // And once the hold was off only the true one was gone to: two free ways to sort a ping (#2666).
+    type Act = (match: Match, pinger: number, handle: number) => void;
+    const attack: Act = (match, pinger, handle) => match.orderAttackContact(0, pinger, handle);
+    const hold: Act = (match, pinger) => match.orderHold(0, pinger, true);
+    const release: Act = (match, pinger) => match.orderHold(0, pinger, false);
+    const then: Act = (match, pinger) => match.orderMove(0, pinger, 2500, 5500, true);
+    const probe = (pick: 'phantom' | 'real', acts: readonly Act[]) => {
+      const { match, pinger, phantoms, real } = ping(fieldsMap());
+      match.addPlayer(0, Faction.Bathyarch);
+      match.addPlayer(1, Faction.Pelagia);
+      const from = { x: Position.x[pinger]!, y: Position.y[pinger]! };
+      const { id } = pick === 'phantom' ? phantoms[0]! : real[0]!;
+      for (const act of acts) act(match, pinger, id);
+      // Short of either point yet, the phantom's being 272 m off.
+      for (let i = 0; i < SIM.TICK_HZ; i++) match.update(STEP_MS);
+      const unit = nextOwnUnit(match, pinger);
+      return {
+        plan: unit.queuedOrders?.map(({ kind }) => kind) ?? [],
+        holding: unit.holding === true,
+        left: Math.hypot(unit.x - from.x, unit.y - from.y) > 20,
+      };
+    };
+    for (const [name, acts, want] of [
+      ['HOLD, then the order', [hold, attack], { plan: [], holding: true, left: false }],
+      [
+        'HOLD, the order, and a move behind it',
+        [hold, attack, then],
+        { plan: ['move'], holding: true, left: false },
+      ],
+      ['the order, then HOLD', [attack, hold], { plan: [], holding: true, left: false }],
+      [
+        'the order, HOLD, and a move behind it',
+        [attack, hold, then],
+        { plan: ['move'], holding: true, left: false },
+      ],
+      ['and HOLD off again', [hold, attack, release], { plan: [], holding: false, left: true }],
+      [
+        'the order, HOLD, and off again',
+        [attack, hold, release],
+        { plan: [], holding: false, left: true },
+      ],
+      [
+        'off again, with the move behind it',
+        [hold, attack, then, release],
+        { plan: ['move'], holding: false, left: true },
+      ],
+    ] as const) {
+      assert.deepEqual(probe('real', acts), want, `a true return: ${name}`);
+      assert.deepEqual(probe('phantom', acts), want, `a phantom: ${name}`);
+    }
+  });
+
+  it('lets go of an order on a phantom with any other order, and once it has been there', () => {
+    // What a held hull remembers is the order it has. One it was taken off, or has carried out, is
+    // none: a later HOLD would go back to the lie, and hold up every plan behind it.
+    const go = (acts: (match: Match, pinger: number, handle: number) => void): OwnUnit => {
+      const { match, pinger, phantoms } = ping(fieldsMap());
+      match.addPlayer(0, Faction.Bathyarch);
+      match.addPlayer(1, Faction.Pelagia);
+      acts(match, pinger, phantoms[0]!.id);
+      match.orderHold(0, pinger, true);
+      const at = { x: Position.x[pinger]!, y: Position.y[pinger]! };
+      match.orderHold(0, pinger, false);
+      for (let i = 0; i < 2 * SIM.TICK_HZ; i++) match.update(STEP_MS);
+      const unit = nextOwnUnit(match, pinger);
+      assert.ok(Math.hypot(unit.x - at.x, unit.y - at.y) < 20, 'it stays where the hold was');
+      return unit;
+    };
+    const away = (match: Match, ticks: number): void => {
+      for (let i = 0; i < ticks; i++) match.update(STEP_MS);
+    };
+    go((match, pinger, handle) => {
+      match.orderAttackContact(0, pinger, handle);
+      match.orderMove(0, pinger, 2500, 5500);
+      away(match, SIM.TICK_HZ);
+    });
+    go((match, pinger, handle) => {
+      match.orderAttackContact(0, pinger, handle);
+      match.orderStop(0, pinger);
+    });
+    go((match, pinger, handle) => {
+      match.orderAttackContact(0, pinger, handle);
+      for (let i = 0; i < 180 * SIM.TICK_HZ && MoveOrder.active[pinger] === 1; i++) {
+        match.update(STEP_MS);
+      }
+      assert.equal(MoveOrder.active[pinger], 0, 'the premise: it has been there');
+    });
+    go((match, pinger, handle) => {
+      // Its leg done, and the next one under way.
+      match.orderAttackContact(0, pinger, handle, true);
+      match.orderMove(0, pinger, 2500, 5500, true);
+      for (let i = 0; i < 180 * SIM.TICK_HZ && match.world.orderQueues.has(pinger); i++) {
+        match.update(STEP_MS);
+      }
+      away(match, SIM.TICK_HZ);
+      assert.equal(MoveOrder.active[pinger], 1, 'the premise: it is on the move behind');
+    });
+  });
+
   it('ends a chase after a lost true return on arrival, as a phantom leg ends', () => {
     // Once the ping fades the slot no longer hears the Cruiser, so its leg
     // chases a point nothing refreshes. That chase used to stand while the

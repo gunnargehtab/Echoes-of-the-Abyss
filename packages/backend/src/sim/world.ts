@@ -1289,6 +1289,7 @@ export function spawnUnit(world: SimWorld, opts: SpawnOptions): number {
     Weapon.chaseX[eid] = 0;
     Weapon.chaseY[eid] = 0;
     Weapon.chaseHeard[eid] = 0;
+    Weapon.onNobody[eid] = 0;
   }
 
   if (stats.carriesTorpedoes && opts.weaponsCold !== true) {
@@ -1466,6 +1467,7 @@ export function spawnStructure(world: SimWorld, opts: SpawnStructureOptions): nu
     Weapon.chaseX[eid] = 0;
     Weapon.chaseY[eid] = 0;
     Weapon.chaseHeard[eid] = 0;
+    Weapon.onNobody[eid] = 0;
   }
 
   return eid;
