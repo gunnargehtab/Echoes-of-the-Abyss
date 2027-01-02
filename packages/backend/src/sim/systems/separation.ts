@@ -50,6 +50,7 @@ import {
 import { localIdOf, type SimWorld } from '../world.ts';
 import type { MetHull, MetWork, PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
+import { targetOf } from './chase.ts';
 
 const movable = defineQuery([Position, Unit]);
 const blockers = defineQuery([Position, Structure]);
@@ -370,12 +371,14 @@ function areOpposed(a: number, b: number): boolean {
 }
 
 /**
- * Whether hull `eid` leans on `other` for room (`PathPlan.leans`). Never on a transport it
- * boards, which it is there to come alongside.
+ * Whether hull `eid` leans on `other` for room (`PathPlan.leans`). Never on what it is there to
+ * come alongside: a transport it boards, or the ship it attacks. A Light Scout that could not fire
+ * on a Dredge, which lay too far below it, drove that across the map at 60 m/s (#2547).
  */
 function leansOn(world: SimWorld, eid: number, other: number): boolean {
   if (!MoveOrder.active[eid] || world.paths.get(eid)?.leans !== true) return false;
-  return !hasComponent(world, Embarking, eid) || Embarking.carrier[eid] !== other;
+  if (hasComponent(world, Embarking, eid) && Embarking.carrier[eid] === other) return false;
+  return targetOf(world, eid) !== other;
 }
 
 /**

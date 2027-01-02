@@ -15,7 +15,9 @@
  * holds now, or one nothing has refreshed since: a chase to the second ends
  * on arrival (`combatSystem`, #1381).
  */
+import { hasComponent } from 'bitecs';
 import { Weapon } from '../components.ts';
+import type { SimWorld } from '../world.ts';
 
 export function orderTarget(
   eid: number,
@@ -28,4 +30,9 @@ export function orderTarget(
   Weapon.chaseX[eid] = x;
   Weapon.chaseY[eid] = y;
   Weapon.chaseHeard[eid] = heard ? 1 : 0;
+}
+
+/** What a hull was told to attack, or 0. */
+export function targetOf(world: SimWorld, eid: number): number {
+  return hasComponent(world, Weapon, eid) ? Weapon.orderedTargetEid[eid]! : 0;
 }

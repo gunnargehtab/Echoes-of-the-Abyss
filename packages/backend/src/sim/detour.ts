@@ -622,6 +622,23 @@ export function allWater(
   );
 }
 
+/** Whether the rest of a way, from (x, y) by its turns, has water for a hull at `depthM`. */
+export function wayAdmits(
+  terrain: Terrain,
+  turns: readonly number[],
+  x: number,
+  y: number,
+  depthM: number
+): boolean {
+  let [fromX, fromY] = [x, y];
+  for (let i = 0; i < turns.length; i += 2) {
+    const [toX, toY] = [turns[i]!, turns[i + 1]!];
+    if (!allWater(terrain, fromX, fromY, toX, toY, depthM)) return false;
+    [fromX, fromY] = [toX, toY];
+  }
+  return true;
+}
+
 /** Whether `admits` has a line in each column of cells along `a` that it enters, where it does. */
 function enters(
   cellM: number,

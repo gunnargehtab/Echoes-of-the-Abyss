@@ -99,12 +99,17 @@ function until(match: Match, done: () => boolean): void {
   }
 }
 
-/** The first contact that the first player hears well enough to fire on, within a minute. */
-function heard(match: Match): number {
+/**
+ * The first contact that the first player hears well enough to fire on, within a minute: or with
+ * `at`, the one that it can tell to lie there.
+ */
+function heard(match: Match, at?: Place): number {
   for (let tick = 0; tick < 60 * SIM.TICK_HZ; tick++) {
     match.world.hazards.length = 0;
     const contacts = match.update(1000 / SIM.TICK_HZ)?.get(0)?.contacts;
-    const first = contacts?.find(({ tier }) => tier >= ResolutionTier.Bearing);
+    const first = contacts?.find(({ tier, x, y }) => {
+      return tier >= ResolutionTier.Bearing && (!at || Math.hypot(x - at[0], y - at[1]) < 1);
+    });
     if (first !== undefined) return first.id;
   }
   return assert.fail('the premise: one is heard');
@@ -604,6 +609,157 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     assert.ok(hasComponent(match.world, Carried, eid), 'it is not aboard');
     const movedM = Math.max(...lie.map((it, i) => offM(it, places[i]!)));
     assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+  });
+
+  /**
+   * One that is told to attack the first of `lie`, an enemy's ships at rest `lieM` deep, for a
+   * minute and a half or till it fires: whether it did and when, how near it is to that, and how
+   * far they were moved.
+   */
+  function attack(
+    match: Match,
+    hunter: Hull,
+    depthM: number,
+    lie: readonly Hull[],
+    { lieM = 1770, boxed = false, follows = false } = {}
+  ) {
+    match.addPlayer(0, Faction.Bathyarch);
+    match.addPlayer(1, Faction.Pelagia);
+    const places = lie.map(([, ...at]) => at);
+    const armed = { ...OWN, weaponsCold: false };
+    const eid = (boxed ? ringedIn : hull)(match, armed, hunter, depthM);
+    // An ear over it, so that it is heard throughout.
+    hull(match, OWN, [UnitKind.LightScout, places[0]![0], places[0]![1] + 300], 300);
+    const theirs = lie.map((it) => hull(match, THEIRS, it, lieM));
+    const [prey] = theirs;
+    match.orderAttackContact(0, eid, heard(match, places[0]));
+    assert.equal(Weapon.orderedTargetEid[eid], prey, 'the premise: it is sent after that one');
+    if (follows) DepthOrder.follow[eid] = 1;
+    const fires = () => Weapon.cooldownRemainingS[eid]! > 0;
+    let tick = 0;
+    for (; tick < 90 * SIM.TICK_HZ && !fires(); tick++) step(match);
+    const hunters = [eid, ...(match.world.flights.get(eid) ?? [])];
+    return {
+      fired: fires(),
+      seconds: tick / SIM.TICK_HZ,
+      nearM: Math.min(...hunters.map((it) => offM(it, placeOf(prey!)))),
+      movedM: Math.max(...theirs.map((it, i) => offM(it, places[i]!))),
+    };
+  }
+
+  for (const [hunter, depthM, lieM] of [
+    [UnitKind.LightScout, 300, 1770],
+    [UnitKind.Gantry, 600, 1770],
+    // Its gun reaches 900 m: as far down as that lies, and not from beside it as well.
+    [UnitKind.Cruiser, 600, 1495],
+  ] as const) {
+    it(`but not the ship it attacks, too far below to fire on: ${UnitKind[hunter]}`, () => {
+      // Over it, it pressed on for good, and drove that off at 60 m/s. So did a Gantry's craft.
+      const lie: Hull[] = [[UnitKind.Dredge, 4500, 4500]];
+      const { nearM, movedM } = attack(water(), [hunter, 3600, 4500], depthM, lie, { lieM });
+      assert.ok(movedM < 1, `it drove that ${movedM.toFixed(0)} m off`);
+      assert.ok(nearM < 130, `the premise: it comes up to that, ${nearM.toFixed(0)} m`);
+    });
+  }
+
+  /** One of `kind` at (x, 4500) in the thick of its fleet, all of which touch. */
+  const amid = (kind: UnitKind, x: number): Hull[] => {
+    const about = ring([x, 4500], 2 * unitRadiusM(kind) + 3, 6);
+    return [[kind, x, 4500], ...about.map((at): Hull => [kind, ...at])];
+  };
+
+  it('nor those about that, where it does no good to get past them: only out of its berth', () => {
+    const scout: Hull = [UnitKind.LightScout, 3300, 4500];
+    const lie = amid(UnitKind.Cruiser, 4500);
+    const { nearM, movedM } = attack(water(), scout, 300, lie, { boxed: true });
+    assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+    assert.ok(nearM < 250, `it did not come up to them, ${nearM.toFixed(0)} m`);
+  });
+
+  it('but where it can fire from nearer, they do', () => {
+    // It has that in range in the plan, and 50 m too far off for the depth between them.
+    const corvette: Hull = [UnitKind.Corvette, 4050, 4500];
+    const lie: Hull[] = [[UnitKind.Freighter, 4500, 4500]];
+    const { fired } = attack(water(), corvette, 600, lie, { lieM: 1000, boxed: true });
+    assert.ok(fired, 'it never fired');
+  });
+
+  /** Ground 700 m down to the west of x 4250, and the deep beside that. */
+  const beside = () => water((terrain) => terrain.fillGround(0, 0, 4250, 9000, { floorM: 700 }));
+
+  it('and off a shelf, for a ship in the deep beside that: it comes down to that, and fires', () => {
+    // As deep as it lies now it has that out of range from anywhere.
+    const corvette: Hull = [UnitKind.Corvette, 3950, 4500];
+    const lie: Hull[] = [[UnitKind.Freighter, 4450, 4500]];
+    const { fired, movedM } = attack(beside(), corvette, 670, lie, { boxed: true, follows: true });
+    assert.ok(fired, 'it never fired');
+    assert.ok(movedM < 1, `it moved that ${movedM.toFixed(0)} m`);
+  });
+
+  it('and to where it can come down, where that lies at the very foot', () => {
+    // Against it, and over the shelf still, it stood there for good.
+    const corvette: Hull = [UnitKind.Corvette, 3700, 4500];
+    const lie: Hull[] = [[UnitKind.Freighter, 4300, 4500]];
+    const { fired, movedM } = attack(beside(), corvette, 670, lie, { follows: true });
+    assert.ok(fired, 'it never fired');
+    assert.ok(movedM < 1, `it moved that ${movedM.toFixed(0)} m`);
+  });
+
+  it('and over a ridge that keeps it from coming down where it lies, in the dip before that', () => {
+    const match = water((terrain) => terrain.fillGround(4250, 0, 250, 9000, { floorM: 700 }));
+    const cruiser: Hull = [UnitKind.Cruiser, 4150, 4500];
+    const lie: Hull[] = [[UnitKind.Freighter, 4800, 4500]];
+    const { fired } = attack(match, cruiser, 670, lie, { boxed: true, follows: true });
+    assert.ok(fired, 'it never fired');
+  });
+
+  it('but not in a dip this side of a ridge: it would have to climb again', () => {
+    // On its way round three buildings it did, and came ten seconds later.
+    const match = water((terrain) => {
+      terrain.fillGround(0, 0, 3000, 9000, { floorM: 700 });
+      terrain.fillGround(3750, 0, 250, 9000, { floorM: 700 });
+    });
+    for (const y of [4240, 4500, 4760]) work(match, OWN, StructureKind.Foundry, [3050, y]);
+    const corvette: Hull = [UnitKind.Corvette, 2600, 4500];
+    const lie: Hull[] = [[UnitKind.Freighter, 4450, 4500]];
+    const { fired, seconds } = attack(match, corvette, 670, lie, { follows: true });
+    assert.ok(fired && seconds < 46, `it took ${seconds.toFixed(0)} s`);
+  });
+
+  for (const kind of [UnitKind.Freighter, UnitKind.Corvette]) {
+    it(`and comes down beside a fleet that lies there, and not in through it: ${UnitKind[kind]}s`, () => {
+      const scout: Hull = [UnitKind.LightScout, 3600, 4500];
+      const lie = amid(kind, 4700);
+      const { fired, movedM } = attack(beside(), scout, 670, lie, { follows: true });
+      assert.ok(fired, 'it never fired');
+      assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+    });
+  }
+
+  it('nor in among one over ground that it is not rated for, and does not go down to', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(0, 0, 4250, 9000, { floorM: 1400 });
+      terrain.fillGround(4250, 0, 4750, 9000, { floorM: 2600 });
+    });
+    const corvette: Hull = [UnitKind.Corvette, 3700, 4500];
+    const lie = amid(UnitKind.Cruiser, 4700);
+    const { movedM } = attack(match, corvette, 1370, lie, { lieM: 2570, follows: true });
+    assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+  });
+
+  it('and one that lies where it was heard last makes room, when it is heard no more', () => {
+    // It comes to look there, and its order ends once it has.
+    const match = water();
+    match.addPlayer(0, Faction.Bathyarch);
+    match.addPlayer(1, Faction.Pelagia);
+    const armed = { ...OWN, weaponsCold: false };
+    const eid = hull(match, armed, [UnitKind.Corvette, 3600, 4500]);
+    hull(match, OWN, [UnitKind.LightScout, 4500, 4800], 300);
+    const prey = hull(match, THEIRS, [UnitKind.Freighter, 4500, 4500], 1770);
+    match.orderAttackContact(0, eid, heard(match, [4500, 4500]));
+    [Position.x[prey], Position.y[prey]] = [4500, 1000];
+    hull(match, OWN, [UnitKind.Cruiser, 4500, 4500]);
+    until(match, () => Weapon.orderedTargetEid[eid] === 0);
   });
 
   it('and two at rest that lie in one another part as fast as they did', () => {

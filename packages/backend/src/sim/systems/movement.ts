@@ -57,6 +57,7 @@ import {
   Velocity,
   Weapon,
 } from '../components.ts';
+import { targetOf } from './chase.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
 import {
@@ -414,7 +415,7 @@ const ahead: number[] = [];
 function sentAfresh(world: SimWorld, eid: number): boolean {
   if (hasComponent(world, Craft, eid) || hasComponent(world, Embarking, eid)) return true;
   if (hasComponent(world, Harvester, eid) && Harvester.mode[eid] !== HarvestMode.Idle) return true;
-  return hasComponent(world, Weapon, eid) && Weapon.orderedTargetEid[eid] !== 0;
+  return targetOf(world, eid) !== 0;
 }
 
 /**
@@ -495,7 +496,7 @@ function goRoundWorks(
   if (endsShort) nextM = Math.min(plan.risesToM, depthM);
   const toPlace = !endsShort && i === count && !(Math.abs(nextM - legM) > DEPTH.ARRIVAL_EPSILON_M);
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
-  const mayEnd = toPlace && !clears ? besideSuits(world, eid, plan) : null;
+  const mayEnd = toPlace ? besideSuits(world, eid, plan, clears) : null;
   // As deep as its route was found at: a metre short of its climb, or sinking back from it on the
   // last stretch, it saw the shelf that it had climbed for as shut (#2547).
   const routeM = world.volumetricRoutes && !plan.exhausted ? plan.depthM : depthM;
@@ -585,13 +586,21 @@ function goOnAt(plan: PathPlan, index: number): void {
 
 /**
  * Where a hull may end its move beside its place, others lying on that; null for one that is sent
- * afresh, which has no move to end.
+ * afresh, which has no move to end, or that those make room for (`clears`).
  *
  * Beside its place it has to come to lie as deep as over it: on the same ground where it follows
- * the floor, and else at the depth it was told.
+ * the floor, and else at the depth it was told. One that attacks a ship that it hears stops beside
+ * that where its gun reaches it: come up against one in the deep from the shelf beside, it stood at
+ * the edge of that, 1,100 m over it (#2547).
  */
-function besideSuits(world: SimWorld, eid: number, plan: PathPlan): Seeker['mayEnd'] {
-  if (sentAfresh(world, eid)) return null;
+function besideSuits(
+  world: SimWorld,
+  eid: number,
+  plan: PathPlan,
+  clears: boolean
+): Seeker['mayEnd'] {
+  if (hearsTarget(world, eid)) return (x, y) => reachesTarget(world, eid, x, y);
+  if (clears || sentAfresh(world, eid)) return null;
   const placeM = liesAtM(world, eid, plan.targetX, plan.targetY);
   return (x, y) => liesAtM(world, eid, x, y) === placeM;
 }
@@ -625,11 +634,46 @@ function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
  * order at the depth it is at: at the foot of a shelf that it had to climb to, one pushed two that
  * were parked there aside, and waited (#2547). But under a roof that stops its climb it has to come
  * out first, as far as that route leads. And one that is sent afresh does what it is there for from
- * short of its point: told to fire on a ship up on a shelf, it never left its berth.
+ * short of its point: told to fire on a ship up on a shelf, it never left its berth. But not where
+ * it does no good to come nearer (`nearsInVain`).
  */
 function givenRoom(world: SimWorld, eid: number, plan: PathPlan): boolean {
+  if (nearsInVain(world, eid, plan)) return false;
   if (!plan.exhausted || sentAfresh(world, eid)) return true;
   return plan.risesToM < Infinity && isSettled(world, eid, plan);
+}
+
+/** Whether a hull was told to attack what its navy hears now, and goes to where that was shown. */
+function hearsTarget(world: SimWorld, eid: number): boolean {
+  return targetOf(world, eid) !== 0 && Weapon.chaseHeard[eid] === 1;
+}
+
+/**
+ * Whether a hull at (x, y), as deep as it comes to lie there, has what it attacks in its gun's
+ * range. Following the floor, over ground deeper than it is rated for it keeps the depth it has
+ * (`followTheFloor`).
+ */
+function reachesTarget(world: SimWorld, eid: number, x: number, y: number): boolean {
+  const [dx, dy] = [MoveOrder.x[eid]! - x, MoveOrder.y[eid]! - y];
+  const [liesM, depthM] = [liesAtM(world, eid, x, y), Position.depth[eid]!];
+  const keeps = DepthOrder.follow[eid] === 1 && liesM > Math.max(ratedToM(eid), depthM);
+  const dz = Position.depth[targetOf(world, eid)]! - (keeps ? depthM : liesM);
+  return Math.hypot(dx, dy, dz) <= statsFor(Unit.kind[eid] as UnitKind).attackRangeM;
+}
+
+/**
+ * Whether it does a hull no good to come nearer the ship it attacks: that is in its gun's range in
+ * the plan, and the depth between them is too much from right over it as well, or will not be once
+ * the climb or dive that the hull is on is done. Sent after one in the middle of a parked fleet, it
+ * pushed the others aside, and could not fire from there (#2547).
+ */
+function nearsInVain(world: SimWorld, eid: number, plan: PathPlan): boolean {
+  if (!hearsTarget(world, eid)) return false;
+  const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
+  const [x, y] = [Position.x[eid]!, Position.y[eid]!];
+  const near = Math.hypot(toX - x, toY - y) <= statsFor(Unit.kind[eid] as UnitKind).attackRangeM;
+  const comes = !isSettled(world, eid, plan) && reachesTarget(world, eid, x, y);
+  return near && (comes || !reachesTarget(world, eid, toX, toY));
 }
 
 /** How long a hull's route is from where it is, past the turns ahead to its order, metres. */

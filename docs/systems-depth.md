@@ -243,11 +243,12 @@ within about 1,500 m: to the farthest place on its route it can get to, and past
 held at that lies so near. A hull asks for its way once a second at most, and one hull is given
 one each sixtieth of a second, the one that has waited longest. A hull that slides round by
 itself keeps its course. One that follows the floor sinks no deeper on a way round, since that
-was found at the depth it had: out over the deep beside a shelf the rest of it was shut. Where no
-way is found in some five seconds the move ends there, and in a gap that no hull fits it ends at
-once ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)): but not before a
-climb or a dive under way is done, since there can be a way at the depth it ends at. An order
-that lies in a footprint ends at its edge
+was found at the depth it had: out over the deep beside a shelf the rest of it was shut. But one
+that attacks does where the rest has the water for it, since it has to come down to fire. Where
+no way is found in some five seconds the move ends there, and in a gap that no hull fits it ends
+at once ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)): but not
+before a climb or a dive under way is done, since there can be a way at the depth it ends at. An
+order that lies in a footprint ends at its edge
 ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)): at the nearest to its
 point where the hull lies as deep as it would at that, over the same ground where it follows the
 floor, or at the depth it was told; or with none such, at the nearest that has water for it.
@@ -284,18 +285,22 @@ searches in a row find it held, and not while it comes on at a twentieth of its 
 nor within a minute while one under way touches it as well (below). One that it has pushed onto
 its own place, which was free, makes room there as well, but not for one of a fleet that one
 order sent there: that ends beside its place (below), since the first of them may have got there
-by then. It never presses on the transport it is boarding, nor on any where a building or the
-ground shuts the way as well. But where the water behind them goes on past those 1,500 m it does
-press, since there may be another way from there. One told to climb onto a shelf moves nobody at
-its foot, and waits until it is up; one told to fire on a ship up there is let out of its berth,
-as it fires from below. A gap less than some 30 m wider than the hull may not be seen, and count
-as none.
+by then. It never presses on the transport it is boarding, nor on the ship it attacks. Nor do
+those about that ship make room where coming nearer does the hull no good: it has that in its
+gun's range but for the depth between them ([systems-combat.md](systems-combat.md) §8), and would
+not reach it from right over it either, or will from where it is once it has come down. And none
+make room where a building or the ground shuts the way as well. But where the water behind them
+goes on past those 1,500 m it does press, since there may be another way from there. One told to
+climb onto a shelf moves nobody at its foot, and waits until it is up; one told to fire on a ship
+up there is let out of its berth, as it fires from below. A gap less than some 30 m wider than
+the hull may not be seen, and count as none.
 
 An order that can be done from beside its place is done from the nearest open water there, if
 there is any, and moves nobody: a field is mined from 80 m off, a craft holds within 70 m of its
 station, and a transport is boarded from any side. Where hulls at rest lie on all of that water
 they make room there, and not at the place alone: a field on the edge of a shelf is mined from
-the deep beside it.
+the deep beside it. A hull that has come up against the ship it attacks goes round that to where
+its gun reaches it: from the edge of a shelf to the deep beside it, and down.
 
 **A hull under way is in nobody's way, but for one that it comes against.** It is gone by the
 time the other is there. But of two that meet head-on in a gap each waited for the other to clear
