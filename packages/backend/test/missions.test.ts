@@ -26,6 +26,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 
 import { defineQuery, hasComponent } from 'bitecs';
 
@@ -73,7 +74,7 @@ import { Match } from '../src/sim/match.ts';
 import { dueConditionalBeats } from '../src/sim/missions/conditional.ts';
 import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
-import { inRegion } from '../src/sim/missions/predicates.ts';
+import { inRegion, isStanding } from '../src/sim/missions/predicates.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
 import {
   Health,
@@ -206,7 +207,7 @@ describe('the mission catalogue', () => {
         continue;
       }
       const opening = mission.objectives
-        .filter((objective) => objective.revealAtTick === undefined || objective.revealAtTick <= 0)
+        .filter(({ revealAtTick = 0, revealedBy }) => revealAtTick <= 0 && revealedBy === undefined)
         .map((objective) => ({
           gloss: objective.gloss,
           ...objectiveCodes(objective),
@@ -822,6 +823,25 @@ describe('docs/campaign.md §10, over every mission there will ever be', () => {
     // reading names a gate that is still shut.
     for (const mission of MISSIONS) {
       for (const objective of mission.objectives) {
+        // Or the row that brings it, and somebody saying so as that one is met: the way home comes
+        // with the recall (docs/mission-aptitude.md §5, #2649).
+        if (objective.revealedBy !== undefined) {
+          const by = mission.objectives.find(({ id }) => id === objective.revealedBy);
+          assert.ok(
+            by !== undefined,
+            `${mission.id}: "${objective.id}" waits for a row it has not`
+          );
+          assert.ok(
+            by.standing !== true && by.counted !== true && !isStanding(by.predicate),
+            `${mission.id}: "${objective.id}" would come and go with "${by.id}"`
+          );
+          assert.ok(
+            (mission.conditionalBeats ?? []).some(
+              (beat) => beat.kind === 'say' && isDeepStrictEqual(beat.when, by.predicate)
+            ),
+            `${mission.id}: "${objective.id}" appears with "${by.id}", and nobody says why`
+          );
+        }
         if (objective.revealAtTick === undefined) continue;
         assert.ok(
           mission.beats.some((beat) => beat.atTick === objective.revealAtTick),
@@ -1022,6 +1042,7 @@ describe('the objectives', () => {
           objective.requiresAlive?.gloss,
           objective.wornOut?.gloss,
           objective.gapped?.gloss,
+          objective.failed?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);
@@ -1158,16 +1179,64 @@ describe('the objectives', () => {
           `${at} is ringed elsewhere`
         );
         assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
-        const orders = mission.objectives.filter((row) => row.predicate.kind === 'sound');
+        // By the row that counts it, or by the reading of it that is that one's turn: Aptitude's
+        // six are sent to in three lines (docs/mission-aptitude.md §12, #2649).
+        const orders = mission.objectives
+          .filter((row) => row.predicate.kind === 'sound')
+          .flatMap((row) => [row.gloss, ...(row.states ?? []).map(({ gloss }) => gloss)]);
         const said = (gloss = '') =>
           marker.name!.split(' ').some((word) => !/^the$/i.test(word) && gloss.includes(word));
         assert.ok(
-          orders.length > 0 && orders.every((row) => said(row.gloss)),
+          orders.some(said),
           `${at} is ringed as "${marker.name}" and the order never says so`
         );
       }
     }
     assert.ok(ringed > 0, 'the control: some mission rings its soundings');
+  });
+
+  it('counts tones by names the mission has, and says what a beat has closed (#2649)', () => {
+    // docs/mission-aptitude.md §5, §8. The recall had two lines and a move, and no row heard of it:
+    // ignoring it read *In tune*. A name nobody authored would hold a count open for good.
+    let [named, closed] = [0, 0];
+    for (const mission of MISSIONS) {
+      const sounds = new Set((mission.soundings ?? []).map(({ id }) => id));
+      const asked = [
+        ...mission.objectives.flatMap((row) => [
+          row.predicate,
+          ...(row.states ?? []).flatMap(({ when, also }) => [when, ...(also ? [also] : [])]),
+        ]),
+        ...(mission.conditionalBeats ?? []).map(({ when }) => when),
+      ];
+      for (const predicate of asked) {
+        if (predicate.kind !== 'sound') continue;
+        const { count, of, including } = predicate;
+        for (const id of [...(of ?? []), ...(including === undefined ? [] : [including])]) {
+          named++;
+          assert.ok(sounds.has(id), `${mission.id}: a count of tones asks for "${id}"`);
+        }
+        assert.ok(count <= (of?.length ?? sounds.size), `${mission.id}: ${count} tones of fewer`);
+      }
+      for (const { id, failed, settles } of mission.objectives) {
+        const by = (mission.conditionalBeats ?? []).filter(
+          (beat) =>
+            beat.kind === 'objective' &&
+            beat.status === ObjectiveStatus.Failed &&
+            beat.id === (settles ?? id)
+        );
+        if (failed !== undefined) {
+          closed++;
+          assert.ok(by.length > 0, `${mission.id}: "${id}" has words for a close no beat makes`);
+        }
+        if (settles === undefined) continue;
+        const row = mission.objectives.find((candidate) => candidate.id === id)!;
+        assert.ok(
+          by.some(({ when }) => isDeepStrictEqual(when, row.predicate)),
+          `${mission.id}: "${id}" is not optional, and its end settles nothing`
+        );
+      }
+    }
+    assert.ok(named > 0 && closed > 0, 'the control: some mission names its tones and closes them');
   });
 
   it('lets nobody hear a sound before its own window opens (#2584)', () => {
@@ -1236,7 +1305,8 @@ describe('the objectives', () => {
         // so a place still to be revealed would be given away by its own noise.
         assert.ok(
           mission.objectives.some(
-            (objective) => objective.markerId === marker.id && objective.revealAtTick === undefined
+            ({ markerId, revealAtTick, revealedBy }) =>
+              markerId === marker.id && revealAtTick === undefined && revealedBy === undefined
           ),
           `${mission.id}: "${marker.id}" could be named by its sound before any order names it`
         );
@@ -1375,6 +1445,7 @@ describe('the objectives', () => {
       )!;
       let tier = ResolutionTier.Silent;
       let snapshot: EchoSnapshot | undefined;
+      let shown = { x: emitter.x, y: emitter.y };
       const step = (): void => {
         snapshot = match.update(1000 / SIM.TICK_HZ)?.get(mission.playerSlot) ?? snapshot;
       };
@@ -1392,10 +1463,12 @@ describe('the objectives', () => {
         );
         if (heard === undefined) continue;
         tier = heard.tier;
+        shown = { x: heard.x, y: heard.y };
         match.orderAttackContact(mission.playerSlot, armed, heard.id);
       }
       for (let tick = 0; tick < 30 * SIM.TICK_HZ && match.missionOver === null; tick++) step();
-      return { tier, lost: hp - Health.hp[sound]! };
+      const apartM = Math.hypot(Position.x[armed]! - shown.x, Position.y[armed]! - shown.y);
+      return { tier, lost: hp - Health.hp[sound]!, apartM };
     };
     const tiers = new Set<ResolutionTier>();
     let ordered = 0;
@@ -1405,11 +1478,14 @@ describe('the objectives', () => {
       for (const emitter of mission.parties.flatMap(({ emitters }) => emitters ?? [])) {
         if (emitter.called === undefined && !voiced.has(emitter.tag)) continue;
         for (const awayM of [150, 400, 900]) {
-          const { tier, lost } = shotAt(mission, emitter, awayM);
+          const { tier, lost, apartM } = shotAt(mission, emitter, awayM);
           if (tier < ResolutionTier.Bearing) continue;
           ordered++;
           tiers.add(tier);
-          assert.equal(lost, 0, `${mission.id}: "${emitter.tag}" shot from ${awayM} m`);
+          const from = `${mission.id}: "${emitter.tag}" from ${awayM} m`;
+          assert.equal(lost, 0, `${from} was shot`);
+          // And the other half of the row: it goes to where the sound was shown.
+          assert.ok(apartM <= 10, `${from}: the hull ended ${apartM.toFixed(0)} m off it`);
         }
       }
     }
@@ -1566,9 +1642,10 @@ describe('the objectives', () => {
       const map = missionMapById(mission.mapId)!;
       const seats = mission.parties.find((party) => party.slot === mission.playerSlot)!.units;
       for (const objective of mission.objectives) {
-        const { predicate, markerId, revealAtTick, after } = objective;
+        const { predicate, markerId, revealAtTick, revealedBy, after } = objective;
         if (predicate.kind !== 'extract' || markerId === undefined) continue;
         if (predicate.loaded !== undefined || revealAtTick !== undefined) continue;
+        if (revealedBy !== undefined) continue;
         // Nobody is counted at Convocation's edge until its walk has closed (#2596), nor in a furrow
         // nobody has sown yet (#2610).
         if (after !== undefined || predicate.sown === true) continue;
@@ -1965,13 +2042,20 @@ describe('the objectives', () => {
       );
       assert.equal(mission.lastCall, undefined, `${mission.id}: two rules for one early reading`);
       assert.ok(mission.overCall.graceTicks >= 60 * SIM.TICK_HZ, `${mission.id}: no minute given`);
-      for (const { id, terminal, requiresAlive, gapped, predicate } of mission.objectives) {
+      for (const { id, terminal, requiresAlive, gapped, failed, predicate } of mission.objectives) {
         // A muster says it with its own count: no hull comes back (docs/mission-the-dome.md §8).
         if (terminal !== true || predicate.kind === 'survive') continue;
-        // And a transcript with its gaps, and with nobody left to hear the rest (#2626).
-        const says = predicate.kind === 'attend' ? gapped : requiresAlive;
+        // And a transcript with its gaps, and with nobody left to hear the rest (#2626). Or a beat
+        // settles it, in the row's own words (docs/mission-aptitude.md §5, #2649).
+        const says = predicate.kind === 'attend' ? gapped : (requiresAlive ?? failed);
         assert.ok(says !== undefined, `${mission.id}: "${id}" can never say it is lost`);
       }
+      // Enough to stop on is a row the result counts, and only a place to be in can say *stop*.
+      const { enough, notWhile } = mission.overCall;
+      if (enough === undefined) continue;
+      const row = mission.objectives.find(({ id }) => id === enough);
+      assert.equal(row?.terminal, true, `${mission.id}: "${enough}" decides nothing to stop on`);
+      assert.ok(notWhile !== undefined, `${mission.id}: nobody could say that they have stopped`);
     }
     assert.ok(called > 0, 'the control: some mission is read early');
   });
@@ -2798,6 +2882,7 @@ describe('the words a player reads', () => {
           objective.requiresAlive?.gloss,
           objective.wornOut?.gloss,
           objective.gapped?.gloss,
+          objective.failed?.gloss,
           ...(objective.states ?? []).map((state) => state.gloss),
           ...(objective.spentGlosses ?? []).map((row) => row.gloss),
         ].filter((gloss): gloss is string => gloss !== undefined);

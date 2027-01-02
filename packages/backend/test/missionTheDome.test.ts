@@ -2077,7 +2077,7 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       loadedIds: new Set(),
       loadedByLift: new Map(),
       attended: 0,
-      sounded: 0,
+      sounded: new Set<string>(),
       exposedByTier: none,
       hullsByTier: none,
       paired: new Set(),

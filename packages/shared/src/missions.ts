@@ -1550,19 +1550,18 @@ export const CHORD_APTITUDE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Each of your 6 hulls sounds one of the outer formations, its own: within 400 m, facing it, out of Silent Running, for 20 s.',
+        'Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s.',
     },
-    { gloss: 'Sound at least 4 of the 6 formations.' },
+    { gloss: 'Sound at least 4 of the 6 formations, the Drone among them.' },
     {
-      gloss: "Keep all 6 hulls afloat until the close; they set out from the Third's approach.",
+      gloss: "Keep all 6 hulls afloat; they set out from the Third's approach.",
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Critical,
     },
     {
       gloss:
-        'How long the survey has classified you; keep it under 30 s by turning your flank to it.',
+        'Under 30 s classified in all, or the Third calls you home and no more tones count. Show the survey your stern or flank, not your bow.',
       form: ObjectiveForm.Budget,
-      weight: ObjectiveWeight.Optional,
     },
   ],
   /**

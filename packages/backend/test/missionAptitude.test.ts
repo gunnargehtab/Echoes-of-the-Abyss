@@ -10,8 +10,10 @@
  *   sounding's 2,726 / 1,414 / 646 — is re-derived here from `detectionRatio`
  *   rather than copied. If a tuning constant moves, this file says so before a
  *   player finds out that Vrey's two numbers are wrong.
- * - **A party that aims six voices takes six voices**, and the chord closes on
- *   its own terms rather than on the clock (§6, §8).
+ * - **A party that does what the panel says takes six voices**, inside the
+ *   thirty seconds, and the chord closes on its own terms rather than on the
+ *   clock (§6, §8). One that points six hulls west is recalled with two in, and
+ *   what is not taken by then is not taken (§5, #2649).
  * - **Silent Running loses the sounding** (§4). The button is present, unfenced
  *   and never struck, and this is the arithmetic arriving as a rule: a hull
  *   that runs silent to take a sounding quietly does not take it.
@@ -19,8 +21,8 @@
  *   once every two minutes and 2,400 m once every two, with the openings on
  *   §9's own list and no variation anywhere in the sixteen minutes.
  *
- * Two drives, memoised. Nothing in either is chasing the player, which is the
- * mission.
+ * A few drives, memoised. Nothing in any of them is chasing the player, which is
+ * the mission.
  */
 
 import { describe, it } from 'node:test';
@@ -29,6 +31,7 @@ import assert from 'node:assert/strict';
 import {
   DIRECTIONAL_SIGNATURE,
   MissionOutcome,
+  ObjectiveStatus,
   PROPAGATION_FACTOR,
   Biome,
   ResolutionTier,
@@ -37,10 +40,12 @@ import {
   tierFromRatio,
   type EchoSnapshot,
   type MissionView,
+  type ObjectiveView,
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
 import { CHORD_APTITUDE, type MissionLine } from '../src/sim/missions/index.ts';
+import type { MissionDefinition } from '../src/sim/missions/types.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const PLAYER = CHORD_APTITUDE.playerSlot;
@@ -87,7 +92,16 @@ interface Run {
   survivors: number;
   /** Every line spoken during the run, in order — the say channel, drained. */
   spoken: MissionLine[];
+  /** What the panel and the chart said, from each tick on that it changed. */
+  views: MissionView[];
+  /** Every tone that ended, and after how many of its seconds. */
+  tones: { tick: number; heldS: number; ofS: number }[];
+  /** The rows of the result card. */
+  card: readonly ObjectiveView[];
 }
+
+/** A hull of the party, by the tag the literal seats it under. */
+type Hulls = ReadonlyMap<string, number>;
 
 /**
  * Drive the tuning party for as long as it takes, or until the tuning closes.
@@ -97,10 +111,13 @@ interface Run {
  * matching them by where they were seated is the one mapping that cannot go
  * quietly wrong if the spawn order ever changes.
  */
-function play(drive: (match: Match, tick: number, byTag: Map<string, number>) => void): Run {
+function play(
+  drive: (match: Match, tick: number, byTag: Hulls, view: MissionView | null) => void,
+  mission: MissionDefinition = CHORD_APTITUDE
+): Run {
   const map = missionMapById(CHORD_APTITUDE.mapId)!;
-  const match = new Match(map, { mission: CHORD_APTITUDE, fauna: false, seed: 11 });
-  const party = CHORD_APTITUDE.parties.find((p) => p.slot === PLAYER)!;
+  const match = new Match(map, { mission, fauna: false, seed: 11 });
+  const party = mission.parties.find((p) => p.slot === PLAYER)!;
   const byTag = new Map<string, number>();
   let survivors = 0;
   // The count comes off the panel the player was looking at; the close carries
@@ -108,11 +125,16 @@ function play(drive: (match: Match, tick: number, byTag: Map<string, number>) =>
   // because the view is an edge rather than a state.
   let lastView: MissionView | null = null;
   const spoken: MissionLine[] = [];
+  const views: MissionView[] = [];
+  const tones: Run['tones'] = [];
 
   for (let tick = 0; tick <= T(16, 30); tick++) {
     const own = match.update(STEP_MS)?.get(PLAYER) as EchoSnapshot | undefined;
     if (own !== undefined) {
       survivors = own.units.length;
+      for (const { tone } of own.selfEvents) {
+        if (tone !== undefined) tones.push({ tick: own.tick, heldS: tone.heldS, ofS: tone.ofS });
+      }
       if (byTag.size === 0) {
         for (const unit of party.units) {
           const seated = own.units.find(
@@ -122,8 +144,10 @@ function play(drive: (match: Match, tick: number, byTag: Map<string, number>) =>
         }
       }
     }
-    if (byTag.size === party.units.length) drive(match, tick, byTag);
-    lastView = match.takeMissionView() ?? lastView;
+    if (byTag.size === party.units.length) drive(match, tick, byTag, lastView);
+    const view = match.takeMissionView();
+    if (view !== null) views.push(view);
+    lastView = view ?? lastView;
     spoken.push(...match.takeMissionLines());
     if (match.missionOver !== null) break;
   }
@@ -140,38 +164,128 @@ function play(drive: (match: Match, tick: number, byTag: Map<string, number>) =>
     sounded: chord?.progress?.done ?? 0,
     survivors,
     spoken,
+    views,
+    tones,
+    card: over.objectives,
   };
 }
 
-/** Send every hull to the voice the literal assigns it, once, on the first tick. */
-function aimEverybody(match: Match, byTag: Map<string, number>): void {
-  for (const sounding of CHORD_APTITUDE.soundings ?? []) {
-    const eid = byTag.get(sounding.tag);
-    if (eid !== undefined) match.orderMove(PLAYER, eid, sounding.x, sounding.y);
-  }
+/** One click with one or more hulls in hand, on the ground there, as the room gives it. */
+function click(match: Match, eids: number[], x: number, y: number, queued = false): void {
+  match.orderMoves(PLAYER, eids, x, y, queued, match.world.terrain.floorAt(x, y));
+}
+
+const voiceOf = (id: string) => CHORD_APTITUDE.soundings!.find((sounding) => sounding.id === id)!;
+/** Into the ring of a voice, with the hull that takes it. */
+function into(match: Match, byTag: Hulls, id: string, queued = false): void {
+  const { tag, x, y } = voiceOf(id);
+  click(match, [byTag.get(tag)!], x, y, queued);
+}
+
+/** What the row reads at a tick, off the last view that reached the player by then. */
+const rowAt = (run: Run, tick: number, id: string) =>
+  run.views
+    .filter((view) => view.tick <= tick)
+    .at(-1)!
+    .objectives.find((row) => row.id === id)!;
+const marksAt = (run: Run, tick: number): string[] =>
+  run.views
+    .filter((view) => view.tick <= tick)
+    .at(-1)!
+    .markers.map(({ id }) => id);
+
+/** §11 — where each far voice's hull turns: outside its ring, on the side the survey is on. */
+const TURNS: Record<string, { by: string; x: number; y: number }> = {
+  'the-drone': { by: 'south-passage', x: 1440, y: 2660 },
+  bass: { by: 'north-passage', x: 1240, y: 1440 },
+};
+
+/** §12's lines, done as they read: the minute each hull sets out on, and where it waits for it. */
+const BY_THE_LINES: readonly (readonly [number, (match: Match, byTag: Hulls) => void])[] = [
+  [T(0, 5), (match, byTag) => into(match, byTag, 'descant')],
+  ...(
+    [
+      [1, ['tenor', 'treble']],
+      [3, ['the-drone']],
+      [5, ['bass']],
+      [7, ['alto']],
+    ] as const
+  ).flatMap(([minute, voices]): [number, (match: Match, byTag: Hulls) => void][] => [
+    [
+      T(minute) - T(0, 14),
+      (match, byTag) => {
+        const eids = voices.map((id) => byTag.get(voiceOf(id).tag)!);
+        click(match, eids, 4250, 1550);
+      },
+    ],
+    ...voices.map((id, i): [number, (match: Match, byTag: Hulls) => void] => [
+      T(minute, 1 + 2 * i),
+      (match, byTag) => {
+        const turn = TURNS[id];
+        if (turn !== undefined) {
+          const by = CHORD_APTITUDE.markers.find((marker) => marker.id === turn.by)!;
+          const eid = byTag.get(voiceOf(id).tag)!;
+          click(match, [eid], by.x, by.y);
+          click(match, [eid], turn.x, turn.y, true);
+        }
+        into(match, byTag, id, turn !== undefined);
+      },
+    ]),
+  ]),
+  [
+    T(1, 50),
+    (match, byTag) =>
+      click(match, [byTag.get('corvette-one')!, byTag.get('corvette-two')!], 4500, 450),
+  ],
+];
+
+/** The same lines up to a tick, in the order of their hours. */
+function following(until = Infinity): (match: Match, tick: number, byTag: Hulls) => void {
+  const due = BY_THE_LINES.filter(([tick]) => tick < until).sort(([a], [b]) => a - b);
+  return (match, tick, byTag) => {
+    while (due[0] !== undefined && due[0][0] <= tick) due.shift()![1](match, byTag);
+  };
 }
 
 let tunedRun: Run | null = null;
 function tuned(): Run {
-  let ordered = false;
-  tunedRun ??= play((match, _tick, byTag) => {
-    if (ordered) return;
-    ordered = true;
-    aimEverybody(match, byTag);
-  });
+  tunedRun ??= play(following());
   return tunedRun;
+}
+
+const everybodyHome = (match: Match, byTag: Hulls): void =>
+  click(match, [...byTag.values()], 4450, 500);
+
+let recalledRun: Run | null = null;
+/** Six clicks at once, each straight at its voice, and home as soon as the panel says so. */
+function recalled(): Run {
+  let [sent, home] = [false, false];
+  recalledRun ??= play((match, tick, byTag, view) => {
+    if (!sent && tick >= T(0, 5)) {
+      sent = true;
+      for (const { id } of CHORD_APTITUDE.soundings!) into(match, byTag, id);
+    }
+    if (home || !view?.objectives.some(({ id }) => id === 'the-way-home')) return;
+    home = true;
+    everybodyHome(match, byTag);
+  });
+  return recalledRun;
 }
 
 let silentRun: Run | null = null;
 function silentThroughout(): Run {
-  // The same drive, with the button the genre teaches. §4 prices it out in
-  // arithmetic; the runtime prices it out as a rule, and this is that rule.
+  // The straight drive, with the button the genre teaches. §4 prices it out in
+  // arithmetic; the runtime prices it out as a rule, and this is that rule. Pressed
+  // again every second, because the step down from the Approach is a dive, and a
+  // dive ends a silence (docs/systems-depth.md §6).
   let ordered = false;
-  silentRun ??= play((match, _tick, byTag) => {
+  silentRun ??= play((match, tick, byTag) => {
+    if (tick % SIM.TICK_HZ === 0) {
+      for (const eid of byTag.values()) match.setSilentRunning(PLAYER, eid, true);
+    }
     if (ordered) return;
     ordered = true;
-    aimEverybody(match, byTag);
-    for (const eid of byTag.values()) match.setSilentRunning(PLAYER, eid, true);
+    for (const { id } of CHORD_APTITUDE.soundings!) into(match, byTag, id);
   });
   return silentRun;
 }
@@ -333,8 +447,7 @@ describe('the gate, breathing — docs/mission-aptitude.md §9 and §11', () => 
 
   it('walks the two legs in opposite phase, 400 m apart and then 2,400', () => {
     // §11: "Two legs in opposite phase put the picket hulls 400 m apart at the
-    // centre once every two minutes and 2,400 m apart once every two minutes,
-    // and the passage west is taken on the second."
+    // centre once every two minutes and 2,400 m apart once every two minutes."
     for (let minute = 1; minute <= 16; minute++) {
       const pair = legs.filter((beat) => beat.atTick === T(minute));
       const north = pair.find((beat) => beat.kind === 'move' && beat.tag === 'picket-north')!;
@@ -428,17 +541,328 @@ describe('the tolerance, as docs/mission-aptitude.md §5 spends it', () => {
   });
 });
 
-describe("§8's four readings, over a party that took the six", () => {
-  it('sounds all six and closes on its own terms rather than on the clock', () => {
-    // §6: nothing scripts which voice is taken when, and §8: "A party that
-    // finishes early and turns for the house ends the mission early and is
-    // read on what it has, which is a cadence and not a surrender."
+describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (#2649)', () => {
+  it('rings each voice for the one hull that takes it, until it has', () => {
+    // One ring of 2,500 m went round all six, and no hull was told which was its own.
+    const run = tuned();
+    const first = run.views[0]!;
+    const own = new Map(
+      CHORD_APTITUDE.parties.find((p) => p.slot === PLAYER)!.units.map((unit) => [unit.tag, unit])
+    );
+    for (const { id, tag } of CHORD_APTITUDE.soundings!) {
+      const mark = first.markers.find((marker) => marker.id === id);
+      assert.ok(mark?.taker !== undefined && mark.name !== undefined, `${id} is on no chart`);
+      assert.ok(own.get(tag)!.callsign !== undefined, `${tag} has no name to be sent by`);
+    }
+    const taken = (tick: number, id: string) =>
+      run.views
+        .filter((view) => view.tick <= tick)
+        .at(-1)!
+        .markers.some((marker) => marker.id === id && marker.taker !== undefined);
+    assert.ok(!taken(T(0, 50), 'descant') && taken(T(0, 50), 'tenor'), 'a taken voice still asks');
+    assert.ok(!taken(T(1, 45), 'tenor') && taken(T(1, 45), 'the-drone'));
+  });
+
+  it('offers one step at a time, and rings the place each line names', () => {
+    const run = tuned();
+    const steps: [number, RegExp, string[]][] = [
+      [T(0, 1), /^Send the Voice, .* the ring of Descant/, ['descant']],
+      [T(0, 50), /the First straight into the ring of Tenor and the Second into/, ['descant']],
+      [T(1, 45), /^Send the First home to the Third's approach/, ['approach']],
+      [T(2), /send the Fifth by the south passage .* the Drone/, ['the-drone', 'south-passage']],
+      [T(4, 30), /send the Fourth by the north passage .* Bass/, ['bass', 'north-passage']],
+      [T(6, 30), /send the Third straight into the ring of Alto/, ['alto']],
+    ];
+    for (const [tick, gloss, places] of steps) {
+      const row = rowAt(run, tick, 'the-chord');
+      assert.match(row.gloss!, gloss, `at ${tick / SIM.TICK_HZ} s`);
+      for (const place of places) {
+        assert.ok(marksAt(run, tick).includes(place), `"${place}" is named and not sent`);
+        assert.ok([row.markerId, row.viaMarkerId].includes(place) || place === 'descant');
+      }
+    }
+    // And a passage only while its voice is the one on offer: a ring reads as an order.
+    assert.ok(!marksAt(run, T(0, 50)).some((id) => /passage/.test(id)));
+  });
+
+  it('takes a hull away from a voice its picket walks back to, until it is gone', () => {
+    // A hull lies the way it came. From the quarter of Descant's ring nearest the house, the First
+    // ends at Tenor with the picket's outer post on its bow, and 49 seconds of the next minute.
+    const spent = (obeys: boolean): { s: number; said: string[] } => {
+      const acts: [number, (match: Match, byTag: Hulls) => void][] = [
+        [T(0, 5), (match, byTag) => into(match, byTag, 'descant')],
+        [T(0, 46), (match, byTag) => click(match, [byTag.get('corvette-one')!], 4400, 1200)],
+        [T(1, 2), (match, byTag) => into(match, byTag, 'tenor')],
+        ...(obeys
+          ? ([
+              [T(1, 45), (match, byTag) => click(match, [byTag.get('corvette-one')!], 4500, 450)],
+            ] as [number, (match: Match, byTag: Hulls) => void][])
+          : []),
+        // And Alto out of its turn, in the next odd minute.
+        [T(2, 20), (match, byTag) => click(match, [byTag.get('corvette-three')!], 4300, 1550)],
+        [T(3, 1), (match, byTag) => into(match, byTag, 'alto')],
+      ];
+      let over = { s: 0, said: [] as string[] };
+      play((match, tick, byTag, view) => {
+        while (acts[0] !== undefined && acts[0][0] <= tick) acts.shift()![1](match, byTag);
+        const row = (id: string) => view!.objectives.find((candidate) => candidate.id === id)!;
+        if (tick === T(1, 40) || tick === T(2, 30) || tick === T(3, 55)) {
+          over.said.push(row('the-chord').gloss!);
+        }
+        if (tick === T(3)) over = { ...over, s: row('the-tolerance').progress!.done };
+      });
+      return over;
+    };
+    const [obeyed, left] = [spent(true), spent(false)];
+    assert.match(obeyed.said[0]!, /^Send the First home to the Third's approach before the minute/);
+    assert.match(obeyed.said[1]!, /^From Descant, .* the ring of Tenor/, 'it goes with the hull');
+    assert.match(obeyed.said[2]!, /^Send the Third home to the Third's approach before the minute/);
+    assert.equal(obeyed.s, 0, 'obeyed, and heard all the same');
+    assert.ok(left.s >= 25, `left lying it cost ${left.s} s, and the line cries wolf`);
+  });
+
+  it('knows what is in by name, and not by how many', () => {
+    // §6: the order is the player's. Alto before Treble, and four voices that are not the Drone.
+    const near = (tag: string) => (match: Match, byTag: Hulls) =>
+      click(match, [byTag.get(tag)!], 4300, 1550);
+    const acts: [number, (match: Match, byTag: Hulls) => void][] = [
+      [T(0, 5), (match, byTag) => into(match, byTag, 'descant')],
+      [T(0, 44), near('corvette-one')],
+      [T(0, 46), near('corvette-three')],
+      [T(1, 1), (match, byTag) => into(match, byTag, 'alto')],
+      [T(1, 3), (match, byTag) => into(match, byTag, 'tenor')],
+      [
+        T(1, 56),
+        (match, byTag) => {
+          const eids = [byTag.get('corvette-one')!, byTag.get('corvette-three')!];
+          click(match, eids, 4450, 450);
+        },
+      ],
+      [T(2, 30), near('corvette-two')],
+      [T(3, 1), (match, byTag) => into(match, byTag, 'treble')],
+      [T(4), everybodyHome],
+    ];
+    const run = play((match, tick, byTag) => {
+      while (acts[0] !== undefined && acts[0][0] <= tick) acts.shift()![1](match, byTag);
+    });
+    const at = (tick: number) => rowAt(run, tick, 'the-chord');
+    assert.deepEqual(at(T(2, 20)).progress, { done: 3, of: 6 }, 'Descant, Tenor and Alto');
+    assert.match(at(T(2, 20)).gloss!, /the ring of Treble/, 'three are in, and Treble is not');
+    assert.deepEqual(at(T(3, 50)).progress, { done: 4, of: 6 });
+    assert.match(at(T(3, 50)).gloss!, /the ring of the Drone/);
+    const lattice = rowAt(run, T(3, 50), 'the-lattice');
+    assert.deepEqual(
+      [lattice.status, lattice.progress],
+      [ObjectiveStatus.Pending, { done: 3, of: 4 }],
+      '§8: four that are not the Drone certify nothing'
+    );
+    assert.equal(run.resolvedAtTick, T(16), 'and nothing is enough to stop on');
+  });
+
+  it('takes all six by its lines, inside the thirty seconds, and closes on the sixth', () => {
+    // §6: nothing scripts which voice is taken when, and the lines bring all six home.
     const run = tuned();
     assert.equal(run.sounded, 6, `only ${run.sounded} voices were entered`);
     assert.equal(run.survivors, 6, 'the party did not come home whole');
-    assert.ok(run.resolvedAtTick < T(16), `the chord closed at ${run.resolvedAtTick} ticks`);
+    const spent = rowAt(run, Infinity, 'the-tolerance').progress!;
+    assert.ok(spent.done < 24, `${spent.done} s of the thirty went on doing as it was told`);
+    assert.ok(run.resolvedAtTick < T(8), `the chord closed at ${run.resolvedAtTick} ticks`);
+    // And the card has the row's own words again, and no order over a day that has been read.
+    assert.match(run.card.find(({ id }) => id === 'the-party')!.text, /^Six of you\. Six voices\./);
+    assert.ok(!run.spoken.some((line) => /They have entered us/.test(line.text)));
   });
 
+  it('costs each of its ways what §6 writes down', () => {
+    // The seconds on the survey's clock from one step to the next, off the panel's own counter.
+    const run = tuned();
+    const spent = (tick: number) => rowAt(run, tick, 'the-tolerance').progress!.done;
+    assert.equal(spent(T(2, 30)), 0, 'Descant, Tenor and Treble were heard');
+    const drone = spent(T(4, 30));
+    assert.ok(drone >= 3 && drone <= 9, `the Drone cost ${drone} s`);
+    const bass = spent(T(6, 30)) - drone;
+    assert.ok(bass >= 7 && bass <= 12, `Bass cost ${bass} s`);
+    const alto = spent(Infinity) - spent(T(6, 30));
+    assert.ok(alto >= 4 && alto <= 8, `Alto cost ${alto} s`);
+  });
+
+  it('hears a hull that leaves the Approach bow west, and not one that leaves it south', () => {
+    // §11: the step down to the Fields is a dive, and every line goes by way of Descant for it.
+    const heard = (x: number, y: number, from: number): number => {
+      const match = new Match(missionMapById(CHORD_APTITUDE.mapId)!, {
+        mission: CHORD_APTITUDE,
+        fauna: false,
+        seed: 11,
+      });
+      let loudest = 0;
+      let [sent, view]: [boolean, MissionView | null] = [false, null];
+      while (match.world.tick < from + T(0, 30)) {
+        const own = match.update(STEP_MS)?.get(PLAYER) as EchoSnapshot | undefined;
+        view = match.takeMissionView() ?? view;
+        if (own === undefined) continue;
+        const hull = own.units.find((unit) => unit.callsign === 'The Fourth')!;
+        loudest = Math.max(loudest, hull.sig);
+        if (!sent && match.world.tick >= from) {
+          sent = true;
+          click(match, [hull.id], x, y);
+        }
+        if (match.world.tick >= from + T(0, 22)) {
+          assert.ok(loudest > 70, `it went down the step at SIG ${loudest}`);
+          return view!.objectives.find(({ id }) => id === 'the-tolerance')!.progress!.done;
+        }
+      }
+      return -1;
+    };
+    assert.equal(heard(4300, 1500, T(2, 2)), 0, 'by way of Descant, before the odd minute');
+    assert.ok(heard(4300, 1500, T(1, 2)) <= 2, 'by way of Descant, in it');
+    assert.ok(heard(3300, 400, T(1, 2)) >= 3, 'straight off its west side');
+  });
+});
+
+const recallOf = (run: Run) => run.spoken.find((line) => /They have entered us/.test(line.text))!;
+
+describe('the recall, and the way home — docs/mission-aptitude.md §5, §8 (#2649)', () => {
+  it('settles the chord on what is in: what is not taken is not taken', () => {
+    // §13 calls the recall "a `say`, an `objective` and a `move`", and the middle one was not there.
+    // These same six clicks read *In tune* at 01:10.
+    const run = recalled();
+    const at = recallOf(run).tick;
+    assert.ok(at < T(1), `recalled at ${at}, later than the approach`);
+    assert.equal(run.sounded, 2, 'a voice was entered after the party was called home');
+    const chord = rowAt(run, at + SIM.TICK_HZ, 'the-chord');
+    const lattice = rowAt(run, at + SIM.TICK_HZ, 'the-lattice');
+    assert.deepEqual(
+      [chord.status, lattice.status],
+      [ObjectiveStatus.Failed, ObjectiveStatus.Failed],
+      'the counts are open over a party that may not add to them'
+    );
+    assert.match(chord.gloss!, /no more formations count/);
+    assert.match(lattice.gloss!, /^Fewer than 4 were sounded/);
+    assert.deepEqual(chord.progress, { done: 2, of: 6 }, 'what was entered is still entered');
+    assert.equal(run.outcome, MissionOutcome.Partial, '§5: and it is not a failure');
+    assert.match(run.epilogue, /^The chord is read as it stands/);
+  });
+
+  it('has nothing of the way home settled before it is shown', () => {
+    // The party starts at home, so a row judged from the first tick would be met before its time and,
+    // latched, would say so over six hulls that are out. The row is re-derived; the rule is the field's.
+    const objectives = CHORD_APTITUDE.objectives.map((row) =>
+      row.id === 'the-way-home' ? { ...row, standing: undefined } : row
+    );
+    let sent = false;
+    const run = play(
+      (match, tick, byTag) => {
+        if (sent || tick < T(0, 5)) return;
+        sent = true;
+        for (const { id } of CHORD_APTITUDE.soundings!) into(match, byTag, id);
+      },
+      { ...CHORD_APTITUDE, objectives }
+    );
+    const home = rowAt(run, recallOf(run).tick + SIM.TICK_HZ, 'the-way-home');
+    assert.equal(home.status, ObjectiveStatus.Pending);
+  });
+
+  it('breaks the tone a hull is holding, and takes its rings off the chart', () => {
+    const run = recalled();
+    const at = recallOf(run).tick;
+    const broken = run.tones.filter(({ tick, heldS, ofS }) => heldS < ofS && tick >= at);
+    assert.ok(
+      broken.some(({ tick }) => tick <= at + SIM.TICK_HZ),
+      'the tone went on over a count it could not change'
+    );
+    assert.ok(
+      broken.every(({ tick }) => tick <= at + SIM.TICK_HZ),
+      'a hull began another after it'
+    );
+    const view = run.views.filter(({ tick }) => tick <= at + SIM.TICK_HZ).at(-1)!;
+    assert.deepEqual(
+      view.markers.filter(({ taker }) => taker !== undefined),
+      [],
+      'a ring still asks for a tone that would not count'
+    );
+  });
+
+  it('calls everybody to a place on the chart, and reads the chord a minute after the last', () => {
+    const run = recalled();
+    const at = recallOf(run).tick;
+    // A row the recall brings, and not one that stood there saying nothing was to be done yet.
+    assert.ok(!run.views[0]!.objectives.some(({ id }) => id === 'the-way-home'));
+    const home = rowAt(run, at + SIM.TICK_HZ, 'the-way-home');
+    assert.match(home.gloss!, /^Bring every hull back to the Third's approach/);
+    assert.deepEqual([home.markerId, home.status], ['approach', ObjectiveStatus.Pending]);
+    assert.ok(marksAt(run, at + SIM.TICK_HZ).includes('approach'));
+    // It counts who is in: beside the six afloat, five at home read *6 of 6*.
+    const counts = run.views.flatMap(({ objectives }) =>
+      objectives.filter(({ id }) => id === 'the-way-home').map(({ progress }) => progress!.done)
+    );
+    assert.ok(counts[0]! < 3 && counts.at(-1) === 6, `who is home read ${counts.join(', ')}`);
+    const called = run.spoken.find((line) => /That is all of you in/.test(line.text))!;
+    assert.equal(run.resolvedAtTick - called.tick, T(1), '§8: a minute after the last is in');
+    assert.ok(run.resolvedAtTick < T(4), 'the day went on over a party with nothing to do');
+  });
+
+  it('says nothing afterwards that the day has made untrue', () => {
+    // *It is not a hull* at 06:00, from the man who had filed six; *carry on* at 08:00, to a party
+    // called home. Nobody sends it home here, so the day lasts long enough to hear both.
+    let sent = false;
+    const idle = play((match, tick, byTag) => {
+      if (sent || tick < T(0, 5)) return;
+      sent = true;
+      for (const { id } of CHORD_APTITUDE.soundings!) into(match, byTag, id);
+    });
+    assert.equal(idle.resolvedAtTick, T(16), '§8: or at 16:00, whichever comes first');
+    // Six hulls went on to their rings and lay there with their bows on them, and none sounded one.
+    assert.equal(idle.sounded, 2, 'a voice was entered after the recall');
+    const recall = recallOf(idle).tick;
+    assert.ok(idle.tones.every(({ tick }) => tick <= recall + SIM.TICK_HZ));
+    const late = idle.spoken.filter((line) => line.tick > T(5)).map(({ text }) => text);
+    assert.deepEqual(late, ['That is the year. Bring it in and I will read it.']);
+    // The control: a party nobody has entered hears both.
+    const quiet = play(() => undefined).spoken.map(({ text }) => text);
+    assert.ok(quiet.some((text) => /It is not a hull/.test(text)));
+    assert.ok(quiet.some((text) => /Carry on\.$/.test(text)));
+  });
+
+  it('certifies four of them only with the Drone among them', () => {
+    // §8, and the row's own words: *four voices and its Drone*. Any four would do until #2649.
+    const row = CHORD_APTITUDE.objectives.find(({ id }) => id === 'the-lattice')!;
+    assert.ok(row.predicate.kind === 'sound');
+    assert.deepEqual([row.predicate.count, row.predicate.including], [4, 'the-drone']);
+    const run = tuned();
+    const before = rowAt(run, T(2, 30), 'the-lattice');
+    assert.deepEqual(
+      [before.status, before.progress],
+      [ObjectiveStatus.Pending, { done: 3, of: 4 }]
+    );
+    assert.equal(rowAt(run, T(4, 30), 'the-lattice').status, ObjectiveStatus.Met);
+  });
+
+  it('closes on the player’s own word once the lattice is certified, and waits for one sent out', () => {
+    // §8: "closing on your own terms". Home with four, out again with one of them, home again.
+    const lines = following(T(4, 30));
+    const acts: [number, (match: Match, byTag: Hulls) => void][] = [
+      [T(4, 30), everybodyHome],
+      [T(5, 50), (match, byTag) => click(match, [byTag.get('corvette-four')!], 4300, 1500)],
+      [T(7), everybodyHome],
+    ];
+    const run = play((match, tick, byTag) => {
+      lines(match, tick, byTag);
+      while (acts[0] !== undefined && acts[0][0] <= tick) acts.shift()![1](match, byTag);
+    });
+    const party = rowAt(run, T(4, 29), 'the-party');
+    assert.match(party.gloss!, /All 6 hulls back at the Third's approach end the day/);
+    assert.equal(party.viaMarkerId, 'approach');
+    assert.equal(run.sounded, 4);
+    assert.equal(run.outcome, MissionOutcome.Partial);
+    assert.ok(
+      run.resolvedAtTick > T(8) && run.resolvedAtTick < T(8, 30),
+      `read at ${run.resolvedAtTick / SIM.TICK_HZ} s: not a minute after the one that went out`
+    );
+    assert.equal(run.spoken.filter((line) => /That is all of you in/.test(line.text)).length, 1);
+    assert.ok(run.lines.some((line) => /certified against what was entered/.test(line)));
+  });
+});
+
+describe("§8's four readings", () => {
   it('reads "In tune", which is the only compliment the Order gives', () => {
     const run = tuned();
     assert.equal(run.outcome, MissionOutcome.Complete);
@@ -448,47 +872,38 @@ describe("§8's four readings, over a party that took the six", () => {
   });
 
   it('assembles the lattice and the log beneath it', () => {
-    // The close assembles rather than chooses (§13's standing ask): the
-    // lattice's own line for the chord it certified, and the survey's for what
-    // it entered or did not.
-    //
-    // And what it entered is a contact. This drive sends every hull straight
-    // at its voice, which is going west *pointing* west — the one manoeuvre §4
-    // spends its two numbers forbidding — and Tenor stands 733 m off the north
-    // picket's outer leg, so a corvette bow-on to it is classified from the
-    // approach and tracked through the sounding. Thirty seconds of that is
-    // §5's tolerance spent, and the log says so. Until #323 this line read
-    // "heard weather" for the same drive, because the survey's ears never
-    // reached `EchoSnapshot.exposure` in a live match; the party was as loud
-    // then as now, and nobody was resolving for the survey.
-    const run = tuned();
-    assert.equal(run.lines.length, 3, 'the close read fewer lines than it authors');
-    assert.match(run.lines[0]!, /The chord is whole/, '§8 row 1, in the chord\u2019s own words');
-    assert.match(run.lines[1]!, /certified against what was entered/, '§8: the lattice');
-    assert.match(run.lines[2]!, /filed a contact/, '§5: a party pointed west is entered');
+    // The close assembles rather than chooses (§13's standing ask): the lattice's own line for the
+    // chord it certified, and the survey's for what it entered or did not. Six straight clicks go
+    // west *pointing* west, the one manoeuvre §4 spends its two numbers forbidding, and the log
+    // says so. Until #323 it read "heard weather" for them, because the survey's ears never reached
+    // `EchoSnapshot.exposure` in a live match.
+    const [whole, short] = [tuned(), recalled()];
+    assert.equal(whole.lines.length, 3, 'the close read fewer lines than it authors');
+    assert.match(whole.lines[0]!, /The chord is whole/, '§8 row 1, in the chord\u2019s own words');
+    assert.match(whole.lines[1]!, /certified against what was entered/, '§8: the lattice');
+    assert.match(whole.lines[2]!, /heard weather, twice/, '§5: and nobody filed them');
+    assert.match(short.lines[0]!, /A rest is written down/);
+    assert.match(short.lines[1]!, /nothing to measure them from/);
+    assert.match(short.lines[2]!, /filed a contact/, '§5: a party pointed west is entered');
   });
 
   it('spends the tolerance in the water, not only on paper — §5 in a live match (#323)', () => {
-    // The three beats §5 hangs on the tally, fired by the survey's own ears
+    // The beats §5 hangs on the tally, fired by the survey's own ears
     // resolving the party through the shipped Echo pass rather than by a
     // synthetic snapshot: Bramm stops the string at twenty, files at thirty,
     // and Vrey recalls the party on the same pass. Ten seconds apart, in
     // this order, once each.
-    const run = tuned();
+    const run = recalled();
     const bramm = run.spoken.filter((line) => /Surveyor Ade Bramm/.test(line.speaker));
     const warning = bramm.find((line) => /Stop the string/.test(line.text));
     const filing = bramm.find((line) => /Amend the log/.test(line.text));
-    const recall = run.spoken.find((line) => /They have entered us/.test(line.text));
+    const recall = recallOf(run);
     assert.ok(warning !== undefined, '§5: the survey never noticed twenty seconds of Knights');
     assert.ok(filing !== undefined, '§5: thirty seconds and no contact was filed');
     assert.ok(recall !== undefined, '§5: the Third never recalled an entered party');
     assert.equal(filing.tick - warning.tick, 10 * SIM.TICK_HZ, '§5: ten seconds apart');
     assert.equal(recall.tick, filing.tick, '§5: the recall rides the filing');
     assert.equal(bramm.filter((line) => /Stop the string/.test(line.text)).length, 1, 'once');
-    // Spent early: this drive is inside the picket's ears from the approach,
-    // so the tally is out before the second minute — and long before the
-    // scheduled fault at 06:00 that a quieter party would have heard instead.
-    assert.ok(filing.tick < T(2), `filed at tick ${filing.tick}, later than the approach`);
   });
 
   it('withholds the last sentence from the taboo, and prices nothing against it', () => {
@@ -510,7 +925,6 @@ describe("§8's four readings, over a party that took the six", () => {
     // §8's second and third rows are one objective's two readings, because the
     // outcome ladder has three rungs and the Results table has four.
     const lattice = CHORD_APTITUDE.objectives.find((o) => o.id === 'the-lattice')!;
-    assert.ok(lattice.predicate.kind === 'sound' && lattice.predicate.count === 4);
     assert.match(lattice.reading!.met, /certified against what was entered/);
     assert.match(lattice.reading!.unmet, /nothing to measure them from/);
     // §8's second row — "a rest where a voice was" — is the *chord's* unmet

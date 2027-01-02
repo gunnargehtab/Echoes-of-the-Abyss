@@ -29,14 +29,16 @@
  *   the mission and it never varies, so the mission is a rhythm problem rather
  *   than a reaction test.
  *
- * **Two places the format reaches its edge, both recorded in §13 rather than
- * worked around here.** §8's ladder asks whether *the Drone* was sounded and
- * `sound` counts without naming, so the results below are read off the count
- * alone; and §5's barge falling silent at twenty seconds is authored as the
+ * **One place the format reaches its edge, recorded in §13 rather than worked
+ * around here.** §5's barge falling silent at twenty seconds is authored as the
  * line it speaks, because an emitter's window is ticks and only a lift can
- * silence one. Neither costs the mission a beat the player hears — the warning
- * is still ten seconds ahead of the recall, and the recall is still two hundred
+ * silence one. It costs the mission no beat the player hears: the warning is
+ * still ten seconds ahead of the recall, and the recall is still two hundred
  * and forty ahead of anything else.
+ *
+ * **And the panel carries the lesson** (§12, #2649): one step at a time, whose
+ * hull, which way round and in which minute. Until then six formations were on
+ * no chart, and the recall was a line that cost the chord to whoever obeyed it.
  */
 
 import {
@@ -49,7 +51,13 @@ import {
   UnitKind,
 } from '@echoes/shared';
 
-import type { MissionBeat, MissionDefinition, MissionSounding } from './types.ts';
+import type {
+  AuthoredMarker,
+  MissionBeat,
+  MissionDefinition,
+  MissionPredicate,
+  MissionSounding,
+} from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -78,6 +86,28 @@ const SOUND_SIG = 80;
 const TOLERANCE_TICKS = 30 * SIM.TICK_HZ;
 /** §5 — and the barge stops coring at twenty, ten short of it. */
 const WARNING_TICKS = 20 * SIM.TICK_HZ;
+/** §5 — thirty of thirty: the survey has filed them, and the Third calls them home. */
+const ENTERED: MissionPredicate = {
+  kind: 'tolerance',
+  ticks: TOLERANCE_TICKS,
+  tier: ResolutionTier.Classification,
+};
+/** §12 — the order the panel offers them in, cheapest first and the Drone fourth. Not enforced (§6). */
+const IN_TURN = ['descant', 'tenor', 'treble', 'the-drone', 'bass', 'alto'];
+/** Once the first `count` of them are in, in whatever order they came. */
+const entered = (count: number): MissionPredicate => ({
+  kind: 'sound',
+  count,
+  of: IN_TURN.slice(0, count),
+});
+/** §6 — the hull that took a voice, while it still lies there. */
+const liesAt = (region: string, callsign: string): MissionPredicate => ({
+  kind: 'extract',
+  role: 'party',
+  region,
+  count: 1,
+  callsign,
+});
 
 /** §11 — the survey sits in the middle of the map and never moves. */
 const SURVEY_X = 1600;
@@ -100,7 +130,11 @@ const SOUTH_OUT = 3200;
 const FIELD_FLOOR_M = 1700;
 const APPROACH_FLOOR_M = 1450;
 
-/** One voice of the six — §6's table, as a point with a radius (§11). */
+/**
+ * One voice of the six — §6's table, as a point with a radius (§11), and the ring that shows it to
+ * the hull that takes it until it has (docs/ui-ux.md §10.5). No voice had one until #2649, and a
+ * blind play that waited to be told where they lie ended on none of six.
+ */
 const voice = (id: string, tag: string, x: number, y: number, note: string): MissionSounding => ({
   id,
   tag,
@@ -109,7 +143,17 @@ const voice = (id: string, tag: string, x: number, y: number, note: string): Mis
   radiusM: SOUND_RADIUS_M,
   holdTicks: SOUND_HOLD_TICKS,
   sig: SOUND_SIG,
+  markerId: id,
   note,
+});
+/** The same point for the chart, under the name the chapter calls it by (§6). */
+const ring = (id: string, name: string, x: number, y: number, label: string): AuthoredMarker => ({
+  id,
+  name,
+  x,
+  y,
+  radiusM: SOUND_RADIUS_M,
+  label,
 });
 
 /**
@@ -176,7 +220,8 @@ export const CHORD_APTITUDE: MissionDefinition = {
    * §11's three regions, restated as the mission's own — the shortest table in
    * the bible, and §1 is the argument for it. Nothing counts hulls into any of
    * them: the mission's second count is hulls *standing*, not hulls parked
-   * (§8, whose taboo row reads "not returned" as "lost").
+   * (§8, whose taboo row reads "not returned" as "lost"). The Approach closes a
+   * day whose party is home (§8), and the two after them are for the panel alone.
    */
   regions: [
     {
@@ -202,6 +247,22 @@ export const CHORD_APTITUDE: MissionDefinition = {
       widthM: 5000,
       heightM: 500,
       note: 'The Seam — PF 1.60, and the one strip of ground on this map that carries',
+    },
+    {
+      id: 'at-tenor',
+      x: 2950,
+      y: 350,
+      widthM: 500,
+      heightM: 500,
+      note: 'Where the hull that took Tenor comes to rest, 60 m short of it. Counted by nothing: it says that one still lies there (§12)',
+    },
+    {
+      id: 'at-alto',
+      x: 2050,
+      y: 3050,
+      widthM: 500,
+      heightM: 500,
+      note: 'The same at Alto, under the south leg',
     },
   ],
 
@@ -264,21 +325,37 @@ export const CHORD_APTITUDE: MissionDefinition = {
   ],
 
   markers: [
+    ring('descant', 'Descant', 4300, 1500, 'Nothing behind it. Every tuning begins here.'),
+    ring('tenor', 'Tenor', 3200, 600, 'Not on a westward bearing.'),
+    ring('treble', 'Treble', 3600, 3100, 'Four hundred metres off the Seam.'),
+    ring('alto', 'Alto', 2300, 3300, 'Under the leg their picket walks.'),
+    ring('bass', 'Bass', 900, 1100, 'Past everything, north and west.'),
+    ring('the-drone', 'The Drone', 1100, 3000, 'What the others are tuned against.'),
+    // §11 — the two ways west, each on the chart while its voice is the one to take.
     {
-      id: 'formations',
-      label: 'Six voices stand off the house. Within four hundred metres, bow on, twenty seconds.',
-      name: 'The outer formations',
-      x: 2550,
-      y: 2100,
-      radiusM: 2500,
+      id: 'south-passage',
+      label: 'South of their picket, while it stands in the middle.',
+      name: 'The south passage',
+      x: 2950,
+      y: 3250,
+      radiusM: 250,
+    },
+    {
+      id: 'north-passage',
+      label: 'North of their picket, while it stands in the middle.',
+      name: 'The north passage',
+      x: 2300,
+      y: 350,
+      radiusM: 250,
     },
     {
       id: 'approach',
       label: "The Third's approach. Six of you came out of it.",
       name: "The Third's approach",
-      x: 4500,
+      // Wholly on the water that counts as home (§8): at 800 m it ran past it on three sides.
+      x: 4375,
       y: 500,
-      radiusM: 800,
+      radiusM: 500,
     },
   ],
 
@@ -303,6 +380,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
          */
         {
           tag: 'the-voice',
+          callsign: 'The Voice',
           kind: UnitKind.Cruiser,
           x: 4500,
           y: 500,
@@ -310,47 +388,54 @@ export const CHORD_APTITUDE: MissionDefinition = {
           role: 'party',
           note: 'The Voice — 55 idle / 65 live in the cone, HYD 65. It sounds Descant because it is already there',
         },
+        // Behind the Voice and not before it: it steered round them on its way south, and lay bow-on
+        // to the survey for three of the thirty seconds (#2649).
         {
           tag: 'corvette-one',
+          callsign: 'The First',
           kind: UnitKind.Corvette,
           x: 4380,
-          y: 560,
+          y: 440,
           depthM: APPROACH_FLOOR_M,
           role: 'party',
           note: 'The working hulls — 28 in the cone, 9.8 on the flank, 2.8 in the wake. Five of them, and six voices',
         },
         {
           tag: 'corvette-two',
+          callsign: 'The Second',
           kind: UnitKind.Corvette,
           x: 4440,
-          y: 620,
+          y: 380,
           depthM: APPROACH_FLOOR_M,
           role: 'party',
           note: '',
         },
         {
           tag: 'corvette-three',
+          callsign: 'The Third',
           kind: UnitKind.Corvette,
           x: 4500,
-          y: 680,
+          y: 320,
           depthM: APPROACH_FLOOR_M,
           role: 'party',
           note: '',
         },
         {
           tag: 'corvette-four',
+          callsign: 'The Fourth',
           kind: UnitKind.Corvette,
           x: 4560,
-          y: 620,
+          y: 380,
           depthM: APPROACH_FLOOR_M,
           role: 'party',
           note: '',
         },
         {
           tag: 'corvette-five',
+          callsign: 'The Fifth',
           kind: UnitKind.Corvette,
           x: 4620,
-          y: 560,
+          y: 440,
           depthM: APPROACH_FLOOR_M,
           role: 'party',
           note: '',
@@ -476,9 +561,64 @@ export const CHORD_APTITUDE: MissionDefinition = {
       id: 'the-chord',
       text: 'The lattice stands at six voices. A tone you interrupt is a tone you have not played.',
       gloss:
-        'Each of your 6 hulls sounds one of the outer formations, its own: within 400 m, facing it, out of Silent Running, for 20 s.',
+        'Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s.',
+      // §12 — what to do next, by what is in and not by the hour: the order stays the player's (§6).
+      // Before it, the two voices whose hull may not lie there when the minute ends. Tenor's from a
+      // quarter of Descant's ring only, and that is the quarter nearest the house.
+      states: [
+        {
+          when: { kind: 'sound', count: 1, of: ['tenor'] },
+          also: liesAt('at-tenor', 'The First'),
+          text: 'Tenor is entered. Their picket stands off it again when the minute ends.',
+          gloss:
+            "Send the First home to the Third's approach before the minute ends: their picket comes back to within 750 m of Tenor, and may find its bow.",
+          markerId: 'approach',
+        },
+        {
+          when: { kind: 'sound', count: 1, of: ['alto'] },
+          also: liesAt('at-alto', 'The Third'),
+          text: 'Alto is entered. Their picket stands over it again when the minute ends.',
+          gloss:
+            "Send the Third home to the Third's approach before the minute ends: their picket comes back to within 250 m of Alto.",
+          markerId: 'approach',
+        },
+        {
+          when: entered(5),
+          text: 'One voice is left, under the leg that their picket walks.',
+          gloss:
+            'From Descant, on an odd minute, send the Third straight into the ring of Alto: their picket is back beside it when the minute ends.',
+          markerId: 'alto',
+        },
+        {
+          when: entered(4),
+          text: 'The Drone is entered. Bass lies past the survey as the Drone did, on its other side.',
+          gloss:
+            'From Descant, on an odd minute and without a stop, send the Fourth by the north passage to the south-east of the ring of Bass, and then into it.',
+          markerId: 'bass',
+          viaMarkerId: 'north-passage',
+        },
+        {
+          when: entered(3),
+          text: 'Three are entered. The Drone lies past the survey. You may go west; you may not point west.',
+          gloss:
+            'From Descant, on an odd minute and without a stop, send the Fifth by the south passage to the north-east of the ring of the Drone, and then into it.',
+          markerId: 'the-drone',
+          viaMarkerId: 'south-passage',
+        },
+        {
+          when: entered(1),
+          text: 'Descant is entered. On the odd minute their picket stands together in the middle.',
+          gloss:
+            'From Descant, on an odd minute (T+03:00, 05:00), send the First straight into the ring of Tenor and the Second into the ring of Treble.',
+        },
+      ],
+      statesWhileOpen: true,
+      failed: {
+        text: 'What is not taken is not taken.',
+        gloss: 'The survey has classified you for 30 s: no more formations count.',
+      },
       initial: ObjectiveStatus.Pending,
-      markerId: 'formations',
+      markerId: 'descant',
       terminal: true,
       predicate: { kind: 'sound', count: 6 },
       reading: {
@@ -490,10 +630,16 @@ export const CHORD_APTITUDE: MissionDefinition = {
     {
       id: 'the-lattice',
       text: 'A chord certifies against four voices and its Drone. Below that there are measurements and nothing to measure them from.',
-      gloss: 'Sound at least 4 of the 6 formations.',
+      gloss: 'Sound at least 4 of the 6 formations, the Drone among them.',
+      failed: {
+        text: 'Measurements, and nothing to measure them from.',
+        gloss: 'Fewer than 4 were sounded by then, or not the Drone.',
+      },
       initial: ObjectiveStatus.Pending,
       terminal: true,
-      predicate: { kind: 'sound', count: 4 },
+      // §8 — *four or five sounded including the Drone*. The count alone took any four until #2649,
+      // beside a sentence that said otherwise.
+      predicate: { kind: 'sound', count: 4, including: 'the-drone' },
       reading: {
         met: 'The lattice is certified against what was entered, and the chapter-wrights have their year.',
         unmet:
@@ -503,7 +649,19 @@ export const CHORD_APTITUDE: MissionDefinition = {
     {
       id: 'the-party',
       text: 'Six of you. Six voices. I would like both of those numbers to be the same at the end as they are now.',
-      gloss: "Keep all 6 hulls afloat until the close; they set out from the Third's approach.",
+      gloss: "Keep all 6 hulls afloat; they set out from the Third's approach.",
+      // §8 — home on the player's own word. `viaMarkerId`, since a rule that is kept has its ring so and
+      // no other way (docs/ui-ux.md §10.5, #2616).
+      states: [
+        {
+          when: { kind: 'sound', count: 4, including: 'the-drone' },
+          text: 'The lattice has its year. You may come home on it.',
+          gloss:
+            "The lattice is certified. All 6 hulls back at the Third's approach end the day, a minute later; or sound the other formations first.",
+          viaMarkerId: 'approach',
+        },
+      ],
+      statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,
       markerId: 'approach',
       terminal: true,
@@ -514,16 +672,34 @@ export const CHORD_APTITUDE: MissionDefinition = {
       predicate: { kind: 'survive', role: 'party', count: 6 },
     },
     {
-      id: 'the-tolerance',
-      text: 'A concern is coring in the middle of it. What is classified of you is entered against their log, and a log is added up at the end of a shift.',
+      // §5 — the recall's own row, with a count of who is in. On the party's row it stood beside the
+      // six that were afloat, and a live play with five at home read *6 of 6* and waited (#2649).
+      id: 'the-way-home',
+      text: 'They have entered us. Come home.',
       gloss:
-        'How long the survey has classified you; keep it under 30 s by turning your flank to it.',
+        "Bring every hull back to the Third's approach, where they set out: the chord is read a minute after the last one is in.",
       initial: ObjectiveStatus.Pending,
-      predicate: {
-        kind: 'tolerance',
-        ticks: TOLERANCE_TICKS,
-        tier: ResolutionTier.Classification,
-      },
+      revealedBy: 'the-tolerance',
+      markerId: 'approach',
+      standing: true,
+      predicate: { kind: 'extract', role: 'party', region: 'approach', count: 6 },
+    },
+    {
+      id: 'the-tolerance',
+      text: 'A concern is coring in the middle of it. What is classified of you is entered against their log, and a log is added up.',
+      gloss:
+        'Under 30 s classified in all, or the Third calls you home and no more tones count. Show the survey your stern or flank, not your bow.',
+      states: [
+        {
+          when: ENTERED,
+          text: 'They have entered you: a contact, type and count.',
+          gloss: '30 s classified in all. Nothing more is added to it.',
+        },
+      ],
+      // §5 — spending it settles the chord, so it is no more optional than the chord is.
+      settles: 'the-chord',
+      initial: ObjectiveStatus.Pending,
+      predicate: ENTERED,
       reading: {
         met: 'Thirty of thirty. The survey filed a contact rather than a fault, and somewhere in the concern a bearing on Knight hulls is now a line in a document that will be read at a table nobody in this water sits at.',
         unmet:
@@ -531,6 +707,22 @@ export const CHORD_APTITUDE: MissionDefinition = {
       },
     },
   ],
+
+  /**
+   * §8 — *the mission closes when the party is home*, a minute after the last hull is in: once the
+   * recall has settled the chord, and on the player's own word once the lattice is certified.
+   * Until #2649 only the sixth tone and 16:00 closed it, and a recalled day ran on for a quarter
+   * of an hour with nothing in it.
+   */
+  overCall: {
+    graceTicks: T(1),
+    speaker: 'Chapter-Master Halden Vrey',
+    line: 'That is all of you in. In one minute I read the chord as it stands.',
+    text: 'The party is home. The chord is read as it stands.',
+    gloss: 'Every hull is home: the day closes when this clock ends, unless one goes out again.',
+    notWhile: { role: 'party', outside: 'approach' },
+    enough: 'the-lattice',
+  },
 
   /**
    * §9's beat table — the *world's* clock, not the player's. The soundings are
@@ -564,6 +756,8 @@ export const CHORD_APTITUDE: MissionDefinition = {
     // something: the player learns the tolerance from the people keeping it.
     {
       atTick: T(6),
+      // Not over a day it has filed already: *it is not a hull* (#2649).
+      unlessMet: 'the-tolerance',
       kind: 'say',
       speaker: 'Surveyor Ade Bramm, on the open channel',
       voice: 'concern',
@@ -579,6 +773,8 @@ export const CHORD_APTITUDE: MissionDefinition = {
     // describing exactly the thing.
     {
       atTick: T(8),
+      // Nor *carry on*, to a party he has called home (#2649).
+      unlessMet: 'the-tolerance',
       kind: 'say',
       speaker: 'Chapter-Master Halden Vrey, on the chapter channel',
       text: 'The Choirmaster has written to the houses about a window. I am not going to discuss it with a party in the water and I would not discuss it with you in the house either, so take this as nothing: an instrument is tuned so that it will be in tune later, and the word doing the work in that sentence is later. Carry on.',
@@ -647,14 +843,31 @@ export const CHORD_APTITUDE: MissionDefinition = {
       voice: 'concern',
       text: 'Amend the log. It is not a fault and it is not weather; it is a contact, type and count, and the writ says I file it. Bring the column up out of the Holding — they will be four minutes and I would rather everybody heard them coming.',
       note: 'Thirty — a contact filed rather than a fault. The column is audible for four minutes and arrives after the tuning has closed (§5, §7)',
-      when: { kind: 'tolerance', ticks: TOLERANCE_TICKS, tier: ResolutionTier.Classification },
+      when: ENTERED,
     },
     {
       kind: 'say',
       speaker: 'Chapter-Master Halden Vrey',
       text: 'They have entered us. Come home — the chord is read as it stands, and what is not taken is not taken. You will not be asked to explain it and I will not be offering an explanation to anybody who does not ask.',
       note: 'The recall. Not a failure: a partial outcome is an outcome, and the epilogue does not treat it as one (§5)',
-      when: { kind: 'tolerance', ticks: TOLERANCE_TICKS, tier: ResolutionTier.Classification },
+      when: ENTERED,
+    },
+    // §13 calls the recall "a `say`, an `objective` and a `move`", and the middle one was never
+    // written: six clicks at 00:05 were recalled at 00:41 with two voices in, and read *In tune* at
+    // 01:10 (#2649). A count already met stays met (`fire`).
+    {
+      kind: 'objective',
+      id: 'the-chord',
+      status: ObjectiveStatus.Failed,
+      note: 'What is not taken is not taken (§5)',
+      when: ENTERED,
+    },
+    {
+      kind: 'objective',
+      id: 'the-lattice',
+      status: ObjectiveStatus.Failed,
+      note: 'And the lattice is certified against what was entered by then, or is not',
+      when: ENTERED,
     },
     // The escort turns onto the water between the survey and the party's own
     // approach — the only bearing the survey can have held them on, since that
@@ -666,7 +879,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
       x: 2400,
       y: 1600,
       note: 'The escort interposes between the survey and the last bearing it held (§5)',
-      when: { kind: 'tolerance', ticks: TOLERANCE_TICKS, tier: ResolutionTier.Classification },
+      when: ENTERED,
     },
   ],
 

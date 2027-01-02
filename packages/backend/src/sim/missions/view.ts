@@ -108,8 +108,8 @@ export interface MissionState {
   firedGroups?: ReadonlyMap<string, number>;
   /** The ratings its `ground` beats have granted, by region: what *sown* asks of one. */
   granted?: ReadonlyMap<string, number>;
-  /** How many authored soundings this observer's hulls finished — see `sound`. */
-  sounded: number;
+  /** The authored soundings this observer's hulls finished, by id — see `sound`. */
+  sounded: ReadonlySet<string>;
   /** The ringed soundings still to be taken, by own hull (#2581). Every id in it is one. */
   tonePlaces?: readonly TonePlace[];
   /** When the first sounding to be finished of those held now will be, while one is held. */
@@ -177,10 +177,16 @@ export interface MissionState {
 
 const NO_IDS: ReadonlySet<number> = new Set<number>();
 
-/** The objectives the player has been given by this tick (types.ts, `revealAtTick`). */
-function revealed(definition: MissionDefinition, own: EchoSnapshot): MissionObjective[] {
+/** The objectives the player has been given by now (types.ts, `revealAtTick` and `revealedBy`). */
+function revealed(
+  definition: MissionDefinition,
+  state: MissionState,
+  own: EchoSnapshot
+): MissionObjective[] {
   return definition.objectives.filter(
-    ({ revealAtTick }) => revealAtTick === undefined || own.tick >= revealAtTick
+    ({ revealAtTick = 0, revealedBy }) =>
+      own.tick >= revealAtTick &&
+      (revealedBy === undefined || state.statuses.get(revealedBy) === ObjectiveStatus.Met)
   );
 }
 
@@ -196,7 +202,7 @@ export function objectiveViews(
   state: MissionState,
   own: OwnForce
 ): ObjectiveView[] {
-  return revealed(definition, own).map((objective) =>
+  return revealed(definition, state, own).map((objective) =>
     objectiveView(definition, objective, state, own)
   );
 }
@@ -222,7 +228,7 @@ export function projectMissionView(
     });
   }
   const named = new Set<string>();
-  for (const { markerId } of revealed(definition, own)) {
+  for (const { markerId } of revealed(definition, state, own)) {
     if (markerId !== undefined) named.add(markerId);
   }
   // The way in force, and the place a reading has moved its row to, off the row: another
@@ -243,7 +249,7 @@ export function projectMissionView(
   }
   // The soundings still to be taken, while the row that counts them is open. The row points
   // at one place and they are several, so each ships its own, with the hull it waits for.
-  const counting = revealed(definition, own).some(
+  const counting = revealed(definition, state, own).some(
     ({ id, initial, predicate }) =>
       predicate.kind === 'sound' && (state.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
   );
@@ -376,7 +382,7 @@ function loadViews(definition: MissionDefinition, state: MissionState, own: OwnF
       ({ id, initial }) => (state.statuses.get(id) ?? initial) === ObjectiveStatus.Pending
     );
     if (open.length === 0) return [];
-    const row = open.find((objective) => revealed(definition, own).includes(objective));
+    const row = open.find((objective) => revealed(definition, state, own).includes(objective));
     if (row === undefined && stands.phase === 'waiting') return [];
     const view: LoadView = {
       unitId: hull.id,
@@ -468,8 +474,10 @@ function objectiveView(
       view.gloss = why.gloss;
       return view;
     }
-    // A count of sounds keeps its counter: what was heard is still what was heard (#2612).
-    if (objective.gapped !== undefined) Object.assign(view, objective.gapped);
+    // A count of sounds keeps its counter: what was heard is still what was heard (#2612). So does
+    // one of tones, that a beat has closed (#2649).
+    const said = objective.gapped ?? objective.failed;
+    if (said !== undefined) Object.assign(view, said);
   }
   // Another reading's place in its stead, and `null` is none (types.ts, `states`).
   const place = reading?.markerId === undefined ? objective.markerId : reading.markerId;
@@ -730,7 +738,9 @@ export function objectiveCodes(objective: MissionObjective): {
   const form = formOf(objective);
   if (form !== ObjectiveForm.Task) codes.form = form;
   if (objective.keystone === true) codes.weight = ObjectiveWeight.Critical;
-  else if (objective.terminal !== true) codes.weight = ObjectiveWeight.Optional;
+  else if (objective.terminal !== true && objective.settles === undefined) {
+    codes.weight = ObjectiveWeight.Optional;
+  }
   return codes;
 }
 

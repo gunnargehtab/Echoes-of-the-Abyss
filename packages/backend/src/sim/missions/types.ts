@@ -397,8 +397,12 @@ export type MissionPredicate =
    * hulls are the player's own, so the number is theirs twice over and names
    * nobody else's position. `attend`'s shape, with the argument turned from
    * what the player *heard* to what the player *did*.
+   *
+   * `of` counts only these, by sounding id: a row's `states` ask whether the near ones are in
+   * (docs/mission-aptitude.md §12, #2649). `including` is one the count is not reached without:
+   * *four, and its Drone* (§8). Either says no more than the rings on the player's own chart do.
    */
-  | { kind: 'sound'; count: number }
+  | { kind: 'sound'; count: number; of?: readonly string[]; including?: string }
   /**
    * The named hull of the player's is holding a tone, or is at the work it is there for; and that it
    * is not, with less than `underHp` left to do it with. For a row's `states`, by what the hull is
@@ -1046,6 +1050,13 @@ export interface MissionObjective {
    * Tender Two before Tender Two is loaded.
    */
   revealAtTick?: number;
+  /**
+   * Shown once that row is met, by id, and not by the clock: the way home, which the recall brings
+   * with it and no hour does (docs/mission-aptitude.md §5, #2649). `revealAtTick`'s rules are its
+   * own: an absence and no status till then, and nothing of it on the wire. Only a row that latches
+   * can show another for good.
+   */
+  revealedBy?: string;
   markerId?: string;
   /**
    * The row's second place: on the way to `markerId`, or its other half —
@@ -1161,6 +1172,16 @@ export interface MissionObjective {
    * stood open to the end over one that had gone by at 10:00 (docs/mission-attendance.md §12, #2612).
    */
   gapped?: { text: string; gloss: string };
+  /**
+   * Its words once an `objective` beat has failed it, with every hull it needs still afloat: the
+   * Third's recall takes what is not sounded off the chord (docs/mission-aptitude.md §5, #2649).
+   */
+  failed?: RowReading;
+  /**
+   * Not counted itself, and its end settles a row that is, so it does not read `OPTIONAL`: the
+   * tolerance of docs/mission-aptitude.md §5 (docs/ui-ux.md §10.5, #2649).
+   */
+  settles?: string;
   /**
    * The two readings the close may enter for this objective — met or unmet at
    * the moment the mission resolves.
@@ -1844,7 +1865,8 @@ export interface MissionDefinition extends MissionHeader {
    * The minute before a mission that runs its length is read early, because nothing the player
    * does can change its result (docs/mission-deep-furrow.md §8, #2600): each row it counts is met
    * for good or has lost the hulls it needs (`requiresAlive`, or a `survive` short of its own
-   * count), one not yet shown included, and not every one is met. Omitted runs on.
+   * count), or a beat has failed it, one not yet shown included, and not every one is met.
+   * Omitted runs on.
    */
   overCall?: MissionLastCallWords & {
     graceTicks: number;
@@ -1852,8 +1874,15 @@ export interface MissionDefinition extends MissionHeader {
     /**
      * Not while a hull of this role is still out of this region: nothing it does can change the
      * result, and the people aboard it are counted all the same (docs/mission-in-writing.md §8).
+     * With all of them in, a count of hulls afloat is as good as read, and holds nothing open.
      */
     notWhile?: { role: MissionRole; outside: string };
+    /**
+     * The row that is enough to stop on, by id: once it is met, the party all in is the player's
+     * own close, whatever is still open (docs/mission-aptitude.md §8, #2649). One that goes out
+     * again goes on with it. Only beside `notWhile`, which says what *in* is.
+     */
+    enough?: string;
   };
 }
 

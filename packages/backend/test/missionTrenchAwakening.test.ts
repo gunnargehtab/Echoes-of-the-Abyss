@@ -2070,7 +2070,7 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
             loadedIds: new Set(),
             loadedByLift: new Map(),
             attended: 0,
-            sounded: 0,
+            sounded: new Set<string>(),
             exposedByTier: [],
             hullsByTier: [],
             paired: new Set(),

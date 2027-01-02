@@ -1199,7 +1199,7 @@ export class MissionRuntime {
       (lift) => this.loadedFor(lift),
       this.attendedTags.size,
       (tier, hulls) => exposedAtLeast(hulls ? this.hullsByTier : this.exposedByTier, tier),
-      this.soundedIds.size,
+      this.soundedIds,
       this.turnedRows.size,
       this.pairedIds
     );
@@ -1903,10 +1903,11 @@ export class MissionRuntime {
     this.toneOf.clear();
     this.tonesEnded.length = 0;
     this.soundsAtTick = undefined;
+    const over = this.tonesAreOver();
     for (const sounding of this.definition.soundings ?? []) {
       if (this.soundedIds.has(sounding.id)) continue;
       const eid = this.eidOf(world, sounding.tag);
-      const holding = eid !== 0 && this.holdingSounding(world, eid, sounding);
+      const holding = !over && eid !== 0 && this.holdingSounding(world, eid, sounding);
       // Every way of not holding lands here, a hull the mission has lost
       // included: that is the ultimate broken hold, and freezing its ledger
       // instead would leave a half-read formation waiting for a hull that is
@@ -1938,6 +1939,21 @@ export class MissionRuntime {
       }
     }
     this.tonePlaces = this.placesToSound(world);
+  }
+
+  /**
+   * Whether a beat has closed every count of tones that was still open: *what is not taken is not
+   * taken* (docs/mission-aptitude.md §5, #2649). A hull at a formation then holds nothing, and one
+   * that was holding has its tone broken. A mission that counts none in a row goes on as it was.
+   */
+  private tonesAreOver(): boolean {
+    const counts = this.definition.objectives
+      .filter(({ predicate }) => predicate.kind === 'sound')
+      .map(({ id, initial }) => this.statuses.get(id) ?? initial);
+    return (
+      counts.includes(ObjectiveStatus.Failed) &&
+      counts.every((status) => status !== ObjectiveStatus.Pending)
+    );
   }
 
   /**
@@ -2886,6 +2902,7 @@ export class MissionRuntime {
       // (docs/mission-intake.md §9). Deriving it early would latch a Met the
       // player could never have read, on a rule they had never been shown.
       if (objective.revealAtTick !== undefined && world.tick < objective.revealAtTick) continue;
+      if (objective.revealedBy !== undefined && !this.isMetForNow(objective.revealedBy)) continue;
       // Nor is one that waits for another (types.ts, `after`): there is no count to read yet. It
       // can be lost meanwhile, and is, as soon as nobody is left for it.
       if (objective.after !== undefined && !this.isMetForNow(objective.after)) {
@@ -3040,14 +3057,17 @@ export class MissionRuntime {
     const open = this.definition.objectives.filter(
       (o) => o.terminal === true && this.statuses.get(o.id) !== ObjectiveStatus.Met
     );
-    // One not shown yet is asked too, since it will be as lost when it is. A met row that is asked
-    // again on every pass is not met for good.
-    const standing = this.definition.objectives.some(
-      (o) =>
-        o.terminal === true && !open.includes(o) && (isStanding(o.predicate) || o.standing === true)
-    );
     const out = call.notWhile;
     const home = this.definition.regions.find((region) => region.id === out?.outside);
+    // One not shown yet is asked too, since it will be as lost when it is. A met row that is asked
+    // again on every pass is not met for good, but for a count of hulls afloat that are all in.
+    const standing = this.definition.objectives.some(
+      (o) =>
+        o.terminal === true &&
+        !open.includes(o) &&
+        (isStanding(o.predicate) || o.standing === true) &&
+        !(o.predicate.kind === 'survive' && o.predicate.role === out?.role)
+    );
     const coming =
       out !== undefined &&
       home !== undefined &&
@@ -3056,7 +3076,13 @@ export class MissionRuntime {
       open.length > 0 &&
       !standing &&
       !coming &&
-      open.every((o) => this.cannotBeMet(world, own, o) || this.isShortForGood(o))
+      ((call.enough !== undefined && this.isMetForNow(call.enough)) ||
+        open.every(
+          (o) =>
+            this.statuses.get(o.id) === ObjectiveStatus.Failed ||
+            this.cannotBeMet(world, own, o) ||
+            this.isShortForGood(o)
+        ))
     ) {
       this.giveMinute(world, own, call, call);
     } else if (this.calling?.words === call && world.tick >= this.calling.readsAtTick) {
@@ -3231,7 +3257,7 @@ export class MissionRuntime {
       granted: this.grantedRegions,
       exposedByTier: this.exposedByTier,
       hullsByTier: this.hullsByTier,
-      sounded: this.soundedIds.size,
+      sounded: this.soundedIds,
       tonePlaces: this.tonePlaces,
       soundsAtTick: this.soundsAtTick,
       paired: this.pairedIds,

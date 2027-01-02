@@ -105,6 +105,10 @@ export type ExposedTicks = (tier: ResolutionTier, hulls?: true) => number;
  */
 export type PairedIds = ReadonlySet<number>;
 
+/** How many authored soundings are done, or how many of these (types.ts, `sound`). */
+const soundedOf = (sounded: ReadonlySet<string>, of: readonly string[] | undefined): number =>
+  of === undefined ? sounded.size : of.filter((id) => sounded.has(id)).length;
+
 export function progressOf(
   predicate: MissionPredicate,
   own: OwnForce,
@@ -114,7 +118,7 @@ export function progressOf(
   loadedIds: LoadedIds,
   attended: number,
   exposed: ExposedTicks,
-  sounded: number,
+  sounded: ReadonlySet<string>,
   turned: number,
   paired: PairedIds
 ): Progress {
@@ -185,7 +189,16 @@ export function progressOf(
       // number for `attend`'s reason: this file is given nothing it could turn
       // into somebody else's position, and a completed sounding is a fact about
       // a player hull standing at an authored point. Capped, like the rest.
-      return { done: Math.min(sounded, predicate.count), of: predicate.count };
+      // And one short of itself without the one it has to have in it.
+      return {
+        done: Math.min(
+          soundedOf(sounded, predicate.of),
+          predicate.including === undefined || sounded.has(predicate.including)
+            ? predicate.count
+            : predicate.count - 1
+        ),
+        of: predicate.count,
+      };
     case 'working':
     case 'worn': {
       // Off the hull's own card, both of them: what it is at, and what it has left.
@@ -260,7 +273,7 @@ export function isMet(
   loadedIds: LoadedIds,
   attended: number,
   exposed: ExposedTicks,
-  sounded: number,
+  sounded: ReadonlySet<string>,
   turned: number,
   paired: PairedIds
 ): boolean {

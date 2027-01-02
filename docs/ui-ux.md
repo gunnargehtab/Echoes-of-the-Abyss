@@ -1553,8 +1553,8 @@ something new, and a log role would re-announce the whole panel every time a cou
   the hint names the rings that are its. Inside one and holding no tone it says what to do: go down to
   it or come up, leave the posture that stops it, or turn the bow. The card's state line says the same
   (§12.5). Prospect had six such places and showed none. A reader parked 139 m from its face, bow
-  away, was told nothing for fifty seconds. [Aptitude](mission-aptitude.md) and
-  [Nineteen](mission-nineteen.md) ring none of theirs yet. [Deep Furrow](mission-deep-furrow.md)
+  away, was told nothing for fifty seconds. [Aptitude](mission-aptitude.md) rings its six since #2649,
+  and [Nineteen](mission-nineteen.md) none of its graves yet. [Deep Furrow](mission-deep-furrow.md)
   rings its sowing so, and offers it as the Sower's own only once the Sower is in the furrows
   (#2600): a click in it from home is a dive past the walls.
 - **A right click inside such a ring is the order to hold the tone there** (#2581). The hull it
@@ -1648,7 +1648,8 @@ something new, and a log role would re-announce the whole panel every time a cou
 - **A row says whether it decides the result.** A keystone — missed, it loses the mission
   whatever else came home — carries `CRITICAL` at the foot of its reading, and a row the
   result does not count carries `OPTIONAL`. A required row carries nothing, because it is
-  the plain case. Nothing said which was which until #1883, and a cold read of ten missions
+  the plain case. Nor does a budget whose end settles a row that counts: Aptitude's thirty seconds
+  close its chord, and read `OPTIONAL` until #2649. Nothing said which was which until #1883, and a cold read of ten missions
   could not tell a must-not-fail row from flavour. The code is `ObjectiveWeight`; at the
   foot of the reading it costs no line of its own on any row authored today.
 - **A row that runs on a clock says how long is left.** A hold that ends on its own — the

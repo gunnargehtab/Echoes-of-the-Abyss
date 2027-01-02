@@ -1921,7 +1921,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
         loadedByLift: new Map(),
         attended: heard,
         firedGroups: new Map(asked === undefined ? [] : [['third', asked]]),
-        sounded: 0,
+        sounded: new Set<string>(),
         exposedByTier: exposed,
         hullsByTier: exposed,
         paired: new Set(),
