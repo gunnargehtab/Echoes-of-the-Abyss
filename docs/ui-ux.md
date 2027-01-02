@@ -3225,8 +3225,9 @@ backend's mission suite holds every header's list to its literal's opening rows:
 its two codes. A briefing variant changes the prose and never the orders
 ([campaign.md](campaign.md) §1). The campaign's lost hulls do the reverse: they
 change the glosses and never the prose. The briefing reads the same record the join presents
-to the room, so a loss is on the screen before *Descend*, in the sentence the panel then
-opens with (§10.5, `spentGlosses`). *Descend* is never withheld for it.
+to the room, so a loss that changes one of these orders is on the screen before *Descend*, in
+the sentence the panel then opens with (§10.5, `spentGlosses`). *Descend* is never withheld for
+it.
 
 ### The record
 
