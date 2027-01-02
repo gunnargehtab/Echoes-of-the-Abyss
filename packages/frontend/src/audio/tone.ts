@@ -169,7 +169,7 @@ export class ToneBed {
   private given = 1;
   /** The one being held. Another may still be ringing off under it. */
   private sounding: ToneInterval | null = null;
-  /** When it may come in again after a cut. */
+  /** When it may come in again after a break. */
   private backAt = 0;
   /** When a name may next come in on each interval: a gap after the last one there stopped. */
   private readonly nameAt: Record<ToneInterval, number> = { ...each(() => 0) };

@@ -420,6 +420,11 @@ describe('two names are two tones (§4, #2571)', () => {
       ['1 fifth comes in', '150 fifth rings off'],
     ],
     [
+      'two that are nobody’s name, the second begun just after the first ends',
+      [hold(1, undefined, 0), hold(2, undefined, 100)],
+      ['1 fifth comes in', '100 fifth rings off', '101 fifth comes in', '200 fifth rings off'],
+    ],
+    [
       'a break in that one tone where any of theirs breaks',
       [hold(1, undefined, 0), hold(2, undefined, 40, 43, 'broken')],
       ['1 fifth comes in', '43 fifth is cut off', '45 fifth comes in', '100 fifth rings off'],
