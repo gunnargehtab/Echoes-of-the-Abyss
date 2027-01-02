@@ -183,8 +183,8 @@ export const STRUCTURE_STATS: Record<StructureKind, StructureStats> = {
   [StructureKind.BaffleBarge]: {
     kind: StructureKind.BaffleBarge,
     name: 'Baffle Barge',
-    // SPEC — docs/units.md: SIG 30 idle / 40 active; cost 600; build 120 s.
-    // The Consortium's answer to being the loudest navy afloat: it does not
+    // SPEC — docs/units.md: SIG 30 idle / 40 active; HYD 40; cost 600; build
+    // 120 s. The Consortium's answer to being the loudest navy afloat: it does not
     // get quieter, it buys a bubble where loudness carries less.
     sigIdle: 30,
     sigActive: 40,
