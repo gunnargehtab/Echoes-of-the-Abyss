@@ -1434,6 +1434,30 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     assert.ok(movedM < 1, `it was moved ${movedM.toFixed(0)} m`);
   });
 
+  it('nor does it push one aside to come in there from beside its fleet, which fills a channel', () => {
+    const { movedM } = gather(
+      (terrain) => {
+        terrain.fillGround(0, 0, 9000, 4250, SOLID);
+        terrain.fillGround(1250, 0, 500, 4250, { floorM: 1700 });
+        terrain.fillGround(1000, 1750, 250, 250, { floorM: 1700 });
+        terrain.fillGround(0, 4250, 9000, 4750, { floorM: 1650 });
+      },
+      [[UnitKind.Tocsin, 1674, 1863, 1400, THEIRS]],
+      [
+        [UnitKind.Antiphon, 905, 4543, 1311],
+        [UnitKind.Antiphon, 827, 4449, 986],
+        [UnitKind.Antiphon, 1013, 4502, 1337],
+        [UnitKind.Antiphon, 914, 4718, 560],
+        [UnitKind.Antiphon, 1060, 4615, 976],
+        [UnitKind.Antiphon, 771, 4664, 1116],
+        [UnitKind.Antiphon, 746, 4540, 1400],
+        [UnitKind.Antiphon, 1094, 4335, 1400],
+      ],
+      [1439, 1640]
+    );
+    assert.ok(movedM < 1, `it was moved ${movedM.toFixed(0)} m`);
+  });
+
   it('nor one of its fleet that has got there since it began to press for the place', () => {
     const match = water((terrain) => {
       terrain.fillGround(0, 0, 9000, 9000, { floorM: 1100 });
@@ -1545,6 +1569,21 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     advance(match, 100);
     assert.equal(MoveOrder.active[eid], 0);
     assert.equal(Position.depth[eid], 1350);
+  });
+
+  it('but not for one under way that is over it just then: that sails on', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(1500, 0, 2000, 9000, SOLID);
+      terrain.fillGround(1500, 3000, 2000, 250, { floorM: 1800 });
+    });
+    const eid = hull(match, OWN, [UnitKind.Bulwark, 1000, 3125]);
+    const comes = hull(match, OWN, [UnitKind.Bulwark, 4200, 3125]);
+    match.orderMove(0, eid, 2600, 3125);
+    match.orderMove(0, comes, 400, 3125);
+    until(match, () => (match.world.paths.get(eid)?.tries ?? 0) > 0);
+    assert.ok(offM(comes, [2600, 3125]) < 160, 'the premise: it stands before one on its place');
+    assert.ok(untilEnded(match, [eid], 60) < 60, 'still under way after a minute');
+    assert.ok(offM(eid, [2600, 3125]) < 10, `${offM(eid, [2600, 3125]).toFixed(0)} m short`);
   });
 
   it('and at once, with its climb still to finish', () => {
