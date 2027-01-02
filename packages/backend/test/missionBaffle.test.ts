@@ -6,6 +6,9 @@
  *
  * - **The ping is finally on the table** (§3): the first mission in the
  *   campaign whose locks do not name `activeSonar`.
+ * - **And this road does not need it** (§4, §6, #2570): the moored stations
+ *   listen, so the chart names both watches from the first pass, and a ping
+ *   names nobody else from anywhere on the road.
  * - **The escort is armed, the barge is not, and the picket is** (§3, §5) —
  *   the campaign's first combat against another navy, seated as authored.
  * - **The northern station goes off the chart at 13:00** (§7): a `lose` beat
@@ -26,19 +29,27 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
+  ACTIVE_SONAR,
   Biome,
   Faction,
   FaunaSpecies,
   FOURTH_CLOSURE_CONVOY,
   MissionOutcome,
   ObjectiveStatus,
+  PROPAGATION_FACTOR,
+  PROPAGATION_MODEL,
   ResolutionTier,
   SIM,
   STRUCTURE_AURAS,
   THERMOCLINE,
+  TIER_THRESHOLD_MULTIPLIER,
+  UnitKind,
   faunaStatsFor,
+  maxAudibleRangeM,
+  statsFor,
   type Contact,
   type EchoSnapshot,
 } from '@echoes/shared';
@@ -58,6 +69,20 @@ const moored = defineQuery([Structure, Owner]);
 const hounds = defineQuery([Fauna, Position, Health]);
 const whole = defineQuery([Owner, Health]);
 
+/** The tier of every picket hull a snapshot names, by gate: the two watches never meet. */
+interface Named {
+  first: ResolutionTier[];
+  far: ResolutionTier[];
+}
+const named = (own: EchoSnapshot): Named => {
+  const hulls = own.contacts.filter(({ kind }) => kind === UnitKind.AbyssalSubmersible);
+  const at = (gate: (y: number) => boolean) => hulls.filter(({ y }) => gate(y));
+  return {
+    first: at((y) => y < 2000).map(({ tier }) => tier),
+    far: at((y) => y >= 2000).map(({ tier }) => tier),
+  };
+};
+
 interface Run {
   playerArmed: number;
   playerHulls: number;
@@ -69,6 +94,8 @@ interface Run {
   epilogue: string | null;
   scenes: readonly string[];
   lines: { tick: number; text: string }[];
+  /** Whom the chart names of the picket, at every Echo pass. */
+  picket: (Named & { tick: number })[];
   /** Every hound, read every five seconds from the pack's arrival to the close. */
   pack: { tick: number; depths: number[]; driven: boolean[]; hp: number[] }[];
   /** Every hull, structure and emitter that lost hull, or was lost, from the pack's arrival on. */
@@ -107,11 +134,13 @@ function run(): Run {
   let stationsAfter = stationsBefore;
   let resolvedAtTick = 0;
   const lines: Run['lines'] = [];
+  const picket: Run['picket'] = [];
   const pack: Run['pack'] = [];
   const arrival = new Map<number, number>();
   const hurt: string[] = [];
   for (let tick = 0; tick <= T(20, 30); tick++) {
-    match.update(STEP_MS);
+    const own = match.update(STEP_MS)?.get(LEDGER_BAFFLE.playerSlot);
+    if (own !== undefined) picket.push({ tick: match.world.tick, ...named(own) });
     lines.push(...match.takeMissionLines());
     if (tick === T(13, 10)) stationsAfter = stations();
     const now = match.world.tick;
@@ -151,6 +180,7 @@ function run(): Run {
     epilogue: match.missionOver?.epilogue ?? null,
     scenes: match.missionOver?.scenes ?? [],
     lines,
+    picket,
     pack,
     hurt,
   };
@@ -387,6 +417,116 @@ describe('the convoy is told how to get through (#2568)', () => {
     assert.match(match.missionOver.epilogue, /entered at cost/);
     const [, column] = LEDGER_BAFFLE.objectives;
     assert.match(column!.gloss!, /before the plant.*ends the mission/);
+  });
+});
+
+describe('the stations name the picket, so nobody has to ping it (§4, §6, #2570)', () => {
+  const { Classification, Track } = ResolutionTier;
+  /** The same writ with nothing moored: what the convoy hears for itself. */
+  const unmoored: MissionDefinition = {
+    ...LEDGER_BAFFLE,
+    parties: LEDGER_BAFFLE.parties.map((party) => ({ ...party, structures: [] })),
+  };
+
+  it('names both watches from the first pass, and the first only while its station stands', () => {
+    const passes = run().picket;
+    const [opening] = passes;
+    assert.equal(opening?.tick, SIM.TICK_HZ / SIM.ECHO_HZ, 'the premise: read from 00:00');
+    assert.equal(passes.at(-1)?.tick, T(20), 'the premise: read to the whistle');
+    assert.deepEqual([opening.first, opening.far], [Array(2).fill(Track), Array(2).fill(Track)]);
+    for (const { tick, first, far } of passes) {
+      const at = `at ${(tick / SIM.TICK_HZ).toFixed(1)} s`;
+      assert.equal(far.length, 2, `the far watch ${at}, by the southern station`);
+      // §7: the 13:00 correction takes the northern ears with the mooring.
+      assert.equal(first.length, tick <= T(13) ? 2 : 0, `the first watch ${at}`);
+      // What a name takes, said here because §4 says it in tiers.
+      for (const tier of [...first, ...far]) assert.ok(tier >= Classification, at);
+    }
+    // The control: it is the stations that name them, and not the convoy at muster.
+    assert.deepEqual(named(convoy(unmoored).run(1)), { first: [], far: [] });
+  });
+
+  it('leaves the picket no need of a ping either: it holds the flagship from muster', () => {
+    const { match, escorts } = convoy();
+    const picket = LEDGER_BAFFLE.parties.find(({ faction }) => faction === Faction.Directorate)!;
+    assert.equal(match.echo.tierFor(picket.slot, escorts[0]!), Track);
+  });
+
+  it('gains nobody by a ping, from any place the writ sends the convoy', () => {
+    /** Hulls a ping from the flagship names that the chart did not, with the convoy set down. */
+    const gained = (mission: MissionDefinition, x: number, y: number, depthM: number): number => {
+      const { match, run, escorts, plant } = convoy(mission);
+      for (const [i, id] of [...escorts, plant].entries()) {
+        Position.x[id] = x + 40 * i;
+        Position.y[id] = y;
+        Position.depth[id] = depthM;
+      }
+      const hullsIn = (own: EchoSnapshot) =>
+        own.contacts.filter(({ kind }) => kind !== undefined).map(({ id }) => id);
+      const before = new Set(hullsIn(run(1)));
+      match.activeSonar(mission.playerSlot, escorts[0]!);
+      const lit = new Set<number>();
+      for (let pass = 0; pass < ACTIVE_SONAR.REVEAL_DURATION_S * SIM.ECHO_HZ; pass++) {
+        for (const id of hullsIn(run(1 / SIM.ECHO_HZ))) if (!before.has(id)) lit.add(id);
+      }
+      return lit.size;
+    };
+    const muster = [1500, 330, 1000] as const;
+    assert.equal(gained(LEDGER_BAFFLE, ...muster), 0, 'a ping from muster');
+    // The control: the same ping finds a hull where no station has heard one.
+    assert.ok(gained(unmoored, ...muster) > 0, 'the premise: this can see a ping that works');
+    for (const [where, ...at] of [
+      ['the head of the trench', 1440, 900, 1650],
+      ['the north station', 1060, 1875, 1650],
+      ['the middle of the second leg', 1440, 2500, 1650],
+      ['the south station', 1800, 3125, 1650],
+      ['the mouth', 1440, 3400, 1650],
+    ] as const) {
+      assert.equal(gained(LEDGER_BAFFLE, ...at), 0, `a ping from ${where}`);
+      // §6: past the staging the escorts' own ears reach further than a ping does.
+      assert.equal(gained(unmoored, ...at), 0, `a ping from ${where}, with nothing moored`);
+    }
+  });
+
+  it('hears a watch at rest further off than a ping reaches, in clean trench (§6)', () => {
+    /** The model solved for distance: where a hull at rest in PF 1.6 is still held at Track. */
+    const trackTo = (listener: UnitKind): number =>
+      Math.round(
+        maxAudibleRangeM(
+          statsFor(UnitKind.AbyssalSubmersible).sigIdle,
+          PROPAGATION_FACTOR[Biome.AbyssalTrench],
+          statsFor(listener).hyd
+        ) *
+          TIER_THRESHOLD_MULTIPLIER.TRACK ** (-1 / PROPAGATION_MODEL.ATTENUATION_EXPONENT)
+      );
+    assert.equal(trackTo(UnitKind.Corvette), 1290);
+    assert.equal(trackTo(UnitKind.Cruiser), 1520);
+    assert.equal(ACTIVE_SONAR.REVEAL_RADIUS_M, 900);
+  });
+
+  it('is told so by the writ, which is §12’s text in both its readings', () => {
+    const doc = readFileSync(new URL('../../../docs/mission-baffle.md', import.meta.url), 'utf8');
+    const quote = doc.split('\n## 12. The Briefing\n')[1]?.split('\n### ')[0];
+    assert.ok(quote !== undefined, '§12 no longer opens with the writ');
+    const writ = quote
+      .split('\n')
+      .filter((line) => line.startsWith('>'))
+      .map((line) => line.slice(2))
+      .join('\n')
+      .split('\n\n')
+      .map((paragraph) => paragraph.replaceAll('\n', ' '));
+    const plain = (text: string) => text.replaceAll('’', "'");
+    assert.deepEqual(LEDGER_BAFFLE.briefing?.map(plain), writ, '§12 and the literal have drifted');
+    for (const briefing of [
+      LEDGER_BAFFLE.briefing!,
+      ...LEDGER_BAFFLE.briefingVariants!.map((variant) => variant.briefing),
+    ]) {
+      const stations = briefing[2]!;
+      assert.match(stations, /your chart names the picket because they have heard it/);
+      assert.match(stations, /Do not transmit for what the chart already names\./);
+      // The order it used to give, on a road where a ping returns nothing new.
+      assert.doesNotMatch(stations, /\. Transmit/);
+    }
   });
 });
 
