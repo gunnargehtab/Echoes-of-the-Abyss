@@ -462,6 +462,18 @@ describe('the match client: getting into a room', () => {
     const asked = net.calls.map(({ method, target }) => [method, target]);
     assert.deepEqual(asked, Array(2).fill(['reconnect', 'token-0']), 'the same seat, twice');
     assert.equal(log.statuses().at(-1), 'connected');
+    client.disconnect();
+    assert.equal(hasStoredSession(), false, 'and a seat left on purpose is still not offered');
+  });
+
+  it('leaves a seat nothing answered for to the title, if the player goes Back (#2538)', async () => {
+    await connected({});
+    const net = new StubClient();
+    net.fail('reconnect');
+    const client = clientOver(recordingHandlers().handlers, net);
+    await client.connect({});
+    client.disconnect();
+    assert.equal(hasStoredSession(), true, 'no match was left, so Resume is no stale offer');
   });
 
   it('redeems a held seat before creating, unless the caller abandons it first', async () => {

@@ -385,6 +385,8 @@ export class GameClient {
   private stalled = false;
   /** The join under way, if any (`connect`). */
   private joining: Promise<void> | null = null;
+  /** True once a held seat was asked for and nothing answered, until it is asked for again. */
+  private seatUnanswered = false;
   /**
    * The schema subscriptions the lobby view is built from, and the per-seat
    * ones under them.
@@ -440,6 +442,7 @@ export class GameClient {
   }
 
   private async join(options: ConnectOptions): Promise<void> {
+    this.seatUnanswered = false;
     this.handlers.onStatus('connecting');
     const mapId =
       options.mapId ??
@@ -477,7 +480,7 @@ export class GameClient {
     const wanted = options.missionId ?? '';
     this.missionId = wanted;
     // A reload is a disconnection like any other, and the server is still
-    // holding the seat. Resuming it is tried first, and failing costs one
+    // holding the seat. Resuming it is tried first, and a refusal costs one
     // round trip — the ordinary path is the joinOrCreate below. A deliberate
     // new match abandons the seat instead, so a held token cannot hijack it.
     if (options.resume === false) rememberToken(null);
@@ -495,10 +498,11 @@ export class GameClient {
         return;
       } catch (error) {
         // Only an answer says the seat is gone (#2538). Until one comes the room
-        // may still hold it, so the token stays for Retry to ask with again. A
-        // join made over it would take a seat in another match, and leave this
-        // one's fleet to run out its grace.
+        // may still hold it, so the token stays, for Retry to ask with or for the
+        // title after Back. A join made over it would take a seat in another
+        // match, and leave this one's fleet to run out its grace.
         if (joinFailure(error) === 'unanswered') {
+          this.seatUnanswered = true;
           this.handlers.onStatus('error', '', 'unanswered');
           return;
         }
@@ -1168,8 +1172,9 @@ export class GameClient {
     this.unwatchSignal();
     // Leaving on purpose is not something to resume from — and StrictMode's
     // double-mount in development would otherwise leave a stale token behind
-    // that the next mount tries, and fails, to redeem.
-    rememberToken(null);
+    // that the next mount tries, and fails, to redeem. Going back from a seat
+    // nothing answered for leaves no match, so the title still offers it.
+    if (!this.seatUnanswered) rememberToken(null);
     if (this.room === null) return;
     leaveReportRoom(this.room.roomId);
     this.giveBack(this.room);
