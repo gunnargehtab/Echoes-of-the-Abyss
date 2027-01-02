@@ -112,6 +112,25 @@ const labels = (rows: ContactLogEntry[]): string[] => rows.map((row) => row.labe
 /** How many Echo snapshots a tier must hold for before the log claims it. */
 const SETTLE_STEPS = PERSISTENCE.EXPOSURE_SETTLE_S * SIM.ECHO_HZ;
 
+describe('a hull in a line its own commander raised (#2657)', () => {
+  it('is said to be in it, and not under fire, and neither news swallows the other', async () => {
+    // docs/mission-standing-wave.md §4: two Corvettes died beside the Spires they had raised, and
+    // the log said they were under fire, with nobody in the water to shoot at them.
+    const world = await boot();
+    try {
+      world.rows.length = 0;
+      const line = { kind: SelfEventKind.Damaged, unitId: 11, ownLine: true } as const;
+      const gun = { kind: SelfEventKind.Damaged, unitId: 11 } as const;
+      world.send(1, { selfEvents: [line] });
+      world.send(2, { selfEvents: [gun] });
+      world.send(3, { selfEvents: [line] });
+      assert.deepEqual(labels(world.rows), ['Corvette in your own line', 'Corvette under fire']);
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
 describe('the red-band crossing row', () => {
   it('names the hull that crossed, and is focusable', async () => {
     const world = await boot();

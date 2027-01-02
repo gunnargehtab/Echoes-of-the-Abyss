@@ -35,6 +35,18 @@ export const toneRingAt = (
     .filter((mark) => apartM(click, mark) <= mark.radiusM)
     .sort((a, b) => apartM(click, a) - apartM(click, b))[0];
 
+/**
+ * Whether a click there is the order into a ring, whatever sounds beside it (§10.5): one that waits
+ * for a hull in hand (#2668), or one the mission asks a hull into under guns (`into`, #2674).
+ */
+export const ringTakes = (
+  crew: readonly OwnUnit[],
+  marks: readonly MissionMarker[],
+  click: { x: number; y: number }
+): boolean =>
+  crew.some((unit) => toneRingAt(unit, marks, click) !== undefined) ||
+  marks.some((mark) => mark.into === true && apartM(click, mark) <= mark.radiusM);
+
 /** How far over the place the hull is, less than nothing under it, where it has a depth of its own. */
 const overM = (unit: OwnUnit, { taker }: MissionMarker): number =>
   taker?.depthM === undefined ? 0 : taker.depthM - unit.depth;
@@ -55,7 +67,9 @@ function stoppedAt(
   }
   if (unit.silentRunning) return { place, stop: 'silent' };
   if (unit.engineOff) return { place, stop: 'drive' };
-  const aimed = directionalFactor(unit.heading, unit.x, unit.y, place.x, place.y);
+  // What the bow has to be on is the place itself, where the ring is only where to stand (#2668).
+  const { x, y } = place.taker?.faces ?? place;
+  const aimed = directionalFactor(unit.heading, unit.x, unit.y, x, y);
   return aimed === DIRECTIONAL_SIGNATURE.CONE ? null : { place, stop: 'bow' };
 }
 

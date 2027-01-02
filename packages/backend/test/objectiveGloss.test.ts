@@ -48,6 +48,7 @@ import { readFileSync } from 'node:fs';
 
 import { SIM, UnitKind, type EchoSnapshot, type MissionView } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
+import { OPEN_ROLL_ROW_ID, openRow } from '../src/sim/missions/view.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
 import { PROLOGUE_SORROWGATE, type MissionObjective } from '../src/sim/missions/index.ts';
 import { CHORD_NINETEEN } from '../src/sim/missions/nineteen.ts';
@@ -113,25 +114,37 @@ describe('the gloss beside a mission’s own reading', () => {
       assert.ok(view, 'the first Echo pass must carry the orders');
       const glossed = view.objectives.filter((row) => row.gloss !== undefined);
       assert.equal(glossed.length, view.objectives.length, 'every row is glossed (#1883)');
+      /** Every pair of lines a row may read: its own, its readings', or its roll's (#2668). */
+      const pairsOf = (id: string): { text: string; gloss?: string }[] => {
+        if (id === 'the-roll') return [mission.roll!.all, mission.roll!.some];
+        const objective =
+          id === OPEN_ROLL_ROW_ID
+            ? openRow(mission)!
+            : mission.objectives.find((candidate) => candidate.id === id)!;
+        return [objective, ...(objective.states ?? [])];
+      };
       for (const row of glossed) {
-        const authored = mission.objectives.find((objective) => objective.id === row.id)!;
-        assert.equal(row.text, authored.text, 'the reference never replaces the dramatic reading');
-        assert.equal(row.gloss, authored.gloss);
+        assert.ok(
+          pairsOf(row.id).some(({ text, gloss }) => row.text === text && row.gloss === gloss),
+          `${row.id}: the reference never replaces the dramatic reading, nor stands beside another's`
+        );
         assert.ok(doc.includes(row.gloss!), 'the reference is transcribed from the mission doc');
       }
       if (mission === CHORD_NINETEEN) {
-        const gloss = glossed[0].gloss!;
-        for (const term of [
-          '1,750 m',
-          'assigned hull',
-          '400 m horizontally',
-          'bow-on',
-          '20 s',
-          'SIG 80',
-          'restarts',
-        ]) {
-          assert.ok(gloss.includes(term), `the committal reference must answer: ${term}`);
+        // What a tone takes of the hull that plays it, its depth, its bow and its reach, is said at
+        // the ring, by the hint and the card, since each name has one (#2668). The panel answers
+        // what they cannot: where the party goes first, what strikes it, and whose ring is whose.
+        const [first, rings] = [glossed[0]!.gloss!, pairsOf('the-nineteen').map((p) => p.gloss!)];
+        for (const term of ['every hull', 'the ring in the middle of the trench', '500 m']) {
+          assert.ok(first.includes(term), `the first reference must answer: ${term}`);
         }
+        const second = rings.find((gloss) => gloss.startsWith('Each hull has its own rings'))!;
+        for (const gloss of [rings[0]!, second]) {
+          for (const term of ['20 s', 'out of Silent Running']) {
+            assert.ok(gloss.includes(term), `the committal reference must answer: ${term}`);
+          }
+        }
+        assert.match(second, /by itself into each/, 'five others shove it off its bow');
         assert.ok(
           mission.soundings?.every(
             (s) => s.radiusM === 400 && s.holdTicks === 20 * SIM.TICK_HZ && s.sig === 80

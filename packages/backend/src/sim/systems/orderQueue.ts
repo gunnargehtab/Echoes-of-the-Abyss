@@ -21,6 +21,7 @@ import { hasComponent } from 'bitecs';
 import { defineQuery } from '../query.ts';
 import {
   DepthOrder,
+  Flightdeck,
   Harvester,
   HarvestMode,
   Health,
@@ -33,7 +34,7 @@ import {
 } from '../components.ts';
 import type { SimWorld } from '../world.ts';
 import { fixedDepthFits, leaveFloor, orderDepthAt } from './depth.ts';
-import { orderTarget } from './chase.ts';
+import { OnNobody, orderTarget } from './chase.ts';
 
 // `Position`, so a hull in a hold (systems/carrying.ts) never pops a leg it
 // cannot walk; its queue is cleared when it boards, and this is the backstop.
@@ -42,7 +43,8 @@ const ordered = defineQuery([Unit, MoveOrder, Position]);
 /**
  * One pending order. `x`/`y` are where it pointed when it was issued, and a
  * move's `depth` the depth it was given (#1132) — absent for a place alone.
- * An attack's `target` is 0 for a phantom, which has no entity behind it.
+ * An attack's `target` is 0 for a phantom, which has no entity behind it, and
+ * for a sound its mission calls the player's own side's, which is `ownSide`.
  */
 export type QueuedOrder =
   /**
@@ -54,7 +56,7 @@ export type QueuedOrder =
   (
     | { kind: 'move'; x: number; y: number; depth?: number; pace?: number; fixedDepth?: boolean }
     | { kind: 'attackMove'; x: number; y: number; depth?: number }
-    | { kind: 'attack'; x: number; y: number; target: number }
+    | { kind: 'attack'; x: number; y: number; target: number; ownSide?: true }
     | { kind: 'harvest'; x: number; y: number; node: number }
   ) & {
     /** The hull was told to run silent after this leg was queued (`keepSilence`). */
@@ -76,6 +78,12 @@ function busy(world: SimWorld, eid: number): boolean {
   if (hasComponent(world, Posture, eid) && Posture.engage[eid] === 1) return true;
 
   if (hasComponent(world, Weapon, eid)) {
+    // On its post under an order on nobody, it waits as one under an order on a
+    // true return does. Read as idle, it let the plan run on behind a phantom
+    // alone, which sorted the ping's lies from the truth (#2666).
+    const held = hasComponent(world, Posture, eid) && Posture.hold[eid] === 1;
+    if (held && Weapon.onNobody[eid] !== OnNobody.No) return true;
+    if (waitsOnPhantom(world, eid)) return true;
     const target = Weapon.orderedTargetEid[eid]!;
     // A target aboard a transport is out of reach, so the plan moves on
     // (#1318). Combat lets a gun's order go and the deck a carrier's
@@ -96,6 +104,60 @@ function busy(world: SimWorld, eid: number): boolean {
   return false;
 }
 
+/**
+ * Under an order on a phantom that takes it nowhere. A carrier has no gun to bring to bear: its deck
+ * opens from where it lies (`flight.ts`), and ordered onto a hull in the water it stays, with its plan
+ * waiting behind the order. So it does on a lie, or the click sorts the two (#2666).
+ */
+export const waitsOnPhantom = (world: SimWorld, eid: number): boolean =>
+  hasComponent(world, Flightdeck, eid) && Weapon.onNobody[eid] === OnNobody.Phantom;
+
+/**
+ * An attack order with nobody to shoot behind it, as it begins: a phantom, or a
+ * sound its mission calls the player's own side's (docs/systems-combat.md §4).
+ * It becomes what it looks like from the outside, a move to where the contact
+ * was reported (#1264, #2641). A hull on hold stays on its post, and keeps the
+ * order, as it does under one on a real one (docs/ui-ux.md §7); `takeUpNobody`
+ * is how it goes once the hold is off. A carrier stays too (`waitsOnPhantom`).
+ *
+ * The player's own side is a place on the ground, with a voice. So the hull
+ * stays there: the course of an attack-move it was on is not taken up again
+ * from it. And from below that ground it climbs to it, as a click on the water
+ * there has it do; at its own depth it pressed on the terrace's face for good.
+ * The depth is the one it is bound for: one still diving to the trench read as
+ * above that ground, and dived on under it.
+ */
+export function goToNobody(
+  world: SimWorld,
+  eid: number,
+  { x, y }: { x: number; y: number },
+  ownSide: boolean
+): void {
+  orderTarget(eid, 0, x, y, false);
+  if (!hasComponent(world, MoveOrder, eid)) return;
+  Weapon.onNobody[eid] = ownSide ? OnNobody.OwnSide : OnNobody.Phantom;
+  if (waitsOnPhantom(world, eid)) return;
+  if (hasComponent(world, Posture, eid)) {
+    if (Posture.hold[eid] === 1) return;
+    if (ownSide) Posture.engage[eid] = 0;
+  }
+  MoveOrder.x[eid] = x;
+  MoveOrder.y[eid] = y;
+  MoveOrder.active[eid] = 1;
+  const floorM = world.terrain.floorAt(x, y);
+  const boundM = DepthOrder.active[eid] === 1 ? DepthOrder.targetM[eid]! : Position.depth[eid]!;
+  if (ownSide && boundM > floorM) orderDepthAt(world, eid, x, y, floorM);
+}
+
+/** Off its hold: a true return is gone after from this tick, and so the other is gone to. */
+export function takeUpNobody(world: SimWorld, eid: number): void {
+  if (!hasComponent(world, Weapon, eid)) return;
+  const nobody = Weapon.onNobody[eid]!;
+  if (nobody === OnNobody.No) return;
+  const at = { x: Weapon.chaseX[eid]!, y: Weapon.chaseY[eid]! };
+  goToNobody(world, eid, at, nobody === OnNobody.OwnSide);
+}
+
 /** Start an order that has reached the front of the queue. */
 function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
   // An order as an unqueued one is, and as old as its click. Said where a leg is taken up and not
@@ -104,6 +166,8 @@ function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
   const taken = (): void => {
     DepthOrder.breaksSilence[eid] = order.keepsSilence === true ? 0 : 1;
   };
+  // The leg before it is done, and an order on nobody with it.
+  if (hasComponent(world, Weapon, eid)) Weapon.onNobody[eid] = OnNobody.No;
   switch (order.kind) {
     case 'move':
       if (order.fixedDepth && !fixedDepthFits(world, order.x, order.y, order.depth)) return;
@@ -153,10 +217,7 @@ function begin(world: SimWorld, eid: number, order: QueuedOrder): void {
         // (#1264, docs/systems-echo.md §3). It begins as the unqueued order
         // does: a move to where the contact was reported, and it finds water.
         taken();
-        orderTarget(eid, 0, order.x, order.y, false);
-        MoveOrder.x[eid] = order.x;
-        MoveOrder.y[eid] = order.y;
-        MoveOrder.active[eid] = 1;
+        goToNobody(world, eid, order, order.ownSide === true);
         break;
       }
       // The target may have died, or boarded a transport, while the order

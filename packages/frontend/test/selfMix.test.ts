@@ -921,6 +921,17 @@ describe('under fire and the idle notice', () => {
     assert.equal(calls.filter((c) => c === 'underFire').length, 2);
   });
 
+  it('hears a gun through a line of the player’s own, as the log reads it (#2657)', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    const line = { ...event(SelfEventKind.Damaged, 7), ownLine: true as const };
+
+    mixer.update(frame({ tick: 60, events: [line] }), 0);
+    mixer.update(frame({ tick: 120, events: [event(SelfEventKind.Damaged, 7)] }), 1);
+    mixer.update(frame({ tick: 180, events: [line] }), 2);
+    assert.equal(calls.filter((c) => c === 'underFire').length, 2);
+  });
+
   it('counts only the blows that sounded', () => {
     // The harness reads firedCounts to ask "did it sound" — a Damaged event
     // folded into a running engagement was delivered, not played.

@@ -24,7 +24,7 @@ import { KELP_LABYRINTH, mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
-import { orderedTo } from '../src/sim/systems/separation.ts';
+import { orderedTo, roomToLie } from '../src/sim/systems/separation.ts';
 import {
   Acoustic,
   Health,
@@ -59,6 +59,52 @@ function spread(eids: number[]): number {
   }
   return worst;
 }
+
+describe('room to lie at a place (docs/ui-ux.md §10.5, #2622)', () => {
+  const at = { x: 3000, y: 3000, depthM: 1000 };
+  const ground = () => {
+    const terrain = new Terrain(8000, 8000, 250, { floorM: 2600 });
+    const match = new Match(undefined, { fauna: false, seed: 21, terrain });
+    const mover = spawnUnit(match.world, {
+      kind: UnitKind.Harvester,
+      slot: 0,
+      faction: Faction.Pelagia,
+      x: 1000,
+      y: 1000,
+    });
+    const room = () => roomToLie(match.world, mover, at.x, at.y, at.depthM);
+    assert.ok(room(), 'the premise: open water');
+    return { match, room };
+  };
+
+  it('has none where a hull of its own navy is parked, and some once that is under way', () => {
+    const { match, room } = ground();
+    const own = { kind: UnitKind.Cruiser, slot: 0, faction: Faction.Pelagia, x: 3060, y: 3000 };
+    const parked = spawnUnit(match.world, own);
+    assert.equal(room(), false);
+    match.orderMove(0, parked, 6000, 3000);
+    match.update(STEP_MS);
+    assert.ok(room());
+  });
+
+  it('says nothing of a hull or a building that is not its own', () => {
+    // Asked of those, where a click ends would say where they lie.
+    const { match, room } = ground();
+    const theirs = { slot: 1, faction: Faction.Bathyarch, x: 3000, y: 3000 };
+    spawnUnit(match.world, { ...theirs, kind: UnitKind.Cruiser });
+    spawnStructure(match.world, { ...theirs, kind: StructureKind.Refinery, prebuilt: true });
+    assert.ok(room());
+    spawnStructure(match.world, {
+      kind: StructureKind.Refinery,
+      slot: 0,
+      faction: Faction.Pelagia,
+      x: 3100,
+      y: 3000,
+      prebuilt: true,
+    });
+    assert.equal(room(), false, 'the control: its own');
+  });
+});
 
 describe('separation', () => {
   describe('a hull gives way instead of pushing another along its course', () => {

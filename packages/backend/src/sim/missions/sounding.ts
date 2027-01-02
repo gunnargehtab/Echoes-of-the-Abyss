@@ -56,6 +56,16 @@ export function soundingHolds(
   );
 }
 
+/** A place on the chart a hull is sent to or through. */
+interface ToneRest {
+  x: number;
+  y: number;
+}
+
+/** How finely the way in to a place is looked for: 10 m at a time, and a side every 15 degrees. */
+const TONE_STEP_M = 10;
+const TONE_SIDES = 24;
+
 /**
  * A leg of the way in to hold a tone. One that `dives` takes the hull down to the place, where
  * following the floor would stop at the hull's rating (docs/mission-deep-furrow.md §4, #2600).
@@ -79,17 +89,81 @@ export interface ToneLeg {
  *
  * A hull that already `holds` the tone stays where it is. The same click a second time used to
  * send it out and in again, and the twenty seconds began again with it.
+ *
+ * `clear` says whether the last leg can be run and lain at. Where it cannot, the hull goes to the
+ * nearest side that has room, and farther out only where no side has any: The Second Seeding has a bed
+ * in the middle of its ring and the rest of its column round it, and a Sower shoved off either lay
+ * with its bow turned and sowed nothing, in 25 plays of 60 (#2622).
  */
 export function toneApproach(
-  place: Pick<MissionSounding, 'x' | 'y'>,
-  hull: { x: number; y: number; holds: boolean }
-): { x: number; y: number }[] {
+  place: Pick<MissionSounding, 'x' | 'y' | 'radiusM'>,
+  hull: { x: number; y: number; holds: boolean },
+  clear: (out: ToneRest, rest: ToneRest) => boolean = () => true
+): ToneRest[] {
   if (hull.holds) return [{ x: hull.x, y: hull.y }];
-  const bearing = Math.atan2(hull.y - place.y, hull.x - place.x);
-  return [MISSION.TONE_OUT_M, MISSION.TONE_SHORT_M].map((m) => ({
-    x: place.x + Math.cos(bearing) * m,
-    y: place.y + Math.sin(bearing) * m,
-  }));
+  const own = Math.atan2(hull.y - place.y, hull.x - place.x);
+  const legs = (shortM: number, turnRad: number): [ToneRest, ToneRest] => {
+    const at = (m: number): ToneRest => ({
+      x: place.x + Math.cos(own + turnRad) * m,
+      y: place.y + Math.sin(own + turnRad) * m,
+    });
+    return [at(Math.max(MISSION.TONE_OUT_M, shortM + MISSION.TONE_SHORT_M)), at(shortM)];
+  };
+  for (let m: number = MISSION.TONE_SHORT_M; m < place.radiusM; m += TONE_STEP_M) {
+    for (let side = 0; side <= TONE_SIDES; side++) {
+      // The hull's own side first, then one step either way of it, then two.
+      const steps = Math.ceil(side / 2) * (side % 2 === 0 ? 1 : -1);
+      const [out, rest] = legs(m, (steps * 2 * Math.PI) / TONE_SIDES);
+      if (clear(out, rest)) return [out, rest];
+    }
+  }
+  return legs(MISSION.TONE_SHORT_M, 0);
+}
+
+/** Whether a sounding's ring is where its hull is to lie, and not the place itself. */
+export const isStand = (ring: { x: number; y: number }, place: { x: number; y: number }): boolean =>
+  ring.x !== place.x || ring.y !== place.y;
+
+/** How finely room is looked for to either side of a stand. */
+const STAND_STEP_M = 30;
+
+/**
+ * The legs that bring a hull to rest in a ring that is a stand, with its bow on the place it is for —
+ * docs/mission-nineteen.md §6, docs/ui-ux.md §10.5 (#2668): back from the place by `STAND_BACK_M`, and
+ * in again to `STAND_IN_M` nearer than the middle of the ring.
+ *
+ * Short legs, and always from the stand's own side of the place, whatever side the hull came from:
+ * `toneApproach` would take it through the middle of what the stand is there to keep it off.
+ *
+ * Where its own navy lies there, beside it, as near as there is room: the bow is laid the same way, and
+ * the place is still in the cone over it.
+ */
+export function standApproach(
+  place: Pick<MissionSounding, 'x' | 'y' | 'radiusM'>,
+  ring: { x: number; y: number },
+  hull: { x: number; y: number; holds: boolean },
+  clear: (out: ToneRest, rest: ToneRest) => boolean = () => true
+): ToneRest[] {
+  if (hull.holds) return [{ x: hull.x, y: hull.y }];
+  const away = Math.atan2(ring.y - place.y, ring.x - place.x);
+  const at = (offM: number, asideM: number): ToneRest => ({
+    x: ring.x + Math.cos(away) * offM - Math.sin(away) * asideM,
+    y: ring.y + Math.sin(away) * offM + Math.cos(away) * asideM,
+  });
+  const legs = (asideM: number): [ToneRest, ToneRest] => [
+    at(MISSION.STAND_BACK_M, asideM),
+    at(-MISSION.STAND_IN_M, asideM),
+  ];
+  const offM = Math.hypot(ring.x - place.x, ring.y - place.y) - MISSION.STAND_IN_M;
+  // Three quarters of the way to the edge of the cone, and never out of reach.
+  const widest = Math.min(offM * 0.75, Math.sqrt(Math.max(0, place.radiusM ** 2 - offM ** 2)));
+  for (let m = 0; m <= widest; m += STAND_STEP_M) {
+    for (const asideM of m === 0 ? [0] : [m, -m]) {
+      const [out, rest] = legs(asideM);
+      if (clear(out, rest)) return [out, rest];
+    }
+  }
+  return legs(0);
 }
 
 /**

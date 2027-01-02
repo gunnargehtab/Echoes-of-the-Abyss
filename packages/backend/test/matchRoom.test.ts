@@ -24,10 +24,14 @@ import assert from 'node:assert/strict';
 import { ClientState, CloseCode, type Client } from '@colyseus/core';
 import {
   CLIENT_MSG,
+  DRIFT,
+  DRIFT_REGION_COUNT,
   MatchPhase,
+  MissionOutcome,
   PROLOGUE_SORROWGATE_HEADER,
   SERVER_MSG,
   SIM,
+  type MissionResultPayload,
 } from '@echoes/shared';
 
 // The boot and delivery harness, shared with `wireValidation.test.ts` since
@@ -45,6 +49,7 @@ import {
 } from './support/room.ts';
 import type { MatchRoom } from '../src/rooms/MatchRoom.ts';
 import { handleKeyForSeed } from '../src/sim/handleKey.ts';
+import type { Match } from '../src/sim/match.ts';
 
 /**
  * Run `body` and return what the hook logged.
@@ -448,6 +453,51 @@ describe('a room giving its world back', () => {
       assert.equal(steps(second), false, 'the ended room left its world standing');
     } finally {
       if (!ended) await shutdown(room);
+    }
+  });
+});
+
+describe('a second attempt at a mission (#2637)', () => {
+  /**
+   * docs/bestiary.md §6: every attempt opens on the ground the first one did. The room took the
+   * ground the last attempt had left for its own, and from the third or fourth *Again* on Intake's
+   * band could not be met by a player who hunted every animal there.
+   */
+  it('opens on the ground the first one did, and sends the record what it left', async () => {
+    const presented = new Array<number>(DRIFT_REGION_COUNT).fill(DRIFT.HEALTH_START);
+    presented[5] = 40;
+    const room = await bootRoom({ missionId: 'attending-intake', driftCarry: presented });
+    try {
+      const pilot = fakeClient('pilot');
+      room.onJoin(pilot as unknown as Client);
+      // No socket, so nothing else puts it among those a result is sent to.
+      room.clients.push(pilot as unknown as Client);
+      deliver(room, CLIENT_MSG.ready, pilot, { ready: true });
+      const drift = () => (internals(room).match as unknown as Match).world.drift;
+      const ground = () => drift().snapshot();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        assert.deepEqual(ground(), presented);
+        for (let kill = 0; kill < 9; kill++) drift().recordKill(1, 1);
+        const worn = ground();
+        assert.ok(worn[0]! < DRIFT.HEALTH_STRAINED, 'the premise: this attempt wore it');
+        (room as unknown as { endMission(resolution: unknown): void }).endMission({
+          outcome: MissionOutcome.Lost,
+          epilogue: '',
+          objectives: [],
+          scenes: [],
+          spent: [],
+        });
+        const over = pilot.sent.filter(({ type }) => type === SERVER_MSG.missionOver).at(-1)!;
+        const { driftCarry } = over.payload as MissionResultPayload;
+        assert.deepEqual(driftCarry, { mapId: 'banding-ground', health: worn });
+        deliver(room, CLIENT_MSG.ready, pilot, { ready: true });
+        assert.equal(room.state.phase, MatchPhase.Playing, 'the premise: tried again');
+      }
+      assert.deepEqual(ground(), presented);
+    } finally {
+      // A room waits for the clients on its list to leave, and this one has no socket to close.
+      room.clients.length = 0;
+      await shutdown(room);
     }
   });
 });

@@ -111,7 +111,7 @@ survey, no column. The mission seats the player and the Drift is not populated.
 | Hull | Count | Stats | Why |
 | --- | --- | --- | --- |
 | Abyssal Submersible — the watch | 4 | **SIG 22 idle / 28 cruise · HYD 85 · PR-3** ([units.md](units.md)) | The best armed ears in the game, on the faction whose doctrine is carried by that number and not by a special case. Born to depth: no refit, and PR-3 covers the whole Abyssal band, so nothing on this map crushes them |
-| Cantor — the dome | 1 | SIG 35 idle · HYD 80 · **+25 HYD within 1,200 m, capped at 95** ([units.md](units.md)) | The Cantorate's instrument, standing at the gallery face. Structure, not hull; placed, never moved |
+| Cantor — the dome | 1 | SIG 35 idle · **+25 HYD within 1,200 m, capped at 95** ([units.md](units.md)) · hears nothing itself (§5) | The Cantorate's instrument, standing at the gallery face. Structure, not hull; placed, never moved |
 
 ### What the watch does not carry
 
@@ -235,7 +235,9 @@ The clauses are Sorrowgate's, restated in the register that invented them
    third mission to use the instrument and **the first in which it is called by its own name.**
    The prologue's civic array was a Cantor borrowed from this faction's technology
    ([mission-sorrowgate.md](mission-sorrowgate.md) §4); here it belongs to the people who built
-   it.
+   it. **It lends its ears and has none of its own.** What is filed is what a hull of the watch
+   heard (§6), and a Cantor's own HYD 80 is enough to file five of the nine: with every hull at
+   the map's edge the shift read *sufficient*, and the page could not be lost (#2612).
 3. **Silence-debt.** Every second any watch hull spends over the ceiling adds a second of debt to
    the shift. While the shift is in debt the dome is withdrawn from all four hulls. Debt repays a
    second for a second and caps at **45 seconds**, so one trip down the channel cannot black out the
@@ -254,6 +256,13 @@ factions and a written ledger in the fourth ([culture.md](culture.md) §5), and 
 read aloud at the close with everything else. The sanction is the record. That is the Directorate
 in one mechanism, and it is the same reason the campaign's second mission can be about
 reassignment without anybody raising their voice.
+
+So the transcript's first line is the debt's, ahead of the nine, in one of two authored readings
+(#2612). Neither says how long: a shift that owed one second and a shift that owed forty-five
+were both heard.
+
+- *Read first: a silence was owed to the stalls. A hull of the watch was under way.*
+- *Read first: no silence was owed to the stalls.*
 
 **The order does not bind the dome.** The Cantor idles at 35, which is ten over the ceiling the
 watch is held to and fifty per cent louder than a hull the rite calls a shove. It is the loudest
@@ -304,8 +313,7 @@ the channel's, comes back to none, and has attended no more than the seated watc
 ledger to show for it.
 
 That is the decision the mission is made of, and it is made once, at about eight minutes, in the
-quiet before arrival 6 is called. `missionAttendance.test.ts` plays the first two of those three
-watches.
+quiet before arrival 6 is called. `missionAttendance.test.ts` plays all three of those watches.
 
 ---
 
@@ -354,7 +362,7 @@ Three readings of one shift, and the count is the only number that decides which
 | --- | --- | --- |
 | **The cycle is entered whole** | All nine attended | Korrin: "Nine of nine. The watch went to it. That is recorded, and so is what it cost, and the First Cantor will have the second of those read first." |
 | **Sufficient** | Five to eight attended | Ossary: "**You were sufficient.** The gaps are entered as gaps. Nobody has ever attended a whole cycle and the record does not ask anyone to." |
-| **Not in the record** | Fewer than five attended | Korrin: "Four lines and a watch's worth of travelling. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC." |
+| **Not in the record** | Fewer than five attended | Korrin: "Fewer than five lines. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC." |
 
 **"You were sufficient" is the middle reading and it is the highest praise the register has**
 ([culture.md](culture.md) §3). It is not sarcastic, it is not a consolation, and a partial outcome
@@ -370,7 +378,8 @@ The voices rank the manner, and they disagree: Ossary reads the debt, Korrin rea
 the mission does not say which of them is right. That is [campaign.md](campaign.md) §2 rule 1
 holding inside a single faction, one mission before the campaign starts spending it.
 
-**The watch ends at 18:00 and the shift is read as it stands.** A conclusion, not a timer failure
+**The watch ends at 18:00 and the shift is read as it stands**, whatever it has attended by then:
+nine of nine at 15:40 still has the stalls waking at 17:00 to hear. A conclusion, not a timer failure
 — the same argument Tend makes ([mission-tend.md](mission-tend.md) §8) and the same one
 [glossary.md](glossary.md) makes about outcomes. The cycle does not end; the watch does, and the
 next trench takes it.
@@ -380,7 +389,9 @@ next trench takes it.
 be something a player can hear coming for sixty seconds. Both hold, and not by exemption:
 
 - The count is the failure and the count is on the instrument from the first arrival. A player at
-  one attended after five arrivals is hearing the shift fail from the middle of it.
+  one attended after five arrivals is hearing the shift fail from the middle of it. A row whose
+  count can no longer be made says so when the gap that settled it is entered (§12): the whole
+  cycle at the first gap, sufficiency at the fifth.
 - Every single arrival is announced sixty seconds before it is heard — the mission's telegraph is
   not a rule bolted to the close, it is the rite's own structure, fired nine times.
 - The last arrival is at 15:40, two minutes and twenty seconds before the watch ends, and it is
@@ -408,10 +419,10 @@ crushes at any depth the map holds, and there is no party to fight. The stake is
 | 06:20 | **Arrival 4**, 3,550 m. The last one the stalls' band reaches comfortably |
 | **07:00** | **Adze, on the floor.** The 9th Trench Cohort passes below, southbound, and says one thing to the watch (§12). Not an offer of help. There is no help to offer |
 | 08:00 | **Arrival 5**, 3,850 m — marginal. The band's edge, felt rather than read |
-| **08:40** | **The axis tightens for the approach.** Sixty seconds, and the call from the stalls names a bearing further down the channel than anything the watch can hear from where it is. **This is the mission's decision**, and it is made in silence, with nothing chasing the player, in the last quiet stretch before the deep half |
+| **08:40** | **The axis tightens for the approach.** Sixty seconds, and the call from the stalls names a bearing further down the channel than anything the watch can hear from where it is, and says that it is (§12). The chart rings the approach until the arrival is over (§11). **This is the mission's decision**, and it is made in silence, with nothing chasing the player, in the last quiet stretch before the deep half |
 | **09:40** | **Arrival 6**, the approach, 2,400 m down the axis. Attended only by a hull that went for it — a kilometre and a half of channel under way at 28 against a ceiling of 25, which is a shove the ledger caps on |
 | 11:20 | **Arrival 7**, 3,150 m, back at the head. The return comes back up. A hull that went for the approach is a kilometre and a half down the channel from this, and the three at the face have it |
-| 13:00 | **Arrival 8**, the sill, 4,100 m and 2,875 down the axis. The deepest and the furthest. A hull that takes it is at the map's edge with two minutes and forty seconds left |
+| 13:00 | **Arrival 8**, the sill, 4,100 m and 2,875 down the axis. The deepest and the furthest, and the chart rings the approach again from its call at 12:00, where a hull that stayed hears it. A hull that takes it is at the map's edge with two minutes and forty seconds left |
 | 15:40 | **Arrival 9**, the head, 2,850 m, nearest the stalls. **2,200 m of channel from the sill against sixty seconds of warning**, so the hull that went south cannot have it and the three that stayed can. The mission's last five minutes, load-bearing exactly as §10 asks |
 | 17:00 | The stalls wake. The dreams are read into the record, without interpretation, in the order they were dreamt (§12) |
 | **18:00** | **The watch ends.** Korrin reads the count. Ossary is present and, after her last sentence, says nothing, and the record notes that he was there |
@@ -499,7 +510,7 @@ m of depth from the surface to 3,000 m, the deepest a depth order reaches, every
 hull as it did in rectangles; to 4,075 m, only those 22 cells admit differently, and only
 between 3,200 and 3,400 m. No hull reaches that band: a depth order stops at 3,000 m, and so
 does a hull following the floor (#1179), so the 22 cells cost nothing a hull can feel. The
-seats, the dome, the spawn, all nine arrivals and the `axis` marker stand on the ground they
+seats, the dome, the spawn, all nine arrivals and the `axis` region stand on the ground they
 stood on, and so does every cell centre of both mission regions. No line from a seat or the dome
 to an arrival crosses a changed cell. The mission authors no move. Played with no input, every
 hull, the dome and every arrival keeps the position it kept in rectangles, sampled every five
@@ -518,8 +529,12 @@ walls do, and the floor under them is a number the return comes up out of
 **The Attending Galleries is a mission map and is not in the public catalogue.** One seat, no
 resources, not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
-**Named on the chart** (#1617). *The axis* is printed with its marker's ring while a row that names
-it is open ([ui-ux.md](ui-ux.md) §10.5).
+**Named on the chart** (#1617). *The approach*, a ring of 300 m at 2500, 3300, is printed from the
+call for the sixth arrival until it is over, and again for the eighth (#2612,
+[ui-ux.md](ui-ux.md) §10.5). One hull anywhere in it hears both. No ring stands before the call,
+because where an arrival will be is not known before it (§6). Until #2612 a ring named *The axis*
+stood at 2500, 2600 for the whole watch, out of reach of the eighth and beside a row that is met
+by nobody moving.
 
 ---
 
@@ -559,17 +574,40 @@ structurally humble, and it does not shorten its sentences.
 The Directorate states conditions rather than issuing tasks, and every reading is in the passive
 or the impersonal:
 
-- *The watch is seated. The stalls are attended.*
+- *Five of nine is sufficiency. The Undermarshalcy does not round up.*
+- *The watch is seated. The stalls are attended.* In its place while one of the four is in the
+  galleries. Until #2622 it stood over empty stalls as well.
 - *The axis is tightening. Sixty seconds. Bearing south, and going down.*
 - *Entered: arrival four, bearing and depth.*
 - *Not entered: arrival six. The gap is recorded.*
 - *Attended: five of nine. Sufficiency is met.*
+- *The sixth is called past what the seats can hear.* From 08:40 until it is over.
+- *The eighth is called at the sill, furthest of all.* From 12:00 until it is over. Both are the
+  cycle's row's, and sufficiency's too while it is open. After three gaps the four arrivals the
+  seats can still hear do not make five, and that row alone is left to say where the rest are
+  (#2622).
+- *A gap is entered. The record does not ask for a whole cycle.* The cycle's row, from the first gap.
+- *The shift will not be in the record.* Sufficiency's row, from the fifth gap.
 
 ### The voices in the water
 
 **The stalls, calling an approach — sixty seconds before each arrival**
 
-> Nine-four calls it. South, and deeper than the last. The watch is not asked to move.
+| Called at | For | The call |
+| --- | --- | --- |
+| 00:20 | The first | Nine-four calls it. The head, and shallow. The watch is not asked to move. |
+| 02:00 | The second | Nine-four calls it. The head again, and a little deeper. The watch is not asked to move. |
+| 03:40 | The third | Nine-four calls it. Upper channel, and going down. The watch is not asked to move. |
+| 05:20 | The fourth | Nine-four calls it. Mid channel. The watch is not asked to move. |
+| 07:00 | The fifth | Nine-four calls it. Lower channel, and deeper than the last. The watch is not asked to move. |
+| **08:40** | **The sixth** | Nine-four calls it. South, deeper than the last, and past what the watch hears from its seats. The watch is not asked to move. |
+| 10:20 | The seventh | Nine-four calls it. Mid channel. It is coming back up. |
+| 12:00 | The eighth | Nine-four calls it. The sill. Furthest yet, and past what the watch hears from its seats. The watch is not asked to move. |
+| 14:40 | The ninth | Nine-four calls it. The head, nearest us. The last of the watch. |
+
+The sixth is the one that has to say it. *South, and deeper than the last* was true of a sound the
+seats could hear and of one they could not, and a first player kept the seats and never learnt that
+there had been anything to decide (#2612).
 
 **Cohort-Prime Adze, passing below southbound — 07:00**
 
@@ -621,8 +659,14 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `sufficiency` | Hear at least 5 of the 9 arrivals: each sounds for 20 s along the axis and counts once your contact log shows it with a bearing. |
-| `cycle` | Hear all 9 for a complete result; the log calls each arrival about 60 s before it sounds. |
+| `sufficiency` | Hear at least 5 of the 9 arrivals from where your Submersibles began: each sounds for 20 s and counts once the contact log shows it with a bearing. |
+| `sufficiency`, 08:40–10:00 and 12:00–13:20 while it is open | The two lines of `cycle`'s for those minutes, and its ring |
+| `sufficiency`, once five are missed | Too few arrivals are left to hear 5 of the 9, so this watch is lost; it is read at T+18:00. |
+| `cycle` | Hear all 9 for a complete result: a voice in the water calls each arrival 60 s before it sounds, and says when the seats cannot hear it. |
+| `cycle`, 08:40–10:00 | The sixth arrival sounds at T+09:40, too far from the seats: send 1 Submersible to the approach to hear it, and leave 3 seated. |
+| `cycle`, 12:00–13:20 | The eighth arrival sounds at T+13:00, farther still: have 1 Submersible at the approach to hear it, and leave 3 seated for the ninth. |
+| `silence owed`, under the rows | A Submersible went over SIG 25: the dome lends no hearing until all 4 have kept under it for as long, 45 s at most. |
+| `cycle`, once one is missed | An arrival went by unheard, so all 9 can no longer be heard and this watch cannot be complete. |
 
 ---
 
@@ -643,6 +687,11 @@ what it was missing.
 | The map, its eight regions, the benches that lift | **Built** — `attending-galleries`, one row of the literal per row of §11's table and drawn in shapes in #1149, with one change recorded in that section: the channel is cut north to the galleries' own edge, because §6 row 1 has the first arrival reach the stalls' own water and a channel head a kilometre south of the stalls could not deliver that. The mission definition is `attending-attendance` |
 | **The arrivals — an emitter that starts and stops at authored ticks** | **Built**, as the smaller of the two shapes this row offered: a `fromTick`/`untilTick` pair on the emitter. The window and the pattern compose — the pattern says what the sound does while it is sounding, the window says when that is — and an arrival is the case where they are the same length, so it is simply on for its twenty seconds |
 | **The attended count — a tally over the player's own resolution of an authored emitter** | **Built**, and exactly as this row scoped it: an `attend` predicate over a per-arrival tally at Tier 2, monotone, counted only while the arrival is sounding. The tier comes from the Echo Layer's own answer for the player's own slot, pre-bound so the runtime has no way to ask what anybody else resolved — the wall holds because there is no argument with which to breach it |
+| **The dome's own ears** — §5's *lends its ears and has none* | **Built** (#2612): `deaf` on a structure a mission places. `attend` asks what the player's slot resolved, and the dome is on that slot. Seated under it with no hull in earshot it filed five of the nine, and §8's last reading could not be reached by any play. Counting hulls alone would have kept the page honest and made the contact log lie: an arrival with a bearing in it, and no line. So the dome hears nothing, and what is in the log is what counts |
+| **The debt, read at the close** — §5 | **Built** (#2612): `debtReading`, two authored lines, one of them ahead of the nine. *So is what it cost* stood over nine arrivals and no cost |
+| **The watch runs its length** — §8, §9 | **Built** (#2612): `runsItsLength`. Nine of nine closed at 15:40, so the best watch there is was the one that never heard the stalls wake or Korrin's last sentence |
+| **A row that cannot be made** — §8 | **Built** (#2612): `gapped` on an `attend` row, which fails under its own words once the sounds left cannot make its count. Opt-in, so no other mission's row changed |
+| **The watch begins under Silent Running, and is never handed the toggle** — §3, §4's budget, §9 at 00:00 | **Not built, and waiting on the owner** (#2613). It begins awake at SIG 22 with `SILENT` on the panel. The two halves of §3 do not hold together in this engine: a silent hull stays silent when it is sent, so it reaches the approach inside a call's sixty seconds and owes nothing, and §8's *the whole cycle costs a breach* is true of a hull sent awake |
 | **A listening role** | **Built**, and the roles are authored per mission as this row asks: `MissionRole` is a mission's own word rather than a union in shared, and `silenceRole` names the set the ceiling measures — the watch here, the flight at Sorrowgate. What the union used to buy is bought instead by a test that holds every role a mission *names* to being one it *assigns*, which the union never checked |
 | **The transcript as a variable close** | **Built** — the epilogue assembles: each arrival authors both of its readings (`Entered:` / `Not entered:`), and the close prints the nine the run earned under whichever of §8's three readings the count chose. Nothing is templated, which is why the lines are authored in pairs rather than built from a number and a noun |
 | The sixty-second telegraph as the rite's own structure | Ambient authoring and `say` beats; no new mechanism. The existing telegraph test measures the gap between the last loud beat and the resolve, and this mission satisfies it nine times over |

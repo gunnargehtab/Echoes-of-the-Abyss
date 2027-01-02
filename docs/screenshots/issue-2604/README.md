@@ -36,9 +36,9 @@ document gives the reasons.
 - **The Orders go by the hour**: wait in the last bed's ring, [the doorway is coming down](twelve.jpg),
   it is empty and go by [the way up](way-up.jpg), it is held again.
 - **It says when it is [too late to set out](too-late.jpg)**, and at 15:00 it [calls back](come-back.jpg)
-  whoever went. It had sent them on, into the guns.
-- **Two places are ringed**, where a silent hull is heard by nobody and no gun reaches, in a crowd of three
-  or of all eight.
+  whoever went. It had sent them on, into the guns. It called back some that were nearly home as well, and
+  since [its review](../issue-2615/README.md) it lets those go on.
+- **Two places are ringed**, where a silent hull is heard by nobody and no gun reaches, in a crowd of three.
 - **The two Light Scouts live.** No row speaks of them, and they lay under the bed that dies at 12:00.
 - **The watch speaks at 12:00**, twenty seconds before the first shot and not ten after it.
 - **The budget counts hulls.** It counted the three beds, which the dome holds all day.

@@ -402,6 +402,11 @@ export const Structure = defineComponent({
    * write either.
    */
   grantSlot: Types.ui8,
+  /**
+   * It hears nothing itself, and lends its aura all the same. A mission's dome alone: what the
+   * stalls file is what a hull of the watch heard (docs/mission-attendance.md §5, #2612).
+   */
+  deaf: Types.ui8,
 });
 
 /** A structure still being commissioned. Removed when construction completes. */
@@ -477,6 +482,13 @@ export const Weapon = defineComponent({
    * a point at 0 ends on arrival, as a phantom's leg does (#1381).
    */
   chaseHeard: Types.ui8,
+  /**
+   * Who is not there, of an order with nobody to shoot behind it (`OnNobody`,
+   * chase.ts), whose point is the chase point above. Read on hold alone: the
+   * hull keeps its post and its order, as under one on a true return, and
+   * takes it up once the hold is off (#2666).
+   */
+  onNobody: Types.ui8,
 });
 
 /**

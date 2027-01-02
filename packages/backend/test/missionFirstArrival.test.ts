@@ -64,6 +64,7 @@ import {
   type MissionDefinition,
 } from '../src/sim/missions/index.ts';
 import { ATTENDING_FIRST_ARRIVAL } from '../src/sim/missions/firstArrival.ts';
+import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { createSimWorld } from '../src/sim/world.ts';
 
@@ -166,8 +167,12 @@ describe('the Rim, reused unchanged — docs/mission-first-arrival.md §11', () 
     assert.deepEqual(MOUTH_RIM.resources, [], '§11: no resources, for the Order either');
     assert.deepEqual(MOUTH_RIM.hazards, [], '§11: no hazard sites');
 
-    assert.equal(M.regions.length, 1, '§11: the literal adds no region');
-    const terraces = M.regions[0]!;
+    // One is counted into, and the other two are only read by (#2647).
+    const counted = M.objectives.flatMap(({ predicate }) =>
+      predicate.kind === 'extract' ? [predicate.region] : []
+    );
+    assert.deepEqual(counted, ['the-terraces'], '§11: the literal adds no ground');
+    const terraces = M.regions.find(({ id }) => id === 'the-terraces')!;
     // Asked of the painted cells rather than of the region's corners (#1146):
     // the map is drawn in shapes, and the hold is the Terraces when every cell
     // centre it covers is crystal and every crystal cell on the chart is in it.
@@ -749,26 +754,32 @@ describe('the objective — §8’s four rows', () => {
     assert.equal(objectiveBy('the-rim').debtText, undefined, '§8: no second reading is authored');
   });
 
-  it('reads the hold at the tide’s turn, and reveals it at the count', () => {
+  it('asks for the hold from the first tick, and reads it at the tide’s turn (#2647)', () => {
     // §8, §13: `extract` latches Met the first pass it is satisfied unless it
     // is authored `standing`, so a hold read "at the tide's turn" is standing
-    // and read at 21:00 (#1886). The stalls' line and the reveal share 19:00
-    // because a reveal needs a beat under it.
+    // and read at 21:00 (#1886). It was hidden until 19:00 against that latch,
+    // and a column that read it then could not be there.
     const rim = objectiveBy('the-rim');
     assert.equal(rim.standing, true, '§8: read at the close, not latched');
-    assert.equal(rim.revealAtTick, T(19), '§9: the reveal tick');
+    assert.ok(
+      M.objectives.every(({ revealAtTick }) => revealAtTick === undefined),
+      '§9'
+    );
     assert.equal(rim.markerId, 'terraces');
     assert.ok(
       says.some((beat) => beat.atTick === T(19)),
-      '§9: the stalls, at the count, on the same tick'
+      '§9: the stalls, at the count'
     );
     assert.equal(M.markers.length, 1, 'nothing points at a return, a bed or the riser');
-    assert.deepEqual(
-      [M.markers[0]!.id, M.markers[0]!.x, M.markers[0]!.y, M.markers[0]!.radiusM],
-      ['terraces', 3000, 2500, 500],
-      '§8: on Prospect’s point, and inside the terraces the row counts on'
-    );
+    const ring = M.markers[0]!;
+    assert.deepEqual([ring.id, ring.x, ring.y, ring.radiusM], ['terraces', 4000, 2500, 500]);
     const terraces = M.regions.find((region) => region.id === 'the-terraces')!;
+    assert.ok(ring.y - ring.radiusM >= terraces.y);
+    assert.ok(ring.y + ring.radiusM <= terraces.y + terraces.heightM, '§8: all of it counts');
+    // Off the riser's line, which a ring on Prospect's own point lay across.
+    const riser = creaturesOf(M)[0]!.spawnAt!;
+    assert.equal(riser.x, 3000);
+    assert.ok(ring.x - ring.radiusM - riser.x >= 500, '§8: half a kilometre clear of it');
     // Until #1971 this was Prospect's r2500 over all six faces, and it said
     // every face is the rim; 75% of that ring was water no Chorister counts
     // in (docs/ui-ux.md §10.5). The six faces stand inside the rectangle.
@@ -803,6 +814,7 @@ describe('the objective — §8’s four rows', () => {
       kind: 'tolerance',
       ticks: 3600,
       tier: ResolutionTier.Classification,
+      hulls: true,
     });
     assert.equal(3600 / SIM.TICK_HZ, 60, '§8: sixty seconds, cumulative');
     assert.match(record.reading!.met, /three navies/);
@@ -1059,11 +1071,7 @@ describe('the beats — §9’s table', () => {
     const conditionals = M.conditionalBeats ?? [];
     assert.equal(conditionals.length, 2, '§9: two, printed rather than clocked');
     assert.deepEqual(conditionals[0]!.when, { kind: 'attend', count: 2 });
-    assert.deepEqual(conditionals[1]!.when, {
-      kind: 'tolerance',
-      ticks: 3600,
-      tier: ResolutionTier.Classification,
-    });
+    assert.deepEqual(conditionals[1]!.when, objectiveBy('the-record').predicate);
     for (const beat of conditionals) {
       assert.equal(beat.kind, 'say');
       assert.equal(beat.choiceGroup, undefined, 'neither retires the other; both are entries');
@@ -1148,19 +1156,22 @@ describe('the tide has to run its length — §9, §13', () => {
     terminal: true as const,
     predicate: { kind: 'endure' as const, ticks: 0 },
   };
-  /** `the-rim`'s shape: a terminal row nobody is shown until the count. */
-  const late = { ...met, id: 'the-rim', revealAtTick: ECHO_TICK_INTERVAL * 4 };
+  /** `the-rim`'s shape: a terminal row that is met once the walk is over. */
+  const late = {
+    ...met,
+    id: 'the-rim',
+    predicate: { kind: 'endure' as const, ticks: ECHO_TICK_INTERVAL * 3 },
+  };
 
-  it('would close on the reveal without the flag, and does not with it', () => {
+  it('would close on the end of the walk without the flag, and does not with it', () => {
     // §9, §13, with the arithmetic: `the-watch` is met at tick zero and
-    // `the-rim` is revealed at 19:00, so both terminal rows land on one pass
-    // and the court's default rule resolves there — costing the withdrawal at
-    // 19:30, Korrin's count at 20:30 and the silence the whole campaign has
-    // been walking toward.
+    // `the-rim` by the eighth Chorister on the terraces, and the court's default
+    // rule resolves there — costing the Order's sounding at 18:00, Korrin's
+    // count at 20:30 and the silence the whole campaign has been walking toward.
     assert.equal(
       closesOn(fixture({ objectives: [met, late] }), 8),
       4,
-      'the court stops sitting on the pass that reveals the second row'
+      'the court stops sitting on the pass that meets the second row'
     );
     assert.equal(
       closesOn(fixture({ objectives: [met, late], runsItsLength: true }), 8),
@@ -1173,19 +1184,234 @@ describe('the tide has to run its length — §9, §13', () => {
   it('states the same thing about the literal’s own rows, by reading them', () => {
     // The fixture proves the runtime rule; this proves the rule bites here.
     // `the-watch` counts four of six placed, so it is Met from tick zero;
-    // `the-rim` is the other terminal row and is revealed at 19:00; and there
-    // are six beats after that reveal which the close would otherwise eat.
+    // `the-rim` is the other terminal row, and a cohort that leaves at 00:30 is
+    // on the terraces in the third minute; and nearly the whole table is after it.
     const watchRow = objectiveBy('the-watch').predicate;
     assert.equal(watchRow.kind, 'survive');
     assert.ok(
       watchRow.kind === 'survive' && watchRow.count < watch.length,
       `${watch.length} placed against a count the mission opens above`
     );
-    assert.equal(objectiveBy('the-rim').revealAtTick, T(19));
-    assert.equal(
-      M.beats.filter((beat) => beat.atTick > T(19)).length,
-      6,
-      '§9: the withdrawal, the count, Ossary and the turn all sit after the reveal'
+    for (const speaker of [/ADZE, ON THE ORDER/i, /^Undermarshal Setha Korrin$/, /OSSARY/i]) {
+      const last = says.filter((beat) => speaker.test(beat.speaker)).at(-1)!;
+      assert.ok(last.atTick > T(3), `${speaker}: §9, after the walk`);
+    }
+  });
+});
+
+describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, §12 (#2647)', () => {
+  const ring = M.markers[0]!;
+  const PASS = ECHO_TICK_INTERVAL;
+  type Point = { x: number; y: number };
+
+  function day(seed = 4) {
+    const match = new Match(MOUTH_RIM, { mission: M, fauna: false, seed });
+    let own: EchoSnapshot | undefined;
+    const until = (tick: number, done?: () => boolean): void => {
+      while (match.world.tick < tick && match.missionOver === null && done?.() !== true)
+        own = match.update(1000 / SIM.TICK_HZ)?.get(M.playerSlot) ?? own;
+    };
+    until(PASS * 2);
+    const of = (kind: UnitKind) => own!.units.filter((unit) => unit.kind === kind);
+    const send = (hulls: readonly { id: number }[], { x, y }: Point): void => {
+      const depthM = Math.min(terrainFor(MOUTH_RIM).floorAt(x, y), DEPTH.MAX_M);
+      match.orderMoves(
+        M.playerSlot,
+        hulls.map(({ id }) => id),
+        x,
+        y,
+        false,
+        depthM
+      );
+    };
+    const silent = (on: boolean, ...kinds: UnitKind[]): void => {
+      for (const { id } of kinds.flatMap(of)) match.setSilentRunning(M.playerSlot, id, on);
+    };
+    return {
+      match,
+      until,
+      send,
+      silent,
+      cohort: () => of(UnitKind.Chorister),
+      watch: () => of(UnitKind.AbyssalSubmersible),
+      row: (id: string) => match.missionView!.objectives.find((row) => row.id === id)!,
+      note: () => match.missionView!.debtNote,
+    };
+  }
+
+  it('shows what decides it at once, and holds the rim by one click in its ring', () => {
+    // Played blind, nothing asked for anybody to be anywhere until 19:00.
+    for (const turn of [0, 2, 4]) {
+      const d = day();
+      const row = d.row('the-rim');
+      assert.match(row.gloss!, /^Have 8 of your 12 Choristers on the terraces, anywhere on them/);
+      assert.equal(row.markerId, 'terraces');
+      d.until(T(0, 30));
+      const at = {
+        x: ring.x + Math.cos(turn) * ring.radiusM * 0.9,
+        y: ring.y + Math.sin(turn) * ring.radiusM * 0.9,
+      };
+      // And the watch may go along: the ring lay across what comes up at 18:30.
+      d.send([...d.cohort(), ...d.watch()], at);
+      d.until(T(21, 1));
+      assert.equal(d.match.missionOver?.outcome, MissionOutcome.Complete, `by ${turn}`);
+      assert.equal(d.watch().length, 6);
+      assert.equal(d.cohort().length, 12);
+    }
+  });
+
+  it('gives a cohort that is on the lip yet the short way up from 19:00, in time', () => {
+    const LATE = /^Send the Choristers due north off the lip now: the terraces begin at its edge/;
+    for (const wait of [5, 30, 75]) {
+      const d = day();
+      d.until(T(19) - PASS);
+      assert.doesNotMatch(d.row('the-rim').gloss!, LATE);
+      d.until(T(19) + wait * SIM.TICK_HZ);
+      assert.match(d.row('the-rim').gloss!, LATE);
+      const { x } = d.cohort()[0]!;
+      d.send(d.cohort(), { x, y: 2800 });
+      d.until(T(21, 1));
+      const rim = d.match.missionOver!.objectives.find(({ id }) => id === 'the-rim')!;
+      assert.equal(rim.status, ObjectiveStatus.Met, `${wait} s late`);
+    }
+    // The control: to where the ring stood, silent as they lie, eight seconds after the row came.
+    const far = day();
+    far.until(T(19, 8));
+    far.send(far.cohort(), { x: 3000, y: 2500 });
+    far.until(T(21, 1));
+    const rim = far.match.missionOver!.objectives.find(({ id }) => id === 'the-rim')!;
+    assert.notEqual(rim.status, ObjectiveStatus.Met, 'the premise: 2.6 km in two minutes');
+    // And to the last hull: with seven of them up it is said, and with eight it is not.
+    for (const [up, said] of [
+      [7, true],
+      [8, false],
+    ] as const) {
+      const d = day();
+      d.until(T(5));
+      d.send(d.cohort().slice(0, up), { x: 4000, y: 2500 });
+      d.until(T(19, 1));
+      assert.equal(LATE.test(d.row('the-rim').gloss!), said, `${up} up`);
+    }
+  });
+
+  it('counts hulls in its budget, and a silent column is under it all tide', () => {
+    // The dome hums where it stands, and the reconnaissance spent the minute on it at 12:01.
+    const still = day();
+    still.until(T(15));
+    assert.deepEqual(still.row('the-record').progress?.done, 0, 'silent and still since 00:00');
+    const { missionRuntime } = still.match as unknown as {
+      missionRuntime: { exposedByTier: readonly number[] };
+    };
+    assert.ok(
+      missionRuntime.exposedByTier[ResolutionTier.Classification]! > 60 * SIM.TICK_HZ,
+      'the premise: the dome was classified for more than the minute'
     );
+    // Two to a face, on the faces' own metres: nobody files anything of them until the Order comes to
+    // stand over the sixth at 17:30, and its pair has most of a minute to move off in.
+    const spread = (to?: { x: number; y: number }): ReturnType<typeof day> => {
+      const d = day();
+      d.until(T(0, 30));
+      const pairs = FACES.map((_, i) => d.cohort().slice(i * 2, i * 2 + 2));
+      pairs.forEach((pair, i) => d.send(pair, FACES[i]!));
+      d.until(T(17, 30));
+      assert.equal(d.row('the-record').progress!.done, 0, 'silent, two to a face');
+      d.until(T(17, 57));
+      assert.ok(d.row('the-record').progress!.done > 10, 'the panel counts it as it happens');
+      if (to !== undefined) d.send(pairs[5]!, to);
+      d.until(T(20, 59));
+      assert.equal(d.row('the-rim').progress!.done, 8, 'and the rim is held');
+      return d;
+    };
+    const along = { x: FACES[5]!.x - 500, y: FACES[5]!.y };
+    assert.ok(spread(along).row('the-record').progress!.done < 60, 'moved 500 m, it is kept');
+    assert.equal(spread().row('the-record').status, ObjectiveStatus.Met, 'left, it is spent');
+    // Straight away from whoever stands there is off the terraces' edge: a dive, and awake.
+    const over = spread({ x: 4900, y: 3150 });
+    assert.equal(over.row('the-record').status, ObjectiveStatus.Met, 'over the edge, it is spent');
+    const awake = day();
+    awake.until(T(0, 30));
+    awake.silent(false, UnitKind.Chorister);
+    awake.send(awake.cohort(), { x: 3000, y: 2500 });
+    awake.until(T(12));
+    assert.equal(awake.row('the-record').status, ObjectiveStatus.Met, 'and it can be spent');
+  });
+
+  it('keeps its budget by moving off, where silence alone does not (#2647)', () => {
+    // §8: one silent click in the ring, and nothing after. The reconnaissance comes to stand 221 m from
+    // the ring's edge at 11:00, and read them for 174 s. The row said *stay silent* and no more.
+    const inTheRing = (movesAfterS?: number): ReturnType<typeof day> => {
+      const d = day();
+      d.until(T(0, 30));
+      d.send(d.cohort(), { x: 4300, y: 2250 });
+      const counted = (): number => d.row('the-record').progress!.done;
+      d.until(T(14), () => counted() > 0);
+      assert.ok(d.match.world.tick < T(12), 'the premise: they are read there');
+      assert.match(
+        d.row('the-record').gloss!,
+        /^Stay silent, and move 500 m along the terraces from whoever comes close: keep your/
+      );
+      if (movesAfterS !== undefined) {
+        d.until(d.match.world.tick + movesAfterS * SIM.TICK_HZ);
+        // The line's five hundred metres, and no more.
+        d.send(d.cohort(), { x: 3800, y: 2250 });
+      }
+      d.until(T(20, 59));
+      return d;
+    };
+    const moved = inTheRing(25);
+    assert.ok(moved.row('the-record').progress!.done < 45, 'twenty-five seconds late');
+    assert.equal(moved.row('the-rim').progress!.done, 8, 'and the rim is held');
+    assert.equal(inTheRing().row('the-record').status, ObjectiveStatus.Met, 'left, it is spent');
+  });
+
+  it('sends a watch off the riser’s line once it is heard, and not before', () => {
+    const OFF =
+      /^Move any Submersible on or south of the middle terraces 500 m east or west now, away from what/;
+    const onTheLine = (): ReturnType<typeof day> => {
+      const d = day();
+      d.until(T(1));
+      d.send(d.watch(), { x: 2980, y: 2860 });
+      d.until(T(18, 30) - PASS);
+      assert.match(d.row('the-watch').gloss!, /^Keep at least 4 of your 6/, 'nobody is told ahead');
+      d.until(T(18, 30) + 25 * SIM.TICK_HZ);
+      assert.match(d.row('the-watch').gloss!, OFF);
+      return d;
+    };
+    const told = onTheLine();
+    told.send(told.watch(), { x: 3600, y: 2600 });
+    told.until(T(20, 59));
+    assert.equal(told.watch().length, 6, 'twenty-five seconds late');
+    assert.match(told.row('the-watch').gloss!, /^Keep at least 4 of your 6/, 'and is left alone');
+    const stays = onTheLine();
+    stays.until(T(20, 59));
+    assert.ok(stays.watch().length < 4, 'the premise: it takes them');
+
+    // From 19:30 it stands at the head of the line, and a watch put on that then is whole at the close.
+    const late = day();
+    late.until(T(18));
+    late.send(late.watch(), { x: 3700, y: 2700 });
+    late.until(T(19, 31));
+    late.send(late.watch(), { x: 3000, y: 2800 });
+    late.until(T(20, 20));
+    assert.match(late.row('the-watch').gloss!, /^Keep at least 4 of your 6/, 'and the row lets go');
+    late.until(T(20, 59));
+    assert.equal(late.watch().length, 6);
+  });
+
+  it('says what the dome’s silence is while a debt runs (#2647)', () => {
+    // §4: the one act that costs it is going back down for the lip's own depth.
+    const d = day();
+    d.until(T(0, 30));
+    d.send(d.cohort(), { x: 5400, y: 2800 });
+    d.until(T(2));
+    assert.equal(d.note(), undefined);
+    d.send(d.cohort(), { x: 5400, y: 3300 });
+    d.until(T(3), () => d.note() !== undefined);
+    assert.match(
+      d.note()!,
+      /^A Chorister went over SIG 25: the dome lends no hearing until all 12/
+    );
+    d.until(T(5));
+    assert.equal(d.note(), undefined, 'and it is paid');
   });
 });

@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 
 import {
   Faction,
+  LossCause,
   PROPAGATION_FACTOR,
   SIM,
   SelfEventKind,
@@ -26,6 +27,7 @@ import {
   structureStatsFor,
   statsFor,
   type EchoSnapshot,
+  type SelfEvent,
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
@@ -327,5 +329,55 @@ describe('a blow told once on entry, whatever else the server runs (#1308)', () 
     }
     assert.ok(Health.hp[inside]! < statsFor(UnitKind.Cruiser).maxHp, 'the premise: it is struck');
     assert.equal(told, 1, 'walking into a kill-line is one engagement');
+  });
+});
+
+describe('whose line it is, told to its own commander alone (#2657)', () => {
+  it('names the line to a hull of whoever raised it, and to nobody else', () => {
+    const match = knightMatch();
+    const bastion = bastionOf(match);
+    fund(match, 2);
+    const ax = bastion.x + 300;
+    const ay = bastion.y + 900;
+    assert.ok(match.build(0, StructureKind.SoundingSpire, ax, ay));
+    assert.ok(match.build(0, StructureKind.SoundingSpire, ax + 900, ay));
+    advance(match, SPIRE.buildTimeS + 1);
+
+    // One hull of each in the same water, far enough apart to leave each other alone.
+    const seat = (slot: number, faction: Faction, x: number): number =>
+      spawnUnit(match.world, {
+        kind: UnitKind.Corvette,
+        slot,
+        faction,
+        x,
+        y: ay,
+        depth: 600,
+        weaponsCold: true,
+      });
+    const mine = seat(0, Faction.Hadron, ax + 250);
+    const theirs = seat(1, Faction.Pelagia, ax + 700);
+    for (const hull of [mine, theirs]) Health.hp[hull] = 2 * STANDING_WAVE.CORRIDOR_DAMAGE_PER_S;
+
+    const told = new Map<number, SelfEvent[]>([
+      [0, []],
+      [1, []],
+    ]);
+    for (let tick = 0; tick < 4 * SIM.TICK_HZ; tick++) {
+      const snapshots = match.update(STEP_MS);
+      for (const [slot, events] of told) events.push(...(snapshots?.get(slot)?.selfEvents ?? []));
+    }
+    const of = (slot: number, kind: SelfEventKind): SelfEvent[] =>
+      told.get(slot)!.filter((event) => event.kind === kind);
+    assert.deepEqual(
+      of(0, SelfEventKind.Damaged).map((event) => event.ownLine),
+      [true]
+    );
+    assert.equal(of(0, SelfEventKind.Lost)[0]?.loss?.cause, LossCause.OwnLine);
+    // A blow like any other, and a loss with no cause: two Spires nobody has resolved stand there.
+    const [struck] = of(1, SelfEventKind.Damaged);
+    assert.ok(struck !== undefined, 'the other commander was told nothing at all');
+    assert.ok(!('ownLine' in struck));
+    const [lost] = of(1, SelfEventKind.Lost);
+    assert.ok(lost?.loss !== undefined && !('cause' in lost.loss), JSON.stringify(lost));
   });
 });

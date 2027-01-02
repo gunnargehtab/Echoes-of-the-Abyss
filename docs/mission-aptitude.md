@@ -254,7 +254,11 @@ implausible is an instrument, until it says it long enough. So:
 **What exhausting it does, and what it does not.** At thirty seconds Surveyor Ade Bramm files a
 contact rather than a fault, the escort moves to interpose between the survey and the last bearing
 it held, and the Third recalls the party. From that moment the mission is an extraction: soundings
-not taken are not taken, and the chord is read as it stands. **It is not a mission failure and the
+not taken are not taken, and the chord is read as it stands. The two counts of §8 settle on what is in,
+a tone being held is broken, and what is left to do is to bring six hulls home, which has a row of its own
+from then on and counts who is in (#2649). Until then the
+recall was two lines and a move: six clicks at 00:05 were recalled at 00:41 with two voices in, and
+read *In tune* at 01:10 over the order to come home. **It is not a mission failure and the
 epilogue does not treat it as one** — a partial outcome is an outcome
 ([glossary.md](glossary.md), *Mission Outcome*), and [campaign.md](campaign.md) §2 rule 4 says
 three of the twenty-nine are winnable only as retreats. This is the miniature of that, in the first
@@ -295,11 +299,74 @@ tuned against**, so a lattice missing its Descant is a lattice with a thin top a
 its Drone is not a lattice. That is why the Drone is the mission's keystone, and it is a fact about
 chords rather than a rule the mission needed.
 
+**Each voice is ringed for the hull that takes it until it has** ([ui-ux.md](ui-ux.md) §10.5, #2649):
+the 400 m it is taken from, under its name. Descant is the Voice's, and the Corvettes go by number:
+the First has Tenor, the Second Treble, the Third Alto, the Fourth Bass and the Fifth the Drone. Each
+name is on its hull's card. The chart showed one ring of five kilometres round all six until then, and
+a blind play that waited to be told which voice was whose ended on none of them.
+
+**A voice is quiet from one side, and it is the survey's.** The tone goes out over the bow, so a hull
+that comes in from where the listeners are has them in its wake. It is the one rule that holds for all
+six. What the ways cost the tolerance, measured in the water from the waiting place with the Voice still
+lying in Descant, leaving in the first twenty seconds of an odd minute, when the picket stands together in the
+middle (§11):
+
+| Voice | The way | Seconds of the thirty |
+| --- | --- | --- |
+| Descant | Straight, at any hour | 0 |
+| Tenor | Straight | 0, and its hull comes home before the minute ends |
+| Treble | Straight | 0 |
+| The Drone | By the south passage and the turn at the Drone, and then into its ring | 3 to 7 |
+| Bass | By the north passage and the turn at Bass, and then into its ring | 4 to 7 |
+| Alto | Straight | 6 to 8, and as many again on its hull's way home, which it takes before the minute ends |
+
+Thirty seconds into the minute the Drone costs 10 and Alto 20, and the rest no more than they did. Lying still for
+ten seconds in each ring on the way costs two more at the most. Twenty in each costs as little for a hull that set out as
+the minute began, and seven for one that set out twenty seconds into it.
+
+The same ways in an even minute, or any of the six straight from the Approach but Descant and Treble,
+cost seventeen or more: a tone is twenty seconds, and heard it is heard for all of them. An overlap is
+counted once, so a party that is clumsy together pays once. Nor does the cost end with the tone. A hull
+lies the way it came, and at two of the six the picket walks back to it: 760 m off Tenor, where a hull that
+set out from the near quarter of Descant's ring has it on its bow, for 49 seconds, and 170 m off Alto. The panel's
+first line is then to take that hull away, and stands until it is done.
+
+**The turn lies outside the ring of its voice, and is a ring of its own** (#2649). A click inside the voice's ring is
+the order to hold the tone there, and comes in from the side the hull came from
+([ui-ux.md](ui-ux.md) §10.5). Turned 10 to 130 m outside it, twelve days of twelve were in tune. Turned 10 to 120 m
+inside, none was, at twenty-four seconds a voice, and from 130 to 250 m outside four were. The line said *to the
+north-east of the ring*, which is all three. Both turns lie 75 m outside, and as far round as the way gets cheaper: at
+the Drone 58° from north, which costs 4 s where 45° cost 5, and at Bass 75° from south, 6 s where 45° cost 12. Fourteen
+degrees farther round the hull has the survey on its flank, and hears fourteen seconds and more of it.
+
+**And every step begins at the waiting place, due south of the house.** The line said *from Descant*, and no line said
+to go there. Sent from where they lay, ten parties of ten were recalled. So each step begins in a ring 90 m round at
+4,400, 1,600. The way to it costs nothing in any minute, and from anywhere in it each way on costs what the table says.
+It lay 320 m farther west at first, where a hull that set out from the house in an odd minute came bow-on to the picket:
+5 s each, and 47 of the thirty in the worst order of things. Nor is it Descant's own ring, 400 m round. From the far
+south-east of that the way to Alto has the survey on its bow, for 22 s.
+
+**And the panel says when.** It had named the odd minute and left it to the player to find: one who was twenty seconds
+late for it every time closed the day on five voices. Now it has a hull kept there on a clock, and says *now* for the
+half minute in which setting out is cheap. It says so of a hull that is on its way there too. For the six seconds
+between the house and the place the line had been the one for a hull under way, *send the Fifth on by the south passage*, in
+whatever minute that was, and by who did it at once no day of 24 was in tune. Obeyed up to twenty seconds late at every
+line, 72 days of 72 were, on 13 to 20 s. At 20 to 28 s late for every one, all of 24 were certified and 20 of them in tune. The
+clock is the minute's own, whoever holds a tone meanwhile: it had run on that hull's, and ended in the middle of one.
+Each ring on the way is taken once the hull lies still in the last. The line had said *without a stop*, and of hulls sent
+on under way, 300 m short of the last click, two days of 24 were in tune.
+
 **The order is the player's.** Nothing scripts which voice is taken when, and a party that goes for
 the Drone first is not punished for it — it is simply doing the hardest thing while it still has all
 thirty seconds of tolerance in hand, which is a real strategy and the mission is playtested against
-it. The table's order is the order of *increasing ask*, which is the order the beat table below
-assumes a competent party will find, not one it enforces.
+it. The first table's order is the order of *increasing ask*. The panel offers them in the second's: the
+three that cost nothing, then the Drone, because nothing is certified without it, then Bass, and Alto
+last, because its hull would have to be got away again. It offers and does not enforce. Tenor and Treble go together,
+and once one of them is in the line is for the other alone. It had gone on sending both, and came back as the First
+went home while the Second held its tone. Obeyed then it broke that tone, in every odd minute after: with the two
+clicked ten seconds apart half the days of sixteen were not in tune, and at fifteen seconds all of them. While the one
+that is left holds its tone, the line leaves it alone. And while Descant is not in, whatever else is, the line is for the
+Voice: taken first, Tenor or Treble had left it unsaid to the end, on two voices.
 
 **Five hulls and six voices, and the party is short by exactly one.** A sounding is twenty seconds
 of a stationary hull, and there are six of them across five kilometres of water, in sixteen
@@ -326,9 +393,10 @@ is *pitched*, and the mix has to carry it without ever letting it read as a cont
   so the house is audible as a tuned thing rather than as machinery: the one settlement in the game
   whose ambient signature is a chord.
 - **The survey, coring.** Fifty-five SIG, sustained, from the middle of the map. The party's Cruiser
-  holds it at contact from 3,824 m and at classification from 2,157 m, which means **the player
-  classifies the survey long before the survey could classify them**, and that margin — 743 m
-  bow-on, 1,822 m stern-on — is the entire working capital of the mission. It is also the Consortium
+  holds it at contact from 3,824 m, at a bearing from 2,968 and at classification from 2,157, which
+  means **the player can classify the survey long before the survey could classify them**, and that
+  margin — 743 m bow-on, 1,822 m stern-on — is the entire working capital of the mission. From the
+  Approach, 3,265 m off, it is a sound with no bearing; at Descant, 2,746 m off, it has one. It is also the Consortium
   being exactly what [factions.md](factions.md) says they are, used as a gift rather than as a
   weakness.
 - **The picket, walking.** Two corvettes at 28, on two legs, on a two-minute cycle. Audible the
@@ -378,7 +446,12 @@ observation about pitch. Neither is warmer than the other and both mean the same
 **The mission closes when the party is home, or at 16:00 — whichever comes first.** A party that
 finishes early and turns for the house ends the mission early and is read on what it has, which is a
 cadence and not a surrender: closing on your own terms is the one aesthetic judgement this faction
-would make about a mission structure. Sixteen minutes is a conclusion, not a timer
+would make about a mission structure. Home is the Third's approach, and there are two ways to be
+finished (#2649): the recall has settled the counts, or the lattice is certified and the player has had
+enough. Vrey says so as the last of them comes in, a minute's clock runs on the panel, and one that
+goes out again is waited for. The sixth voice closes it where the party lies, since there is nothing left
+to read. Until #2649 only that and the clock did, and a party recalled at two minutes had a quarter of an
+hour of empty water to sit through. Sixteen minutes is a conclusion, not a timer
 ([glossary.md](glossary.md), *Mission Outcome*).
 
 ### The failure, and the sounds that precede it
@@ -412,23 +485,24 @@ across the party** — §5.
 **This beat table is the world's clock, not the player's.** The soundings are the player's acts and
 are taken in whatever order the party finds; what is scheduled below is the picket, the survey, and
 the chapter. The bracketed rows are where a competent party tends to be, recorded so the mission can
-be tuned against something, and nothing in the runtime enforces them.
+be tuned against something, and nothing in the runtime enforces them. Since #2649 they are the hours of a
+reader who does what the panel says, a line at a time and each on the next odd minute.
 
 | Time | Beat |
 | --- | --- |
 | 00:00 | The party is at the Third's approach, six hulls, at 1,450 m. Vrey sets the exercise in the words he uses on nine-year-olds (§12) |
-| 00:00–01:00 | The survey is already audible — the barge coring at 55, from the middle of the map. The player classifies it inside the first minute and is not classified back. **The mission's opening gift, and the last thing that is free** |
-| 01:00 | **The gate closes** for the first time: the two picket legs bring the corvettes to 400 m of each other at the centre. The cycle is two minutes and it does not vary |
-| *[01:20]* | *[**Descant.** The first sounding, and the only one with nothing behind it]* |
-| 02:00 | **The gate opens** — 2,400 m between the picket hulls, for about forty seconds. Seven more openings follow, at 04:00, 06:00, 08:00, 10:00, 12:00, 14:00 and 16:00 |
-| *[02:40]* | *[**Tenor**, north of the picket's top. The first route problem]* |
-| *[04:20]* | *[**Treble**, 400 m off the Seam. The first time the ground is a term]* |
-| **06:00** | **Bramm, on the survey's open channel** (§12). The survey files its second instrument fault of the year, out loud, in front of the party — and the player learns the tolerance from the people keeping it. Nobody is talking to the Knights and the Knights are listening, which is the Rift's oldest way of being told something |
-| *[06:40]* | *[**Alto**, inside the south leg, taken in an opening]* |
-| **08:00** | **Vrey, on the chapter channel.** The mission's midpoint, and the only thing in it that is about the campaign rather than the exercise (§12) |
-| *[09:20]* | *[**Bass**, past everything. The cadence]* |
-| *[12:00]* | *[**The Drone.** The keystone, the Seam's shoulder, the survey between it and home. The mission's last five minutes, load-bearing exactly as §10 asks]* |
-| 14:00 | The last opening a party can use and still be home. Nothing announces this; it is arithmetic the player can do and the mission does not do for them |
+| 00:00–01:00 | The survey is already audible — the barge coring at 55, from the middle of the map. The player hears it at once and is not heard back. **The mission's opening gift, and the last thing that is free** |
+| *[00:40]* | *[**Descant.** The first sounding, and the only one with nothing behind it]* |
+| 01:00 | **The gate closes** for the first time: the two picket legs bring the corvettes to 400 m of each other at the centre, and the water past either end is clear of them. The cycle is two minutes and it does not vary |
+| *[01:40]* | *[**Tenor** and **Treble**, north and south of the picket. The first route problem, and the first time the ground is a term]* |
+| 02:00 | **The gate opens** — 2,400 m between the picket hulls, for about forty seconds, with the escort 800 m behind it. Seven more openings follow, at 04:00, 06:00, 08:00, 10:00, 12:00, 14:00 and 16:00 |
+| *[04:10]* | *[**The Drone.** The keystone, the Seam's shoulder, the survey between it and home. By the south passage]* |
+| **06:00** | **Bramm, on the survey's open channel** (§12), unless the survey has filed the party already. The survey files its second instrument fault of the year, out loud, in front of the party — and the player learns the tolerance from the people keeping it. Nobody is talking to the Knights and the Knights are listening, which is the Rift's oldest way of being told something |
+| *[06:15]* | *[**Bass**, past everything, by the north passage]* |
+| **07:00** | **Vrey, on the chapter channel.** The only thing in the mission that is about the campaign rather than the exercise (§12). Not to a party he has recalled. It was at 08:00, and 51 of 72 parties that did what the panel said were done by then and never heard it (#2649) |
+| *[07:50]* | *[**Alto**, inside the south leg, taken before the picket is back on it. The sixth voice, and the mission closes on it. A party that is late for one odd minute plays the rest two minutes later]* |
+| 13:00 | The last odd minute in which a hull can go round the survey and hold its tone by the close. Sent as the one at 15:00 began, it had held 17 of its 20 seconds. From 13:30 the line offers Alto, which is on this side |
+| 15:00 | The last odd minute there is time to play in at all. From 15:08 the line says that there is none left, and to let whoever is on the way hold its tone. The rings of a way stay on the chart while its hull is on it |
 | **16:00** | **The tuning closes.** Vrey reads the chord. If the party came home first, he read it then |
 
 ---
@@ -484,6 +558,12 @@ pair and does not enter into the mission either ([systems-echo.md](systems-echo.
 deliberate.** One system per mission means the other two axes of the game have to be arranged to
 say nothing, and the cleanest way to arrange that is ground on which they have nothing to say.
 
+**But for one step** (#2649). The Approach stands 250 m over the Fields, a hull that leaves it follows the
+floor down, and a dive reads SIG 72 ([systems-depth.md](systems-depth.md) §6): five seconds of it, on
+whatever bearing the hull is on, and a silence it was running ends. Bow west it is classified from
+2,552 m, which is both pickets and the escort. Bow south it is not, in any minute, and that is why every
+line of the panel's goes by way of the waiting place.
+
 | Region | Rect (x, y, w, h) | Biome | Floor | What it is |
 | --- | --- | --- | --- | --- |
 | The Fields | 0, 0, 5000, 4000 | Resonance Field | 1,700 | Crystal country. PF 0.70, scattered; painted first, and almost nothing is cut into it |
@@ -506,14 +586,16 @@ sounding radius says everything the mission needs and no more.
 
 | What | Where | Note |
 | --- | --- | --- |
-| The party | spawn 4,500, 500 | Six hulls, at 1,450 m, in the Third's approach |
+| The party | spawn 4,500, 500 | Six hulls, at 1,450 m, in the Third's approach. The Voice stands south of its Corvettes, so that it need not steer round them on its way to Descant |
 | Survey barge and escort Cruiser | 1,600, 2,000 | Stationary all mission. The barge cores; the Cruiser stands over it |
 | Picket North | leg 2,500, 800 ↔ 2,500, 1,800 | 60 s each way |
 | Picket South | leg 2,500, 2,200 ↔ 2,500, 3,200 | 60 s each way, in **opposite phase** |
 
 **The gate breathes.** Two legs in opposite phase put the picket hulls 400 m apart at the centre
 once every two minutes and 2,400 m apart once every two minutes, and the passage west is taken on
-the second. The cycle is fixed, audible and never varies, so the mission is a rhythm problem and
+the first: shut, the gate leaves the water past either end of it clear. This document said the second
+until #2649. An open gate has the survey's escort standing 800 m behind it, and a hull that went
+through was heard by the best ears in the water. The cycle is fixed, audible and never varies, so the mission is a rhythm problem and
 not a reaction test — which is the correct shape for a faction that thinks in cadence and the wrong
 shape for anybody else. It is the *only* moving thing in the mission and it moves on a metronome.
 
@@ -522,12 +604,15 @@ shape for anybody else. It is the *only* moving thing in the mission and it move
 `fauna` off. **The Third's Outer Formations is a mission map and is not in the public catalogue** —
 one seat, no economy, not balanced, resolved by mission id and nothing else.
 
-**Named on the chart** (#1617). *The outer formations* and *The Third's approach* are printed with
-their markers' rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5). The
-formations' line is an instruction rather than a place, so its name is the ground it rings: the six
-outer formations off the house. The approach is named by the party's count alone, a standing row
-that reads met while all six survive, so the chart draws the approach only once a hull of the party
-is lost.
+**Named on the chart** (#1617, #2649). Each of the six voices, by the ring it is taken from, while the
+hull that takes it still has to. *The south passage* at 2,950, 3,250 and *the north passage* at 2,300,
+350, 250 m wide, each while the voice beyond it is the one the panel offers: the two ways past the
+picket, and the last place to turn before the survey can hear a bow. *The waiting place* at 4,400, 1,600 while a hull is sent there
+or kept there. With the passages *the turn at the Drone* at 1,500,
+2,750 and *the turn at Bass* at 1,360, 1,220, 50 m round, which lie 75 m outside those two rings (§6). *The approach*, 500 m round 4,375, 500 and so wholly on the water that counts as home, while a line sends
+somebody there and once a hull of the party is lost. It is the Third's approach, and is not named so on the chart: the
+Third is a hull of the party too, and a line sends that one here. The rings are [ui-ux.md](ui-ux.md)
+§10.5's. It was one ring of 2,500 m round all six, *The outer formations*, which is the chart.
 
 ---
 
@@ -563,8 +648,18 @@ reads to everyone else as condescension.
 
 The Order states intervals and conditions, never tasks, and is courteous to the point of formality:
 
-- *The lattice stands at six voices. None is entered.*
-- *Descant is entered. The drift is a quarter-tone flat and the chapter will be told so.*
+- *The lattice stands at six voices. A tone you interrupt is a tone you have not played.*
+- *The chord begins at Descant. A tone you interrupt is a tone you have not played.*
+- *Descant is entered. As the odd minute begins their picket stands together in the middle.*
+- *Tenor is entered. Their picket stands off it again when the minute ends.*
+- *Tenor is entered, and Treble is not.* Or the other way round.
+- *Treble answers. A tone you interrupt is a tone you have not played.* Or Tenor does, while its hull holds it and the
+  other voice is in.
+- *Three are entered. The Drone lies past the survey. You may go west; you may not point west.*
+- *One voice is left, under the leg that their picket walks.*
+- *It is late to go round the survey, and Alto is on this side of it.*
+- *The year is measured at sixteen minutes, and it is read as it stands.*
+- *They have entered us. Come home.*
 - *Two hulls are held. One is classified. Eleven seconds of thirty are entered.*
 - *Twenty-two of thirty. The coring has stopped.*
 - *The Drone is entered. The chord is whole.*
@@ -577,7 +672,7 @@ The Order states intervals and conditions, never tasks, and is courteous to the 
 > not a hull. There is nothing out here to be a hull, and if there were, we would have costed the
 > escort differently.
 
-**Chapter-Master Halden Vrey, on the chapter channel — 08:00**
+**Chapter-Master Halden Vrey, on the chapter channel — 07:00**
 
 > The Choirmaster has written to the houses about a window. I am not going to discuss it with a
 > party in the water and I would not discuss it with you in the house either, so take this as
@@ -596,7 +691,7 @@ The Order states intervals and conditions, never tasks, and is courteous to the 
 Each line fails [culture.md](culture.md) §6's register test for the other three factions, which is
 that document's own bar. Vrey's briefing concedes an opponent's procedure as *correct* and then
 declines to act on it, which the Consortium would have costed and the Directorate could not have
-said without claiming humility it does not claim toward people; his 08:00 line is a man refusing to
+said without claiming humility it does not claim toward people; his 07:00 line is a man refusing to
 discuss a thing by describing exactly the thing, which the Commune would have opened for discussion
 instead; Bramm's log entry disbelieves his own instrument in the vocabulary of a refit budget, which
 no other register has the nouns for; and Kalliso's one line is a soldier noticing that an
@@ -610,10 +705,52 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-chord` | Each of your 6 hulls sounds one of the outer formations, its own: within 400 m, facing it, out of Silent Running, for 20 s. |
-| `the-lattice` | Sound at least 4 of the 6 formations. |
-| `the-party` | Keep all 6 hulls afloat until the close; they set out from the Third's approach. |
-| `the-tolerance` | How long the survey has classified you; keep it under 30 s by turning your flank to it. |
+| `the-chord` | Sound the 6 formations, each with the hull its ring is for: 20 s there, out of Silent Running. |
+| `the-chord`, while the First lies at Tenor after its tone | Send the First home to the approach before the minute ends: their picket comes back to within 750 m of Tenor, and may find its bow. |
+| `the-chord`, while the Third lies at Alto after its tone | Send the Third home to the approach before the minute ends: their picket comes back to within 250 m of Alto. |
+| `the-chord`, with Tenor in and the Second holding its tone | Leave the Second in the ring of Treble, out of Silent Running, until Treble is entered. |
+| `the-chord`, with Treble in and the First holding its tone | Leave the First in the ring of Tenor, out of Silent Running, until Tenor is entered. |
+| `the-chord`, until Descant is in, whatever else is | Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s. |
+| `the-chord`, from 15:08 | No odd minute is left before the chord is read at T+16:00: let a hull that is on its way hold its tone, and send out no other. |
+| `the-chord`, from 13:30 with Alto in and the Drone or Bass not | It is too late to send a hull round the survey before the chord is read at T+16:00: let one that is on its way hold its tone. |
+| `the-chord`, with the Third still at the approach, and from 13:30 whatever else is left | Send the Third to the waiting place, 1.1 km south: this line says when to go on from there. |
+| `the-chord`, with the Third at the waiting place as an odd minute begins | Now send the Third straight into the ring of Alto. |
+| `the-chord`, with the Third at the waiting place, or on its way there | Keep the Third at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then. |
+| `the-chord`, with the Third on the way from there | Send the Third straight on into the ring of Alto. |
+| `the-chord`, with the Fourth still at the approach | Send the Fourth to the waiting place, 1.1 km south: this line says when to go on from there. |
+| `the-chord`, with the Fourth at the waiting place as an odd minute begins | Now send the Fourth into the north passage, then the turn at Bass, then the ring of Bass: each once it lies still in the last. |
+| `the-chord`, with the Fourth at the waiting place, or on its way there | Keep the Fourth at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then. |
+| `the-chord`, with the Fourth on the way from there | Send the Fourth on by the north passage and the turn at Bass into the ring of Bass: each once it lies still in the last. |
+| `the-chord`, with the Fifth still at the approach | Send the Fifth to the waiting place, 1.1 km south: this line says when to go on from there. |
+| `the-chord`, with the Fifth at the waiting place as an odd minute begins | Now send the Fifth into the south passage, then the turn at the Drone, then the ring of the Drone: each once it lies still in the last. |
+| `the-chord`, with the Fifth at the waiting place, or on its way there | Keep the Fifth at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then. |
+| `the-chord`, with the Fifth on the way from there | Send the Fifth on by the south passage and the turn at the Drone into the ring of the Drone: each once it lies still in the last. |
+| `the-chord`, with the Second still at the approach | Send the Second to the waiting place, 1.1 km south: this line says when to go on from there. |
+| `the-chord`, with the Second at the waiting place as an odd minute begins | Now send the Second straight into the ring of Treble. |
+| `the-chord`, with the Second at the waiting place, or on its way there | Keep the Second at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then. |
+| `the-chord`, with the Second on the way from there | Send the Second straight on into the ring of Treble. |
+| `the-chord`, with the First still at the approach | Send the First to the waiting place, 1.1 km south: this line says when to go on from there. |
+| `the-chord`, with the First at the waiting place as an odd minute begins | Now send the First straight into the ring of Tenor. |
+| `the-chord`, with the First at the waiting place, or on its way there | Keep the First at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then. |
+| `the-chord`, with the First on the way from there | Send the First straight on into the ring of Tenor. |
+| `the-chord`, with the First and the Second still at the approach | Send the First and the Second to the waiting place, 1.1 km south: this line says when to go on from there. |
+| `the-chord`, with the First and the Second at the waiting place as an odd minute begins | Now send the First straight into the ring of Tenor, and the Second straight into the ring of Treble. |
+| `the-chord`, with the First and the Second at the waiting place, or on their way there | Keep the First and the Second at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then. |
+| `the-chord`, with the First and the Second on the way from there | Send the First straight on into the ring of Tenor, and the Second straight on into the ring of Treble. |
+| `the-chord`, closed by the recall | The survey has classified you for 30 s: no more formations count. |
+| `the-lattice` | Sound at least 4 of the 6 formations, the Drone among them. |
+| `the-lattice`, closed by the recall | Fewer than 4 were sounded by then, or not the Drone. |
+| `the-party`, and once the recall has come | Keep all 6 hulls afloat; they set out from the approach. |
+| `the-party`, once the lattice is certified and from 15:08 | The lattice is certified, and the chord is read at T+16:00: keep all 6 hulls afloat. |
+| `the-party`, once the lattice is certified | The lattice is certified. All 6 hulls back at the approach end the day, a minute later; or sound the other formations first. |
+| `the-tolerance` | Under 30 s classified in all, or the house calls you home and no more tones count. Show the survey your stern or flank, not your bow. |
+| `the-tolerance`, spent | 30 s classified in all. Nothing more is added to it. |
+| `the-way-home`, shown by the recall | Bring every hull back to the approach, where they set out: the chord is read a minute after the last one is in. |
+| The last minute | Every hull is home: the day closes when this clock ends, unless one goes out again. |
+
+The Voice goes alone because a click for all six sets its Corvettes down in its way, and it may come to
+rest with its bow off the formation ([ui-ux.md](ui-ux.md) §10.5). The lines name one hull or two and
+never gather more: six at one place can hem one of them in (#2621).
 
 ---
 
@@ -640,9 +777,12 @@ named below with what they actually cost.
 | **A beat fired by a condition rather than a tick** | **Built** (#282), and scoped as this row asked — a beat with a `MissionPredicate` instead of an `atTick`, drawn from the same eight rows an objective draws on and evaluated by the same code, with no expressions, no operators and nowhere to put any ([mission-sorrowgate.md](mission-sorrowgate.md) §9 — "a table, not a language"). A mission that wants two conditions authors two beats. Two decisions the row left open, both settled toward the smaller shape. **They are a second, short list rather than rows in the beat table**: the schedule is walked with a cursor under the invariant that it is in ascending `atTick` order, and a beat with no tick has no place in that ordering — so the table stays the world's clock and reads down the page as §9's does, and these sit beside it as what they are, standing rules in no order at all. **And they cannot close a mission** — the effect union is every beat kind except `resolve`. [campaign.md](campaign.md) §10's sixty seconds are enforced by measuring the gap between the last audible beat and the close, which needs two authored ticks; a condition-fired close has none, so §10 would go back to being remembered rather than tested. §5 does not ask for one either: exhausting the tolerance makes the mission an extraction and is **not** a failure, so the recall is a `say`, an `objective` and a `move`, and the close stays on the clock. For the same reason the conditional beat carries no `loud` flag — that flag exists only to be the left-hand side of that measurement |
 | A scripted party walking authored legs | **Built** — Tend's sweep (`MissionSweep`, windows) is exactly two hulls on two legs, and the picket is that with a longer window list ([mission-tend.md](mission-tend.md) §6) |
 | The map, three regions, no resources | **Built** — `outer-formations`, one row of the literal per row of §11's table, painted in the document's order so the Approach and the Seam cut into the Fields. Nothing in §11 needed anything the map format lacked. The mission definition is `chord-aptitude`, and `missionAptitude.test.ts` re-derives §4's table and §6's distances from the shipped model rather than copying them, so the prose and the literal cannot drift apart quietly |
-| **§8's ladder cannot ask for the Drone by name** | **Not built**, found in the building. §8 reads *Not certified* off two clauses — "fewer than four sounded, **or the Drone not sounded**" — and the `sound` predicate is a count that names no sounding, deliberately (types.ts: "Counted rather than named, so an objective reads *four of six sounded* without saying which six"). So the shipped ladder is the count alone: six is *In tune*, four or five is a chord and a rest, below four is not certified, and a lost hull is the taboo. The clause that is missing is the one that demotes a five-voice chord whose fifth was not the Drone. `MissionLift` already argues the fix is safe — `extract`'s `loaded` takes a lift id and types.ts states why naming authored mission data leaks nothing — so the shape would be an optional id on `sound`. Not added here: §6 is emphatic that the order is the player's, and which of those two the format should encode is a call for whoever owns §8 |
+| **§8's ladder asks for the Drone by name** | **Built** (#2649) — `including` on the `sound` predicate: a count that reads one short of itself until that one is in it, so *3 of 4* says a voice is missing and the gloss says which. §8 reads *Not certified* off "fewer than four sounded, **or the Drone not sounded**", and the row's own words say *four voices and its Drone*. Until then the count took any four, and this row asked which of the two §6 and §8 meant. They do not disagree: the order is the player's, and the Drone is one of the four |
 | **An emitter a condition can silence** | **Built for an objective, and not for any other condition** (#2576), found in the building here, and it is why §5's barge stops coring *in the text* rather than *in the water*. An emitter's silence has exactly four sources (`MissionRuntime.sounding`): a lift that rigs it, an objective that is met (`silencedByObjective`, which [mission-tolerance.md](mission-tolerance.md) §5 took for its sealed apertures), and a `fromTick`/`untilTick` window in ticks. §5's barge stops at twenty seconds of a tolerance whose row is met at thirty, so no objective says when. A conditional beat can carry any effect but `resolve`, and none of them reaches a `StaticEmitter` — `silent` needs the `SilentRunning` component, which an emitter does not have. The warning is therefore Bramm's line at twenty, which is still ten seconds ahead of the recall and two hundred and forty ahead of the column, so [campaign.md](campaign.md) §10 is paid either way. What is lost is the *sound* of a 55-SIG source going quiet, which §5 calls the loudest event this game has — worth having, and worth it as its own row rather than as a second emitter flag invented here |
-| **Which hull takes which voice is authored** | **Built, with a consequence stated rather than hidden.** `MissionSounding` requires a carrier the way `MissionLift` does, so the literal assigns Descant to the Voice — §6's "whichever voice it is already nearest" — and one corvette to each of the other five. §6's "the order is the player's" survives intact: nothing scripts *when* a voice is taken, and a party that goes for the Drone first is doing the hardest thing with all thirty seconds in hand. What does not survive is §6's other sentence, that the arithmetic of six is "a decision made once, in the first two minutes" — the literal makes it, and the player inherits it |
+| **Which hull takes which voice is authored** | **Built, with a consequence stated rather than hidden.** `MissionSounding` requires a carrier the way `MissionLift` does, so the literal assigns Descant to the Voice — §6's "whichever voice it is already nearest" — and one corvette to each of the other five. §6's "the order is the player's" survives intact: nothing scripts *when* a voice is taken, and a party that goes for the Drone first is doing the hardest thing with all thirty seconds in hand. What does not survive is §6's other sentence, that the arithmetic of six is "a decision made once, in the first two minutes" — the literal makes it, and the player inherits it. The chart carries it since #2649: `markerId` on each sounding, a name on each hull, and the lines of §12 say which goes where |
+| **A recall that settles the counts** | **Built** (#2649). The recall was to be "a `say`, an `objective` and a `move`" (the row above), and the `objective` was missing: two conditional beats fail both counts at thirty, `unless` the tone that ends on that same pass has filled them, a count already met stays met, and each row has words for it (`failed`). Once no count of tones is open no hull holds one. The tolerance's own row loses its `OPTIONAL`, since spending it decides the chord (`settles`) |
+| **A close on the party being home** | **Built** (#2649) out of *Deep Furrow*'s `overCall` ([mission-deep-furrow.md](mission-deep-furrow.md) §8): a row a beat has failed counts as lost for good, a muster that is all home holds nothing open, and `enough` names the row that is enough to stop on |
+| **A line that says *now*** | **Built** (#2649): a reading may stand for part of a cycle (`during`), and one before it may count down to that on the row's own clock (`until`). The picket's minute had been named and left to the player to find (§6) |
 | A Knight hull in the roster | **Written, and not yet fielded here** (#401). [units.md](units.md) carries the Clarion — 62 in the cone, 27.9 over the compass, the roster's one faction-locked hull — and it is buildable in skirmish by a Hadron commander. This mission's party is unchanged: §3 still fields generic hulls and still says so, because every distance in §4 is quoted off 28 and the tolerance is tallied against those distances. Switching the party is a re-tune of this document, not a substitution in its literal, and it is the first of the seven decisions [README.md](README.md) now lists |
 | Resonance Field 0.70 as **scattered** — bearings that lie, pings that return phantoms | **Built** (#400), and the re-tuning it cost is stated rather than assumed: **none in numbers.** Scatter is a rule about *where* and not *how loud* ([systems-echo.md](systems-echo.md) §3, "Scattered water"): PF 0.70 is still applied as the scalar it always was, so every distance this document quotes — §4's 1,414 / 734 / 335, the sounding's 2,726 / 1,414 / 646, §7's 2,157 — is a range to a tier and stands to the metre, and `missionAptitude.test.ts` re-derives them unchanged. The tolerance is a tally over tiers and is untouched. What moved is what the survey is *shown*: a corvette classified at 1,414 m across crystal is placed up to 30° off and up to 15% long, and so is the party's own picture of the Cruiser and the picket. That cuts both ways and the mission is played against it — a survey that turns its ears toward a wrong bearing is a survey pointing at nothing, and a party that plans a leg off a lied Cruiser will find the flank it counted on is not where it was drawn. §4's two numbers survive because they are distances; §4's *manoeuvre* now has to be flown on a picture that lies, which is the Fields being the Order's home water in the one way the document had not yet modelled |
 | PR and depth, deliberately silent | **Built and unused** — the map is entirely Mid-Water and the party is PR-2, so `requiredPressureRating` returns 2 everywhere and the thermocline factor is 1 on every pair. Stated because a reader will check, and because the *campaign* gap is real: the Sounding Spire's PR+1 is the Knights' whole depth doctrine and no mission in [campaign.md](campaign.md) §7 teaches it |

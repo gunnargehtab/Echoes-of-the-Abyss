@@ -264,6 +264,8 @@ export function hashWorld(world: SimWorld): number {
       h = mixFloat(h, Weapon.chaseY[eid]!);
       // Whether that point ends the chase on arrival (#1381).
       h = mixU32(h, Weapon.chaseHeard[eid]!);
+      // And whether anybody is there: what a held hull does once it is let go (#2666).
+      h = mixU32(h, Weapon.onNobody[eid]!);
     }
     if (hasComponent(world, DepthOrder, eid)) {
       h = mixU32(h, DepthOrder.active[eid]!);

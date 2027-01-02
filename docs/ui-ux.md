@@ -549,7 +549,9 @@ return is something the server actually sent.
   seconds where the pulses take two, because a pulse stands on something still there to be
   looked at afterwards and a cross stands on nothing. The row says what took it when that was
   the water, the depth or the hull it was aboard: `Harvester lost — eruption`,
-  `Corvette lost — crushed`, `Light Scout lost — still aboard`. Of anything else it says `lost`
+  `Corvette lost — crushed`, `Light Scout lost — still aboard`, and `Corvette lost — your own line`
+  where the player raised the Standing Wave it stood in (#2657). Of anything else, another
+  commander's line among it, it says `lost`
   and no more. A gun or a torpedo is somebody's, and no cue points back at them (above). Nor
   does the row say `under fire`, which the first blow has said already: a building that a spore
   ate went in silence ([systems-combat.md](systems-combat.md) §9), and it would be the one whose
@@ -641,9 +643,10 @@ The one interaction the UI is allowed to be pushy about.
 Silent Running trades away most of what a unit can do ([systems-echo.md](systems-echo.md) §6), so its state must be unmissable and its cost must be legible at the moment of the trade.
 
 - Silent units render at **0.45 alpha** — quiet is a visible state.
-- An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls with a gun for `ENGAGE`, the hulls that would drop one for `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull that would lay one from its gun's rack, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a shot or a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
+- An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls that would drop one for `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull that would lay one from its gun's rack, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
+- **`ENGAGE` is live too, and ends no silence** (#2619). An attack-move names nothing to shoot, and a silent hull never fires on its own ([systems-combat.md](systems-combat.md) §4): it goes, and holds its fire. So with a silent hull with a gun in hand the key's second line is `holds fire`, or `2 of 4 hold fire` while the others would shoot, its hint says to end `SILENT` first, and its armed prompt says `silent hulls hold their fire` wherever the click is no dive, since a dive does end it. It said the first shot would break the silence until two Submersibles in [The Dome](mission-the-dome.md) were shot down under it without one. A right click on the hull is an order to fire, and is served. `HOLD` ends no silence either, and it promised `fire, go nowhere`: four Submersibles on it, silent, let a convoy stop among them without a shot (#2627). So it says `holds fire` on the same terms, and on, `ON — holds fire` where all of them do.
 - **The dive a player gives most has no key**: a right click on the ground below a silent hull. So the hint bar carries the warning. While the pointer is on water the click would take a silent hull in hand down to, the line opens `RMB here is a dive: breaks silent running`, ahead of what it says otherwise (#2573). An armed `ENGAGE` says it in its own prompt, `a dive here: breaks silent running`, since its click is a move as well. The hint reads the click as the press does. A harvest, an attack, and ground the hull is not rated for dive nobody, and so say nothing, unless the way to that ground is deeper and within the rating. It foresees the dive a click asks for and none that the way there makes by itself, because the client plans no routes: over a sill and down its other side, under a roof to shallower ground ([systems-depth.md](systems-depth.md) §2), round to ground past the rating, or after a transport that is itself on its way down. Nor does it speak for one hull of a squad that comes to rest over an edge. Over the skirmish maps that left 4 of 834 clicks unsaid, and on ground past a hull's rating 2 of 99 warned of in vain. Inside a ring that waits for the hull (§10.5) it judges the ring's own ground, where the click sends it. It used to say `RMB move`, and [Exposure](mission-exposure.md)'s survey went from SIG 5 to 72 on it.
-- **The click that opens fire on a party that has held its own says so** (#2596). Some missions field a party nobody is to fight, and every gun on either side holds until one is ordered to fire ([systems-combat.md](systems-combat.md) §4). An attack-move comes to rest beside such a hull and does nothing, and one right click ends the truce for every hull of theirs. Nothing said either: in [Convocation](mission-convocation.md) three Corvettes stood 80 m from the hull they had been sent at without a shot, and the click that did open fire read `RMB move`. So with the pointer on one and an armed hull in hand the line opens `RMB opens fire and ends the truce with all of theirs`, then `your guns hold until you do`. It does not say that they fire back: some are seated with no gun to, and that is theirs to find out. An armed `ENGAGE` says `your guns hold on this hull: RMB opens fire on it`. The server marks such a contact from Classification up, as a fact about the player's own guns, and the mark is gone at the first blow.
+- **The click that opens fire on a party that has held its own says so** (#2596). Some missions field a party nobody is to fight, and every gun on either side holds until one is ordered to fire ([systems-combat.md](systems-combat.md) §4). An attack-move comes to rest beside such a hull and does nothing, and one right click ends the truce for every hull of theirs. Nothing said either: in [Convocation](mission-convocation.md) three Corvettes stood 80 m from the hull they had been sent at without a shot, and the click that did open fire read `RMB move`. So with the pointer on one and an armed hull in hand the line opens `RMB opens fire and ends the truce with all of theirs`, then `your guns hold until you do`. It does not say that they fire back: some are seated with no gun to, and that is theirs to find out. An armed `ENGAGE` says `your guns hold on this hull: RMB opens fire on it`. The server marks such a contact from Classification up, as a fact about the player's own guns, and the mark is gone at the first blow. An animal a mission leaves alone is marked the same way until it turns on somebody, and has no side to end a truce with: over one the line opens `RMB opens fire, and it answers` ([mission-nineteen.md](mission-nineteen.md) §4, #2668).
 - **`SILENT` and `DRIVE OFF` read the whole selection.** The key is on when every selected hull is. While only some are it counts them, `2 of 3 silent`, and a press brings in the rest. Both read the first hull alone until #2573: a squad with one loud hull in it said `ON`, and a press took the silence off the others.
 - **Both stop a load, and say so before the press** (#2587). While a selected hull is working a mission's load (§10.5), `SILENT` and `DRIVE OFF` carry `stops the load` as their second line, in the asks ink. [Tend](mission-tend.md) is the mission the button was saved for, and its price there is the work: nothing on the key, the card or the row said the load had stopped.
 - **In [Item Nine](mission-item-nine.md) the ping is the choice** (#2585). Until it is made, `PING`
@@ -657,6 +660,17 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
   is a loud dive: it counts toward the 2 s`. Under a silent hull each says that it breaks silent
   running as well.
 - A key a mission's rule withholds greys out **with a reason attached**, never silently: `withheld` on its own line, the word §10.5's list uses, and a press puts the lock's own authored reason in the hint bar.
+- **A place a structure may not stand is refused before the press, with its reason** (#2657). With
+  the pointer on one, the prompt of an armed structure leads with it: `no hull of yours within 400 m:
+  send one beside the place first · placing Sounding Spire · ESC cancel`. A press there says the same
+  and leaves the structure in the hand, as a price that has run short does. The client asks the rule the
+  server refuses by, of what the player already knows: the chart's edge, water that does not reach
+  the depth a structure stands at, the Vent Tap's vein, the 1,500 m from the nearest of their own,
+  one of their own in the way, and a mission's own rules for its works, in the mission's words. Two
+  reasons stay the server's, and unsaid. A field is in the way only until it is mined out, which no
+  client is told. Another commander's structure is for the Echo Layer to tell and for no refusal.
+  Until then the click was dropped and the structure with it: in
+  [Standing Wave](mission-standing-wave.md) five in a row, with nothing on the screen to say why.
 - A hull its mission seats weapons-cold has no gun, decoy, mine or charge, and its class does not say so, so the server marks it for its owner alone (#2218). `DECOY`, `MINE` and `CHARGE` pass over a cold hull as they pass over a hull with no gun (#2283). With a cold hull selected and no armed one, `DECOY` and `CHARGE` grey, and so does `MINE` unless a grown magazine is selected, and then that hull decides it, by the next bullet's rule. A press on any of them says `no hull selected is armed in this mission`. An armed hull beside a cold one is served as it would be alone, its recharge included. A mission's lock on the key comes first, with its own reason.
 - `MINE` is lit exactly where the server would lay one (#2494). It greys while every hull that could lay is still laying its last ([systems-combat.md](systems-combat.md) §6), with `ready in 3 s` on the key, and at the navy's cap, arming mines counted, where a press says `at your limit of 12 mines — one must go off or run out first`. Where two reasons hold, the press gives the one that stays: an empty magazine, then the cap, then the lay. A press sends only the hulls that will lay: near the cap, the first of them in the order the fleet is listed, as many as the cap has room for. The seconds are sent for the player's own hulls alone.
 - The selection card shows the live speed penalty as a number — `−45% silent` in its SPEED cell, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `−20% silent` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
@@ -713,13 +727,13 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Left click | Select nearest own unit; `Shift` adds, `Ctrl` subtracts. On a carrier's craft, its carrier (below) |
 | Left drag | Box select own units; `Shift` adds, `Ctrl` subtracts. A box passes over buildings and a carrier's craft |
 | Double click | Select every visible unit of that class (`Alt`-click does the same). It also glides to the hull clicked and follows it, until a pan or a focus step lets go ([free-camera.md](free-camera.md) §4, "The camera's feel"). On a carrier's craft, both read its carrier (below) |
-| Right click | Context order — move, attack a contact, or work a field — given on release. None on the console, the scope included (below). A move lands at a depth as well as a place (below), and a hull on one does not stop to fight or fire back ([systems-combat.md](systems-combat.md) §4). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
+| Right click | Context order — move, attack a contact, or work a field — given on release. In a ring that asks for the hull in hand it is the move into it (§10.5). None on the console, the scope included (below). A move lands at a depth as well as a place (below), and a hull on one does not stop to fight or fire back ([systems-combat.md](systems-combat.md) §4). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
 | `Shift` + right click | Queue the order behind the unit's current plan |
 | Right drag | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #2370**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above. Let go while moving, the view coasts on; the hint line says how to stop it (below) |
 | `W`, then click | Attack-move: go there, and stop to fight whatever is met on the way, then carry on. The one order that advances a force into water it cannot hear — which is most of it. `Esc` disarms; `Shift` + click queues it |
 | `X` | Stop: drop the plan, the route, the chase and the posture, and stand. Depth is a commitment and is left alone, floor-following included |
 | `S` / `D` | Rise / dive the selected hulls by 150 m, without moving the camera or cancelling their horizontal orders. The SQUAD card offers the same two controls |
-| `H` | Hold position: fire at what comes into range, chase nothing, go nowhere. Any move releases it |
+| `H` | Hold position: fire at what comes into range, chase nothing, go nowhere. Any move releases it. An attack order given to a held hull stands, and is taken up once the hold is off |
 | `1`–`9` | Recall control group; `Ctrl` + digit assigns; `Shift` + digit adds the selection; recall twice to glide there and follow the group. A hull aboard a transport stays in its group, and is in hand again when it lands; it counts at its transport when the group is centred (#1337) |
 | `0` | Select the army — every hull that fights, wherever it is. A carrier is in it and its craft are not |
 | Middle drag | Pan |
@@ -886,6 +900,10 @@ press that began on the water or the console, wherever it ends (#2370). A right 
 and can end over a panel, where Windows asks for that menu as the button comes up. Held back
 over the whole screen, it took with it copying a room code, an order or a log entry (§10) by the
 mouse; not held at all, it would open over the match.
+
+A press on the water lets go of any text the page has selected (#2623). Orders and log entries can be
+selected, for copying, and a browser answers Shift + click by carrying its selection on from wherever it
+last stood, over water or not: the third hull added to a selection turned the text of every panel blue.
 
 **Independent rise and dive (#1694).** Keeping depth only on the camera's focus is the
 smaller control scheme, but makes looking and commanding inseparable. The chosen first
@@ -1103,6 +1121,12 @@ with the yard not standing, because a Slipway hull greyed for *no Slipway standi
 commander finds out what the rung is for, and §7's rule is that a disabled action names its reason
 rather than going quiet.
 
+**A mission that withholds the base leaves one page and one entry** (#2657): BUILD, with the navy's
+own structure on it. No yard has a tab, the production card's rows read `withheld` and list nothing
+as not built, the hint names no key for what is not there, and such a key pressed gives the mission's
+reason. [Standing Wave](mission-standing-wave.md) §3 had asked for "exactly one entry" since it was
+written, and offered seven: a base raised first, as every other match teaches, cost the mission.
+
 **A cell names what it makes when the pointer rests on it.** Twelve cells leave room for a code
 over its price — `SUB` over `260+80c`, `BAF` over `600+120c` — and a newcomer met those with
 nothing saying what they built or what the `c` was (#1589). So the hint line, while the pointer is on a priced cell
@@ -1170,8 +1194,8 @@ routes is preferable to dropping throttle or ordnance to make room for the new s
 ### What a shot costs
 
 `ENGAGE` carries its price as a second line, as a production button carries its own: not in
-nodules but in loudness, `+25 SIG`, save while a hull it would fire runs silent, when §7's
-`silent running` stands in its place. Firing is a trade of sound for damage, and §7's rule is that
+nodules but in loudness, `+25 SIG`, save while a hull with a gun runs silent, when §7's
+`holds fire` stands in its place. Firing is a trade of sound for damage, and §7's rule is that
 a trade's cost is legible at the moment it is made. The figure is the selection's loudest shot,
 because the meter reads the loudest hull (§3), and it is read through the same `firingSigFor`
 combat charges, so the cell and the burst cannot disagree. A selection with nothing that fights
@@ -1322,7 +1346,7 @@ reconstruct positions they never earned, and would destroy what the log is for.
 The `you were pinged` row is implemented (#206, alongside the own-force rows it shares a
 shape with): it writes from the server-sent exposure flag at the fidelity sent — a bearing, never a position, and, on a tick that carries no bearing, one `bearing unknown` row — a fallback, since every tick that tells a side it was lit now carries its one bearing (#1290, #1300) — under the `---` tier the log
 reserves for events that are not detections. The log also carries the own-force rows §5
-licenses, in the same form: `Corvette under fire`, `Harvester idle — mined out`,
+licenses, in the same form: `Corvette under fire`, `Corvette in your own line`, `Harvester idle — mined out`,
 `Harvester lost — eruption`, `Harvester over a waking vent — 25 s to clear`,
 `Harvester in a gathering storm — 12 s to clear`, `Mine went off`, each focusable
 because the hull is the player's own, a lost one to where it went down, several over one vent
@@ -1461,16 +1485,25 @@ something new, and a log role would re-announce the whole panel every time a cou
   the Working Edge for Asset Recovery's lifts, or the other of two places the row sends the
   player to, Trench Awakening's east wall (#1886). The chart draws it beside the row's own, and
   focusing the row goes to the row's own unless the mission reports a named lift still to
-  load. Then it goes to the loading place until the load is aboard. The cut clock counts down
+  load. Then it goes to the loading place until the load is aboard. A row with no place of its
+  own goes to the one its reading names for now: Attendance's approach, while an arrival the
+  seats cannot hear is called (#2612). The cut clock counts down
   only while working and stays out of live announcements, like a hold's clock.
   A result lists only orders revealed by the deciding tick: an early finish must not
   introduce a later order as unfinished work.
   The row that names it going met or failed takes it off the chart, so the chart says where
-  the mission is sending the player now, never where it once did. The ring is an instrument
+  the mission is sending the player now, never where it once did. A rule that is kept is not done:
+  a place its reading names for now stays ringed, as the muster does while Intake's year is to be out
+  of it (#2616). Nor is a count that is taken at the close. It reads *OPEN* until then however many
+  are there, and its ring stands as long (#2618), as does a record's, which is never done (#2622). The ring is an instrument
   ([map-visuals.md](map-visuals.md) §5, rung 6): it is the player's own orders drawn on the
   ground, in the interface's cyan, and like every rung-6 mark it ends at the rim. A row's other
   readings may each name a place on the way of their own, and the chart draws the one in force:
-  Baffle's plant is sent to its north station, then its south, then the yard (#2568). The scope
+  Baffle's plant is sent to its north station, then its south, then the yard (#2568). One may also
+  move the row's own place, where the work itself has moved: Trench Awakening's from its two walls,
+  once they are empty, to where the trench's animal stands (#2634). Or take it away, where nobody is
+  left to send there: a ring over Shallow's strip would sink the Choristers in the Submersibles'
+  place (#2626). The scope
   draws none: §5 keeps it a scope. A marker without a name would be a camera jump and nothing
   more, so every marker carries one since #1617 and `missions.test.ts` fails one without. A
   newcomer told to hold *at the arch* stood under it for ten minutes without knowing
@@ -1522,7 +1555,10 @@ something new, and a log role would re-announce the whole panel every time a cou
   and no sooner, the log gives the place's name. Its mark, in the world and on the scope, is in the
   ring's cyan with no hull to read, and no brackets ever close on it (§11). The log's tier word
   keeps the tier's ink, since a place is heard no better or worse than anything else. A click on it
-  is a click on the water: every hull in hand moves there, and no torpedo is launched at it. Only a
+  is a click on the water: every hull in hand moves there, and no torpedo is launched at it. At
+  Bearing the shell cannot tell it from any other return, so the click is an attack order, and the
+  server sends the hulls there and lets none of them fire ([systems-combat.md](systems-combat.md)
+  §4, #2641). A torpedo ordered at it there is launched, since a refusal would show in the tubes. Only a
   sound of the player's own navy may be named so, by a marker the orders name from the start;
   `missions.test.ts` holds both, and that every such sound in reach of a ring that armed hulls are
   sent to is named. Or the sound is a thing of its own and no place, and its mission names it:
@@ -1533,17 +1569,24 @@ something new, and a log role would re-announce the whole panel every time a cou
   hull to sound several places ([mission-prospect.md](mission-prospect.md) §6) rings each one at the
   reach it is sounded from and names it, beside the row's own marker. The ring goes when that tone is
   held, when the row has enough, and when the one hull that takes it is lost. With that hull in hand
-  the hint names the rings that are its. Inside one and holding no tone it says what to do: go down to
+  the hint names the rings that are its, and on the chart only those keep their names (#2668): over
+  [Nineteen](mission-nineteen.md)'s one line of rings the four it listed stood among nineteen. Inside one and holding no tone it says what to do: go down to
   it or come up, leave the posture that stops it, or turn the bow. The card's state line says the same
   (§12.5). Prospect had six such places and showed none. A reader parked 139 m from its face, bow
-  away, was told nothing for fifty seconds. [Aptitude](mission-aptitude.md) and
-  [Nineteen](mission-nineteen.md) ring none of theirs yet. [Deep Furrow](mission-deep-furrow.md)
+  away, was told nothing for fifty seconds. [Aptitude](mission-aptitude.md) rings its six since #2649,
+  and [Nineteen](mission-nineteen.md) its nineteen since #2668. [Deep Furrow](mission-deep-furrow.md)
   rings its sowing so, and offers it as the Sower's own only once the Sower is in the furrows
   (#2600): a click in it from home is a dive past the walls.
 - **A right click inside such a ring is the order to hold the tone there** (#2581). The hull it
   waits for goes by a point 200 m out on the side it came from, and from there straight in, to rest
   60 m short of the middle. So its bow is on the place whichever way the ground made its route run:
-  a reader up from Prospect's lip by one leg lay bow off two times in five. A hull already holding
+  a reader up from Prospect's lip by one leg lay bow off two times in five. Where its own navy's hull or
+  building lies in that way, it takes the nearest side that has room, and farther out where none has
+  (#2622): a bed stands in the middle of [The Second Seeding](mission-second-seeding.md)'s ring and the
+  rest of the column round it, and a Sower shoved off either lay bow off in 25 returns of 60. It asks
+  after its own navy's alone, since where the order ends would give anybody else's away, and after those at
+  rest: clicked back together, a squad may still crowd the Sower off it, in 17 first clicks of 80, and the next
+  click turned every one of them (#2631). A hull already holding
   the tone stays as it lies, and the same click again breaks nothing. A hull lies the way it last
   travelled, no order turns one, and a click ten metres off the middle left the place off the bow two
   times in three. A queued click is read from where the plan before it ends, and only the last ring
@@ -1552,6 +1595,44 @@ something new, and a log role would re-announce the whole panel every time a cou
   where the click says. Where the place lies deeper than the hull is rated for, the click takes it down
   there, which following the floor never does ([systems-depth.md](systems-depth.md) §2): that is what
   the order is, and the row it is for says what that ground costs (#2600).
+- **A ring may be where to stand, and not the place itself** (#2668). A mission whose place may not be
+  gone up to rings the spot its hull is to lie in instead: a smaller ring inside the reach of the tone,
+  with the place's name on it, since that is what the hull is there for. A click in it lays the hull
+  from the ring's own side, whichever side it came from: 45 m past the middle, away from the place, and in
+  again to rest 20 m nearer than the middle, with its bow on the place. Where its own navy lies there it
+  takes the nearest room to either side, as far as three quarters of the way to the edge of the cone.
+  Any other hull in the selection lies 300 m to one side, the side it is on: sent to the click with it, five
+  shoved it off its bow on more than half the clicks. The hint and the card are as for any such ring,
+  and *turn the bow to it* means the place. [Nineteen](mission-nineteen.md) §6 has nineteen, down the middle of
+  a trench whose walls strike at 500 m.
+- **And it is that order whatever sounds beside it** (#2668, #2674). Anywhere else a right click within 160 m
+  of a contact is an attack on it (§9). In the ring of a hull in hand it sends that hull into the ring,
+  and the hint and the press read it alike: no warning stands there that the click opens fire. A mission may
+  say the same of a ring that any hull is asked into under guns (`into`), and
+  [Conclave](mission-conclave-chord.md) does of its six: a cutter stands 98 m from the middle of the Alto's, and
+  the two that were to run in stopped short to fire at it. Nineteen's rings are 100 m across, with seven
+  animals beside them and a watch that stops on three, and a reader of the hint sent eight hulls at one of
+  them in 176 days. A contact in such a ring is attacked from outside it, or by `ENGAGE`. With the
+  camera's focus raised the click is into open water (§9), and no ring takes it.
+- **Rows that repeat are one row while they hold** (#2668). A mission that asks one thing of each of several
+  hulls has a row for each, and the panel has to have every objective on screen at once (§2): Nineteen's
+  six left two of its eight rows under the panel's foot at 1280 × 720. So while two or more of them hold, the
+  panel and the briefing read those as one, in words the mission wrote for all of them and for some, with
+  the count of the ones that hold. One that is broken leaves for a row of its own, in its own place, and is
+  read alone. A rule and a task never share a roll: what is asked would hide behind what is
+  kept. The result card lists every row.
+- **And tasks that repeat are one row while they are open** (#2674).
+  [Conclave](mission-conclave-chord.md) asks a hull into each of five places, and with the other four rows
+  three of its nine were under the panel's foot. While two or more are open their row says how many have
+  a hull in place, its line is the next thing to do for any of them, in the mission's own words by where the hulls
+  are and at what hour, and the chart rings every one. Two or more that are met are one row as well. One
+  that is left open alone is read alone, and so is one that the result is lost without, until it is met.
+- **A row may stand on the panel before it is read** (#2674). Where a mission counts something at an hour,
+  the row is there from the start, `OPEN`, with a counter that says who is in place, and nothing done sooner is
+  counted. Kept back until the hour, it says what the day was for when the day is over.
+- **A line gives way once it is obeyed** (#2674). A reading may ask whether a hull is on its way to a place, by
+  the player's own order, and not only whether it has come. *Now send a hull into the ring* stood on after
+  the click, and a second hull was sent after the first.
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
@@ -1587,7 +1668,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   seconds (`12 of 30 s`), and reads `SPENT` in amber once it is gone. A **record** is a
   tolerance the mission's document reads as a fact rather than a budget — Item Nine's choice,
   the counts on the rim that fill by design — authored `record` on the literal: it reads
-  `RECORD`, counts in seconds and grades nothing. All of these read `MET` until #1883, which is
+  `RECORD`, counts in seconds and grades nothing. A choice filed by where a hull stands can be one
+  too, with no counter at all: [Intake](mission-intake.md)'s finding read `OPEN 0 of 1`, and `MET`,
+  over an answer its document takes no side on (#2616). All of these read `MET` until #1883, which is
   how Sorrowgate's silence order read *met* twenty-one seconds in, and how thirteen missions
   greeted a spent classification budget with the colour of a success. The server sends the
   kind as a code (`ObjectiveForm`) read off the literal's own shape, and the shell words it.
@@ -1599,6 +1682,11 @@ something new, and a log role would re-announce the whole panel every time a cou
   called has no clock. Where the rule is for the sake of somebody else's hearing, nothing before the
   close says whether they heard: after the last span the row is `OPEN`, and the card reads it
   `KEPT` or `BROKEN` off what they did.
+- **An order that is right for part of a cycle says *now* in it, and counts down to it before** (#2649).
+  [Aptitude](mission-aptitude.md)'s picket stands out of the way for one minute in two, and the line named
+  the minute and left the player to find it. One who was twenty seconds late for it every time closed the
+  day a voice short. So the row has a hull kept where it waits, with a clock beside the word to when it may
+  go, and then reads *now* for as long as going is cheap.
 - **The result card lists the rows the panel last showed.** Each row stands as it did on the
   tick that decided the mission: the same reading, status word and counter. So Item Nine's
   choice reads `RECORD` with its seconds whichever way the chair went, `0 of 2 s` or
@@ -1611,6 +1699,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   a receipt is delivered or it is not. Until #2474 the close sent no kind and no counter, so
   the card read every row as a task: keeping Item Nine's secret read `OPEN`, telling it read
   `MET`, and Sorrowgate's kept silence turned from `KEPT` to `MET`.
+- **A count that asks for fewer than there are says both.** `KEPT 12, 9 needed`, over a year of twelve
+  of whom nine are a muster. It read *12 of 9* (#2616). A count that falls short reads *8 of 9*, as any
+  other does.
 - **A row met for good keeps the count that met it.** A tender that reached the gate reads
   `MET 1 of 1` after it leaves, and a band that was banked stays full after it is spent, on
   the panel and on the result card. A recount read `MET 0 of 1` (#2474). Where the row's
@@ -1620,7 +1711,8 @@ something new, and a log role would re-announce the whole panel every time a cou
 - **A row says whether it decides the result.** A keystone — missed, it loses the mission
   whatever else came home — carries `CRITICAL` at the foot of its reading, and a row the
   result does not count carries `OPTIONAL`. A required row carries nothing, because it is
-  the plain case. Nothing said which was which until #1883, and a cold read of ten missions
+  the plain case. Nor does a budget whose end settles a row that counts: Aptitude's thirty seconds
+  close its chord, and read `OPTIONAL` until #2649. Nothing said which was which until #1883, and a cold read of ten missions
   could not tell a must-not-fail row from flavour. The code is `ObjectiveWeight`; at the
   foot of the reading it costs no line of its own on any row authored today.
 - **A row that runs on a clock says how long is left.** A hold that ends on its own — the
@@ -1651,7 +1743,10 @@ something new, and a log role would re-announce the whole panel every time a cou
   failure: [campaign.md](campaign.md) §10 forbids failing a mission on a timer alone. Where one does
   end in a loss, as [Convocation](mission-convocation.md)'s Holdfast does, it runs only while somebody
   stands there, and its gloss says both how it ends and what ends it (#2596). The minute before an
-  early reading is none of these: the result is settled before it starts.
+  early reading is none of these: the result is settled before it starts. Nor are the thirty seconds
+  [Standing Wave](mission-standing-wave.md) waits over a day whose rows are all met (#2657). It closes
+  on its rows, and the last is met on the tick its line comes up, so the line, and what two people
+  say of it, went under the result. A hull that leaves stops that clock.
 - **Objective text is authored per mission and rendered verbatim.** Never templated. The
   court says *the flight stays under twenty* ([mission-sorrowgate.md](mission-sorrowgate.md)
   §12); a shared string would say "maintain SIG below 20", which is a sentence no faction in
@@ -1691,8 +1786,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   can only end lost is told that instead, on a row the briefing lists. Where every loss says the
   same thing to a row, one gloss serves them all, and the rows that count the hulls one by one name
   them: no party short of a hull can play [Nineteen](mission-nineteen.md)'s nineteen tones, whoever
-  it is short of. The choice is made once, when the mission is fielded, and still among authored
-  sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3 cutters
+  it is short of. A row with a reading for a hull lost in this mission gives that reading the same
+  choice: one lost in an earlier run was not lost here (#2668). The choice is made once, when the
+  mission is fielded, and still among authored sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3 cutters
   afloat beside `KEPT 2 of 2` (#2475), and was the first to author them. The other four of the
   Order's that seat a hull the campaign can lose do now (#2566). The reading, the counter and the
   status word keep their own rules: a load nobody can bring stays `OPEN`, and a roll call with
@@ -1752,6 +1848,11 @@ something new, and a log role would re-announce the whole panel every time a cou
   while it is up a **met, optional task's gloss is put away** to make its room (§2): that gloss says
   how to do a thing that is done. A row the result counts keeps its own, because the next row may
   lean on it. Without that, Sorrowgate's panel would run past a 1280 × 720 window with no debt owed.
+- **A silence owed says what it has taken, and how it is paid.** The panel's `silence owed · 14s`
+  stands under the rows while there is one. Where a row of the mission is the order itself, its
+  reading and its gloss change with it. Where none is, the mission authors one plain line that
+  stands under the clock for as long (#2612): Attendance's two rows count what the watch heard, and
+  neither says a word of the silence, met or open.
 - **A silence order states both of its numbers, and both come off the ledger.** Where a
   mission lends an array against a SIG ceiling, the panel carries the loudest hull the order
   binds beside the ceiling it is actually held to — both read from the ledger that charges
@@ -1772,9 +1873,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   025`, which names nothing a player can act on. So a mission authors a display word or the
   panel shows none, and the figure falls back to §3's bare form. Sorrowgate authors
   **flight**, which is the word its own §4 uses for the four hulls the order binds
-  ([mission-sorrowgate.md](mission-sorrowgate.md) §4); the other four courts hold a *shift*,
-  a *watch*, the *called* and a *cohort*, and each can be worded whenever somebody writes the
-  line. An unworded court states its numbers correctly in the meantime, which is the half
+  ([mission-sorrowgate.md](mission-sorrowgate.md) §4), and Attendance **watch**, for its own §3's
+  reason (#2612); the other three courts hold a *watch*, the *called* and a *cohort*, and each can
+  be worded whenever somebody writes the line. An unworded court states its numbers correctly in the meantime, which is the half
   that matters.
 - **Where no order is in force the panel states the mission's SIG budget, labelled as one.**
   It is written `SIG budget 050` — the same zero-padded figure, under a word that says what
@@ -1800,9 +1901,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   the water and nothing more. Folded, it reads `7 actions withheld ▸` — a count of the player's own
   actions, never of anything hostile — so the player always knows that something is being
   withheld and that one press shows what. That count is load-bearing rather than a nicety
-  for one ability: construction's reason is written nowhere but here, because a mission that
-  locks construction takes the build tabs off the command card instead of offering a menu of
-  refusals. Its default is decided against the rule above, that the player learns the rule
+  for two abilities: construction's reason and the base's are written nowhere but here, because a
+  mission that locks either takes its tabs and entries off the command card instead of offering a
+  menu of refusals (§9). Its default is decided against the rule above, that the player learns the rule
   before pressing:
   - **Open at the start of every mission**, and never remembered between missions. A fold
     carried into the next mission would put that mission's own rules behind a count before
@@ -1905,6 +2006,7 @@ Audio carries primary information, so accessibility here is a correctness requir
   One held factor moves the
   Pixi HUD, the pointer hits and every DOM panel together; holding the console alone was
   refused, because the panels are anchored to it and would no longer line up (#1634).
+- **A control reached by `Tab` owns the keys, and one that was clicked gives them back** (#2633). `Enter`, `Space` and the arrows are how a keyboard works the button it stands on, so while it stands there no key is an order. A click has done what it was for when it lands: a player who clicks an order's line looks at the place it names and gives the next order with the next key. Until #2633 the clicked line kept every key, and the hint bar offered `W attack-move` to a hand whose `W` did nothing until the water was clicked. It holds for every button over the water: the orders, the log's rows, the arrows that fold them, the strip's readouts. `Space` on one is the order alone and no second press of the button, `Esc` still closes a readout's line first (§9.5), and a text field keeps its keys however it was reached. Nor does a clicked control wear the focus ring while its keys are the match's: a browser draws it at the first key after a click, which says that the key went there, and a readout opened its line again with it.
 - **Full rebinding**, including a one-handed layout, and no timing-critical chords. The left + right camera drag (§9) is a chord of buttons rather than of keys, and not a timing-critical one: either button may land first, at any interval. `Shift` + wheel moves the same focus with one button, for a player who cannot hold two.
 - **A 44 px target floor, and 36 px for a console row.** The console's controls are at least 44 px on the short side at 100% UI scale, because a target sized to its label is one a player with an unsteady hand misses. A strip cell's spans the strip's 66 px, a tab's takes the 6 px over its card with the card's head (§12.5), and MENU's is its capsule. A console row is the exception, by the owner's call of 25 December 2026 (#2365): a command cell, a production row and a fleet chip are 36 px tall, for a console 24 px lower (§2). Each is 44 px or more across, and clears the 24 px that WCAG 2.2 asks of any target (success criterion 2.5.8). What it costs is a hand that needs the 44, and the UI scale gives it back: at 125% a row is 45 px, in a window 860 px tall or more. A 768 px window is held to 112%, which draws a row at 40, so no setting gives one the 44 back. The mix's word takes the line it stands on, as the map's name and the clock do while both stand, 32 px at the least (§13).
 - **Motion and flash limits** — a reduced-motion mode replaces the sonar sweep, screen-edge exposure flash and meter pulse with static equivalents that carry the same information. Own blasts flash white no more than three times in any second, one mine's or a whole field's, and never under reduced motion, which stands a blast's front at its reach and lets it fade ([art-direction.md](art-direction.md#ui-fx), #2512).
@@ -1956,7 +2058,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Ground groaning before it comes down** — a mission's dome or mine face, a register up as it gets worse | The orders panel's own line for it (§10.5), which changes with it, inside one Echo tick, and says when it goes |
 | **The Sounder's answering call** — two long low notes from nowhere: the player's noise has turned it on them, or a mission has sent one | A log row, `something is coming — get clear` (`hold at the arch` during Sorrowgate's watch), reading `bearing unknown`. The call says nothing of where, how far or what, so neither does the row, and nothing is marked on the chart or the scope (#2231) |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
-| **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
+| **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the `placing` line leaving the hint bar with the site going up where it was pressed, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
 Thirteen rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, your own bells, a held tone, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
@@ -2379,8 +2481,8 @@ key and an armed order be.
 | `DRIVE OFF` | `cut the drive`; on, `ON — stopped`, or `ON — gliding` for the Glider, the one hull that keeps way on with its drive cut ([units.md](units.md)); with only some, `2 of 3 off` (§7) |
 | `PING` | `2,400 m`, how far off a ping is heard in open water, in the asks ink: what the press costs |
 | `RISE`, `DIVE` | `up 150 m`, `down 150 m` |
-| `ENGAGE` | its shot's `+25 SIG` (§9), weight 600 in the text ink, with the Knights' mark |
-| `STOP`, `HOLD` | `drop the plan`; `fire, go nowhere`, and on, `ON — in place` |
+| `ENGAGE` | its shot's `+25 SIG` (§9), weight 600 in the text ink, with the Knights' mark. Over silent hulls, `holds fire` or `2 of 4 hold fire` (§7) |
+| `STOP`, `HOLD` | `drop the plan`; `fire, go nowhere`, and on, `ON — in place`. Over silent hulls `HOLD` says `holds fire`, or `2 of 4 hold fire`, and on, `ON — holds fire` (§7) |
 | `DECOY` | `SIG 70 for 8 s`; recharging, `ready in 12 s` |
 | `SCREEN 3` | `lay a decoy` |
 | `MINE` | `laid at the hull`; while every hull that could lay is still laying its last, `ready in 3 s`; greyed, with its reason on a press, for a selection that can lay none: no hull with a gun its mission armed and no grown magazine with a mine in it, or the navy's cap met (§7) |
@@ -2697,7 +2799,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Navy dress (§12.5) | Implemented (#2182), and accepted by the owner on 23 December 2026 on the GTX 1070's frames — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's console, 246 px as the frames draw it and 172 since its tabs lost their row and its rows came down to 36 px. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Each pane reads the water once, with no fringe of colour, so a match holds the display's 60 frames a second on the GTX 1070, where three reads held it to 20 ([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)). Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tabs and MENU, the depth ladder's marks and the Directorate's legend (§12.5, "What stands on the glass"). `rendererGlassEdges.test.ts` holds the last three ("the tabs and MENU on the glass", "the depth ladder's marks", "the Directorate's legend on the water"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Both legends §12.5 adds are built, the Consortium's in the strip and the Directorate's at the depth ladder and beside its readout (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererGlassCards.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
-| Own-force log rows | Implemented (§10, #206, #209, #623, #2233) — `you were pinged`, `under fire`, `idle — mined out`, `went loud`, `lost`, #2234's `over a waking vent` and `caught in an eruption`, #2262's `in a gathering storm` and `caught in a storm`, #2512's `went off`, #2464's `rang`, #2465's `held its tone` and `broke its tone`, and #2231's `something is coming` |
+| Own-force log rows | Implemented (§10, #206, #209, #623, #2233) — `you were pinged`, `under fire`, #2657's `in your own line`, `idle — mined out`, `went loud`, `lost`, #2234's `over a waking vent` and `caught in an eruption`, #2262's `in a gathering storm` and `caught in a storm`, #2512's `went off`, #2464's `rang`, #2465's `held its tone` and `broke its tone`, and #2231's `something is coming` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |
 | The log's `MARK` row | Implemented (§10, #214) — residue derived by diffing the mark set by id, once per mark per match |
 | The console (§2) | Implemented — the 80 px bar is a 172 px console of five blocks: scope, selection, fleet, a 4 × 3 command card, and production. It was 208 px until the glass (#2182) and 246 with it, until the tabs moved from a row of their own into the command card's head and MENU onto the water, and the rows came down from 44 px to 36 (#2365). Production is no longer behind a tab at all, and what its block says of each yard is the production card's row below. The selection card moved inside its block, which is what ends its collision with the hint line |
@@ -3210,7 +3312,8 @@ without being told one thing to do.
 
 **At the top of the briefing, under the heading *Orders*, sits the gloss of every objective row
 the mission opens with**: the rows the orders panel (§10.5) shows at T+00:00, in the same
-order, each in the same sentence that row carries there. Beside each gloss stand the panel's
+order, each in the row's own sentence. A row that reads by the hour or by the place says its
+next step in the panel instead, from the first second of some missions (#2627). Beside each gloss stand the panel's
 own words for whether the row decides the result, *critical* or *optional*, and, for a row that
 is no order at all, *budget* or *record*; a gloss alone cannot tell a must-not-fail row from
 flavour, which is §10.5's finding. The reader's name and the prose follow, unchanged. The list

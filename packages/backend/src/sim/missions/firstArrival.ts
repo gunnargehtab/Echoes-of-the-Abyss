@@ -15,18 +15,17 @@
  *   Conclave's reason spent a third time and with the arithmetic stated here
  *   because it is the row that would silently eat the ending: `the-watch` is
  *   `survive` at four of six and is therefore Met from tick zero, and
- *   `the-rim` is revealed at 19:00 over a cohort that has been standing on the
- *   terraces since 04:00. Both terminal rows land Met on that one pass, the
- *   court's default rule resolves there, and 19:30, 20:30 and 21:00 — the
- *   withdrawal, the count, and the silence the whole campaign has been walking
- *   toward — never happen. Omitted is the default, and most literals omit it.
+ *   `the-rim` is Met by the eighth Chorister on the terraces, in the second or
+ *   third minute. The court's default rule resolves there, and 18:00, 20:30 and
+ *   21:00 — the Order's sounding, the count, and the silence the whole campaign
+ *   has been walking toward — never happen. Omitted is the default, and most
+ *   literals omit it.
  * - **The rim is held by standing on it, and the hold is read at the close**
  *   (§8). `extract` latches Met the first pass it is satisfied and the runtime
  *   never re-derives a Met non-standing row (`predicates.ts`, `isStanding`),
  *   so a hold read *at the tide's turn* is authored `standing` and read at
- *   21:00 (#1886). `the-rim` carries `revealAtTick` T(19) and the stalls'
- *   beat shares that tick, because a reveal needs a beat under it
- *   (`missions.test.ts`) — Intake's roll idiom, at its third spender.
+ *   21:00 (#1886). Until #2647 `the-rim` was hidden until 19:00 as well, and a
+ *   column that read it then was 2.6 km from its ring.
  * - **The count is the lip's own, and the loudest sound on the rim cannot be
  *   banked** (§8, §13). `attend` counts emitters carrying a `reading`, so the
  *   Order's twenty seconds at SIG 80 is authored as an emitter *without* one:
@@ -106,7 +105,13 @@ import {
   UnitKind,
 } from '@echoes/shared';
 
-import type { MissionBeat, MissionDefinition, MissionEmitter, MissionUnit } from './types.ts';
+import type {
+  MissionBeat,
+  MissionDefinition,
+  MissionEmitter,
+  MissionPredicate,
+  MissionUnit,
+} from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -153,6 +158,17 @@ const HOLD = 8;
 /** §8, §12 — "Six attend the lip. Four is a watch." */
 const WATCH = 4;
 
+/**
+ * §8 — of the hulls, and not of the dome (#2647). It hums at 35 where it stands, and the
+ * reconnaissance alone spent the minute on it at 12:01, of a column that had lain silent and still
+ * since 00:00.
+ */
+const CLASSIFIED_FOR_A_MINUTE: MissionPredicate = {
+  kind: 'tolerance',
+  ticks: 60 * SIM.TICK_HZ,
+  tier: ResolutionTier.Classification,
+  hulls: true,
+};
 /** §7, §9 — the Order's twenty seconds on the sixth face, as ticks. */
 const SOUNDING_WINDOW = T(0, 20);
 /** §7, §9 — the loudness of it. The trade standard, from the other side of the quarrel. */
@@ -261,6 +277,17 @@ const attendant = (
   note,
 });
 
+const SIX_ATTEND = {
+  text: 'Six attend the lip. Four is a watch.',
+  gloss: 'Keep at least 4 of your 6 Submersibles afloat.',
+} as const;
+const ON_THE_RISERS_LINE: MissionPredicate = {
+  kind: 'extract',
+  role: 'watch',
+  region: 'the-risers-line',
+  count: 1,
+};
+
 export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
   ...ATTENDING_FIRST_ARRIVAL_HEADER,
   doc: 'docs/mission-first-arrival.md',
@@ -294,14 +321,17 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
   silenceRole: 'cohort',
   /** §6 — unchanged from Attendance, because the galleries did not amend it. */
   debtCapS: 45,
+  /** §12 — what it has taken and how it is paid: no row of this mission is about the ceiling (#2647). */
+  debtNote:
+    'A Chorister went over SIG 25: the dome lends no hearing until all 12 have kept under it for as long, 45 s at most.',
   /** No held freight: eighteen hulls that move on their own orders. */
   escortRadiusM: 0,
 
   /**
-   * §8, §11 — one rectangle, because the format restates only what a predicate,
-   * a marker or a reader addresses, and only `the-rim` addresses one. It is the
-   * map's Terraces row to the metre (`mouthRim.ts`): the mission adds no region
-   * and moves no metre, which is §11's whole claim about reusing a chart.
+   * §8, §11 — one rectangle is counted into, and it is the map's Terraces row to
+   * the metre (`mouthRim.ts`): the mission adds no ground and moves no metre,
+   * which is §11's whole claim about reusing a chart. The other two are only
+   * read by, so that a line goes to the hulls it is for (#2647).
    *
    * No `pressureBonus` anywhere on this map. The rim is not manufactured
    * water: the terraces are 2,600 m of ordinary Abyssal rock and the hulls
@@ -317,22 +347,39 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
       heightM: 1000,
       note: 'The Terraces — Resonance Field at 0.70, four hundred metres above the lip, and the six charted faces. The hold: eight of twelve standing here when the tide turns. Bearings lie a little and it is the only quiet water on the chart',
     },
+    {
+      id: 'the-lip',
+      x: 0,
+      y: 3000,
+      widthM: 6000,
+      heightM: 1000,
+      note: 'The lip, where the column starts. With five of the twelve here at most seven are on the terraces. Counted by nothing',
+    },
+    {
+      id: 'the-risers-line',
+      x: 2600,
+      y: 1500,
+      widthM: 800,
+      heightM: 2500,
+      note: 'Where what lifts off the lip at 18:30 comes up and stays about: x 3,000, and room to each side of it. Counted by nothing',
+    },
   ],
 
   /**
-   * One marker, on Prospect's own point, inside the terraces the row counts on
-   * (#1971: Prospect's r2500 over the six faces was 75% off the terraces), and it
-   * is revealed with the count at 19:00 — a marker ships only while an
-   * objective naming it is shown (`projectMissionView`), so the terraces are
-   * pointed at for the last two minutes and never before. Nothing points at
-   * the attendants, nothing points at the bed, and nothing points at the riser.
+   * One marker, inside the terraces the row counts on (#1971: Prospect's r2500
+   * over the six faces was 75% off the terraces), and shown from 00:00 with the
+   * row that names it. It is a kilometre east of Prospect's own point (#2647).
+   * That one is the riser's line, and the only place the chart shows is where a
+   * column goes: of twenty-four watches that went along, eleven lost somebody.
+   * Nothing points at the attendants, nothing points at the bed, and nothing
+   * points at the riser.
    */
   markers: [
     {
       id: 'terraces',
       label: 'The terraces. Six faces are charted, and the rim is held by standing on them.',
       name: 'The terraces',
-      x: 3000,
+      x: 4000,
       y: 2500,
       radiusM: 500,
     },
@@ -596,23 +643,48 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
     {
       id: 'the-rim',
       text: "The rim is held at the tide's turn. Eight of twelve on the terraces is a hold, and the Undermarshalcy does not round up.",
-      gloss: 'Have 8 of your 12 Choristers on the terraces when the mission closes at T+21:00.',
+      gloss:
+        'Have 8 of your 12 Choristers on the terraces, anywhere on them, when the mission closes at T+21:00.',
+      // §8 — asked for from the first tick, and read at the tide's turn at 21:00
+      // rather than latched. `extract` is not standing and the runtime never
+      // re-derives a Met non-standing row, so a cohort on the faces early that
+      // drifted off them would have held a rim nobody stood on when the tide
+      // turned (#1886). The row was hidden until 19:00 against that, and a
+      // column that read it then could not be there in time (#2647).
+      states: [
+        {
+          // From any seat on the lip the terraces are its northern edge, where
+          // the ring is a minute and a half away for a silent hull.
+          when: { kind: 'extract', role: 'cohort', region: 'the-lip', count: 5 },
+          fromTick: T(19),
+          text: 'The tide turns at the count. The cohort is on the lip, and the rim is north of it.',
+          gloss:
+            'Send the Choristers due north off the lip now: the terraces begin at its edge, and 8 of the 12 have to be on them at T+21:00.',
+        },
+      ],
+      statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,
       terminal: true,
-      // §8, §9, §13 — revealed on the stalls' own beat at 19:00, and read at
-      // the tide's turn at 21:00 rather than latched. `extract` is not
-      // standing, the runtime never re-derives a Met non-standing row, and a
-      // cohort on the faces at 19:00 that drifted off them would otherwise
-      // have held a rim nobody was standing on when the tide turned (#1886).
-      revealAtTick: T(19),
       standing: true,
       markerId: 'terraces',
       predicate: { kind: 'extract', role: 'cohort', region: 'the-terraces', count: HOLD },
     },
     {
       id: 'the-watch',
-      text: 'Six attend the lip. Four is a watch.',
-      gloss: 'Keep at least 4 of your 6 Submersibles afloat.',
+      ...SIX_ATTEND,
+      // §8 — nobody is told of the riser before it is heard, and from then on
+      // whoever stands where it comes up is, until it stands at the head of
+      // its line. It takes the 95 m hull and not the 50.
+      states: [
+        { when: ON_THE_RISERS_LINE, fromTick: T(19, 30), ...SIX_ATTEND },
+        {
+          when: ON_THE_RISERS_LINE,
+          fromTick: T(18, 30),
+          text: 'One is up off the lip. Its line is the middle terraces.',
+          gloss:
+            'Move any Submersible on or south of the middle terraces 500 m east or west now, away from what came up: it crosses there until T+19:30.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // §8 — standing, and re-derived every tick (`isStanding`), so a hull the
@@ -624,8 +696,7 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
     {
       id: 'the-attending',
       text: 'The rim is attended. What is heard is entered, and the gap is entered too.',
-      gloss:
-        'Hear both sounds on the lip; each counts once your contact log shows it with a bearing.',
+      gloss: 'Hear both sounds on the lip; each counts once it has a bearing.',
       initial: ObjectiveStatus.Pending,
       // §4, §8, §13 — met from the seat on the first pass, and authored
       // **non-terminal** for exactly that reason: the attending is a condition
@@ -643,16 +714,16 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
     {
       id: 'the-record',
       text: 'What is heard of the column is entered in accounts that are not ours.',
-      gloss: 'How long your column has been classified; keep it under 60 s.',
+      // §8 — silence alone does not keep it: three navies come and stand about. And along the
+      // terraces, for straight away from the one that stands over the sixth face is off their edge, and
+      // a dive there ends the silence.
+      gloss:
+        'Stay silent, and move 500 m along the terraces from whoever comes close: keep your hulls under 60 s classified.',
       initial: ObjectiveStatus.Pending,
       // §8 — sixty seconds, cumulative, at Classification or better. Read out
       // and never ranked: being heard is not a failure, it is an entry in
       // somebody else's file.
-      predicate: {
-        kind: 'tolerance',
-        ticks: 60 * SIM.TICK_HZ,
-        tier: ResolutionTier.Classification,
-      },
+      predicate: CLASSIFIED_FOR_A_MINUTE,
       reading: {
         met: 'The column was classified for a minute of the tide by three navies’ ears. It was heard arriving; everything is. What it was doing on the terraces is in three registers and none of them is this one.',
         unmet:
@@ -911,14 +982,14 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
       note: 'A submersible within 85 m of x = 3000 at the riser’s depth is ground at 220 a second and is gone in 2.4; a Chorister at 50 m is beneath the colossus’s notice entirely',
     },
 
-    // 19:00 — the tide turns at the count, and `the-rim` is revealed on this
-    // beat, because a reveal needs a beat under it (`missions.test.ts`).
+    // 19:00 — the tide turns at the count. From here `the-rim` gives a cohort that
+    // is still on the lip the short way up (§12, #2647).
     {
       atTick: T(19),
       kind: 'say',
       speaker: 'The stalls',
       text: 'The tide turns at the count. The rim is read as it stands: eight of twelve on the terraces is a hold, and the Undermarshalcy does not round up.',
-      note: 'The reveal tick of `the-rim`, and the marker arrives with it',
+      note: 'What the row has asked for since 00:00, two minutes before it is read',
     },
 
     // 19:30 — the party climbs back to the staging seats. An ascent, and
@@ -1003,11 +1074,7 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
       speaker: 'The stalls',
       text: 'The column has been held at classification by ears that keep records for a minute of the tide. It is entered elsewhere. Everything is.',
       note: 'Fired by the tally rather than by the clock, and it is not a warning: being heard is an entry in an account that is not ours',
-      when: {
-        kind: 'tolerance',
-        ticks: 60 * SIM.TICK_HZ,
-        tier: ResolutionTier.Classification,
-      },
+      when: CLASSIFIED_FOR_A_MINUTE,
     },
   ],
 

@@ -136,9 +136,17 @@ is a slot's sum and not a radius: a mission-placed structure counts its capacity
 Without it a Chorister takes forty seconds and this is a different mission. **And it is the row's
 stake, which nothing else on this map is** — `reap` eliminates the slot whose Bastion falls, and
 elimination removes every entity that slot owns, so a plant lost is not a plant lost, it is the row
-gone. Nothing here is aimed at it: a released colossus reads a structure at 14 and commits only
+gone. No colossus is aimed at it: a released one reads a structure at 14 and commits only
 inside 225 m, and one centre-line pass costs a Bastion 3,777 of its 5,000. It takes two, which
 takes a row that spent ninety seconds making noise beside its own plant (§13).
+
+**A Hollow can take it, and the row that sends hulls to the walls can send one there** (#2634). Hunted from
+the east, across the trench's floor, the nearer one of the west wall is shot from below its own band. It
+gives up what shot it for the loudest thing it can reach, which is the plant, and has its 5,000 in
+ninety-one seconds: eight days of a hundred that took the east wall first, and none of forty that went west
+from their seats. Hulls sent back within 25 s of the log's `Bastion under fire` saved it in seventeen of
+seventeen. So the line under the muster names it (§12). It named nothing, and the day was lost with the row
+still reading *hunt*.
 
 **The dome covers six of the eight.** At (1500, 1000) with a 1,200 m radius it reaches `row-one` at
 510 m and the Choristers seated at x 2,200 through 2,680; the easternmost Chorister at 1,301 m and
@@ -317,7 +325,7 @@ until it has rendered something. The tide's whole supply, at full rate over unwo
 | Source | Biomass | When |
 | --- | --- | --- |
 | Six Hollows | 6 × 35 = **210** | From about 01:00, at walking pace: 1,552 m at 40 m/s is 39 s from the row |
-| `the-first`, rendered after 14:30 | **260** | Twelve Choristers at 240/s take its 9,000 HP in 37.5 s; eight in 56; six in 75 |
+| `the-first`, rendered after 14:30 | **260** | Twelve Choristers at 160/s take its 9,000 HP in 56 s; eight in 84; six in 112 |
 | `the-second`, rendered after 18:30 | **260** | If the row can reach it, and if it dies over ground that still pays |
 
 **A hull is born at six hundred metres.** `production.ts` delivers off the structure's apron biased
@@ -388,8 +396,8 @@ read out and never ranked.
 | `the-row` | *Six of eight muster. The Undermarshalcy does not round up.* | `{ kind: 'survive', role: 'yard', count: 6 }` | **Yes** |
 | `the-second` | *Nobody said how many would answer.* | `{ kind: 'deliver', account: 'biomass', amount: 400 }` | No — read out, never ranked |
 
-No reveal ticks and no regions: no predicate here addresses a rectangle, so the mission authors no
-`MissionRegion`. **Two markers, one per wall** (#1886). `the-band` is answered by hunting, so the
+No reveal ticks, and no region that a row counts into: the two the mission authors are for one reading of
+`the-second`'s, below. **Two markers, one per wall** (#1886). `the-band` is answered by hunting, so the
 row is sent to the two overhangs where the six Hollows lie (§5), and the chart names them while the
 row is open: *The West Overhang*, a 500 m ring centred at 525, 1850, and *The East Overhang*, a 500
 m ring at 4475, 1900 (§11). Each stands on its wall's painted polygon, centred on the polygon's
@@ -400,6 +408,80 @@ names the wall and never an animal: the Hollows lie coiled at SIG 3, out of the 
 it still goes out to listen for them. `the-second` shows from 00:00, because a row that reads
 *nobody said how many would answer* at the start of a tide and finds out at 16:30 has been told
 something.
+
+**The row moves with the work** (#2634). It named the walls until the close, over six dead animals, and called
+what the trench brings *the rest*, while the log calls it *something is coming — get clear*. Three blind runs of
+the earned campaign read the two against each other. The one that believed the log kept clear, and ended at 210
+of 260. The other two shot at it, for thirty-five seconds and for three and a half minutes, before anything
+could harm it: a driven creature takes no weapon damage (§13), and nothing on the screen says so. So the row reads by
+the hour and by the animals, in place of its walls, and its ring goes where the work is (`markerId` on a `states`
+entry). A line of the hunt names and rings the walls that have an animal left and no other: the ring had stayed
+on the West Overhang, empty or not, and the line had counted six to the last of them. The row takes the first
+that holds:
+
+- **From 14:30, while the first is alive,** it says to attack-move at it, in a ring at the Foundry. That stops a
+  hull at gun range: in eight plays from the row's seats to anywhere in the ring nobody was lost, and it was dead at
+  most 68 s after it could be harmed. From the far end of either wall it is dead by 16:27.
+  By a plain move the heavy hulls come to rest under it, and each of eight plays lost one.
+- **From 14:30, once it is dead and the band is short,** it says where the rest is, and that is the walls while one of
+  their six is alive. This is the row that guards its grower. All eight at rest north of it wear that ground to
+  Strained by 11:08, so the animal pays 195 (§3), and two of them are lost under it at 14:30. It is dead by 16:12, and
+  either wall answers the band with the other six: by 19:19 for a player fifteen seconds late at every line, and by
+  19:44 at forty. It says which of the two is dead, since a second is alive from 16:30 while it is read. With the
+  walls empty too, what is left is the second, and it waits for that. Only a row that spent the walls' Biomass on
+  hulls reads so, and it has sixteen or more: so it speaks of the hulls it began with, and not of eight.
+- **From 10:00** it says to hunt what is left until 14:30, while one of the six is alive. That also takes a row
+  that guards its grower off that ground, which then heals: four that left it at 10:00 or 12:00 banked 330, with
+  all eight afloat. With the walls empty it says to keep clear of the head of the axis.
+- **From 13:40** it says to stand 600 m from the Foundry until 14:30, whoever is alive on a wall. The animal left the
+  head of the axis at 13:00, and a row that had kept clear of that at home lay under it: of twelve homes inside the
+  Foundry's ring five lost somebody to the attack-move of 14:32, eight hulls in all, and none of the same twelve moved
+  off at 13:42. The hunt goes on meanwhile, and the line of 10:00 had hidden this one under it: with the two heavy
+  hulls at the yard and the Choristers at a wall, 73 days of 170 lost one or both, and in six of them the woken animal
+  went on to the plant and the whole day was lost. Of 42 split so on this line none did. And 600 m is from where
+  the Foundry stood, since that is what it says: the animal lies 161 m north of there, and 400 m from the Foundry on
+  that side is 240 from it, where 21 rows of 30 lost a heavy hull.
+- **With the walls empty before 10:00** it says what comes, when, and from when guns can harm it.
+
+**By the animals, and not by the bank** (#2634, after its first review). It took 180 banked for two empty walls, and
+growing a hull is the one thing the mission lets a row buy (§10): two Choristers bought with the walls' 210 had sent
+it back to them, with nothing there and the ring on the West Overhang. Only the row's own guns kill one of the eight,
+so a line that ends with an animal tells the player nothing they have not done.
+
+None of them says before 13:38 where the animal goes at 13:00. That the yard calls a thing and it goes to the yard is
+the mission's turn (§10), and the row names the Foundry only once the grower is spent.
+
+`the-second` is read only once 260 is banked, so the two rows never order the same hulls to two places. With one
+wall's animals short of 400, which is 295 banked, it sends them to what is left on the walls and not to the second.
+That cannot be harmed before 18:30 and is a minute in dying: waiting for it, 24 rows of 28 met the count that
+acted on each line within 25 s, and none of ten that took half a minute. At the walls 27 of 30 had it, most of them
+by 18:30. With neither Submersible afloat it goes on sending them to the walls at any hour, since six Choristers never
+kill the second in time.
+
+**From 17:30 it sends nobody to a wall** (#2634). Between the two lies the second's way. A row that had one
+animal left on the west and three on the east was sent from one to the other between 17:46 and 18:12, stopped
+to shoot at what lay on the axis, and was under it at 18:30: one or both heavy hulls in 31 plays of 50, and the
+count met in 39. Waiting from 17:30 instead, one play of 50 lost a hull and 48 met it. Setting out from the Foundry the
+first hull is in a wall's ring after 24 to 48 s and the last after 44 to 58. Once the second is dead there is no time
+left for one.
+
+**But it calls nobody off a wall where an animal is left and one is all that is short** (#2634). With 365 banked it had
+sent a party that stood there, over an animal it had woken, to wait at the Foundry. That is a plain move and holds
+its fire, and the animal came after it: ten rows of 48 lost hulls and one the day. Left at the wall, they have the
+four hundred in a minute. Of 72 rows that did as this line says all met it, and nobody was lost. They are told so on their
+way there as well: read at the wall alone, the line turned twice over a party that had set out for it.
+
+**And whom it does call home it has kill what they have woken first.** With two or three animals short the second pays
+more than a wall, and the way to the Foundry is a right click. Of 336 days that stood at 295 or 330 banked, 14 were
+called off with an animal awake behind them. All 14 lost hulls, and 10 of them the count.
+
+Otherwise, from 16:30 it has them wait at the Foundry, 830 m north of where the second stops. Nobody was lost in
+ten waits 650 m and more from the middle of its ring, and somebody in three of ten inside 450: awake beside it at
+18:30, a heavy hull is ground as it turns. From a wall it is out of reach by the close. From 18:30 it is the same
+attack-move, dead by 19:41 from the yard and by 19:46 from 800 m off on any side, where a plain move lost fourteen
+hulls in eight plays. Every promise is *up to* 260, because worn ground pays less, and what the ground keeps is
+still said by nobody (§10). The other two lines say what does not count: a hull that was bought, and Biomass that
+was spent on one.
 
 **`the-band` is a floor that latches.** An objective is monotone unless it is standing and only
 `quiet` and `survive` are standing, so the first pass on which the stockpile reaches 260 sets Met.
@@ -612,7 +694,7 @@ West Overhang, is three cells where it was six, and beside the stalls one where 
 
 Every hull, structure and emitter, the spawn, all six Hollows, and both colossi's spawns and drives
 stand on the ground they stood on in rectangles, and so do the apron and the two points the colossi
-park at. The mission authors no region, and its two markers came later (§8). Each colossus's drive,
+park at. The mission authored no region then, and its two and its markers came later (§8). Each colossus's drive,
 asked from every 25 m of its line at every 25 m of its depth span, has the straight segment and the
 route it had in rectangles. Played with no input to the close at 20:00, every hull, structure and
 creature keeps the position and hit points it kept in rectangles, sampled every five seconds, with
@@ -650,7 +732,10 @@ not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1886). *The West Overhang* and *The East Overhang* are printed with their
 markers' rings while `the-band` is open ([ui-ux.md](ui-ux.md) §10.5), so the walls the gloss sends
-the row to are on the screen and not only in the shift's lines (§8).
+the row to are on the screen and not only in the shift's lines (§8). Once the row has moved on (#2634) it is *The
+head of the axis*, a 300 m ring at 2500, 1900, which holds both places the two come to a stop on, 2500, 2040 and
+2500, 1790, and from 14:30 *The Foundry*, a 250 m ring at 2750, 920, which holds the grower and the ground north
+of it where the first stands at last.
 
 ---
 
@@ -683,16 +768,26 @@ The Directorate states conditions rather than issuing tasks, and every reading i
 or the impersonal:
 
 - *The band is two hundred and sixty. Rendered: thirty-five.*
+- *The walls are rendered. What is short of the band is what the trench answers with.* With the six dead, until 10:00.
+- *The trench is sounded. What answers is not rendered on its way.* From 10:00.
+- *It went to the loudest thing in the water, which was ours. It is not rendered yet.* From 13:40.
+- *What the trench brought is in the row, and it is not steered. It is rendered now.* From 14:30, while it is alive.
+- *What the trench brought first is rendered. What is short is still in the water.* Once it is dead and the band is short.
+- *What the trench brought is rendered, and the walls are. Nobody said how many would answer.* With the six dead too.
+- *Two answered. What is short is the second.* The same, from 16:30.
 - *The band is answered.*
 - *Eight are mustered.*
 - *Six are mustered. The muster is met.*
 - *Nobody said how many would answer.*
+- *What is short of four hundred is on the walls yet.* With 295 banked, while one of the six is alive.
+- *Two answered. The second is not rendered on its way.* From 16:30.
+- *Two answered. The second is at the head of the axis, and it is rendered now.* From 18:30.
 
 ### The voices in the water
 
 **The ground, on the row's channel — 01:00**
 
-> The nearest of the row's living is on the west wall, and it is not coming. Nothing on this map
+> The nearest of the row's living is on the west wall, and it is not coming. Nothing on the walls
 > comes to the row. The row goes out to the wall, and the wall is a kilometre and a half, and that
 > is the shift.
 
@@ -704,7 +799,7 @@ or the impersonal:
 
 **The Cohort-Prime of the row, on the first rendering — fired by the tally at thirty-five**
 
-> Rendered. Thirty-five against the band, and the animal is entered too. The row is not being
+> Rendered. What it held is against the band, and the animal is entered too. The row is not being
 > tested. It is a shift, and it will be one afterwards, and it was one before anybody was posted
 > to it.
 
@@ -770,9 +865,32 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-band` | Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold about 210, and what comes up the trench after T+10:00 holds the rest. |
-| `the-row` | Keep at least 6 of your 8 hulls afloat. |
-| `the-second` | Bank 400 Biomass in all. |
+| `the-band`, and until 10:00 while both walls have an animal | Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260. |
+| the same, with the east wall empty | Bank 260 Biomass by hunting: the animals on the West Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260. |
+| the same, with the west wall empty | Bank 260 Biomass by hunting: the animals on the East Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260. |
+| `the-band`, the walls empty, until 10:00 | The walls are empty: at T+10:00 something comes up the trench to the head of the axis, and from T+14:30 guns can harm it, for up to 260 Biomass. |
+| `the-band`, an animal alive on both walls, 10:00–13:40 | Until T+14:30 hunt what is left on the West Overhang and East Overhang: no gun harms what comes up the trench before then. |
+| the same, with the east wall empty | Until T+14:30 hunt what is left on the West Overhang: no gun harms what comes up the trench before then. |
+| the same, with the west wall empty | Until T+14:30 hunt what is left on the East Overhang: no gun harms what comes up the trench before then. |
+| `the-band`, the walls empty, 10:00–13:40 | Keep clear of what comes up the trench to the head of the axis: no gun harms it before T+14:30, and from then on it holds up to 260 Biomass. |
+| `the-band`, an animal alive on a wall, 13:40–14:30 | Until T+14:30 keep every hull 600 m from the Foundry and hunt what is left on the walls: what lies there crushes a Submersible, and no gun harms it yet. |
+| `the-band`, the walls empty, 13:40–14:30 | Take every hull 600 m from the Foundry: no gun harms what lies there before T+14:30, and it crushes a Submersible beside it. |
+| `the-band`, from 14:30 while the first is alive | Attack-move at what came up the trench with all your hulls, in the ring at the Foundry: guns harm it now, and it holds up to 260 Biomass. |
+| `the-band`, from 14:30 once it is dead, an animal alive on both walls | What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the West Overhang and East Overhang, for up to 35 Biomass an animal. |
+| the same, with the east wall empty | What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the West Overhang, for up to 35 Biomass an animal. |
+| the same, with the west wall empty | What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the East Overhang, for up to 35 Biomass an animal. |
+| `the-band`, from 14:30 once it is dead, the walls empty | The walls are empty and what came up the trench is dead, so nothing is left to hunt now: keep at least 6 of the hulls you began with afloat. |
+| `the-band`, the same, from 16:30 | Only a second is left, and it comes to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, then attack-move at it with all hulls. |
+| `the-row` | Keep at least 6 of the 8 hulls you began with afloat, not counting any you buy, and keep the Bastion standing: every hull goes down with it. |
+| `the-second` | Have 400 Biomass banked at once: what you spend on hulls is off the count. |
+| `the-second`, 295 banked and more, until 17:30, an animal alive on both walls | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang and East Overhang, where an animal holds up to 35. |
+| the same, with the east wall empty | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang, where an animal holds up to 35. |
+| the same, with the west wall empty | At most 105 Biomass are short of 400: attack-move at what is left on the East Overhang, where an animal holds up to 35. |
+| `the-second`, 365 banked, from 17:30 to the close, a hull by the west wall or on its way there and an animal on it | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang, where an animal holds up to 35. |
+| the same, by the east wall | At most 105 Biomass are short of 400: attack-move at what is left on the East Overhang, where an animal holds up to 35. |
+| `the-second`, 260 banked, 16:30–17:30 otherwise, and to 18:30 with both walls empty | A second comes up the trench to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, for up to 260 Biomass more. |
+| `the-second`, 260 banked, 17:30–18:30 otherwise, an animal alive on a wall | Kill any animal you have woken, then wait at the Foundry until T+18:30, when guns can harm the second at the head of the axis, for up to 260 Biomass more. |
+| `the-second`, 260 banked, from 18:30, while the second is alive | Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it. |
 
 ---
 
@@ -825,14 +943,14 @@ that hears nothing either way. The document was the side that moved on all four.
 | **An objective about another party's state** | **Not built, and inexpressible by design.** Every predicate is a query over the observer's own force; there is no `party`, `slot` or `group` field in the union, and the suite holds all three of §8's rows to `deliver` or `survive` and admits no third kind. *Both colossi were rendered* therefore has no row, and `the-second` is a `deliver` at 400 — the closest honest shadow — with a reading worded to be true of every way of reaching it (§8). This is not a request: the wall is the reason a Directorate mission cannot accidentally hand the player a maphack, and [mission-standing-wave.md](mission-standing-wave.md) §13 already carries the one exception worth arguing about |
 | **A predicate over what the player has built or lost** | **Not built** — the union's proposed ninth row, `{ kind: 'build'; structure: StructureKind; count: number }` ([mission-standing-wave.md](mission-standing-wave.md) §13). The grower's loss is the emotional centre of this mission and cannot be scored, so §8 reads it in the epilogue by hand and the outcome ladder never sees it — which the played tide states more plainly than the prose does: the yard is spent at 13:38 and the close still reads Complete, because nothing in the ladder was ever pointed at it. This mission is not the one to land that row: it would make the grower defensible, and the grower is not |
 | **A player-raised site at 600 m over an 1,850 m floor — and the base loop that comes with it** | **Not built, and the reason `construction` is unlocked is stated rather than fenced.** `CONSTRUCTION.WORKING_DEPTH_M` is 600 wherever the floor is, and the `'construction'` lock gates `Match.produce` as well as `Match.build`, so a mission that wants a working yard cannot take the lock and therefore cannot stop a player raising a second grower a kilometre and a quarter above the first one. The literal locks mines and depth charges and nothing else, and the suite asserts the two absences that are the mission — the ping and construction — rather than letting either look like an oversight. Six hundred nodules is twenty Choristers or one more grower and six, and the trade is real; the depth it is raised at is the standing gap and the same one [mission-standing-wave.md](mission-standing-wave.md) §13 records. **The depth is the smaller half of this row.** The larger half is that the open lock hands the player `Match.build` entire — the whole base loop, in the one Attending mission that has an economy, and the campaign has taught none of it: [mission-intake.md](mission-intake.md) §10 withholds building in as many words and missions 3, 4, 6 and 7 lock it ([mission-the-dome.md](mission-the-dome.md) §3; [mission-shallow.md](mission-shallow.md) §3; [mission-conclave-attending.md](mission-conclave-attending.md) §2; [mission-first-arrival.md](mission-first-arrival.md) §3). This document's answer is authoring rather than plumbing, and §10 states it as such: everything the row is given stands prebuilt, the only verb asked for is a production queue, and nothing a player raises is visible to the outcome ladder — `the-band` is a stockpile a second line spends down faster, `the-row` is a count of the eight hulls the mission seated, and `the-grower` is read by hand (§8). The ground does charge for the seam even so, which is the one thing that keeps it in register: a site is `CONSTRUCTION.SITE_SIG`'s 70 for the sixty seconds a Foundry takes, `DriftHealth` indexes on x and y and never on depth, and 70 is over the ledger's threshold of 60 by itself — so a second grower raised within `CONSTRUCTION.BUILD_RADIUS_M`'s 1,500 m of the first puts whichever of §3's four cells it stands in into wear for the whole of its build, including the two the row is otherwise letting recover. Named as a risk rather than a request: if the door is ever worth closing, the shape is a lock narrower than `'construction'` — a `'build'` that `Match.produce` does not share — and until there is one, every future mission with a working yard inherits this same paragraph |
-| **A region that rates a hull over its own PR** | **Built** (#391) — `MissionRegion.pressureBonus`, a static grant applied as `Pressure.bonus` and max-and-not-sum against a Sounding Spire's — **and deliberately unused here.** `regions` is `[]`, for two reasons rather than the one §8 gives: no predicate on this mission addresses a rectangle, and no hull on it needs water it is not rated for. Every seat is at 1,800 m, where `requiredPressureRating` returns 3; the two Submersibles are PR-3 on the roster and the six Choristers carry the authored refit. A rectangle over the row carrying `pressureBonus: 1` would not have replaced that refit in any case — the seat test reads `unit.pressureRating ?? statsFor(kind).pressureRating` against the depth and knows nothing about a grant, so a mission cannot *seat* a hull on granted water, only send one into it, which is why [mission-deep-furrow.md](mission-deep-furrow.md) seats its tenders at 900 m and spends the grant on where they walk. Nothing on this map is manufactured water: the band is 1,800 m of ordinary Abyssal rock and the row is rated for it by refit and by baseline |
+| **A region that rates a hull over its own PR** | **Built** (#391) — `MissionRegion.pressureBonus`, a static grant applied as `Pressure.bonus` and max-and-not-sum against a Sounding Spire's — **and deliberately unused here.** `regions` has two, one by each wall, for the optional row's line alone (§8, #2634), and neither grants anything: no row counts a hull into a rectangle, and no hull on this mission needs water it is not rated for. Every seat is at 1,800 m, where `requiredPressureRating` returns 3; the two Submersibles are PR-3 on the roster and the six Choristers carry the authored refit. A rectangle over the row carrying `pressureBonus: 1` would not have replaced that refit in any case — the seat test reads `unit.pressureRating ?? statsFor(kind).pressureRating` against the depth and knows nothing about a grant, so a mission cannot *seat* a hull on granted water, only send one into it, which is why [mission-deep-furrow.md](mission-deep-furrow.md) seats its tenders at 900 m and spends the grant on where they walk. Nothing on this map is manufactured water: the band is 1,800 m of ordinary Abyssal rock and the row is rated for it by refit and by baseline |
 | Drift Health, read as an economy | **Built and public**, and the readout this row asked for exists. `DriftHealth` on a 4 × 4 grid, `HEALTH_START` 88, `HEALTH_SIG_THRESHOLD` 60, `HEALTH_SIG_DRAIN_PER_S` 0.02, `HEALTH_PER_KILL` 4, `HEALTH_RECOVERY_PER_S` 0.02, and `yieldMultiplier` paying 0.75 under Strained, 0.25 under Collapsing and nothing at Dead. Every figure in §3's table is the shipped ledger's own arithmetic over the seats in §11 and none of it is authored — the suite reads all four rows, every wear rate and all four crossing times straight off the constants. **No predicate reads it**, which is why §4's fourth movement is a pay slip rather than an objective; but `EchoRenderer` shades any cell under 75 on the scope, so the dome's cell darkening at 00:14 and the grower's at 00:10 are things a player can see happen ([ui-ux.md](ui-ux.md)). The played tide closes with those two cells at 0, the plant's at 100 and the band answered anyway, because the colossus died in a fourth cell the row never stood in. One small finding against the renderer while this was checked: it hard-codes the 75 twice instead of reading `DRIFT.HEALTH_STRAINED`, which is one constant in two places (`CLAUDE.md`) |
 | **Biomass is banked by the nearest owner of any slot** | **Built, and a FINDING that moved a coordinate.** `payBiomass` attributes a kill to the nearest entity with an `Owner` off the Drift slot — which includes *scripted parties' emitters*, since `spawnEmitter` gives them `Owner` and `Position`. The stalls are a Directorate party on slot 2, so a Hollow rendered nearer to the berths than to the hull that killed it would be banked by the berths and the row would be paid nothing. `hollow-four` is authored at (4750, 1750), 901 m from the stalls, so that no rendering on this map can be closer to an emitter than to the 650 m hull that made it; the suite holds all six Hollows outside that gun's reach of the berths and holds `hollow-four` at 901 m exactly, which is the assertion that would fail if somebody tidied the coordinate. Named rather than requested: attributing by *damage dealt* would be a second bookkeeping system, and the current rule is right in every case except one a document can author around |
 | `fauna: false` with eight authored creatures | **Built.** The flag is Attendance's and the beat is Asset Recovery's; the reason is [mission-intake.md](mission-intake.md) §13's — `seedFauna` is a skirmish roster that cannot put animals in named places, and this mission needs six on two named walls and two arriving through a named door. Six carry the placed-and-not-driven idiom, with the same seam Intake recorded: `driveTo` is required, so an ambusher that must not be driven is authored with `driveTo` at its own spawn and `untilTick: 0`. The tide reads the same on every seed, which is what the flag buys |
 | `runsItsLength` | **Built** ([mission-intake.md](mission-intake.md) §13), and load-bearing here for a new reason: `the-row` is met at tick zero, so without the flag a row that banked the band at 14:40 would close the mission before the second colossus existed (§9). The played tide banks the band at about 15:43 and still closes at 1,200. Alongside it, Choristers below 1,800 m carry an authored `pressureRating: 3`, because the seat test in `missions.test.ts` reads `unit.pressureRating ?? statsFor(kind).pressureRating` rather than `effectivePressureRating` — a finding against the test, not the runtime, and [mission-the-dome.md](mission-the-dome.md) §13 records the same row |
 | **A tide that answers the band with no orders given** | **A finding, not a request.** Played out with the row left in its seats, this mission closes **Complete**: `the-row` is met at tick zero, the mission itself delivers 9,000 HP of Biomass into the middle of the row at 14:30, and eight armed hulls render it where it stands for the roster's whole 260. That is §4's third movement working exactly as written — *the colossus takes the yard apart, the cohort renders the colossus for nothing* — and it is also the plainest statement of what the outcome ladder can and cannot see here: the only thing a passive row loses is the grower, and the grower is not an objective. Recorded rather than fixed, because every candidate fix is worse: a keystone on the grower would make the grower defensible (§8), and a band above 260 could only be met from `the-second`, which is released at 18:30 with ninety seconds left and moves for nobody — a band answered on the clock rather than in the water. If the door is ever worth closing, the honest lever is the walls, whose 210 is the only Biomass on this map a row has to leave its seats for |
 | The map, its eight regions, no resources and no hazards | **Built** (#392), registered in `MISSION_MAPS` (#393). `shallow-band` is one region per row of §11's table, in its order, cut into a base Abyssal Trench floor of 2,400 m; the suite reads all eight regions, their biomes and their floors back against §11, and every number a shape states onto the 250 m cell grid — rectangles until #1155 drew the two overhangs in shapes. It asked for nothing new: no new region shape, no new biome, no `SOLID` walls, and the Sill repaints the axis with the axis's own numbers so the chart names the door. **Two things the transcription had to settle about the name.** §10's *the penalty never fires* is a fact about what this mission **seats**, not about what the ground forbids: no map can forbid shallow water, since `DEPTH.MIN_M` is the surface and a ceiling of 0 admits every depth above the floor, and the shallowest metre this mission authors is a grown hull's 600 m, which is Mid-Water. And the word itself is now fixed in [glossary.md](glossary.md), "The Shallow Band": the place — the First Trench at 1,800 m, the first metre of the Abyssal — kept distinct from the Shelf depth band at 0–400 m and from the Directorate's shallow-water penalty above 400 m, which is [mission-shallow.md](mission-shallow.md), one mission earlier. A glossary entry and not a rename, because *the shallow band* is what this place is called in [habitats.md](habitats.md) §6 and [factions.md](factions.md), and the name is older than the collision |
-| Cross-mission Drift Health, and the roster | **Both built** (#379, #380), and both by the shape this row predicted. A row that kills its own cells here finds them dead the next time this map is played: the record keeps the grid per map id and the room seeds from it, so the lost lesson is a lesson again. The roster carries too, by opt-in — `MissionDefinition.attrition` and `MissionUnit.cadre` — and this document authors neither, so [mission-first-arrival.md](mission-first-arrival.md)'s twelve Choristers are still authored fresh from its own party table: the cohort grown in this yard is that column in prose, and a Directorate document that wanted the carry would author the flag and the names. `MissionRecord` was shaped to take these without a migration, and all three of the fields queued behind it have now landed under that shape |
+| Cross-mission Drift Health, and the roster | **Both built** (#379, #380), and both by the shape this row predicted. The record keeps the grid per map id and the room seeds from it. No other mission stands on this map, and a second attempt opens on the ground the first one did (#2637), so a row that kills its own cells here finds them whole when it tries again. The roster carries too, by opt-in — `MissionDefinition.attrition` and `MissionUnit.cadre` — and this document authors neither, so [mission-first-arrival.md](mission-first-arrival.md)'s twelve Choristers are still authored fresh from its own party table: the cohort grown in this yard is that column in prose, and a Directorate document that wanted the carry would author the flag and the names. `MissionRecord` was shaped to take these without a migration, and all three of the fields queued behind it have now landed under that shape |
 | "Already seen" briefing variants | **Built** (#378, shipped in #395) — `MissionHeader.briefingVariants`, an ordered list of `{ scene, briefing }`, first match wins, chosen client-side off the progression record's seen-scene set so the room is never told which text was read, exactly as [campaign.md](campaign.md) §1 requires. **This mission authors none, and cannot yet.** A variant needs a *scene* two missions witness from either end, and the only pairing this mission has is the one above: the cohort it grows is [mission-first-arrival.md](mission-first-arrival.md)'s column, and neither mission latches a scene — nothing here is witnessed from anywhere else, because there is no second navy in this water and the only other party is a sound. The two headers that do carry variants are `seeding-thin-water` and `seeding-convocation`, both off *Tend*'s plateau |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line. The ten scheduled lines land at §9's ticks and in §9's order and the two tally lines fire off the account rather than the clock, and every one of them is hailed in the cohorts' ticks and read |
 | The mix — a yard at work, two calls, and an axis full of what answered | Partial. The work that does not stop is in the band's water ([audio-direction.md](audio-direction.md) §9, "The regions"), and the calls have their sound (§5 there); the rest is not started, so §7's inversion — the first Directorate mission whose bed is industry rather than hush — is only begun |

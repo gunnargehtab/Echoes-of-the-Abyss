@@ -205,7 +205,9 @@ const WORN = {
 
 /**
  * §8 — the day's other clock (#2600). The Foot to a sown furrow is 2 min 40 s, and from 15:00 the
- * taught way ends between two Hollows: *sown* then has nothing to send anybody to.
+ * taught way ends between two Hollows, where a dive begun at 14:32 was not over yet: *sown* then has
+ * nothing to send anybody to. Nor does it stop anybody it has sent: a day in the middle of the cleft
+ * at 15:00 goes on to the garden whole, and one that lay down there did not (#2631).
  */
 const tooLate = (
   fromTick: number,
@@ -215,12 +217,20 @@ const tooLate = (
   fromTick,
   text: "There isn't the time for it now.",
   gloss:
-    'It is too late to sow today, so keep out of the middle: what lives in the walls goes there at T+15:00, and the tide turns at T+18:00.',
+    'It is too late to sow the second furrow: send any Harvester already past the mouth on to the garden, silent, and keep the rest silent where they are.',
+  viaMarkerId: 'the-garden',
 });
 
 /** §8 — said at 15:30 whoever it reaches; only the plain line goes by where the tenders are. */
 const HOME_TONIGHT =
   "The furrow is home tonight, for anyone who'd rather. We're not saying stay. We're saying it holds.";
+
+/** §8 — and the night has an hour to set out by: from the Foot after 16:40 most are not there by the tide. */
+const TOO_LATE_TONIGHT = {
+  text: "There isn't the time for it now.",
+  gloss:
+    'It is too late to set out for the furrows: let any Harvester already on its way go on, silent, and leave the rest where they are, out of the middle.',
+};
 
 /** §8 — and the way on from the west wall, for whoever has dived there. */
 const DOWN_THE_WALL = {
@@ -582,7 +592,7 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
             "It is not sowing: end Silent Running and send the Sower into the second furrow's ring again, or back to the garden; bare rock takes 4 hull a second.",
         },
         tooLate(T(16, 30), 'standing-furrow'),
-        tooLate(T(14, 40), 'home-water'),
+        tooLate(T(14, 20), 'home-water'),
         tooLate(T(15), 'the-cleft'),
         {
           when: sowerIn('home-water'),
@@ -635,6 +645,8 @@ export const SEEDING_DEEP_FURROW: MissionDefinition = {
       states: [
         // The two it asks for, on their way down the wall, whoever else is still home.
         { when: tenderIn('the-west-side', 2), ...DOWN_THE_WALL },
+        { when: tenderIn('home-water'), fromTick: T(16, 30), ...TOO_LATE_TONIGHT },
+        { when: tenderIn('the-doorway'), fromTick: T(16, 30), ...TOO_LATE_TONIGHT },
         {
           when: tenderIn('home-water'),
           text: HOME_TONIGHT,

@@ -142,14 +142,16 @@ export function aurasSystem(world: SimWorld): void {
   // So does a creature, with its species' ears: rebuilt here rather than left
   // as spawned, or the veil below — the one thing that lowers a creature's
   // hearing — would keep it deaf for life after it drifted through (#1251).
-  // Ordnance and authored emitters are deaf by construction and stay at 0.
+  // Ordnance and authored emitters are deaf by construction and stay at 0, and
+  // so is a dome a mission lends and does not listen from (`Structure.deaf`).
   const all = emitters(world);
   for (let i = 0; i < all.length; i++) {
     const eid = all[i]!;
     Acoustic.pfFactor[eid] = 1;
     Acoustic.sigFactor[eid] = 1;
     if (hasComponent(world, Structure, eid)) {
-      Acoustic.hyd[eid] = structureStatsFor(Structure.kind[eid] as StructureKind).hyd;
+      Acoustic.hyd[eid] =
+        Structure.deaf[eid] === 1 ? 0 : structureStatsFor(Structure.kind[eid] as StructureKind).hyd;
     } else if (hasComponent(world, Fauna, eid)) {
       Acoustic.hyd[eid] = faunaStatsFor(Fauna.species[eid] as FaunaSpecies).hyd;
     }

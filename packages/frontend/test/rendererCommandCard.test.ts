@@ -11,6 +11,7 @@ import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
   Faction,
+  FaunaSpecies,
   FOLLOW_FLOOR,
   HarvestThrottle,
   LEDGER_ASSET_RECOVERY_HEADER,
@@ -631,6 +632,7 @@ describe('the command card when it is offered more than it holds', () => {
       noisemakers: true,
       activeSonar: true,
       construction: true,
+      base: true,
     } satisfies Record<MissionAbility, true>) as MissionAbility[];
     type Cell = { label: string; enabled: boolean; refusal?: string; reason?: string };
     const model = (world: Booted): Cell[] =>
@@ -1725,6 +1727,28 @@ describe('a hull with a tone to hold at a place of its own (#2581)', () => {
     }
   });
 
+  it('wants the bow on the place, where the ring is only where to stand (#2668)', async () => {
+    // docs/mission-nineteen.md §6: the ring is in the middle of the trench, and the name 250 m off it
+    // under a wall. A hull in the ring with its bow on the ring's middle plays nothing.
+    const { world, hull, face, say } = await reader();
+    try {
+      const faces = { x: hull.x + 20, y: hull.y - 230 };
+      const stand = { ...face(1, hull.x + 20), name: 'Sera Tessaly', radiusM: 100 };
+      const here = [{ ...stand, taker: { unitId: hull.id, faces } }];
+      const off = say({ heading: 0 }, here);
+      assert.match(
+        off.hint,
+        /^West reader at Sera Tessaly {2}· {2}RMB inside its ring to turn the bow to it/
+      );
+      assert.equal(off.card, 'NO TONE — turn the bow to Sera Tessaly');
+      const on = say({ heading: -Math.PI / 2 }, here);
+      assert.doesNotMatch(on.hint, /turn the bow/);
+      assert.doesNotMatch(on.card, /NO TONE/);
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('puts the work and both clocks on the card of a hull it is costing (#2600)', async () => {
     // docs/ui-ux.md §12.5. Deep Furrow sows on rock a tender lasts 75 s on, for 60 s. The card said
     // *rise or lose the hull* over an order to stay, and neither number.
@@ -1893,6 +1917,13 @@ describe('a right click that opens fire on a party that has held its own (#2596)
     const line = await over({ gunsHold: true }, UnitKind.Corvette);
     assert.match(line, OPENS);
     assert.doesNotMatch(line, /RMB move/, 'one click, and two things it does');
+  });
+
+  it('says of an animal that it answers, for it has no side to end a truce with (#2668)', async () => {
+    const coil = { gunsHold: true, kind: undefined, fauna: FaunaSpecies.Hollow } as const;
+    const line = await over(coil, UnitKind.Corvette);
+    assert.match(line, /^RMB opens fire, and it answers {2}\u00b7 {2}your guns hold until you do/);
+    assert.doesNotMatch(line, /truce|RMB move/);
   });
 
   it('and not over a hull the guns fire on by themselves, nor with no gun in hand', async () => {
@@ -2079,7 +2110,23 @@ describe('a right click that dives a silent hull (#2573)', () => {
       await armed(200),
       new RegExp(`${prompt.source}a dive here: breaks silent running`)
     );
-    assert.match(await armed(0), new RegExp(`${prompt.source}SHIFT queues`), 'a level one');
+    // A click that dives nobody ends no silence, and a silent hull sent by it holds its fire all
+    // the way: two in The Dome were shot down under this prompt without a shot (#2619).
+    const held = new RegExp(
+      `${prompt.source}silent hulls hold their fire {2}\u00b7 {2}SHIFT queues`
+    );
+    assert.match(await armed(0), held, 'a level one');
+    assert.match(await armed(-200), held, 'a climb');
+    assert.match(
+      await pointing(
+        0,
+        { silentRunning: false },
+        { with_: () => dispatchWindow('keydown', { code: 'KeyW' }) }
+      ),
+      new RegExp(`${prompt.source}SHIFT queues`),
+      'the control: a loud hull fires on the way'
+    );
+    dispatchWindow('keyup', { code: 'KeyW' });
   });
 
   it('says so of a place past the rating where the way there dives it all the same', async () => {
@@ -2466,6 +2513,159 @@ describe('a hull with its dredge struck (#1283)', () => {
         textSaying(world.app.stage, army) !== null,
         `\`0\` took the barge into the army, or left a fighter out: wanted ${army}`
       );
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
+/**
+ * docs/ui-ux.md §7 (#2657): a refused site used to take the structure out of the hand and say
+ * nothing. Standing Wave's works were the case, with no hull beside the place, and the rule is every
+ * placement's: what its commander knows is said before the press and after it, and it stays armed.
+ */
+describe('a site that would be refused says why, and the structure stays in the hand (#2657)', () => {
+  const AT = { clientX: 700, clientY: 400 };
+  const REFINERY = structureStatsFor(StructureKind.Refinery).name;
+  const hand = (world: Booted): StructureKind | null =>
+    (world.chart as unknown as { pendingBuild: StructureKind | null }).pendingBuild;
+  const over = (world: Booted): void => {
+    world.app.canvas.dispatch('pointermove', { pointerId: 1, pointerType: 'mouse', ...AT });
+    world.frame(1);
+  };
+  const click = (world: Booted): void => {
+    for (const type of ['pointerdown', 'pointerup']) {
+      world.app.canvas.dispatch(type, { button: 0, pointerId: 1, pointerType: 'mouse', ...AT });
+    }
+    world.frame(1);
+  };
+  const cues = (world: Booted): unknown[] =>
+    world.log.calls.filter((call) => call.name === 'onInterfaceCue').map((call) => call.args[0]);
+
+  it('asks for a hull beside the place, in a mission that does', async () => {
+    const world = await boot();
+    try {
+      world.frame(2);
+      world.chart.setMissionWorks({ hullRadiusM: 1 });
+      dispatchWindow('keydown', { code: 'KeyR' });
+      over(world);
+      const why = 'no hull of yours within 1 m: send one beside the place first';
+      const prompt = textSaying(world.app.stage, `${why}  ·  placing ${REFINERY}`);
+      assert.ok(prompt !== null, 'the prompt promised the click');
+      assert.equal(textSaying(world.app.stage, 'LMB place'), null);
+
+      click(world);
+      assert.equal(world.log.first('onBuild'), undefined, 'an order the server would drop');
+      assert.ok(textSaying(world.app.stage, `${REFINERY}: ${why}`) !== null, 'and said nothing');
+      assert.deepEqual(cues(world), ['refused']);
+      assert.equal(hand(world), StructureKind.Refinery, 'and it is still in the hand');
+
+      // The same click on the same place, once nothing is against it.
+      world.chart.setMissionWorks(undefined);
+      click(world);
+      assert.equal(world.log.first('onBuild')?.[0], StructureKind.Refinery);
+      assert.equal(hand(world), null);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it("says a mission's own reason in its own words", async () => {
+    const world = await boot();
+    try {
+      world.frame(2);
+      const reason = 'Place it in a ring: one Spire on each wall of the Fifth.';
+      const places = [{ x: 0, y: 0, widthM: 1, heightM: 1 }];
+      world.chart.setMissionWorks({ sites: { places, reason } });
+      dispatchWindow('keydown', { code: 'KeyR' });
+      over(world);
+      assert.ok(textSaying(world.app.stage, reason) !== null);
+      // First on the line, which a narrow window trims from its end.
+      assert.ok(textSaying(world.app.stage, `${reason}  ·  placing`) !== null);
+      click(world);
+      assert.equal(world.log.first('onBuild'), undefined);
+      assert.ok(textSaying(world.app.stage, `${REFINERY}: ${reason}`) !== null);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says it in a skirmish too: too far from everything raised, and too close to it', async () => {
+    const world = await boot();
+    try {
+      world.frame(2);
+      const chart = world.chart as unknown as {
+        screenToWorld(x: number, y: number): { x: number; y: number } | null;
+        refusal: unknown;
+      };
+      const water = chart.screenToWorld(AT.clientX, AT.clientY)!;
+      const standing = (x: number, y: number): void => {
+        const snapshot = cannedSnapshot();
+        snapshot.structures = [{ ...snapshot.structures[0]!, x, y }];
+        world.chart.applySnapshot(snapshot);
+        world.frame(1);
+      };
+      for (const [offM, why] of [
+        [1600, 'more than 1,500 m from the nearest structure of yours'],
+        [100, 'too close to another structure of yours'],
+      ] as const) {
+        standing(water.x + offM, water.y);
+        // The reason of the click before stands on the line for its few seconds.
+        chart.refusal = null;
+        dispatchWindow('keydown', { code: 'KeyR' });
+        over(world);
+        assert.ok(textSaying(world.app.stage, why) !== null, why);
+        click(world);
+        assert.equal(world.log.first('onBuild'), undefined, why);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it("leaves a works order one entry on the page, the navy's own, and every key an answer", async () => {
+    // docs/mission-standing-wave.md §3: "the build pages open on exactly one entry". The page held
+    // seven, and a Refinery went up in a canyon with nothing to refine.
+    const world = await boot();
+    try {
+      world.frame(2);
+      world.chart.setIdentity(0, Faction.Hadron);
+      // A press on nothing leaves the card on its build page (§9).
+      world.frame(1);
+      const model = (): string[] =>
+        (world.chart as unknown as { buildBarModel(): { label: string }[] })
+          .buildBarModel()
+          .map(({ label }) => label);
+      assert.deepEqual(model(), ['REF', 'FND', 'TUR', 'TAP', 'BIO', 'SLP', 'SPI'], 'the premise');
+      const reason = 'the works order is for Sounding Spires alone';
+      world.chart.setMissionLocks([{ ability: 'base', reason }]);
+      world.frame(1);
+      assert.deepEqual(model(), ['SPI']);
+      const named = barNames(world).map(({ text }) => text);
+      assert.ok(!named.includes('FOUNDRY') && !named.includes('SLIPWAY'), named.join(' '));
+      assert.ok(textSaying(world.app.stage, 'R/F/T') === null, 'nor the keys for them');
+
+      dispatchWindow('keydown', { code: 'KeyF' });
+      world.frame(1);
+      assert.equal(hand(world), null, 'F armed a Foundry');
+      assert.ok(textSaying(world.app.stage, reason) !== null, 'and said nothing');
+      // The Bastion's page is its Harvester, and there is none to make here either.
+      const bastion = cannedSnapshot().structures[0]!;
+      (world.chart as unknown as { selected: Set<number> }).selected.add(bastion.id);
+      (world.chart as unknown as { onSelectionChanged(): void }).onSelectionChanged();
+      world.frame(1);
+      assert.deepEqual(
+        model().filter((label) => label !== 'deselect'),
+        ['SPI']
+      );
+      const produce = 'produce on the card';
+      // The refusal of F stands on the line for its few seconds, ahead of any hint.
+      (world.chart as unknown as { refusal: unknown }).refusal = null;
+      world.frame(1);
+      assert.equal(textSaying(world.app.stage, produce), null, 'the hint said there was');
+      world.chart.setMissionLocks([]);
+      world.frame(1);
+      assert.ok(textSaying(world.app.stage, produce) !== null, 'the premise: a Bastion does');
     } finally {
       world.teardown();
     }

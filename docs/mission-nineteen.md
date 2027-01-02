@@ -72,7 +72,7 @@ this trench at **1,700 m** — the species' own working depth, which is the dept
 holds and the only one it can be authored at (§13) — at SIG 3, which is the Drift's own Silent
 Running: they do not move and do not get louder until they strike. It is also fifty metres above
 the water the party has to work in, so the animal that guards the descent is standing in it. The
-party will not see most of them and will play nine of the nineteen intervals inside their reach.
+party will not see most of them, and nine of the nineteen names lie inside their reach.
 
 **The trench carries.** Abyssal Trench is PF 1.60 axial — "no secrets, only distances"
 ([environments.md](environments.md)). A held tone at 80 over this ground is a Contact to an
@@ -94,11 +94,14 @@ Voice Ren Kalliso is thirty-one, b. 2,050 m, the Order's best field officer and 
 person ([characters.md](characters.md)). She commanded the survivors in 211 PC; the nineteen were
 her own chapter's junior cadre; nineteen berths at her house have been empty since 211 PC
 ([habitats.md](habitats.md) §5); and in both built Chord missions she speaks exactly once, to
-nobody, and does not mention them. **This is the mission that lets her mention them, once, at the
-ninth minute, to nobody** — and the line is [culture.md](culture.md) §3's own Knight line, given a
-mouth at last. She speaks twice here and only twice: the first interval, whenever the party plays
-it, and the ninth minute. The first is about an interval and the second is about nineteen people,
-and the mission spends its whole middle putting the one distance between them.
+nobody, and does not mention them. **This is the mission that lets her mention them, once, past
+the middle of the nineteen, to nobody** — and the line is [culture.md](culture.md) §3's own Knight line,
+given a mouth at last. She speaks twice here and only twice: the first interval, whenever the party plays
+it, and the tenth, or the ninth minute where there has been no tenth. The first is about an interval and
+the second is about nineteen people, and the mission spends its whole middle putting the one distance
+between them. It was the ninth minute alone until #2668: a party whose stands are on the chart can be
+done by 03:00, and would never have heard her say it. She is aboard the Voice, and says nothing once the
+Voice is lost.
 
 **Choirmaster Ivane Sull orders the committal from the Ninth and reads the count at the close.**
 Her reason is not sentiment and the briefing does not pretend it is: she has a raid plan on her
@@ -155,7 +158,8 @@ carries the correction rather than leaving two Chord documents disagreeing by fi
 4. **Weapons live. Torpedoes, mines, depth charges and noisemakers unstruck.** The walls have to
    be cleared or worked around, and unlike [mission-aptitude.md](mission-aptitude.md) §3's tuning
    party this one is not asked to avoid a fight it did not arrange — the Order arranged this one,
-   with an animal, three years late.
+   with an animal, three years late. It arranges it by an order: no gun opens on a wall, or on the
+   basin, of its own accord (§4).
 5. **Silent Running is present and is priced twice.** Mission 1's arithmetic still holds — a
    cruising Knight pointed away is quieter than a silent Knight pointed at you — and the trench
    adds a second price on top of it. A hull at 8 is heard by a Hollow at Interest from **203 m**
@@ -207,10 +211,20 @@ So:
   hull the wall watches and does not answer. Proximity is the trigger; facing only decides whether
   proximity counts. What does move a coil is a wound, and a wounded one closes.
 
+- **And nobody's gun wakes one unasked** (#2668). A Corvette's gun reaches 550 m and the Voice's 900,
+  both past the strike, and a hull at rest shoots at whatever is in reach of it. So a Corvette lying 545 m
+  off a coil shot at it with no order given, and was dead in 14 seconds: the stand-off this section
+  reckons, and the briefing recommends, cost ten hulls of nineteen from the far edge of each disc. The
+  walls are spared now, as the watch is, until one is shot at by order or turns on somebody itself
+  ([systems-combat.md](systems-combat.md) §4). *It answers being stood next to* is true again.
+
 Nine of the nineteen intervals have a coil inside 497 m of their own metre (§6 says which), and
 **the player does not know which nine.** Every interval is playable from the far edge of its own
-400 m disc, bow at the wall, and every one of the nine is fatal from the point itself. The mission
-never says which is which, and that is what makes movement 3 a decision instead of a button.
+400 m disc, bow at the wall, and every one of the nine is fatal from the point itself. Measured with
+each hull alone: lying on the point or 60 m short of it, the nine cost the hull in 11 to 14 seconds and
+the ten cost nothing, and from 150 m off, on the trench's side, all nineteen are played. The mission
+never says which is which, and that is what makes movement 3 a decision instead of a button. What it
+does say is where to stand (§6).
 
 **3. The discourteous instrument, priced rather than fenced.** One ping is Tier 4 on everything
 within 900 m for three seconds — every coil on a wall, exactly, at once, with its health and its
@@ -247,8 +261,8 @@ played.
 It is playtested against two players, per [campaign.md](campaign.md) §10. The first pings the walls
 to save time and learns what the map costs: it is exact, it lasts three seconds, and it is paid for
 by whichever coil was already inside four hundred and ninety-seven metres of the hull that pressed
-the button. The second plays every interval bow-on from the point itself, because that is where the
-marker is, and loses the Third's hull and the Third's four names in the same eight seconds.
+the button. The second leaves the stand and goes up to the point itself, because that is where the
+name is, and loses the Third's hull and the Third's four names in the same eight seconds.
 
 ---
 
@@ -258,8 +272,8 @@ marker is, and loses the Third's hull and the Third's four names in the same eig
 | --- | --- | --- |
 | **The committal party** — the player | 1 Cruiser hull Knight-rigged, 5 Corvette hulls Knight-rigged; all PR-2, all armed; 37 souls | Hadron. Playing nineteen intervals over ground it may not enter. Seated at the Head at 1,600 m |
 | The watch | 2 Abyssal Submersibles, SIG 22 idle / 28 under way, HYD 85, PR-3, **weapons-cold**, at 2,100 m on the axis | Directorate — the trench cohort's western watch. Walking the axis on filed legs and counting what is played over it |
-| The walls | 7 Hollows at 1,700 m — SIG 3 coiled / 60 striking, HYD 80, Interest 45 / Commit 70, 640 HP | The Drift, which is not a party. Authored, placed at the species' own working depth, and handed straight to their own trigger model |
-| The basin | 1 Sounder in the Deep End at 2,000 m — SIG 45 cruise / 100 calling, HYD 90, 9,000 HP | The Drift. Left alone until 16:30, when it is the close's own telegraph |
+| The walls | 7 Hollows at 1,700 m — SIG 3 coiled / 60 striking, HYD 80, Interest 45 / Commit 70, 640 HP | The Drift, which is not a party. Authored, placed at the species' own working depth, and handed straight to their own trigger model. No gun opens on one unasked until it strikes (§4) |
+| The basin | 1 Sounder in the Deep End at 2,000 m — SIG 45 cruise / 100 calling, HYD 90, 9,000 HP | The Drift. Its own until 16:30, when it is the close's telegraph, and it comes to the tones until then. Left alone by the party's guns (#2668): a Cruiser at rest at the eastern end had opened on it by herself, and was dead in 84 seconds |
 
 **The watch is right, and the mission never lets it become an attack.** Two hulls on a filed
 patrol of a trench that is theirs, weapons cold, announcing the law once in the passive and
@@ -298,6 +312,28 @@ nine at y 2,250 from x 500 in steps of 500. Neighbours are 500 m apart along a r
 across the rows; both rows are 250 m clear of a wall in plan, fifty metres under the coils on it,
 and 400 m above the floor the names are on — 650 m at the eastern end, where the trench falls into
 the Deep End under the last three.
+
+**Each is played from a stand** (#2668). The stands are charted and the points are not: nineteen rings of
+100 m down the middle of the trench at y 2,000, each abreast of one name, 250 m off it, printed with that
+name, and 600 m or more from every coil. So *stand off your marks and play from behind them* is a place on
+the chart, and the same place for the nine and for the ten: it says nothing of which is which. Nothing else
+did. Until then the plain line sent *each mark's assigned hull* to marks nobody had shown, and a blind play
+held one tone by chance and lost the Third at 00:43 (#2660).
+
+A click in a ring is the order to hold that tone ([ui-ux.md](ui-ux.md) §10.5): its hull goes 45 m past the
+middle of the ring, away from the name, and in again to rest 230 m short of it with its bow on. A hull whose
+own navy lies there takes the nearest room beside it, up to 150 m along the trench, where the name is still
+in the cone. The rest of a squad sent there with it lies 300 m clear, on the side it is on: all six clicked
+into each ring in turn had shoved the one that plays off its bow on more than half the clicks. The disc is
+the rule and the ring is the advice. A hull plays from anywhere in the 400 m that has its bow on the point.
+
+**And a hull's rings are shown once it is in the middle of the trench** (§11), since the way to one from the
+Head is through a wall. Each of the six sent straight from its berth to its nearest name: two lost by 00:31.
+The party goes down first, to a ring of its own, 100 m round 2,625, 1,875. It lies north of the stands, because a
+hull comes down with its bow south and begins a tone by itself wherever a name lies before it. Round the line itself and
+150 m wide, six clicked at its south edge came to rest 468 m from a coil: in five quick days of ninety a hull was lost
+before the first name was played. From this one nobody is touched on the way, all together or one by one or a minute
+after the rest, in 145 descents.
 
 **The Order plays the interval a name resolves to, and where a name repeats the interval repeats.**
 Four Tessalys, four Ormes, four Brannocks, four Vales and three Kallisos: the Order does not play
@@ -388,7 +424,7 @@ rank a rest against a hull, and a ladder that made either the gate would be pric
 
 | Objective | Predicate | Terminal | Reveal |
 | --- | --- | --- | --- |
-| `the-nineteen` — *Nineteen intervals stand over the Rest. Each is held twenty seconds at the eightieth, bow to the ground the name resolves to. A tone you interrupt is a tone you have not played.* | `{ kind: 'sound', count: 19 }` | Yes | 00:00, marker `the-rest` |
+| `the-nineteen` — *Nineteen intervals stand over the Rest. Each is held twenty seconds at the eightieth, bow to the ground the name resolves to. A tone you interrupt is a tone you have not played.* | `{ kind: 'sound', count: 19 }` | Yes | 00:00, marker `the-rest`; while there is something to do it reads that (§12), with a marker of its own |
 | `the-voice-answers` — *The Voice answers the count.* | `{ kind: 'survive', role: 'voice', count: 1 }` | Yes — **standing** | 00:00 |
 | `first-answers` — *The First answers the count.* | `{ kind: 'survive', role: 'first', count: 1 }` | Yes — **standing** | 00:00 |
 | `second-answers` — *The Second answers the count.* | `{ kind: 'survive', role: 'second', count: 1 }` | Yes — **standing** | 00:00 |
@@ -397,10 +433,17 @@ rank a rest against a hull, and a ladder that made either the gate would be pric
 | `fifth-answers` — *The Fifth answers the count.* | `{ kind: 'survive', role: 'fifth', count: 1 }` | Yes — **standing** | 00:00 |
 | `the-count` — *Those below are on the axis. What is classified of the committal is entered in a record that is not ours.* | `{ kind: 'tolerance', ticks: 3600, tier: Classification }` | **No** — read out, never ranked | 00:00 |
 
-The marker is one circle: `the-rest`, at 2,500, 2,000, radius 2,250 — **"The Rest. Nineteen are
+The row's own marker is one circle: `the-rest`, at 2,500, 2,000, radius 2,250 — **"The Rest. Nineteen are
 here, and none is entered."** It covers the whole trench because the whole trench is the objective
 and none of it can be entered, which makes it the first marker in the bible that points at ground
-the party is forbidden.
+the party is forbidden. What the party is sent to is smaller: the middle of the trench, and the
+nineteen stands (§6).
+
+**The six are read as one while they hold** (#2668, [ui-ux.md](ui-ux.md) §10.5). Eight rows do not fit the
+orders panel at 1280 × 720, and the two under its foot were the Fifth and the record. So the panel and the
+briefing say *six answer the count*, and a hull that stops answering leaves that line for a row of its own,
+`BROKEN`, under its own name: a loss is still read alone (§4.1). The card has room for all eight and reads
+each.
 
 **The six named rows are `survive` and not `extract`, and the substitution is the point.** An
 `extract` row over a region the party is seated in latches Met on the first pass and is never
@@ -412,7 +455,7 @@ can say *is home* and mean *now*. This is [mission-intake.md](mission-intake.md)
 spent for the first time on something other than a muster.
 
 **What the union cannot say, stated rather than worked around**, and none of it stops the mission:
-*which* nineteen, because `sound` counts and names no sounding
+*which* nineteen, because this row's `sound` counts and names no sounding
 ([mission-aptitude.md](mission-aptitude.md) §13's open row, not reopened here); *what* took a
 hull, because there is no damage-source predicate, so a Corvette a Hollow struck and a Cruiser the
 colossus ground read the same sentence; and the loss itself, after the close, which is §13's first
@@ -452,6 +495,12 @@ own lines in authored order.
   bench above it. The Order was heard entering its dead. The count is entered against the trench,
   which is not the Order's, in a record the Order will not be shown."
 
+**The count is read once there is nothing left to add to it** (#2668). A hull that is lost takes its names
+with it (§4.4), so the nineteenth may be out of reach by 00:43 with fifteen to go. The row says that it is
+short, and stays open while anybody afloat has a name to play, because each one more is counted. Once nobody
+has, it fails at the number it stands at, Sull says so, and the day is read a minute later. It had run to
+18:00 with no order left to give.
+
 **The sweep files on every run and the document says so rather than pretending it is a risk.** Two
 Submersibles at HYD 85, on the axis, inside two windows totalling eleven minutes, against a party
 holding tones at 80 through 1.6 water: the first pass hears a working hull at Contact from nine
@@ -470,8 +519,8 @@ audible for sixty seconds. This one has two failures and neither is a clock.
   is stated so that nobody performs it for the first time under a wall** — the sentence
   [mission-tolerance.md](mission-tolerance.md) §12 wrote for another faction's overhang, borrowed
   here without apology.
-- **The count, short.** The panel carries `n of 19` from the first tick, and the last five minutes
-  are the arithmetic arriving: the basin lifts off the Deep End at **16:30**, calling at 100 and
+- **The count, short.** The panel carries `n of 19` from the first tick, and for a party that is still
+  playing the last five minutes are the arithmetic arriving: the basin lifts off the Deep End at **16:30**, calling at 100 and
   audible from 9,316 m, and *converges* on the axis west at 1,800 m, fifty metres under the bench —
   converges rather than runs down it, because §11 seats the animal at the southern end of the Deep
   End rather than on the axis, for the reason that section gives. Ninety
@@ -495,7 +544,9 @@ Order came knowing about and an animal the week owed it.
 
 **Length: eighteen minutes.** Inside [campaign.md](campaign.md) §10's 12–25, at the long end
 because nineteen twenty-second holds are three hundred and eighty seconds of standing still before
-a metre of transit is paid for.
+a metre of transit is paid for. That reckons them one after another. Six hulls play side by side, and with
+the stands on the chart a party is done in two and a half minutes at the quickest, and in six at an order
+every eight seconds (#2668). Whether the nineteen should be let to overlap is the owner's to say (#2672).
 
 **SIG budget: 80** — §4. **No silence order**: `silenceCeilingSig` is 100, `debtCapS` 0,
 `escortRadiusM` 0, `arrayTag` absent. A committal is not a courtesy the Order owes anybody in this
@@ -510,13 +561,13 @@ so the mission can be tuned against something.
 | --- | --- |
 | 00:00 | **Sull sets the committal** (§12). Six hulls at the Head, 1,600 m, weapons live, thirty-seven aboard |
 | 00:00 | **The Drift is placed and not driven** — eight `creature` beats, each driving its animal to its own spawn point until tick 0, which hands it straight to its own trigger model ([mission-intake.md](mission-intake.md) §13). Seven Hollows on the walls at 1,700 m; the basin in the Deep End at 2,000 m — each at its own species' working depth, which is the only depth a placed animal keeps (§13). None is loud |
-| 00:00 | **All eight rows are on the panel**, revealed from the first tick. The six named rows read Met, and they are standing rows, and the panel says which kind they are. That is the whole introduction the system gets |
+| 00:00 | **All eight rows are there from the first tick, and the panel reads the six named ones as one** while they hold (§12): three entries, and the one of the six says which kind it is. That is the whole introduction the system gets |
 | 01:00 | The watch walks west to (3,500, 2,000) and (3,550, 2,080) — 1,300 m in twenty-two seconds, then two and a half minutes of standing. Its first window opens |
-| *[01:30]* | *[the first interval — the Voice's, at 2,750, 1,750: Ando Kalliso, the nearest free point to the Head, and one of the ten with nothing coiled inside its metre. Kalliso speaks, on the tally rather than the clock]* |
+| *[01:00]* | *[the first intervals, side by side, from the stands nearest the way down. Kalliso speaks on the first, on the tally rather than the clock, and again on the tenth]* |
 | 04:00 | **Watch-Speaker, for those below** (§12) |
 | 04:00 | The watch to (2,000, 2,000) / (2,050, 2,080) — the axis under the middle of the bench, 250 m from the north row in plan and 350 m below it |
 | 07:00 | The watch to (1,000, 2,000) / (1,050, 2,080). Its first window closes here |
-| 09:00 | **Voice Ren Kalliso, once, to nobody** (§12). The nineteen are said aloud, in the campaign, for the first time and the last |
+| 09:00 | **Voice Ren Kalliso, once, to nobody** (§12), unless the tenth name has had her say it. The nineteen are said aloud, in the campaign, for the first time and the last |
 | 10:00 | The watch turns back east to (2,000, 2,000) / (2,050, 2,080). Its second window opens |
 | 12:00 | **Choirmaster Ivane Sull**, on the chapter channel (§12) |
 | 13:00 | The watch to (3,500, 2,000) / (3,550, 2,080) |
@@ -525,10 +576,12 @@ so the mission can be tuned against something.
 | 16:45 | **Sull** (§12) |
 | **18:00** | **The close.** Sull reads the count (§8). At 30 m/s the basin is at x ≈ 2,000 when she does, which is under the Head |
 
-**Three conditional beats, in no order, because a standing rule has none**
+**Five conditional beats, in no order, because a standing rule has none**
 ([mission-aptitude.md](mission-aptitude.md) §13):
 
 - **On the first interval** — `{ kind: 'sound', count: 1 }` → Kalliso, once, to nobody (§12).
+- **On the tenth, or at 09:00** — `{ kind: 'sound', count: 10 }`, and the same line not before 09:00, in one
+  choice group → Kalliso, once, to nobody (§12). All three are said only while the Voice is afloat (§2).
 - **On the nineteenth** — `{ kind: 'sound', count: 19 }` → Sull: "Nineteen. Entered."
 - **On sixty seconds at Classification** — `{ kind: 'tolerance', ticks: 3600, tier: Classification }`
   → the Watch-Speaker (§12). Nothing else keys on the tolerance: it is a record the player is not
@@ -541,8 +594,8 @@ of §4 and the reason its numbers are quoted from `fauna.ts` rather than authore
 **The court's rule is in force** — `runsItsLength` is omitted. Nineteen entered with six hulls
 answering closes the committal on that pass, which is the Order closing on its own terms and the
 judgement [mission-aptitude.md](mission-aptitude.md) §8 made about a tuning that finished early. A
-hull owed leaves its row Pending, so a party short of anything runs the full eighteen minutes and
-the basin walks under it. And the standing reason
+party short of a hull closes too, a minute after its last name (§8), and one that has names left and does
+not play them runs the full eighteen minutes, with the basin under it. And the standing reason
 ([mission-sorrowgate.md](mission-sorrowgate.md) §9): the watch's legs and the basin's transit are
 authored transits, not AI. The trench is why; the beats are when.
 
@@ -551,8 +604,8 @@ authored transits, not AI. The trench is why; the beats are when.
 ## 10. What It Teaches
 
 One system, per [campaign.md](campaign.md) §10: **permanent loss** — a hull as a named,
-unreplaceable thing rather than a counter. It lands in order across the beat table: the six named
-rows on the panel at 00:00, the walls the party cannot hear from 00:00, the first free interval at
+unreplaceable thing rather than a counter. It lands in order across the beat table: the six
+in one line on the panel at 00:00, the walls the party cannot hear from 00:00, the first free interval at
 01:30, the first contested one whenever the player reaches it, the ping whenever the player decides
 they have to see, and the basin at 16:30 taking a decision about the Voice while the count may
 still be short.
@@ -620,8 +673,8 @@ cutting anything today — no hazard sites, and `fauna: false`.
 
 | What | Where | Depth | Floor / ceiling under it | PR |
 | --- | --- | --- | --- | --- |
-| The party, at 00:00 | the Head, 2,260–2,740 × 375–540 | 1,600 m | 1,600 / 0 | PR-2 ✓ Mid-Water |
-| The party, working | the bench, y 1,750 and y 2,250 | 1,750 m | 2,150 under both rows, 2,400 over the Deep End | PR-2 ✓ — `requiredPressureRating(1750)` is 2, the band's last fifty metres, on purpose |
+| The party, at 00:00 | the Head, 2,260–2,740 × 375–540, **bows north** — see below | 1,600 m | 1,600 / 0 | PR-2 ✓ Mid-Water |
+| The party, working | the middle of the trench, y 2,000 (§6) | 1,750 m by the briefing, 1,670 where a click sends it and no depth is given | 2,150 down the trench, 2,400 over the Deep End | PR-2 ✓ — `requiredPressureRating(1750)` is 2, the band's last fifty metres, on purpose |
 | The seven coils | 750/1,375/2,000/3,250 at y 1,400; 1,500/2,750/4,000 at y 2,600 | 1,700 m | 2,050 / 0 | Drift; the species' working depth, band 1,250–2,150 ✓ |
 | The watch | (4,800, 2,000) and (4,850, 2,080), and every leg | 2,100 m | 2,400 on station, 2,150 on the axis | PR-3 ✓ |
 | The basin | **(4,700, 2,700)** — see below — then driven along its own y | 2,000 m, then 1,800 m | 2,400, then 2,150 | Drift; the species' working depth, band 1,300–2,700 ✓ |
@@ -692,10 +745,16 @@ after. Crossings are only gained: the Head's corners now admit a hull from 1,600
 six rim cells from 1,700 to 2,050 m, and the four Deep End cells from 2,050 to 2,400 m. So the
 bench's 1,750 m reaches the eastern rim beyond x 4,250, where the shoulder refused it.
 
-**This mission authors no mission regions.** A mission restates only the places a predicate, a
-lift, a ground beat or a reader addresses, and nothing here addresses a place: no extraction, no
-cut, no ground beat. The only place in the mission is the one the party cannot reach, and it is a
-marker rather than a rectangle.
+**Two mission regions, and both are for the panel** (#2668). *The Head*, 2,000, 0 and 1,000 × 750 m, says
+whether a hull is still there. *The middle*, 0, 1,600 and 5,000 × 800 m, 150 m past either row of names, says
+whether it is down, and a hull's own rings are shown to it from there (§6). No row the result counts asks
+after either: there is no extraction here, no cut and no ground beat, and nobody has to come back to the Head.
+
+**The six are seated with their bows north, to the house they came from** (#2668). A hull with no order lies
+as it was built, which is east, and east of the Head is the watch. The Voice was classified in the first
+pass, from 2,816 m, and the sixty seconds of §8's record were spent at 01:00 by a party that had been given
+no order. With their sterns to the trench it stands at nought for eighteen minutes, and the first second is
+spent by somebody who has sailed.
 
 ---
 
@@ -720,8 +779,11 @@ for the whole ninety seconds either way. The alternative was moving the watch, w
 cost §6's row 19, §9's six leg coordinates and this table's own row; moving one animal cost a
 coordinate.
 
-**Named on the chart** (#1617). *The Rest* is printed with its marker's ring while a row that names
-it is open ([ui-ux.md](ui-ux.md) §10.5).
+**Named on the chart** (#1617, #2668). *The middle of the trench*, 100 m round 2,625, 1,875, while a hull is
+to be sent there. Each of the nineteen by the stand it is played from, 100 m round its own x and y 2,000, from
+the hull it waits for being down until its tone is held or that hull is lost ([ui-ux.md](ui-ux.md) §10.5).
+They are 250 m apart, so no click is in two. *The Rest* belongs to the row's own reading, which is the
+briefing's and the card's.
 
 ## 12. The Briefing
 
@@ -754,8 +816,8 @@ in a way that reads to everyone else as condescension.
 > are inside a classification of it; it strikes at five hundred metres in three dimensions, which
 > from your depth is four hundred and ninety-seven across the ground. It does not come to you and
 > it does not answer a noise made a kilometre away. It answers being stood next to. Stand off your
-> marks and play from behind them. The chapter would rather have eighteen entered than a fifth
-> hull.
+> marks and play from behind them: the stands are charted, down the middle of the trench, each under
+> the name it is for. The chapter would rather have eighteen entered than a fifth hull.
 >
 > And you are carrying the survey array, and I have not struck it. I would rather you knew what it
 > was before you pressed it. It is the one emission this Order owns that has no bow. It will hand
@@ -773,21 +835,24 @@ in a way that reads to everyone else as condescension.
 The Order states intervals and conditions, never tasks, and is courteous to the point of
 formality:
 
-- *Nineteen stand over the Rest. None is entered.*
-- *Four are entered. The interval is the name's; the count is the house's.*
-- *The Voice answers the count.*
+- *Nineteen stand over the Rest. The way down is between two walls, and neither is the Order's.*
+- *The Voice is still at the Head.* Or any other of the six.
+- *The interval is the name's; the count is the house's.*
+- *What is left is the Third's to play.* Or any other Corvette's.
+- *One name is left, and it is the Voice's to play.*
+- *Entered short. What is not played is a rest, and it is not on purpose.*
+- *The basin has answered the eightieth. Whatever is entered is entered.*
+- *What can be entered is entered.*
+- *Six answer the count.* And once one does not: *The others answer the count.*
+- *The Voice answers the count.* Each of the six, on the card.
 - *The Third does not answer the count.*
-- *Those below are on the axis. Forty-one seconds of sixty are entered against us.*
+- *Those below are on the axis. What is classified of the committal is entered in a record that is not ours.*
+- *Those below have entered the committal: whose it is, and at what.*
 
-The intervals row also carries this plain operational gloss under
-[ui-ux.md](ui-ux.md) §10.5, without replacing the Order's reading:
-
-> Over the Rest, at 1,750 m, use each mark's assigned hull within 400 m horizontally and hold its tone bow-on for 20 s at SIG 80; an interrupted tone restarts.
-
-The depth is the briefing's recommended working depth, not an additional sounding
-predicate (§4): the sounding measures horizontal range, facing and an uninterrupted
-hold. The gloss names no unclassified creature and gives no new information about
-the watch.
+No plain line gives a depth. The briefing's 1,750 m is where it would have the party play from and not a
+condition (§4): a sounding measures horizontal range, facing and an uninterrupted hold, and a hull sent over
+the trench by a click holds 1,670 m. The lines name no creature the party has not classified: *what lives on
+the walls*, and the 500 m it strikes at, are the briefing's own. Nor do they say who it is that hears (#2668).
 
 ### The voices in the water
 
@@ -800,7 +865,7 @@ the watch.
 > That is one of them. The interval comes first and the name arrives after it, and nobody explains
 > that to you at nine.
 
-**Voice Ren Kalliso, once, to nobody in particular — 09:00**
+**Voice Ren Kalliso, once, to nobody in particular — on the tenth interval, or at 09:00**
 
 > Nineteen. We can replace the hulls in a season and the Knights in never.
 
@@ -816,6 +881,10 @@ the watch.
 **Choirmaster Ivane Sull — on the nineteenth**
 
 > Nineteen. Entered.
+
+**Choirmaster Ivane Sull — when nobody afloat has a name left to play, short of nineteen**
+
+> That is all there is to enter. In one minute I read the count, hull by hull.
 
 **Choirmaster Ivane Sull — 16:45**
 
@@ -844,17 +913,48 @@ itself the cost.
 
 ### Plain lines in the panel
 
-The rows not glossed under *Objective readings, in play* carry plain glosses too (#1883), under the same [ui-ux.md](ui-ux.md) §10.5 rule:
+The rows carry plain glosses too (#1883), under [ui-ux.md](ui-ux.md) §10.5's rule. Since #2668 the first says
+what is to be done next, by where the party is and by what it has still to play, and never which name to play
+first (§6). Where two stand, the first of these to hold is read: from 16:45, then a hull at the Head, then a
+count that is short, then one hull's alone.
 
 | Row | Gloss |
 | --- | --- |
+| `the-nineteen`, its own | Play the 19 names over the Rest, each with the hull its ring is for: 20 s there, out of Silent Running. |
+| `the-nineteen`, until somebody is in the middle of the trench | Send every hull into the ring in the middle of the trench, out of reach of both walls: what lives on them strikes a loud hull within 500 m. |
+| `the-nineteen`, with the Voice at the Head yet and a name of its own unplayed | Send the Voice, your Cruiser, down as well, into the ring in the middle of the trench: its own rings are shown once it is there. |
+| `the-nineteen`, with the First at the Head yet and a name of its own unplayed | Send the First, a Corvette, down as well, into the ring in the middle of the trench: its own rings are shown once it is there. |
+| `the-nineteen`, with the Second at the Head yet and a name of its own unplayed | Send the Second, a Corvette, down as well, into the ring in the middle of the trench: its own rings are shown once it is there. |
+| `the-nineteen`, with the Third at the Head yet and a name of its own unplayed | Send the Third, a Corvette, down as well, into the ring in the middle of the trench: its own rings are shown once it is there. |
+| `the-nineteen`, with the Fourth at the Head yet and a name of its own unplayed | Send the Fourth, a Corvette, down as well, into the ring in the middle of the trench: its own rings are shown once it is there. |
+| `the-nineteen`, with the Fifth at the Head yet and a name of its own unplayed | Send the Fifth, a Corvette, down as well, into the ring in the middle of the trench: its own rings are shown once it is there. |
+| `the-nineteen`, with somebody down | Each hull has its own rings down the middle of the trench. Send it by itself into each for a tone of 20 s, out of Silent Running, and no nearer the walls. |
+| `the-nineteen`, once a lost hull has taken names with it | A lost hull took its names with it. Send each of the others into the rings that are its own, for a tone of 20 s in each, out of Silent Running. |
+| `the-nineteen`, with the Voice's alone left | Send the Voice, your Cruiser, into the one ring left in the middle of the trench: a tone of 20 s there, out of Silent Running. |
+| `the-nineteen`, with the First's alone left | Send the First, a Corvette, into the rings that are left down the middle of the trench: a tone of 20 s in each, out of Silent Running. |
+| `the-nineteen`, with the Second's alone left | Send the Second, a Corvette, into the rings that are left down the middle of the trench: a tone of 20 s in each, out of Silent Running. |
+| `the-nineteen`, with the Third's alone left | Send the Third, a Corvette, into the rings that are left down the middle of the trench: a tone of 20 s in each, out of Silent Running. |
+| `the-nineteen`, with the Fourth's alone left | Send the Fourth, a Corvette, into the rings that are left down the middle of the trench: a tone of 20 s in each, out of Silent Running. |
+| `the-nineteen`, with the Fifth's alone left | Send the Fifth, a Corvette, into the rings that are left down the middle of the trench: a tone of 20 s in each, out of Silent Running. |
+| `the-nineteen`, from 16:45 | Play on, or lie still in the middle of the trench: every hull afloat at T+18:00 is home where it lies. The Head is past the walls. |
+| `the-nineteen`, short, with nobody left who has a name to play | What is missing were the names of a hull that is lost, and no other can play them. |
+| The minute before a day that is read early | No hull afloat has a name left to play. The count is read when this clock ends. |
+| The six, while every one of them answers | Keep all 6 hulls afloat: one lost here is lost for the rest of the campaign. |
+| The six, while some do | Keep the others afloat: a hull lost here is lost for the rest of the campaign. |
 | `the-voice-answers` | Keep your Cruiser afloat; a hull lost here is lost for the rest of the campaign. |
 | `first-answers` | Keep the First, one of your Corvettes, afloat; a hull lost here is lost for the campaign. |
 | `second-answers` | Keep the Second, one of your Corvettes, afloat; a hull lost here is lost for the campaign. |
 | `third-answers` | Keep the Third, one of your Corvettes, afloat; a hull lost here is lost for the campaign. |
 | `fourth-answers` | Keep the Fourth, one of your Corvettes, afloat; a hull lost here is lost for the campaign. |
 | `fifth-answers` | Keep the Fifth, one of your Corvettes, afloat; a hull lost here is lost for the campaign. |
-| `the-count` | How long your party has been classified; keep it under 60 s. |
+| `the-voice-answers`, once it is lost | The Voice is lost, here and for the rest of the campaign. |
+| `first-answers`, once it is lost | The First is lost, here and for the rest of the campaign. |
+| `second-answers`, once it is lost | The Second is lost, here and for the rest of the campaign. |
+| `third-answers`, once it is lost | The Third is lost, here and for the rest of the campaign. |
+| `fourth-answers`, once it is lost | The Fourth is lost, here and for the rest of the campaign. |
+| `fifth-answers`, once it is lost | The Fifth is lost, here and for the rest of the campaign. |
+| `the-count` | Under 60 s classified in all, or whoever hears it enters whose committal this was. A hull is loudest over the bow, and quietest over the stern. |
+| `the-count`, once it is spent | 60 s classified in all. It changes what their record says, and nothing else here. |
 
 ### Plain lines when an earlier run has kept a hull
 
@@ -864,14 +964,17 @@ the gloss for what that player's campaign has lost, in the briefing's orders and
 ([ui-ux.md](ui-ux.md) §10.5, #2566).
 
 Every one of the six carries tones no other hull can play (§6), so a party short of anybody cannot
-play all nineteen. That row says so in one sentence, whoever is missing, and the six rows under it
-say who. With nobody left no row can be met and the mission can only end lost. Only the plain line
-moves. The readings, Sull's briefing and every row and count stay as authored.
+play all nineteen. The briefing says so in one sentence, whoever is missing, and the rows of the lost
+say who. In the panel that row goes on saying where the hulls that sailed go next, as it does for a loss
+of this tide, and its count says that it is short once they are between the walls. The lost hull's own row is
+out of the six that are read as one (#2668), does not answer the count, and says of which run it is. With
+nobody left no row can be met and the mission can only end lost. Sull's briefing and every count stay as
+authored.
 
 | Row | Lost in an earlier run | Gloss |
 | --- | --- | --- |
 | `the-nineteen` | all six | This mission can only end lost: all six hulls were lost in an earlier run of Nineteen, so none sails to play a tone over the Rest. |
-| `the-nineteen` | any of the six | Not all 19 can be played: a hull lost in an earlier run took its tones. Play the others over the Rest, at 1,750 m: each mark's hull within 400 m, bow-on, 20 s. |
+| `the-nineteen` | any of the six | Not all 19 can be played: a hull lost in an earlier run took its names. Play the others over the Rest, each with the hull its ring is for: 20 s, not silent. |
 | `the-voice-answers` | Voice | The Voice, your Cruiser, was lost in an earlier run of Nineteen and does not sail; nothing here brings it back. |
 | `first-answers` | First | The First was lost in an earlier run of Nineteen and does not sail; nothing here brings it back. |
 | `second-answers` | Second | The Second was lost in an earlier run of Nineteen and does not sail; nothing here brings it back. |
@@ -907,7 +1010,7 @@ authored on this mission and on no other, which is
 
 | Requirement | Status |
 | --- | --- |
-| The mission format — beats, predicates, registry, private rooms | **Built** (#190), and spent unchanged (#397). `sound`, standing `survive`, `tolerance`, `MissionSounding`, `MissionSweep`, the `creature` beat, `say`, `move` and `resolve` cover every row of §8 and §9, and the literal is a data file with no new field in it |
+| The mission format — beats, predicates, registry, private rooms | **Built** (#190), and spent unchanged (#397). `sound`, standing `survive`, `tolerance`, `MissionSounding`, `MissionSweep`, the `creature` beat, `say`, `move` and `resolve` cover every row of §8 and §9, and the literal was a data file with no new field in it until #2668, whose five are the last rows of this table |
 | **Permanent roster attrition — a hull lost here is lost for the campaign** | **Built** (#380), and in the format's own idiom rather than the `survivors`/`rosterFrom` shape this row first proposed — a name on the hull and a flag on the mission, and no mission has to know which mission came before it. **The cadre id.** `MissionUnit.cadre` is a hull's name in the campaign's roster, stable across the missions that field it and never an entity id; a tag is per-mission (`the-first` here, `first` at the Conclave, `ear-first` in the First) and the thing that survives a week needs its own word. The literal gives its six the same word as their role — `voice`, and `first` to `fifth` — because §8 names and counts them by those words. Player-party hulls only, held by `missions.test.ts`, which also holds every cadre a later Order mission names to being one this mission names: the campaign's roster is this file's. **The opt-in.** `MissionDefinition.attrition` is authored here and nowhere else. **What the close reports.** `MissionResolution.spent` — every cadre whose tag resolves to no live entity, read off the world at the resolve — and `MatchRoom` attaches it to `missionOver` as `MissionResultPayload.spent` only when the mission authors `attrition`, on the first send and on the reconnect re-send alike; a hull lost on any other tide is reported nowhere and returns. **What the player is told.** In the Order's own voice, nothing the mechanism adds: §8's unmet reading at the close — *did not come home. Say the name to the house yourself* — is the last Sull or a reading says of a hull, and the next tide seats one fewer. The plain gloss beside a reading may name it, so that no order goes to a missing ship: §12 of each of the four after this one does, and §12 here for a run after the first, in whole authored sentences ([ui-ux.md](ui-ux.md) §10.5, #2475, #2566). No template text, because a sentence assembled from a name and a noun is one the Order does not speak ([campaign.md](campaign.md) §10). **What the record keeps.** `Progression.spent` in `packages/frontend/src/progression/store.ts`, keyed by campaign and then by cadre id, unioned and never replaced — a spent hull is not un-spent by a better run, and a replayed conclusion adds nothing — and read back by `spentCadre(campaign)` at the join. **What the room bounds, and why the client's storage is where the truth lives.** `validateSpent` refuses anything that is not an array of strings and keeps only the ids this mission's own party authors; `fieldDefinition` then derives the party without them and clamps a `survive` row over a role that came short to what came. An `extract` count never moves and no row is removed: a `survive` row whose role has nobody left keeps its authored count and reads unmet ([campaign.md](campaign.md) §11, #612). The record is `localStorage`, so the server can never learn what a client *failed* to present: a player who edits a hull back has told the room nothing it can check, exactly as one who edits `missions` to unlock the board has, and the bound is stated as a bound — a hostile join cannot hand the runtime a shape it would fall over, which is the standard Drift Health's grid is held to on its way in. Everything else a spent hull was authored on — its intervals, a `move` beat, a lift — stays authored and resolves to nobody, which `applySoundings` already reads as the ultimate broken hold. Replays carry the set (`Replay.spent`) so playback seats the same short party. Missions 4–7 each say in their own §13 which hulls carry a name and are therefore not seated when spent |
 | **A hull named and counted at once** | **Built, and this is the first document to want it — now spent, and the spending found one thing** (#397). [mission-intake.md](mission-intake.md) §13 recorded that `MissionUnit.role` is singular and resolved it by not wanting the second half; this mission wants the *first* half six times over, which the format allows exactly as it stands — six roles, one hull each, six `survive` rows at count 1, and nothing new asked for. The finding is the **initial status**: all six are authored `ObjectiveStatus.Met` at tick zero, which no mission before this one has done, and it is safe only because `the-nineteen` is terminal and Pending. Six Met terminal rows and a Pending seventh cannot close a mission on its first pass, and the test asserts that pairing rather than leaving it to be discovered by a run that ended at 00:00 — which is what a seventh terminal row initialised Met would have caused, with `runsItsLength` omitted. The price is unchanged: no predicate here can address a *set* of the six, and the mission does not need one |
 | **The six rows are `survive` and not `extract`** | **Built, and the reasoning is the format's own.** `predicates.ts`'s `isStanding` makes `quiet` and `survive` standing and nothing else; `runtime.ts` skips a Met non-standing row on every later pass. The party is seated at the Head at 00:00, so an `extract` row naming that region would latch Met on the first tick and read *home* beside a wreck at the close — and, with the court's rule in force, six latched rows plus the nineteenth sounding would have closed the committal early whatever was left in the water. The judge's ruling, adopted whole, and the test holds all six to `isStanding` and to their met and unmet sentences |
@@ -925,23 +1028,29 @@ authored on this mission and on no other, which is
 | **§6's last three numbers, re-derived** | **A finding, and §6 is the side that moved.** All three were this document's own arithmetic, none of them moved a mechanism, the literal's header names them so a reviewer meets them before a player does, and the test re-derives both corrected distances from the authored coordinates. **Row 2, Ilar Orme**: the coil 350 m north of the point was said to reach "eighty-three metres" beyond it. Eighty-three is 433 − 350 — the reach the document carried while its coils were at 2,000 m — and at 1,700 m the reach is 497.5, so the row now reads **147 m** past the point. Row 4's "inside by sixty-seven metres" is 497.5 − 430.1 and was already on the re-cut figure, which is what made row 2 the one left behind. **Row 3, Wen Brannock**: it called the coil at x 1,375 "the fourth coil of the north wall", and §11 seats that wall's four at 750, 1,375, 2,000 and 3,250 — it is the **second**, and the row now says so. The rest of that row held, including the 372 m and the claim that no other interval shares that coil. **The closing paragraph**: "610 m off its coil, which is two hundred and ten metres of drift" measured to the disc's edge (610 − 400) rather than to the reach, and the number that decides anything is 610 − 497.5 — **113 m**, which is what the paragraph now prints, inside the four hundred metres of legal water the disc gives it. The mission's quiet cruelty is nearly twice what §6 claimed it was. Nine inside and ten free survives all three, unchanged |
 | **"Go and be dry", and which endings carry it** | **A finding, and §12 is the side that moved.** §12's close read "in every ending but the last", which promised the line to the Partial ending as well; §8's Results table — which is where the text is actually authored — gives it to the Complete reading alone, and the Partial reading §8 authors ends at "it is not mine to say". The literal transcribes §8, because §8 authors the sentence and §12 summarises it, and named the disagreement in its own header rather than inventing a Partial ending that carries the line. §12's close now reads "where nineteen are entered and six answer, and there only", which settles what the two sections were actually disagreeing about: Sull does not dismiss a party that came home owing a name, because the dismissal is the end of the rite and a rest that is not on purpose has not ended it. A decision about the Order, taken here rather than asked of the format — and the literal's header is now the only place the disagreement is still recorded as open |
 | Crush, under a bench fifty metres inside the rating | **Built and deliberately never fired.** `crushAttritionPerSecond` is 4 × deficit² — 4 HP/s one band under, 105 s for a Corvette and 300 for the Voice, both re-derived in the test from the roster's own HP — and `requiredPressureRating(1750)` is 2, so nothing on this map crushes anybody at any depth the mission authors. The rule is the mission's premise rather than one of its events: the floor is 350 m outside the rating for eighteen minutes and the map neither asks for the order nor blocks it. Roofed ground (`ceilingM`, and `terrain.admits` rejecting a hull inside a roof) is built too and this map does not use it, for a reason the row above fixes rather than a preference: a roofed shelf whose water begins below 1,800 m cannot hold a Hollow, because a placed Hollow sits at 1,700 m and `act` clamps a creature to the floor and not to a ceiling — so it would climb into the rock. A roofed region with nothing under it is a row in a table rather than a place, and this map does not author one |
-| **A rectangle of water that rates a hull over its own PR** | **Built** (#391), **and this mission refuses it, which is the same refusal §11 already makes about corners.** `MissionRegion.pressureBonus` grants a Pressure Rating to every hull standing inside an authored rectangle, and the `ground` beat's own `pressureBonus` turns a grant on at a tick without repainting the water; both resolve against the Sounding Spire as a max and never a sum (`auras.ts`, `Pressure.bonus`). It is the one field in the format that could put a Knight hull on the floor of the Rest, and it belongs to the Commune — a furrow the Commune sowed, [mission-deep-furrow.md](mission-deep-furrow.md) §4 — rather than to an Order committal three years late with no way down. Authoring one here would give the mission the corner where the arithmetic improves that §11 spent three paragraphs refusing to build, and would answer the mission's own question with a rectangle. `regions: []`, and the literal says "no grant" where the field would have gone |
+| **A rectangle of water that rates a hull over its own PR** | **Built** (#391), **and this mission refuses it, which is the same refusal §11 already makes about corners.** `MissionRegion.pressureBonus` grants a Pressure Rating to every hull standing inside an authored rectangle, and the `ground` beat's own `pressureBonus` turns a grant on at a tick without repainting the water; both resolve against the Sounding Spire as a max and never a sum (`auras.ts`, `Pressure.bonus`). It is the one field in the format that could put a Knight hull on the floor of the Rest, and it belongs to the Commune — a furrow the Commune sowed, [mission-deep-furrow.md](mission-deep-furrow.md) §4 — rather than to an Order committal three years late with no way down. Authoring one here would give the mission the corner where the arithmetic improves that §11 spent three paragraphs refusing to build, and would answer the mission's own question with a rectangle. Neither of its two regions (§11) has one, and the literal says "no grant" where the field would have gone |
 | The seven locks | **Built.** One is authored — `construction`, *a committal builds nothing* — and the six that are not are the point: `activeSonar` is unlocked here per [campaign.md](campaign.md) §10's mission-3 rule, and `weapons`, `torpedoes`, `mines`, `depthCharges` and `noisemakers` are simply not struck, as [mission-aptitude.md](mission-aptitude.md) left them |
 | `sigBudget` as metadata | **Built** — `MissionDefinition.sigBudget`, shipped to the HUD under a label as a budget, never as a ceiling and never a live threshold, which is why 80 can be the figure the mission *asks for* without becoming a rule |
 | **Souls, read out** | **Not built, and it is documentation.** The runtime reads `MissionUnit.souls` only for a mission that authors a `headcount`, and this one does not (#2471); the field is authored and the test suite checks it. The thirty-seven is carried by hand — in §3, in §9's opening beat, and nowhere in the epilogue, because Sull reads hulls and refuses to read people (§8), which is the one place this mission's register and the format's gap agree. What the transcription added is a gate and not a reader: `missionNineteen.test.ts` sums the six figures — 12 and five fives — so a hull added or a berth re-costed fails a test instead of leaving three documents quoting a number the roster no longer adds up to |
 | **Nineteen authored names** | **New canon, owned here, and now spelled in the literal.** Sera, Fen, Perrin and Yorrick Tessaly; Ilar, Ottiline, Corin and Aled Orme; Wen, Hale, Neve and Sunniva Brannock; Marek, Ise, Talin and Roelle Vale; Ando, Emris and Deri Kalliso — nineteen `MissionSounding` ids, one per name, which is the closest the format comes to a roll. Five surnames across nineteen people because a chapter-house is a handful of surnames ([habitats.md](habitats.md) §5), and three Kallisos because the cadre was her house's ([characters.md](characters.md)). Nothing else in the bible names a rank-and-file Knight; if a later document wants more, it takes them from these five families or says why not |
 | **The trench's number, deliberately unauthored** | **Settled here, and it is a refusal rather than a gap.** [world-map.md](world-map.md) §4 carries all the geography this mission needs — the First and the trench country meet — and §3 counts the nine trenches downward from the First without saying which of them heads at the Fields' southern margin. Cohorts the bible numbers freely: the Fourth on *Baffle*'s picket ([mission-baffle.md](mission-baffle.md) §6, §12), the Ninth on the rim ([mission-rim-deposits.md](mission-rim-deposits.md) §5, [mission-second-chord.md](mission-second-chord.md) §5), the Second at the furrow ([mission-in-writing.md](mission-in-writing.md) §5). Numbering *this trench* inside a Knight document is the other act, and would author a Directorate fact from the wrong side of the water. The watch's cohort is unnumbered for the same reason, and the literal names it "the trench cohort's western watch" and stops |
 | **What took a hull** | **Not built, and deliberately not asked for.** There is no damage-source predicate — the union is `extract`, `survive`, `attend`, `sound`, `walk`, `quiet`, `endure`, `tolerance` and `deliver`, and every one of them is a state — so §8's named rows read the same sentence for a hull a Hollow struck, a hull the colossus ground and a hull that took four points a second below its rating. [mission-standing-wave.md](mission-standing-wave.md) §13 named this first and declined to propose a `struck` predicate on the grounds that it would be the union's first row about an event rather than a state; this document agrees, and observes that the Order would not enter the difference either |
-| The map, six regions, no resources | **Built** (#392, registered #393), **and it asked for nothing new.** `the-rest` is one row of the literal per row of §11's table, painted in the document's order so the walls and the Deep End cut into the trench and the trench cuts into the shoulders. Every rectangle landed on the 250 m cell grid, and the regions were drawn in shapes in #1157; the shallowest floor is 1,600 m and the deepest 2,400, both inside `0 < floorM <= DEPTH.MAX_M`. `fauna: false`; no blooms, no hazards, no ceilings, no second spawn, and `regions: []` on the mission itself, because no predicate, lift, ground beat, reader or grant addresses a rectangle. It is in `MISSION_MAPS` and in neither `MAPS` nor `MAP_HEADERS`, so `mapById('the-rest')` returns undefined and the skirmish screen cannot offer a one-seat map that `resolveVictory` could never end — asserted, not assumed. The one figure that moved between §11 and the ground is the walls' 1,700 m, which the placed-creature row above owns |
+| The map, six regions, no resources | **Built** (#392, registered #393), **and it asked for nothing new.** `the-rest` is one row of the literal per row of §11's table, painted in the document's order so the walls and the Deep End cut into the trench and the trench cuts into the shoulders. Every rectangle landed on the 250 m cell grid, and the regions were drawn in shapes in #1157; the shallowest floor is 1,600 m and the deepest 2,400, both inside `0 < floorM <= DEPTH.MAX_M`. `fauna: false`; no blooms, no hazards, no ceilings, no second spawn, and two `regions` on the mission itself for the panel alone (§11, #2668): no lift, ground beat or grant addresses a rectangle, and no row the result counts does. It is in `MISSION_MAPS` and in neither `MAPS` nor `MAP_HEADERS`, so `mapById('the-rest')` returns undefined and the skirmish screen cannot offer a one-seat map that `resolveVictory` could never end — asserted, not assumed. The one figure that moved between §11 and the ground is the walls' 1,700 m, which the placed-creature row above owns |
 | The Corvette's firing burst, +10 and not +25 | **Built, and one shipped document should still move.** `FACTION_COMBAT.ENERGY` gives the Knights `FIRING_SIG: 10`, replacing the hull's own burst rather than scaling it; [mission-aptitude.md](mission-aptitude.md) §3's hull table still prints the roster's kinetic "+25 firing burst" beside a Knight-rigged Corvette, which would make a firing Corvette 53 in the cone. This document's §3 carries 38, the literal's hull note carries 38, and the test derives it as `sigCruise + FIRING_SIG` — so the corrected figure now has three places and a gate, and Aptitude's cell is the only place the 53 could still be read off. Nothing in Aptitude's geometry depends on it — no distance in its §4 or §6 is quoted from a firing figure — so the correction remains one cell in one table, named here rather than made here |
 | A Knight hull in the roster | **Written, and not yet fielded here** (#401), unchanged from [mission-aptitude.md](mission-aptitude.md) §13 and [mission-standing-wave.md](mission-standing-wave.md) §13 — units.md's design note now reads "The Knights have a hull now, and it is solved from the multiplier rather than beside it". §3 still fields generic hulls with the term applied and says so, and the literal still seats a Cruiser and five Corvettes under Knight colours; mission 1 owns the decision to change that |
 | Resonance Field 0.70 as **scattered** | **Not built**, and this mission relies on it less than either of its predecessors: the Head and the shoulders are 0.70 and nothing is heard across them that matters, and every number in §4, §6 and §7 is quoted in the trench at 1.60. Named again so nobody adds false bearings and assumes the stand-off arithmetic survived |
 | Cross-mission Drift Health | **Built** (#379), and moot here: this map is used once, so [campaign.md](campaign.md) §2 rule 5 has nothing to carry to. Worth stating because the mission *does* wear the ledger inside its own eighteen minutes: nineteen tones at 80 and up to seven renderings drain the cells they happen in, and a party that clears every wall is paid a colder trench than the one it arrived in — which nobody tells it, per [mission-intake.md](mission-intake.md) §13's decision to say so in the document and move nothing |
 | Campaign progression | **The record is built** (#371, #374) **and has since grown its first sibling key** (#395): a per-mission history in `packages/frontend/src/progression/store.ts`, written from the `missionOver` payload and read by the campaign board, with `Progression.scenes` beside `missions` as a second collection written and read the same way. That is the pattern the first row above proposed, running — `Progression` is a container of collections precisely so that a spent roster arrives as a sibling key, which is what its own comment and [campaign.md](campaign.md) §11 both say, and an absent key reads as empty rather than as a migration. The other half has since landed (#380): `Progression.spent` is the second sibling key, written from `missionOver` and read back into the join, so the roster is carried by the record and not by prose. Sull's authorisation in mission 6 still stands on this tide having happened and is still carried by prose — a briefing that varied on the spent set would be the briefing-variant row's business, and nobody has asked for it |
-| In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line. Five `say` beats on the clock and three on standing rules, all of them hailed and read — the Watch-Speaker's two in the cohorts' ticks, the rest in the Order's note |
+| In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line. Four `say` beats on the clock and five on standing rules, all of them hailed and read — the Watch-Speaker's two in the cohorts' ticks, the rest in the Order's note |
 | The mix — a trench that carries, seven silences on the walls, and one interval nineteen times | **Partial.** The tone is built (#2465; [audio-direction.md](audio-direction.md) §4, "A held tone"), and it is one tone for all nineteen: §6's interval for each name is not started. The Fields' pitched bed is [mission-aptitude.md](mission-aptitude.md) §13's problem restated at 1.60, with the hardest single cue in the campaign under it: a held tone at 80 that has to read as a rite rather than as a klaxon, nineteen times, without the nineteenth sounding like the first |
 | **The basin's seat, and the mission it was quietly costing** | **A finding this literal made and acted on, stated in both places.** §11 first seated the basin at (4,700, 2,000) — a hundred metres in plan and a hundred in depth from the watch's station, on the line the watch walks at 01:00. A placed Sounder is released to its own trigger model on the first pass, and at HYD 90 against an interest of 55 it commits from 298 m and kills at 220 a second: both watch hulls were gone by 00:12 of every run, which took the six legs, the Watch-Speaker's 04:00 line, the sweep's filing and `the-count` with them. `nineteen.ts` seats it at (4,700, 2,700) instead — same region, same depth, same x — and is the one coordinate in the literal that does not transcribe §11. §11 now carries the reasoning and the cost: the 16:30 transit converges on the axis rather than running down it. Moving the watch instead would have cost §6's row 19, §9's six legs and §11's own row |
 | **The sweep's bend, which was a re-aim** | **A finding this mission made against the runtime, and the runtime is the side that moved.** `MissionRuntime.file` answered a filing by ordering the sweeping hulls *to* the position they heard. The first window opens at 01:00, the pair hears the party from anywhere on this map, and both hulls then flew 2,800 m at 60 m/s toward the Head — off the axis, through the north wall's coils, and into six armed Knight hulls that auto-engage, because hostility is `Owner.slot` and nothing else. Played with no order given at all, the watch was dead by 02:30, which unmade §5's "it never fires, never closes and never names the Order", §7's walking watch, four of §9's six legs, the Watch-Speaker's 04:00 line and `the-count` itself — the watch is the only observer on this map that can classify anybody. No data fixed it: §3 needs the party's guns live for the walls, `weaponsCold` removes the `Weapon` component outright rather than only the auto-acquire, and §8 and §9 own the sweep and the legs. [mission-tend.md](mission-tend.md) §6 had specified the right behaviour all along — the course "bends a few degrees toward what it heard" — so the re-aim was never what the bible asked for. `file` now turns the leg by `MISSION.SWEEP_BEND_DEG` and keeps its range, and the next authored beat restores the chart. A sweep reports; it does not intercept |
+| **A ring that is where to stand** | **Built** (#2668; [ui-ux.md](ui-ux.md) §10.5). A sounding's marker may lie off the place it is for, and `standApproach` lays its hull there with its bow on it. Nineteen rings (§6), where the chart had none (#2660) |
+| **Rows that repeat, read as one** | **Built** (#2668) — `MissionHeader.roll`, for the panel and the briefing alike: the six answers in one line while they hold, and a lost hull in its own (§8) |
+| **An animal nobody shoots at unasked** | **Built** (#2668) — `spared` on the `creature` beat, which is the watch's own mark ([systems-combat.md](systems-combat.md) §4). §4's stand-off had been reckoned against the strike and not against the party's guns, which reach past it |
+| **A seat with a bow** | **Built** (#2668) — `MissionUnit.facing`. A hull lay east as it was built, and that is bow-on to the watch (§11) |
+| **A day read once nothing is left to play** | **Built** (#2668) out of [Deep Furrow](mission-deep-furrow.md) §8's `overCall`: a count of tones says when it is short (`onceShort`), and fails when nobody afloat can add to it (`playedOut`) |
+| **Nineteen tones, one at a time** | **Not built, and the owner's to say** (#2672). §9 reckons them so, and six hulls play side by side |
 
 ---
 

@@ -32,6 +32,7 @@ import {
   PROLOGUE_SORROWGATE_HEADER,
   missionBriefing,
   missionHeaderById,
+  briefingOrders,
   spentGloss,
 } from '@echoes/shared';
 import './support/headless.ts';
@@ -176,12 +177,45 @@ describe('the briefing: the orders it gives (docs/ui-ux.md §14, "The orders")',
       try {
         assert.deepEqual(
           orders(view),
-          (header.orders ?? []).map((order) => order.gloss),
+          briefingOrders(header, new Set()).map((order) => order.gloss),
           `${header.id}: orders on screen`
         );
       } finally {
         await view.unmount();
       }
+    }
+  });
+
+  it('asks once for the six hulls of Nineteen, and not six times (#2668)', async () => {
+    // docs/ui-ux.md §10.5, "Rows that repeat are one row while they hold". Six lines in a row said
+    // *keep the First afloat*, *keep the Second afloat*, and the last order was out of the box.
+    const header = missionHeaderById('chord-nineteen')!;
+    assert.equal(header.orders!.filter(({ inRoll }) => inRoll === true).length, 6);
+    const { view } = await briefing(header.id);
+    try {
+      const said = orders(view);
+      assert.equal(said.length, 3);
+      assert.match(said[0]!, /^Play the 19 names over the Rest/);
+      assert.equal(said[1], header.roll!.all.gloss);
+      assert.match(said[2]!, /^Under 60 s classified in all/);
+    } finally {
+      await view.unmount();
+    }
+    // Opened again with one of them lost: the line is about the others, with the lost one's own
+    // beside it (#2566), and the count is not asked for whole.
+    const again = await briefing(header.id, new Set(), new Set(['first']));
+    try {
+      const [count, roll, lost, record, ...more] = orders(again.view);
+      assert.match(
+        count!,
+        /^Not all 19 can be played: a hull lost in an earlier run took its names/
+      );
+      assert.equal(roll, header.roll!.some.gloss);
+      assert.match(lost!, /^The First was lost in an earlier run of Nineteen and does not sail/);
+      assert.match(record!, /^Under 60 s classified in all/);
+      assert.deepEqual(more, []);
+    } finally {
+      await again.view.unmount();
     }
   });
 
@@ -235,7 +269,8 @@ describe('the briefing: the orders it gives (docs/ui-ux.md §14, "The orders")',
     for (const header of MISSION_HEADERS) {
       const { view } = await briefing(header.id);
       try {
-        assert.deepEqual(words(view), (header.orders ?? []).map(orderWords), header.id);
+        const said = briefingOrders(header, new Set()).map(orderWords);
+        assert.deepEqual(words(view), said, header.id);
       } finally {
         await view.unmount();
       }

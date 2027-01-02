@@ -18,11 +18,11 @@
 import type { CSSProperties } from 'react';
 import {
   Faction,
+  briefingOrders,
   missionBriefing,
   missionHeaderById,
   registerName,
   registerOf,
-  spentGloss,
   type MissionVoice,
 } from '@echoes/shared';
 import { FACTION_PALETTE } from '../game/palette.ts';
@@ -145,7 +145,7 @@ export function BriefingScreen({
             <section className="briefing-orders" aria-label="Orders">
               <h3 className="briefing-title">Orders</h3>
               <ol className="briefing-order-list">
-                {mission.orders.map((order, index) => {
+                {briefingOrders(mission, spent).map((order, index) => {
                   // The row's weight, and its form where it is no order at
                   // all, in the panel's own words: a gloss alone cannot say
                   // whether a row decides the result (§10.5).
@@ -154,9 +154,7 @@ export function BriefingScreen({
                     // Authored order, and two rows may share a sentence in
                     // principle, so the index is the key.
                     <li className="briefing-order" key={index}>
-                      <span className="briefing-order-gloss">
-                        {spentGloss(order.spentGlosses, spent) ?? order.gloss}
-                      </span>
+                      <span className="briefing-order-gloss">{order.gloss}</span>
                       {words.map((word) => (
                         <span key={word} className={`objectives-weight ${word}`}>
                           {' '}

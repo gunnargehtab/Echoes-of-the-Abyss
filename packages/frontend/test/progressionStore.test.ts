@@ -20,7 +20,7 @@ import {
   type MissionResultPayload,
 } from '@echoes/shared';
 import {
-  driftCarryForMap,
+  driftCarryFor,
   emptyProgression,
   forgetUnsaved,
   hasPlayed,
@@ -516,11 +516,14 @@ describe('the ground a mission left behind', () => {
         health,
       })
     );
-    assert.deepEqual(driftCarryForMap('marr-plateau'), health);
     // Keyed by map and not by mission: the pair §2 rule 5 was written for
     // share `marr-plateau`, and *Convocation* is the one that has to find it.
-    assert.equal(driftCarryForMap('seeding-tend'), undefined);
-    assert.equal(driftCarryForMap('ventfront-divide'), undefined, 'other water is untouched');
+    assert.deepEqual(driftCarryFor('seeding-convocation', 'marr-plateau'), health);
+    assert.equal(
+      driftCarryFor('attending-intake', 'banding-ground'),
+      undefined,
+      'other water is untouched'
+    );
   });
 
   it('takes the latest reading rather than the kindest one', () => {
@@ -538,7 +541,7 @@ describe('the ground a mission left behind', () => {
     );
     // The outcome ladder keeps the best; the ground keeps the last. A "best
     // of" here would let a replay launder a map the player had wrecked.
-    assert.deepEqual(driftCarryForMap('marr-plateau'), grid(1));
+    assert.deepEqual(driftCarryFor('seeding-tend', 'marr-plateau'), grid(1));
     assert.equal(missionRecord('seeding-tend')?.outcome, MissionOutcome.Complete);
   });
 
@@ -581,7 +584,82 @@ describe('the ground a mission left behind', () => {
   it('reads as no carry at all from a record written before it existed', () => {
     installStorage().set(STORAGE_KEY, JSON.stringify({ version: 1, missions: {}, scenes: {} }));
     assert.deepEqual(loadProgression().drift, {});
-    assert.equal(driftCarryForMap('marr-plateau'), undefined);
+    assert.equal(driftCarryFor('seeding-convocation', 'marr-plateau'), undefined);
+  });
+
+  /** One concluded attempt, and the ground it left. */
+  const attempt = (missionId: string, mapId: string, health: number[]) =>
+    recordMissionResult(result(missionId, MissionOutcome.Lost, undefined, { mapId, health }));
+
+  it('opens every attempt at one mission where the first one opened (#2637)', () => {
+    // docs/bestiary.md §6. Each attempt at *Intake* opened on what the one before had worn out, and
+    // from the third or fourth on its band could not be met by a player who hunted every animal.
+    for (const dead of [2, 5, 9]) {
+      attempt('attending-intake', 'banding-ground', grid(dead));
+      assert.equal(driftCarryFor('attending-intake', 'banding-ground'), undefined, 'whole ground');
+      assert.deepEqual(loadProgression().drift['banding-ground'], grid(dead), 'as it was left');
+    }
+  });
+
+  it('opens it on what the mission before it left, and leaves the next one its own', () => {
+    const open = (missionId: string) => driftCarryFor(missionId, 'marr-plateau');
+    attempt('seeding-tend', 'marr-plateau', grid(2));
+    for (const dead of [4, 6]) {
+      attempt('seeding-convocation', 'marr-plateau', grid(dead));
+      assert.deepEqual(
+        open('seeding-convocation'),
+        grid(2),
+        'another attempt: where the first did'
+      );
+      assert.deepEqual(open('seeding-tend'), grid(dead), 'a return: what the last attempt left');
+    }
+    // And back again: a return is an attempt of its own, and opens its own run of them.
+    attempt('seeding-tend', 'marr-plateau', grid(8));
+    assert.deepEqual(open('seeding-tend'), grid(6));
+    assert.deepEqual(open('seeding-convocation'), grid(8));
+  });
+
+  it('reads an older record by who can have worn the map', () => {
+    // A build before #2637 kept the grid and not who left it. Intake stands on its map alone, so
+    // every mark on it is an attempt's; the plateau's may be either mission's, and is read as before.
+    installStorage().set(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        missions: {},
+        drift: { 'banding-ground': grid(9), 'marr-plateau': grid(3) },
+      })
+    );
+    assert.deepEqual(loadProgression().opened, {});
+    assert.equal(driftCarryFor('attending-intake', 'banding-ground'), undefined);
+    assert.deepEqual(driftCarryFor('seeding-convocation', 'marr-plateau'), grid(3));
+    attempt('attending-intake', 'banding-ground', grid(9));
+    assert.equal(driftCarryFor('attending-intake', 'banding-ground'), undefined);
+  });
+
+  it('drops an opening that names no mission or no ground a room would take, and only that one', () => {
+    const kept = { missionId: 'seeding-convocation', health: grid(2) };
+    installStorage().set(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        missions: {},
+        drift: { 'marr-plateau': grid(4) },
+        opened: {
+          'marr-plateau': kept,
+          'banding-ground': { missionId: 'attending-intake' },
+          'shallow-band': { missionId: 7 },
+          'the-rest': { missionId: 'chord-aptitude', health: [0, 0] },
+          'the-fifth': 'wrecked',
+          'the-first': null,
+        },
+      })
+    );
+    assert.deepEqual(loadProgression().opened, {
+      'marr-plateau': kept,
+      'banding-ground': { missionId: 'attending-intake' },
+    });
+    assert.deepEqual(driftCarryFor('seeding-convocation', 'marr-plateau'), grid(2));
   });
 });
 

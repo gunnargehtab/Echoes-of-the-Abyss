@@ -121,6 +121,7 @@ const ABILITY_LABEL: Record<MissionAbility, string> = {
   noisemakers: 'noisemakers',
   activeSonar: 'active sonar',
   construction: 'construction',
+  base: 'base building',
 };
 
 /**
@@ -231,7 +232,11 @@ export function MissionPanel({
       phase === 'cutting' ||
       phase === 'paused' ||
       view.loads?.some((load) => load.objectiveId === objective.id && load.phase !== 'aboard');
-    const id = loading ? (objective.viaMarkerId ?? objective.markerId) : objective.markerId;
+    // A row with no place of its own looks at the one its reading names for now: Attendance's ring
+    // stands only while an arrival the seats cannot hear is called (#2612).
+    const id = loading
+      ? (objective.viaMarkerId ?? objective.markerId)
+      : (objective.markerId ?? objective.viaMarkerId);
     return view.markers.find((marker) => marker.id === id);
   };
 
@@ -494,6 +499,7 @@ export function MissionPanel({
           // because a permanent zero would be a number nobody reads.
           <p className="objectives-debt">silence owed · {Math.ceil(view.debtS)}s</p>
         )}
+        {view.debtNote !== undefined && <p className="objectives-debt-note">{view.debtNote}</p>}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 # Radicals — a column that gets there without you, and a card that thanks you for it
 
 Four hulls with thirty-three aboard go south through a drowned city on somebody else's clock. Three guns
-are yours. The lane passes under everything that hunts, by a little.
+are yours. The lane passes everything that hunts, by a little.
 
 ![Before: no order was given, and the card says you took them, louder than they were, with the guns beside them](before-complete.jpg)
 
@@ -33,6 +33,8 @@ No hull, rate, clock or creature moved.
   it: it takes them off it for 30 s. They read *holds them*.
 - **Anholt's orders pass by a hull that is through.**
 - **A lost hull fails the row**, and the count is read [a minute](minute.jpg) after nobody else can come.
+  The frame is from [the review](../issue-2615/README.md): in the first one Anholt spoke from a barge that
+  was gone.
 - **The watch counts one where there is one**, and prices no pack that is dead.
 - **[The card](complete.jpg) says what is so** on a day nobody gave an order.
 

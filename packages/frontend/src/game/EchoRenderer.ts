@@ -58,6 +58,7 @@ import {
   BERTHS,
   BellCall,
   Biome,
+  CONSTRUCTION,
   damageMultiplierFor,
   DEPTH,
   DEPTH_BANDS,
@@ -119,6 +120,7 @@ import {
   refitLineTimeS,
   silentSpeedMultiplierFor,
   SIM,
+  siteRefusal,
   statsFor,
   StructureKind,
   structureStatsFor,
@@ -151,6 +153,7 @@ import {
   type MovementHold,
   type OwnOrdnance,
   type OwnStructure,
+  type ObjectiveView,
   type OwnUnit,
   type PlanRect,
   type Price,
@@ -158,8 +161,10 @@ import {
   type ResourceNodeInfo,
   type SelfEvent,
   type ShoalTell,
+  type SiteRefusal,
   type Stockpile,
   type WatchView,
+  type WorksRule,
 } from '@echoes/shared';
 import {
   ACTIVE_PALETTE,
@@ -267,6 +272,7 @@ import { foremostLoad, loadCard, loadHint } from './loads.ts';
 import { liftCard, liftHint } from './recovery.ts';
 import { shiftHint, watchLine } from './shiftWatch.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
+import { siteReason } from './siteWords.ts';
 import {
   drawScopeEchoMarks,
   markRadiusM,
@@ -288,7 +294,12 @@ import {
   type ContactAudioFrame,
 } from '../audio/contactMixer.ts';
 import { ROUSED_WAIT } from '../audio/contactVoice.ts';
-import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
+import {
+  engagementOf,
+  returnDelayS,
+  type PingReturn,
+  type SelfAudioFrame,
+} from '../audio/selfMixer.ts';
 import { bellsFrom } from '../audio/bells.ts';
 import { BANG_FAR_M } from '../audio/chargeBang.ts';
 import { toneGainFor, type ToneHeard } from '../audio/tone.ts';
@@ -338,7 +349,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
-import { toneCard, toneHint, toneRingAt, toneWord } from './tonePlaces.ts';
+import { ringTakes, toneCard, toneHint, toneRingAt, toneWord } from './tonePlaces.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
 import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
@@ -774,6 +785,7 @@ const LOSS_CAUSE_WORDS: Record<LossCause, string> = {
   [LossCause.Eruption]: 'eruption',
   [LossCause.Storm]: 'storm',
   [LossCause.Aboard]: 'still aboard',
+  [LossCause.OwnLine]: 'your own line',
 };
 
 /** What the plateau's bells rang for, as their log row ends (docs/ui-ux.md §5). */
@@ -1044,12 +1056,20 @@ const REFUSAL_MS = 4000;
  * silence (docs/ui-ux.md §7, #2182): the mode's name, whole, as a warning.
  */
 export const SILENT_WARN = 'silent running';
+/**
+ * And `ENGAGE`'s and `HOLD`'s, which end no silence: a silent hull goes or stands, and shoots at
+ * nothing (#2619, #2627). It counts them as `SILENT` does, while the others in hand would fire.
+ */
+const holdsFire = (holding: number, armed: number): string =>
+  holding === armed ? 'holds fire' : `${holding} of ${armed} hold fire`;
 
 /** The same warning for the dive no key gives: a right click under a silent hull (§7, #2573). */
 const DIVE_CLICK_WARN = 'RMB here is a dive: breaks silent running';
 /** And over a hull whose side has held its fire, as every gun of the player's has (#2596). */
 const FIRE_CLICK_WARN =
   'RMB opens fire and ends the truce with all of theirs  \u00b7  your guns hold until you do';
+/** An animal has no side to end a truce with, and it answers a shot (#2668). */
+const FIRE_ANIMAL_WARN = 'RMB opens fire, and it answers  \u00b7  your guns hold until you do';
 
 /**
  * A posture key's light and its line, read over the whole selection (docs/ui-ux.md §7, #2573):
@@ -2695,6 +2715,8 @@ export class EchoRenderer {
   private readonly pointerClient = { x: 0, y: 0 };
   private pointerOverWater = false;
   private readonly arrowsDown = new Set<string>();
+  /** The button of the page a pointer pressed last, which does not keep the keys (#2633). */
+  private pressed: Element | null = null;
   private readonly flightKeys = new Set<FlightAction>();
   private navigating = false;
   private flightSpeed: number = FLIGHT_CAMERA.SPEED_M_S;
@@ -2985,6 +3007,8 @@ export class EchoRenderer {
    * Empty in a skirmish, which is every match that is not a mission.
    */
   private missionLocks: AbilityLock[] = [];
+  /** The mission's own rules for what is built in it, where it has any (`MissionView.works`). */
+  private missionWorks: WorksRule | undefined;
   /**
    * A mission room whose first view has not landed yet. Its locks are unknown
    * rather than empty, and until they arrive the HUD must not draw the
@@ -3148,6 +3172,8 @@ export class EchoRenderer {
   private lastClick = { at: 0, x: 0, y: 0 };
   /** Non-null while the next left-click places this structure. */
   private pendingBuild: StructureKind | null = null;
+  /** What `placeUnderPointer` last found, and where. */
+  private placeAim: { key: string; refusal: SiteRefusal | null } = { key: '', refusal: null };
   /** The camera opens on the player's own base exactly once a match. */
   private cameraCentered = false;
   /** Contact handle to the moment it reached Tier 4, for the lock brackets. */
@@ -4419,6 +4445,9 @@ export class EchoRenderer {
         endGesture(e);
         return;
       }
+      // Before the browser carries a text selection on to here, which is what it makes of Shift +
+      // click: every panel's text turned blue at the third hull (docs/ui-ux.md §9, #2623).
+      window.getSelection()?.removeAllRanges();
       // A browser that reports a second button as its own press lands here;
       // one that follows Pointer Events' chorded buttons lands in the move
       // handler instead. Either way the chord wins over the press.
@@ -4679,7 +4708,16 @@ export class EchoRenderer {
       this.conn?.zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.1 : 1 / 1.1);
     };
 
+    // The button a pointer pressed last. It takes the focus with the press, and it has done what it
+    // was pressed for: the keys are the match's again (docs/ui-ux.md §11, #2633). One reached by
+    // Tab keeps them, and so does this one once Tab has walked back to it. In capture, so that no
+    // panel that stops the press hides it from here; a press on the water is no button's.
+    const onPress = (e: PointerEvent) =>
+      this.pressControl((e.target as HTMLElement | null)?.closest?.('button') ?? null);
+
     const onKeyDown = (e: KeyboardEvent) => {
+      // Tab takes up the keyboard where the press left it, and under a menu every key does.
+      if (e.code === 'Tab' || this.menuOpen) this.pressControl(null);
       // The menu owns the keyboard while it is up (§9.5). Its own Escape
       // handling lives in the DOM beside the buttons it closes.
       if (this.menuOpen) return;
@@ -4725,9 +4763,12 @@ export class EchoRenderer {
         }
       }
       const target = e.target as HTMLElement | null;
-      const focusedControl = target?.closest?.(
+      const control = target?.closest?.(
         'input, textarea, select, button, [contenteditable="true"]'
       );
+      const focusedControl = this.pressed !== null && control === this.pressed ? null : control;
+      // Space is the match's here and not the button's as well, which it would press again.
+      if (control && !focusedControl && this.spaceIsAnOrder(e)) e.preventDefault();
       // A bound key with Ctrl or Cmd held is the browser's shortcut and no command (docs/ui-ux.md
       // §9): Ctrl + C over a selected hull copied a log line and dropped a depth charge (#2383).
       // Neither can be bound itself (`RESERVED_CODES`), and Alt, the ping preview's, is no
@@ -4834,6 +4875,7 @@ export class EchoRenderer {
         // and the key is that button.
         if (this.refusedByMission('construction')) return;
         const stats = structureStatsFor(buildKind);
+        if (stats.faction === undefined && this.refusedByMission('base')) return;
         if (this.refusedByPrice(stats.name, priceOf(stats))) return;
         this.armBuild(buildKind);
         return;
@@ -4930,6 +4972,9 @@ export class EchoRenderer {
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
+      // A browser presses a button as Space is let go, so the release is taken with the press.
+      const up = (e.target as HTMLElement | null)?.closest?.('button') ?? null;
+      if (up !== null && up === this.pressed && this.spaceIsAnOrder(e)) e.preventDefault();
       this.arrowsDown.delete(e.code);
       const action = actionFor(this.bindings, e.code, true);
       if (action !== null && isFlightAction(action)) this.flightKeys.delete(action);
@@ -4949,6 +4994,7 @@ export class EchoRenderer {
     canvas.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('pointerdown', onPress, true);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     const onBlur = () => this.clearCameraInput();
@@ -4968,6 +5014,7 @@ export class EchoRenderer {
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('pointerleave', onPointerLeave);
       canvas.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointerdown', onPress, true);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
@@ -4978,6 +5025,23 @@ export class EchoRenderer {
   }
 
   // --- Selection ------------------------------------------------------------
+
+  /**
+   * The button a pointer pressed last, marked for the page's own styles. It keeps the focus, and a
+   * browser draws its ring at the first key after a click: over a control whose keys are the match's
+   * (docs/ui-ux.md §11, #2633; `data-pressed` in App.css).
+   */
+  private pressControl(control: Element | null): void {
+    if (control === this.pressed) return;
+    this.pressed?.removeAttribute?.('data-pressed');
+    this.pressed = control;
+    control?.setAttribute?.('data-pressed', '');
+  }
+
+  /** Whether this is Space, and the match's under the live bindings. */
+  private spaceIsAnOrder(e: KeyboardEvent): boolean {
+    return e.code === 'Space' && actionFor(this.bindings, e.code) !== null;
+  }
 
   /** Screen-space rect, normalised so x0/y0 is always the top-left corner. */
   private static normalise(box: { x0: number; y0: number; x1: number; y1: number }) {
@@ -5402,7 +5466,9 @@ export class EchoRenderer {
    * player's own last choice survives a mission that merely hid it.
    */
   private get shownTab(): CommandTab {
-    return this.economyShown() ? this.activeTab : 'squad';
+    if (!this.economyShown()) return 'squad';
+    // A mission that withholds the base has one page to build from, and no yard's (#2657).
+    return this.activeTab === 'units' && !this.baseShown() ? 'build' : this.activeTab;
   }
 
   /** Auto-open the page that matches what was just selected. */
@@ -5721,11 +5787,17 @@ export class EchoRenderer {
         // Greyed too for a selection with no hull that fights (`fights`): only
         // Harvester hulls, or none at all.
         reason: withheld('weapons'),
-        // The first shot of a silent hull with a gun ends its silence.
+        // An attack-move ends no silence, and a silent hull with a gun holds its fire on one
+        // (docs/systems-combat.md §4, #2619).
         ...(engageLive && breaks(carriesDecoy)
           ? {
-              warn: SILENT_WARN,
-              hover: `ENGAGE: the first shot breaks silent running  \u00b7  ${spike} on the hull that shoots`,
+              warn: holdsFire(
+                silent.filter(carriesDecoy).length,
+                units.filter(carriesDecoy).length
+              ),
+              hover:
+                'ENGAGE: silent hulls go and hold their fire  \u00b7  ' +
+                'end SILENT first to fight on the way',
             }
           : {}),
         refusal:
@@ -5751,14 +5823,28 @@ export class EchoRenderer {
         action: () => this.commandStop(),
         refusal: unselected('STOP'),
       });
+      // A silent hull with a gun never fires on its own, standing or under way, so the key that
+      // promises it says who will not (docs/systems-combat.md §4, #2627).
+      const holding = units.some((u) => u.holding === true);
+      const mute = silent.filter(carriesDecoy).length;
+      const allMute = mute > 0 && mute === units.filter(carriesDecoy).length;
       buttons.push({
         label: 'HOLD',
         bound: 'holdPosition',
         enabled: units.length > 0,
-        active: units.some((u) => u.holding === true),
-        state: units.some((u) => u.holding === true) ? 'ON \u2014 in place' : undefined,
+        active: holding,
+        state: holding ? `ON \u2014 ${allMute ? 'holds fire' : 'in place'}` : undefined,
         does: 'fire, go nowhere',
         hover: 'HOLD: fire at what comes into range  \u00b7  chase nothing, go nowhere',
+        ...(mute > 0
+          ? {
+              warn:
+                holding && allMute ? undefined : holdsFire(mute, units.filter(carriesDecoy).length),
+              hover:
+                'HOLD: silent hulls stand and hold their fire  \u00b7  ' +
+                'end SILENT first to fire at what comes into range',
+            }
+          : {}),
         action: () => this.commandHold(),
         refusal: unselected('HOLD'),
       });
@@ -5905,14 +5991,16 @@ export class EchoRenderer {
         });
       }
     } else {
-      const roster = [
-        StructureKind.Refinery,
-        StructureKind.Foundry,
-        StructureKind.SentinelTurret,
-        StructureKind.VentTap,
-        StructureKind.BioReactor,
-        StructureKind.Slipway,
-      ];
+      const roster = !this.baseShown()
+        ? []
+        : [
+            StructureKind.Refinery,
+            StructureKind.Foundry,
+            StructureKind.SentinelTurret,
+            StructureKind.VentTap,
+            StructureKind.BioReactor,
+            StructureKind.Slipway,
+          ];
       const signature = FACTION_STRUCTURE[this.faction];
       if (signature !== undefined) roster.push(signature);
       const stockpile = this.stockpile();
@@ -5958,12 +6046,14 @@ export class EchoRenderer {
    * wearing a better coat.
    */
   private buildKeyHint(): string {
-    const codes = [
-      this.bindings.buildRefinery,
-      this.bindings.buildFoundry,
-      this.bindings.buildTurret,
-      this.bindings.buildVentTap,
-    ];
+    const codes = !this.baseShown()
+      ? []
+      : [
+          this.bindings.buildRefinery,
+          this.bindings.buildFoundry,
+          this.bindings.buildTurret,
+          this.bindings.buildVentTap,
+        ];
     if (FACTION_STRUCTURE[this.faction] !== undefined) codes.push(this.bindings.buildSignature);
     return codes.map((code) => keyLabel(code).toUpperCase()).join('/');
   }
@@ -6130,7 +6220,7 @@ export class EchoRenderer {
     }
     const kind = yard.queue[0];
     if (kind === undefined) {
-      const locked = this.missionLock('construction') !== null;
+      const locked = this.missionLock('construction') !== null || !this.baseShown();
       return { does: locked ? 'withheld' : 'idle', progress: 0, waiting: [] };
     }
     return {
@@ -6191,7 +6281,7 @@ export class EchoRenderer {
     }
 
     const words = slot.w >= PROD.words;
-    const canBuild = this.economyShown();
+    const canBuild = this.baseShown();
     const side = canBuild && slot.w >= PROD.column;
     const left = slot.x + PROD.margin;
     const rowW = side ? PROD.rowW : slot.w - PROD.margin * 2;
@@ -7028,14 +7118,14 @@ export class EchoRenderer {
           this.activeTab = 'build';
         },
       });
-      for (const yard of YARDS) page(yard);
+      if (this.baseShown()) for (const yard of YARDS) page(yard);
       // The Bastion's page has no standing tab — it is a depot, not a yard,
       // and selecting it is what opens it. It gets one for as long as it is
       // the page the card would return to, which is not the same as being the
       // page on show: gated on `shownTab === 'units'`, pressing BUILD with the
       // Bastion still selected took away the only route back to it, and the
       // player had to go and click the structure again.
-      if (!YARDS.includes(this.activePage)) page(this.activePage);
+      if (this.baseShown() && !YARDS.includes(this.activePage)) page(this.activePage);
     }
     if (!canBuild || this.selectedUnits().length > 0) {
       strip.push({
@@ -7428,12 +7518,13 @@ export class EchoRenderer {
   /**
    * Place the armed structure at a screen point.
    *
-   * The server rejects illegal sites; the client does not pre-simulate
-   * placement rules. It does re-check the price, because that it already
-   * knows: the balance can only have fallen since the key was pressed by
-   * something the player did meanwhile, and a ghost that vanished on click
-   * with nothing said would be §7's silent drop. Refused, the ghost stays
-   * armed for when the account catches up.
+   * The server rejects illegal sites, and says nothing when it does. So what
+   * the player already knows is asked here first, and a refusal says why: the
+   * price, since the balance can have fallen since the key was pressed, and
+   * the place, by the rule the server refuses by (`siteRefusal`). Either
+   * dropped the structure from the hand with nothing said until #2657, which
+   * is §7's silent drop. Refused, it stays armed: the account catches up, and
+   * the pointer moves.
    */
   private commandPlace(clientX: number, clientY: number): void {
     if (this.pendingBuild === null) return;
@@ -7444,9 +7535,39 @@ export class EchoRenderer {
     }
     const stats = structureStatsFor(this.pendingBuild);
     if (this.refusedByPrice(stats.name, priceOf(stats))) return;
+    const refusal = this.siteRefusalAt(this.pendingBuild, water.x, water.y);
+    if (refusal !== null) {
+      this.refuse(`${stats.name}: ${siteReason(refusal)}`);
+      return;
+    }
     this.callbacks.onBuild(this.pendingBuild, water.x, water.y);
     this.callbacks.onInterfaceCue('placed');
     this.pendingBuild = null;
+  }
+
+  /** What keeps a structure off this place, of all that its commander knows (`siteRefusal`). */
+  private siteRefusalAt(kind: StructureKind, x: number, y: number): SiteRefusal | null {
+    const terrain = this.terrain;
+    const cell = this.terrainCell(x, y);
+    const depthM = CONSTRUCTION.WORKING_DEPTH_M;
+    return siteRefusal({
+      kind,
+      x,
+      y,
+      ...(terrain === null
+        ? {}
+        : {
+            chart: {
+              widthM: terrain.cols * terrain.cellM,
+              heightM: terrain.rows * terrain.cellM,
+              biome: this.biomeAt(x, y),
+              admits: terrain.ceiling[cell]! <= depthM && depthM <= terrain.floor[cell]!,
+            },
+          }),
+      hulls: this.units,
+      structures: this.structures,
+      works: this.missionWorks,
+    });
   }
 
   /**
@@ -7475,7 +7596,7 @@ export class EchoRenderer {
     // trusted from the button, for `commandProduce`'s reason: the button greys
     // on the last snapshot, and an order the server would refuse between two
     // of them should answer for itself rather than vanish into the socket.
-    if (this.refusedByMission('construction')) return;
+    if (this.refusedByMission('construction') || this.refusedByMission('base')) return;
     const price = refitPriceFor(kind, this.faction);
     if (this.refusedByPrice(REFIT_STATS[kind].name, price)) return;
     const yard = this.refitTargetFor(kind);
@@ -7493,7 +7614,7 @@ export class EchoRenderer {
     // is checked here for the same reason: the button greys on the last
     // snapshot, and an order the server would refuse between two of them
     // answers for itself rather than vanishing into the socket.
-    if (this.refusedByMission('construction')) return;
+    if (this.refusedByMission('construction') || this.refusedByMission('base')) return;
     const stats = statsFor(kind);
     if (this.refusedByPrice(stats.name, priceOf(stats))) return;
     const selectedTargets = this.structures.filter(
@@ -7911,7 +8032,7 @@ export class EchoRenderer {
       }
     }
 
-    const contact = this.nearestContactAt(clientX, clientY);
+    const contact = this.targetAt(selectedUnits, clientX, clientY);
     if (contact !== null && unitIds.length > 0) {
       // Weapons struck: the order that would have been an attack falls
       // through to the move it can still be, rather than being swallowed.
@@ -7972,6 +8093,23 @@ export class EchoRenderer {
       }
     }
     return best;
+  }
+
+  /**
+   * The contact a right click there attacks with these hulls, or null where it is a move: no contact
+   * is near, or the click is the order into a ring of the mission's (docs/ui-ux.md §10.5). A contact
+   * took every click within 160 m of it, and eight hulls of *Nineteen*'s were sent at an animal
+   * beside the ring they had been told to go to (#2668). With the focus raised the click is into open
+   * water (§9), and no ring takes it.
+   */
+  private targetAt(crew: readonly OwnUnit[], clientX: number, clientY: number): Contact | null {
+    const water = this.screenToWater(clientX, clientY);
+    const floor =
+      water === null ? undefined : this.terrain?.floor[this.terrainCell(water.x, water.y)];
+    if (water !== null && floor !== undefined && onTheGround(floor, water.depthM)) {
+      if (ringTakes(crew, this.missionMarks, water)) return null;
+    }
+    return this.nearestContactAt(clientX, clientY);
   }
 
   private nearestContactAt(clientX: number, clientY: number): Contact | null {
@@ -8283,6 +8421,11 @@ export class EchoRenderer {
     this.missionViewPending = false;
   }
 
+  /** The rules its works are held to, so a site is refused in words and before the press. */
+  setMissionWorks(works: WorksRule | undefined): void {
+    this.missionWorks = works;
+  }
+
   /** This is a mission room: hold the economy back until its view says (#1693). */
   awaitMissionView(): void {
     this.missionViewPending = true;
@@ -8349,12 +8492,19 @@ export class EchoRenderer {
     this.liftRows = view.objectives.filter((row) => row.lift !== undefined);
     this.missionLoads = view.loads ?? [];
     this.watches = view.objectives.find((row) => row.watches)?.watches ?? [];
-    const open = new Set(
-      view.objectives
-        .filter((row) => row.status === ObjectiveStatus.Pending)
-        .flatMap((row) => [row.markerId, row.viaMarkerId, ...(row.alsoMarkerIds ?? [])])
-        .filter((id) => id !== undefined)
-    );
+    const named = (row: ObjectiveView) => {
+      // A count taken at the close reads OPEN until then however it stands, and its ring stands as
+      // long: at two of two The Dome's mouth was off the chart for as long as it was asked (#2618).
+      // So does a record's: Intake's ascent asks a hull to stay there (#2622).
+      const stands = row.form === ObjectiveForm.Close || row.form === ObjectiveForm.Record;
+      if (row.status === ObjectiveStatus.Pending || (stands && row.status === ObjectiveStatus.Met))
+        return [row.markerId, row.viaMarkerId, ...(row.alsoMarkerIds ?? [])];
+      // A rule that is kept is still in force, and so is the place its reading names for now: the
+      // ground Intake's year is to be out of was ringed only once it was too late (#2616).
+      const kept = row.form === ObjectiveForm.Rule && row.status === ObjectiveStatus.Met;
+      return kept ? [row.viaMarkerId] : [];
+    };
+    const open = new Set(view.objectives.flatMap(named).filter((id) => id !== undefined));
     // A place one hull is to hold a tone at is named by no row of its own: it is sent while the
     // mission wants it, and goes once the tone is held (#2581).
     const marks = view.markers.filter(
@@ -8384,6 +8534,14 @@ export class EchoRenderer {
    */
   private economyShown(): boolean {
     return !this.missionViewPending && this.missionLock('construction') === null;
+  }
+
+  /**
+   * And its base half: the structures every navy raises, and the pages and lines of its yards. A
+   * works order leaves the navy's own structure and no more (docs/ui-ux.md §9, #2657).
+   */
+  private baseShown(): boolean {
+    return this.economyShown() && this.missionLock('base') === null;
   }
 
   /** The reason this ability is refused, or null while it is available. */
@@ -8490,6 +8648,7 @@ export class EchoRenderer {
     // Not optional: a mission followed by another run would otherwise keep a
     // greyed-out ping key over live water for the rest of the session.
     this.missionLocks = [];
+    this.missionWorks = undefined;
     this.missionHolds = [];
     this.atSorrowgate = false;
     this.atBaffle = false;
@@ -8837,9 +8996,10 @@ export class EchoRenderer {
           // mixer measures this same window in the same ticks, so the ear and
           // the record cannot disagree about what one engagement is.
           const subject = this.ownEntity(event.unitId);
-          const last = this.underFire.get(event.unitId);
+          const fight = engagementOf(event);
+          const last = this.underFire.get(fight);
           if (subject !== undefined) {
-            this.underFire.set(event.unitId, {
+            this.underFire.set(fight, {
               tick: snapshot.tick,
               atMs: now,
               x: subject.x,
@@ -8847,7 +9007,9 @@ export class EchoRenderer {
             });
           }
           if (last === undefined || snapshot.tick - last.tick >= UNDER_FIRE_REARM_TICKS) {
-            this.emitOwnForceEvent(snapshot.tick, event.unitId, 'under fire');
+            // Nobody is shooting at a hull in a line its own commander raised (#2657).
+            const what = event.ownLine === true ? 'in your own line' : 'under fire';
+            this.emitOwnForceEvent(snapshot.tick, event.unitId, what);
           }
           break;
         }
@@ -12935,6 +13097,10 @@ export class EchoRenderer {
    * Every ring is traced before any name is placed, so each name knows every
    * line it could cross; and the names go in the mission's own marker order,
    * so an earlier one keeps its place and a later one moves along its ring.
+   *
+   * With a hull in hand that has rings of its own, another's keep their line and
+   * lose their name (#2668): nineteen names stood over one row of rings, and the
+   * four the hint had just listed were to be found among them.
    */
   private drawMissionMarks(): void {
     const g = this.ringLayer;
@@ -12949,6 +13115,9 @@ export class EchoRenderer {
       }
       ends.push(trace.length);
     }
+    const inHand = (mark: MissionMarker): boolean =>
+      mark.taker !== undefined && this.selected.has(mark.taker.unitId);
+    const ownOnly = this.missionMarks.some(inHand);
     const names = this.markNames.children as Text[];
     const placed = this.placedNames;
     placed.length = 0;
@@ -12956,6 +13125,10 @@ export class EchoRenderer {
     let shown = 0;
     for (let m = 0; m < this.missionMarks.length; m++) {
       const mark = this.missionMarks[m]!;
+      if (ownOnly && mark.taker !== undefined && !inHand(mark)) {
+        this.markHolds.delete(mark.id);
+        continue;
+      }
       let name = names[shown];
       if (name === undefined) {
         name = new Text({
@@ -15440,8 +15613,17 @@ export class EchoRenderer {
     return [
       'ATTACK-MOVE armed: click the water',
       // It passes such a hull by, and nothing else on the screen would say so.
-      ...(this.clickOpensFire(crew) ? ['your guns hold on this hull: RMB opens fire on it'] : []),
-      ...(dive ? ['a dive here: breaks silent running'] : []),
+      ...{
+        side: ['your guns hold on this hull: RMB opens fire on it'],
+        animal: ['your guns hold on this animal: RMB opens fire on it'],
+        none: [],
+      }[this.clickOpensFire(crew) ?? 'none'],
+      // And a dive ends the silence. Any other click leaves it, and a silent hull holds its fire.
+      ...(dive
+        ? ['a dive here: breaks silent running']
+        : silent.some(carriesDecoy)
+          ? ['silent hulls hold their fire']
+          : []),
       'SHIFT queues',
       'ESC cancels',
       `${this.selected.size} selected`,
@@ -15453,7 +15635,33 @@ export class EchoRenderer {
     if (this.pendingBuild === null) return null;
     const stats = structureStatsFor(this.pendingBuild);
     const price = priceWords(priceOf(stats));
-    return `placing ${stats.name} (${price})  \u00b7  LMB place  \u00b7  ESC cancel`;
+    // Why not here, while the pointer is on a place the press would be refused at (§7): the player
+    // learns it before the click rather than from one. It leads, because the line is trimmed from
+    // its end, and a mission's reason is a sentence.
+    const why = this.placeUnderPointer(this.pendingBuild);
+    return why === null
+      ? `placing ${stats.name} (${price})  \u00b7  LMB place  \u00b7  ESC cancel`
+      : `${siteReason(why)}  \u00b7  placing ${stats.name}  \u00b7  ESC cancel`;
+  }
+
+  /**
+   * What would refuse the armed structure under the pointer, or null off the water and over the
+   * console, where a press places nothing. Held by pointer, view and snapshot, since the hint is
+   * worded every frame and a pick walks the ground.
+   */
+  private placeUnderPointer(kind: StructureKind): SiteRefusal | null {
+    const { x, y } = this.pointerClient;
+    const view = this.conn?.viewRevision ?? 0;
+    const over = this.pointerOverWater && !this.menuOpen && !this.overConsole(x, y);
+    const key = [kind, over, x, y, view, this.snapshotSeq].join('|');
+    if (this.placeAim.key !== key) {
+      const water = over ? this.screenToWorld(x, y) : null;
+      this.placeAim = {
+        key,
+        refusal: water === null ? null : this.siteRefusalAt(kind, water.x, water.y),
+      };
+    }
+    return this.placeAim.refusal;
   }
 
   /**
@@ -15534,8 +15742,11 @@ export class EchoRenderer {
       // Not "UNITS tab to produce" any more: selecting a yard *is* what opens
       // its page (§9), so by the time this line is read the roster is already
       // on the card. Naming a tab the strip no longer carries would send a
-      // commander looking for it.
-      return `${name}${queue}  ·  produce on the card  ·  ${this.buildKeyHint()} build`;
+      // commander looking for it. And nothing of it over a structure that
+      // makes nothing, or where the mission lets no yard (#2657).
+      const makes = this.baseShown() && (PRODUCIBLE[structure.kind]?.length ?? 0) > 0;
+      const produce = makes ? '  ·  produce on the card' : '';
+      return `${name}${queue}${produce}  ·  ${this.buildKeyHint()} build`;
     }
     // A selection the mission is holding whole says so where it would
     // otherwise say how to move it. §10.5 wants continuous state rather than
@@ -15563,8 +15774,9 @@ export class EchoRenderer {
     }
     if (loud) return `${DIVE_CLICK_WARN}  \u00b7  ${line}`;
     // An armed ENGAGE says it in its own prompt.
-    const fires = !this.pendingAttackMove && this.clickOpensFire(crew);
-    return fires ? `${FIRE_CLICK_WARN}  \u00b7  ${line}` : line;
+    const fires = this.pendingAttackMove ? null : this.clickOpensFire(crew);
+    if (fires === null) return line;
+    return `${fires === 'animal' ? FIRE_ANIMAL_WARN : FIRE_CLICK_WARN}  \u00b7  ${line}`;
   }
 
   /**
@@ -15572,22 +15784,29 @@ export class EchoRenderer {
    * spares (docs/systems-combat.md §4, #2596). No gun volunteers on such a hull, so an attack-move
    * comes to rest beside it and does nothing, and this one click ends that for all of them. Read
    * in the press's own order: a harvest and a boarding come before a contact.
+   *
+   * Or the one that opens fire on an animal its mission leaves alone, which is a side by itself
+   * (docs/mission-nineteen.md §4, #2668). Null for any other click.
    */
-  private clickOpensFire(crew: readonly OwnUnit[]): boolean {
+  private clickOpensFire(crew: readonly OwnUnit[]): 'side' | 'animal' | null {
     // Most matches have no such party, and the line is read every frame.
-    if (![...this.tracked.values()].some(({ contact }) => contact.gunsHold === true)) return false;
+    if (![...this.tracked.values()].some(({ contact }) => contact.gunsHold === true)) return null;
     if (!this.pointerOverWater || this.menuOpen || this.missionLock('weapons') !== null)
-      return false;
+      return null;
     const { ids } = movableIn(
       this.missionHolds,
       crew.map((unit) => unit.id)
     );
     // A hull with a gun to fire is a hull with a suite (`carriesDecoy`).
-    if (!crew.some((unit) => ids.includes(unit.id) && carriesDecoy(unit))) return false;
+    if (!crew.some((unit) => ids.includes(unit.id) && carriesDecoy(unit))) return null;
     const { x, y } = this.pointerClient;
-    if (this.nearestContactAt(x, y)?.gunsHold !== true) return false;
+    const at = this.targetAt(crew, x, y);
+    if (at?.gunsHold !== true) return null;
     const mines = crew.some((unit) => unit.throttle !== undefined);
-    return this.carrierAt(x, y) === undefined && !(mines && this.nearestNodeAt(x, y) !== null);
+    if (this.carrierAt(x, y) !== undefined || (mines && this.nearestNodeAt(x, y) !== null)) {
+      return null;
+    }
+    return at.fauna === undefined ? 'side' : 'animal';
   }
 
   /**
@@ -15653,7 +15872,7 @@ export class EchoRenderer {
       }
     }
     if (!this.pointerDives(silent)) return false;
-    return this.missionLock('weapons') !== null || this.nearestContactAt(x, y) === null;
+    return this.missionLock('weapons') !== null || this.targetAt(crew, x, y) === null;
   }
 
   /** The hulls in hand that run silent, and that no mission is holding where they are. */
@@ -15793,7 +16012,7 @@ export class EchoRenderer {
       `${choice}${this.selected.size} selected  ·  ` +
         this.unlockedHints([
           // Over a hull the click would fire on, it is no move, and the line has said so.
-          ...(this.clickOpensFire(crew) ? [] : ['RMB move (SHIFT queue)']),
+          ...(this.clickOpensFire(crew) === null ? ['RMB move (SHIFT queue)'] : []),
           ...(this.atSorrowgate ? ['Following the floor down is a loud dive'] : []),
           'L+R drag depth',
           // The `W` handler refuses on `weapons`, so the bar asks the same.

@@ -1717,11 +1717,24 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
 
   it('says when it is too late to sow, and sends nobody down the middle', () => {
     const d = day();
-    until(d, T(14, 39));
+    until(d, T(14, 19));
     assert.equal(d.row().viaMarkerId, 'the-mouth');
-    until(d, T(14, 41));
-    assert.match(d.row().gloss!, /^It is too late to sow today, so keep out of the middle/);
-    assert.equal(d.row().viaMarkerId, undefined);
+    until(d, T(14, 21));
+    assert.match(
+      d.row().gloss!,
+      /^It is too late to sow the second furrow: send any Harvester already past the mouth on/
+    );
+    assert.equal(d.row().viaMarkerId, 'the-garden');
+    // And the last second it asks is one that loses nobody. One asked at 14:39 was still diving in
+    // the doorway at 15:00, was told only to keep out of the middle, and lay in it.
+    const asked = day();
+    until(asked, T(14, 19));
+    asked.send(asked.ids(), MOUTH_RING.x, MOUTH_RING.y);
+    asked.settle();
+    asked.silent(asked.ids(), true);
+    asked.send(asked.ids(), GARDEN_RING.x, GARDEN_RING.y);
+    until(asked, T(18, 1));
+    assert.equal(asked.ids().length, 3);
     // In the cleft, where the way down ends between the Hollows from 15:00.
     const c = day();
     c.step(1);
@@ -1729,11 +1742,26 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     until(c, T(14, 59));
     assert.match(c.row().gloss!, /^Once they have stopped diving/);
     until(c, T(15, 1));
-    assert.match(c.row().gloss!, /^It is too late to sow today/);
+    assert.match(
+      c.row().gloss!,
+      /^It is too late to sow the second furrow: .* silent where they are\.$/
+    );
+    // A day at the mouth already, on the side of its ring the walls come down to, and awake (#2622).
+    const atTheMouth = (hush: boolean) => {
+      const late = day();
+      until(late, T(14, 9));
+      late.send(late.ids(), MOUTH_RING.x, MOUTH_RING.y + 0.8 * MOUTH_RING.radiusM);
+      until(late, T(15, 2));
+      if (hush) late.silent(late.ids(), true);
+      until(late, T(18, 1));
+      return late.ids().length;
+    };
+    assert.equal(atTheMouth(true), 3, 'silent where they are, as the line says');
+    assert.ok(atTheMouth(false) < 3, 'the control: awake in the doorway');
     // In the garden, and one sent on its last second, from the far rim, beats the tide.
     const e = below();
     until(e, T(16, 31));
-    assert.match(e.row().gloss!, /^It is too late to sow today/);
+    assert.match(e.row().gloss!, /^It is too late to sow the second furrow/);
     const last = below({ x: GARDEN_RING.x - 0.95 * GARDEN_RING.radiusM, y: GARDEN_RING.y });
     until(last, T(16, 29));
     assert.match(last.row().gloss!, /^Send the Sower alone/);
@@ -1744,6 +1772,79 @@ describe('the Orders, obeyed as they read — docs/mission-deep-furrow.md §8, �
     // The result is no place for a next step: it read *OPEN It holds*.
     const card = e.over()!.objectives.find(({ id }) => id === 'sown')!;
     assert.match(card.text, /^The second furrow wants sowing\./);
+  });
+
+  it('stops nobody in the middle that it has sent there (#2631)', () => {
+    // At the mouth, silent, and sent down the middle at 14:52, as the row had it until 14:59. Then it
+    // read *go silent where you are and keep out of the middle*, to a day that was in the middle.
+    const ring = (id: string) => SEEDING_DEEP_FURROW.markers.find((marker) => marker.id === id)!;
+    const sent = () => {
+      const d = day();
+      until(d, T(13, 40));
+      d.send(d.ids(), MOUTH_RING.x, MOUTH_RING.y);
+      until(d, T(14, 52));
+      assert.match(d.row().gloss!, /send them down the middle to the garden/, 'the premise');
+      d.silent(d.ids(), true);
+      d.send(d.ids(), GARDEN_RING.x, GARDEN_RING.y);
+      until(d, T(15, 4));
+      return d;
+    };
+    const goesOn = sent();
+    assert.match(goesOn.row().gloss!, /send any Harvester already past the mouth on to the garden/);
+    assert.equal(goesOn.row().viaMarkerId, 'the-garden');
+    until(goesOn, T(18, 1));
+    assert.equal(goesOn.ids().length, 3);
+    // The control: it lies down where it is, and goes to the wall when the night's line says so.
+    const stops = sent();
+    for (const id of stops.ids()) stops.match.orderStop(0, id);
+    until(stops, T(15, 32));
+    stops.send(stops.ids(), ring('the-west-wall').x, ring('the-west-wall').y);
+    until(stops, T(18, 1));
+    assert.ok(stops.ids().length < 3, 'the premise: lying down there costs somebody');
+  });
+
+  it('asks nobody for the night who cannot be there by the tide (#2600)', () => {
+    const d = day();
+    until(d, T(16, 29));
+    const night = () => d.match.missionView!.objectives.find(({ id }) => id === 'tended')!;
+    assert.match(night().gloss!, /by the west wall, not the middle/);
+    until(d, T(16, 31));
+    assert.match(
+      night().gloss!,
+      /^It is too late to set out for the furrows: let any Harvester already/
+    );
+    assert.equal(night().viaMarkerId, undefined, 'and rings no way there');
+    assert.equal(night().status, ObjectiveStatus.Pending, 'for two of them may be down there');
+  });
+
+  it('lets a pair go on that set out while it was asked to, and calls nobody off the wall (#2622)', () => {
+    // The third is home with the seed, and it is what the row goes by. Told that it was too late to
+    // reach the furrows, 56 of 57 such pairs were in them by the tide.
+    const d = day();
+    until(d, T(16, 20));
+    const pair = d.hulls().filter(({ callsign }) => callsign?.startsWith('Tender'));
+    const ids = pair.map(({ id }) => id);
+    const at = (id: string) => SEEDING_DEEP_FURROW.markers.find((marker) => marker.id === id)!;
+    d.send(ids, at('the-west-wall').x, at('the-west-wall').y);
+    const deep = () => d.hulls().filter(({ id, depth }) => ids.includes(id) && depth > 1765);
+    while (deep().length < ids.length && d.match.world.tick < T(17)) d.step(1);
+    d.step(3);
+    d.silent(ids, true);
+    d.send(ids, at('the-garden').x, at('the-garden').y);
+    const night = () => d.match.missionView!.objectives.find(({ id }) => id === 'tended')!;
+    const said = new Set<string>();
+    while (d.match.world.tick < T(17, 59)) {
+      d.step(1);
+      if (night().status === ObjectiveStatus.Pending) said.add(night().gloss!);
+    }
+    assert.ok(
+      [...said].some((line) => /let any Harvester already on its way go on, silent/.test(line)),
+      `the premise: it is told so on the way. ${[...said].join(' / ')}`
+    );
+    assert.ok(![...said].some((line) => /too late to reach/.test(line)));
+    until(d, T(18, 1));
+    const card = d.over()!.objectives.find(({ id }) => id === 'tended')!;
+    assert.equal(card.status, ObjectiveStatus.Met);
   });
 
   it('brings a day back by the west wall that had gone home, from anywhere in the rings', () => {

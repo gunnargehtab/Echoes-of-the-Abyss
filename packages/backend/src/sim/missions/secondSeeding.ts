@@ -142,6 +142,8 @@ const LIP_FLOOR_DEPTH_M = 3050;
  */
 const SOWING_POINT = { x: 1250, y: 3250 };
 const SOWING_RADIUS_M = 250;
+/** §8 — down in the furrow and not over it: a hull on its floor is within a few metres of it. */
+const IN_IT_M = COLUMN_DEPTH_M - 100;
 const SOWING_HOLD = T(1);
 const SOWING_SIG = 45;
 
@@ -653,6 +655,12 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
           text: "It's planted. There's a furrow on the lip.",
           gloss: "The water in the lip's ring now holds a Corvette.",
         },
+        // True of one that is running as well, which was told that it was too late to begin (#2631).
+        {
+          when: { kind: 'endure', ticks: T(22) },
+          text: "The lip's still bare.",
+          gloss: 'A sowing begun after T+22:00 is not done by the tide, at T+23:00.',
+        },
         {
           when: { kind: 'endure', ticks: RELEASE },
           text: "The lip's still bare.",
@@ -694,8 +702,23 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
        * column that stayed, and a climb after 20:31 is the tide's business.
        */
       revealAtTick: RELEASE,
-      // `sown`: until the lip is a furrow nobody is in it (#2610).
-      predicate: { kind: 'extract', role: 'seed', region: 'the-rim-furrow', count: 3, sown: true },
+      // `sown`: until the lip is a furrow nobody is in it (#2610), nor while they are over it (#2622).
+      predicate: {
+        kind: 'extract',
+        role: 'seed',
+        region: 'the-rim-furrow',
+        count: 3,
+        sown: true,
+        depthM: IN_IT_M,
+      },
+      states: [
+        {
+          when: { kind: 'extract', role: 'seed', region: 'the-rim-furrow', count: 3, sown: true },
+          text: "They're over the furrow, not in it.",
+          gloss: "Send the Cruiser and the Harvesters to the seabed in the lip's ring.",
+        },
+      ],
+      statesWhileOpen: true,
       reading: {
         met: 'At least three of the column stood in the furrow after the basin woke. The count was met.',
         unmet:
@@ -732,8 +755,8 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
     },
     {
       id: 'the-escorts',
-      text: "Juno's people are at the staging, guns struck. Once the basin's awake, the furrow will hold them.",
-      gloss: "From T+20:30, send the 3 Corvettes to the lip's ring, once sown.",
+      text: "Juno's three, guns struck. Once the basin's awake, the furrow holds them.",
+      gloss: 'From T+20:30, send the 3 Corvettes to the middle of the sown lip.',
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rim-furrow',
       // §8 — non-terminal, with a reading, so that the ending is never decided
@@ -746,6 +769,29 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
         region: 'the-rim-furrow',
         count: 3,
         sown: true,
+        depthM: IN_IT_M,
+      },
+      // Sent over bare rock they stop at their rating, and a lip sown under them leaves them there.
+      states: [
+        {
+          when: { kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 3, sown: true },
+          text: "They're over the furrow, not in it.",
+          gloss: 'Send the 3 Corvettes to the seabed in the middle of the lip.',
+        },
+        // From the staging to the furrow's floor is a minute: sent at 21:55, they are not down by
+        // the tide (#2631).
+        {
+          when: { kind: 'survive', role: 'escort', count: 3 },
+          fromTick: T(21, 45),
+          text: "There isn't the time for the guns to come down.",
+          gloss: 'It is too late to send Corvettes to the lip; any on its way goes on.',
+        },
+      ],
+      statesWhileOpen: true,
+      requiresAlive: {
+        minimums: [{ role: 'escort', count: 3 }],
+        text: "Juno's three aren't three any more.",
+        gloss: 'Fewer than 3 Corvettes are left, so the furrow cannot hold all three.',
       },
       reading: {
         met: "Three guns came down at seventy-two into the basin's noise and every navy on the rim heard the plateaus' army arrive, struck. That's the sentence the Directorate wrote in 205, and we've finished it for them.",
@@ -889,7 +935,7 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
       tag: 'reader-west',
       x: 900,
       y: 2500,
-      note: 'The bed at Bearing (1.71) in its ears; a sowing now would be a Classification (3.85)',
+      note: 'The bed at Bearing (1.71) in its ears; a sowing now is a Track from the sower’s berth, 736 m off (5.03)',
     },
 
     // 05:30 — the plateaus, on an open channel. Prospect's line, verbatim,
@@ -1148,8 +1194,16 @@ export const SEEDING_SECOND_SEEDING: MissionDefinition = {
       kind: 'say',
       speaker: 'Warden Juno Teel, in the furrow',
       text: "We came down, and we didn't strike anybody. We'd like both of those beside each other when it's read, and we know who'll be reading.",
-      note: 'The first of her hulls inside the rectangle — the imperative mood not arriving for the third time in the campaign (§12)',
-      when: { kind: 'extract', role: 'escort', region: 'the-rim-furrow', count: 1, sown: true },
+      note: 'The first of her hulls down in it — the imperative mood not arriving for the third time in the campaign (§12)',
+      // Down in it, as the row asks: she said so over three that hung 1,530 m above it (#2622).
+      when: {
+        kind: 'extract',
+        role: 'escort',
+        region: 'the-rim-furrow',
+        count: 1,
+        sown: true,
+        depthM: IN_IT_M,
+      },
     },
     {
       kind: 'say',

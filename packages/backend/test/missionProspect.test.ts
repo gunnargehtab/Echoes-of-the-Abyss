@@ -620,10 +620,10 @@ describe('The Rim, as docs/mission-prospect.md §11 draws it (#1146)', () => {
         }
       }
     }
-    // Prospect's staging, the furrow, First Arrival's hold, the Rim
-    // Deposits' staging and three faces, and the Second Chord's staging,
-    // cache and node water: every cell centre.
-    assert.equal(cells, 96 + 4 + 96 + 108 + 104);
+    // Prospect's staging, the furrow, First Arrival's hold, its lip and its
+    // riser's line (#2647), the Rim Deposits' staging and three faces, and
+    // the Second Chord's staging, cache and node water: every cell centre.
+    assert.equal(cells, 96 + 4 + (96 + 96 + 30) + 108 + 104);
   });
 
   it('walks every scripted leg over the same water, held at the same depth', () => {

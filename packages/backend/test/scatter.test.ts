@@ -29,6 +29,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  FLIGHT,
   ACTIVE_SONAR,
   Biome,
   DEPTH,
@@ -72,7 +73,7 @@ import { VENTFRONT_DIVIDE, missionMapById } from '../src/sim/maps/index.ts';
 import { CHORD_CONCLAVE } from '../src/sim/missions/conclaveChord.ts';
 import { CHORD_NINETEEN } from '../src/sim/missions/nineteen.ts';
 import { wakeSpared } from '../src/sim/systems/spared.ts';
-import { defineQuery, hasComponent, removeEntity } from 'bitecs';
+import { defineQuery, hasComponent, removeComponent, removeEntity } from 'bitecs';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const MAP_M = 8000;
@@ -1056,6 +1057,206 @@ describe('phantoms on a ping — docs/systems-echo.md §3, docs/audio-direction.
       off <= MOVEMENT.ARRIVAL_EPSILON_M,
       `and only once the hull reached the anchor, ${off.toFixed(1)} m off`
     );
+  });
+
+  it('keeps an order on a phantom under HOLD, as one on a true return is kept', () => {
+    // A held hull keeps its post and its order (docs/ui-ux.md §7). On a phantom it kept its post and
+    // lost the order, so the plan behind it ran on and the hull left, where a true return's waited.
+    // And once the hold was off only the true one was gone to: two free ways to sort a ping (#2666).
+    type Act = (match: Match, pinger: number, handle: number) => void;
+    const attack: Act = (match, pinger, handle) => match.orderAttackContact(0, pinger, handle);
+    const hold: Act = (match, pinger) => match.orderHold(0, pinger, true);
+    const release: Act = (match, pinger) => match.orderHold(0, pinger, false);
+    const then: Act = (match, pinger) => match.orderMove(0, pinger, 2500, 5500, true);
+    const probe = (pick: 'phantom' | 'real', acts: readonly Act[]) => {
+      const { match, pinger, phantoms, real } = ping(fieldsMap());
+      match.addPlayer(0, Faction.Bathyarch);
+      match.addPlayer(1, Faction.Pelagia);
+      const from = { x: Position.x[pinger]!, y: Position.y[pinger]! };
+      const { id } = pick === 'phantom' ? phantoms[0]! : real[0]!;
+      for (const act of acts) act(match, pinger, id);
+      // Short of either point yet, the phantom's being 272 m off.
+      for (let i = 0; i < SIM.TICK_HZ; i++) match.update(STEP_MS);
+      const unit = nextOwnUnit(match, pinger);
+      return {
+        plan: unit.queuedOrders?.map(({ kind }) => kind) ?? [],
+        holding: unit.holding === true,
+        left: Math.hypot(unit.x - from.x, unit.y - from.y) > 20,
+      };
+    };
+    for (const [name, acts, want] of [
+      ['HOLD, then the order', [hold, attack], { plan: [], holding: true, left: false }],
+      [
+        'HOLD, the order, and a move behind it',
+        [hold, attack, then],
+        { plan: ['move'], holding: true, left: false },
+      ],
+      ['the order, then HOLD', [attack, hold], { plan: [], holding: true, left: false }],
+      [
+        'the order, HOLD, and a move behind it',
+        [attack, hold, then],
+        { plan: ['move'], holding: true, left: false },
+      ],
+      ['and HOLD off again', [hold, attack, release], { plan: [], holding: false, left: true }],
+      [
+        'the order, HOLD, and off again',
+        [attack, hold, release],
+        { plan: [], holding: false, left: true },
+      ],
+      [
+        'off again, with the move behind it',
+        [hold, attack, then, release],
+        { plan: ['move'], holding: false, left: true },
+      ],
+    ] as const) {
+      assert.deepEqual(probe('real', acts), want, `a true return: ${name}`);
+      assert.deepEqual(probe('phantom', acts), want, `a phantom: ${name}`);
+    }
+  });
+
+  it('keeps a carrier where it is under an order on either, held or not, with its plan waiting', () => {
+    // The one hull that goes nowhere on a true return: its deck opens from where it lies. It sailed
+    // for a phantom, so for a carrier one right click sorted a ping (#2666).
+    const scripts = {
+      order: ['attack'],
+      'and a move behind it': ['attack', 'then'],
+      'under HOLD': ['hold', 'attack'],
+      'then HOLD': ['attack', 'hold'],
+      'HOLD, and a move behind it': ['attack', 'hold', 'then'],
+      'HOLD, and off again': ['hold', 'attack', 'release'],
+      'off again, with a move behind it': ['hold', 'attack', 'then', 'release'],
+      'behind a move': ['there', 'then attack', 'then'],
+    } as const;
+    for (const [kind, faction] of [
+      [UnitKind.Gantry, Faction.Bathyarch],
+      [UnitKind.Rootstock, Faction.Pelagia],
+      [UnitKind.Succentor, Faction.Hadron],
+      [UnitKind.Offertory, Faction.Directorate],
+    ] as const) {
+      for (const [name, acts] of Object.entries(scripts)) {
+        const probe = (pick: 'phantom' | 'real') => {
+          const { match, phantoms, real } = ping(fieldsMap());
+          match.addPlayer(0, faction);
+          match.addPlayer(1, faction === Faction.Pelagia ? Faction.Hadron : Faction.Pelagia);
+          const at = { x: 4000, y: 4700 };
+          const eid = spawnUnit(match.world, { kind, slot: 0, faction, ...at });
+          const { id } = pick === 'phantom' ? phantoms[0]! : real[0]!;
+          for (const act of acts) {
+            if (act === 'attack') match.orderAttackContact(0, eid, id);
+            if (act === 'then attack') match.orderAttackContact(0, eid, id, true);
+            if (act === 'hold') match.orderHold(0, eid, true);
+            if (act === 'release') match.orderHold(0, eid, false);
+            if (act === 'there') match.orderMove(0, eid, at.x + 60, at.y);
+            if (act === 'then') match.orderMove(0, eid, 2500, 5500, true);
+          }
+          for (let i = 0; i < 6 * SIM.TICK_HZ; i++) match.update(STEP_MS);
+          const unit = nextOwnUnit(match, eid);
+          return {
+            plan: unit.queuedOrders?.map((order) => order.kind) ?? [],
+            holding: unit.holding === true,
+            went: Math.hypot(unit.x - at.x, unit.y - at.y) > 70,
+          };
+        };
+        const truth = probe('real');
+        assert.equal(truth.went, false, `${UnitKind[kind]}, ${name}: it goes after nobody`);
+        assert.deepEqual(probe('phantom'), truth, `${UnitKind[kind]}, ${name}`);
+      }
+    }
+  });
+
+  it('opens a carrier’s deck for either, and sends its flight to where each was shown', () => {
+    // Its flight goes where the hull does not (docs/systems-combat.md §15). Kept on its ring for a
+    // phantom, and a silent carrier's deck shut, the same right click sorted the ping by its craft.
+    for (const [kind, faction] of [
+      [UnitKind.Gantry, Faction.Bathyarch],
+      [UnitKind.Rootstock, Faction.Pelagia],
+      [UnitKind.Succentor, Faction.Hadron],
+      [UnitKind.Offertory, Faction.Directorate],
+    ] as const) {
+      for (const how of ['loud', 'silent', 'on HOLD'] as const) {
+        const probe = (pick: 'phantom' | 'real') => {
+          // The one enemy in the water shoots at nobody, so that nothing but the order is in it.
+          const { match, phantoms, real } = ping(fieldsMap(), 31, undefined, (made, enemy) =>
+            removeComponent(made.world, Weapon, enemy)
+          );
+          match.addPlayer(0, faction);
+          match.addPlayer(1, faction === Faction.Pelagia ? Faction.Hadron : Faction.Pelagia);
+          // Off the point that was shown by as much for either, and with its bow on it.
+          const { id, x, y } = pick === 'phantom' ? phantoms[0]! : real[0]!;
+          const at = { x, y: y + 900, heading: -Math.PI / 2 };
+          const eid = spawnUnit(match.world, { kind, slot: 0, faction, ...at });
+          if (how === 'silent') match.setSilentRunning(0, eid, true);
+          if (how === 'on HOLD') match.orderHold(0, eid, true);
+          // At once, or a deck that the truth stands before opens for it unasked.
+          match.orderAttackContact(0, eid, id);
+          const seen: { craft: number; silent: boolean }[] = [];
+          let outM = 0;
+          for (let i = 0; i < 9 * SIM.TICK_HZ; i++) {
+            const own = match.update(STEP_MS)?.get(0)?.units;
+            if (own === undefined) continue;
+            const unit = own.find((u) => u.id === eid)!;
+            const craft = own.filter((u) => match.world.flights.get(eid)?.includes(u.id));
+            seen.push({ craft: craft.length, silent: unit.silentRunning === true });
+            outM = Math.max(outM, ...craft.map((u) => Math.hypot(u.x - unit.x, u.y - unit.y)));
+          }
+          return { seen, away: outM > FLIGHT.STATION_RING_M + 60 };
+        };
+        const truth = probe('real');
+        const name = `${UnitKind[kind]}, ${how}`;
+        assert.ok(
+          truth.away && truth.seen.at(-1)!.craft > 0,
+          `${name}: the premise, for the truth`
+        );
+        assert.deepEqual(probe('phantom'), truth, name);
+      }
+    }
+  });
+
+  it('lets go of an order on a phantom with any other order, and once it has been there', () => {
+    // What a held hull remembers is the order it has. One it was taken off, or has carried out, is
+    // none: a later HOLD would go back to the lie, and hold up every plan behind it.
+    const go = (acts: (match: Match, pinger: number, handle: number) => void): OwnUnit => {
+      const { match, pinger, phantoms } = ping(fieldsMap());
+      match.addPlayer(0, Faction.Bathyarch);
+      match.addPlayer(1, Faction.Pelagia);
+      acts(match, pinger, phantoms[0]!.id);
+      match.orderHold(0, pinger, true);
+      const at = { x: Position.x[pinger]!, y: Position.y[pinger]! };
+      match.orderHold(0, pinger, false);
+      for (let i = 0; i < 2 * SIM.TICK_HZ; i++) match.update(STEP_MS);
+      const unit = nextOwnUnit(match, pinger);
+      assert.ok(Math.hypot(unit.x - at.x, unit.y - at.y) < 20, 'it stays where the hold was');
+      return unit;
+    };
+    const away = (match: Match, ticks: number): void => {
+      for (let i = 0; i < ticks; i++) match.update(STEP_MS);
+    };
+    go((match, pinger, handle) => {
+      match.orderAttackContact(0, pinger, handle);
+      match.orderMove(0, pinger, 2500, 5500);
+      away(match, SIM.TICK_HZ);
+    });
+    go((match, pinger, handle) => {
+      match.orderAttackContact(0, pinger, handle);
+      match.orderStop(0, pinger);
+    });
+    go((match, pinger, handle) => {
+      match.orderAttackContact(0, pinger, handle);
+      for (let i = 0; i < 180 * SIM.TICK_HZ && MoveOrder.active[pinger] === 1; i++) {
+        match.update(STEP_MS);
+      }
+      assert.equal(MoveOrder.active[pinger], 0, 'the premise: it has been there');
+    });
+    go((match, pinger, handle) => {
+      // Its leg done, and the next one under way.
+      match.orderAttackContact(0, pinger, handle, true);
+      match.orderMove(0, pinger, 2500, 5500, true);
+      for (let i = 0; i < 180 * SIM.TICK_HZ && match.world.orderQueues.has(pinger); i++) {
+        match.update(STEP_MS);
+      }
+      away(match, SIM.TICK_HZ);
+      assert.equal(MoveOrder.active[pinger], 1, 'the premise: it is on the move behind');
+    });
   });
 
   it('ends a chase after a lost true return on arrival, as a phantom leg ends', () => {

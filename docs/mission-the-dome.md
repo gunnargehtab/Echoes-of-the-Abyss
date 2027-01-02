@@ -231,7 +231,7 @@ sanction rather than well clear of one: Attendance's eight sat seventeen below i
 twenty-five and described a watch at rest ([mission-attendance.md](mission-attendance.md) §4,
 §5), where twenty-eight is two below the thirty that costs the array its dome. A picket that
 walks its water all tide is inside both. A picket that fires is outside both, and the panel
-says so in the Cantorate's own words.
+says so under the debt's clock.
 
 Playtested, per [campaign.md](campaign.md) §10, against a player who exceeds it — which here
 means a player who fights both gates, because both gates are fights the convoy brings.
@@ -264,13 +264,17 @@ flagship's authored depth. The two pockets are the exception, because a pocket i
 and the formation is 300 m wide: into Lay-by One at 08:30 the escorts take (1300, 1850) and
 (1300, 1950) on the axis side with the barge at (1100, 1950) behind them, and into Lay-by Two at
 13:30 the same seats mirrored about the axis — (1700, 3100), (1700, 3200), barge (1900, 3200).
-At the berth at 17:00 the barge closes to (1500, 4550), and the yard's floor at 1,650 m is the
-one place in the mission where a hull is seated on the bottom rather than over it.
+At the berth at 17:00 the escorts stand a hundred and fifty metres off either side, at
+(1350, 4450) and (1650, 4450), and the barge keeps its hundred and fifty astern, at (1500, 4650):
+at a hundred and at fifty they stopped the flagship between them at y 4,415, and its gun covered
+the lip §12 sends a watch to (#2618). The yard's floor at 1,650 m is the one place in the mission
+where a hull is seated on the bottom rather than over it.
 
 **The convoy's guns are the Klaxon bill from the other side**: a Cruiser at 150 every 3.75 s to
 900 m (40 a second, 44.8 inside the Klaxon band) and two Corvettes at 50 every 1.8 s to 550 m
 (27.8 each), auto-acquiring the nearest live enemy in range and stopping for nothing while under
-way.
+way. A gun does not wait to hear what it reaches, and it reaches up as far as it does across
+([systems-combat.md](systems-combat.md) §4).
 
 **The Deep Yard is *Baffle*'s plant, literally** — an emitter at (1500, 4500) at 1,640 m, SIG 35,
 eight-second period, two seconds on, 900 hp, until 20:00 — and it is made *attendable* here,
@@ -309,8 +313,8 @@ player never stood on this side of it, is the arithmetic. Here it is, and it is 
   inside its nine-hundred-metre gun and outside both Corvettes' — and holds there until 13:30;
   at 14:00 it stands at (1500, 3700), 112 m from `watch-three`, with the escorts bearing too. A
   watch hull left in its seat is under the guns from the dive and not from the gate, and the two
-  named gates are where the sweep files rather than where the shooting starts: played as §12
-  says a watch may play it, the first watch dies at **02:49** and the second at **10:29** (§13).
+  named gates are where the sweep files rather than where the shooting starts: left in its seats, the
+  first watch is gone at **02:55** and the second by **11:02** (§13).
 - **A submersible under all three lives 3.6 seconds** — 520 HP against 143.3 a second, or 3.5
   against the 150.5 the flagship's Klaxon band buys it. Under the flagship's gun alone, which is
   all the 10:00 leg brings to bear, it lives 8.7. Two watch hulls die in about seven.
@@ -322,12 +326,62 @@ player never stood on this side of it, is the arithmetic. Here it is, and it is 
   to y 2,000 it reads 1.1; at y 1,800 it reads 0.82 and is **nothing**, and at 14:00 a hull
   holding y 2,000 is 0.73 to the flagship standing in the mouth. A Cruiser hears a silent
   submersible from 1,402 m of clean trench and no further, against 4,204 m for a cruising one:
-  **silence is worth two and a half kilometres of the pipe.**
+  **silence is worth two and a half kilometres of the pipe.** It is worth nothing inside a gun's
+  nine hundred metres, and the way up the axis runs through the convoy.
+- **The way out of a gun is up.** The convoy runs at 1,600 m, and a watch 600 m deep over its own
+  seat is a thousand metres above it, a hundred outside the Cruiser's reach. The first watch comes
+  down to the second's seat before it rises: the muster lies at 1,000 m, and a hull rising from
+  `watch-one` passes 856 m from its flagship. South by 02:30 and up by 10:00, all four are afloat
+  and over the mouth at the whistle. A picket that yielded further, past the yard, has to come back
+  over the berth at the same 600 m: a move sent to the seabed on the way is a dive through the guns,
+  and lost the day from two of the four places it was tried from.
+- **A silent hull holds its fire, and so does one that is only under way.** Four together, by
+  attack-move and not silent, sank all three guns in each of fifty-four fights, met at any time
+  from 02:45 to 10:35: nobody was lost in thirty-two, one hull in nineteen and two in three. The
+  same four sent by a plain order were all lost in eleven fights of fourteen. So were two alone.
+- **Together is the whole of it** (#2627). Sent from their two seats by one order as the convoy is down, the
+  four arrive as two and then two: seventeen such pickets of twenty lost two hulls or more, and fourteen lost
+  all four. Gathered beforehand at the first watch's seat, twenty-eight of twenty-eight lost nobody. And from
+  600 m deep onto a convoy that has come south they go down one at a time: of sixty-one sent after 10:24,
+  forty-four were lost whole. So the briefing says *gathered*, and the row reads by where
+  each of the four is, and how deep (§12). Two that stopped short on their way south go to the other two before a
+  fight is offered them. A second watch still on its way up at 02:10 is called back with the first. At the
+  southern seats the fight is offered from 02:30, when there is something to fight, until 08:30. One begun by
+  four goes on, and every line that sends them south while there is one to fight says so, since the first of four on
+  their way are in the north before the others. Two of those lines did not until #2627's fourth review: from 02:30 to
+  03:00, and from 09:00 on, a player who looks at the panel every few seconds called back 12 fights of 100, and ended
+  none of them short. They say *by four* since the fifth, because two at the first seats fire by themselves as the
+  convoy comes, if they have been moved and are not silent: going on kept three of the year's four in ten plays of
+  140, and the same line's way south in 66. The line to two that are apart from the other two says nothing of a
+  fight, since that is the one they lose.
+  Nor does any of them, from 02:30, call down a hull that waits above the north: they ask for who is on the seabed
+  there. With three afloat and one of them 600 m up, that had cost the row in 20 days of 78. In the half minute from
+  02:30, which the fourth review's answer left out, it was four of 54. Fought by its words from there in 240 plays,
+  with up to 25 s of delay at each line, the guns were sunk in 238, and three or more came through 231.
+- **It takes four.** The line to four was read to three as well. Sent at the convoy from half way, a picket that had
+  lost one was short of three on 46 days of 63, and all lost on ten. Sent south from there it was whole on all 63.
+  Three of four at the first seats, with the fourth in the south, were short on 36 days of 46. So three down in the
+  north are told that three lose a hull in it. A fight in which one is lost is three in the north as well, and goes on.
+- **Above the convoy is a place to stay, and not one to come down from.** Six hundred metres deep over the
+  northern berths no gun reaches a hull, and a dive from there goes through all of them. So a watch that waits
+  there is told to stay until 20:00, and from 08:30 it reads the line to the watch that is still in its seats, which
+  has to be as high by 10:00. Until #2627's third review nothing spoke to those two before the convoy had started:
+  read 25 to 40 s late, that lost a hull on thirty days of 41. Going up from the first seats before 02:30 is the
+  same dive the other way. The convoy stages at 1,000 m, 850 m north of them: 1,045 m off `watch-one` in its seat,
+  and 869 m off it at 1,150, where three presses of `RISE` leave it. So the row says *along the seabed*.
+- **South has an end** (#2627). The basin's Sounder lies 2,100 m down the trench from the second watch's seats, and
+  four that waited past the yard lost their day to it. So every line that sends a hull south names the seats,
+  and the chart rings them.
 
 The law is therefore a law and not a lever. Standing is legal, correct in its own register, and
 expensive; yielding is legal, correct in the same register, and free. The mission counts the
-mouth at the whistle rather than during the gate, so a picket that withdraws ahead of the 10:00
-leg and re-forms across the mouth after 17:00 has obeyed the law twice and lost nothing.
+mouth at the whistle rather than during the gate, so a picket that rises ahead of the 10:00 leg
+and is over the mouth after 17:00 has obeyed the law twice and lost nothing.
+
+**The picket is told this, and was not** (#2618). Played blind, sitting still lost the day, so did
+engaging with the two that were stood into, silent, and so did yielding down the trench, into the
+next halt. The briefing offers all three. It gives the gun's reach now and says what a silent hull
+does. The stalls call each leg a minute ahead (§9), and the row says which way is out (§12).
 
 **The attend instrument, spent on two sounds that cost nothing to hear.** Two emitters carry a
 `reading` and are therefore countable (`types.ts`, `MissionEmitter.reading`): the yard's plant
@@ -420,8 +474,8 @@ Four objective rows, two of them terminal, stated as the format carries them (`t
 
 | Objective | Text | Predicate | Terminal |
 | --- | --- | --- | --- |
-| `the-mouth` | *The trench is closed while the inquiry is open. The mouth is attended at the whistle.* | `{ kind: 'extract', role: 'watch', region: 'the-mouth', count: 2 }` | **Yes.** Not a keystone. Read at the close (`standing`), `revealAtTick` T(19), `markerId: 'mouth'` |
-| `the-picket` | *Three of four attend. The Undermarshalcy does not round up.* — `debtText` *The picket owes the stalls a silence.* | `{ kind: 'survive', role: 'watch', count: 3 }` | **Yes.** Standing, re-derived every tick |
+| `the-mouth` | *The trench is closed while the inquiry is open. The mouth is attended at the whistle.* | `{ kind: 'extract', role: 'watch', region: 'the-mouth', count: 2 }` | **Yes.** Not a keystone. Read at the close (`standing`), `revealAtTick` T(17), `markerId: 'mouth'`. Lost with fewer than 2 of the watch afloat (`requiresAlive`) |
+| `the-picket` | *Three of four attend. The Undermarshalcy does not round up.* | `{ kind: 'survive', role: 'watch', count: 3 }` | **Yes.** Standing, re-derived every tick |
 | `the-count` | *What enters is counted. What is heard is entered.* | `{ kind: 'attend', count: 2 }` | No. Read out, never ranked |
 | `the-record` | *What is heard of the picket is entered elsewhere.* | `{ kind: 'tolerance', ticks: 180, tier: ResolutionTier.Track }` | No. Read out, never ranked |
 
@@ -429,16 +483,21 @@ Four objective rows, two of them terminal, stated as the format carries them (`t
 so left to itself it latches Met the first pass it is true and never un-latches (`predicates.ts`,
 `isStanding`; `runtime.ts`, `deriveObjectives`). Latched, it would be met at 00:00 by the second
 watch sitting in its own seat, and the mouth would be "attended" by two hulls that were destroyed
-at 14:00. Revealed at 19:00 and still latched, it would be met by two hulls that stood in the
-mouth at 19:00 and fled the pack at 19:10. So the row is authored `standing`, re-derived every
+at 14:00. Revealed at 17:00 and still latched, it would be met by two hulls that stood in the
+mouth at 17:00 and fled the pack at 18:30. So the row is authored `standing`, re-derived every
 pass, as [Prospect](mission-prospect.md)'s return is (#1210): it is met at the whistle only if two
 of the watch are in the mouth at the whistle, which is the question the mission means. The reveal
-at T(19), with the stalls' beat sharing the tick, is when the panel and the marker give the
-player that question, and the panel reads it `OPEN` until the close ([ui-ux.md](ui-ux.md) §10.5).
+at T(17), as the convoy leaves the mouth and with the stalls' beat sharing the tick, is when the
+panel and the marker give the player that question, and the panel reads it `OPEN` until the close
+([ui-ux.md](ui-ux.md) §10.5). It came at 19:00 until #2618, which is a minute to re-form across
+the mouth from wherever the water was yielded to, past a convoy berthed on the way.
 
 `the-picket` is `survive` and therefore standing, which is the correction Intake made to the
 runtime ([mission-intake.md](mission-intake.md) §13): it reads what is true now rather than
-what was true at tick zero.
+what was true at tick zero. Its plain line changes with the convoy's legs (`states`, §12), and is
+its own again once the convoy's three guns are sunk. The debt's line stands under its clock and not
+on this row. A hull brought down beside the second watch fires on the southern station by itself and
+owes half a minute for it, and until #2618 that line stood over the next order.
 
 `the-record` is met when the concern has held the picket at Track for **180 sim ticks — three
 seconds, the exact length of an active-sonar reveal** ([systems-echo.md](systems-echo.md) §5).
@@ -479,17 +538,22 @@ audible sixty seconds out. All three failures here are audible for minutes:
 
 - **The plant has been missing beats since the first tick** — *Baffle*'s clock, heard from the
   other side, at Track from the second watch's seat.
-- **The convoy's guns are the loudest warning in the mission and they arrive twice.** They come
-  to bear on the first watch at **02:30**, 112 m off `watch-one`, and on the second at
-  **10:00**, 856 m off `watch-three` — not at the two named gates (§6). A watch left in its
-  seat hears its own hull come apart at 143 a second under all three guns, or 60 under the
-  flagship's alone, for minutes before the count is revealed at 19:00.
+- **Both of the convoy's legs onto a watch are called a minute ahead** (#2618): at **01:30**, off
+  its own open channel, and at **09:00** (§9). Its guns come to bear on the first watch 112 m off
+  `watch-one` and on the second 856 m off `watch-three`, not at the two named gates (§6), and a
+  watch left in its seat has no longer than that call. Under all three guns the first two hulls
+  are gone sixteen seconds after the first is hit, and until the call that hit was the warning.
 - **The pack rises through the mouth at 18:30**, loud, ninety seconds before the whistle, on
   the exact line the count is taken across.
 
 The close at 20:00 is **not** a conclusion. The trench is still closed, the plant still fails,
 and the count is read; but a picket can lose this mission, and a mission that can be lost is
 resolved rather than concluded.
+
+**A picket with fewer than two hulls is read a minute later, not at 20:00** (`overCall`, #2618).
+Both of its rows are lost for good, and the blind play sat through nine minutes of that. A sound
+that has not begun by then is neither entered nor missed, and a count that still had one coming is
+not read as short.
 
 ---
 
@@ -503,11 +567,12 @@ resolved rather than concluded.
 | Time | Beat |
 | --- | --- |
 | **00:00** | **Ossary opens with the formula; Korrin assigns the picket** (§12). Ten `silent` beats seat the four watch hulls and the six Choristers quiet, and the basin is placed at (2000, 5875) at 2,300 m — driven to its own spawn, `untilTick: 0`, so it is handed straight to its trigger model |
-| 01:30 | Lift Foreman Dessa Vail, on the concern's open channel, heard down the trench because the picket hears everything (§12) |
+| 01:30 | The stalls, off the concern's open channel: the convoy descends in one minute, to where the first watch is seated (§12, #2618). Then Lift Foreman Dessa Vail on the same channel, heard down the trench because the picket hears everything |
 | **02:30** | **The convoy dives into the trench.** Flagship to (1500, 1100) at 1,600 m, escorts flanking, barge trailing. The layer stops applying and the array at the foot has it at Classification from 4,350 m. The berth is **112 m from `watch-one`** and holds until 05:00: this leg, and not the gate that follows it, is where the first watch comes under the guns (§6, §13) |
-| **04:00** | **The Picket-Speaker states the law, once, in the passive** (§12). Nothing moves toward the convoy. Counting has begun |
+| **04:00** | **The Picket-Speaker states the law, once, in the passive** (§12). Nothing moves toward the convoy. Counting has begun. It is the formula and no report: it is said over a convoy that four gathered hulls have sunk by then as well, since hearing it is what stamps the closure (§12) |
 | **05:00** | **The convoy stands at the first bend** (1500, 1350) — 224 m from `watch-one`, which has been inside its gun since 02:30. The first gate, 05:00–08:00, on the first watch's seat, and the sweep's first window |
 | 08:30 | Into Lay-by One (1150, 1900) at 1,650 m — the concern's first quiet chamber |
+| 09:00 | The stalls: the convoy's next leg is one minute away, and it ends within a gun's reach of the second watch's seat (§12, #2618). Not said of a convoy whose guns are sunk |
 | **10:00** | **The second leg**, (1500, 2900), tracked the whole way — and **856 m from `watch-three`, 886 from `watch-four`**, inside the Cruiser's gun and outside both Corvettes', held until 13:30. The second watch comes under the guns here (§6, §13) |
 | 12:00 | **The stalls, sixty seconds ahead** (§12): the trench is to be sounded |
 | **13:00** | **The Call opens.** Six emitters at the foot, `fromTick`, until 15:00. **Ossary speaks** (§12) |
@@ -516,10 +581,10 @@ resolved rather than concluded.
 | **14:00** | **The convoy stands at the mouth** (1500, 3700) — 112 m from `watch-three`, which has been inside its gun since 10:00, and now inside both escorts' as well. The second gate, 14:00–17:00, the sweep's second window, and the Call at Classification for the first time |
 | **14:30** | **The flagship transmits.** One ping, SIG 95, three seconds — the writ's *"transmit once, late, and commit on what it returns"* ([mission-baffle.md](mission-baffle.md) §12), placed here rather than there (§13). Self-reveal 3,219 m at HYD 50 and 4,486 to the picket's 85: the whole trench south of the first bend is lit, and anything of the picket inside 900 m is at Track and in the concern's registry |
 | 15:00 | The Call's window closes. Two minutes before the convoy's leg to the berth would have put it inside Track of it |
-| **17:00** | **The convoy makes the yard** (1500, 4500) at 1,650 m. The mouth is free. The array, 950 m south, is fifty metres outside the Cruiser's gun |
-| 17:30 | Yardmaster Brann Holt, on the yard channel (§12); Mara Tessen answers him from the freight galleries |
+| **17:00** | **The convoy makes the yard** (1500, 4500) at 1,650 m. The mouth is free, and the stalls ask for it: `the-mouth` is revealed at this tick (§8). The array, 950 m south, is fifty metres outside the Cruiser's gun |
+| 17:30 | Yardmaster Brann Holt, on the yard channel (§12); Mara Tessen answers him from the freight galleries. Neither speaks of a convoy that is sunk |
 | **18:30** | **The pack.** Three Draymaws from (1450, 4000), (1550, 3950) and (1500, 4050) at 1,600 m, driven north up the axis to y 2,500–2,600 until 19:30, `loud: true` — the telegraph, ninety seconds in front of the close |
-| **19:00** | **The stalls call the count** (§12) — and `the-mouth` is revealed at this tick |
+| **19:00** | **The stalls call the count**, a minute ahead (§12) |
 | **20:00** | **The whistle.** The plant fails, the trench remains closed, the count is read. `resolve`, and not a conclusion (§8) |
 
 **Conditional beats**, fired by a predicate rather than by the clock
@@ -638,14 +703,32 @@ the same trench water, so the array at 2,300 m has two cells fewer to move in. E
 structure, emitter, order, creature and `the-mouth` stands on the ground it stood on in
 rectangles.
 
-**Mission regions and markers.** One mission region, `the-mouth` — 1250, 3500, 500, 500, the
-trench's last half-kilometre above the yard — and one marker, `mouth` at (1500, 3625) with a
-125 m radius, the widest circle `the-mouth` holds about it (#1971), shipped only while `the-mouth` is revealed. Its geometry is the whole objective:
-a hull at (1500, 3550) is **950 m** from the berth and outside a Cruiser's gun, and one on the
-region's southern edge is **500 m** from it and inside. The count is taken in the north half or
-it is taken under fire, and the only thing that ever says so is the stalls at 19:00 — "the mouth
-is attended from its north lip" (§12) — two minutes after the convoy has berthed and five after
-the decision that mattered.
+**Mission regions and markers.** Five mission regions. `the-mouth` — 1250, 3250, 500, 750 — is the trench's
+last three quarters of a kilometre above the yard. `the-northern-halts` — 1250, 750, 500, 2250 — is the trench
+down to y 3,000, where the convoy stands until 10:00, and `lay-by-one` — 1000, 1750, 250, 250 — is the pocket
+beside it: while one of the watch is in either, the row says where to go (§12, #2618). The pocket is one of the
+two quiet waters on the map, so a watch may well step into it, and from 08:30 the flagship lies at its mouth, at
+about (1309, 2052) (#2627).
+Two more are parts of the northern half, and only the picket's row reads them: `the-first-seats` — 1250, 750,
+500, 650 — where the first watch is seated and four are gathered to engage, and `the-way-up` — 1250, 1750,
+500, 1250 — where a hull is not yet with them. Two markers. `southern-seats` at (1500, 3765), 200 m, holds
+both seats of the second watch, and is shipped while the picket's row sends a hull there (#2627). `mouth` at
+(1500, 3375) with a 125 m radius, the widest circle `the-mouth` holds about it (#1971), is shipped only while
+`the-mouth` is revealed. Its geometry is the whole objective: a hull at (1500, 3550) is **950 m** from the
+berth and outside a Cruiser's gun, and one on the region's southern edge is **500 m** from it and inside. The
+ring is the north lip, and no point of it is under that gun. Until #2618 region and ring began 250 m further
+south, a hull clicked into the ring's middle was shot there, and four sent onto the lip itself pushed one or
+two of each other back into reach. The count is taken on the lip, or from 600 m deep, or under fire. The row
+asks for the second from 17:00, and the stalls at 19:00.
+
+**One place and one depth, because a watch that waits above can stop the convoy** (#2627). Hulls on this map
+keep clear of each other on the plan, whatever lies between them in depth
+([systems-depth.md](systems-depth.md) §2). Four abreast 600 m deep over the mouth, or the first watch one to
+each side of the second, stood in the convoy's way at 17:00: the flagship stopped under them in twenty-four
+tides of twenty-four, at about (1507, 3717) under the two to each side and between y 3,186 and 3,777 under the
+four abreast, and one click into the ring then lost a hull in twenty-three. A thousand metres above it nobody
+was hit. So while one of the three guns is afloat the row does not offer the ring's floor, and nor do the stalls
+at 19:00: it is attended *from over* its lip.
 
 **Every seated hull's depth, checked against the floor it stands over and its own rating**
 (Shelf 0–400 m is PR-1, Mid-Water 400–1,800 m PR-2, Abyssal 1,800 m and below PR-3):
@@ -709,8 +792,11 @@ its sentences.
 > the trench. What enters the trench is counted.
 >
 > Four hulls stand the two watches. They are seated where the watches have always been seated,
-> and they are not required to move. A watch that is stood into may engage. A watch that yields
-> the water and counts has also attended, and the record does not grade the two.
+> and they are not required to move, or to remain. A watch that is stood into may engage: as
+> four hulls gathered beforehand and not as two, and not silent, for a silent hull holds its
+> fire. A watch that yields the water and counts has also attended, and the record does not
+> grade the two. The convoy's guns reach nine hundred metres, in depth as in distance, and they
+> do not wait to hear what they reach.
 >
 > Six of the cohort are at the foot, under the dome, and are not the picket. The array is
 > lent — the Cantorate lends its ears, and its ears are worth more to a cohort hull than to
@@ -751,14 +837,29 @@ The Directorate states conditions rather than issuing tasks, and every reading i
 passive or the impersonal:
 
 - *The trench is closed while the inquiry is open. The mouth is attended at the whistle.*
+- *The mouth is attended at the whistle, from over its north lip.* (while one of the convoy's three guns is afloat)
+- *The mouth cannot be attended. A watch is two hulls, and two are not left.* (with fewer than two hulls)
 - *Three of four attend. The Undermarshalcy does not round up.*
-- *The picket owes the stalls a silence.* (the `debtText` on `the-picket`, while debt stands)
+- *The first watch is seated where the convoy will stand. It is not required to remain there.* (until 02:30, while one of the four is down in the trench's northern half, and until 03:00 with fewer than four afloat)
+- *The first watch is stood into, and the second is with it. It may engage.* (all four down at the first seats; from 02:30 to 10:00 all four down in the trench's northern half, and none in the pocket beside it)
+- *Three are stood into, and three are not a watch and a second. The water may be yielded.* (02:30 to 10:00, three of them down in the north)
+- *The first watch is stood into, and the second is not with it.* (from 02:10, one down at the first seats and one on the way up to them)
+- *The northern half of the trench is the convoy's until it comes south.* (02:30 to 10:00 with four afloat, and from 03:00 with fewer, one or two of them down there)
+- *The second watch is seated where the convoy will stand next. It may engage, or the water may be yielded.* (02:30 to 08:30, all four clear of the north)
+- *The second watch is seated where the convoy will stand next. The water may be yielded.* (the same with fewer than four, with four before 02:30, and wherever they are clear of the northern seabed from 08:30 to 10:00)
+- *The convoy is to stand in the trench, and not above it.* (until 08:30, over a watch that waits above the northern half)
+- *The convoy stands in the trench. It does not stand above it.* (from 10:00)
 - *What enters is counted. What is heard is entered.*
 - *Entered: the yard's plant, missing its beat.*
 - *Not entered: the Call. The stalls heard their own voice as nothing.*
 - *What is heard of the picket is entered elsewhere.*
 
 ### The voices in the water
+
+**The stalls, off the concern's open channel — 01:30**
+
+> The convoy gives its descent on its own channel, one minute from now. It will stand where the
+> first watch is seated.
 
 **Lift Foreman Dessa Vail, on the concern's open channel — 01:30**
 
@@ -769,6 +870,11 @@ passive or the impersonal:
 
 > The trench is closed while the inquiry is open. What enters it is not being threatened. It is
 > being counted.
+
+**The stalls, off the concern's open channel — 09:00**
+
+> The convoy gives its next leg on its own channel, one minute from now. It will stand within a
+> gun's reach of the second watch's seat.
 
 **The stalls, calling the sounding — 12:00**
 
@@ -784,6 +890,10 @@ passive or the impersonal:
 
 > A mooring was found in closed water. It was not in any charter. It has been corrected.
 
+**The stalls, asking for the mouth — 17:00**
+
+> The mouth is attended at the whistle, and the whistle is in three minutes.
+
 **Yardmaster Brann Holt, on the yard channel — 17:30**
 
 > Yard to convoy: we can hear you. We have been able to hear you for ten minutes. Nobody down
@@ -796,8 +906,12 @@ passive or the impersonal:
 
 **The stalls, calling the count — 19:00**
 
-> The count is taken at the whistle. The mouth is attended from its north lip, and the plant is
+> The count is taken at the whistle. The mouth is attended from over its north lip, and the plant is
 > entered as it is.
+
+**The stalls, with fewer than two of the picket afloat — a minute before the count is read early**
+
+> A watch is two hulls, and two are not left. The count is read in one minute, as it stands.
 
 **Undermarshal Setha Korrin, if the concern resolves the picket — on the tally, not the clock**
 
@@ -854,10 +968,25 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-mouth` | Have 2 of your Submersibles inside the mouth when the mission closes at T+20:00. |
+| `the-mouth`, while a gun of the convoy's is afloat | Have 2 of your Submersibles over the mouth at T+20:00, no deeper than 600 m: lower down, the convoy's guns may reach them. |
+| `the-mouth`, with fewer than 2 afloat | Fewer than 2 Submersibles are left, so the mouth cannot be attended. |
 | `the-picket` | Keep at least 3 of your 4 Submersibles afloat. |
-| `the-picket`, while the debt runs | A Submersible went over SIG 30, so the dome's ears are withdrawn until the debt pays itself off. |
+| `the-picket`, until 02:30, one or more down in the north | The convoy stops where your northern Submersibles stand at T+02:30, with guns that reach 900 m: bring them along the seabed to the southern seats. |
+| `the-picket`, until 02:30, all four down at the first seats | The convoy stops where your four stand at T+02:30: attack-move at it together then, not silent, or by then bring them along the seabed to the southern seats. |
+| `the-picket`, 02:10 to 10:00, one down at the first seats and one on the way up to them | Your Submersibles are apart, and the convoy's guns reach 900 m, silent or not: bring every one on the northern seabed along it to the southern seats. |
+| `the-picket`, 02:30 to 10:00, all four down at the first seats | Attack-move at the convoy with every Submersible in the north together, and not silent: a silent one holds its fire. |
+| `the-picket`, 02:30 to 10:00, all four down in the trench's northern half otherwise | If every Submersible in the north is together on the seabed, attack-move at the convoy, not silent; if not, bring them all along it to the southern seats. |
+| `the-picket`, 02:30 to 10:00, three down in the north | Three lose a hull in this fight: bring every Submersible on the northern seabed along it to the southern seats; a fight begun by four goes on. |
+| `the-picket`, 02:30 to 09:00, one or two down in the north and four afloat | Bring every Submersible on the northern seabed along it to the southern seats; attack-move only from there, all four; a fight begun by four goes on. |
+| `the-picket`, 02:30 to 10:00, one or two down in the north otherwise | Until T+10:00 the convoy's guns reach 900 m in the north: bring every Submersible on its seabed along it to the southern seats; a fight begun by four goes on. |
+| `the-picket`, until 08:30, one or more over the north and none down in it | The convoy stands under your northern Submersibles from T+02:30: keep them no deeper than 600 m until T+20:00, out of its guns' reach. |
+| `the-picket`, 02:30 to 08:30, none in the north and four afloat | At T+10:00 the convoy comes on south: by then have all four no deeper than 600 m, out of its guns' reach, or gather them and attack-move at it, not silent. |
+| `the-picket`, until 10:00, none down in the north otherwise | At T+10:00 the convoy comes on south: by then have every Submersible no deeper than 600 m, out of its guns' reach; a fight begun by four goes on. |
+| `the-picket`, from 10:00 | Until T+20:00 keep every Submersible no deeper than 600 m and send none to the seabed: the convoy's guns reach 900 m, up as well as across. |
 | `the-count` | Hear both sounds below the mouth; each counts once your contact log shows it with a bearing. |
 | `the-record` | How long a Submersible has been tracked exactly; a ping or a volley fills it fast. |
+| Under `silence owed`, while the debt runs (`debtNote`) | A Submersible went over SIG 30, so the dome's ears are withdrawn until the debt pays itself off. |
+| The minute before the count is read early | No order can change the result any more: the count is read when this clock ends. |
 
 `the-record` is authored `record` (#1883): a fact about somebody else's registry, "neither good nor bad" (§8), so the panel counts its seconds under
 *RECORD* and grades nothing, where a budget would read *SPENT* in amber.
@@ -888,7 +1017,7 @@ Drift Health and the mix are the other two, and neither is this mission's to bui
 | The ping, handed over | **Built** — `activeSonar` is simply not on the lock list, exactly as [mission-baffle.md](mission-baffle.md) §13 records for the Ledger's mission 3, and the literal ships §3's list entire (#394): `construction`, `mines` and `depthCharges` withheld, weapons, torpedoes, noisemakers and the button live. Its self-reveal, its Tier-4 window and its tripled fauna aggro are core systems; this mission is the first Directorate one that does not lock the button |
 | **A `say` fired by the player's own transmission** | **Not expressible, and not asked for.** No predicate reads what the player's own force has emitted. The union is nine rows since Convocation added the walk (#373), and every one of them asks about something else: position, hulls alive, emitters attended, soundings completed, rows walked, the loudest hull, elapsed ticks, exposure, and the stockpile. §9's conditional line is therefore keyed on `tolerance` at Track — which fires on the first Track whoever caused it — and Korrin's text is authored to be true of a gate fight and of the concern's transmission alike. A genuine need would want a `transmit` predicate over the player's own pings, which is one row and is not this mission's to request |
 | The convoy's one transmission, at 14:30 | **Built as a mechanism, authored here as a placement, and now placed** (#394). The `ping` beat sends a scripted hull through the same validated path a player's ping takes (SIG 95, 900 m reveal, 2,400 m self-reveal in open water). **`baffle.ts` authors no ping at all** — that document's writ hands the ping to the *Ledger's player* ("transmit once, late, and commit on what it returns", [mission-baffle.md](mission-baffle.md) §12) — so 14:30 is this document placing the writ's own advice on the world's clock, and the test asserts `LEDGER_BAFFLE`'s ping count at **zero** so the claim cannot rot into *Baffle*'s time later |
-| The armed scripted convoy that shoots the picket | **Built and load-bearing, and the transcription found this row's last sentence wrong.** Hostility is `Owner.slot`, both sides are authored `armed`, and auto-acquire takes the nearest live enemy in range as soon as a hull stops moving — a silent hull holds its fire and is shot at anyway. §6's whole argument is that arithmetic. This row then said the gate fights begin at 05:00 and 14:00 "rather than as it passes", and they do not: §9's **02:30** leg berths the flagship at (1500, 1100), **112 m** from `watch-one`, and leaves it there until 05:00, and its **10:00** leg parks it 856 m from `watch-three` and 886 from `watch-four`, both inside a Cruiser's 900 m gun, until 13:30. Played as §12 says a watch may play it — seated, silent, not required to move — the first watch dies at 02:49 and the second at 10:29, and neither named gate is where anything happens; §9's conditional line, authored to fire at 05:00, 14:00 or 14:30, fires at **02:35**. The seats are *Baffle*'s and the legs are §9's, so nothing moved in the literal: §6, §9 and this row are the side that moved, and they have — §6 prices all four berths, §9's table names the two legs the guns arrive on and its conditional paragraph gives 02:35, and §8's failure telegraph is read off 02:30 and 10:00. `missionTheDome.test.ts` asserts all four distances and both deaths, so the day one of them is corrected the test is what notices |
+| The armed scripted convoy that shoots the picket | **Built and load-bearing, and the transcription found this row's last sentence wrong.** Hostility is `Owner.slot`, both sides are authored `armed`, and auto-acquire takes the nearest live enemy in range as soon as a hull stops moving — a silent hull holds its fire and is shot at anyway. §6's whole argument is that arithmetic. This row then said the gate fights begin at 05:00 and 14:00 "rather than as it passes", and they do not: §9's **02:30** leg berths the flagship at (1500, 1100), **112 m** from `watch-one`, and leaves it there until 05:00, and its **10:00** leg parks it 856 m from `watch-three` and 886 from `watch-four`, both inside a Cruiser's 900 m gun, until 13:30. Played as §12 says a watch may play it — seated, silent, not required to move — the first watch is gone at 02:55 and the second by 11:02, and neither named gate is where anything happens; §9's conditional line, authored to fire at 05:00, 14:00 or 14:30, fires at **02:35**. The seats are *Baffle*'s and the legs are §9's, so nothing moved in the literal: §6, §9 and this row are the side that moved, and they have — §6 prices all four berths, §9's table names the two legs the guns arrive on and its conditional paragraph gives 02:35, and §8's failure telegraph is read off 02:30 and 10:00. `missionTheDome.test.ts` asserts all four distances and both deaths, so the day one of them is corrected the test is what notices |
 | Guns and emitters | **Built, and worth stating exactly.** Auto-acquire skips a `StaticEmitter` for the mine's reason — a gun swinging onto it would find for its player what the mission asks them to listen for — but an *ordered* shot at a resolved emitter still lands. So the Call is not unshootable; it is 5,000 hp of it, which at a Cruiser's 60 a second is eighty-three seconds against a two-minute window, in water the convoy never enters. The plant's 900 hp is *Baffle*'s and is likewise only safe from auto-acquire |
 | The dome's aura, and the silence ledger that withdraws it | **Built, and authored here** (#394). `STRUCTURE_AURAS.CANTOR` is +25 HYD capped at 95 within 1,200 m; `arrayTag: 'dome'` names a Cantor on the player's party and the ledger points its `grantSlot` at `courtSlot` while `debtS > 0`. `silenceRole: 'watch'` at ceiling 30 with a 30 s cap is Attendance's mechanism with a different number and, for the first time, a role that is not the one being helped: the guns that owe the debt are not the hulls that lose the ears. §4's ×1.16, ×1.07 and ×1.29 are the shipped exponent to two decimal places |
 | Ten hulls seated under Silent Running | **Built** — `silent` beats at `atTick: 0`, which is Sorrowgate's idiom for Kalliso's approach used on the player's own force, and the literal's ten cover exactly the four watch hulls and the six Choristers and nothing else. It is also what makes §3's "armed and quiet" honest: the auto-acquire path refuses a silent hull, so a picket that never drops silence never fires. What it also does is move §7's and §11's Drift-side arithmetic, two rows below |
@@ -903,7 +1032,11 @@ Drift Health and the mix are the other two, and neither is this mission's to bui
 | `move` beats carrying a depth | **Built** — the `move` effect's optional `depthM` issues a depth order alongside the move, which is what lets the scripted convoy dive into the trench at 02:30 rather than skating over it at 1,000 m |
 | `attend` over exactly two attendable emitters | **Built** — `attend` counts emitters carrying a `reading` that this observer resolved at Bearing or better *while they were sounding*, and the test bounds `count` by the number of emitters that carry one. The literal's two are `yard-plant` and `call-a`, in that order, and the count is two, which means the row is met by a picket that hears both and by nobody else |
 | The map, eleven regions, seven of them another mission's to the metre | **Built** (#392, registered in `MISSION_MAPS` in #393). `fourth-foot` is one row of the literal per row of §11's table, in the document's paint order; rows 2–8 are `fourthTrench.ts`'s unchanged — asserted against that literal itself rather than against §11's numbers — and row 1 is its Margin run a thousand metres south. Drawn in shapes since #1143 and #1154 (§11); no new biome, no hazard site, no resource node, and nothing repaints mid-tide: this mission authors no `ground` beat at all. Two things the verifier corrected are the literal's and not this document's: the header said *Baffle*'s chart stopped a thousand metres below the berths, where in fact that chart's last 250 m are the head of the Fan here; and the two lay-bys state `ceilingM: 0`, which clears the metre of rock ceiling the wall painted over them (#1105) — `fourth-trench`'s own arrangement |
-| The mission definition `attending-the-dome` | **Built** (#394), **and it carries one flag this row said it did not need.** Four parties on slots 0, 2, 3 and 4 with slot 1 the empty court; ten player hulls in two roles plus one structure; `sigBudget: 28`, `arrayTag: 'dome'`, `silenceRole: 'watch'`, `silenceCeilingSig: 30`, `debtCapS: 30`, `escortRadiusM: 0`, `fauna: false` and no `startingNodules` — all as written. What this row got wrong is the last field: it asked for **no** `runsItsLength`, and the literal authors `runsItsLength: true`. Both terminal rows can be Met on the very pass `the-mouth` is revealed — `the-picket` is `survive` at three of four and true from tick zero, and `the-mouth` reads Met the moment `watch-three` and `watch-four` are found in the seats §11 already gives them, inside the region's north half — so without the flag the runtime resolves at T(19) and closes the mission a minute early, taking the pack's last sixty seconds, Korrin's 20:00 line and §8's "the close at 20:00 is **not** a conclusion" with it. The minute is exactly `MISSION.FAILURE_TELEGRAPH_S`. The document is the side that moved; the literal records the correction in its own header where a reviewer can overrule it, and the test plays the tide with the flag and without it so the minute is visible rather than argued |
+| The mission definition `attending-the-dome` | **Built** (#394), **and it carries one flag this row said it did not need.** Four parties on slots 0, 2, 3 and 4 with slot 1 the empty court; ten player hulls in two roles plus one structure; `sigBudget: 28`, `arrayTag: 'dome'`, `silenceRole: 'watch'`, `silenceCeilingSig: 30`, `debtCapS: 30`, `escortRadiusM: 0`, `fauna: false` and no `startingNodules` — all as written. What this row got wrong is the last field: it asked for **no** `runsItsLength`, and the literal authors `runsItsLength: true`. Both terminal rows can be Met on the very pass `the-mouth` is revealed — `the-picket` is `survive` at three of four and true from tick zero, and `the-mouth` reads Met the moment `watch-three` and `watch-four` are found in the seats §11 already gives them — so without the flag the runtime resolves on the reveal, at T(17) since #2618, and closes the mission three minutes early, taking the yard's two voices, the pack, Korrin's 20:00 line and §8's "the close at 20:00 is **not** a conclusion" with it. The document is the side that moved; the literal records the correction in its own header where a reviewer can overrule it, and the test plays the tide with the flag and without it so the minutes are visible rather than argued |
+| **What the guns reach, said before they do** | **Built** (#2618), after a blind play of the earned campaign lost the day by sitting still, by engaging and by yielding. No hull or price moved. The briefing gives the reach and the silent hull's held fire, the stalls call both legs, and `the-picket` reads by the hour and by where the watch is (`states`, §12). `the-mouth` is asked for at 17:00 and fails with fewer than two hulls to attend it. What did move is where three hulls berth at 17:00 (§5), so that the flagship reaches the seat §9 gives it, and the ring (§11) |
+| **The same lines, obeyed to the letter** | **Built** (#2627), after three reviews did so. The row reads by where each of the four is and how deep. It offers the fight where the four are together, from the first seats or from the southern ones, and to nobody else, and lets one that is begun go on. It rings the southern seats for every hull it sends there, and leaves one that waits above the northern half where it is. The mouth is asked for from 600 m deep and nowhere else |
+| **A reading that ends with the hull it is about** | **Built** (#2618): `whileAfloat` on a `states` entry, a beat's own field and terms. Said over a sunk convoy, *its guns reach 900 m* is false. It goes the moment the last of the named hulls does, which tells the player so: it is for hulls that only the player's guns sink, and the test holds an untouched tide to all three afloat at the close |
+| **A count read early, with a sound still to come** | **Built** (#2618) out of Deep Furrow's `overCall` ([mission-deep-furrow.md](mission-deep-furrow.md) §8). A `survive` row that is short is lost for good, since no hull comes back, and needs no `requiresAlive` to say so. An emitter that has not begun has no line in the transcript, and a count of sounds that still had one coming has no reading |
 | Cross-mission Drift Health | **Built** (#379) — a map's damage carries to the next mission on it, which is [campaign.md](campaign.md) §2 rule 5 finally spent. It is the second of the three sibling keys `Progression` was shaped to receive (`packages/frontend/src/progression/store.ts`), after the seen-scene set and before a spent roster that has not landed, and the room now writes and reads it. Nothing is asked of this document: §11 states what this mission leaves behind, the mission itself still reads no cell — and the row two above corrects *which side* leaves it |
 | Campaign progression, and the briefing that reads it back | **Built**, including §12's paired closure briefing with [Baffle](mission-baffle.md). The common 04:00 `say` earns a side-specific scene stamp only when the line fires, beside the existing sweep-earned scenes; the close carries it independently of outcome. The existing seen-scene set and client-side `MissionHeader.briefingVariants` selector read the other side's stamp. The room is never told which briefing was read, and neither the sweep filing nor merely completing a mission counts as hearing this line |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line |

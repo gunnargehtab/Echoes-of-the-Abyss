@@ -17,6 +17,9 @@
  */
 import { Weapon } from '../components.ts';
 
+/** `Weapon.onNobody`: the order is on someone or on nothing, a phantom, or a sound of the player's own side. */
+export const OnNobody = { No: 0, Phantom: 1, OwnSide: 2 } as const;
+
 export function orderTarget(
   eid: number,
   target: number,
@@ -28,4 +31,5 @@ export function orderTarget(
   Weapon.chaseX[eid] = x;
   Weapon.chaseY[eid] = y;
   Weapon.chaseHeard[eid] = heard ? 1 : 0;
+  Weapon.onNobody[eid] = OnNobody.No;
 }

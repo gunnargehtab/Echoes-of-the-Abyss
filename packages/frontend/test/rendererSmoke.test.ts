@@ -62,6 +62,7 @@ import {
   drawInstructions,
   carryRasterised,
   HeadlessApplication,
+  pageSelection,
   textContents,
   textCount,
   textRasterisations,
@@ -1221,6 +1222,91 @@ describe('renderer smoke test: input and teardown', () => {
       assert.equal(locked.ordered, false, `${route}: armed an attack-move under a weapons lock`);
       assert.equal(locked.bar, null, `${route}: the bar announced a mode that should not arm`);
       assert.equal(locked.reason, reason, `${route}: the refused press never said why`);
+    }
+  });
+
+  it('lets go of the text a panel had selected, on any press on the water (#2623)', async () => {
+    // A browser answers Shift + click by carrying its selection on to there: with two hulls in hand
+    // the third turned every panel's text blue. It can carry on nothing that is not selected.
+    const world = await boot();
+    try {
+      for (const [button, shiftKey] of [
+        [0, false],
+        [0, true],
+        [2, true],
+      ] as const) {
+        pageSelection.rangeCount = 1;
+        const press = { button, shiftKey, pointerId: 1, pointerType: 'mouse', clientX: 640 };
+        world.app.canvas.dispatch('pointerdown', { ...press, clientY: 300 });
+        assert.equal(pageSelection.rangeCount, 0, `button ${button}, Shift ${shiftKey}`);
+        world.app.canvas.dispatch('pointerup', { ...press, clientY: 300 });
+      }
+    } finally {
+      world.teardown();
+      pageSelection.rangeCount = 0;
+    }
+  });
+
+  it('gives the keys back once a control is clicked, and leaves them to one reached by Tab (#2633)', async () => {
+    // docs/ui-ux.md §11. A click on an order's line looks at the place it names, and the next key is
+    // the next order: `W` did nothing there, and nor did `0`, until the water was clicked.
+    const world = await boot();
+    const control = (kind: string) => {
+      const marks = new Set<string>();
+      const self = {
+        closest: (selector: string): unknown => (selector.includes(kind) ? self : null),
+        setAttribute: (name: string) => void marks.add(name),
+        removeAttribute: (name: string) => void marks.delete(name),
+        // What App.css reads to leave the focus ring off it.
+        pressed: () => marks.has('data-pressed'),
+      };
+      return self;
+    };
+    const [row, other, field] = [control('button'), control('button'), control('input')];
+    /** Whether the match took the key from the page as it went down, and as it came up. */
+    const press = (code: string, target?: object) =>
+      ['keydown', 'keyup'].map((type) => {
+        let taken = false;
+        const preventDefault = () => void (taken = true);
+        dispatchWindow(type, { code, preventDefault, ...(target ? { target } : {}) });
+        return taken;
+      });
+    const click = (target: object) => dispatchWindow('pointerdown', { target });
+    const armsOn = (target?: object): boolean => {
+      press('KeyW', target);
+      const armed = (world.chart as unknown as { pendingAttackMove: boolean }).pendingAttackMove;
+      if (armed) press('Escape', target);
+      return armed;
+    };
+    const silences = () => world.log.names().filter((name) => name === 'onToggleSilent').length;
+    try {
+      press('Digit0');
+      assert.equal(armsOn(), true, 'the premise: an army in hand, and W arms');
+      assert.equal(armsOn(row), false, 'reached by Tab, the button keeps its keys');
+      click(row);
+      assert.equal(armsOn(row), true, 'clicked, it gives them back');
+      assert.equal(row.pressed(), true, 'and is marked, so that no ring says they are its own');
+      assert.equal(armsOn(other), false, 'and one reached by Tab from there has its own');
+      const before = silences();
+      // A browser presses a button as Space comes up, unless both are taken from it.
+      assert.deepEqual(press('Space', row), [true, true]);
+      assert.equal(silences(), before + 1, 'and is one order');
+      press('Tab', row);
+      assert.equal(armsOn(row), false, 'walked back to by Tab, it is the keyboard’s again');
+      assert.equal(row.pressed(), false, 'and wears its ring');
+      click(row);
+      click(other);
+      assert.deepEqual([row.pressed(), other.pressed()], [false, true], 'one at a time');
+      // Under a menu every key is the keyboard's, so the button that opened it wears its ring again.
+      world.chart.setMenuOpen(true);
+      press('ArrowDown', other);
+      world.chart.setMenuOpen(false);
+      assert.equal(other.pressed(), false, 'a key under the menu takes the mark off');
+      assert.equal(armsOn(other), false, 'and the button has its keys');
+      click(field);
+      assert.equal(armsOn(field), false, 'a text field keeps its keys however it was reached');
+    } finally {
+      world.teardown();
     }
   });
 

@@ -6,8 +6,8 @@
  * file and that document disagree, one of them is wrong and the fix says which.
  *
  * §13 predicted that this mission would need no row the format does not have,
- * and the literal found that true — no new predicate, no new beat kind, no new
- * field. What it spends instead is one thing the format has always carried and
+ * and the literal found that true: no new predicate and no new beat kind, and
+ * one field since, the legs' `unlessIn` (#2608). What it spends instead is one thing the format has always carried and
  * no shipped literal had ever used, and four things worth stating here so a
  * reviewer can overrule them rather than discover them:
  *
@@ -35,8 +35,9 @@
  * 4. **No `runsItsLength`, deliberately** (§8). The pass on which four seed
  *    hulls stand in the far water meets both terminal rows and closes the
  *    mission there, with Anholt's conditional line on the same pass. A column
- *    that is through is through; a partial column runs to 15:00 through the
- *    basin rising at 12:00 and is read from the Concourse. Stated because
+ *    that is through is through; a partial column is read a minute after the
+ *    last hull that can still come (`overCall`, #2608), or at 15:00 with one
+ *    still out. Stated because
  *    *Deep Furrow* and *In Writing* both set the flag and a reviewer will ask.
  *
  * Four things make this mission the shape it is, and all four are data:
@@ -93,7 +94,7 @@ import {
 } from '@echoes/shared';
 
 import { SOLID } from '../terrain.ts';
-import type { MissionBeat, MissionDefinition, MissionUnit } from './types.ts';
+import type { MissionBeat, MissionDefinition, MissionObjective, MissionUnit } from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -208,6 +209,24 @@ const placed = (
   loud: false,
   note,
 });
+
+/** §8 — the middle rung, as a count and never as an order: one click on its ring cost a hull (#2608). */
+const TWO_OF_THEM = {
+  text: 'Two in the far water is still a seeding. We agreed two at the Concourse, the way we agreed six at Kell.',
+  gloss: 'At least 2 of the 4 column hulls in the far water, by their own route.',
+};
+
+/**
+ * §4, §8 — from the last of her orders, at 11:30, nobody puts a hull back on the way, and *an order of
+ * yours takes them off it for 30 s* is no longer so. A column a player had held was told to be let be,
+ * and lay a hundred metres short until the count (#2608).
+ */
+const SHORT_OF_IT: NonNullable<MissionObjective['states']>[number] = {
+  when: { kind: 'endure', ticks: T(11, 31) },
+  text: "That was the last of the clock. Whoever's short of the far water is waiting on us.",
+  gloss:
+    'The column has had its last order: send any of its hulls still short of the far water into its ring now.',
+};
 
 export const SEEDING_RADICALS: MissionDefinition = {
   ...SEEDING_RADICALS_HEADER,
@@ -392,9 +411,11 @@ export const SEEDING_RADICALS: MissionDefinition = {
   objectives: [
     {
       id: 'the-column',
+      states: [SHORT_OF_IT],
+      statesWhileOpen: true,
       text: "Thirty-three are going south in four hulls, and we didn't turn it, and they're ours. We'd like four in the far water.",
       gloss:
-        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, under everything that hunts: an order of yours takes them off it for 30 s.',
+        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, past everything that hunts: an order of yours takes them off it for 30 s.',
       initial: ObjectiveStatus.Pending,
       markerId: 'the-far-water',
       terminal: true,
@@ -414,13 +435,25 @@ export const SEEDING_RADICALS: MissionDefinition = {
       reading: {
         met: 'Four through. Thirty-three, by household, and one of them is Sefa.',
         unmet:
-          "Fewer than four in the far water. The rest are wherever the basin left them, and the basin doesn't count.",
+          "Fewer than four in the far water. The rest are wherever the day left them, and the basin doesn't count.",
       },
     },
     {
       id: 'the-seed',
-      text: 'Two in the far water is still a seeding. We agreed two at the Concourse, the way we agreed six at Kell.',
-      gloss: 'Get at least 2 of the 4 column hulls into the far water.',
+      ...TWO_OF_THEM,
+      // The row above says who is still to be sent while all four live.
+      states: [
+        // By their own route until the last order, and not after it (#2622).
+        {
+          when: { kind: 'survive', role: 'tender', count: 4 },
+          fromTick: T(11, 31),
+          text: TWO_OF_THEM.text,
+          gloss: 'At least 2 of the 4 column hulls in the far water.',
+        },
+        { when: { kind: 'survive', role: 'tender', count: 4 }, ...TWO_OF_THEM },
+        SHORT_OF_IT,
+      ],
+      statesWhileOpen: true,
       requiresAlive: {
         minimums: [{ role: 'tender', count: 2 }],
         text: "There aren't two of them left to go through.",
@@ -689,6 +722,8 @@ export const SEEDING_RADICALS: MissionDefinition = {
     {
       atTick: T(8, 30),
       kind: 'say',
+      // She is aboard it, and is lost with it (#2608).
+      whileAfloat: 'the-barge',
       speaker: "Bloomwright Sefa Anholt, at the arch's foot",
       text: "That's the arch. The court sent its flight toward this lock in the spring, and we've come in through it. We never had their count. We'd have come this way whatever it cost, and we'd like that heard before the next part. The next part's the basin. Nobody's ever asked the basin anything on purpose.",
       note: '',
@@ -817,10 +852,10 @@ export const SEEDING_RADICALS: MissionDefinition = {
       "We asked you to see them through where we said they shouldn't go, and they're through. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here. " +
       MARR_AT_THE_CLOSE,
     [MissionOutcome.Partial]:
-      "Some of the seed's in the basin and some of it's south of it, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Sefa will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list. " +
+      "Some of the seed's through and some of it isn't, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Somebody will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list. " +
       MARR_AT_THE_CLOSE,
     [MissionOutcome.Lost]:
-      "It didn't get there. We never turned it and it went anyway, and nobody on this plateau is going to be able to say which of those three things they're sorriest about. " +
+      "It didn't get there. We never turned it and we never told it to go, and nobody on this plateau is going to be able to say which of those three things they're sorriest about. " +
       MARR_AT_THE_CLOSE,
   },
   /** §8 — read a minute after nobody else can come across, where not all of them have (#2608). */

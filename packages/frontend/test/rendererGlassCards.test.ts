@@ -726,6 +726,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     type Cell = {
       label: string;
       enabled: boolean;
+      does?: string;
       warn?: string;
       hover?: string;
       refusal?: string;
@@ -759,17 +760,33 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         'CHARGE',
         'DIVE',
         'ENGAGE',
+        'HOLD',
         'MINE',
         'PING',
       ]);
       for (const cell of warned) {
         const label = cell.label.split(' ')[0]!;
-        assert.equal(cell.warn, 'silent running');
         assert.equal(cell.enabled, calm.get(label)!.enabled, `${label}: silence greys nothing`);
+        // ENGAGE and HOLD end no silence: neither is an order to shoot, and a silent hull never
+        // fires on its own (docs/systems-combat.md §4, #2619, #2627).
+        if (label === 'ENGAGE' || label === 'HOLD') continue;
+        assert.equal(cell.warn, 'silent running');
         assert.match(cell.hover ?? '', /breaks silent running/, `${label}'s hint says the cost`);
       }
-      for (const label of ['ENGAGE', 'CHARGE']) {
-        assert.match(silent.get(label)!.hover!, /\+40 SIG/, `${label} names the spike`);
+      assert.match(silent.get('CHARGE')!.hover!, /\+40 SIG/, 'CHARGE names the spike');
+      const engage = silent.get('ENGAGE')!;
+      assert.equal(engage.warn, 'holds fire');
+      assert.match(engage.hover!, /silent hulls go and hold their fire.*end SILENT first/);
+      assert.doesNotMatch(engage.hover!, /breaks|\+40/);
+      // Every key that promises a shot, and not the one that was found out first (#2627).
+      const promises = [...calm.values()].filter((cell) =>
+        /\bfire\b|\bfight\b/.test(`${cell.does} ${cell.hover}`)
+      );
+      assert.deepEqual(promises.map((cell) => cell.label).sort(), ['ENGAGE', 'HOLD']);
+      for (const { label } of promises) {
+        const cell = silent.get(label)!;
+        assert.equal(cell.warn, 'holds fire', `${label} over a silent hull`);
+        assert.match(cell.hover!, /silent hulls .* hold their fire.*end SILENT first/, label);
       }
       assert.ok(
         textSaying(loud.app.stage, 'silent running') !== null,
@@ -1120,7 +1137,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   }
 
   type Bar = {
-    barButtons: Array<{ label: string; price?: string; x: number; w: number }>;
+    barButtons: Array<{
+      label: string;
+      price?: string;
+      state?: string;
+      warn?: string;
+      x: number;
+      w: number;
+    }>;
     barGraphics: Graphics;
     barPriceTexts: Text[];
   };
@@ -1151,7 +1175,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
               !text.startsWith('ON') &&
               !/^\d+ of \d+ silent$/.test(text) &&
               text !== 'standard' &&
-              text !== SILENT_WARN
+              text !== SILENT_WARN &&
+              !/^(holds|\d+ of \d+ hold) fire$/.test(text)
           );
         const silent = ids.some(
           (id) => cannedSnapshot().units.find((u) => u.id === id)!.silentRunning === true
@@ -1159,11 +1184,44 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         assert.deepEqual(
           shown,
           price === undefined || silent ? [] : [price],
-          'only ENGAGE prints a price, and not over a silent hull it fires'
+          'only ENGAGE prints a price, and not over a silent hull that would hold its fire'
         );
       } finally {
         world.teardown();
       }
+    }
+  });
+
+  it('counts the hulls that would hold their fire, while the rest would not (#2619)', async () => {
+    // The canned Light Scout, 12, runs silent, and the Corvette, 11, does not.
+    const mixed = await selecting(Faction.Bathyarch, [11, 12]);
+    const alone = await selecting(Faction.Bathyarch, [12]);
+    const hauler = await selecting(Faction.Bathyarch, [11, 13]);
+    const withHauler = await selecting(Faction.Bathyarch, [11, 12, 13]);
+    const hold = (world: Booted) => barOf(world).barButtons.find((b) => b.label === 'HOLD');
+    try {
+      assert.equal(engage(mixed)?.warn, '1 of 2 hold fire');
+      assert.equal(engage(alone)?.warn, 'holds fire');
+      // The Light Scout is holding as well, so its key is on and says both (#2627).
+      assert.equal(hold(mixed)?.warn, '1 of 2 hold fire');
+      assert.equal(hold(alone)?.state, 'ON — holds fire');
+      assert.equal(hold(alone)?.warn, undefined);
+      // One of the two holds and is silent, and the other would fire: lit, it promises nobody's fire.
+      assert.equal(hold(mixed)?.state, 'ON — in place');
+      // A silent Harvester, 13, has no gun to hold: it is counted neither among those that hold their
+      // fire nor among those that would fire.
+      const quiet = cannedSnapshot();
+      quiet.units.find(({ id }) => id === 13)!.silentRunning = true;
+      for (const [world, said] of [
+        [hauler, undefined],
+        [withHauler, '1 of 2 hold fire'],
+      ] as const) {
+        world.chart.applySnapshot(quiet);
+        world.frame(2);
+        for (const key of [engage(world), hold(world)]) assert.equal(key?.warn, said, key?.label);
+      }
+    } finally {
+      for (const world of [mixed, alone, hauler, withHauler]) world.teardown();
     }
   });
 
@@ -2496,7 +2554,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
           STOP: null,
           DIVE: SILENT_WARN,
           PING: SILENT_WARN,
-          ENGAGE: SILENT_WARN,
+          ENGAGE: 'holds fire',
           DECOY: 'ready in 12 s',
         },
       ],
@@ -2528,7 +2586,8 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       const state = (world.chart as unknown as { cardStateGloss: Text }).cardStateGloss.text;
       assert.match(state, /open/);
       assert.equal(said(world, 'SILENT')[1], 'ON — open');
-      assert.equal(said(world, 'HOLD')[1], 'ON — in place');
+      // Lit, and honest about it: the hull it holds is silent (#2627).
+      assert.equal(said(world, 'HOLD')[1], 'ON — holds fire');
       for (const label of ['SILENT', 'HOLD']) {
         const { name, line } = key(world, label);
         for (const text of [name, line!]) {
@@ -3494,11 +3553,14 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
       assert.deepEqual(rowWords(world, 1), ['FOUNDRY', 'not built']);
       assert.deepEqual(rowWords(world, 2), ['SLIPWAY', 'not built']);
       assert.equal(chartOf(world).yardButtons.length, 1, 'what is not built is no control');
-      world.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
-      world.frame(1);
-      assert.deepEqual(rowWords(world, 1), []);
-      assert.deepEqual(rowWords(world, 0), ['BASTION', 'withheld', '—'], 'and is not idle');
-      assert.doesNotMatch(chartOf(world).yardButtons[0]!.hover!, /page/);
+      // And where it withholds the base alone: nothing a yard makes is offered there (#2657).
+      for (const ability of ['construction', 'base'] as const) {
+        world.chart.setMissionLocks([{ ability, reason: 'withheld' }]);
+        world.frame(1);
+        assert.deepEqual(rowWords(world, 1), [], ability);
+        assert.deepEqual(rowWords(world, 0), ['BASTION', 'withheld', '—'], 'and is not idle');
+        assert.doesNotMatch(chartOf(world).yardButtons[0]!.hover!, /page/);
+      }
     } finally {
       world.teardown();
     }

@@ -281,6 +281,14 @@
   border-radius: 2px;
 }
 
+/* So none on a control over the water that a pointer pressed: it keeps the focus
+   and its keys are the match's again (docs/ui-ux.md §11, #2633), and a browser
+   would draw the ring at the first order key. `EchoRenderer.pressControl` sets
+   the mark, and the next Tab, or any key under a menu, takes it away. */
+button[data-pressed]:focus-visible {
+  outline: none;
+}
+
 /*
  * Clipped when shut, never `display: none`. `aria-describedby` has to resolve
  * whether the line is on screen or not, and removing the element would take it
@@ -300,7 +308,7 @@
 }
 
 .readout-slot:hover .readout-detail,
-.readout:focus-visible ~ .readout-detail,
+.readout:focus-visible:not([data-pressed]) ~ .readout-detail,
 .readout[aria-expanded='true'] ~ .readout-detail {
   top: calc(100% + 6px);
   left: 0;
@@ -342,7 +350,7 @@
 /* The right-hand end of the strip has no room to its right, so its lines open
    the other way. */
 .readout-slot:hover .to-left,
-.readout:focus-visible ~ .to-left,
+.readout:focus-visible:not([data-pressed]) ~ .to-left,
 .readout[aria-expanded='true'] ~ .to-left {
   left: auto;
   right: 0;
@@ -2565,6 +2573,15 @@ button.objectives-row .objectives-text {
   font-size: calc(0.62rem * var(--panel-type, 1));
   letter-spacing: 0.1em;
   color: var(--neon-red);
+}
+
+/* Its plain line is a gloss's, in size and in ink: the clock above it is the warning. */
+.objectives-debt-note {
+  margin: 0;
+  padding: 0 8px 6px;
+  font-size: calc(0.6rem * var(--panel-type, 1));
+  line-height: 1.45;
+  color: var(--text-dim);
 }
 
 @media (max-width: 900px) {

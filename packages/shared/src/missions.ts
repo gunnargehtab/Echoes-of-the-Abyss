@@ -15,6 +15,7 @@
 
 import { DRIFT, SIM } from './constants.js';
 import { Faction, type UnitKind } from './types.js';
+import type { WorksRule } from './sites.js';
 import type { PlanPoint } from './world.js';
 
 /**
@@ -348,8 +349,45 @@ export interface BriefingOrder {
   gloss: string;
   form?: ObjectiveForm;
   weight?: ObjectiveWeight;
+  /** One of the rows that are read as one while they hold (`MissionHeader.roll`). */
+  inRoll?: true;
   /** The row's glosses for a party the campaign has already cost a hull. */
   spentGlosses?: readonly SpentGloss[];
+}
+
+/**
+ * Rows that ask one thing of one hull each, read as one while they hold — docs/ui-ux.md §10.5,
+ * "Rows that repeat are one row while they hold" (#2668). Nineteen names its six hulls in six
+ * rows, and two of its eight were under the panel's foot at 1280 × 720.
+ *
+ * Both readings are authored whole. One that is broken leaves the roll for a row of its own.
+ */
+export interface MissionRoll {
+  /** While every one of them holds. */
+  all: { text: string; gloss: string };
+  /** While some do: the others are broken, each in its own row. */
+  some: { text: string; gloss: string };
+  /**
+   * In a roll of tasks, while two or more of them are still to be done: Conclave's voices, which
+   * are on the panel from the start (docs/mission-conclave-chord.md §8, #2674). What the briefing
+   * says of them, and the panel where no reading of the mission's own says what to do next
+   * (`rollStates`, in the literal). One that is left alone is a row of its own.
+   */
+  open?: { text: string; gloss: string; spentGlosses?: readonly SpentGloss[] };
+}
+
+/**
+ * Which of a roll's rows are read as one, off whether each holds: all that do, where that is two or
+ * more. One function for the briefing and for the panel, so the two cannot fold one mission two ways.
+ */
+export function rollOf<Row>(
+  rows: readonly Row[],
+  inRoll: (row: Row) => boolean,
+  holds: (row: Row) => boolean
+): { kept: readonly Row[]; whole: boolean } | null {
+  const named = rows.filter(inRoll);
+  const kept = named.filter(holds);
+  return kept.length < 2 ? null : { kept, whole: kept.length === named.length };
 }
 
 /**
@@ -445,6 +483,8 @@ export interface MissionHeader {
    * A briefing variant never changes this list (docs/campaign.md §1).
    */
   orders: readonly BriefingOrder[] | null;
+  /** What its rows marked `inRoll` are read as, together, while they hold. */
+  roll?: MissionRoll;
   /**
    * The briefing, in paragraphs, read before the socket opens.
    *
@@ -1133,9 +1173,9 @@ export const SEEDING_RADICALS_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, under everything that hunts: an order of yours takes them off it for 30 s.',
+        'Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, past everything that hunts: an order of yours takes them off it for 30 s.',
     },
-    { gloss: 'Get at least 2 of the 4 column hulls into the far water.' },
+    { gloss: 'At least 2 of the 4 column hulls in the far water, by their own route.' },
     {
       gloss:
         'Keep all 3 Corvettes afloat: firing or a ping can wake what hunts here, and it goes for the loudest hull it hears.',
@@ -1202,7 +1242,7 @@ export const SEEDING_SECOND_SEEDING_HEADER: MissionHeader = {
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: "From T+20:30, send the 3 Corvettes to the lip's ring, once sown.",
+      gloss: 'From T+20:30, send the 3 Corvettes to the middle of the sown lip.',
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -1244,11 +1284,11 @@ export const ATTENDING_ATTENDANCE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hear at least 5 of the 9 arrivals: each sounds for 20 s along the axis and counts once your contact log shows it with a bearing.',
+        'Hear at least 5 of the 9 arrivals from where your Submersibles began: each sounds for 20 s and counts once the contact log shows it with a bearing.',
     },
     {
       gloss:
-        'Hear all 9 for a complete result; the log calls each arrival about 60 s before it sounds.',
+        'Hear all 9 for a complete result: a voice in the water calls each arrival 60 s before it sounds, and says when the seats cannot hear it.',
     },
   ],
   /**
@@ -1311,7 +1351,7 @@ export const ATTENDING_THE_DOME_HEADER: MissionHeader = {
   briefing: [
     'The dome is open. The trench is attended. Nothing is expected of the picket but sufficiency, and sufficiency is not a small thing to be expected of.',
     'The Fourth is closed while the exchange inquiry is open, and has been closed for three tides. A relief convoy is at the north staging under a writ that has not been filed. It will enter the trench. What enters the trench is counted.',
-    'Four hulls stand the two watches. They are seated where the watches have always been seated, and they are not required to move. A watch that is stood into may engage. A watch that yields the water and counts has also attended, and the record does not grade the two.',
+    'Four hulls stand the two watches. They are seated where the watches have always been seated, and they are not required to move, or to remain. A watch that is stood into may engage: as four hulls gathered beforehand and not as two, and not silent, for a silent hull holds its fire. A watch that yields the water and counts has also attended, and the record does not grade the two. The convoy’s guns reach nine hundred metres, in depth as in distance, and they do not wait to hear what they reach.',
     'Six of the cohort are at the foot, under the dome, and are not the picket. The array is lent — the Cantorate lends its ears, and its ears are worth more to a cohort hull than to the hulls the Undermarshalcy has paid most for — and it is withdrawn while the picket is loud. That is written down. It has always been written down.',
     'The survey array is aboard and it is live. It is not sealed and it is not recommended. A transmission at the foot is a question put to water that has not been asked one, and what is in that water is not the Undermarshalcy’s to describe.',
     'What is heard is entered. What is not heard is not entered, and the gap is entered too.',
@@ -1323,7 +1363,7 @@ export const ATTENDING_THE_DOME_HEADER: MissionHeader = {
       briefing: [
         'The dome is open. The trench is attended. Nothing is expected of the picket but sufficiency, and sufficiency is not a small thing to be expected of.',
         'The Fourth is closed while the exchange inquiry is open, and has been closed for three tides. The closure has been heard from the convoy’s side: what enters is being counted, not threatened. A relief convoy is at the north staging under a writ that has not been filed. It will enter the trench. The count is entered from this side now; the convoy’s need and the closure are not entered as answers to one another.',
-        'Four hulls stand the two watches. They are seated where the watches have always been seated, and they are not required to move. A watch that is stood into may engage. A watch that yields the water and counts has also attended, and the record does not grade the two.',
+        'Four hulls stand the two watches. They are seated where the watches have always been seated, and they are not required to move, or to remain. A watch that is stood into may engage: as four hulls gathered beforehand and not as two, and not silent, for a silent hull holds its fire. A watch that yields the water and counts has also attended, and the record does not grade the two. The convoy’s guns reach nine hundred metres, in depth as in distance, and they do not wait to hear what they reach.',
         'Six of the cohort are at the foot, under the dome, and are not the picket. The array is lent — the Cantorate lends its ears, and its ears are worth more to a cohort hull than to the hulls the Undermarshalcy has paid most for — and it is withdrawn while the picket is loud. That is written down. It has always been written down.',
         'The survey array is aboard and it is live. It is not sealed and it is not recommended. A transmission at the foot is a question put to water that has not been asked one, and what is in that water is not the Undermarshalcy’s to describe.',
         'What is heard is entered. What is not heard is not entered, and the gap is entered too.',
@@ -1347,7 +1387,8 @@ export const ATTENDING_INTAKE_HEADER: MissionHeader = {
   lengthBandS: [1140, 1260],
   orders: [
     {
-      gloss: 'Bank 245 Biomass by hunting the animals on the walls; Biomass is paid on each kill.',
+      gloss:
+        'Bank 245 Biomass from the animals on the walls, 2 km west and east: send Submersibles in threes, by attack-move, since one that only moves holds its fire.',
     },
     { gloss: 'Keep at least 9 of your 12 Submersibles afloat.', form: ObjectiveForm.Rule },
   ],
@@ -1385,11 +1426,21 @@ export const ATTENDING_SHALLOW_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Hear 5 of the 10 plateau sounds; each counts once your contact log shows it with a bearing.',
+        "Hear 5 of the 10 plateau sounds from the strip's west end and east end; each counts once your contact log shows it with a bearing.",
     },
     {
-      gloss: 'How long your hulls have been classified; keep it under 60 s.',
-      form: ObjectiveForm.Budget,
+      gloss:
+        "Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00, and leave them silent where they began until T+16:00.",
+      form: ObjectiveForm.Close,
+    },
+    {
+      gloss:
+        'Have 2 of your 3 listeners, Submersibles and Cruiser, on the Kell Slope at T+19:00, and leave the Cruiser silent where it began until T+16:00.',
+      form: ObjectiveForm.Close,
+    },
+    {
+      gloss: 'How long your hulls have been classified: a dive fills it fast.',
+      form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
     { gloss: "Hear 8 of the 10, the Holdfast's among them.", weight: ObjectiveWeight.Optional },
@@ -1435,10 +1486,17 @@ export const ATTENDING_TRENCH_AWAKENING_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold about 210, and what comes up the trench after T+10:00 holds the rest.',
+        'Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260.',
     },
-    { gloss: 'Keep at least 6 of your 8 hulls afloat.', form: ObjectiveForm.Rule },
-    { gloss: 'Bank 400 Biomass in all.', weight: ObjectiveWeight.Optional },
+    {
+      gloss:
+        'Keep at least 6 of the 8 hulls you began with afloat, not counting any you buy, and keep the Bastion standing: every hull goes down with it.',
+      form: ObjectiveForm.Rule,
+    },
+    {
+      gloss: 'Have 400 Biomass banked at once: what you spend on hulls is off the count.',
+      weight: ObjectiveWeight.Optional,
+    },
   ],
   /**
    * Undermarshal Setha Korrin, assigning the band at the band —
@@ -1476,14 +1534,20 @@ export const ATTENDING_CONCLAVE_HEADER: MissionHeader = {
   // campaign.md §10's 12–25 — and the band is the document's own 19:00–21:00.
   lengthBandS: [1140, 1260],
   orders: [
+    {
+      gloss:
+        'Between T+17:00 and T+18:00 send the 12 Choristers to the axis, awake: 8 of your 16 hulls have to be inside it at T+20:00.',
+      form: ObjectiveForm.Close,
+    },
     { gloss: 'Keep at least 12 of your 16 hulls afloat.', form: ObjectiveForm.Rule },
     {
       gloss:
-        'Hear 3 of the cells across the trench; each counts once your contact log shows it with a bearing.',
+        'Hear 3 of the 6 cells: 2 are heard before anybody moves, and one Chorister sent to the south terrace hears the third.',
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'Keep every hull at SIG 25 or less, all mission long.',
+      gloss:
+        'Keep every hull at SIG 25 or less: all 16 go silent at T+00:30. Awake and under way a Chorister reads 24, a Submersible 28, a dive 72.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },
@@ -1528,19 +1592,18 @@ export const CHORD_APTITUDE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Each of your 6 hulls sounds one of the outer formations, its own: within 400 m, facing it, out of Silent Running, for 20 s.',
+        'Sound the 6 formations, each with the hull its ring is for: 20 s there, out of Silent Running.',
     },
-    { gloss: 'Sound at least 4 of the 6 formations.' },
+    { gloss: 'Sound at least 4 of the 6 formations, the Drone among them.' },
     {
-      gloss: "Keep all 6 hulls afloat until the close; they set out from the Third's approach.",
+      gloss: 'Keep all 6 hulls afloat; they set out from the approach.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Critical,
     },
     {
       gloss:
-        'How long the survey has classified you; keep it under 30 s by turning your flank to it.',
+        'Under 30 s classified in all, or the house calls you home and no more tones count. Show the survey your stern or flank, not your bow.',
       form: ObjectiveForm.Budget,
-      weight: ObjectiveWeight.Optional,
     },
   ],
   /**
@@ -1577,20 +1640,23 @@ export const CHORD_STANDING_WAVE_HEADER: MissionHeader = {
   lengthBandS: [1020, 1140],
   orders: [
     {
-      gloss: 'Raise 2 Sounding Spires, one on each wall of the Fifth, so they pair into a line.',
+      gloss:
+        'Send a hull to each ring, the West Wall and the East Wall, and place a Sounding Spire in both by T+15:20: a site needs a hull within 400 m.',
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'Once the line is up, have all 6 hulls in the North Gallery at the close.',
+      gloss:
+        'Have all 6 hulls in the North Gallery with the line up, for 30 s: then the Fifth is read, and the mission is over.',
       form: ObjectiveForm.Close,
     },
     {
-      gloss: "Keep all 6 hulls afloat; the line harms your hulls as much as anyone's.",
+      gloss: 'Keep all 6 hulls afloat: the line harms your own as well.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'A 3rd Sounding Spire, 900 m further south, costs about 12.5 minutes of income.',
+      gloss:
+        'Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until you have placed it.',
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -1629,14 +1695,19 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
   // column has stood on for eighteen.
   lengthBandS: [1200, 1320],
   orders: [
-    { gloss: 'Keep at least 4 of your 6 Submersibles afloat.', form: ObjectiveForm.Rule },
     {
       gloss:
-        'Hear both sounds on the lip; each counts once your contact log shows it with a bearing.',
+        'Have 8 of your 12 Choristers on the terraces, anywhere on them, when the mission closes at T+21:00.',
+      form: ObjectiveForm.Close,
+    },
+    { gloss: 'Keep at least 4 of your 6 Submersibles afloat.', form: ObjectiveForm.Rule },
+    {
+      gloss: 'Hear both sounds on the lip; each counts once it has a bearing.',
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'How long your column has been classified; keep it under 60 s.',
+      gloss:
+        'Stay silent, and move 500 m along the terraces from whoever comes close: keep your hulls under 60 s classified.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
@@ -1689,7 +1760,7 @@ export const NINETEEN_SPENT_GLOSSES = {
     ...CHORD_CADRE.map((hull) => ({
       spent: [hull],
       gloss:
-        "Not all 19 can be played: a hull lost in an earlier run took its tones. Play the others over the Rest, at 1,750 m: each mark's hull within 400 m, bow-on, 20 s.",
+        'Not all 19 can be played: a hull lost in an earlier run took its names. Play the others over the Rest, each with the hull its ring is for: 20 s, not silent.',
     })),
   ],
   'the-voice-answers': [
@@ -1754,50 +1825,67 @@ export const CHORD_NINETEEN_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        "Over the Rest, at 1,750 m, use each mark's assigned hull within 400 m horizontally and hold its tone bow-on for 20 s at SIG 80; an interrupted tone restarts.",
+        'Play the 19 names over the Rest, each with the hull its ring is for: 20 s there, out of Silent Running.',
       spentGlosses: NINETEEN_SPENT_GLOSSES['the-nineteen'],
     },
     {
       gloss: 'Keep your Cruiser afloat; a hull lost here is lost for the rest of the campaign.',
       spentGlosses: NINETEEN_SPENT_GLOSSES['the-voice-answers'],
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the First, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       spentGlosses: NINETEEN_SPENT_GLOSSES['first-answers'],
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Second, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       spentGlosses: NINETEEN_SPENT_GLOSSES['second-answers'],
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Third, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       spentGlosses: NINETEEN_SPENT_GLOSSES['third-answers'],
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Fourth, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       spentGlosses: NINETEEN_SPENT_GLOSSES['fourth-answers'],
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
       gloss:
         'Keep the Fifth, one of your Corvettes, afloat; a hull lost here is lost for the campaign.',
       spentGlosses: NINETEEN_SPENT_GLOSSES['fifth-answers'],
       form: ObjectiveForm.Rule,
+      inRoll: true,
     },
     {
-      gloss: 'How long your party has been classified; keep it under 60 s.',
+      gloss:
+        'Under 60 s classified in all, or whoever hears it enters whose committal this was. A hull is loudest over the bow, and quietest over the stern.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
   ],
+  roll: {
+    all: {
+      text: 'Six answer the count.',
+      gloss: 'Keep all 6 hulls afloat: one lost here is lost for the rest of the campaign.',
+    },
+    some: {
+      text: 'The others answer the count.',
+      gloss: 'Keep the others afloat: a hull lost here is lost for the rest of the campaign.',
+    },
+  },
   /**
    * Choirmaster Ivane Sull, the committal order — docs/mission-nineteen.md §12,
    * verbatim. Public for Aptitude's reason: it names no hidden fact. It states
@@ -1816,7 +1904,7 @@ export const CHORD_NINETEEN_HEADER: MissionHeader = {
     'The Order has nineteen unentered. It has had nineteen unentered for three years and I have signed the reason twice, in the same words both times: nobody could go down and get them, and a committal is played over the body. The words were true. I am not signing them again.',
     'The floor is at two thousand one hundred and fifty metres and you are rated to eighteen hundred. That does not improve on the way down and I am not going to let anybody hear me suggest it might. You will play from seventeen fifty, which is the last fifty metres of your own rating, over water you may not enter, four hundred metres above the ground the names are on and more than that at the eastern end. It is the nearest the Order has stood to them since the raids and it is as near as we get.',
     'Nineteen intervals. Four hundred metres, bow to the ground, twenty seconds at the eightieth, and a tone you interrupt is a tone you have not played. Each one is a name. Where a name repeats, the interval repeats, and you will play it again — the interval belongs to the name and the count belongs to the house, and I would rather be told at the close that you played the same tone four times than that somebody was efficient about it.',
-    'The walls are theirs. Something lives on both of them, at three, and it works at seventeen hundred, which is fifty metres above where you will be standing. You will not hear it until you are inside a classification of it; it strikes at five hundred metres in three dimensions, which from your depth is four hundred and ninety-seven across the ground. It does not come to you and it does not answer a noise made a kilometre away. It answers being stood next to. Stand off your marks and play from behind them. The chapter would rather have eighteen entered than a fifth hull.',
+    'The walls are theirs. Something lives on both of them, at three, and it works at seventeen hundred, which is fifty metres above where you will be standing. You will not hear it until you are inside a classification of it; it strikes at five hundred metres in three dimensions, which from your depth is four hundred and ninety-seven across the ground. It does not come to you and it does not answer a noise made a kilometre away. It answers being stood next to. Stand off your marks and play from behind them: the stands are charted, down the middle of the trench, each under the name it is for. The chapter would rather have eighteen entered than a fifth hull.',
     'And you are carrying the survey array, and I have not struck it. I would rather you knew what it was before you pressed it. It is the one emission this Order owns that has no bow. It will hand you nine hundred metres of wall, exactly, for three seconds, and for those three seconds you are the loudest thing within fourteen hundred and thirty-four metres. The walls will not walk to you for that. Whatever is already beside you will answer it at once, and whatever is in the deep end and has been listening will start. It is not discourteous to use it. It is discourteous to use it without having decided to.',
     'Six of you. I will read the count at the close and I will read it hull by hull, because that is the count I actually have.',
   ],
@@ -1833,7 +1921,7 @@ export const CONCLAVE_SPENT_GLOSSES = {
     {
       spent: CHORD_CADRE,
       gloss:
-        'This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30.',
+        'This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a ring at T+14:00.',
     },
     // Nobody is left to break the row, and it says what it asks all the same: that nothing can
     // play the tone reads as a failure on its own (docs/ui-ux.md §10.5).
@@ -1855,23 +1943,116 @@ export const CHORD_CONCLAVE_HEADER: MissionHeader = {
   mapId: 'outer-formations',
   speaker: 'vrey',
   spokenBy: 'Chapter-Master Halden Vrey, from the Third, at the top of the interval',
-  // The interval is at 14:00, lasts sixty seconds, and the tide is over thirty
-  // seconds after it (docs/mission-conclave-chord.md §9) — 870 s, inside
-  // campaign.md §10's 12–25, and the document's own advertised 840–900 s.
+  // The interval is at 14:00 and lasts thirty seconds, and the tide ends with it
+  // (docs/mission-conclave-chord.md §9) — 870 s, inside campaign.md §10's 12–25, and the
+  // document's own advertised 840–900 s.
   lengthBandS: [840, 900],
   orders: [
     {
       gloss:
-        'Until T+14:30, never hold your Cruiser within 400 m of one of the six markers, facing it, out of Silent Running: that plays the tone.',
+        'Have one hull inside the Descant ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Descant ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Tenor ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Tenor ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Treble ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Treble ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Alto ring between T+14:00 and the close at T+14:30. The column stands on it from T+10:45.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Alto ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Bass ring between T+14:00 and the close at T+14:30. The column is on it until T+05:45, and not after.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Bass ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Drone ring between T+14:00 and the close at T+14:30. Guns stand over it: one pass counts. A hull lost here is back next mission.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'This mission can only end lost: it takes a hull inside the Drone ring at T+14:00, and all six were lost in Nineteen.',
+        },
+      ],
+      weight: ObjectiveWeight.Critical,
+    },
+    {
+      gloss:
+        'Once in its ring, keep the Voice, your Cruiser, in Silent Running until T+14:30: awake 20 s within 400 m of a voice and facing it, it plays the tone.',
       spentGlosses: CONCLAVE_SPENT_GLOSSES['the-rest'],
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'How long your party has been classified; at 30 s the survey files a contact.',
+      gloss: 'How long your hulls have been classified; at 30 s the survey files a contact.',
       form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
   ],
+  roll: {
+    open: {
+      text: 'Five voices, and at fourteen one of you at each.',
+      gloss:
+        'Between T+14:00 and the close at T+14:30 have one hull inside each of five rings: Descant, Tenor, Treble, Alto and Bass.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss: 'No hull sails to stand any of the voices: all six were lost in Nineteen.',
+        },
+      ],
+    },
+    all: {
+      text: 'Six voices are stood.',
+      gloss: 'All six are done, and the hulls in their rings are free to go.',
+    },
+    some: {
+      text: 'The others are stood.',
+      gloss: 'Those rings are done, and the hulls in them are free to go.',
+    },
+  },
   /**
    * Chapter-Master Halden Vrey, setting the interval —
    * docs/mission-conclave-chord.md §12, verbatim.
@@ -1890,7 +2071,7 @@ export const CHORD_CONCLAVE_HEADER: MissionHeader = {
   briefing: [
     'Good. You have stood this ground before and you stood it quiet, and the only thing that has changed is what is standing on it.',
     'The interval is at fourteen. It is the Third’s, it is appointed, and the Order will be listening at it, because that is the whole of what an interval is. What the other eight houses will hear from this house at fourteen is nothing. I would like you to understand that the nothing is the instruction.',
-    'A concern has filed the outer Fields as a coring field and is working them under a Board order. They are within their own procedure and I will not be asking them to leave; we have never written down that this water is ours, and they have now written down that it is theirs. Their column is two Cruisers and five Corvettes by the middle of the tide: four thousand five hundred of hull against your three thousand three hundred, three hundred and forty-two a second against your two hundred and sixty-eight, and a gun that reaches three hundred and fifty metres further than yours. I have done that arithmetic in front of you so that nobody performs it for the first time at fourteen. You will not win it. You are not being asked to.',
+    'A concern has filed the outer Fields as a coring field and is working them under a Board order. They are within their own procedure and I will not be asking them to leave; we have never written down that this water is ours, and they have now written down that it is theirs. Their column is two Cruisers and five Corvettes by the middle of the tide: four thousand five hundred of hull against your three thousand three hundred, two hundred and twenty-eight a second against your hundred and seventy-nine, and a gun that reaches three hundred and fifty metres further than yours. I have done that arithmetic in front of you so that nobody performs it for the first time at fourteen. You will not win it. You are not being asked to.',
     'Six voices stand off the house. At fourteen I want one of you at each of them, under twenty-eight, and I want the tone on the Voice’s hull left exactly where it is. A tone at a voice on the tide of an appointed interval is a stroke on the carriage. The houses will hear it as the Third calling and it will be entered in my name, and I will not be entering a correction, because a correction is a discussion. Torpedoes are struck for the interval — nothing is launched on the tide of one — and nothing is raised, either.',
     'Six of you. Six voices. I said that to a party on this ground a season ago and the two numbers were a courtesy to each other; today they are one number, because a hull you lose out there is a voice the Third cannot stand at fourteen. I will be in the chord. You will not hear me there, which is the point of a chord. Stand the voices.',
   ],
@@ -2435,6 +2616,37 @@ export function missionBriefing(
   return variant?.briefing ?? header.briefing;
 }
 
+/**
+ * The orders as the briefing reads them: each with its line for the hulls this campaign has lost
+ * (`spentGloss`), and a roll that holds as one (`MissionRoll`). What the panel opens with, asked of the
+ * header alone, since there is no room yet to ask.
+ */
+export function briefingOrders(
+  header: MissionHeader,
+  spent: ReadonlySet<string>
+): readonly BriefingOrder[] {
+  const rows = (header.orders ?? []).map((order) => {
+    const lost = spentGloss(order.spentGlosses, spent);
+    return { order: lost === undefined ? order : { ...order, gloss: lost }, lost };
+  });
+  const { roll } = header;
+  // Tasks are all open before the descent, whoever sails for them.
+  const open = roll?.open;
+  const fold = rollOf(
+    rows,
+    ({ order }) => order.inRoll === true,
+    ({ lost }) => open !== undefined || lost === undefined
+  );
+  if (roll === undefined || fold === null) return rows.map(({ order }) => order);
+  const { kept, whole } = fold;
+  const gloss =
+    open === undefined
+      ? (whole ? roll.all : roll.some).gloss
+      : (spentGloss(open.spentGlosses, spent) ?? open.gloss);
+  const one = { ...kept[0]!.order, gloss };
+  return rows.flatMap((row) => (row === kept[0] ? [one] : kept.includes(row) ? [] : [row.order]));
+}
+
 // --- Wire types -------------------------------------------------------------
 
 export enum ObjectiveStatus {
@@ -2466,7 +2678,12 @@ export type MissionAbility =
    * ghost that follows the cursor to a click the server drops on cost — a
    * silent refusal, which docs/ui-ux.md §7 forbids by name.
    */
-  | 'construction';
+  | 'construction'
+  /**
+   * The base: every structure but the navy's own, and whatever a yard would make or fit. What is
+   * left is a works order, one entry on the build page (docs/mission-standing-wave.md §3, #2657).
+   */
+  | 'base';
 
 /**
  * docs/ui-ux.md — a disabled action greys out *with a reason attached*, never
@@ -2565,9 +2782,22 @@ export interface MissionMarker {
    * (docs/ui-ux.md §10.5, #2581), and how deep the place lies where its reach is measured
    * through the water. Gone with the marker once the tone is held. Absent on every other
    * marker, which is for any hull the player sends. `doing` is the work, where the mission's word
-   * for it is not a tone (`OwnUnit.sounding`, #2600).
+   * for it is not a tone (`OwnUnit.sounding`, #2600). `faces` is what its bow has to be on, where
+   * the ring is the place to stand and not the place sounded: Nineteen's graves are played to from
+   * the middle of the trench (docs/mission-nineteen.md §6, #2668).
    */
-  taker?: { unitId: number; depthM?: number; doing?: string };
+  taker?: {
+    unitId: number;
+    depthM?: number;
+    doing?: string;
+    faces?: { x: number; y: number };
+  };
+  /**
+   * A hull is asked into this ring under guns, so a right click in it is the order to go there and
+   * never an attack on who stands beside it (docs/ui-ux.md §10.5, #2674). A `taker`'s ring is one for
+   * that hull without saying so.
+   */
+  into?: true;
 }
 
 /** The player's own muster. No audit verdict crosses with the watch. */
@@ -2688,7 +2918,9 @@ export interface ObjectiveView {
    * (docs/ui-ux.md §10.5, #1611). Only on running work (a cut, a sounding being held, a row of
    * the walk), an `endure` objective still pending, ground somebody else is taking, or a rule that
    * binds part of the time, where it is the next change: when the rule begins to bind, or when it
-   * lets go (#2587). A met task has nothing left to count.
+   * lets go (#2587). A reading that waits for an hour counts to that one, whoever holds a tone
+   * meanwhile (#2649), and the last seconds of a tone the result is lost by stand on the row that
+   * says so (#2674). A met task has nothing left to count.
    *
    * The end rather than the time left, because the runtime resends the view
    * only when its JSON changes (`rebuildView`): a figure that moved every
@@ -2705,13 +2937,14 @@ export interface ObjectiveView {
    * loads at — or the other of two places the row sends the player to, as
    * Trench Awakening's east wall is (#1886). The chart draws it beside
    * `markerId`'s while the row is open. Focus goes to the loading place for
-   * a named lift before loading, to `markerId` otherwise.
+   * a named lift before loading, to `markerId` otherwise, and here where the
+   * row has no place of its own (#2612).
    */
   viaMarkerId?: string;
   /**
    * The rest of the places the row is about, where it is about several at once: Convocation's
-   * rows, every one left to turn being live once every bell has rung (#2596). The chart draws
-   * each while the row is open. Absent is none.
+   * rows, every one left to turn being live once every bell has rung (#2596), and Conclave's voices
+   * while they are read as one (#2674). The chart draws each while the row is open. Absent is none.
    */
   alsoMarkerIds?: string[];
 }
@@ -2803,10 +3036,14 @@ export interface MissionView {
    * still to begin that an open row names. Absent while there is none to speak of.
    */
   loads?: readonly LoadView[];
+  /** The mission's own rules for what the player builds. Absent where it has none. */
+  works?: WorksRule;
   /** docs/campaign.md §10 metadata, labelled as a budget and never as a ceiling (ui-ux.md §10.5). */
   sigBudget: number;
   /** Seconds of silence-debt owed. 0 while compliant (docs/mission-sorrowgate.md §4). */
   debtS: number;
+  /** The plain line beside it, while it is owed and no row says what it does (#2612). */
+  debtNote?: string;
   /**
    * The commander's one act, when the mission authors one. Absent is the
    * twelve missions written before docs/mission-convocation.md asked for one.

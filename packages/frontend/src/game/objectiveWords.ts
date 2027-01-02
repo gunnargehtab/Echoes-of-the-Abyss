@@ -181,7 +181,7 @@ export function orderWords(order: BriefingOrder): string[] {
 }
 
 /**
- * `3 of 4`, or `12 of 30 s` on a budget, which the server counts in seconds.
+ * `3 of 4`, `12, 9 needed`, or `12 of 30 s` on a budget, which the server counts in seconds.
  *
  * Nothing on a named lift. A named receipt is binary: "0 of 1" beside a running
  * cut reads as no work done.
@@ -191,5 +191,7 @@ export function progressWords(objective: ObjectiveView): string | undefined {
   const { done, of } = objective.progress;
   const seconds =
     formOf(objective) === ObjectiveForm.Budget || formOf(objective) === ObjectiveForm.Record;
-  return seconds ? `${done} of ${of} s` : `${done} of ${of}`;
+  if (seconds) return `${done} of ${of} s`;
+  // A muster asks for fewer than it has, and *12 of 9* is no number of anything (#2616).
+  return done > of ? `${done}, ${of} needed` : `${done} of ${of}`;
 }

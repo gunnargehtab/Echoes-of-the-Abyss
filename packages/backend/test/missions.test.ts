@@ -26,29 +26,36 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
+
+import { defineQuery, hasComponent } from 'bitecs';
 
 import {
+  ambientBandsFor,
   Biome,
+  briefingOrders,
+  chorusOf,
+  DEPTH,
   DIRECTIONAL_SIGNATURE,
   Faction,
   FaunaSpecies,
+  faunaStatsFor,
+  FOLLOW_FLOOR,
   MISSION,
+  missionHeaderById,
   ObjectiveForm,
   ObjectiveStatus,
   ObjectiveWeight,
-  ambientBandsFor,
-  faunaStatsFor,
+  registerOf,
+  requiredPressureRating,
   ResolutionTier,
   SIM,
-  missionHeaderById,
-  worldRegionForMission,
-  requiredPressureRating,
+  speakerOf,
   statsFor,
   structureStatsFor,
-  chorusOf,
-  registerOf,
-  speakerOf,
   voiceOf,
+  worldRegionForMission,
+  type EchoSnapshot,
   type MissionSpeaker,
   type MissionVoice,
 } from '@echoes/shared';
@@ -66,15 +73,30 @@ import { LEDGER_EXPOSURE } from '../src/sim/missions/exposure.ts';
 import { ATTENDING_TRENCH_AWAKENING } from '../src/sim/missions/trenchAwakening.ts';
 import { Match } from '../src/sim/match.ts';
 import { dueConditionalBeats } from '../src/sim/missions/conditional.ts';
-import { accrueSounding, soundingHolds } from '../src/sim/missions/sounding.ts';
+import {
+  accrueSounding,
+  isStand,
+  soundingHolds,
+  standApproach,
+} from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
-import { inRegion } from '../src/sim/missions/predicates.ts';
+import { inRegion, isStanding } from '../src/sim/missions/predicates.ts';
+import { OPEN_ROLL_ROW_ID, ROLL_ROW_ID, openRow } from '../src/sim/missions/view.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
-import { MoveOrder, Position } from '../src/sim/components.ts';
+import {
+  Health,
+  MoveOrder,
+  Owner,
+  Position,
+  StaticEmitter,
+  Unit,
+  Weapon,
+} from '../src/sim/components.ts';
 import type { SimWorld } from '../src/sim/world.ts';
 import type {
   MissionConditionalBeat,
   MissionDefinition,
+  MissionEmitter,
   MissionObjective,
   MissionPredicate,
   MissionSounding,
@@ -130,11 +152,36 @@ const words = (name: string): string[] =>
 const atWordBoundary = (name: string): RegExp =>
   new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
 
-/** Every place on the way a row may name, in any of its readings (docs/ui-ux.md §10.5). */
+/** Every place but its own a row may name, in any of its readings (docs/ui-ux.md §10.5). */
 const waysOf = (objective: MissionObjective): string[] =>
-  [objective.viaMarkerId, ...(objective.states ?? []).map((state) => state.viaMarkerId)].filter(
-    (id): id is string => id !== undefined
-  );
+  [
+    objective.viaMarkerId,
+    ...(objective.states ?? []).flatMap((state) => [state.viaMarkerId, state.markerId]),
+  ].filter((id): id is string => typeof id === 'string');
+
+/** The rows a mission can put on the panel: its objectives, and those of a roll that are read as one. */
+function rowsOf(mission: MissionDefinition): MissionObjective[] {
+  const open = openRow(mission);
+  return [...mission.objectives, ...(open === undefined ? [] : [open])];
+}
+
+/** Every plain line a row can show: its own, each other reading's, and each for who the campaign had lost. */
+function everyGloss(mission: MissionDefinition, objective: MissionObjective): string[] {
+  const { debtGloss, stands, states = [], requiresAlive, wornOut, gapped, failed } = objective;
+  const byWhoSailed = [objective, ...states, objective.playedOut].flatMap((said) => [
+    said?.gloss,
+    ...(said?.spentGlosses ?? []).map(({ gloss }) => gloss),
+  ]);
+  const others = [
+    ...(stands === undefined ? [] : Object.values(stands)),
+    ...holdReadings(mission, objective),
+    requiresAlive,
+    wornOut,
+    gapped,
+    failed,
+  ].map((said) => said?.gloss);
+  return [...byWhoSailed, debtGloss, ...others].filter((gloss) => gloss !== undefined);
+}
 
 /** What a row reads while somebody else stands on the ground it is about. */
 const holdReadings = (mission: MissionDefinition, { id }: MissionObjective): RowReading[] =>
@@ -191,10 +238,11 @@ describe('the mission catalogue', () => {
         continue;
       }
       const opening = mission.objectives
-        .filter((objective) => objective.revealAtTick === undefined || objective.revealAtTick <= 0)
+        .filter(({ revealAtTick = 0, revealedBy }) => revealAtTick <= 0 && revealedBy === undefined)
         .map((objective) => ({
           gloss: objective.gloss,
           ...objectiveCodes(objective),
+          ...(objective.inRoll === true ? { inRoll: true } : {}),
           // What the row says once the campaign has lost its hulls (#2475), so
           // the briefing and the panel cannot tell a short raid two things.
           ...(objective.spentGlosses === undefined ? {} : { spentGlosses: objective.spentGlosses }),
@@ -202,6 +250,62 @@ describe('the mission catalogue', () => {
       assert.ok(opening.length > 0, `${mission.id}: opens with no row to list`);
       assert.deepEqual(header.orders, opening, `${mission.id}: the briefing's orders drifted`);
     }
+  });
+
+  it('reads a roll as one line while it holds, in the briefing as in the panel (#2668)', () => {
+    // docs/ui-ux.md §10.5, "Rows that repeat are one row while they hold". A row marked for it in a
+    // mission with no such line would be folded into nothing, and one that is not a rule about one
+    // hull would hide what is being asked under what is being kept.
+    let rolls = 0;
+    for (const mission of MISSIONS) {
+      const named = mission.objectives.filter(({ inRoll }) => inRoll === true);
+      assert.equal(named.length > 0, mission.roll !== undefined, `${mission.id}: half a roll`);
+      if (mission.roll === undefined) continue;
+      rolls++;
+      assert.ok(named.length > 1, `${mission.id}: a roll of one`);
+      // Tasks are read as one while they are still to be done (#2674), and their rings are all on the
+      // chart meanwhile. A rule in such a roll would be read as done while it is merely kept.
+      const { all, open } = mission.roll;
+      for (const { id, predicate, markerId, viaMarkerId } of named) {
+        if (open === undefined) {
+          assert.ok(isStanding(predicate), `${mission.id}: "${id}" is a task, and not kept`);
+          assert.equal(markerId ?? viaMarkerId, undefined, `${mission.id}: "${id}" hides a ring`);
+        } else
+          assert.ok(!isStanding(predicate), `${mission.id}: "${id}" is a rule, and not a task`);
+      }
+      const map = missionMapById(mission.mapId)!;
+      const match = new Match(map, { mission, fauna: false, seed: 7 });
+      let view = null;
+      for (let tick = 0; view === null && tick < SIM.TICK_HZ; tick++) {
+        match.update(1000 / SIM.TICK_HZ);
+        view = match.takeMissionView();
+      }
+      const panel = view!.objectives;
+      const briefing = briefingOrders(missionHeaderById(mission.id)!, new Set());
+      const rolled = open === undefined ? ROLL_ROW_ID : OPEN_ROLL_ROW_ID;
+      assert.equal(panel.filter(({ id }) => id === rolled).length, 1, mission.id);
+      assert.equal(
+        briefing.filter(({ gloss }) => gloss === (open ?? all).gloss).length,
+        1,
+        mission.id
+      );
+      if (open === undefined) {
+        assert.equal(panel.find(({ id }) => id === rolled)!.gloss, all.gloss, mission.id);
+      } else {
+        // And the one row that speaks for them rings each, since a chart rings what a row names.
+        const one = panel.find(({ id }) => id === rolled)!;
+        const ringed = [one.markerId, one.viaMarkerId, ...(one.alsoMarkerIds ?? [])];
+        for (const { markerId } of named) {
+          assert.ok(
+            ringed.includes(markerId) && view!.markers.some(({ id }) => id === markerId),
+            `${mission.id}: "${markerId}" is asked for, and not on the chart`
+          );
+        }
+      }
+      assert.equal(panel.length, briefing.length, `${mission.id}: folded two ways`);
+      assert.equal(panel.length, mission.orders!.length - named.length + 1);
+    }
+    assert.ok(rolls > 0, 'the control: some mission has one');
   });
 
   it('gives every authored thing a unique tag', () => {
@@ -807,6 +911,25 @@ describe('docs/campaign.md §10, over every mission there will ever be', () => {
     // reading names a gate that is still shut.
     for (const mission of MISSIONS) {
       for (const objective of mission.objectives) {
+        // Or the row that brings it, and somebody saying so as that one is met: the way home comes
+        // with the recall (docs/mission-aptitude.md §5, #2649).
+        if (objective.revealedBy !== undefined) {
+          const by = mission.objectives.find(({ id }) => id === objective.revealedBy);
+          assert.ok(
+            by !== undefined,
+            `${mission.id}: "${objective.id}" waits for a row it has not`
+          );
+          assert.ok(
+            by.standing !== true && by.counted !== true && !isStanding(by.predicate),
+            `${mission.id}: "${objective.id}" would come and go with "${by.id}"`
+          );
+          assert.ok(
+            (mission.conditionalBeats ?? []).some(
+              (beat) => beat.kind === 'say' && isDeepStrictEqual(beat.when, by.predicate)
+            ),
+            `${mission.id}: "${objective.id}" appears with "${by.id}", and nobody says why`
+          );
+        }
         if (objective.revealAtTick === undefined) continue;
         assert.ok(
           mission.beats.some((beat) => beat.atTick === objective.revealAtTick),
@@ -994,22 +1117,12 @@ describe('the objectives', () => {
       // ships, or no row has revealed yet, excuses nothing here.
       const names = new Map(mission.markers.map((marker) => [marker.id, marker.name]));
 
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         const places = [objective.markerId, objective.viaMarkerId]
           .map((id) => (id === undefined ? undefined : names.get(id)))
           .filter((name): name is string => name !== undefined)
           .map((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'));
-        const glosses = [
-          objective.gloss,
-          objective.debtGloss,
-          ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
-          ...holdReadings(mission, objective).map((reading) => reading.gloss),
-          objective.requiresAlive?.gloss,
-          objective.wornOut?.gloss,
-          ...(objective.states ?? []).map((state) => state.gloss),
-          ...(objective.spentGlosses ?? []).map((row) => row.gloss),
-        ].filter((gloss): gloss is string => gloss !== undefined);
-        for (const gloss of glosses) {
+        for (const gloss of everyGloss(mission, objective)) {
           const swept = places.reduce((text, place) => text.replace(place, ' '), gloss);
           assert.equal(
             gloss.trim(),
@@ -1063,7 +1176,7 @@ describe('the objectives', () => {
         // Adding the paired field is a two-line change; shipping the mismatch
         // is silent, so the gate is here. The walk's readings and a hold's are
         // typed with both (`RowReading`), which leaves nothing to forget.
-        if (glosses.length > 0) {
+        if (everyGloss(mission, objective).length > 0) {
           // Every alternate reading a glossed objective authors needs its own
           // gloss, `debtText` included — this one is the near miss, because
           // `glossFor` *does* have a debt branch and would still fall back to
@@ -1136,22 +1249,83 @@ describe('the objectives', () => {
         const at = `${mission.id}: "${sounding.id}"`;
         const marker = mission.markers.find((candidate) => candidate.id === sounding.markerId);
         assert.ok(marker !== undefined, `${at} is ringed by a marker nobody authored`);
-        assert.deepEqual(
-          [marker.x, marker.y],
-          [sounding.x, sounding.y],
-          `${at} is ringed elsewhere`
-        );
-        assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
-        const orders = mission.objectives.filter((row) => row.predicate.kind === 'sound');
+        if (isStand(marker, sounding)) {
+          // Where to lie and not what is sounded (docs/mission-nineteen.md §6, #2668): the order
+          // given there has to end in reach of it, with the bow on it.
+          const hull = { x: marker.x, y: marker.y, holds: false };
+          const [out, rest] = standApproach(sounding, marker, hull).slice(-2);
+          assert.ok(out !== undefined && rest !== undefined, at);
+          const bow = Math.atan2(rest.y - out.y, rest.x - out.x);
+          const depthM = sounding.depthM ?? 0;
+          assert.ok(
+            soundingHolds(sounding, bow, rest.x, rest.y, depthM),
+            `${at} is out of reach of its stand`
+          );
+        } else {
+          assert.equal(marker.radiusM, sounding.radiusM, `${at} is ringed at another reach`);
+        }
+        // By the row that counts it, or by the reading of it that is that one's turn: Aptitude's
+        // six are sent to in three lines (docs/mission-aptitude.md §12, #2649).
+        const orders = mission.objectives
+          .filter((row) => row.predicate.kind === 'sound')
+          .flatMap((row) => [row.gloss, ...(row.states ?? []).map(({ gloss }) => gloss)]);
+        // One sentence carries six names and not nineteen: past that it says that there are rings,
+        // and the hint names each hull's own (`tonePlaces.ts`).
+        const many = mission.soundings!.filter(({ markerId }) => markerId !== undefined).length > 6;
         const said = (gloss = '') =>
+          (many && /\brings\b/.test(gloss)) ||
           marker.name!.split(' ').some((word) => !/^the$/i.test(word) && gloss.includes(word));
         assert.ok(
-          orders.length > 0 && orders.every((row) => said(row.gloss)),
+          orders.some(said),
           `${at} is ringed as "${marker.name}" and the order never says so`
         );
       }
     }
     assert.ok(ringed > 0, 'the control: some mission rings its soundings');
+  });
+
+  it('counts tones by names the mission has, and says what a beat has closed (#2649)', () => {
+    // docs/mission-aptitude.md §5, §8. The recall had two lines and a move, and no row heard of it:
+    // ignoring it read *In tune*. A name nobody authored would hold a count open for good.
+    let [named, closed] = [0, 0];
+    for (const mission of MISSIONS) {
+      const sounds = new Set((mission.soundings ?? []).map(({ id }) => id));
+      const asked = [
+        ...rowsOf(mission).flatMap((row) => [
+          row.predicate,
+          ...(row.states ?? []).flatMap(({ when, also }) => [when, ...(also ? [also] : [])]),
+        ]),
+        ...(mission.conditionalBeats ?? []).map(({ when }) => when),
+      ];
+      for (const predicate of asked) {
+        if (predicate.kind !== 'sound') continue;
+        const { count, of, including } = predicate;
+        for (const id of [...(of ?? []), ...(including === undefined ? [] : [including])]) {
+          named++;
+          assert.ok(sounds.has(id), `${mission.id}: a count of tones asks for "${id}"`);
+        }
+        assert.ok(count <= (of?.length ?? sounds.size), `${mission.id}: ${count} tones of fewer`);
+      }
+      for (const { id, failed, settles } of mission.objectives) {
+        const by = (mission.conditionalBeats ?? []).filter(
+          (beat) =>
+            beat.kind === 'objective' &&
+            beat.status === ObjectiveStatus.Failed &&
+            beat.id === (settles ?? id)
+        );
+        if (failed !== undefined) {
+          closed++;
+          assert.ok(by.length > 0, `${mission.id}: "${id}" has words for a close no beat makes`);
+        }
+        if (settles === undefined) continue;
+        const row = mission.objectives.find((candidate) => candidate.id === id)!;
+        assert.ok(
+          by.some(({ when }) => isDeepStrictEqual(when, row.predicate)),
+          `${mission.id}: "${id}" is not optional, and its end settles nothing`
+        );
+      }
+    }
+    assert.ok(named > 0 && closed > 0, 'the control: some mission names its tones and closes them');
   });
 
   it('lets nobody hear a sound before its own window opens (#2584)', () => {
@@ -1220,7 +1394,8 @@ describe('the objectives', () => {
         // so a place still to be revealed would be given away by its own noise.
         assert.ok(
           mission.objectives.some(
-            (objective) => objective.markerId === marker.id && objective.revealAtTick === undefined
+            ({ markerId, revealAtTick, revealedBy }) =>
+              markerId === marker.id && revealAtTick === undefined && revealedBy === undefined
           ),
           `${mission.id}: "${marker.id}" could be named by its sound before any order names it`
         );
@@ -1341,6 +1516,72 @@ describe('the objectives', () => {
       }
     }
     assert.ok(called > 0, 'the control: some mission calls its sounds by name');
+  });
+
+  it('opens no fire on a sound of the player’s own side, at any tier, in any mission (#2641)', () => {
+    // docs/systems-combat.md §4, invariants row 93. A right click on a contact is an attack order, and
+    // a mission that sends the player to hear their own side sends them to click on it. The shell
+    // turns the click into a move from Classification up (#2567, #2585), and at Bearing it cannot know.
+    // An armed hull is set down in hearing of each such sound, sent at it, and watched for half a
+    // minute; the control is a sound nobody has named, which is shot.
+    const shotAt = (mission: MissionDefinition, emitter: MissionEmitter, awayM: number) => {
+      const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 3 });
+      const sound = [...defineQuery([StaticEmitter, Position])(match.world)].find(
+        (eid) => Position.x[eid] === emitter.x && Position.y[eid] === emitter.y
+      )!;
+      const armed = [...defineQuery([Weapon, Position, Owner])(match.world)].find(
+        (eid) => Owner.slot[eid] === mission.playerSlot && hasComponent(match.world, Unit, eid)
+      )!;
+      let tier = ResolutionTier.Silent;
+      let snapshot: EchoSnapshot | undefined;
+      let shown = { x: emitter.x, y: emitter.y };
+      const step = (): void => {
+        snapshot = match.update(1000 / SIM.TICK_HZ)?.get(mission.playerSlot) ?? snapshot;
+      };
+      const hp = Health.hp[sound]!;
+      for (let tick = 0; tick < 15 * SIM.TICK_HZ && tier < ResolutionTier.Bearing; tick++) {
+        // Held there until it hears the sound, beside it and at its depth.
+        Position.x[armed] = emitter.x + awayM;
+        Position.y[armed] = emitter.y;
+        Position.depth[armed] = emitter.depthM;
+        step();
+        const heard = snapshot?.contacts.find(
+          (contact) =>
+            contact.tier >= ResolutionTier.Bearing &&
+            Math.hypot(contact.x - emitter.x, contact.y - emitter.y) < 300
+        );
+        if (heard === undefined) continue;
+        tier = heard.tier;
+        shown = { x: heard.x, y: heard.y };
+        match.orderAttackContact(mission.playerSlot, armed, heard.id);
+      }
+      for (let tick = 0; tick < 30 * SIM.TICK_HZ && match.missionOver === null; tick++) step();
+      const apartM = Math.hypot(Position.x[armed]! - shown.x, Position.y[armed]! - shown.y);
+      return { tier, lost: hp - Health.hp[sound]!, apartM };
+    };
+    const tiers = new Set<ResolutionTier>();
+    let ordered = 0;
+    for (const mission of MISSIONS) {
+      if (mission.locks.some(({ ability }) => ability === 'weapons')) continue;
+      const voiced = new Set(mission.markers.map(({ sound }) => sound));
+      for (const emitter of mission.parties.flatMap(({ emitters }) => emitters ?? [])) {
+        if (emitter.called === undefined && !voiced.has(emitter.tag)) continue;
+        for (const awayM of [150, 400, 900]) {
+          const { tier, lost, apartM } = shotAt(mission, emitter, awayM);
+          if (tier < ResolutionTier.Bearing) continue;
+          ordered++;
+          tiers.add(tier);
+          const from = `${mission.id}: "${emitter.tag}" from ${awayM} m`;
+          assert.equal(lost, 0, `${from} was shot`);
+          // And the other half of the row: it goes to where the sound was shown.
+          assert.ok(apartM <= 10, `${from}: the hull ended ${apartM.toFixed(0)} m off it`);
+        }
+      }
+    }
+    assert.ok(ordered > 15, `the control: ${ordered} orders were given`);
+    assert.ok(tiers.has(ResolutionTier.Bearing) && tiers.has(ResolutionTier.Track), 'at each tier');
+    const taps = LEDGER_ASSET_RECOVERY.parties.flatMap(({ emitters }) => emitters ?? [])[0]!;
+    assert.ok(shotAt(LEDGER_ASSET_RECOVERY, taps, 150).lost > 0, 'the control: nobody fires');
   });
 
   it('rings every place a lift sends a hull to load (#1886)', () => {
@@ -1490,9 +1731,10 @@ describe('the objectives', () => {
       const map = missionMapById(mission.mapId)!;
       const seats = mission.parties.find((party) => party.slot === mission.playerSlot)!.units;
       for (const objective of mission.objectives) {
-        const { predicate, markerId, revealAtTick, after } = objective;
+        const { predicate, markerId, revealAtTick, revealedBy, after } = objective;
         if (predicate.kind !== 'extract' || markerId === undefined) continue;
         if (predicate.loaded !== undefined || revealAtTick !== undefined) continue;
+        if (revealedBy !== undefined) continue;
         // Nobody is counted at Convocation's edge until its walk has closed (#2596), nor in a furrow
         // nobody has sown yet (#2610).
         if (after !== undefined || predicate.sown === true) continue;
@@ -1531,8 +1773,13 @@ describe('the objectives', () => {
             [Position.x[hull], Position.y[hull]] = [way.lies.x, way.lies.y];
             [MoveOrder.x[hull], MoveOrder.y[hull], MoveOrder.active[hull]] = [to.x, to.y, 0];
           }
-          const row = match.missionView!.objectives.find(({ id }) => id === objective.id)!;
-          return row.status === ObjectiveStatus.Met ? predicate.count : (row.progress?.done ?? 0);
+          // Of a roll's open rows the counter says how many have a hull in place (#2674).
+          const rows = match.missionView!.objectives;
+          const row = rows.find(({ id }) => id === objective.id)!;
+          const shown = row ?? rows.find(({ id }) => id === OPEN_ROLL_ROW_ID)!;
+          return shown.status === ObjectiveStatus.Met
+            ? predicate.count
+            : (shown.progress?.done ?? 0);
         };
         counted();
         const before = counted(way.lies);
@@ -1639,9 +1886,12 @@ describe('the objectives', () => {
             );
           }
         }
-        if (predicate.kind === 'extract') {
+        if (
+          predicate.kind === 'extract' ||
+          (predicate.kind === 'build' && predicate.region !== undefined)
+        ) {
           assert.ok(
-            regions.has(predicate.region),
+            regions.has(predicate.region!),
             `${mission.id}: ${where} names region "${predicate.region}"`
           );
         }
@@ -1656,27 +1906,114 @@ describe('the objectives', () => {
           assert.ok(roles.has(role), `${mission.id}: ${where} names role "${role}"`);
         }
       };
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         check(objective.predicate, `"${objective.id}"`);
+        // A hull on its way is in no place yet: a reading may count it, and a row never (#2674).
+        assert.ok(
+          !('orBound' in objective.predicate),
+          `${mission.id}: "${objective.id}" is met by an order`
+        );
         for (const state of objective.states ?? []) {
           assert.ok(
             state.text.trim().length > 0,
             `${mission.id}: "${objective.id}" has a blank reading`
           );
           check(state.when, `a reading of "${objective.id}"`);
+          if (state.also !== undefined) check(state.also, `a reading of "${objective.id}"`);
+          if (state.unless !== undefined) check(state.unless, `a reading of "${objective.id}"`);
+          // One that ends with a hull names one that is in the water from the start (#2618). With
+          // the player's own it is an order to those hulls, and says so, or the row's own line for
+          // now: what is lost with them is `requiresAlive`'s to say, or another reading's
+          // (docs/mission-shallow.md §12, #2626).
+          for (const tag of [state.whileAfloat ?? []].flat()) {
+            // Or an animal a beat has put in the water by then (#2634): before it comes it reads as
+            // gone. What may kill it is the document's to say, since no field does.
+            const animal = mission.beats.find((b) => b.kind === 'creature' && b.tag === tag);
+            if (animal !== undefined) {
+              const at = `${mission.id}: "${objective.id}" reads until "${tag}" is gone`;
+              assert.ok((state.fromTick ?? 0) > animal.atTick, `${at}, and it has yet to come`);
+              continue;
+            }
+            const party = mission.parties.find(({ units }) => units.some((u) => u.tag === tag));
+            assert.ok(
+              party !== undefined,
+              `${mission.id}: "${objective.id}" reads until "${tag}" is gone`
+            );
+            if (party.slot !== mission.playerSlot) continue;
+            const kind = statsFor(party.units.find((u) => u.tag === tag)!.kind).name;
+            const noun = kind.split(' ').at(-1)!;
+            assert.ok(
+              state.gloss?.includes(noun) === true ||
+                /too late/.test(state.gloss ?? '') ||
+                state.gloss === objective.gloss,
+              `${mission.id}: "${objective.id}" ends with a ${noun} it never speaks to`
+            );
+          }
+          // And one that waits for a hull to be gone: before an animal comes it reads as gone too.
+          for (const tag of [state.onceGone ?? []].flat()) {
+            const animal = mission.beats.find((b) => b.kind === 'creature' && b.tag === tag);
+            const at = `${mission.id}: "${objective.id}" waits for "${tag}" to be gone`;
+            assert.ok(
+              (animal !== undefined && (state.fromTick ?? 0) > animal.atTick) ||
+                mission.parties.some(({ units }) => units.some((u) => u.tag === tag)),
+              `${at}, and it has yet to come`
+            );
+          }
         }
         if (objective.wornOut !== undefined) {
           check({ kind: 'worn', ...objective.wornOut }, `"${objective.id}", worn out,`);
         }
+        // One that waits for a beat waits for one the mission has, or it is never read (#2626).
+        for (const { onceFired } of objective.states ?? []) {
+          if (onceFired === undefined) continue;
+          assert.ok(
+            mission.conditionalBeats?.some(({ choiceGroup }) => choiceGroup === onceFired.group),
+            `${mission.id}: "${objective.id}" waits for "${onceFired.group}", and no beat is that`
+          );
+        }
         // The first that holds is read, so one behind another for the same thing, from as early a
-        // tick, is never read at all (types.ts, `states`).
+        // tick, is never read at all (types.ts, `states`), unless the one before it asks for more.
         const states = objective.states ?? [];
+        type State = (typeof states)[number];
+        const asksMore = (earlier: State, state: State): boolean =>
+          (
+            [
+              'also',
+              'unless',
+              'during',
+              'whileAfloat',
+              'onceGone',
+              'onceFired',
+              'onceShort',
+              'whileTone',
+            ] as const
+          ).some(
+            (field) =>
+              earlier[field] !== undefined &&
+              JSON.stringify(earlier[field]) !== JSON.stringify(state[field])
+          );
+        // A clock that counts down to *now* counts down to a reading that says it (#2649).
+        for (const { during, until } of states) {
+          if (during !== undefined) {
+            assert.ok(during.forTicks > 0 && during.forTicks < during.everyTicks, objective.id);
+          }
+          if (until === undefined) continue;
+          assert.ok(
+            states.some(
+              (state) =>
+                JSON.stringify(state.during) === JSON.stringify(until) ||
+                state.fromTick === until.fromTick
+            ),
+            `${mission.id}: "${objective.id}" counts down to nothing`
+          );
+        }
         states.forEach((state, i) => {
           const shadow = states
             .slice(0, i)
             .find(
               (earlier) =>
                 JSON.stringify(earlier.when) === JSON.stringify(state.when) &&
+                !asksMore(earlier, state) &&
                 (earlier.fromTick ?? 0) <= (state.fromTick ?? 0)
             );
           assert.equal(
@@ -1686,7 +2023,12 @@ describe('the objectives', () => {
           );
         });
       }
-      for (const beat of mission.conditionalBeats ?? []) check(beat.when, 'a conditional beat');
+      for (const beat of mission.conditionalBeats ?? []) {
+        check(beat.when, 'a conditional beat');
+        if (beat.unless === undefined) continue;
+        check(beat.unless, 'a conditional beat');
+        assert.notDeepEqual(beat.unless, beat.when, `${mission.id}: "${beat.kind}" never fires`);
+      }
       // The works rules are a mission's own, and both halves are numbers a
       // skirmish never sees — so a nonsense reach fails here, not in play.
       if (mission.works?.hullRadiusM !== undefined) {
@@ -1699,6 +2041,23 @@ describe('the objectives', () => {
           `${mission.id}: works rules on a mission that locks construction`
         );
       }
+      // And a place the order is for is one the chart rings, or the reason it gives for refusing
+      // every other sends the player nowhere (docs/mission-standing-wave.md §8, #2657).
+      (mission.works?.sites?.places ?? []).forEach(({ region: id, inTurn }, i) => {
+        const place = mission.regions.find((region) => region.id === id);
+        assert.ok(place !== undefined, `${mission.id}: the works are for "${id}", and it has none`);
+        assert.ok(
+          mission.markers.some(
+            ({ x, y }) =>
+              x >= place.x &&
+              x <= place.x + place.widthM &&
+              y >= place.y &&
+              y <= place.y + place.heightM
+          ),
+          `${mission.id}: no ring shows "${id}"`
+        );
+        assert.ok(inTurn !== true || i > 0, `${mission.id}: "${id}" waits for nothing`);
+      });
     }
   });
 
@@ -1844,12 +2203,73 @@ describe('the objectives', () => {
       );
       assert.equal(mission.lastCall, undefined, `${mission.id}: two rules for one early reading`);
       assert.ok(mission.overCall.graceTicks >= 60 * SIM.TICK_HZ, `${mission.id}: no minute given`);
-      for (const { id, terminal, requiresAlive } of mission.objectives) {
-        if (terminal !== true) continue;
-        assert.ok(requiresAlive !== undefined, `${mission.id}: "${id}" can never say it is lost`);
+      for (const objective of mission.objectives) {
+        const { id, terminal, requiresAlive, gapped, playedOut, failed, predicate } = objective;
+        // A muster says it with its own count: no hull comes back (docs/mission-the-dome.md §8).
+        if (terminal !== true || predicate.kind === 'survive') continue;
+        // And a transcript with its gaps, and with nobody left to hear the rest (#2626). Or a beat
+        // settles it, in the row's own words (docs/mission-aptitude.md §5, #2649).
+        const says = predicate.kind === 'attend' ? gapped : (playedOut ?? requiresAlive ?? failed);
+        assert.ok(says !== undefined, `${mission.id}: "${id}" can never say it is lost`);
       }
+      // Enough to stop on is a row the result counts, and only a place to be in can say *stop*.
+      const { enough, notWhile } = mission.overCall;
+      if (enough === undefined) continue;
+      const row = mission.objectives.find(({ id }) => id === enough);
+      assert.equal(row?.terminal, true, `${mission.id}: "${enough}" decides nothing to stop on`);
+      assert.ok(notWhile !== undefined, `${mission.id}: nobody could say that they have stopped`);
     }
     assert.ok(called > 0, 'the control: some mission is read early');
+  });
+
+  it('waits over a met day only where the day closes on its rows (#2657)', () => {
+    // docs/mission-standing-wave.md §8. One that runs its length, or whose count waits by another
+    // rule, would never come to it.
+    let waits = 0;
+    for (const { id, metCall, lastCall, runsItsLength } of MISSIONS) {
+      if (metCall === undefined) continue;
+      waits++;
+      assert.ok(metCall.graceTicks > 0, `${id}: it waits for nothing`);
+      assert.equal(lastCall, undefined, `${id}: two rules for one reading`);
+      assert.notEqual(runsItsLength, true, `${id}: its rows do not close it`);
+    }
+    assert.ok(waits > 0, 'the control: some mission waits');
+  });
+
+  it('fails a row for want of sounds, and reads a debt, only where there is one (#2612)', () => {
+    // docs/mission-attendance.md §5, §8. A row that is not counting sounds would never say so, and
+    // neither would one whose sounds do not all pass. A debt is kept where a dome is withdrawn.
+    let [gapped, read] = [0, 0];
+    for (const mission of MISSIONS) {
+      const sounds = mission.parties
+        .flatMap(({ emitters }) => emitters ?? [])
+        .filter(({ reading }) => reading !== undefined);
+      const lasting = sounds.filter(({ untilTick }) => untilTick === undefined).length;
+      for (const objective of mission.objectives) {
+        if (objective.gapped === undefined) continue;
+        gapped++;
+        const where = `${mission.id}: "${objective.id}"`;
+        const { predicate } = objective;
+        assert.ok(predicate.kind === 'attend', `${where} waits for sounds it does not count`);
+        assert.ok(lasting < predicate.count, `${where} can always be made, and never fails`);
+      }
+      const { debtNote } = mission;
+      if (debtNote !== undefined) {
+        // One line for one debt: a row that is the order says it itself (docs/ui-ux.md §10.5).
+        assert.ok(mission.arrayTag !== undefined, `${mission.id}: a note on a debt nobody keeps`);
+        assert.ok(mission.objectives.every(({ debtText }) => debtText === undefined));
+        assert.ok(debtNote.includes(`SIG ${mission.silenceCeilingSig}`), mission.id);
+        assert.ok(debtNote.length <= 160, `${mission.id}: a ${debtNote.length}-character note`);
+      }
+      if (mission.debtReading === undefined) continue;
+      read++;
+      assert.ok(mission.arrayTag !== undefined, `${mission.id}: it reads a debt nobody keeps`);
+      const doc = readFileSync(new URL(`../../../${mission.doc}`, import.meta.url), 'utf8');
+      for (const line of [...Object.values(mission.debtReading), debtNote ?? '']) {
+        assert.ok(doc.includes(line), `${mission.id}: "${line}" is not in ${mission.doc}`);
+      }
+    }
+    assert.ok(gapped > 0 && read > 0, 'the control: some mission does each');
   });
 
   it('authors every emitter off the player party, on a workable pattern', () => {
@@ -1944,6 +2364,39 @@ describe('the objectives', () => {
         if (ask.kind !== 'extract' || ask.sown !== true) continue;
         asked++;
         assert.ok(grants.has(ask.region), `${mission.id}: "${ask.region}" is never sown`);
+      }
+    }
+    assert.ok(asked > 0, 'the control: The Second Seeding asks three times');
+  });
+
+  it('asks a hull to be down in a place only as deep as its floor lets it be (#2622)', () => {
+    // A depth under the floor, or under the deepest an order reaches, is a row that is never met.
+    let asked = 0;
+    for (const mission of MISSIONS) {
+      const ground = terrainFor(missionMapById(mission.mapId)!);
+      const asks = [
+        ...rowsOf(mission).flatMap(({ predicate, states = [] }) => [
+          predicate,
+          ...states.flatMap(({ when, also }) => [when, ...(also === undefined ? [] : [also])]),
+        ]),
+        ...(mission.conditionalBeats ?? []).map(({ when }) => when),
+      ];
+      for (const ask of asks) {
+        if (ask.kind !== 'extract' || ask.depthM === undefined) continue;
+        asked++;
+        const region = mission.regions.find(({ id }) => id === ask.region)!;
+        for (const across of [0.05, 0.5, 0.95]) {
+          for (const down of [0.05, 0.5, 0.95]) {
+            const floorM = ground.floorAt(
+              region.x + across * region.widthM,
+              region.y + down * region.heightM
+            );
+            assert.ok(
+              Math.min(floorM, DEPTH.MAX_M) - FOLLOW_FLOOR.CLEARANCE_M >= ask.depthM,
+              `${mission.id}: "${ask.region}" asks for ${ask.depthM} m over ${floorM} m`
+            );
+          }
+        }
       }
     }
     assert.ok(asked > 0, 'the control: The Second Seeding asks three times');
@@ -2522,6 +2975,7 @@ const AUTHORING_KEYS = new Set([
   'unlessMet',
   'onceLost',
   'whileAfloat',
+  'onceGone',
   'after',
   'species',
   'pattern',
@@ -2594,20 +3048,10 @@ describe('the words a player reads', () => {
     const MAX_GLOSS = 160;
     for (const mission of MISSIONS) {
       const doc = readFileSync(new URL(`../../../${mission.doc}`, import.meta.url), 'utf8');
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         const where = `${mission.id}: "${objective.id}"`;
         assert.ok(objective.gloss !== undefined, `${where} has no plain gloss beside its reading`);
-        const glosses = [
-          objective.gloss,
-          objective.debtGloss,
-          ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
-          ...holdReadings(mission, objective).map((reading) => reading.gloss),
-          objective.requiresAlive?.gloss,
-          objective.wornOut?.gloss,
-          ...(objective.states ?? []).map((state) => state.gloss),
-          ...(objective.spentGlosses ?? []).map((row) => row.gloss),
-        ].filter((gloss): gloss is string => gloss !== undefined);
-        for (const gloss of glosses) {
+        for (const gloss of everyGloss(mission, objective)) {
           assert.ok(doc.includes(gloss), `${where}: "${gloss}" is not in ${mission.doc}`);
           assert.ok(gloss.length <= MAX_GLOSS, `${where}: a ${gloss.length}-character gloss`);
         }
@@ -2620,8 +3064,16 @@ describe('the words a player reads', () => {
         }
       }
       // The minute before an early reading has a row of its own, and a gloss like any other.
-      const { lastCall, overCall } = mission;
-      for (const gloss of [lastCall?.fetch.gloss, lastCall?.settled.gloss, overCall?.gloss]) {
+      const { lastCall, overCall, metCall, roll } = mission;
+      for (const gloss of [
+        roll?.all.gloss,
+        roll?.some.gloss,
+        lastCall?.fetch.gloss,
+        lastCall?.settled.gloss,
+        overCall?.gloss,
+        overCall?.unlessMet?.gloss,
+        metCall?.gloss,
+      ]) {
         if (gloss === undefined) continue;
         assert.ok(doc.includes(gloss), `${mission.id}: "${gloss}" is not in ${mission.doc}`);
         assert.ok(gloss.length <= MAX_GLOSS, `${mission.id}: a ${gloss.length}-character gloss`);
@@ -2644,21 +3096,25 @@ describe('the words a player reads', () => {
     // the six north.
     for (const mission of MISSIONS) {
       const markers = new Map(mission.markers.map((marker) => [marker.id, marker]));
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         const readings = [
           ...[objective.gloss, ...(objective.spentGlosses ?? []).map((row) => row.gloss)].map(
             (gloss) => ({ gloss, ids: [objective.markerId, objective.viaMarkerId] })
           ),
           ...(objective.states ?? [])
-            .filter((state) => state.viaMarkerId !== undefined)
+            .filter((state) => state.viaMarkerId !== undefined || state.markerId !== undefined)
             .map((state) => ({
               gloss: state.gloss,
-              ids: [objective.markerId, state.viaMarkerId],
+              // `null` is a reading that rings nowhere, since it sends nobody.
+              ids: [
+                state.markerId === undefined ? objective.markerId : state.markerId,
+                state.viaMarkerId,
+              ],
             })),
         ];
         for (const { gloss, ids } of readings) {
           for (const id of ids) {
-            if (id === undefined) continue;
+            if (id === undefined || id === null) continue;
             const name = markers.get(id)?.name;
             assert.ok(name !== undefined, `${mission.id}: marker "${id}" has no name to gloss`);
             const bare = name.replace(/^the\s+/i, '');
@@ -2674,11 +3130,33 @@ describe('the words a player reads', () => {
     }
   });
 
+  it('rings where a rule sends a hull by the one field the chart draws of a kept rule', () => {
+    // docs/ui-ux.md §10.5: a rule that is kept is not done, and keeps the place its reading names for
+    // now, which is `viaMarkerId`. The place of its own goes with the row that is met. So a reading of a
+    // rule that moved the other one rang nothing (#2627), and no test without a chart could see it.
+    let rings = 0;
+    for (const mission of MISSIONS) {
+      for (const { id, predicate, states = [] } of mission.objectives) {
+        if (predicate.kind !== 'survive') continue;
+        for (const state of states) {
+          assert.equal(
+            state.markerId,
+            undefined,
+            `${mission.id}: "${id}" moves a ring nobody sees`
+          );
+          if (state.viaMarkerId !== undefined) rings++;
+        }
+      }
+    }
+    assert.ok(rings > 2, 'the control: Intake and The Dome each send hulls somewhere by a rule');
+  });
+
   it('tells a task, a rule and a budget apart, and says which rows decide the result', () => {
     // docs/ui-ux.md §10.5 (#1883). Exposure carries three kinds: the readings
     // are a task, the return is read at the close and is the keystone, and
     // classification is a budget no result counts. Item Nine's choice is a
-    // record, which its document grades in neither direction.
+    // record, which its document grades in neither direction, and so is the
+    // finding Intake files (#2616), which no result may count either.
     const match = new Match(missionMapById(LEDGER_EXPOSURE.mapId)!, {
       mission: LEDGER_EXPOSURE,
       fauna: false,
@@ -2697,11 +3175,11 @@ describe('the words a player reads', () => {
     for (const mission of MISSIONS) {
       for (const objective of mission.objectives) {
         if (objective.record === true) {
-          assert.equal(
-            objective.predicate.kind,
-            'tolerance',
-            `${mission.id}: a record is a tolerance`
+          assert.ok(
+            ['tolerance', 'extract'].includes(objective.predicate.kind),
+            `${mission.id}: a record is a tolerance, or a choice filed by where a hull stands`
           );
+          assert.notEqual(objective.terminal, true, `${mission.id}: a record decides a result`);
         }
       }
     }

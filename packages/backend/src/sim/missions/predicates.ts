@@ -20,7 +20,14 @@
  * mission asks the player to do.
  */
 
-import { STANDING_WAVE, type EchoSnapshot, type ResolutionTier } from '@echoes/shared';
+import {
+  SIM,
+  STANDING_WAVE,
+  structureStatsFor,
+  type EchoSnapshot,
+  type ResolutionTier,
+  type UnitKind,
+} from '@echoes/shared';
 import type { MissionPredicate, MissionRegion, MissionRole } from './types.ts';
 
 export interface Progress {
@@ -53,8 +60,11 @@ export type RegionById = (id: string) => MissionRegion | undefined;
  */
 export type SentTo = ReadonlyMap<number, { x: number; y: number }>;
 
-/** The player's snapshot as the rows count it. */
-export type OwnForce = EchoSnapshot & { sentTo?: SentTo };
+/**
+ * The player's snapshot as the rows count it, with where each hull that is under way was last sent
+ * (`orBound`, types.ts).
+ */
+export type OwnForce = EchoSnapshot & { sentTo?: SentTo; boundFor?: SentTo };
 
 /**
  * The player's own hulls currently carrying a completed lift, by id exactly as
@@ -100,6 +110,10 @@ export type ExposedTicks = (tier: ResolutionTier, hulls?: true) => number;
  */
 export type PairedIds = ReadonlySet<number>;
 
+/** How many authored soundings are done, or how many of these (types.ts, `sound`). */
+const soundedOf = (sounded: ReadonlySet<string>, of: readonly string[] | undefined): number =>
+  of === undefined ? sounded.size : of.filter((id) => sounded.has(id)).length;
+
 export function progressOf(
   predicate: MissionPredicate,
   own: OwnForce,
@@ -109,7 +123,7 @@ export function progressOf(
   loadedIds: LoadedIds,
   attended: number,
   exposed: ExposedTicks,
-  sounded: number,
+  sounded: ReadonlySet<string>,
   turned: number,
   paired: PairedIds
 ): Progress {
@@ -128,9 +142,12 @@ export function progressOf(
       const inside = own.units.filter(
         (u) =>
           ids.has(u.id) &&
+          ofClass(u, predicate.hull) &&
           (predicate.callsign === undefined || u.callsign === predicate.callsign) &&
           (loaded === undefined || loaded.has(u.id)) &&
-          standsIn(region, u, own.sentTo)
+          (predicate.depthM === undefined || u.depth >= predicate.depthM) &&
+          (standsIn(region, u, own.sentTo) ||
+            (predicate.orBound === true && isBoundFor(region, u.id, own.boundFor)))
       );
       // Capped, so a third hull arriving cannot render "2 of 1". The count
       // is what the court reads out, and a court does not over-count.
@@ -150,7 +167,8 @@ export function progressOf(
       const ids = roleIds(predicate.role);
       // A hull the player has lost is simply absent from their own snapshot,
       // which is why survival needs no death bookkeeping to read correctly.
-      return { done: own.units.filter((u) => ids.has(u.id)).length, of: predicate.count };
+      const afloat = own.units.filter((u) => ids.has(u.id) && ofClass(u, predicate.hull));
+      return { done: afloat.length, of: predicate.count };
     }
     case 'quiet': {
       // Measured over the hulls the order actually binds, never `own.peakSig`.
@@ -177,7 +195,16 @@ export function progressOf(
       // number for `attend`'s reason: this file is given nothing it could turn
       // into somebody else's position, and a completed sounding is a fact about
       // a player hull standing at an authored point. Capped, like the rest.
-      return { done: Math.min(sounded, predicate.count), of: predicate.count };
+      // And one short of itself without the one it has to have in it.
+      return {
+        done: Math.min(
+          soundedOf(sounded, predicate.of),
+          predicate.including === undefined || sounded.has(predicate.including)
+            ? predicate.count
+            : predicate.count - 1
+        ),
+        of: predicate.count,
+      };
     case 'working':
     case 'worn': {
       // Off the hull's own card, both of them: what it is at, and what it has left.
@@ -231,10 +258,21 @@ export function progressOf(
       // both narrowings of the same own-force list: which of my nodes hold an
       // interval, and which of those are going flat. Capped, like every
       // counter: a fourth node does not read "4 of 3".
+      //
+      // A row's `states` may count the promise too, by place, and where it comes in time
+      // (types.ts, `rising`, `region`, `by`).
+      const { by = Infinity } = predicate;
+      const standsAt = (s: (typeof own.structures)[number]): number =>
+        own.tick + (1 - s.buildProgress) * structureStatsFor(s.kind).buildTimeS * SIM.TICK_HZ;
+      const place = predicate.region === undefined ? undefined : regionById(predicate.region);
+      if (predicate.region !== undefined && place === undefined) {
+        return { done: 0, of: predicate.count };
+      }
       const standing = own.structures.filter(
         (s) =>
           s.kind === predicate.structure &&
-          s.buildProgress >= 1 &&
+          (s.buildProgress >= 1 || (predicate.rising === true && standsAt(s) <= by)) &&
+          (place === undefined || inRegion(place, s.x, s.y)) &&
           (predicate.paired === undefined || paired.has(s.id)) &&
           (predicate.detuned === undefined || s.hp < STANDING_WAVE.DETUNE_HP_FRACTION * s.maxHp)
       );
@@ -252,7 +290,7 @@ export function isMet(
   loadedIds: LoadedIds,
   attended: number,
   exposed: ExposedTicks,
-  sounded: number,
+  sounded: ReadonlySet<string>,
   turned: number,
   paired: PairedIds
 ): boolean {
@@ -349,6 +387,16 @@ export function standsIn(
     inRegion(region, unit.x, unit.y) || (sent !== undefined && inRegion(region, sent.x, sent.y))
   );
 }
+
+/** Whether a hull is on its way to a region by the player's own order. */
+const isBoundFor = (region: MissionRegion, id: number, boundFor?: SentTo): boolean => {
+  const to = boundFor?.get(id);
+  return to !== undefined && inRegion(region, to.x, to.y);
+};
+
+/** Whether a hull is of the class a count is narrowed to, or it is not narrowed (`hull`, types.ts). */
+const ofClass = ({ kind }: { kind: UnitKind }, hull: UnitKind | undefined): boolean =>
+  hull === undefined || kind === hull;
 
 /** Inclusive of the edges: a hull on the concourse line is on the concourse. */
 export function inRegion(region: MissionRegion, x: number, y: number): boolean {

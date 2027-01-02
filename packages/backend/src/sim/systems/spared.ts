@@ -33,6 +33,17 @@ export function spare(world: SimWorld, eid: number, party: number): void {
   world.truces.add(party);
 }
 
+/**
+ * An animal its mission leaves alone has turned on somebody: every gun may answer it from here
+ * (docs/mission-nineteen.md §4, #2668). Its own ladder's to say, and not a drive's: a transit the
+ * mission runs is still nobody's to open on unasked.
+ */
+export function rouseSpared(world: SimWorld, eid: number): void {
+  if (!hasComponent(world, Spared, eid)) return;
+  world.truces.delete(Spared.party[eid]!);
+  removeComponent(world, Spared, eid);
+}
+
 /** A blow fired by `slot` landed on `target`: wake its party, if it is spared. */
 export function wakeSpared(world: SimWorld, target: number, slot: number): void {
   if (!hasComponent(world, Spared, target)) return;

@@ -268,7 +268,7 @@ import {
 import { castSees, SearchlightCast } from './searchlightCast.ts';
 import { HULL_LAMPS } from './hullLampSeats.ts';
 import { GLOW_FACTOR_MAX, GLOW_FACTOR_MIN, SIG_GLOW_EFOLD } from './glow.ts';
-import { VeilField, VEIL_FLOOR_RGB, veilShade, type VeilListener } from './acousticVeil.ts';
+import { VeilField, VEIL_FLOOR_RGB, veilListeners, veilShade } from './acousticVeil.ts';
 import {
   installSurveyInk,
   patchSurveyCellClasses,
@@ -5039,22 +5039,7 @@ export class PerspectiveView {
   private refreshVeil(): void {
     const terrain = this.terrain;
     if (terrain === null) return;
-    const listeners: VeilListener[] = [];
-    // Silent Running and a cut drive are postures of the *emitter*: a hull
-    // that has gone quiet still has its hydrophones, and holds its water.
-    for (const unit of this.units) {
-      listeners.push({ xM: unit.x, yM: unit.y, hyd: statsFor(unit.kind).hyd });
-    }
-    // Structures are anchored hydrophone arrays (shared/structures.ts), which
-    // is why a base with nothing left in the water still hears its own yard.
-    for (const structure of this.structures) {
-      listeners.push({
-        xM: structure.x,
-        yM: structure.y,
-        hyd: structureStatsFor(structure.kind).hyd,
-      });
-    }
-    this.veil.build(terrain, listeners);
+    this.veil.build(terrain, veilListeners(this.units, this.structures));
     this.applyVeil();
   }
 

@@ -39,7 +39,9 @@ import {
   FaunaSpecies,
   MISSION,
   MissionOutcome,
+  ObjectiveForm,
   ObjectiveStatus,
+  ObjectiveWeight,
   PROPAGATION_FACTOR,
   ResolutionTier,
   SIM,
@@ -60,6 +62,7 @@ import {
   MISSIONS,
   MissionRuntime,
   PROLOGUE_SORROWGATE,
+  type MissionBeat,
   type MissionCommandSink,
   type MissionDefinition,
 } from '../src/sim/missions/index.ts';
@@ -163,6 +166,19 @@ function rangeAt(sig: number, hyd: number, multiple: number): number {
 }
 
 /** Every hull the player still holds, ordered somewhere, once per pass. */
+/** The whole year by one click, which puts a hull on the ground under it. */
+function click(own: EchoSnapshot, match: Match, { x, y }: { x: number; y: number }): void {
+  const floorM = match.world.terrain.floorAt(x, y);
+  match.orderMoves(
+    PLAYER,
+    own.units.map(({ id }) => id),
+    x,
+    y,
+    false,
+    floorM
+  );
+}
+
 function sendAll(own: EchoSnapshot, match: Match, to: { x: number; y: number }): void {
   for (const unit of own.units) match.orderMove(PLAYER, unit.id, to.x, to.y, false);
 }
@@ -366,7 +382,8 @@ describe('the ground the intake stands on — §11, drawn in shapes (#1152)', ()
     }
     for (const marker of ATTENDING_INTAKE.markers ?? []) {
       const ascent = ['The Ascent', 'CoralRuins', 1500, 0];
-      points.push([`the ${marker.id} marker`, marker.x, marker.y, ascent]);
+      const on = marker.id === 'the-muster' ? MUSTERED : ascent;
+      points.push([`the ${marker.id} marker`, marker.x, marker.y, on]);
     }
     for (const beat of ATTENDING_INTAKE.beats) {
       if (beat.kind !== 'creature') continue;
@@ -387,7 +404,7 @@ describe('the ground the intake stands on — §11, drawn in shapes (#1152)', ()
       const { x, y } = beat.driveTo;
       points.push([`${beat.tag}'s drive at tick ${beat.atTick}`, x, y, placed(x, y)]);
     }
-    assert.equal(points.length, 34, 'the mission grew or lost a point');
+    assert.equal(points.length, 36, 'the mission grew or lost a point');
     for (const [what, x, y, expected] of points) {
       assert.deepEqual(groundAt(x, y), expected, `${what} at ${x},${y}`);
       assert.deepEqual(groundAt(x, y).slice(1), groundWas(x, y), `${what} moved off its ground`);
@@ -478,14 +495,18 @@ describe('the ground the intake stands on — §11, drawn in shapes (#1152)', ()
 
   it('routes the Sounder up the line and back the way it was routed in rectangles', () => {
     // The mission's only scripted moves are the Sounder's two legs; a Hollow
-    // is committed to its own spawn for no ticks. A partial route ends at the
+    // is committed to its own spawn for no ticks, and the Sounder to its own
+    // for the minute it calls in (#2503). A partial route ends at the
     // reachable cell nearest the goal, so each leg is asked from every 125 m
     // of its length at every 25 m of depth to the 1,900 m it runs at.
     for (const mission of missions) {
       const moves = mission.beats.filter((beat) => beat.kind === 'move');
       assert.equal(moves.length, 0, `${mission.id} grew a scripted move`);
       const drives = mission.beats.filter(
-        (beat) => beat.kind === 'creature' && beat.species !== FaunaSpecies.Hollow
+        (beat) =>
+          beat.kind === 'creature' &&
+          beat.species !== FaunaSpecies.Hollow &&
+          !(beat.spawnAt?.x === beat.driveTo.x && beat.spawnAt.y === beat.driveTo.y)
       );
       assert.equal(drives.length, 2, `${mission.id} drives the Sounder twice`);
     }
@@ -687,7 +708,11 @@ describe('the objective, as docs/mission-intake.md §8 chooses it', () => {
     assert.equal(finding.predicate.kind === 'extract' ? finding.predicate.count : NaN, 1);
     // §5's second guard: the entered hull keeps its role and is still counted.
     assert.equal(byId('the-muster').predicate.kind === 'survive' ? 'cohort' : '', 'cohort');
-    assert.equal(ATTENDING_INTAKE.markers.length, 1, '§5: nothing points at an animal');
+    assert.deepEqual(
+      ATTENDING_INTAKE.markers.map(({ id }) => id),
+      ['the-ascent', 'the-muster'],
+      '§11: nothing points at an animal'
+    );
   });
 
   it('reads all three of Korrin’s results, in the register', () => {
@@ -699,9 +724,9 @@ describe('the objective, as docs/mission-intake.md §8 chooses it', () => {
 });
 
 describe('the Sounder, as docs/mission-intake.md §6 authors it', () => {
-  const transit = ATTENDING_INTAKE.beats.find(
-    (beat) => beat.kind === 'creature' && beat.species === FaunaSpecies.Sounder
-  )!;
+  const [arrival, transit] = ATTENDING_INTAKE.beats.filter(
+    (beat) => beat.kind === 'creature' && beat.tag === 'sounder'
+  ) as [MissionBeat, MissionBeat];
   const call = ATTENDING_INTAKE.beats.find((beat) => beat.kind === 'say' && beat.atTick === T(15))!;
   const resolve = ATTENDING_INTAKE.beats.find((beat) => beat.kind === 'resolve')!;
 
@@ -709,11 +734,15 @@ describe('the Sounder, as docs/mission-intake.md §6 authors it', () => {
     assert.equal(call.kind, 'say');
     assert.match(call.kind === 'say' ? call.text : '', /not attending anything/, '§12, verbatim');
     assert.equal(transit.atTick, T(16), '§9: the transit begins at 16:00');
-    assert.equal(transit.kind === 'creature' ? transit.loud : false, true, '§6: the loud beat');
-    assert.equal(transit.kind === 'creature' ? transit.spawnAt?.x : NaN, LINE_X);
-    assert.ok(
-      transit.kind === 'creature' && transit.spawnAt!.y >= 3250,
-      '§11: the Sounder arrives through the throat'
+    // §9, #2503: the call is the creature's own, and it is in the throat at 15:00 to make it.
+    assert.ok(arrival.kind === 'creature' && arrival.loud, '§6: the loud beat');
+    assert.equal(arrival.atTick, T(15));
+    assert.equal(arrival.spawnAt?.x, LINE_X);
+    assert.ok(arrival.spawnAt!.y >= 3250, '§11: the Sounder arrives through the throat');
+    assert.deepEqual(
+      [arrival.driveTo.x, arrival.driveTo.y, arrival.untilTick],
+      [arrival.spawnAt!.x, arrival.spawnAt!.y, T(16)],
+      'and it stands there for the minute'
     );
     assert.equal(
       transit.kind === 'creature' ? transit.driveTo.x : NaN,
@@ -1167,7 +1196,7 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
     assert.equal(run.outcome, MissionOutcome.Partial, '§8: one of the two');
     assert.match(run.epilogue, /^You were sufficient/);
     assert.match(run.epilogue, /The band is short/);
-    assert.match(run.epilogue, /Nine are mustered\. The muster is met/);
+    assert.match(run.epilogue, /Nine or more are mustered\. The muster is met/);
     const finding = run.objectives.find((o) => o.id === 'the-finding')!;
     assert.equal(finding.status, ObjectiveStatus.Met, '§5: entered, at the close');
     assert.match(run.epilogue, /attended to personally/);
@@ -1183,6 +1212,277 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
       '19:The ground',
       '20:Undermarshal Setha Korrin',
     ]);
+  });
+
+  /** The panel's row and its chart as they stand, in a match driven to a tick. */
+  const at = (match: Match, tick: number, drive?: (own: EchoSnapshot) => void) => {
+    while (match.world.tick < tick && match.missionOver === null) {
+      const own = match.update(STEP_MS)?.get(PLAYER) as EchoSnapshot | undefined;
+      if (own !== undefined) {
+        last = own;
+        called.push(...(own.sounderCall === true ? [own.tick] : []));
+        drive?.(own);
+      }
+    }
+    const view = match.missionView!;
+    return {
+      row: (id: string) => view.objectives.find((each) => each.id === id)!,
+      ring: (id: string) => view.markers.find((marker) => marker.id === id),
+      own: last!,
+    };
+  };
+  let last: EchoSnapshot | undefined;
+  const called: number[] = [];
+
+  it('renders the walls in threes by attack-move, unhurt, as its plain line says to (#2616)', () => {
+    const band = ATTENDING_INTAKE.objectives.find(({ id }) => id === 'the-band')!;
+    assert.match(band.gloss!, /2 km west and east: send Submersibles in threes, by attack-move/);
+    const hollows = ATTENDING_INTAKE.beats.flatMap((beat) =>
+      beat.kind === 'creature' && beat.species === FaunaSpecies.Hollow ? [beat.spawnAt!] : []
+    );
+    const hunt = (byAttackMove: boolean) => {
+      const match = intakeMatch();
+      let sent = false;
+      return at(match, T(4), (own) => {
+        if (sent) return;
+        sent = true;
+        own.units.forEach(({ id }, i) => {
+          const team = Math.floor(i / 3);
+          for (const [leg, { x, y }] of [hollows[team * 2]!, hollows[team * 2 + 1]!].entries()) {
+            if (byAttackMove) match.orderAttackMove(PLAYER, id, x, y, leg > 0);
+            else match.orderMove(PLAYER, id, x, y, leg > 0);
+          }
+        });
+      }).own;
+    };
+    const threes = hunt(true);
+    assert.ok(threes.biomass >= 245, `${threes.biomass} banked`);
+    assert.deepEqual(
+      threes.units.map(({ hp, maxHp }) => hp >= Math.min(maxHp, SUBMERSIBLE.maxHp)),
+      new Array(12).fill(true)
+    );
+    // The control: sent by a plain order they sail into the strike with their guns held.
+    const sailed = hunt(false);
+    assert.ok(
+      sailed.units.length < 12 || sailed.units.some(({ hp }) => hp < SUBMERSIBLE.maxHp),
+      'a plain order costs nothing, and the line need not say how'
+    );
+  });
+
+  it('warns of the muster, where it kills, and of nowhere it does not (#2616, #2503)', () => {
+    called.length = 0;
+    const match = intakeMatch();
+    const before = at(match, T(14, 59));
+    assert.match(before.row('the-muster').gloss!, /^Keep at least 9 of your 12/);
+    assert.equal(before.ring('the-muster'), undefined);
+    const warned = at(match, T(15, 1));
+    assert.deepEqual(
+      called.map((tick) => Math.round(tick / SIM.TICK_HZ)),
+      [900],
+      '§9: the call, at 15:00 and not with the transit'
+    );
+    const WARNED =
+      /^By T\+17:00 send every Submersible out of the muster's ring by a plain move, until/;
+    assert.match(warned.row('the-muster').gloss!, WARNED);
+    const { x, y, radiusM } = warned.ring('the-muster')!;
+    // For as long as it is in the ring, and the ring for as long as the line (#2622).
+    let lastIn = 0;
+    while (match.world.tick < T(18, 29)) {
+      const now = at(match, match.world.tick + SIM.TICK_HZ);
+      const near = now.own.contacts.some(
+        (c) => c.fauna === FaunaSpecies.Sounder && Math.hypot(c.x - x, c.y - y) < radiusM
+      );
+      if (!near) continue;
+      lastIn = match.world.tick;
+      assert.match(now.row('the-muster').gloss!, WARNED, `it is in the ring at ${lastIn}`);
+      assert.ok(now.ring('the-muster') !== undefined, `and nothing rings it at ${lastIn}`);
+    }
+    assert.ok(lastIn > T(18), `the control: it was last in the ring at ${lastIn / SIM.TICK_HZ}s`);
+    const passed = at(match, T(18, 31));
+    assert.match(passed.row('the-muster').gloss!, /^The muster is clear of it now/);
+    // Ringed until the year is called there, and no longer (#2622).
+    assert.ok(passed.ring('the-muster') !== undefined, 'the place to be back at');
+    assert.equal(at(match, T(19, 1)).ring('the-muster'), undefined);
+
+    // Obeyed: twelve hulls put down just outside the ring and everywhere else along the line, on the
+    // ground a click puts them on. Nobody is touched, the bench included, which is all it used to name.
+    const spots = [
+      [x - radiusM - 20, y],
+      [x + radiusM + 20, y],
+      [x - radiusM - 20, y + 200],
+      [x + radiusM + 20, y - 200],
+      [LINE_X, 300],
+      [LINE_X, 1300],
+      [LINE_X, 1600],
+      [LINE_X, 2000],
+      [LINE_X + 60, 2400],
+      [LINE_X - 60, 2700],
+      [LINE_X, 3100],
+      [LINE_X, 3500],
+    ] as const;
+    const obeyed = intakeMatch();
+    let sent = false;
+    const clear = at(obeyed, T(19, 59), (own) => {
+      if (sent || own.tick < T(15, 5)) return;
+      sent = true;
+      own.units.forEach(({ id }, i) => {
+        const [px, py] = spots[i]!;
+        obeyed.orderMove(PLAYER, id, px, py, false, obeyed.world.terrain.floorAt(px, py));
+      });
+    });
+    assert.equal(clear.own.units.length, 12, 'a hull the warning put somewhere was lost there');
+  });
+
+  it('loses nobody of a year sent just past the ring by the hour named, from any side (#2622, #2631)', () => {
+    // docs/invariants.md row 92. Twelve sent to one place push each other off it. Past a 300 m ring,
+    // 23 plays of 120 had pushed somebody back onto the line, and it enters this one at 17:30.
+    const { x, y, radiusM } = ATTENDING_INTAKE.markers.find(({ id }) => id === 'the-muster')!;
+    const named = ATTENDING_INTAKE.objectives
+      .find(({ id }) => id === 'the-muster')!
+      .states!.flatMap(({ gloss }) => gloss?.match(/^By T\+(\d\d):(\d\d) /) ?? []);
+    const last = T(Number(named[1]), Number(named[2]));
+    for (const [turn, leaves] of [T(15, 5), T(16, 30), last].entries()) {
+      for (const degrees of [0, 120, 240].map((side) => side + turn * 40)) {
+        const match = intakeMatch();
+        const angle = (degrees * Math.PI) / 180;
+        const to = {
+          x: x + Math.cos(angle) * (radiusM + 10),
+          y: y + Math.sin(angle) * (radiusM + 10),
+        };
+        let sent = false;
+        const own = at(match, T(18, 31), (now) => {
+          if (sent || now.tick < leaves) return;
+          sent = true;
+          click(now, match, to);
+        }).own;
+        assert.equal(
+          own.units.length,
+          12,
+          `at ${leaves / SIM.TICK_HZ}s, towards ${degrees} degrees`
+        );
+      }
+    }
+    // The two clicks that lost somebody while the hour was 17:10, three seconds and one before it:
+    // thirty-nine metres past the rim and twelve, on its south side, where the line goes on.
+    for (const to of [
+      { x: 2395, y: 1228 },
+      { x: 2419, y: 1205 },
+    ]) {
+      const past = Math.hypot(to.x - x, to.y - y) - radiusM;
+      assert.ok(past > 0 && past < 40, `${past.toFixed(0)} m past the rim`);
+      const match = intakeMatch();
+      let sent = false;
+      const own = at(match, T(18, 31), (now) => {
+        if (sent || now.tick < last) return;
+        sent = true;
+        click(now, match, to);
+      }).own;
+      assert.equal(own.units.length, 12, `to ${to.x}, ${to.y} at ${last / SIM.TICK_HZ}s`);
+    }
+  });
+
+  it('counts the year wherever it is once the muster is clear, and can file from there (#2616, #2622)', () => {
+    // Nothing counts a place: twelve that never came back from the bench are mustered all the same.
+    const away = intakeMatch();
+    const bench = at(away, T(18, 31), (own) => {
+      if (own.tick === T(15, 30)) click(own, away, { x: LINE_X, y: 1800 });
+    });
+    assert.match(bench.row('the-muster').gloss!, /all afloat count, wherever they are\.$/);
+    const asked = at(away, T(19, 2)).row('the-muster');
+    assert.match(asked.gloss!, /^The muster counts every Submersible afloat.*wherever it is\.$/);
+    assert.equal(asked.viaMarkerId, undefined, 'and rings no place to be');
+    assert.equal(at(away, T(19, 59)).row('the-muster').status, ObjectiveStatus.Met);
+
+    const match = intakeMatch();
+    const home = at(match, T(19, 5), (own) => {
+      if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
+      if (own.tick === T(18, 31)) sendAll(own, match, { x: LINE_X, y: 800 });
+    });
+    assert.equal(home.own.units.length, 12);
+    const nearest = home.own.units.reduce((a, b) => (a.y < b.y ? a : b));
+    file(match, nearest);
+    assert.equal(at(match, T(19, 58)).row('the-finding').status, ObjectiveStatus.Met);
+  });
+
+  it('calls the year back off the walls in time for what it is asked, and loses nobody (#2622)', () => {
+    // The row said only that a hull counts wherever it is, so a year that had hunted stayed at the
+    // walls. Asked at 19:00 for one at the ascent by 20:00, none could be there. Nor can one from the
+    // south of the muster's own ring, which lies over the trench (#2631).
+    for (const backTo of [750, 1150, undefined]) {
+      const match = intakeMatch();
+      // Either wall will do for most years: of twenty called back from ten places, three came late by a
+      // crowd in their way, and it was so on the older seats as well (§6, #2665).
+      const wall = { x: 4200, y: 1750 };
+      const read = at(match, T(18, 31), (own) => {
+        if (own.tick === T(15, 30)) click(own, match, wall);
+      });
+      const row = read.row('the-muster');
+      assert.match(row.gloss!, /bring the Submersibles back to its middle, .* at T\+19:00/);
+      assert.equal(row.viaMarkerId, 'the-muster');
+      const asked = at(match, T(19, 2), (own) => {
+        if (backTo !== undefined && own.tick === T(18, 32))
+          click(own, match, { x: LINE_X, y: backTo });
+      });
+      const off = ({ x, y }: { x: number; y: number }) => Math.hypot(x - 2500, y - 125);
+      const one = asked.own.units.reduce((a, b) => (off(a) < off(b) ? a : b));
+      // One click in its ring, which follows the ground round the overhang and up the stair.
+      click({ ...asked.own, units: [one] }, match, THE_ASCENT);
+      const close = at(match, T(19, 58));
+      const entered = backTo === 750 ? ObjectiveStatus.Met : ObjectiveStatus.Pending;
+      assert.equal(close.row('the-finding').status, entered, `came back to y ${backTo}`);
+      assert.equal(close.own.units.length, asked.own.units.length, 'nobody on the way');
+    }
+  });
+
+  it('takes no side on the finding: a record, both answers named, and what was entered (#2616)', () => {
+    // §5: "the mission never says one is better". It read OPEN, *Bring 1 Submersible to the
+    // ascent*, and then MET.
+    const match = intakeMatch();
+    const asked = at(match, T(19, 1), (own) => {
+      if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
+    }).row('the-finding');
+    assert.equal(asked.form, ObjectiveForm.Record);
+    assert.equal(asked.weight, ObjectiveWeight.Optional);
+    assert.equal(asked.progress, undefined, 'one of one is a goal');
+    assert.match(asked.gloss!, /to enter one of the year on the shallow-band roll/);
+    assert.match(asked.gloss!, /with none there, none is entered\.$/);
+    const own = last!;
+    file(
+      match,
+      own.units.reduce((a, b) =>
+        Math.hypot(a.x - 2500, a.y) < Math.hypot(b.x - 2500, b.y) ? a : b
+      )
+    );
+    const filed = at(match, T(19, 50)).row('the-finding');
+    assert.equal(filed.text, 'One of Intake 11 is at the ascent, where the close enters it.');
+    assert.equal(filed.form, ObjectiveForm.Record);
+    // Until the close, and not past a change of mind: it latched, and a hull that left was told
+    // *with none there, none is entered* over one that had been (#2622).
+    sendAll(last!, match, OFF_THE_LINE);
+    const left = at(match, T(19, 59)).row('the-finding');
+    assert.match(left.gloss!, /with none there, none is entered\.$/);
+    at(match, T(20, 1));
+    assert.match(match.missionOver!.epilogue, /None\. That is also entered\./);
+  });
+
+  it('enters nobody by chance: one at the ascent before it is asked for can still leave (#2622)', () => {
+    const match = intakeMatch();
+    let sent = false;
+    const asked = at(match, T(19, 1), (own) => {
+      if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
+      if (sent || own.tick < T(18, 20)) return;
+      sent = true;
+      const far = (u: { x: number; y: number }) => Math.hypot(u.x - 2500, u.y);
+      file(
+        match,
+        own.units.reduce((a, b) => (far(a) < far(b) ? a : b))
+      );
+    }).row('the-finding');
+    assert.match(asked.text, /^One of Intake 11 is at the ascent,/);
+    assert.match(asked.gloss!, /or send every one away to enter none\.$/);
+    sendAll(last!, match, OFF_THE_LINE);
+    at(match, T(20, 1));
+    assert.match(match.missionOver!.epilogue, /None\. That is also entered\./);
   });
 
   it('shrugs off twelve live guns at the muster, and grinds the line — §13, settled', () => {

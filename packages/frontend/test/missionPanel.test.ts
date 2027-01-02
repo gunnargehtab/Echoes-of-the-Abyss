@@ -624,6 +624,24 @@ describe('the objectives panel: whose words these are', () => {
     }
   });
 
+  it('says what a count has and what it needs, where it has more (#2616)', async () => {
+    // §10.5: nine of a year of twelve are a muster, and the row read *12 of 9*.
+    const row = (id: string, done: number, form = ObjectiveForm.Rule) =>
+      objective({ id, form, status: ObjectiveStatus.Met, progress: { done, of: 9 } });
+    const { rendered } = await panel(
+      missionView({
+        objectives: [row('a', 12), row('b', 9), row('c', 8), row('d', 12, ObjectiveForm.Budget)],
+        markers: [],
+      })
+    );
+    try {
+      const counters = rendered.allByClass('objectives-progress').map((c) => reads(c));
+      assert.deepEqual(counters, ['12, 9 needed', '9 of 9', '8 of 9', '12 of 9 s']);
+    } finally {
+      await rendered.unmount();
+    }
+  });
+
   it('fails a row read at the close as soon as it cannot be met (#2574)', async () => {
     // §10.5. It read OPEN to the close whatever had happened: Exposure's return stood OPEN
     // over a sentence saying that no Corvette was left to make it.
@@ -1025,6 +1043,21 @@ describe('the objectives panel: where a row may send the camera', () => {
       } finally {
         await rendered.unmount();
       }
+    }
+  });
+
+  it('looks at the place its reading names, where the row has none of its own (#2612)', async () => {
+    const approach = { ...CONCOURSE, id: 'the-approach', x: 2500, y: 3300 };
+    const { rendered, calls } = await panel(
+      missionView({ markers: [approach], objectives: [objective({ viaMarkerId: approach.id })] })
+    );
+    try {
+      const row = rendered.byClass('objectives-row');
+      assert.equal(row.type, 'button', 'a ring off the screen, and no way to it');
+      await rendered.act(() => (row.props as { onClick: () => void }).onClick());
+      assert.deepEqual(calls.focused, [[approach.x, approach.y]]);
+    } finally {
+      await rendered.unmount();
     }
   });
 
@@ -1519,8 +1552,25 @@ describe('the objectives panel: silence owed', () => {
         /silence owed · 4s/,
         'ceiling, not rounding — a debt of 3.2s is not paid off by 3 seconds of quiet'
       );
+      assert.equal(owed.rendered.allByClass('objectives-debt-note').length, 0);
     } finally {
       await owed.rendered.unmount();
+    }
+  });
+
+  it('says under the clock what the debt took, where the mission has a line for it (#2612)', async () => {
+    // docs/ui-ux.md §10.5: Attendance's rows are about what was heard, so neither can say it.
+    const debtNote = 'The dome lends no hearing until all 4 have kept under it.';
+    const { rendered } = await panel(missionView({ debtS: 14, debtNote }));
+    try {
+      const [clock, note] = ['objectives-debt', 'objectives-debt-note'].map((name) =>
+        rendered.byClass(name)
+      );
+      assert.equal(reads(note!), debtNote);
+      const lines = clock!.parent!.children;
+      assert.equal(lines.indexOf(note!), lines.indexOf(clock!) + 1, 'not under its own clock');
+    } finally {
+      await rendered.unmount();
     }
   });
 });
@@ -1648,7 +1698,7 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
           undefined,
           'the counter is sized by its content, so only the row can clip it'
         );
-        assert.match(reads(counter), /^\d+ of \d+$/);
+        assert.match(reads(counter), /^\d+(?: of \d+|, \d+ needed)$/);
       }
     } finally {
       await rendered.unmount();

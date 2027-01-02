@@ -44,6 +44,7 @@ import {
   UnitKind,
   statsFor,
   isStructureKind,
+  siteRefusal,
   structureStatsFor,
   unitAvailableTo,
   affords,
@@ -106,6 +107,7 @@ import {
   ResourceNode,
   Seeder,
   SilentRunning,
+  StaticEmitter,
   Structure,
   UnderConstruction,
   Unit,
@@ -120,7 +122,7 @@ import { aurasSystem } from './systems/auras.ts';
 import { rankSystem } from './systems/rank.ts';
 import { standingWaveSystem } from './systems/standingWave.ts';
 import { combatSystem } from './systems/combat.ts';
-import { orderTarget } from './systems/chase.ts';
+import { OnNobody, orderTarget } from './systems/chase.ts';
 import { constructionSystem } from './systems/construction.ts';
 import {
   depthSystem,
@@ -133,10 +135,13 @@ import { separationSystem } from './systems/separation.ts';
 import {
   clearQueue,
   enqueue,
+  goToNobody,
   keepSilence,
   orderQueueSystem,
   planEnd,
   queueView,
+  takeUpNobody,
+  waitsOnPhantom,
 } from './systems/orderQueue.ts';
 import {
   canBoard,
@@ -170,6 +175,7 @@ import { VENTFRONT_DIVIDE, terrainFor, type MapDefinition } from './maps/index.t
 import { MissionRuntime } from './missions/runtime.ts';
 import { fieldDefinition } from './missions/roster.ts';
 import type { MissionDefinition } from './missions/types.ts';
+import { worksRuleOf } from './missions/works.ts';
 import type { MissionLine, MissionResolution } from './missions/runtime.ts';
 import type { ToneLeg } from './missions/sounding.ts';
 import { countFauna, countFaunaOf, DRIFT_SLOT, faunaSystem } from './systems/fauna.ts';
@@ -302,9 +308,6 @@ const MAX_STEPS_PER_UPDATE = 5;
 
 /** Longest production queue a single structure will accept. */
 const MAX_QUEUE_LENGTH = 8;
-
-/** Minimum clearance between a new structure's footprint and anything else. */
-const PLACEMENT_CLEARANCE_M = 40;
 
 /**
  * The colossus — docs/bestiary.md §4's Megafauna heading, which holds exactly
@@ -1349,7 +1352,8 @@ export class Match {
    * (docs/mission-sorrowgate.md §8, #1594), which only a move that knows its
    * whole party can decide. Decided once, before any of them is applied, so
    * the answer does not depend on which hull was ordered first. And a hull
-   * clicked inside its own tone ring goes to hold the tone (`toneLegs`).
+   * clicked inside its own tone ring goes to hold the tone (`toneLegs`), and where that ring is a
+   * stand the rest of the squad keeps clear of it (`besideStand`).
    */
   orderMoves(
     slot: number,
@@ -1361,10 +1365,19 @@ export class Match {
     fixedDepth = false
   ): void {
     const pace = this.missionRuntime?.paceFor(slot, eids) ?? 0;
+    const beside = fixedDepth ? null : (this.missionRuntime?.besideStand(slot, eids, x, y) ?? null);
     for (const eid of eids) {
       const own = eid === pace ? 0 : pace;
       const legs = this.toneLegs(slot, eid, x, y, queued, depthM, fixedDepth);
-      if (legs === null) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
+      if (legs === null) {
+        const to = beside?.({ x: Position.x[eid]!, y: Position.y[eid]! });
+        if (to === undefined) this.orderMove(slot, eid, x, y, queued, depthM, own, fixedDepth);
+        // On the ground there, and not at the depth of the ground under the click.
+        else {
+          const floorM = Math.min(this.world.terrain.floorAt(to.x, to.y), DEPTH.MAX_M);
+          this.orderMove(slot, eid, to.x, to.y, queued, floorM, own);
+        }
+      }
       legs?.forEach(({ x, y, dives }, i) => {
         // No deeper than an order may be, as a click there is (`onTheGround`): over the lip's 3,100 m
         // the leg was refused and the hull lay where it was (docs/mission-second-seeding.md, #2610).
@@ -1509,6 +1522,7 @@ export class Match {
     clearQueue(this.world, eid);
     this.world.paths.delete(eid);
     DepthOrder.breaksSilence[eid] = 1;
+    if (hasComponent(this.world, Weapon, eid)) Weapon.onNobody[eid] = OnNobody.No;
   }
 
   /**
@@ -1526,7 +1540,10 @@ export class Match {
     MoveOrder.active[eid] = 0;
     Posture.engage[eid] = 0;
     Posture.hold[eid] = 0;
-    if (hasComponent(this.world, Weapon, eid)) Weapon.orderedTargetEid[eid] = 0;
+    if (hasComponent(this.world, Weapon, eid)) {
+      Weapon.orderedTargetEid[eid] = 0;
+      Weapon.onNobody[eid] = OnNobody.No;
+    }
     if (hasComponent(this.world, Harvester, eid)) {
       Harvester.mode[eid] = HarvestMode.Idle;
       Harvester.idleReason[eid] = 0;
@@ -1538,6 +1555,7 @@ export class Match {
    * Hold position: fire at what comes into range, chase nothing, go nowhere.
    * Any move order releases it. An ordered target is kept — a held hull told
    * to attack a contact shoots it if it comes close, which is the whole use.
+   * So is an order on a phantom, or the two are told apart (`Weapon.onNobody`).
    */
   orderHold(slot: number, eid: number, active: boolean): void {
     this.recordCommand({
@@ -1548,8 +1566,15 @@ export class Match {
       active,
     });
     if (!this.owns(slot, eid) || !hasComponent(this.world, MoveOrder, eid)) return;
+    const held = Posture.hold[eid] === 1;
     Posture.hold[eid] = active ? 1 : 0;
-    if (!active) return;
+    if (!active) {
+      if (held) takeUpNobody(this.world, eid);
+      return;
+    }
+    // It has been there by now, and that order is done. A carrier never went.
+    const there = !held && MoveOrder.active[eid] === 0 && !waitsOnPhantom(this.world, eid);
+    if (there && hasComponent(this.world, Weapon, eid)) Weapon.onNobody[eid] = OnNobody.No;
     clearQueue(this.world, eid);
     this.missionRuntime?.dropHeldRoute(eid);
     this.world.paths.delete(eid);
@@ -1770,6 +1795,12 @@ export class Match {
       target === undefined ? this.echo.resolvePhantom(slot, contactHandle) : undefined;
     // What the slot holds on the target, which is all an order on it may use.
     let shown: { x: number; y: number } | undefined;
+    // Where a hull goes that has nobody to shoot there: a phantom, or a sound its mission calls the
+    // player's own side's (docs/systems-combat.md §4, #2641). From Classification the shell reads the
+    // click on such a sound as a move. At Bearing it is a return like any other, so the order comes,
+    // and hulls sent to hear a sleeping cohort stopped at gun range and fired on it.
+    let nobody: { x: number; y: number } | undefined = phantom;
+    let ownSide = false;
     if (target === undefined) {
       if (phantom === undefined) return;
     } else {
@@ -1785,6 +1816,10 @@ export class Match {
       const solution = this.echo.firingSolution(slot, target);
       if (solution === undefined || solution.tier < ResolutionTier.Bearing) return;
       shown = solution;
+      if (hasComponent(this.world, StaticEmitter, target) && StaticEmitter.place[target] !== 0) {
+        nobody = solution;
+        ownSide = true;
+      }
     }
     // Deliberately NOT refused here when the target is ordnance with no hull to
     // shoot off. That check lives in combat.ts's `targetAlive`, because
@@ -1805,29 +1840,30 @@ export class Match {
       // live feed of an enemy position either. A handle that has outlived its
       // resolution is refused above rather than anchored at the truth, which
       // located a once-heard target on demand, re-sent for each new fix (#1247).
-      if (phantom !== undefined) {
+      if (nobody !== undefined) {
         // Its leg begins as the unqueued order below does, a move to the
         // anchor (`orderQueue.ts`, #1264).
-        enqueue(this.world, eid, { kind: 'attack', x: phantom.x, y: phantom.y, target: 0 });
+        enqueue(this.world, eid, {
+          kind: 'attack',
+          x: nobody.x,
+          y: nobody.y,
+          target: 0,
+          ...(ownSide ? { ownSide } : {}),
+        });
         return;
       }
       enqueue(this.world, eid, { kind: 'attack', x: shown!.x, y: shown!.y, target: target! });
       return;
     }
     this.replacePlan(eid);
-    if (phantom !== undefined) orderTarget(eid, 0, phantom.x, phantom.y, false);
-    else orderTarget(eid, target!, shown!.x, shown!.y, true);
     cancelEmbark(this.world, eid);
-    if (phantom !== undefined && hasComponent(this.world, MoveOrder, eid)) {
-      // A real ordered target is chased: combat.ts moves the hull to where its
-      // slot was last shown the target, every tick it is out of range. A hull
-      // that simply stood still would be the same tell in another field, so
-      // the order becomes what it looks like from the outside — go to where
-      // the contact was reported. It gets there and finds water.
-      MoveOrder.x[eid] = phantom.x;
-      MoveOrder.y[eid] = phantom.y;
-      MoveOrder.active[eid] = 1;
-    }
+    // A real ordered target is chased: combat.ts moves the hull to where its
+    // slot was last shown the target, every tick it is out of range. A hull
+    // that simply stood still would be the same tell in another field, so
+    // the order becomes what it looks like from the outside — go to where
+    // the contact was reported. It gets there and finds water.
+    if (nobody !== undefined) goToNobody(this.world, eid, nobody, ownSide);
+    else orderTarget(eid, target!, shown!.x, shown!.y, true);
   }
 
   /**
@@ -2295,58 +2331,10 @@ export class Match {
     // Faction signature structures are exactly that — another navy's order
     // for one is rejected server-side no matter what the client asked.
     if (stats.faction !== undefined && stats.faction !== this.factionOf(slot)) return false;
+    // A mission that withholds the base leaves the navy's own structure, and nothing else
+    // (docs/mission-standing-wave.md §3, #2657).
+    if (stats.faction === undefined && this.missionDenies(slot, 'base')) return false;
     if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
-    const { widthM, heightM } = this.world.terrain;
-    if (
-      x < stats.radiusM ||
-      y < stats.radiusM ||
-      x > widthM - stats.radiusM ||
-      y > heightM - stats.radiusM
-    ) {
-      return false;
-    }
-
-    // A structure cannot rise the way a hull can, so ground that does not admit
-    // it at its working depth is a refusal rather than a detour. Authored maps
-    // are held to this by maps.test.ts; this is the same rule for the
-    // structures a player puts down mid-match.
-    if (!this.world.terrain.admits(x, y, CONSTRUCTION.WORKING_DEPTH_M)) return false;
-
-    // A mission's own rules for the works — `MissionDefinition.works`. Absent
-    // in every skirmish, and both halves are gated on that.
-    const works = this.missionRuntime?.definition.works;
-    // The works party has to be at the works: a site may only be placed
-    // within reach of one of the commander's own hulls. docs/mission-standing-wave.md
-    // §8 names the breach this closes — a corridor laid from a Gallery no hull
-    // ever left is "somewhere no Knight hull ever needed to be", and the
-    // withdrawal the mission is about would cost nothing.
-    if (works?.hullRadiusM !== undefined) {
-      let attended = false;
-      const reach2 = works.hullRadiusM * works.hullRadiusM;
-      const hulls = this.unitOwners(this.world);
-      for (let i = 0; i < hulls.length; i++) {
-        const eid = hulls[i]!;
-        if (Owner.slot[eid] !== slot) continue;
-        if (Health.hp[eid]! <= 0) continue;
-        const d2 = (Position.x[eid]! - x) ** 2 + (Position.y[eid]! - y) ** 2;
-        if (d2 <= reach2) {
-          attended = true;
-          break;
-        }
-      }
-      if (!attended) return false;
-    }
-
-    // Terrain requirement, enforced server-side like every other placement
-    // rule. A vent tap only works on a vent: docs/economy.md §2 puts Thermal
-    // Draw in Thermal Veins, and that constraint is the point — the tap drags
-    // players onto the game's best masking terrain and makes them loud there.
-    if (
-      stats.requiresBiome !== undefined &&
-      this.world.terrain.biomeAt(x, y) !== stats.requiresBiome
-    ) {
-      return false;
-    }
 
     const economy = economyFor(this.world, slot);
     // Three accounts, one answer (economy.ts). Crystal-locked structures are
@@ -2356,20 +2344,51 @@ export class Match {
     const price = priceOf(stats);
     if (!affords(economy, price)) return false;
 
-    let anchored = false;
-    const placed = this.structureOwners(this.world);
-    for (let i = 0; i < placed.length; i++) {
-      const eid = placed[i]!;
+    // Everything its own commander can know against the site, by the rule the
+    // client words (shared, `siteRefusal`): the chart's edge, ground that does
+    // not admit it, the one biome a vent tap works on, the build radius, a
+    // field or a structure of theirs in the way, and the mission's own rules.
+    //
+    // A structure cannot rise the way a hull can, so ground that does not admit
+    // it at its working depth is a refusal rather than a detour. Authored maps
+    // are held to this by maps.test.ts; this is the same rule for the
+    // structures a player puts down mid-match.
+    const { terrain } = this.world;
+    const works = this.missionRuntime?.definition.works;
+    const at = (eid: number) => ({ x: Position.x[eid]!, y: Position.y[eid]! });
+    const placed = [...this.structureOwners(this.world)];
+    const refusal = siteRefusal({
+      kind,
+      x,
+      y,
+      chart: {
+        widthM: terrain.widthM,
+        heightM: terrain.heightM,
+        biome: terrain.biomeAt(x, y),
+        admits: terrain.admits(x, y, CONSTRUCTION.WORKING_DEPTH_M),
+      },
+      // Only a mission asks for a hull beside the site, and a skirmish has hundreds.
+      hulls:
+        works?.hullRadiusM === undefined
+          ? []
+          : [...this.unitOwners(this.world)]
+              .filter((eid) => Owner.slot[eid] === slot && Health.hp[eid]! > 0)
+              .map(at),
+      structures: placed
+        .filter((eid) => Owner.slot[eid] === slot)
+        .map((eid) => ({ ...at(eid), kind: Structure.kind[eid] as StructureKind })),
+      nodes: this.nodes.filter((node) => hasComponent(this.world, ResourceNode, node.id)),
+      works: this.missionRuntime ? worksRuleOf(this.missionRuntime.definition) : undefined,
+    });
+    if (refusal !== null) return false;
+
+    // And what only the server knows: somebody else's structure in the way. Refused without a
+    // word, because the word would be a fix on it (`isValidClientMessage`, wire.ts).
+    for (const eid of placed) {
+      if (Owner.slot[eid] === slot) continue;
       const d = Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y);
       const otherRadius = structureStatsFor(Structure.kind[eid] as StructureKind).radiusM;
-      if (d < stats.radiusM + otherRadius + PLACEMENT_CLEARANCE_M) return false;
-      if (Owner.slot[eid] === slot && d <= CONSTRUCTION.BUILD_RADIUS_M) anchored = true;
-    }
-    if (!anchored) return false;
-
-    for (const node of this.nodes) {
-      if (!hasComponent(this.world, ResourceNode, node.id)) continue;
-      if (Math.hypot(node.x - x, node.y - y) < stats.radiusM + PLACEMENT_CLEARANCE_M) return false;
+      if (d < stats.radiusM + otherRadius + CONSTRUCTION.CLEARANCE_M) return false;
     }
 
     charge(economy, price);
@@ -2404,7 +2423,7 @@ export class Match {
     // taken hull production with it. The Prologue owns no yard to produce from,
     // so this is belt to that brace — and it is the brace that would matter the
     // day a mission lends the player a Foundry it does not want used.
-    if (this.missionDenies(slot, 'construction')) return false;
+    if (this.missionDenies(slot, 'construction') || this.missionDenies(slot, 'base')) return false;
     if (!this.owns(slot, structureEid)) return false;
     if (!hasComponent(this.world, Structure, structureEid)) return false;
     if (hasComponent(this.world, UnderConstruction, structureEid)) return false;
@@ -2467,7 +2486,7 @@ export class Match {
     // A mission that has taken construction away has taken the upgrade with
     // it, for `produce`'s reason: a yard the mission lent the player is not a
     // yard the player may tech on.
-    if (this.missionDenies(slot, 'construction')) return false;
+    if (this.missionDenies(slot, 'construction') || this.missionDenies(slot, 'base')) return false;
     if (!this.owns(slot, structureEid)) return false;
     if (!hasComponent(this.world, Structure, structureEid)) return false;
     if (hasComponent(this.world, UnderConstruction, structureEid)) return false;
@@ -3457,11 +3476,14 @@ export class Match {
         // Two pings from one hull inside a pass are a picket's own and an order
         // on its heels, and the order is the one somebody is listening for.
         if (pending.routine !== true) delete told.routine;
+        // And a blow that is somebody's is the news, over a line of the hull's own.
+        if (pending.ownLine !== true) delete told.ownLine;
         continue;
       }
       const event: SelfEvent = { kind: pending.kind, unitId: pending.eid };
       seen.set(key, event);
       if (pending.routine === true) event.routine = true;
+      if (pending.ownLine === true) event.ownLine = true;
       if (pending.bearing !== undefined) event.bearing = pending.bearing;
       // A shot's bearing points at the point the owner was shown of its
       // target (docs/systems-combat.md §7, the #1247 aiming rule), and only
@@ -3821,6 +3843,7 @@ export class Match {
       }
       const rally = this.world.rallies.get(eid);
       if (rally !== undefined) structure.rally = { x: rally.x, y: rally.y };
+      if (Structure.deaf[eid] === 1) structure.deaf = true;
       out.push(structure);
     }
     return out;

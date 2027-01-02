@@ -195,10 +195,10 @@ The consequence is the mechanic and not a hole: **the Bloomwright's order is an 
 order, and the player may countermand it until the next one lands.** A player who wants the
 column stopped, or elsewhere, or higher, gives that order and has it for thirty seconds; at
 the half the table gives Anholt's again. Holding the column is therefore a thing done against
-her, for half a minute at a time, by hand, and the price is arithmetic: every second the
-column is held is a second later it stands on the row the basin crosses, and the basin's
-clock (§6) does not stretch to meet it — three holds of twenty-five seconds put the column on
-the lane at 12:25, which is the second the basin is on it (§9).
+her, for half a minute at a time, by hand. Her legs have room in them, so a hold is made up before the
+next one ends: six in a row from 05:00 still have the column across at 11:05. What a hold cannot outlast is
+the last of her orders, at 11:30. A column held through that one is where it was left, and on the tenth
+waypoint's row that is where the basin crosses at 12:25 (§6).
 
 **A hull that is through is left there** (#2608). Her orders pass by a seed hull that stands in the far
 water. A barge a player had led across by 06:27 was ordered north again at 06:30, to the leg its clock
@@ -609,7 +609,9 @@ extract-at-reveal: the far water is 3,500 m from the seat and a hull that reache
 crossed, so the latch the judge's rule warns of is the fact the row wants. It fails with the first
 seed hull lost, which it read `OPEN` over until 15:00 before #2608. Reading met: *Four
 through. Thirty-three, by household, and one of them is Sefa.* Unmet: *Fewer than four in the
-far water. The rest are wherever the basin left them, and the basin doesn't count.*
+far water. The rest are wherever the day left them, and the basin doesn't count.* From 11:31, with the
+last of Anholt's orders given, it stops saying to let the column be and says to send on whoever is short
+(§12): a column held through her last two orders lay a hundred metres off until the count.
 
 **`the-seed`** — *Two in the far water is still a seeding. We agreed two at the Concourse, the way we agreed six at Kell.* —
 `{ kind: 'extract'; role: 'tender'; region: 'the-far-water'; count: 2 }` — **terminal** — the
@@ -658,8 +660,8 @@ and a minute later the count is read as it stands. Three hulls through at 11:10 
 | Result | Condition | Marr's reading |
 | --- | --- | --- |
 | **Four in the far water** | *the-column* and *the-seed* | "We asked you to see them through where we said they shouldn't go, and they're through. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here." |
-| **Some of the seed** | *the-seed* only — two or three | "Some of the seed's in the basin and some of it's south of it, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Sefa will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list." |
-| **The column did not get there** | Neither — fewer than two | "It didn't get there. We never turned it and it went anyway, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
+| **Some of the seed** | *the-seed* only — two or three | "Some of the seed's through and some of it isn't, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Somebody will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list." |
+| **The column did not get there** | Neither — fewer than two | "It didn't get there. We never turned it and we never told it to go, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
 
 Two of the three were untrue of most days until #2608. The first had the player *taking* the column and
 being *louder than they were the whole way*, over a day on which nobody had given an order, and over one
@@ -710,8 +712,8 @@ Nothing in this mission is lost to a thing that was quiet.
 
 **Length: fifteen minutes.** Inside [campaign.md](campaign.md) §10's 12–25; the header's band
 is 840–960 s. The figure is set against §5's clock: a column that takes every order is in the
-far water by about 11:10 and the mission closes there; a column held three times — twenty-five
-seconds a hold — is on the lane at 12:25; a column that never went is read from the Concourse
+far water by about 11:10 and the mission closes there; a column held through her last order is where it
+was left until somebody sends it on; a column that never went is read from the Concourse
 at 15:00.
 
 **SIG budget: 65**, the barge with its systems live — §4. **No silence order:**
@@ -734,7 +736,7 @@ waits for an escort, and the only hold on the seed hulls is the `releaseTick` at
 | 06:00, 06:30 | `move` × 4 → 2000, 2375 at 1,475 m — through the lock the fourteen came out of; the colossus at Track from here — and again |
 | 07:00, 07:30 | `move` × 4 → 2375, 2625 at 1,475 m — the Gate, the chamber's floor — and again |
 | **08:00** | `move` × 4 → 2625, 3000 at 1,475 m — the arch's foot, the last water the escort's PR-2 hulls stand in for nothing |
-| 08:30 | `move` × 4 — stood again. `say` — Anholt: that's the arch (§12) |
+| 08:30 | `move` × 4 — stood again. `say` — Anholt: that's the arch, while the barge she is aboard is afloat (§12) |
 | **09:00** | `move` × 4 → 2500, 3350 at **2,300 m** — **the third dive**, into the basin, 18.3 s at 72 down the middle of the doorway: both Hollows coil, neither strikes, the colossus hears 49.9 |
 | 09:30 | `move` × 4 — stood again |
 | 10:00, 10:30 | `move` × 4 → 2500, 3650 at 2,300 m — beside the colossus, 750 m east of it, and never over it — and again |
@@ -940,6 +942,8 @@ what was agreed at the Concourse:
   (The row read *yours to spend* until #1883, beside a count met only if all three survive.)
 - *Four went down. We'd like four read, wherever they're read.*
 
+- *That was the last of the clock. Whoever's short of the far water is waiting on us.* — from 11:31, while
+  one of them is.
 - *One of the four's gone. We'd agreed four.* — once a seed hull is lost. *There aren't two of them left to go through.* — once
   fewer than two are.
 
@@ -1044,8 +1048,8 @@ log if the column is through.
 | Outcome | Marr's reading |
 | --- | --- |
 | **Complete** | "We asked you to see them through where we said they shouldn't go, and they're through. We're not going to call that a contradiction. We're going to call it a tide, and the next one's at the rim, and we can't hear the rim from here." |
-| **Partial** | "Some of the seed's in the basin and some of it's south of it, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Sefa will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list." |
-| **Lost** | "It didn't get there. We never turned it and it went anyway, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
+| **Partial** | "Some of the seed's through and some of it isn't, and we agreed nothing about which, because we agreed nothing about any of this. This is a result. Somebody will say it's the price of waiting; Juno will say it's the price of not having guns; and we're saying it's thirty-three people by household and some of them are on the list." |
+| **Lost** | "It didn't get there. We never turned it and we never told it to go, and nobody on this plateau is going to be able to say which of those three things they're sorriest about." |
 
 Each line fails [culture.md](culture.md) §3 for the other three factions, which is that
 document's own test (§6). Marr's briefing names a decision as the thing she is not doing and
@@ -1068,9 +1072,11 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-column` | Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, under everything that hunts: an order of yours takes them off it for 30 s. |
+| `the-column` | Let the barge Cruiser and all 3 Harvesters follow their own route to the far water, past everything that hunts: an order of yours takes them off it for 30 s. |
 | `the-column`, once one is lost | A column hull is lost, so not all 4 can reach the far water. |
-| `the-seed` | Get at least 2 of the 4 column hulls into the far water. |
+| `the-seed` | At least 2 of the 4 column hulls in the far water, by their own route. |
+| `the-seed` from 11:31, with all four left | At least 2 of the 4 column hulls in the far water. |
+| `the-column` from 11:31, and `the-seed` from 11:31 once one is lost | The column has had its last order: send any of its hulls still short of the far water into its ring now. |
 | `the-seed`, once two are not left | Fewer than 2 column hulls are left to reach the far water. |
 | `the-escorts` | Keep all 3 Corvettes afloat: firing or a ping can wake what hunts here, and it goes for the loudest hull it hears. |
 | `the-households` | Keep all 4 column hulls afloat. |

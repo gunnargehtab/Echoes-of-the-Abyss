@@ -30,6 +30,7 @@ import {
   MissionOutcome,
   ObjectiveStatus,
   SIM,
+  briefingOrders,
   spentGloss,
   statsFor,
   type EchoSnapshot,
@@ -53,6 +54,7 @@ import {
   type MissionUnit,
 } from '../src/sim/missions/index.ts';
 import { CADRE_CALLSIGNS } from '../src/sim/missions/roster.ts';
+import { OPEN_ROLL_ROW_ID, openRow } from '../src/sim/missions/view.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 
@@ -599,30 +601,47 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
   it('opens the panel with the sentences the briefing read, and moves nothing else', () => {
     // The briefing reads the client's record and the panel the set the room
     // was given, so the two are compared rather than trusted.
-    const rest = (view: MissionView) =>
-      view.objectives.map(({ id, text, form, weight, markerId, viaMarkerId }) => ({
-        id,
-        text,
-        form,
-        weight,
-        markerId,
-        viaMarkerId,
-      }));
+    //
+    // Two rows of Nineteen's are read otherwise since #2668. The roll is one row in both while it
+    // holds (`briefingOrders`), so a hull that is lost has one of its own in both. And a row whose
+    // readings say what to do next opens with the first of them, where the briefing says the whole:
+    // that one is compared by its place, and missionNineteen.test.ts holds what it says.
     for (const mission of SHORTABLE) {
+      const rows = new Map(mission.objectives.map((row) => [row.id, row]));
+      const inSteps = (id: string): boolean =>
+        rows.get(id)?.statesWhileOpen === true || id === OPEN_ROLL_ROW_ID;
+      const rest = (view: MissionView) =>
+        view.objectives
+          .filter(({ id }) => rows.get(id)?.inRoll !== true && rows.has(id) && !inSteps(id))
+          .map(({ id, text, form, weight, markerId, viaMarkerId }) => ({
+            id,
+            text,
+            form,
+            weight,
+            markerId,
+            viaMarkerId,
+          }));
       const whole = openingView(mission, new Set());
       for (const spent of everySpend(mission)) {
         const view = openingView(mission, spent);
         const where = `${mission.id} [${[...spent].join(',')}]`;
-        const shown = view.objectives.map((row) => row.gloss);
-        assert.deepEqual(
-          shown,
-          mission.orders!.map((o) => spentGloss(o.spentGlosses, spent) ?? o.gloss),
-          where
-        );
         const opening = mission.objectives.filter(({ revealAtTick }) => revealAtTick === undefined);
         assert.deepEqual(
-          shown,
+          mission.orders!.map((o) => spentGloss(o.spentGlosses, spent) ?? o.gloss),
           opening.map((objective) => lineFor(objective, spent)),
+          where
+        );
+        const open = openRow(mission);
+        const steps = new Map(
+          [...opening, ...(open === undefined ? [] : [open])]
+            .filter(({ id }) => inSteps(id))
+            .map((row) => [lineFor(row, spent), row.id])
+        );
+        // With nobody left to play, the minute before the day is read has a row of its own.
+        const shown = view.objectives.filter(({ id }) => id !== 'last-call');
+        assert.deepEqual(
+          shown.map(({ id, gloss }) => (inSteps(id) ? id : gloss)),
+          briefingOrders(mission, spent).map(({ gloss }) => steps.get(gloss) ?? gloss),
           where
         );
         assert.deepEqual(rest(view), rest(whole), `${where}: a row moved`);

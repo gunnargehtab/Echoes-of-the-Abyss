@@ -113,6 +113,11 @@ describe('the public mission catalogue', () => {
       // appears, and the backend suite holds the list to exactly the opening
       // rows, which is what keeps this field from becoming the objective list.
       'orders',
+      // Added on purpose (#2668): the two sentences in which Nineteen's six rows about its own six
+      // hulls are read as one while they hold (docs/ui-ux.md §10.5). `orders` marks which rows those
+      // are, and the panel sends the same sentence at T+00:00. Whom the campaign has lost is the
+      // player's own record, and it picks between the two on the client.
+      'roll',
       // Added on purpose (#2605): where the player's own force starts, on a map whose spawn is another
       // mission's. The launch's camera travels there before a room is joined, so the room cannot be
       // asked, and it ended 860 to 3,850 m from the middle of the player's force. It is the one

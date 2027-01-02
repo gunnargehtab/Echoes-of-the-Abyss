@@ -47,6 +47,10 @@ import {
   PROPAGATION_FACTOR,
   PROPAGATION_MODEL,
   detectionThreshold,
+  statsFor,
+  structureStatsFor,
+  type OwnStructure,
+  type OwnUnit,
   type TerrainPayload,
 } from '@echoes/shared';
 
@@ -58,6 +62,27 @@ export interface VeilListener {
   yM: number;
   /** Hydrophone rating, from the roster stats for its kind. */
   hyd: number;
+}
+
+/**
+ * Who holds the water: every hull and every structure of the player's own.
+ *
+ * Silent Running and a cut drive are postures of the *emitter*: a hull that has
+ * gone quiet still has its hydrophones, and holds its water. Structures are
+ * anchored hydrophone arrays (shared/structures.ts), which is why a base with
+ * nothing left in the water still hears its own yard. All but a dome a mission
+ * lends, which hears nothing itself (docs/mission-attendance.md §5, #2612).
+ */
+export function veilListeners(
+  units: readonly Pick<OwnUnit, 'kind' | 'x' | 'y'>[],
+  structures: readonly Pick<OwnStructure, 'kind' | 'x' | 'y' | 'deaf'>[]
+): VeilListener[] {
+  return [
+    ...units.map(({ kind, x, y }) => ({ xM: x, yM: y, hyd: statsFor(kind).hyd })),
+    ...structures
+      .filter(({ deaf }) => deaf !== true)
+      .map(({ kind, x, y }) => ({ xM: x, yM: y, hyd: structureStatsFor(kind).hyd })),
+  ];
 }
 
 /**

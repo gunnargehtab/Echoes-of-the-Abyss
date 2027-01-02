@@ -570,6 +570,17 @@ export function windowListenerCount(): number {
 const pendingFrames = new Map<number, () => void>();
 let nextFrameHandle = 1;
 
+/**
+ * The text the page has selected, as far as the client handles it: how many ranges, and letting go
+ * of them. A test selects something by setting the count.
+ */
+export const pageSelection = {
+  rangeCount: 0,
+  removeAllRanges(): void {
+    this.rangeCount = 0;
+  },
+};
+
 let installed = false;
 
 /**
@@ -665,6 +676,7 @@ export function installHeadlessDom(): void {
       windowElement.removeEventListener(type, fn),
     requestAnimationFrame: (fn: () => void) => scheduleFrame(fn),
     cancelAnimationFrame: (handle: number) => pendingFrames.delete(handle),
+    getSelection: () => pageSelection,
     document: documentStub,
   };
 

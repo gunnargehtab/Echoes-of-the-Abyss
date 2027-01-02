@@ -109,7 +109,10 @@ carries one. This is the class the prototype already implements, and its rules s
   only true if the water column is in the arithmetic. Hearing something and being able to
   shoot it are different facts.
 - **Silent hulls hold fire.** A unit under Silent Running never fires on its own — the
-  +40 spike is a decision the player makes, not one the AI volunteers.
+  +40 spike is a decision the player makes, not one the AI volunteers. Nor does an attack-move
+  make it, nor an order to hold: a silent hull on either holds its fire, going or standing, and both
+  keys say so ([ui-ux.md](ui-ux.md) §7, #2619, #2627). A dive on the way ends the silence, as any
+  dive does, and from there it fights. An order to attack one hull is the decision, and is served.
 - **A spared party is never volunteered for, and volunteers nothing.** A mission may mark a
   scripted party its document says is never fought — the watch
   [mission-nineteen.md](mission-nineteen.md) walks, the column
@@ -120,18 +123,27 @@ carries one. This is the class the prototype already implements, and its rules s
   own accord and no deck launches at one (§15), and its own guns, point defence included, and
   its decks hold the same way, as a silent hull's do. An ordered attack still lands, and the
   first gun, torpedo, blast or spore from another slot to hit any of it wakes the whole
-  party: it loses the mark, and both sides fight as any two slots do. A corridor's bite, a
+  party: it loses the mark, and both sides fight as any two slots do. An animal a mission puts in the
+  water may be marked the same way, by itself: nobody's gun opens on it unasked until one is ordered to,
+  or until it turns on somebody, which a party never does ([mission-nineteen.md](mission-nineteen.md) §4,
+  #2668). A corridor's bite, a
   creature's and the water's are not fire and wake nothing. Shooting a spared party is a
   decision the player makes, the way breaking silence is, and the shell says what it is before the
   click ([ui-ux.md](ui-ux.md) §7, #2596).
 - **A hull on a plain move holds its fire too.** It has somewhere to be, so it does not stop to
   fight and does not fire back until it arrives. Its gun answers one thing on the way, a torpedo
   coming in (§5). The order that fights on the way is the attack-move ([ui-ux.md](ui-ux.md) §9).
-- **A place's own sound is not offered as a target once it is classified.** No gun acquires an
-  authored sound (§11.5). Where a mission names one as the voice of a place it sends the player to,
-  the shell gives no order to shoot it from Tier 3 up: the click there is a move
-  ([ui-ux.md](ui-ux.md) §10.5, #2567). Below that it is a return like any other, and nothing says
-  whose it is.
+- **A sound the mission names as the player's own side's is nobody to shoot.** No gun acquires an
+  authored sound (§11.5). Where a mission names one, as the voice of a place it sends the player to
+  or as a thing of its own, the shell gives no order to shoot it from Tier 3 up: the click there is
+  a move ([ui-ux.md](ui-ux.md) §10.5, #2567). Below that it is a return like any other, and nothing
+  says whose it is, so the click is an attack order and the server takes it as it takes one on a
+  phantom: the hulls go to where the sound was shown, and open no fire (#2641). One on hold keeps its
+  post and the order, as it does under one on anything else. One that lies deeper than the ground the sound
+  stands on climbs to it, as does one on its way down past it, and an attack-move it was on is over. By the
+  time they are
+  there it is classified. In [Conclave](mission-conclave-attending.md) four Submersibles sent to hear
+  a sleeping cohort at Bearing had stopped at gun range and shot at it.
 - **Every discharge is loud** (+25 kinetic / +10 energy) and lays battle-site residue at
   the target ([systems-echo.md](systems-echo.md) §7).
 
@@ -790,7 +802,7 @@ One craft leaves the deck at a time, at most one every 4 s, when all of these ho
 - the carrier is alive, built, and not inside a hold;
 - a craft is aboard;
 - there is a live enemy within the **tether**, 1,200 m of the carrier, heard or not, as
-  §4's guns fire;
+  §4's guns fire, or the player ordered an attack on a contact that was shown inside it;
 - the carrier is not running silent or spared (§4), **unless** the player ordered the attack.
   A launch is loud and a silent hull volunteers nothing, which is §4's rule for guns applied
   to the one hull that has no gun. An order overrides it, as an order always does;
@@ -816,7 +828,9 @@ In order, every tick:
 1. **The carrier's target, if it has one.** An attack order given to a carrier is given to
    its flight — the deck is the carrier's fire control, and it is the only thing a carrier's
    `Weapon` is for. Every craft in the water takes that target and chases it the way any
-   ordered hull does.
+   ordered hull does (§7): to where its slot was shown it, if that is inside the tether, and a
+   phantom is shown like any other return ([systems-echo.md](systems-echo.md) §3). By the target's own
+   place, the craft left their ring for a ping's true return and stood by for its lie (#2666).
 2. **Whatever it can reach, if the carrier has no target.** A craft is an armed hull and
    auto-acquires like one (§4), inside its own 300–500 m.
 3. **Station, otherwise.** It holds a ring around its carrier and follows it there, by the

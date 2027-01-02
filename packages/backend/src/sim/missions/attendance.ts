@@ -53,7 +53,12 @@ import {
   ATTENDING_ATTENDANCE_HEADER,
 } from '@echoes/shared';
 
-import type { MissionDefinition, MissionEmitter } from './types.ts';
+import type {
+  MissionDefinition,
+  MissionEmitter,
+  MissionObjective,
+  MissionPredicate,
+} from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -132,6 +137,58 @@ const call = (atTick: number, text: string) => ({
   note: 'Sixty seconds. The watch is not asked to move',
 });
 
+type Reading = NonNullable<MissionObjective['states']>[number];
+
+/** True all watch: nothing on this map can sink a hull (§8). For a reading that goes by the clock. */
+const SEATED: MissionPredicate = { kind: 'survive', role: 'shift', count: 1 };
+
+/** §12 — what five of the nine asks for, and how the stalls stand while somebody is in them. */
+const FIVE = {
+  text: 'Five of nine is sufficiency. The Undermarshalcy does not round up.',
+  gloss:
+    'Hear at least 5 of the 9 arrivals from where your Submersibles began: each sounds for 20 s and counts once the contact log shows it with a bearing.',
+};
+const IN_THE_STALLS: Reading = {
+  when: { kind: 'extract', role: 'shift', region: 'galleries', count: 1 },
+  text: 'The watch is seated. The stalls are attended. The Undermarshalcy does not round up.',
+  gloss: FIVE.gloss,
+};
+
+/** §12 — the cycle as it is asked for while no call is for something the seats cannot hear. */
+const WHOLE = {
+  text: 'What is heard is entered. What is not heard is entered as a gap.',
+  gloss:
+    'Hear all 9 for a complete result: a voice in the water calls each arrival 60 s before it sounds, and says when the seats cannot hear it.',
+};
+
+/**
+ * §9, §12 — the two calls for water the seats do not reach, in plain words while each is live:
+ * where, by when and with how many (#2612). None stands before its call, because where an arrival
+ * will be is not known before it, and the ring goes with them. Later readings first, and what a
+ * row says between the two is its own.
+ */
+const called = (between: readonly Reading[]): Reading[] => [
+  ...between.map((reading) => ({ ...reading, fromTick: T(13, 20) })),
+  {
+    when: SEATED,
+    fromTick: T(12),
+    text: 'The eighth is called at the sill, furthest of all.',
+    gloss:
+      'The eighth arrival sounds at T+13:00, farther still: have 1 Submersible at the approach to hear it, and leave 3 seated for the ninth.',
+    viaMarkerId: 'the-approach',
+  },
+  ...between.map((reading) => ({ ...reading, fromTick: T(10) })),
+  {
+    when: SEATED,
+    fromTick: T(8, 40),
+    text: 'The sixth is called past what the seats can hear.',
+    gloss:
+      'The sixth arrival sounds at T+09:40, too far from the seats: send 1 Submersible to the approach to hear it, and leave 3 seated.',
+    viaMarkerId: 'the-approach',
+  },
+  ...between,
+];
+
 export const ATTENDING_ATTENDANCE: MissionDefinition = {
   ...ATTENDING_ATTENDANCE_HEADER,
   doc: 'docs/mission-attendance.md',
@@ -140,6 +197,11 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
   courtSlot: COURT,
   /** §11 — nothing alive on this map but the player. */
   fauna: false,
+  /**
+   * §8 — the watch ends at 18:00 whatever it has attended. Nine of nine closed it at 15:40, before
+   * the stalls woke at 17:00 and before the last thing Korrin says (#2612).
+   */
+  runsItsLength: true,
   /**
    * §4 — eight, and a description rather than a ceiling: it is the top of the
    * Silent Running band, which is what the watch emits while it is doing its
@@ -156,8 +218,12 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
   silenceCeilingSig: 25,
   /** The order binds the watch. The dome is exempt, and idles ten over it. */
   silenceRole: 'shift',
+  silenceSetName: 'watch',
   /** §5 — one trip down the channel cannot black out the rest of the watch. */
   debtCapS: 45,
+  /** §12 — what it has taken and how it is paid: no row of this mission is about the ceiling (#2612). */
+  debtNote:
+    'A Submersible went over SIG 25: the dome lends no hearing until all 4 have kept under it for as long, 45 s at most.',
   /** No held freight here: the watch moves on its own orders, and pays for it. */
   escortRadiusM: 0,
 
@@ -182,12 +248,14 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
 
   markers: [
     {
-      id: 'axis',
-      label: 'The axis. Everything arrives through the sill.',
-      name: 'The axis',
+      // §11 — from anywhere in it a hull hears the approach and the sill both, and nothing nearer
+      // the head. Its row names it only while one of the two is called.
+      id: 'the-approach',
+      label: 'The approach. Far enough down the axis to hear what the seats cannot.',
+      name: 'The approach',
       x: AXIS_X,
-      y: 2600,
-      radiusM: 500,
+      y: 3300,
+      radiusM: 300,
     },
   ],
 
@@ -245,13 +313,15 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
         // this is the first mission to call it by its own name (§5). Its +25
         // runs into its own cap of 95 on a hull that already hears at 85 and
         // buys seven per cent of range — the number Korrin has read and nobody
-        // says out loud.
+        // says out loud. It files nothing itself: what counts is what a hull of
+        // the watch heard (§6), and its own ears were five of the nine (#2612).
         {
           tag: 'dome',
           kind: StructureKind.Cantor,
           x: AXIS_X,
           y: 1000,
           depthM: 3000,
+          deaf: true,
           note: "The Cantorate's instrument, standing at the gallery face",
         },
       ],
@@ -325,19 +395,30 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
   objectives: [
     {
       id: 'sufficiency',
-      text: 'The watch is seated. The stalls are attended. The Undermarshalcy does not round up.',
-      gloss:
-        'Hear at least 5 of the 9 arrivals: each sounds for 20 s along the axis and counts once your contact log shows it with a bearing.',
+      ...FIVE,
+      // §12 — open past the fifth arrival only with a gap behind it, and then the two calls are this
+      // row's to answer: the cycle's has failed, and the seats hear too few of what is left (#2622).
+      states: called([IN_THE_STALLS, { when: SEATED, ...FIVE }]),
+      statesWhileOpen: true,
+      gapped: {
+        text: 'The shift will not be in the record.',
+        gloss:
+          'Too few arrivals are left to hear 5 of the 9, so this watch is lost; it is read at T+18:00.',
+      },
       initial: ObjectiveStatus.Pending,
-      markerId: 'axis',
       terminal: true,
       predicate: { kind: 'attend', count: 5 },
     },
     {
       id: 'cycle',
-      text: 'What is heard is entered. What is not heard is entered as a gap.',
-      gloss:
-        'Hear all 9 for a complete result; the log calls each arrival about 60 s before it sounds.',
+      ...WHOLE,
+      states: called([{ when: SEATED, ...WHOLE }]),
+      statesWhileOpen: true,
+      gapped: {
+        text: 'A gap is entered. The record does not ask for a whole cycle.',
+        gloss:
+          'An arrival went by unheard, so all 9 can no longer be heard and this watch cannot be complete.',
+      },
       initial: ObjectiveStatus.Pending,
       terminal: true,
       predicate: { kind: 'attend', count: 9 },
@@ -360,10 +441,7 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
       text: 'The stalls are open. The cohorts are seated. Nothing is expected of the watch but sufficiency, and sufficiency is not a small thing to be expected of.',
       note: 'Hailed and read — the say channel since #381',
     },
-    call(
-      T(1, 20),
-      'Nine-four calls it. North of the step, and shallow. The watch is not asked to move.'
-    ),
+    call(T(1, 20), 'Nine-four calls it. The head, and shallow. The watch is not asked to move.'),
     call(
       T(3),
       'Nine-four calls it. The head again, and a little deeper. The watch is not asked to move.'
@@ -392,10 +470,13 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
     // where it is seated. Made in silence, with nothing chasing the player.
     call(
       T(9, 40),
-      'Nine-four calls it. South, and deeper than the last. The watch is not asked to move.'
+      'Nine-four calls it. South, deeper than the last, and past what the watch hears from its seats. The watch is not asked to move.'
     ),
     call(T(11, 20), 'Nine-four calls it. Mid channel. It is coming back up.'),
-    call(T(13), 'Nine-four calls it. The sill. Furthest yet, and the watch is not asked to move.'),
+    call(
+      T(13),
+      'Nine-four calls it. The sill. Furthest yet, and past what the watch hears from its seats. The watch is not asked to move.'
+    ),
     call(T(15, 40), 'Nine-four calls it. The head, nearest us. The last of the watch.'),
     // 17:00 — the stalls wake and the dreams are read into the record, without
     // interpretation, in the order they were dreamt. The last of them is the
@@ -423,6 +504,12 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
     },
   ],
 
+  /** §5 — the debt's real price, which is that it is written down and read first (#2612). */
+  debtReading: {
+    owed: 'Read first: a silence was owed to the stalls. A hull of the watch was under way.',
+    clear: 'Read first: no silence was owed to the stalls.',
+  },
+
   /**
    * §8's Results, verbatim — the three readings, and the transcript the runtime
    * assembles under whichever of them the count earned.
@@ -436,6 +523,6 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
     [MissionOutcome.Partial]:
       'You were sufficient. The gaps are entered as gaps. Nobody has ever attended a whole cycle and the record does not ask anyone to.',
     [MissionOutcome.Lost]:
-      "Four lines and a watch's worth of travelling. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC.",
+      'Fewer than five lines. The shift is not in the record. It is not a failure of yours; it is an absence of ours, and it is the first one since 88 PC.',
   },
 };

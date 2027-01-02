@@ -944,6 +944,8 @@ export interface OwnStructure {
   refit?: { kind: RefitKind; progress: number };
   /** Where this yard sends a hull the tick it launches, when it has been told. */
   rally?: { x: number; y: number };
+  /** It hears nothing itself: a dome a mission lends the player (#2612). Absent hears at its rating. */
+  deaf?: true;
 }
 
 /**
@@ -1144,6 +1146,13 @@ export interface SelfEvent {
    * own ping, and the commander's own beside a veil a picket's (#2229).
    */
   routine?: boolean;
+  /**
+   * `Damaged` only, and only when true: what bites is a Standing Wave's line the hull's own
+   * commander raised, and nobody is shooting (docs/mission-standing-wave.md §4, #2657). Somebody
+   * else's says nothing of itself: that two Spires of theirs hold this water is for the Echo Layer
+   * to tell.
+   */
+  ownLine?: true;
 }
 
 /**
@@ -1185,6 +1194,8 @@ export enum LossCause {
   Storm = 3,
   /** In the hold of a carrier that sank (docs/systems-echo.md §3). */
   Aboard = 4,
+  /** In a Standing Wave's line its own commander raised (docs/mission-standing-wave.md §4). */
+  OwnLine = 5,
 }
 
 /**
