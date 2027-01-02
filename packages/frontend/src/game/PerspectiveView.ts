@@ -1280,8 +1280,9 @@ export class PerspectiveView {
     this.contextLost = true;
     this.queueLoad.set(0);
     this.split.disable();
-    // The world pass's target went with the context.
+    // The world pass's targets went with the context, and a storm's bank's.
     if (this.high.on) this.high.disable();
+    this.storms.bank.release();
     // So did the shadows' buffers. A mesh left standing would draw its last
     // tiles beside the one the restore builds.
     this.dropGroundShadows();

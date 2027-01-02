@@ -28,7 +28,7 @@ are put away in these, as they were in the films.
 
 ![From low down at 12.5 s, a bolt arching between two stands behind the harvester, and from far out at 14 s, the whole storm inside its rim with a great strike by the north edge. Pick and build have the same bolts](low-far.jpg)
 
-The bolts, where they strike and when, the rings and the bank are the pick's. Eight things differ:
+The bolts, where they strike and when, the rings and the bank are the pick's. Nine things differ:
 
 - **The veins lie elsewhere.** They are read off a table now. The mock-up's came off a hash that two graphics cards work
   out differently, and the floor would not have been one floor for two players.
@@ -45,6 +45,8 @@ The bolts, where they strike and when, the rings and the bank are the pick's. Ei
   high. At 1080 px a small bolt lights half as much of the picture as in them, and a ring's wave is 15 m long and not 22.
   At 1440 px it lights a little over a quarter as much.
 - **One crystal's light runs into the next one's.** In the mock-up a straight line parted the two.
+- **The water between takes its share of the light on the floor.** In the mock-up a floor kept half of it at any distance,
+  so one far across the map lay bright in dark water.
 
 ![The storm's life from home in eight moments: a ring of sound and the first veins at 6 s, bolts at 8, the whole field lit at 14, standing at 27, the bank still thick at 44 and in wisps at 46, a last faint vein at 48, and bare floor at 51](life.jpg)
 
@@ -59,8 +61,8 @@ a recording, so it says nothing about the frame rate.
 
 ![Two whole frames of a storm on the room's own clock, over the ships staged as before: the HUD's glass takes the storm's light through it, and every ring, glyph and lamp reads over it](live.jpg)
 
-Read at one instant, the room's clock and the page's stood at 15.93 and 15.76 s, at 26.13 and 25.96, and at 36.33 and
-36.34. The page's keeps within the 0.2 s between two of the room's updates.
+Read at one instant, the room's clock and the page's stood at 16.53 and 16.36 s, at 26.93 and 26.76, and at 37.13 and
+37.14. The page's keeps within the 0.2 s between two of the room's updates.
 
 ## Two in one frame
 
@@ -70,8 +72,8 @@ Read at one instant, the room's clock and the page's stood at 15.93 and 15.76 s,
 
 ![Reduced motion at 4, 20, 27.3 and 46 s: one still picture of charge and bank, which comes up and goes. No bolt, no ring, no debris](reduced.jpg)
 
-From 20 to 27.3 s nothing of the storm changes, to the pixel. What does in those frames is the HUD's clock, the
-harvester's work light as it digs, and, by two parts in 255, a vent at the right edge.
+From 20 to 27.3 s nothing of the storm changes, to the pixel. What does in those frames is the HUD's clock and, by two
+parts in 255, a vent at the right edge.
 
 ![The standard palette and the three for colour vision at 14 s. The rim and the ships' rings take each palette's own inks. The storm takes its crystal light, which is much the same violet in all four](palettes.jpg)
 
@@ -98,7 +100,7 @@ of sight. At 25% it would count:
 
 | Window | From 250 m | From 560 m | From home, 900 m |
 | --- | ---: | ---: | ---: |
-| 1280 × 760 | 19% | 21% | 19% |
+| 1280 × 760 | 19% | 20% | 19% |
 | 2560 × 1440 | 18% | 19% | 20% |
 
 ```sh
@@ -115,12 +117,12 @@ the same where the storm behind it is over half white:
 
 | Mark | Camera | Asleep | Gathering, 8 s | Standing, 12.5, 14 and 27 s | Over half white |
 | --- | --- | ---: | ---: | ---: | ---: |
-| An own ring | Home | 107 | 108 | 107 to 110 | none of the storm's |
-| An own ring | Low | 112 | 112 | 103 to 114 | 79 to 89 |
+| An own ring | Home | 107 | 109 | 109 to 111 | none of the storm's |
+| An own ring | Low | 111 | 111 | 101 to 113 | 79 to 86 |
 | The red rim | Home | 17 | 77 | 102 to 103 | none there |
-| The red rim | Low | 16 | 77 | 103 to 104 | 93 |
+| The red rim | Low | 16 | 76 | 103 to 104 | 93 |
 
-From home 29 to 41 pixels of the harvester's ring lie over white with the storm asleep as well: that is its own work light.
+From home 29 to 44 pixels of the harvester's ring lie over white with the storm asleep as well: that is its own work light.
 
 ```sh
 python3 docs/screenshots/issue-2643/marks.py /tmp/takes/marks

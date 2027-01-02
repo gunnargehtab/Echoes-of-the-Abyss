@@ -260,10 +260,11 @@ export const STORM_LIGHT_GLSL = [
   '  }',
   '  return pushed;',
   '}',
-  // `lit` is the surface as it stands, which says how pale it is. An unheard floor is drained
-  // and takes less of a storm, but never under about half: a hazard announces itself
-  // (docs/ui-ux.md §4.5).
-  'vec3 echoesStormOnWorld( vec3 lit, vec3 ground, vec3 normal ) {',
+  // `lit` is the surface as it stands, which says how pale it is, once what the water between
+  // took of it is put back: `spared` is the share it left, and it leaves the storm's the same.
+  // An unheard floor is drained and takes less of a storm, but never under about half: a hazard
+  // announces itself (docs/ui-ux.md §4.5).
+  'vec3 echoesStormOnWorld( vec3 lit, float spared, vec3 ground, vec3 normal ) {',
   `  vec3 pale = ${STORM_PALE_GLSL};`,
   '  vec3 sum = vec3( 0.0 );',
   '  float veins = 0.0;',
@@ -309,8 +310,8 @@ export const STORM_LIGHT_GLSL = [
   `      sum += pale * ( ${glsl(RING.LIGHT)} * uStormRing[ i ].w * ringed * crest * crest );`,
   '    }',
   '  }',
-  '  float under = dot( echoesLitIrradiance( vec3( 0.0, 1.0, 0.0 ), ground.y ), vec3( 0.2126, 0.7152, 0.0722 ) ) * 0.3183;',
-  '  return sum * clamp( dot( lit, vec3( 0.2126, 0.7152, 0.0722 ) ) / max( under, 1e-4 ), 0.08, 0.15 );',
+  '  float under = dot( echoesLitIrradiance( vec3( 0.0, 1.0, 0.0 ), ground.y ), vec3( 0.2126, 0.7152, 0.0722 ) ) * 0.3183 * spared;',
+  '  return sum * ( spared * clamp( dot( lit, vec3( 0.2126, 0.7152, 0.0722 ) ) / max( under, 1e-6 ), 0.08, 0.15 ) );',
   '}',
   // The bank at full size: the four texels round a pixel, each by how near its own depth is to
   // this one's, so no halo of it lies round a hull.

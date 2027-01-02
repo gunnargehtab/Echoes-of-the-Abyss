@@ -656,10 +656,14 @@ describe('the conn view on a storm', () => {
   it('goes on through a display that is lost and comes back', () => {
     const view = boot({ hazards: [hazardAt(20)] });
     see(view, 16, [hazardAt(20)]);
+    const held = probe().high.targetBytes;
     gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
     see(view, 200, [hazardAt(20.2)]);
+    // Its targets went with the context, the bank's among them: none is held or counted.
+    assert.equal(probe().high.targetBytes, 0);
     gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
     see(view, 200, [hazardAt(20.4)]);
+    assert.equal(probe().high.targetBytes, held);
     assert.equal(probe().storms.drawn, 1);
     assert.deepEqual(drawn(), ['storm-bank', 'storm-bolts', 'storm-shards']);
   });

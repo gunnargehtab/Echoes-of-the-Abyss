@@ -1404,9 +1404,14 @@ export const HIGH_GRAPHICS = {
    * of the canvas, and one that may flash is never drawn larger than at `PX_PER_M` of the page.
    * A great one climbs up to `CLIMBS`, and it wakes the veins it lands on by `WAKES`.
    *
+   * `OFF_STANDS` of the arcs leave a crystal stand, and the rest the open floor. By a number of
+   * its own, 0–1, a great one goes up into the water under the first of `WAYS`, over to another
+   * stand under the second, and along the floor past it. `LONG_M` is how far from its start each
+   * kind comes down, in plan; one that goes over ends where the other stand is.
+   *
    * `SPARK`: every stand crackles besides. On each of `BEATS_HZ` beats it throws a spark at
    * the first of `CHANCE` with no storm in it and at the second with the whole, `LIGHT` as
-   * bright as a snap, which lights nothing but itself.
+   * bright as a snap and `LONG_M` long, which lights nothing but itself.
    *
    * `RING`: a ring of sound leaves each great strike and runs between the two of
    * `RUNS_M` in `RUNS_S`, a wave `WAVE_M` long. It bends the floor by `BEND_M` and
@@ -1470,8 +1475,11 @@ export const HIGH_GRAPHICS = {
       PX_PER_M: 2,
       CLIMBS: 210,
       WAKES: 2.5,
+      OFF_STANDS: 0.8,
+      WAYS: [0.5, 0.82],
+      LONG_M: { SNAP: [30, 140], UP: [15, 120], ALONG: [220, 460], ANSWER: [20, 90] },
     },
-    SPARK: { BEATS_HZ: 12, CHANCE: [0.2, 0.7], LIGHT: 0.3 },
+    SPARK: { BEATS_HZ: 12, CHANCE: [0.2, 0.7], LIGHT: 0.3, LONG_M: [12, 60] },
     RING: {
       RUNS_S: 1.5,
       RUNS_M: [30, 460],

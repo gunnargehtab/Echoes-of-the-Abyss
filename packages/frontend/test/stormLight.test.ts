@@ -240,10 +240,33 @@ describe('a storm in the composite', () => {
 
   /** What the storm throws on a place, as its own half of the composite has it. */
   let program: ReturnType<typeof composite> | undefined;
-  const thrown = (at: number[], facing = [0, 1, 0]): number => {
+  const thrown = (at: number[], { facing = [0, 1, 0], spared = 1, pale = 1 } = {}): number => {
     const { call } = (program ??= composite('stormMaterial', ABOVE))([0.5, 0.5]);
-    return sum(call.echoesStormOnWorld!([0.02, 0.024, 0.022], at, facing) as number[]);
+    const lit = [0.02, 0.024, 0.022].map((c) => c * pale * spared);
+    return sum(call.echoesStormOnWorld!(lit, spared, at, facing) as number[]);
   };
+
+  it('reaches the eye through the water between, as the floor’s own light does', () => {
+    storm(20);
+    // By its veins, a pool and a strike, on a floor that is heard and on one drained to a tenth.
+    for (const at of [
+      [MIDDLE.x + 180, FLOOR_Y, MIDDLE.z + 260],
+      round(1.3, R * 0.6),
+      round(4, 200),
+    ]) {
+      for (const pale of [1, 0.1]) {
+        const near = thrown(at, { pale });
+        assert.ok(near > 0);
+        for (const spared of [0.8, 0.4, 0.1, 0.018]) {
+          const left = thrown(at, { pale, spared }) / near;
+          assert.ok(
+            Math.abs(left - spared) < 0.02 * spared,
+            `${left} of it where ${spared} is left`
+          );
+        }
+      }
+    }
+  });
 
   it('charges its floor to its rim, and not a metre past it', () => {
     storm(20);
@@ -441,7 +464,7 @@ describe('a storm in the composite', () => {
         MIDDLE.z,
       ]);
       const lit = line.map((at) =>
-        sum(call.echoesStormOnWorld!([0.02, 0.024, 0.022], at, [0, 1, 0]) as number[])
+        sum(call.echoesStormOnWorld!([0.02, 0.024, 0.022], 1, at, [0, 1, 0]) as number[])
       );
       const bent = line.map((at) => {
         const [across, down] = call.echoesStormBend!(at) as number[];

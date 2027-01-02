@@ -13,6 +13,7 @@ import { STORM as SOUND } from '../audio/storm.ts';
 import { blastHash as hash } from './blastTime.ts';
 
 const { CHARGE, RING, SPARK, STRIKE } = HIGH_GRAPHICS.STORM;
+const { LONG_M } = STRIKE;
 const { WARNING_S, ACTIVE_S, DECAY_S } = HAZARDS.STORM;
 
 /** When a storm sets in, when it starts to die down and when it is over, seconds after it began to gather. */
@@ -175,17 +176,16 @@ function onFloor(at: StormPlace, x: number, z: number): Spot {
   return spot(px, at.groundAt(px, pz) + 2, pz);
 }
 
-/** A place on the floor so far from another, by the draw's own number. */
+/** A place on the floor between the two of `longM` from another, by the draw's own number. */
 function beside(
   at: StormPlace,
   from: Spot,
   n: number,
   salt: number,
-  least: number,
-  most: number
+  longM: readonly [number, number]
 ): Spot {
   const turn = hash(n, salt) * Math.PI * 2;
-  const r = least + (most - least) * hash(n, salt + 1);
+  const r = between(longM, hash(n, salt + 1));
   return onFloor(at, from.x + Math.cos(turn) * r, from.z + Math.sin(turn) * r);
 }
 
@@ -216,7 +216,7 @@ export function strikeOf(at: StormPlace, n: number): StormArc[] {
   const other = (share: number): Spot =>
     stands[(which + 1 + Math.floor(share * (stands.length - 1))) % stands.length]!;
   let from: Spot;
-  if (stands.length > 0 && hash(key, 12) < 0.8) from = stands[which]!;
+  if (stands.length > 0 && hash(key, 12) < STRIKE.OFF_STANDS) from = stands[which]!;
   else {
     const turn = hash(key, 14) * Math.PI * 2;
     const r = at.radiusM * 0.95 * Math.sqrt(hash(key, 15));
@@ -228,14 +228,14 @@ export function strikeOf(at: StormPlace, n: number): StormArc[] {
   const way = hash(key, 21);
   if (kind === 'snap') {
     // Off a stand to the floor beside it, or a short way up.
-    to = beside(at, from, key, 26, 30, 140);
+    to = beside(at, from, key, 26, LONG_M.SNAP);
     if (hash(key, 28) < 0.35) to.y += 18 + 50 * hash(key, 29);
-  } else if (way < 0.5 || stands.length < 2) {
+  } else if (way < STRIKE.WAYS[0] || stands.length < 2) {
     // Up into the water: the taller, the more of the storm has gathered.
-    to = beside(at, from, key, 22, 15, 120);
+    to = beside(at, from, key, 22, LONG_M.UP);
     to.y = at.floorY + Math.max(50, level * STRIKE.CLIMBS * (0.55 + 0.45 * hash(key, 24)));
     wild = 0.2;
-  } else if (way < 0.82) {
+  } else if (way < STRIKE.WAYS[1]) {
     // Over to another stand, in a bow.
     to = other(hash(key, 25));
     const along = 0.4 + 0.2 * hash(key, 27);
@@ -248,13 +248,13 @@ export function strikeOf(at: StormPlace, n: number): StormArc[] {
     );
     wild = 0.26;
   } else {
-    to = beside(at, from, key, 30, 220, 460);
+    to = beside(at, from, key, 30, LONG_M.ALONG);
   }
   const arcs: StormArc[] = [{ key, kind, struckS, lastsS, from, to, mid, wild, floods }];
   // Other stands answer a great strike.
   for (let k = 0; kind === 'great' && k < STRIKE.ANSWERS && stands.length > 2; k++) {
     const stand = other(hash(key, 40 + k));
-    const ends = beside(at, stand, key, 44 + 2 * k, 20, 90);
+    const ends = beside(at, stand, key, 44 + 2 * k, LONG_M.ANSWER);
     if (k === 0) ends.y += 15 + 40 * hash(key, 48);
     arcs.push({
       key: key * 8 + k + 1,
@@ -279,7 +279,7 @@ export function sparksOf(at: StormPlace, beat: number): StormArc[] {
   at.stands.forEach((stand, k) => {
     const own = OWN_KEYS * 4 * (at.id - 1) + beat * 16 + k;
     if (hash(own, 70) > chance) return;
-    const to = beside(at, stand, own, 71, 12, 60);
+    const to = beside(at, stand, own, 71, SPARK.LONG_M);
     if (hash(own, 73) < 0.5) to.y += 10 + 34 * hash(own, 74);
     sparks.push({
       key: SPARK_KEYS + own,

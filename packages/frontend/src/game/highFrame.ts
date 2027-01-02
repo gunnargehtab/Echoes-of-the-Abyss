@@ -284,7 +284,7 @@ const COMPOSITE_FRAGMENT: (string | EitherWay)[] = [
       `  vec3 lit = world.rgb * mix( 1.0, open, ${glsl(HIGH_GRAPHICS.AO.STRENGTH)} );`,
       ...FACE,
       '  medium += echoesBlastLight( lit, uEye, own / ownM, ground, face, solid, ownM );',
-      '  vec3 struck = solid ? echoesStormOnWorld( lit, ground, face ) : vec3( 0.0 );',
+      '  vec3 struck = solid ? echoesStormOnWorld( lit, clamp( world.a, 0.0, 1.0 ), ground, face ) : vec3( 0.0 );',
       // The bank stands before the world, and before most of the water's own light.
       '  vec4 bank = echoesStormSeen( vUv, ownM );',
       '  medium = medium * mix( 1.0, bank.a, 0.8 ) + bank.rgb;',
