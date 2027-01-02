@@ -189,6 +189,28 @@ describe('the storms of a match', () => {
     assert.deepEqual(first, second);
   });
 
+  it('is the same storm whichever of two is the nearer', () => {
+    const storms = made([...STANDS, { xM: 4300, yM: 1700 }, { xM: 4700, yM: 2300 }]);
+    /** What the frame is told of each storm, by its id, with the camera over one of them. */
+    const seenFrom = (x: number): string[] => {
+      const both = [hazardAt(20), hazardAt(31, { id: 2, x: 4500 })];
+      storms.hear(both, 0);
+      storms.tick(0, seen(over(x, 1900, 6000)));
+      assert.equal(storms.count, 2);
+      const slots = u.uStormAt.value.slice(0, 2).map((at, i) => {
+        const [now, has] = [u.uStormNow.value[i]!, u.uStormHas.value[i]!];
+        const stands = u.uStormStand.value.slice(has.x, has.y);
+        return JSON.stringify([at, now, [has.z, has.w], stands]);
+      });
+      return at(1700) === 0 ? slots : slots.reverse();
+    };
+    /** The slot the storm with its middle there is in. */
+    const at = (x: number): number => u.uStormAt.value.findIndex((slot) => slot.x === x);
+    const [first, second] = [seenFrom(1700), seenFrom(4500)];
+    assert.equal(at(4500), 0, 'the nearer comes first');
+    assert.deepEqual(first, second);
+  });
+
   it('wears the palette in use', () => {
     const storms = made();
     const standard = new Color(WORLD_LIGHT.crystal).getHexString();
@@ -225,7 +247,7 @@ describe('the storms of a match', () => {
       assert.equal(u.uStormNow.value[0]!.x, STILL_S, `${t} s: one moment of it`);
       assert.deepEqual([u.uStormArcs.value, u.uStormRings.value], [0, 0], `${t} s: no strike`);
       assert.equal(u.uStormFlood.value[0]!.z, 0);
-      assert.equal(u.uStormShake.value.x, 0, 'no crystal shakes');
+      assert.equal(u.uStormShake.value, 0, 'no crystal shakes');
       assert.equal(storms.bodies.lit, 0);
       assert.ok(
         storms.bodies.group.children.every(({ visible }) => !visible),

@@ -698,8 +698,11 @@ strikes. Its debris is one instanced draw, 70 pieces a storm. Its light is in th
 third program there and a third for the bloom's threshold, which have an own blast's light in them
 too. Every program a storm needs is asked for at the first snapshot that lists one, asleep or
 awake, and its target is made then, which the probe counts in `targetBytes`. Where the driver links
-off the frame, a storm is drawn once all of them have linked. A map that has no storm asks for
-nothing, and is drawn as it always was. What a storm costs is owed to the named GPU
+off the frame, a storm is drawn once all of them have linked. A map that has no storm asks for none
+of them, and every frame there is composited by the program it always was. One thing goes to every
+match: a crystal stand's own program carries the shake (`stormShake.ts`), a term that is nothing
+with no storm in the frame, so where crystals stand two programs are theirs alone. What a storm
+costs is owed to the named GPU
 ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)). The probe reports
 `storms`: how many the last frame drew, the bolts lit in it, and each storm that is awake, by its
 id and its own seconds.

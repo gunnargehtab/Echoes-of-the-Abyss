@@ -106,8 +106,8 @@ export const STORM_UNIFORMS = {
   /** What `stormBank.ts` drew, and how many texels it is across and down. */
   tStorm: { value: null as Texture | null },
   uStormSize: { value: new Vector2(1, 1) },
-  /** How far a crystal's tip shakes, metres, and the clock it shakes by. */
-  uStormShake: { value: new Vector2(0, 0) },
+  /** How far a crystal's tip shakes, metres. */
+  uStormShake: { value: 0 },
 };
 
 /** A strike at its hottest, and its light on what is round it. */
@@ -129,7 +129,9 @@ export const STORM_NOISE_GLSL = [
   'float echoesStormNoise( vec3 p ) {',
   '  vec3 i = floor( p );',
   '  vec3 f = p - i;',
-  `  return texture( tStormNoise, ( i + f * f * ( 3.0 - 2.0 * f ) + 0.5 ) / ${glsl(LATTICE)} ).r;`,
+  // At its one level, by name. Left unnamed, a read needs its neighbours' places as well, and a
+  // driver that translates this for Direct3D does it whether or not its branch is taken.
+  `  return textureLod( tStormNoise, ( i + f * f * ( 3.0 - 2.0 * f ) + 0.5 ) / ${glsl(LATTICE)}, 0.0 ).r;`,
   '}',
   // A turn about no axis of the lattice (blastMatter.ts `echoesSiltTilt`): a level floor cuts the
   // lattice square on, and from above it showed, in squares.
@@ -309,7 +311,7 @@ export const STORM_LIGHT_GLSL = [
   '      vec2 c = ( base + vec2( x, y ) + 0.5 ) / uStormSize;',
   '      float share = ( x > 0.5 ? f.x : 1.0 - f.x ) * ( y > 0.5 ? f.y : 1.0 - f.y ) + 1e-3;',
   '      float near = share / ( 1.0 + 0.08 * abs( length( echoesWorldAt( c ) - uEye ) - ownM ) );',
-  '      sum += texture2D( tStorm, c ) * near;',
+  '      sum += textureLod( tStorm, c, 0.0 ) * near;',
   '      weight += near;',
   '    }',
   '  }',

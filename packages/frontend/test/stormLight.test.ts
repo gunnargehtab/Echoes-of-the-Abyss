@@ -363,8 +363,8 @@ describe('a crystal stand in a storm', () => {
   });
   const program = glslProgram(STORM_SHAKE_GLSL);
   const shaken = (at: number[], stands: number[]): number[] => {
-    const { uStormAt, uStorms, uStormShake } = STORM_UNIFORMS;
-    return program(boundAll({ uStormAt, uStorms, uStormShake })).call.echoesStormShaken!(
+    const { uStormAt, uStormNow, uStorms, uStormShake } = STORM_UNIFORMS;
+    return program(boundAll({ uStormAt, uStormNow, uStorms, uStormShake })).call.echoesStormShaken!(
       at,
       stands
     ) as number[];

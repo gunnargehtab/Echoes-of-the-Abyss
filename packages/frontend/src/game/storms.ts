@@ -104,12 +104,12 @@ export class Storms {
     this.still = reduced;
   }
 
-  /** Whether this map has a storm at all: one that has none asks for no program. */
+  /** Whether this map has a storm at all: one that has none asks for no program of a storm's. */
   get known(): boolean {
     return this.kept.size > 0;
   }
 
-  /** Storms awake in the frame: 0, and the frame is drawn by the program it always was. */
+  /** Storms awake in the frame: at 0 it is composited by the program it always was. */
   get count(): number {
     return this.drawn;
   }
@@ -219,7 +219,7 @@ export class Storms {
     // The active palette's own token, at full.
     const ink = u.uStormInk.value.setHex(WORLD_LIGHT.crystal);
     ink.multiplyScalar(1 / Math.max(ink.r, ink.g, ink.b));
-    u.uStormShake.value.set(this.still ? 0 : SHAKE_M, storms[0]!.t);
+    u.uStormShake.value = this.still ? 0 : SHAKE_M;
 
     const alive: { arc: StormArc; light: number; level: number; white: boolean }[] = [];
     let [stands, rings] = [0, 0];
@@ -231,11 +231,12 @@ export class Storms {
       u.uStormAt.value[i]!.set(place.x, place.z, place.radiusM, level);
       u.uStormNow.value[i]!.set(this.still ? STILL_S : t, place.floorY, whole, band);
       const first = stands;
-      // One with no stand in it has its middle for one.
-      for (const at of place.stands.length > 0 ? place.stands : [place]) {
+      // One with no stand in it has its middle for one. A stand's turn is its storm's to give, and
+      // never the frame's, where the nearer of two comes first.
+      for (const [k, at] of (place.stands.length > 0 ? place.stands : [place]).entries()) {
         if (stands >= STORM_STANDS) break;
-        u.uStormStand.value[stands]!.set(at.x, at.z, (stands * 0.618) % 1, 0);
-        stands++;
+        const turn = (k * 0.618 + (place.id - 1) * 0.37) % 1;
+        u.uStormStand.value[stands++]!.set(at.x, at.z, turn, 0);
       }
       const tall = this.still ? 1 : 0.15 + 0.85 * level;
       u.uStormHas.value[i]!.set(first, stands, this.still ? CHARGE.RUNS_M[1] : runM, tall);

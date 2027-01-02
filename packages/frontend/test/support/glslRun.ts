@@ -96,8 +96,6 @@ const BUILT_IN = {
   normalize: (v: number[]): number[] => v.map((c) => c / Math.sqrt(dot(v, v))),
   texture2D: read,
   textureLod: read,
-  // Of a volume, whose coordinate has three parts.
-  texture: read,
 };
 
 const { SyntaxKind: Kind } = ts;

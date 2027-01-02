@@ -241,7 +241,7 @@ A resonance storm takes hull too ([hazards.md](hazards.md) §5): 12 a second for
 | **The storm standing** | The same arcs with a torn sheet of noise filling the gaps, at **one level** for all thirty seconds | State. There is no gap to wait for |
 | **The storm subsiding** | The sheet goes and the arcs draw apart, and the last of them stops when the storm does | It still takes hull, so it is still heard |
 
-**It strikes as often as it is seen to.** The lightning in the water reads the same number, 1.6 arcs a second as the storm starts to gather and 6 once it stands ([art-direction.md](art-direction.md#a-storm), #2643). It keeps its own moments: no snap is the sound of one bolt.
+**It strikes as often as it is seen to.** The lightning in the water reads the same number, 1.6 arcs a second as the storm starts to gather and 6 once it stands ([art-direction.md](art-direction.md#a-storm), #2643). The moments are not shared: the mix throws its snaps by chance, so that they keep no beat, and none is the sound of one bolt.
 
 **It has no bang.** After a bang a player waits for it to be over. Nor does it swell once it stands, which would promise a top to it. The log says the rest: `caught in a storm — it lasts 38 s`.
 
