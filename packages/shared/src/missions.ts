@@ -446,6 +446,13 @@ export interface MissionHeader {
    */
   orders: readonly BriefingOrder[] | null;
   /**
+   * What the result card is headed by on a partial result, in a mission no order can complete: there
+   * it is the best ending, and *Partial result* calls it half of one (docs/mission-tolerance.md §8,
+   * #2577). On the header rather than in the close's message, because it is authored and public and
+   * the message already says whose close it is. Omitted is the shell's own heading.
+   */
+  partialHeading?: string;
+  /**
    * The briefing, in paragraphs, read before the socket opens.
    *
    * `null` means withheld — the room sends it on join instead. That is a
@@ -711,13 +718,14 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Casting Barge 4 hull a second, and it seals only one aperture.',
+        'With your escorts on ENGAGE, clear what hunts on the way, then take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m.',
     },
     {
       gloss:
-        "Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
+        "Or clear the way and take it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
     },
   ],
+  partialHeading: 'One order signed',
   /**
    * The breach writ, read to the column at the yard — docs/mission-tolerance.md
    * §12, verbatim. Public for Sorrowgate's reason and one more: the mission's
@@ -726,7 +734,8 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
    */
   briefing: [
     'A casting poured before year zero failed at the turn of the tide. The Underworks are flooding in stages. The cascade reaches Sector Vayle’s frame above and the root aperture below, and the yard’s tungsten pours once. The gauge fits both apertures. That is not a provision of the writ; it is a fact about the concern’s standards, and the writ declines to apologise for either.',
-    'Below the line at eighteen hundred metres, a hull spends four points a second of what does not heal. The root run is roughly thirty seconds below the line, driven clean. The barge is three hundred points. The arithmetic is stated so that nobody performs it for the first time under the overhang.',
+    'Below the line at eighteen hundred metres, a hull spends four points a second of what does not heal. The root run is roughly fifteen seconds below the line, driven clean. The barge is three hundred points. The arithmetic is stated so that nobody performs it for the first time under the overhang.',
+    'The Drift is at the breach, and ninety seconds of pour will bring it to the yard. A pack commits to the loudest hull in reach. The escort is carried so that the loudest hull on the road is not the barge.',
     'Two hundred and forty berths were occupied in Vayle at the alarm. The evacuation proceeds and will not finish. The root carries the Holding, which carries the count you already know, because everyone does.',
     'The writ funds the pour, the escort, and one delivery. It does not state a preference. The Board has considered whether that is a mercy or an abdication and has minuted the question without resolving it.',
     'The Chair is on the channel. Exposure is authorised. Sentiment is not. Signed for the Board.',

@@ -74,6 +74,7 @@ import {
   firingSigFor,
   FOLLOW_FLOOR,
   FLIGHT_CAMERA,
+  FaunaSpecies,
   faunaStatsFor,
   HarvestIdleReason,
   LossCause,
@@ -15734,7 +15735,7 @@ export class EchoRenderer {
           lift && crew.some((u) => u.callsign === lift.callsign) ? [lift] : []
         );
         if (selected.length > 0 && this.atUnderworks)
-          return castingHint(selected[0]!, this.castingFate, harvester);
+          return castingHint(selected[0]!, this.castingFate, harvester, this.escortKey());
         if (selected.length > 0)
           return liftHint(
             crew,
@@ -15801,6 +15802,20 @@ export class EchoRenderer {
           standing,
         ])
     );
+  }
+
+  /**
+   * The key that sends the escorts ahead of Tolerance's barge, while one is afloat and the player
+   * hears a Draymaw to send it at (docs/mission-tolerance.md §12, #2577).
+   */
+  private escortKey(): string | null {
+    const afloat = this.units.some(
+      ({ kind }) => kind === UnitKind.Cruiser || kind === UnitKind.Corvette
+    );
+    const heard = [...this.tracked.values()].some(
+      ({ contact }) => contact.fauna === FaunaSpecies.Draymaw
+    );
+    return afloat && heard ? this.keyHint('attackMove') : null;
   }
 
   /** What a fleet can do without being sent anywhere, as the hint line's last clauses. */

@@ -21,14 +21,16 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { MissionOutcome, type MissionResultPayload } from '@echoes/shared';
+import { MissionOutcome, missionHeaderById, type MissionResultPayload } from '@echoes/shared';
 import { GlassBacking } from './GlassBacking.tsx';
 import { progressWords, statusClass, statusWord } from './objectiveWords.ts';
 
 /**
  * Chrome, not register. The authored words are the epilogue; this line only
  * names which of the three readings the player got, so a mission's own voice
- * is never competing with a heading written by the client.
+ * is never competing with a heading written by the client. One mission writes
+ * its own: no order completes Tolerance, so its partial result is the best it
+ * has, and is headed by that ending's name (`partialHeading`, #2577).
  */
 const OUTCOME_HEADING: Record<MissionOutcome, string> = {
   [MissionOutcome.Complete]: 'Mission complete',
@@ -65,6 +67,10 @@ export function MissionResult({
   onRecord,
 }: MissionResultProps) {
   const report = useRef<HTMLDivElement>(null);
+  const named =
+    result.outcome === MissionOutcome.Partial
+      ? missionHeaderById(result.missionId)?.partialHeading
+      : undefined;
   // Start at the verdict, not a live log row or a button Enter could restart.
   useEffect(() => {
     report.current?.focus();
@@ -80,7 +86,9 @@ export function MissionResult({
           role="region"
           aria-label="Mission report"
         >
-          <h2 className={OUTCOME_CLASS[result.outcome]}>{OUTCOME_HEADING[result.outcome]}</h2>
+          <h2 className={OUTCOME_CLASS[result.outcome]}>
+            {named ?? OUTCOME_HEADING[result.outcome]}
+          </h2>
           {/* The authored reading, verbatim. It is the whole report. */}
           <p className="mission-result-line">{result.epilogue}</p>
 

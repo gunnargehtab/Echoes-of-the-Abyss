@@ -19,6 +19,8 @@
  * - **The close is a count.** The water stops at 17:00 and the register reads
  *   which order was signed, in the assembled-readings arrangement, with the
  *   packs' last press ninety seconds ahead of the whistle (§8, §9).
+ * - **A pack for each road.** The pour calls both in, and one stands on the
+ *   way to each aperture as the casting comes aboard (§7, #2577).
  */
 
 import {
@@ -31,7 +33,7 @@ import {
   UnitKind,
 } from '@echoes/shared';
 
-import type { MissionDefinition } from './types.ts';
+import type { MissionBeat, MissionDefinition } from './types.ts';
 
 /** §9's beat table is mm:ss; the simulation counts ticks. */
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -47,6 +49,77 @@ const POUR_TICKS = 90 * SIM.TICK_HZ;
 const POUR_SIG = 70;
 /** §3 — the one hull every order here is about, on its card and on the pour's row. */
 const CASTING = 'Casting Barge';
+
+interface Seat {
+  x: number;
+  y: number;
+  depthM: number;
+}
+/**
+ * §9 — where the first pack waits on the wall: past the 900 m the Cruiser's gun reaches from its
+ * own seat, or the flagship would sink it in the pour with no order given.
+ */
+const ON_THE_WALL: readonly Seat[] = [
+  { x: 1020, y: 1180, depthM: 900 },
+  { x: 960, y: 1260, depthM: 900 },
+  { x: 1080, y: 1260, depthM: 900 },
+];
+/** §7 — astride the road to Vayle's frame, at the 1,050 m the frame stands on. */
+const ON_VAYLES_ROAD: readonly Seat[] = [
+  { x: 1360, y: 750, depthM: 1050 },
+  { x: 1300, y: 720, depthM: 1050 },
+  { x: 1300, y: 790, depthM: 1050 },
+];
+/**
+ * §7 — across the throat, and deep. A hound that is let go climbs for the 900 m it lives at, at
+ * 12 m/s: let go at 1,250 m, it was over a diving barge's head ten seconds later.
+ */
+const IN_THE_THROAT: readonly Seat[] = [
+  { x: 2000, y: 1560, depthM: 1420 },
+  { x: 1920, y: 1600, depthM: 1420 },
+  { x: 2080, y: 1600, depthM: 1420 },
+];
+/** What is left of the throat under those seats, and the way up it. */
+const UP_THE_THROAT: readonly Seat[] = IN_THE_THROAT.map(({ x, y }) => ({
+  x,
+  y: y + 120,
+  depthM: 1590,
+}));
+
+/** §9 — the pour calls them, and they are let go four seconds after the earliest it can end. */
+const CALLED = T(1, 20);
+const LET_GO = T(1, 34);
+
+/** One pack of three, each hound from its own seat to its own seat. */
+const pack = (
+  name: string,
+  when: { atTick: number; untilTick: number; loud: boolean; note: string },
+  to: readonly Seat[],
+  from?: readonly Seat[]
+): MissionBeat[] =>
+  to.map((driveTo, i) => ({
+    ...when,
+    kind: 'creature',
+    tag: `${name}-${'abc'[i]}`,
+    ...(from === undefined ? {} : { species: FaunaSpecies.Draymaw, spawnAt: from[i]! }),
+    driveTo,
+    note: i === 0 ? when.note : '',
+  }));
+
+/**
+ * §12 — who goes first, while there is anybody to send. The opening line is the briefing's too, and
+ * a barge whose escorts are gone is told how to go alone (#2577).
+ */
+const sentFirst = (text: string, gloss: string, alone: string) =>
+  ({
+    text,
+    gloss,
+    states: [
+      { when: { kind: 'survive', role: 'escort', count: 1 }, text, gloss },
+      { when: { kind: 'endure', ticks: 0 }, text, gloss: alone },
+    ],
+    statesWhileOpen: true,
+  }) as const;
 
 export const LEDGER_TOLERANCE: MissionDefinition = {
   ...LEDGER_TOLERANCE_HEADER,
@@ -233,9 +306,11 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
     },
     {
       id: 'the-root',
-      text: 'The root is the habitat. What it costs to reach is on the ledger, per second, and does not heal.',
-      gloss:
-        'Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Casting Barge 4 hull a second, and it seals only one aperture.',
+      ...sentFirst(
+        'The root is the habitat. What it costs to reach is on the ledger, per second, and does not heal.',
+        'With your escorts on ENGAGE, clear what hunts on the way, then take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m.',
+        'With no escort left, take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m, and seals only one aperture.'
+      ),
       // §6 — by the choice or by the loss of the barge, in the same words: the runtime
       // reads them over a row either way, so they claim neither (#2576).
       requiresAlive: {
@@ -261,9 +336,11 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
     },
     {
       id: 'the-section',
-      text: 'The section is the people still in it. The frame takes the same gauge.',
-      gloss:
-        "Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
+      ...sentFirst(
+        'The section is the people still in it. The frame takes the same gauge.',
+        "Or clear the way and take it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed.",
+        "Or take it to Sector Vayle's frame by T+17:00 instead, in Silent Running so that nothing on the way hears it: only one of the two can be sealed."
+      ),
       requiresAlive: {
         minimums: [{ role: 'seal', count: 1 }],
         text: 'The section is written down.',
@@ -289,40 +366,18 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
 
   /** §9's beat table, in its order. Seventeen minutes; the water stops at the whistle. */
   beats: [
-    // 00:00 — the first pack, on the wall, interested (§7).
-    {
-      atTick: 0,
-      kind: 'creature',
-      tag: 'pack-one-a',
-      species: FaunaSpecies.Draymaw,
-      spawnAt: { x: 3100, y: 1350, depthM: 1150 },
-      driveTo: { x: 3000, y: 1300 },
-      untilTick: T(0, 20),
-      loud: false,
-      note: 'The breach’s first audience — the staple predator, answering the wall’s loudest event in seventeen years',
-    },
-    {
-      atTick: 0,
-      kind: 'creature',
-      tag: 'pack-one-b',
-      species: FaunaSpecies.Draymaw,
-      spawnAt: { x: 3250, y: 1450, depthM: 1150 },
-      driveTo: { x: 3150, y: 1400 },
-      untilTick: T(0, 20),
-      loud: false,
-      note: '',
-    },
-    {
-      atTick: 0,
-      kind: 'creature',
-      tag: 'pack-one-c',
-      species: FaunaSpecies.Draymaw,
-      spawnAt: { x: 3000, y: 1500, depthM: 1150 },
-      driveTo: { x: 2900, y: 1450 },
-      untilTick: T(0, 20),
-      loud: false,
-      note: '',
-    },
+    // 00:00 — the first pack, on the wall west of the yard (§7).
+    ...pack(
+      'pack-one',
+      {
+        atTick: 0,
+        untilTick: T(0, 20),
+        loud: false,
+        note: 'The breach’s first audience — the staple predator, answering the wall’s loudest event in seventeen years',
+      },
+      ON_THE_WALL,
+      ON_THE_WALL
+    ),
 
     // 00:45 — the Chair, on the channel, ordering nothing (§12).
     {
@@ -333,40 +388,25 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       note: 'Hailed and read — the say channel since #381',
     },
 
-    // 07:30 — the second pack arrives up the wall, loud (§7, §9).
-    {
-      atTick: T(7, 30),
-      kind: 'creature',
-      tag: 'pack-two-a',
-      species: FaunaSpecies.Draymaw,
-      spawnAt: { x: 3400, y: 1600, depthM: 1200 },
-      driveTo: { x: 2700, y: 1300 },
-      untilTick: T(8, 30),
-      loud: true,
-      note: 'The second pack — the escort’s real work begins',
-    },
-    {
-      atTick: T(7, 30),
-      kind: 'creature',
-      tag: 'pack-two-b',
-      species: FaunaSpecies.Draymaw,
-      spawnAt: { x: 3550, y: 1500, depthM: 1200 },
-      driveTo: { x: 2850, y: 1350 },
-      untilTick: T(8, 30),
-      loud: true,
-      note: '',
-    },
-    {
-      atTick: T(7, 30),
-      kind: 'creature',
-      tag: 'pack-two-c',
-      species: FaunaSpecies.Draymaw,
-      spawnAt: { x: 3450, y: 1700, depthM: 1200 },
-      driveTo: { x: 2750, y: 1450 },
-      untilTick: T(8, 30),
-      loud: true,
-      note: '',
-    },
+    // 01:20 — both packs turn on the pour, one for each road the casting can take (§7). On the
+    // clock and never late, since no pour ends before 01:30. The second came at 07:30 until #2577,
+    // and a direct run had been over for five minutes.
+    ...pack(
+      'pack-one',
+      {
+        atTick: CALLED,
+        untilTick: LET_GO,
+        loud: true,
+        note: 'Vayle’s road — the escort’s real work begins',
+      },
+      ON_VAYLES_ROAD
+    ),
+    ...pack(
+      'pack-two',
+      { atTick: CALLED, untilTick: LET_GO, loud: true, note: 'The second pack, up the throat' },
+      IN_THE_THROAT,
+      UP_THE_THROAT
+    ),
 
     // 11:00 — stage two is in the frame (§12), unless the frame is sealed.
     {
@@ -378,13 +418,16 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       note: '',
     },
 
-    // 15:30 — the packs' last press, loud: ninety seconds ahead of the
-    // whistle (§8; campaign.md §10).
+    // 15:30 — the packs' last press, loud: ninety seconds ahead of the whistle (§8; campaign.md
+    // §10). Each names a species and a place, which a hound that is alive ignores, so the warning
+    // is heard over a wall the escort has cleared.
     {
       atTick: T(15, 30),
       kind: 'creature',
       tag: 'pack-one-a',
-      driveTo: { x: 2200, y: 1100 },
+      species: FaunaSpecies.Draymaw,
+      spawnAt: ON_THE_WALL[0]!,
+      driveTo: { x: 1800, y: 1150 },
       untilTick: T(16, 30),
       loud: true,
       note: 'The last press — the pressure invoices to the end',
@@ -393,7 +436,10 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       atTick: T(15, 30),
       kind: 'creature',
       tag: 'pack-two-a',
-      driveTo: { x: 1800, y: 1150 },
+      species: FaunaSpecies.Draymaw,
+      // At the face's own floor, or it would have to climb before it could leave the throat.
+      spawnAt: { ...UP_THE_THROAT[0]!, depthM: 1300 },
+      driveTo: { x: 2200, y: 1100 },
       untilTick: T(16, 30),
       loud: true,
       note: '',

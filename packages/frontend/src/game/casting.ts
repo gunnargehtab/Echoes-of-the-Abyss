@@ -66,12 +66,24 @@ export function castingCard(lift: Lift, fate: CastingFate): [string, string] {
   }
 }
 
-/** The hint line with the barge in hand. */
-export function castingHint(lift: Lift, fate: CastingFate, barge: OwnUnit): string {
+/**
+ * The hint line with the barge in hand. `engage` is the key the attack-move is on, while there is an
+ * escort to send ahead and a Draymaw heard to send it at (§12, #2577): the click this line ends on
+ * lost the barge to any newcomer who gave it first.
+ */
+export function castingHint(
+  lift: Lift,
+  fate: CastingFate,
+  barge: OwnUnit,
+  engage: string | null
+): string {
   if (lift.phase === 'loaded' || lift.phase === 'delivered') {
-    return fate === 'set'
-      ? 'Casting set  ·  Nothing left to carry'
-      : "Casting aboard  ·  RMB inside the ring at the root aperture or Sector Vayle's frame";
+    if (fate === 'set') return 'Casting set  ·  Nothing left to carry';
+    const first =
+      engage === null
+        ? ''
+        : `Escorts first: select them alone, ${engage}, then click by the Draymaws  ·  `;
+    return `Casting aboard  ·  ${first}RMB inside the ring at the root aperture or Sector Vayle's frame`;
   }
   if (lift.phase === 'cutting') return 'Casting pouring  ·  Keep it in the casting yard';
   const left = lift.phase === 'paused' ? `Pour paused, ${lift.remainingS} s left` : 'Not poured';
