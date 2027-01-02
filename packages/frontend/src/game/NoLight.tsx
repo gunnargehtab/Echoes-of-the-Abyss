@@ -9,16 +9,23 @@
  * (`MatchRoom.onDrop`). So there the notice offers a fresh page first, which may
  * have its graphics again, and Return to port is armed in the esc menu's words
  * (§9.5), because the seat it gives up is a live one.
+ *
+ * A solo page holds no seat (#2515): its match is in the page, and a fresh page
+ * has none. So there the notice says that, and offers the exit alone.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import { LIFECYCLE } from '@echoes/shared';
 import { reloadForRetry } from '../menu/launch.ts';
+import { soloPage } from '../net/soloPage.ts';
 import { LEAVING } from './EscMenu.tsx';
 import { GlassBacking } from './GlassBacking.tsx';
 
 export interface NoLightProps {
-  /** The player has a seat in a match under way: a reload keeps it, and leaving gives it up. */
+  /**
+   * The player has a seat in a match under way: a reload keeps it where a server
+   * holds it, and leaving gives it up.
+   */
   seated: boolean;
   /** Leaving decides that match, as resigning would: two commanders are seated. */
   decides: boolean;
@@ -30,14 +37,15 @@ export function NoLight({ seated, decides, onExit }: NoLightProps) {
   /** The exit's first press names the cost, and the second pays it (§1.5, §9.5). */
   const [arming, setArming] = useState(false);
   const armed = seated && arming;
-  const reloadRef = useRef<HTMLButtonElement>(null);
+  const solo = soloPage();
+  const firstRef = useRef<HTMLButtonElement>(null);
   const stayRef = useRef<HTMLButtonElement>(null);
 
-  // Focus stands on the press that costs nothing, as the esc menu's does: Stay
-  // while the exit is armed, so the Enter that armed it cannot leave, and Reload
-  // otherwise.
+  // Focus stands on a press that costs nothing, as the esc menu's does: Stay
+  // while the exit is armed, so the Enter that armed it cannot leave, and
+  // otherwise Reload, or the exit's first press where there is no Reload.
   useEffect(() => {
-    (armed ? stayRef : reloadRef).current?.focus();
+    (armed ? stayRef : firstRef).current?.focus();
   }, [armed, seated]);
 
   // Esc backs out of a cost, and of nothing else here: the water cannot hear it.
@@ -80,9 +88,10 @@ export function NoLight({ seated, decides, onExit }: NoLightProps) {
       <GlassBacking dialog shade small />
       <h2 id="no-light">No light in the water</h2>
       <p id="no-light-why">
-        Your browser lost the 3D view the game draws the water with, and could not start it again.
-        The match goes on without you. Reloading the page may bring the view back. Your seat is held
-        for {LIFECYCLE.RECONNECT_GRACE_S} seconds while it reloads.
+        Your browser lost the 3D view the game draws the water with, and could not start it again.{' '}
+        {solo
+          ? 'This page runs the match itself, so reloading ends it. Return to port, then reload before you play again: that may bring the view back.'
+          : `The match goes on without you. Reloading the page may bring the view back. Your seat is held for ${LIFECYCLE.RECONNECT_GRACE_S} seconds while it reloads.`}
       </p>
       {armed ? (
         <div className="esc-menu-confirm" role="group" aria-label="Return to port">
@@ -106,16 +115,23 @@ export function NoLight({ seated, decides, onExit }: NoLightProps) {
         </div>
       ) : (
         <div className="game-overlay-controls">
+          {!solo && (
+            <button
+              type="button"
+              ref={firstRef}
+              className="game-overlay-back"
+              // No note of the board: the title offers the held seat first (§14, "Resume").
+              onClick={() => reloadForRetry(undefined)}
+            >
+              Reload
+            </button>
+          )}
           <button
             type="button"
-            ref={reloadRef}
+            ref={solo ? firstRef : undefined}
             className="game-overlay-back"
-            // No note of the board: the title offers the held seat first (§14, "Resume").
-            onClick={() => reloadForRetry(undefined)}
+            onClick={() => setArming(true)}
           >
-            Reload
-          </button>
-          <button type="button" className="game-overlay-back" onClick={() => setArming(true)}>
             Return to port
           </button>
         </div>

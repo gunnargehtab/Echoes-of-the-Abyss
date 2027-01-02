@@ -741,6 +741,50 @@ Related: [systems-echo.md](systems-echo.md) · [ui-ux.md](ui-ux.md) · [maps.md]
 
 ---
 
+## Solo play with no server
+
+A match with one person in it can run in that person's own browser, on a page with no game
+server behind it ([#2515](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2515)).
+It is the one exception to server-authoritative detection, and the owner's: "Solo only", on
+2 January 2027. A match with two people in it keeps the server, because in either one's browser
+it would put what the other is hiding.
+
+**It is a build of its own.** `npm run build:solo` writes `packages/frontend/dist-solo`, a folder
+of static files that any host can serve, at any path. It plays the tutorial, the campaign and a
+solo skirmish. `npm run build` has no part of it: a page that has a server still plays solo
+there, because a server keeps a seat through a reload and a page cannot.
+
+**The room is the same room.** `MatchRoom` runs in a worker of the page, with its lobby, its
+commanders, its missions and its results. Only what it stands on differs. On the server that is
+Colyseus (`packages/backend/src/rooms/host.ts`). In the browser it is a stand-in for the few
+things the room asks of Colyseus (`packages/backend/src/solo/host.ts`). The room imports `#host`,
+and `packages/backend/package.json` answers with the one or, under the condition `solo`, the
+other. So there is no second room to keep in step with the first, only the stand-in, and two
+things hold that: `tsconfig.solo.json` compiles the room against it, with no Node type in reach,
+and `test/soloRoom.test.ts` plays one seed and one set of orders on both and compares what the
+player is sent.
+
+**The rule holds at the worker's edge.** The page is sent what a client on a socket is sent and
+nothing else: the messages of `wire.ts`, resolved for its seat, and the lobby's state. What draws
+the water still cannot draw a hull nobody heard. A player can open the worker in the browser's
+own tools and read the world there. It is their match, with nobody else in it.
+
+| | A page with a server | The solo page |
+| --- | --- | --- |
+| The world is in | The server | A worker of the page |
+| A reload in a match | Keeps the seat for 90 s | Ends the match, so the browser asks first |
+| The result | The room closes after 180 s | It stays until the player leaves |
+| The room code | Shown in the ready room | None, since nobody else can reach the room |
+| Multiplayer | Open | Closed, and the entry says why |
+| An error nothing caught | Goes to the server's log | Stays in the browser's console |
+
+The water does not wait there either. The worker steps on while the esc menu is up or the tab is
+behind another, as the server does.
+
+Related: [ui-ux.md](ui-ux.md) §14 · [threat-model.md](threat-model.md) · `SETUP.md` (Deployment)
+
+---
+
 ## The skirmish AI
 
 A conventional RTS AI reads world state and nobody minds. Here that would not be merely

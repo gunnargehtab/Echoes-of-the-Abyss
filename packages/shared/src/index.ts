@@ -25,4 +25,5 @@ export * from './world.js';
 export * from './rift.js';
 export * from './missions.js';
 export * from './wire.js';
+export * from './solo.js';
 export * from './reports.js';

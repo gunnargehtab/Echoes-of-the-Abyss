@@ -16,6 +16,11 @@ interface ImportMetaEnv {
    * (net/reports.ts `clientBuild`), for `VITE_SERVER_URL`'s reason.
    */
   readonly VITE_ECHOES_BUILD?: string;
+  /**
+   * `true` in the page that plays with no server (#2515; net/soloPage.ts
+   * `soloPage`). Set by `vite.config.ts` from its mode, never by hand.
+   */
+  readonly VITE_SOLO_PAGE?: string;
 }
 
 interface ImportMeta {

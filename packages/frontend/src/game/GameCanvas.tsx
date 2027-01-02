@@ -75,6 +75,7 @@ import {
   type MissionLine,
 } from '../net/GameClient.ts';
 import type { JoinFailure } from '../net/failure.ts';
+import { soloPage } from '../net/soloPage.ts';
 import { resolveBindings } from '../input/bindings.ts';
 import { dressFor, FACTION_DRESS, PORT_DRESS } from './hudDress.ts';
 import { DressContext, GlassBacking } from './GlassBacking.tsx';
@@ -1149,6 +1150,20 @@ export function GameCanvas({
   }, [covered]);
 
   /**
+   * A match that runs in the page ends with it (#2515), where a server would hold
+   * the seat through a reload. So while one is under way the browser asks before
+   * the page goes (docs/ui-ux.md §14, "Resume").
+   */
+  const solo = soloPage();
+  const endsWithThePage = solo && live && phase === MatchPhase.Playing;
+  useEffect(() => {
+    if (!endsWithThePage) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [endsWithThePage]);
+
+  /**
    * A result outranks chrome: the menu steps aside as one comes up, so the
    * outcome is seen the moment it exists (§9.5). Off the result, and not off
    * the message that ended the match: a menu opened between the two, as the way
@@ -1377,7 +1392,7 @@ export function GameCanvas({
             {waiting && 'Listening…'}
             {status === 'reconnecting' && 'Signal lost — re-acquiring'}
             {status === 'error' && (joinFailed === 'refused' ? 'Turned away' : 'No signal')}
-            {status === 'closed' && 'Connection closed'}
+            {status === 'closed' && (solo ? 'The match stopped' : 'Connection closed')}
           </h2>
           {status === 'reconnecting' && (
             <p>
@@ -1387,8 +1402,9 @@ export function GameCanvas({
           )}
           {status === 'error' && joinFailed === 'unanswered' && (
             <p>
-              The game server is not answering. It may be down or restarting, or your connection may
-              have dropped; nothing you did caused it. Try again.
+              {solo
+                ? 'The match did not load. Your connection may have dropped; nothing you did caused it. Try again.'
+                : 'The game server is not answering. It may be down or restarting, or your connection may have dropped; nothing you did caused it. Try again.'}
             </p>
           )}
           {status === 'error' && joinFailed === 'refused' && (
@@ -1404,8 +1420,9 @@ export function GameCanvas({
           )}
           {status === 'closed' && (
             <p>
-              The room has closed, or the signal was gone too long to hold your seat. The match
-              cannot be rejoined from here.
+              {solo
+                ? 'Something went wrong in the match, and it cannot go on. Nothing you did caused it. You can start it again from the port.'
+                : 'The room has closed, or the signal was gone too long to hold your seat. The match cannot be rejoined from here.'}
             </p>
           )}
           {detail !== '' && joinFailed === null && <p className="game-overlay-detail">{detail}</p>}

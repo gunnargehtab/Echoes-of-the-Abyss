@@ -10,19 +10,20 @@
  * sim/: `Match` knows about hulls and sound, and nothing about sockets.
  */
 
-// Imported from @colyseus/core: the `colyseus` meta-package is not a dependency,
-// and was avoided before it was dropped. Under 0.15 it re-exported via
-// __exportStar, which Node's static CJS export detection cannot see, so
-// `import { Room } from 'colyseus'` failed at runtime under an unbundled ESM
-// loader (the dev server) while working fine once bundled.
+// Colyseus, on the server, and its stand-in on a solo page (#2515): `host.ts`
+// says which, and nothing in this file may take either by name.
 import {
   OnLeaveException,
   OnMessageException,
+  ROOM_HOLDS_A_PLACE,
   Room,
+  describeThrown,
+  logFailure,
+  nodeEnv,
   type AuthContext,
   type Client,
   type RoomException,
-} from '@colyseus/core';
+} from '#host';
 import {
   AiDifficulty,
   BLOOM_SHARE,
@@ -51,7 +52,6 @@ import {
   type ServerMessages,
 } from '@echoes/shared';
 import { AiSeat, briefingFor } from '../ai/seat.ts';
-import { describeThrown, logFailure } from '../log.ts';
 import { Match } from '../sim/match.ts';
 import { DEFAULT_MAP_ID, mapById, missionMapById } from '../sim/maps/index.ts';
 import type { MapDefinition } from '../sim/maps/types.ts';
@@ -320,7 +320,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
   }
 
   override async onCreate(options?: MatchRoomOptions): Promise<void> {
-    const study = freeWaterMap(options?.mapId, process.env.NODE_ENV);
+    const study = freeWaterMap(options?.mapId, nodeEnv());
     if (study !== null && options?.missionId) {
       throw new Error('Free Water cannot be combined with a mission.');
     }
@@ -1370,9 +1370,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
       });
     }
 
-    this.postMatchTimeout = this.clock.setTimeout(() => {
-      if (this.state.phase === MatchPhase.Ended) this.disconnect();
-    }, LIFECYCLE.POST_MATCH_S * 1000);
+    this.giveThePlaceBack();
   }
 
   /**
@@ -1399,9 +1397,18 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
     this.clearVotes();
     this.announce(SERVER_MSG.gameOver, { winnerSlot });
 
-    // A room whose match is over holds a slot on the server and answers no
-    // useful question. It gets long enough for a rematch to be called, then
-    // closes itself rather than lingering until the process restarts.
+    this.giveThePlaceBack();
+  }
+
+  /**
+   * A room whose match is over holds a slot on the server and answers no
+   * useful question. It gets long enough for a rematch to be called, then
+   * closes itself rather than lingering until the process restarts. On a solo
+   * page it holds nobody up, and closing would take the result off the screen
+   * of the only player there is.
+   */
+  private giveThePlaceBack(): void {
+    if (!ROOM_HOLDS_A_PLACE) return;
     this.postMatchTimeout = this.clock.setTimeout(() => {
       if (this.state.phase === MatchPhase.Ended) this.disconnect();
     }, LIFECYCLE.POST_MATCH_S * 1000);

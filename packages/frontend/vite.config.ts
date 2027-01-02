@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 // Plain JS, and deliberately: a node:test imports the same module to check
 // the expectation arithmetic, and the config tree has no TypeScript loader.
@@ -22,20 +22,34 @@ function vendorChunk(id: string): string | undefined {
   return undefined;
 }
 
+/**
+ * The page that plays with no server behind it (#2515, docs/tech-stack.md "Solo
+ * play with no server"), built by `--mode solo`. `solo` is the condition both
+ * packages' `imports` answer to: it puts the room's worker into this build, and
+ * the room on its browser host. The rest lets any host serve the folder from any
+ * path.
+ */
+const soloBuild = {
+  base: './',
+  resolve: { conditions: ['solo', ...defaultClientConditions] },
+};
+
 export default defineConfig(({ mode }) => ({
+  ...(mode === 'solo' ? soloBuild : {}),
+  define: { 'import.meta.env.VITE_SOLO_PAGE': JSON.stringify(mode === 'solo' ? 'true' : '') },
   plugins: [react(), modelManifestGate()],
   server: {
     port: 5173,
     strictPort: false,
   },
   build: {
-    outDir: 'dist',
+    outDir: mode === 'solo' ? 'dist-solo' : 'dist',
     // The dev server always serves maps; this is the `vite build` output
     // alone. A production bundle ships without them because a map is the
     // source, and the client is a terminal whose only secret is its own
     // shape (#442). `vite build --mode development` keeps them for a build
     // that needs debugging as built.
-    sourcemap: mode !== 'production',
+    sourcemap: mode === 'development',
     rollupOptions: {
       output: {
         // The two renderers are the bulk of the bundle and only the match

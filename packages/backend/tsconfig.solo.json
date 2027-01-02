@@ -1,0 +1,14 @@
+{
+  // `MatchRoom` and everything under it, as a solo page's worker runs them
+  // (#2515): on the stand-in `#host` answers with under the condition `solo`.
+  // No Node types are in reach, so a `process`, a `Buffer` or a `node:` import
+  // anywhere the room can get to is an error here and not in somebody's browser.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "customConditions": ["solo"],
+    "lib": ["ES2022", "WebWorker"],
+    "types": []
+  },
+  "include": ["src/solo"],
+  "exclude": []
+}
