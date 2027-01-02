@@ -61,9 +61,16 @@ export class CutLine {
     this.seat();
   }
 
-  /** What the room last told the client: its phase, and whether this player has readied. */
+  /**
+   * What the room last told the client: its phase, and whether this player has
+   * readied. Another is seated first, who answered the other way, so that only
+   * a client that asks for its own player's answer gets it right.
+   */
   tell(phase: MatchPhase, ready = false): void {
-    const players = new Map([[this.room.sessionId, { ready }]]);
+    const players = new Map([
+      ['seat-2', { ready: !ready }],
+      [this.room.sessionId, { ready }],
+    ]);
     Object.assign(this.room.state, { phase, players });
   }
 
