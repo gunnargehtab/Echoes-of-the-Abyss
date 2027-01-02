@@ -746,9 +746,10 @@ export interface OwnUnit {
    * Sent because `sig` cannot say it: other work stands at 80 and at 45 too, and nothing
    * else tells the player that turning now would cost them the whole of it (#2465). Of two
    * a hull is holding at once it is the one nearer its end. `doing` is the mission's own word
-   * for the work, where that is not a tone: *sowing* (#2600).
+   * for the work, where that is not a tone: *sowing* (#2600). `interval` is which one the tone is,
+   * where its mission says.
    */
-  sounding?: { heldS: number; ofS: number; sig: number; doing?: string };
+  sounding?: { heldS: number; ofS: number; sig: number; doing?: string; interval?: ToneInterval };
   /** Holding position (docs/ui-ux.md §9): fires at what comes, chases nothing. */
   holding?: boolean;
   /**
@@ -1082,6 +1083,13 @@ export enum SelfEventKind {
   ToneEnded = 9,
 }
 
+/**
+ * The interval a held tone is — docs/mission-nineteen.md §6, where each surname resolves to one
+ * (#2571). Every other mission says nothing, and its tone is the fifth
+ * (docs/audio-direction.md §4, "A held tone").
+ */
+export type ToneInterval = 'third' | 'fourth' | 'fifth' | 'sixth' | 'octave';
+
 /** How a held tone ended. It was held to the end where `heldS` is `ofS`. */
 export interface ToneEnd {
   /** Seconds it was held for. */
@@ -1092,6 +1100,8 @@ export interface ToneEnd {
   answered?: true;
   /** The mission's own word for it, where that is not a tone (`OwnUnit.sounding`). */
   doing?: string;
+  /** Which interval it was, where its mission says: what answers it answers in the same one. */
+  interval?: ToneInterval;
 }
 
 export interface SelfEvent {

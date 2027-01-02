@@ -10,7 +10,7 @@
 
 1. **Fidelity law — pixel precision equals information precision.** A Tier-1 return is drawn as a haze because a haze is genuinely what the server sent. Any UI that renders a low tier crisply is telling a lie on the server's behalf.
 2. **The client cannot know more than the player earned.** Detection is server-authoritative and per-player ([tech-stack.md](tech-stack.md)); the client never holds enemy state it is not rendering. The UI has no hidden layer to leak.
-3. **Ear leads eye.** Visual marks fade in on a delay so audio always arrives first ([audio-direction.md](audio-direction.md) §2), and every audio-only cue has a visual mirror (§11).
+3. **Ear leads eye.** Visual marks fade in on a delay so audio always arrives first ([audio-direction.md](audio-direction.md) §2), and every audio-only cue but one has a visual mirror (§11).
 4. **Own loudness is always on screen.** Never a submenu, never a toggle.
 5. **Nothing that costs you information may be an accident.** The ping is previewed before commit, always.
 
@@ -1847,7 +1847,7 @@ out* and may never say how many of anybody else's hulls are left.
 
 Audio carries primary information, so accessibility here is a correctness requirement, not a feature tier. The full audio-side commitments are in [audio-direction.md](audio-direction.md) §11; the UI owes:
 
-- **Full playability muted** — the contact log plus tier marks carry everything the mix carries.
+- **Full playability muted** — the contact log plus tier marks carry everything the mix carries, but for the one row below that says **None**.
 - **Visual-first preset** — one toggle removes the fade-in delay from §1.3 so marks arrive at ≤ 30 ms.
 - **Tier encoding is never hue-alone.** Tiers differ in size, alpha, edge hardness and shape before they differ in colour, so the whole scale survives any colour vision deficiency. Three additional palettes ship regardless: deuteranopia, protanopia, tritanopia.
 - **Faction colour is never the only identifier.** Tier-3+ contacts carry a faction glyph as well as a colour.
@@ -1913,7 +1913,7 @@ Audio carries primary information, so accessibility here is a correctness requir
 
 ### Audible cue to visual equivalent
 
-The parity table. Every row is a claim that the mix tells the player nothing the screen does not, and it is the artefact to check when a cue is added — an audible fact with no row here is a bug, not a backlog item.
+The parity table. Every row but one is a claim that the mix tells the player nothing the screen does not, and it is the artefact to check when a cue is added — an audible fact with no row here is a bug, not a backlog item. The one is the interval of a name's tone (#2571), and its row says why it stands.
 
 | Audible cue | Visual equivalent |
 | --- | --- |
@@ -1949,6 +1949,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | A Tier-3 or Tier-4 voice gone dull — the thermocline is between the contact and the hull in hand | The depth each is at. The contact's mark stands at its own in the water, where one not yet classified is a column from the Lid to the seabed ([art-direction.md](art-direction.md#camera--projection)), and the depth readout says `DUCT` or `UNDER` for a hull in the layer or below it (§8). A hull's or a structure's track has no mark there once it is lost (§4, #1993), and is heard by the depth it was last drawn at |
 | The hull in hand crossing the thermocline — a soft *whoomp* all round, the same down and up | The depth readout, which gives the hull's depth and says `DUCT` in the layer and `UNDER` below it, and the hull's marker passing the dashed line on the depth ribbon (§8) |
 | **A held tone** — one tone in the plant's place, cut off if the hold breaks, and the crystal's reply after one that is held | **The seconds left**, in the strip's mix word (`TONE 12 s`) and on the hull's card, and a log row for how it ended (§5, #2465) |
+| Which interval that tone is, in the one mission whose tones are names ([mission-nineteen.md](mission-nineteen.md) §6) | **None.** The strip, the card and the log read alike for all five, and nothing else says whose name is being played. No order turns on it: every mark asks its hull for the same twenty seconds at the same SIG, whichever name it is (#2571) |
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
@@ -1958,7 +1959,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Thirteen rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, your own bells, a held tone, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Fourteen rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, your own bells, a held tone, which interval it is where it is a name, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each but the interval ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 

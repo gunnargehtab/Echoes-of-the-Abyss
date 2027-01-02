@@ -728,8 +728,8 @@ export class AudioEngine {
       bang: (at, { pan, near }) => playBang(context, self, at, this.heardPan(pan), near),
       bell: (at, { pan, near }, stroke) =>
         playBell(context, self, at, { pan: this.heardPan(pan), near }, stroke),
-      tone: (gain, stop, now) => tone.update(gain, stop, now),
-      reply: (at) => playReply(context, self, at),
+      tone: (gain, stop, now, interval) => tone.update(gain, stop, now, interval),
+      reply: (at, interval) => playReply(context, self, at, interval),
       crossing: (at) => playCrossing(context, self, at),
       // The interface's own voice, the ui bus's first producer. The other is
       // `interfaceCue` below, which answers a click rather than the tick.

@@ -127,7 +127,8 @@ const SOUNDING_MISSION: MissionDefinition = {
       radiusM: SOUND_RADIUS_M,
       holdTicks: HOLD_S * SIM.TICK_HZ,
       sig: SOUND_SIG,
-      note: 'The far formation — out of reach until the hull crosses to it',
+      interval: 'fourth',
+      note: 'The far formation — out of reach until the hull crosses to it, and an interval of its own',
     },
   ],
   markers: [],
@@ -460,6 +461,30 @@ describe('the owner is told of the tone their hull holds (#2465)', () => {
   it('says nothing between them', () => {
     const inside = new Set(holds().flat());
     for (const each of run().told) if (!inside.has(each)) assert.deepEqual(each.ends, []);
+  });
+
+  it('says which interval it is for as long as it is held, and as it ends, or nothing (#2571)', () => {
+    // Three holds on the first formation, which is given none, and two on the second.
+    for (const [i, hold] of holds().entries()) {
+      const told = [...hold.slice(0, -1).map(({ sounding }) => sounding!), ...hold.at(-1)!.ends];
+      assert.ok(told.length > 1, `hold ${i} is told and ends`);
+      for (const each of told) {
+        if (i < 3) assert.ok(!('interval' in each), `hold ${i}`);
+        else assert.equal(each.interval, 'fourth', `hold ${i}`);
+      }
+    }
+  });
+});
+
+describe('the interval a tone is (docs/audio-direction.md §4, #2571)', () => {
+  it('is given by Nineteen and by no other mission, whose tones stay the fifth', () => {
+    const given = MISSIONS.filter(({ soundings = [] }) =>
+      soundings.some(({ interval }) => interval !== undefined)
+    );
+    assert.deepEqual(
+      given.map(({ id }) => id),
+      ['chord-nineteen']
+    );
   });
 });
 

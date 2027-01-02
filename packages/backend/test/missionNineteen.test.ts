@@ -760,6 +760,31 @@ describe('the nineteen, as docs/mission-nineteen.md §6 lays them out', () => {
     );
   });
 
+  it('plays one interval for each surname, and no two surnames the same one (#2571)', () => {
+    // §6's table: "the interval belongs to the name and the count belongs to the house".
+    const played = new Map<string, unknown[]>();
+    for (const { id, interval } of soundings) {
+      const surname = id.split('-').at(-1)!;
+      played.set(surname, [...(played.get(surname) ?? []), interval]);
+    }
+    assert.deepEqual(Object.fromEntries(played), {
+      tessaly: ['fifth', 'fifth', 'fifth', 'fifth'],
+      orme: ['fourth', 'fourth', 'fourth', 'fourth'],
+      brannock: ['sixth', 'sixth', 'sixth', 'sixth'],
+      vale: ['third', 'third', 'third', 'third'],
+      kalliso: ['octave', 'octave', 'octave'],
+    });
+    assert.equal(new Set([...played.values()].map(([first]) => first)).size, played.size);
+  });
+
+  it('gives no hull both a Vale and an Orme, whose intervals are the nearest two', () => {
+    for (const { tag } of party.units) {
+      const own = soundings.filter((each) => each.tag === tag).map(({ interval }) => interval);
+      assert.ok(own.length > 0, tag);
+      assert.ok(!(own.includes('third') && own.includes('fourth')), `${tag} plays both`);
+    }
+  });
+
   it('puts a coil inside nine of the nineteen metres, and outside ten', () => {
     // §4, §6 — the number the whole mission turns on, re-derived from the
     // authored coordinates rather than read off §6's last column: 500 m in

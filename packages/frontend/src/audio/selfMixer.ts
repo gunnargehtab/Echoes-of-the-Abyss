@@ -24,6 +24,7 @@ import {
   SelfEventKind,
   UNIT_STATS,
   type SelfEvent,
+  type ToneInterval,
 } from '@echoes/shared';
 import { BELL_S, strokesFor, type BellHeard, type BellsHeard, type Stroke } from './bells.ts';
 import { BANG_GAP_S, BANG_S, type BangHeard } from './chargeBang.ts';
@@ -54,7 +55,14 @@ import {
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
 import { SOUNDER_CALL_S } from './sounderCall.ts';
 import { STORM_NEWS_S, stormMixFor, type StormMix } from './storm.ts';
-import { REPLY_LAG_S, REPLY_S, toneGainFor, type ToneHeard, type ToneStop } from './tone.ts';
+import {
+  REPLY_LAG_S,
+  REPLY_S,
+  toneGainFor,
+  type ToneHeard,
+  type ToneName,
+  type ToneStop,
+} from './tone.ts';
 import { screenBearing, type ScreenRight } from './screenPan.ts';
 
 /**
@@ -334,10 +342,13 @@ export interface SelfSink {
   bang(at: number, bang: BangHeard): void;
   /** One stroke of one bell of the player's own — §4. */
   bell(at: number, bell: BellHeard, stroke: Pick<Stroke, 'level' | 'cents'>): void;
-  /** The tone a hull is holding at this linear gain, and how one stopped — §4, "A held tone". */
-  tone(gain: number, stop: ToneStop, now: number): void;
-  /** The crystal answering one that was held to its end — §4. */
-  reply(at: number): void;
+  /**
+   * The tone a hull is holding at this linear gain, and how the one heard until now stopped, if
+   * it did — §4, "A held tone". `interval` is which one it is, where its mission says.
+   */
+  tone(gain: number, stop: ToneStop, now: number, interval?: ToneInterval): void;
+  /** The crystal answering one that was held to its end, in the interval it was — §4. */
+  reply(at: number, interval?: ToneInterval): void;
   /** The hull in hand going through the thermocline — §9. The same either way. */
   crossing(at: number): void;
   /** A vent going off, struck as hard as `level`. */
@@ -385,8 +396,10 @@ export class SelfMixer {
   private readonly fleet = new FollowedSig();
   /** The same for the plant, which parts from it only while a hull holds a tone (§4). */
   private readonly plantOf = new FollowedSig();
-  /** When the crystal answers, while it is still to be placed. */
-  private replyAt: number | null = null;
+  /** When the crystal answers, and in which interval, while it is still to be placed. */
+  private answer: { at: number; interval?: ToneInterval } | null = null;
+  /** The name that is being heard, where the tone is one. */
+  private name: ToneName | undefined;
   /** Whether the force is being mixed as silent, and when it may next be. */
   private silent = false;
   private loudUntil = 0;
@@ -679,15 +692,40 @@ export class SelfMixer {
    * rings off into is not pushed down for it, and so that it can still be let go.
    */
   private tone({ tone, events }: SelfAudioFrame, now: number): void {
-    const ends = events.flatMap((event) => (event.tone === undefined ? [] : [event.tone]));
-    const broke = ends.some(({ heldS, ofS }) => heldS < ofS);
-    this.sink.tone(toneGainFor(tone), broke ? 'broken' : ends.length > 0 ? 'held' : null, now);
-    if (ends.some(({ answered }) => answered === true)) this.replyAt = now + REPLY_LAG_S;
-    if (this.replyAt === null || this.replyAt >= now + TOLL_HORIZON_S) return;
-    this.sink.reply(Math.max(now, this.replyAt));
+    this.sink.tone(toneGainFor(tone), this.toneStop(tone, events), now, tone?.name?.interval);
+    this.name = tone?.name;
+    const answered = events.find((event) => event.tone?.answered === true)?.tone;
+    if (answered !== undefined) {
+      this.answer = { at: now + REPLY_LAG_S, interval: answered.interval };
+    }
+    if (this.answer === null || this.answer.at >= now + TOLL_HORIZON_S) return;
+    this.sink.reply(Math.max(now, this.answer.at), this.answer.interval);
     this.count('Reply');
     this.raise('self', now, REPLY_S);
-    this.replyAt = null;
+    this.answer = null;
+  }
+
+  /**
+   * How what was being heard stopped, if it did, with `next` to be heard from now on — §4, "Two
+   * names are two tones".
+   */
+  private toneStop(next: ToneHeard | undefined, events: readonly SelfEvent[]): ToneStop {
+    const { name } = this;
+    if (name === undefined) {
+      // Several that are nobody's name are one tone. Any hull's break is a break in it, or nobody
+      // would hear that one had failed, and it is finished when the last of them is.
+      const ends = events.flatMap(({ tone }) => tone ?? []);
+      if (ends.some(({ heldS, ofS }) => heldS < ofS)) return 'broken';
+      return ends.length > 0 && next === undefined ? 'held' : null;
+    }
+    // A name is its own hull's, and stops for nobody else's.
+    const isIt = (unitId?: number, interval?: ToneInterval): boolean =>
+      unitId === name.unitId && interval === name.interval;
+    const end = events.find(
+      ({ unitId, tone }) => tone !== undefined && isIt(unitId, tone.interval)
+    );
+    if (end?.tone !== undefined) return end.tone.heldS < end.tone.ofS ? 'broken' : 'held';
+    return isIt(next?.name?.unitId, next?.name?.interval) ? null : 'lost';
   }
 
   /**
@@ -901,9 +939,11 @@ export class SelfMixer {
     this.unclaim();
     this.worldGain = 1;
     this.hushUntil = 0;
+    this.name = undefined;
     this.dropWaiting();
-    if (deciding?.events.some(({ tone }) => tone?.answered === true) !== true) return;
-    this.sink.reply(now + REPLY_LAG_S);
+    const answered = deciding?.events.find(({ tone }) => tone?.answered === true);
+    if (answered === undefined) return;
+    this.sink.reply(now + REPLY_LAG_S, answered.tone?.interval);
     this.count('Reply');
   }
 
@@ -917,7 +957,7 @@ export class SelfMixer {
     this.shots = 0;
     this.owed = null;
     this.tolls = [];
-    this.replyAt = null;
+    this.answer = null;
   }
 
   reset(): void {
@@ -932,6 +972,7 @@ export class SelfMixer {
     this.loudUntil = 0;
     this.bareStrikeTick = -1;
     this.hushUntil = 0;
+    this.name = undefined;
     this.dropWaiting();
     this.lastGunsAt = Number.NEGATIVE_INFINITY;
     this.lastBangAt = Number.NEGATIVE_INFINITY;
