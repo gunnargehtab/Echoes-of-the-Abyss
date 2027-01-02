@@ -1898,8 +1898,16 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
   const KEEP_CLEAR = 'Keep clear of what comes up the trench to the head of the axis';
   const ATTACK =
     'Attack-move at what came up the trench with all your hulls, in the ring at the Foundry';
-  const STAND_OFF = 'Take every hull 400 m from the Foundry';
-  const REST = 'What came up the trench is dead, and the band is short';
+  const STAND_OFF = 'Take every hull 600 m from the Foundry';
+  const STAND_OFF_AND_HUNT =
+    'Until T+14:30 keep every hull 600 m from the Foundry and hunt what is left on the walls';
+  const REST = 'What came up the trench at T+10:00 is dead, and the band is short';
+  /** What a line of the hunt calls the walls, and rings, by which of them has an animal left. */
+  const WALLS = {
+    both: { name: 'West Overhang and East Overhang', rings: ['west-overhang', 'east-overhang'] },
+    west: { name: 'West Overhang', rings: ['west-overhang', undefined] },
+    east: { name: 'East Overhang', rings: ['east-overhang', undefined] },
+  } as const;
 
   /**
    * To the wall's ring, and on to what is heard from it. A ring is the wall and never an animal
@@ -1916,6 +1924,13 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
     const d = day();
     assert.deepEqual(said(d), HUNT);
     hunt(d, 'west-overhang');
+    // The ring had stayed on it, and its line had gone on counting six.
+    assert.equal(d.row('the-band').progress?.done, 105, 'the premise: one wall is empty');
+    assert.deepEqual(said(d), ['east-overhang', undefined, 'Bank 260 Biomass by hunting']);
+    assert.match(
+      d.row('the-band').gloss!,
+      /: the animals on the East Overhang hold up to 35 each,/
+    );
     hunt(d, 'east-overhang');
     assert.equal(d.row('the-band').progress?.done, 210, 'the premise: both walls are empty');
     assert.deepEqual(said(d), ['the-axis-head', undefined, 'The walls are empty']);
@@ -1940,8 +1955,9 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
     const d = day();
     const grower = () => d.own().structures.some(({ kind }) => kind === StructureKind.Foundry);
     let asked = 0;
-    while (grower()) {
+    for (;;) {
       d.until(d.match.world.tick + T(0, 10));
+      if (!grower()) break;
       for (const id of ['the-band', 'the-second']) {
         const { gloss, text, markerId } = d.row(id);
         assert.doesNotMatch(`${gloss} ${text}`, /Foundry|grower/, `${d.match.world.tick / 60} s`);
@@ -2031,17 +2047,44 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
 
   it('reads by the hour and by who is alive, over the whole table, and never by the bank', () => {
     // §8, §12: the view is a function of the mission, its state and the player's own force, so a
-    // cell is a state. Hours across, and who is dead down.
-    const LINES: Record<string, RegExp> = {
-      H: /^Bank 260 Biomass by hunting: 6 animals on the West Overhang and East Overhang/,
-      e: /^The walls are empty: at T\+10:00 something comes up the trench to the head of the axis/,
-      u: /^Until T\+14:30 hunt what is left on the West Overhang and East Overhang/,
-      k: /^Keep clear of what comes up the trench to the head of the axis/,
-      o: /^Take every hull 400 m from the Foundry/,
-      A: /^Attack-move at what came up the trench with all your hulls, in the ring at the Foundry/,
-      r: /^What came up the trench is dead, and the band is short: hunt what is left on the West/,
-      w: /^The walls are empty and what came up the trench is dead/,
-      s: /^Only a second is left, at the head of the axis: wait at the Foundry until T\+18:30/,
+    // cell is a state. Hours across, and who is dead down. A line of the hunt names and rings the
+    // walls that have an animal left and no other, and every other line its own place.
+    type Said = { words: RegExp; rings?: readonly (string | undefined)[] };
+    const LINES: Record<string, Said> = {
+      H: { words: /^Bank 260 Biomass by hunting: the animals on the (.+) hold up to 35 each,/ },
+      e: {
+        words: /^The walls are empty: at T\+10:00 something comes up the trench to the head of/,
+        rings: ['the-axis-head', undefined],
+      },
+      u: { words: /^Until T\+14:30 hunt what is left on the (.+): no gun harms what comes up/ },
+      k: {
+        words: /^Keep clear of what comes up the trench to the head of the axis/,
+        rings: ['the-axis-head', undefined],
+      },
+      n: {
+        words: /^Until T\+14:30 keep every hull 600 m from the Foundry and hunt what is left on/,
+        rings: ['the-grower', undefined],
+      },
+      o: {
+        words: /^Take every hull 600 m from the Foundry/,
+        rings: ['the-grower', undefined],
+      },
+      A: {
+        words: /^Attack-move at what came up the trench with all your hulls, in the ring at the F/,
+        rings: ['the-grower', undefined],
+      },
+      r: {
+        words:
+          /^What came up the trench at T\+10:00 is dead, .* hunt what is left on the (.+), for/,
+      },
+      w: {
+        words: /^The walls are empty and .* keep at least 6 of the hulls you began with afloat\.$/,
+        rings: [undefined, undefined],
+      },
+      s: {
+        words: /^Only a second is left, and it comes to the head of the axis: wait at the Foundry/,
+        rings: ['the-axis-head', 'the-grower'],
+      },
     };
     const HOURS = [T(0, 2), T(9, 59), T(10, 1), T(13, 39), T(13, 41), T(14, 29)].concat([
       T(14, 31),
@@ -2049,46 +2092,107 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
       T(16, 31),
       T(18, 31),
     ]);
-    const walls = ['one', 'two', 'three', 'four', 'five', 'six'].map((n) => `hollow-${n}`);
-    const TABLE: [string, string[], string][] = [
-      ['nobody', [], 'HHuuuuAAAA'],
-      ['five of the six', walls.slice(1), 'HHuuuuAAAA'],
-      ['the six', walls, 'eekkooAAAA'],
-      ['the first', ['the-first'], 'HHuuuurrrr'],
-      ['five and the first', [...walls.slice(0, 5), 'the-first'], 'HHuuuurrrr'],
-      ['the six and the first', [...walls, 'the-first'], 'eekkoowwss'],
+    const west = ['one', 'two', 'three'].map((n) => `hollow-${n}`);
+    const east = ['four', 'five', 'six'].map((n) => `hollow-${n}`);
+    const TABLE: [string, string[], string, (typeof WALLS)[keyof typeof WALLS]?][] = [
+      ['nobody', [], 'HHuunnAAAA', WALLS.both],
+      ['one of each wall', ['hollow-one', 'hollow-six'], 'HHuunnAAAA', WALLS.both],
+      ['the west wall', west, 'HHuunnAAAA', WALLS.east],
+      ['all but one in the west', [...west.slice(1), ...east], 'HHuunnAAAA', WALLS.west],
+      ['the six', [...west, ...east], 'eekkooAAAA'],
+      ['the first', ['the-first'], 'HHuunnrrrr', WALLS.both],
+      ['the east wall and the first', [...east, 'the-first'], 'HHuunnrrrr', WALLS.west],
+      [
+        'all but one in the east, and the first',
+        [...west, ...east.slice(1), 'the-first'],
+        'HHuunnrrrr',
+        WALLS.east,
+      ],
+      ['the six and the first', [...west, ...east, 'the-first'], 'eekkoowwss'],
     ];
     const d = day();
-    let read = 0;
+    const read = (id: string, sunk: readonly string[], tick: number, biomass: number) => {
+      const state = {
+        statuses: new Map(),
+        startedAt: new Map(),
+        roleIds: new Map([['yard', new Set(all(d))]]),
+        loadedIds: new Set(),
+        loadedByLift: new Map(),
+        attended: 0,
+        sounded: new Set<string>(),
+        exposedByTier: [],
+        hullsByTier: [],
+        paired: new Set(),
+        held: [],
+        sunk: new Set(sunk),
+        debtS: 0,
+      } as unknown as MissionState;
+      const own = { ...d.own(), tick, biomass };
+      return objectiveViews(ATTENDING_TRENCH_AWAKENING, state, own as never).find(
+        (row) => row.id === id
+      )!;
+    };
+    const holds = (
+      { gloss, markerId, viaMarkerId }: ReturnType<typeof read>,
+      { words, rings }: Said,
+      walls: (typeof WALLS)[keyof typeof WALLS] | undefined,
+      when: string
+    ): void => {
+      const line = gloss!.match(words);
+      assert.ok(line !== null, `${when}: ${gloss}`);
+      if (line[1] !== undefined) assert.equal(line[1], walls!.name, when);
+      assert.deepEqual([markerId, viaMarkerId], rings ?? walls!.rings, `${when}: its rings`);
+    };
+    let cells = 0;
     for (const biomass of [0, 170, 259]) {
-      for (const [who, sunk, cells] of TABLE) {
-        for (const [i, code] of [...cells].entries()) {
-          const state = {
-            statuses: new Map(),
-            startedAt: new Map(),
-            roleIds: new Map([['yard', new Set(all(d))]]),
-            loadedIds: new Set(),
-            loadedByLift: new Map(),
-            attended: 0,
-            sounded: new Set<string>(),
-            exposedByTier: [],
-            hullsByTier: [],
-            paired: new Set(),
-            held: [],
-            sunk: new Set(sunk),
-            debtS: 0,
-          } as unknown as MissionState;
-          const own = { ...d.own(), tick: HOURS[i]!, biomass };
-          const row = objectiveViews(ATTENDING_TRENCH_AWAKENING, state, own as never).find(
-            ({ id }) => id === 'the-band'
-          )!;
+      for (const [who, sunk, codes, walls] of TABLE) {
+        for (const [i, code] of [...codes].entries()) {
           const when = `${who} dead, ${HOURS[i]! / SIM.TICK_HZ} s, ${biomass} banked`;
-          assert.match(row.gloss!, LINES[code]!, `${when}: not ${code}`);
-          read++;
+          holds(
+            read('the-band', sunk, HOURS[i]!, biomass),
+            LINES[code]!,
+            walls,
+            `${when}, ${code}`
+          );
+          cells++;
         }
       }
     }
-    assert.equal(read, 180);
+    assert.equal(cells, 270);
+
+    // The other row is read off the bank: what is spent on hulls is off it. One wall's animals short
+    // of 400 it sends them there, and has nobody wait for what cannot be harmed before 18:30.
+    const OPEN: Said = {
+      words: /^Have 400 Biomass banked at once/,
+      rings: [undefined, undefined],
+    };
+    const SHORT: Said = {
+      words:
+        /^At most 105 Biomass are short of 400: attack-move at what is left on the (.+), where/,
+    };
+    const WAIT: Said = {
+      words: /^A second comes up the trench to the head of the axis: wait at the Foundry until/,
+      rings: ['the-axis-head', 'the-grower'],
+    };
+    const AT_IT: Said = {
+      words: /^Attack-move at the second with all your hulls, at the head of the axis/,
+      rings: ['the-axis-head', undefined],
+    };
+    const LATE = [T(14, 31), T(16, 29), T(16, 31), T(18, 29), T(18, 31)];
+    for (const [biomass, sunk, lines, walls] of [
+      [259, ['the-first'], [OPEN, OPEN, OPEN, OPEN, OPEN], WALLS.both],
+      [260, ['the-first'], [OPEN, OPEN, WAIT, WAIT, AT_IT], WALLS.both],
+      [294, [...west, 'the-first'], [OPEN, OPEN, WAIT, WAIT, AT_IT], WALLS.east],
+      [295, [...west, 'the-first'], [SHORT, SHORT, SHORT, SHORT, SHORT], WALLS.east],
+      [330, [...west.slice(1), 'the-first'], [SHORT, SHORT, SHORT, SHORT, SHORT], WALLS.both],
+      [399, [...east, 'the-first'], [SHORT, SHORT, SHORT, SHORT, SHORT], WALLS.west],
+      [399, [...west, ...east, 'the-first'], [OPEN, OPEN, WAIT, WAIT, AT_IT], undefined],
+    ] as const) {
+      for (const [i, line] of lines.entries()) {
+        const when = `${biomass} banked, ${LATE[i]! / SIM.TICK_HZ} s`;
+        holds(read('the-second', sunk, LATE[i]!, biomass), line, walls, when);
+      }
+    }
   });
 
   it('sends no row that grew two hulls back to the walls it emptied', () => {
@@ -2105,31 +2209,109 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
     assert.deepEqual(said(d), ['the-axis-head', undefined, KEEP_CLEAR]);
   });
 
+  /** §11: where the Foundry stood, which is what the line measures from. What lies there is 161 m north. */
+  const YARD = { x: 2750, y: 1000 };
+  const offFrom = ({ x, y }: { x: number; y: number }, metres: number) => {
+    const out = metres / Math.hypot(x - YARD.x, y - YARD.y);
+    return { x: YARD.x + (x - YARD.x) * out, y: Math.max(120, YARD.y + (y - YARD.y) * out) };
+  };
+  const metresOff = (d: ReturnType<typeof day>): number =>
+    Number(d.row('the-band').gloss!.match(/ (\d+) m from the Foundry/)![1]);
+
   it('has who went home stand off in time, where the order of 14:30 cost a heavy hull', () => {
-    for (const [x, y] of [
-      [2909, 864],
-      [2662, 794],
-    ] as const) {
+    for (const home of [
+      { x: 2909, y: 864 },
+      { x: 2662, y: 794 },
+    ]) {
       const left = [false, true].map((standsOff) => {
         const d = day();
         hunt(d, 'west-overhang');
         hunt(d, 'east-overhang');
-        d.send(all(d), { x, y });
+        d.send(all(d), home);
         d.until(T(13, 42));
         assert.deepEqual(said(d), ['the-grower', undefined, STAND_OFF]);
         const before = d.hulls().length;
-        // 400 m from the middle of the yard, the way they stand from it.
-        const out = 400 / Math.hypot(x - 2742, y - 839);
-        const off = { x: 2742 + (x - 2742) * out, y: Math.max(150, 839 + (y - 839) * out) };
-        if (standsOff) d.send(all(d), off);
+        if (standsOff) d.send(all(d), offFrom(home, metresOff(d)));
         d.until(T(14, 32));
         d.engage(all(d), ring('the-grower'));
         d.until(T(16, 20));
         return before - d.hulls().length;
       });
-      assert.ok(left[0]! > 0, `the premise: nobody was lost at home, ${x}, ${y}`);
+      assert.ok(left[0]! > 0, `the premise: nobody was lost at home, ${home.x}, ${home.y}`);
       assert.equal(left[1], 0, `and ${left[1]} who stood off`);
     }
+  });
+
+  it('has the heavy hulls stand off while the rest hunt, and far enough on the side it lies on', () => {
+    // The line of 10:00 hid the one above while an animal lived on a wall: two heavy hulls kept the
+    // yard, the six hunted, and both of the two were lost to the order that came next.
+    const home = { x: 2909, y: 864 };
+    const split = (standsOff: boolean) => {
+      const d = day();
+      const heavy = d
+        .hulls()
+        .filter(({ kind }) => kind === UnitKind.AbyssalSubmersible)
+        .map(({ id }) => id);
+      d.send(all(d), home);
+      d.until(T(10, 10));
+      d.engage(
+        all(d).filter((id) => !heavy.includes(id)),
+        ring('west-overhang')
+      );
+      d.until(T(13, 44));
+      assert.deepEqual(said(d), ['the-grower', undefined, STAND_OFF_AND_HUNT]);
+      if (standsOff) d.send(heavy, offFrom(home, metresOff(d)));
+      d.until(T(14, 32));
+      d.engage(all(d), ring('the-grower'));
+      d.until(T(16, 20));
+      return d;
+    };
+    assert.equal(split(false).hulls().length, 6, 'the premise: both are lost at the yard');
+    const kept = split(true);
+    assert.equal(kept.hulls().length, 8);
+    assert.equal(kept.row('the-band').status, ObjectiveStatus.Met);
+
+    // And by the number it says: 400 m north of where the Foundry stood is 240 from the animal.
+    const north = (metres?: number): number => {
+      const d = day();
+      d.send(all(d), { x: 2100, y: 500 });
+      d.until(T(13, 44));
+      d.send(all(d), { x: YARD.x - 60, y: YARD.y - (metres ?? metresOff(d)) });
+      d.until(T(14, 32));
+      d.engage(all(d), ring('the-grower'));
+      d.until(T(16, 20));
+      return d.hulls().length;
+    };
+    assert.ok(north(400) < 8, 'the premise: 400 m is too near, on that side');
+    assert.equal(north(), 8);
+  });
+
+  it('sends who is a wall short of four hundred to the wall, and not to wait for the second', () => {
+    // Waiting met it in 24 plays of 28 by a player who reads at once, and in none by one who takes
+    // half a minute: the second cannot be harmed before 18:30, and is a minute in dying.
+    const d = day();
+    d.engage(all(d), ring('west-overhang'));
+    d.until(T(5), () => d.own().biomass >= 70);
+    d.send(all(d), { x: 2000, y: 600 });
+    d.until(T(14, 32));
+    d.engage(all(d), ring('the-grower'));
+    d.until(T(16, 20), () => d.row('the-band').status === ObjectiveStatus.Met);
+    assert.equal(d.own().biomass, 330, 'the premise: the first, and two of the west wall’s');
+    d.until(d.match.world.tick + T(0, 1));
+    const SHORT = 'At most 105 Biomass are short of 400';
+    assert.deepEqual(said(d, 'the-second'), ['west-overhang', 'east-overhang', SHORT]);
+    // Half a minute late at each line, with both walls to go to, and time is left.
+    const met = (): boolean => d.row('the-second').status === ObjectiveStatus.Met;
+    d.until(d.match.world.tick + T(0, 35));
+    d.engage(all(d), { x: 500, y: 2450 });
+    d.until(d.match.world.tick + T(2), () => d.own().biomass >= 365);
+    d.until(d.match.world.tick + T(0, 1));
+    assert.deepEqual(said(d, 'the-second'), ['east-overhang', undefined, SHORT]);
+    d.until(d.match.world.tick + T(0, 35));
+    hunt(d, 'east-overhang', met);
+    assert.ok(met(), `${d.own().biomass} banked`);
+    assert.ok(d.match.world.tick < T(19, 15), `at ${d.match.world.tick / SIM.TICK_HZ} s`);
+    assert.equal(d.hulls().length, 8);
   });
 
   it('is harmed by no gun before the hour it names, and by every gun after', () => {

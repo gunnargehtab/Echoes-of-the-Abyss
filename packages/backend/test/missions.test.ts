@@ -1846,6 +1846,16 @@ describe('the objectives', () => {
               `${mission.id}: "${objective.id}" ends with a ${noun} it never speaks to`
             );
           }
+          // And one that waits for a hull to be gone: before an animal comes it reads as gone too.
+          for (const tag of [state.onceGone ?? []].flat()) {
+            const animal = mission.beats.find((b) => b.kind === 'creature' && b.tag === tag);
+            const at = `${mission.id}: "${objective.id}" waits for "${tag}" to be gone`;
+            assert.ok(
+              (animal !== undefined && (state.fromTick ?? 0) > animal.atTick) ||
+                mission.parties.some(({ units }) => units.some((u) => u.tag === tag)),
+              `${at}, and it has yet to come`
+            );
+          }
         }
         if (objective.wornOut !== undefined) {
           check({ kind: 'worn', ...objective.wornOut }, `"${objective.id}", worn out,`);
@@ -1863,7 +1873,7 @@ describe('the objectives', () => {
         const states = objective.states ?? [];
         type State = (typeof states)[number];
         const asksMore = (earlier: State, state: State): boolean =>
-          (['also', 'whileAfloat', 'onceFired'] as const).some(
+          (['also', 'whileAfloat', 'onceGone', 'onceFired'] as const).some(
             (field) =>
               earlier[field] !== undefined &&
               JSON.stringify(earlier[field]) !== JSON.stringify(state[field])
@@ -2799,6 +2809,7 @@ const AUTHORING_KEYS = new Set([
   'unlessMet',
   'onceLost',
   'whileAfloat',
+  'onceGone',
   'after',
   'species',
   'pattern',

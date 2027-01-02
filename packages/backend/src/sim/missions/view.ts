@@ -166,7 +166,7 @@ export interface MissionState {
    * of this observer's hulls, struck under a rule the mission authored.
    */
   struck?: ReadonlySet<number>;
-  /** The hulls a reading waits on that are gone (types.ts, `states`, `whileAfloat`). */
+  /** The hulls a reading waits on that are gone (types.ts, `states`, `whileAfloat`, `onceGone`). */
   sunk?: ReadonlySet<MissionTag>;
   /** The minute before an early count, while it runs (types.ts, `MissionLastCall`). */
   calling?: { words: RowReading; readsAtTick: number };
@@ -693,9 +693,10 @@ function statesOf(
   const settled = (status !== ObjectiveStatus.Pending && !kept) || over || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
   return (objective.states ?? []).filter(
-    ({ fromTick = 0, whileAfloat, onceFired }) =>
+    ({ fromTick = 0, whileAfloat, onceGone, onceFired }) =>
       tick >= fromTick &&
       (whileAfloat === undefined || [whileAfloat].flat().some((tag) => !state.sunk?.has(tag))) &&
+      (onceGone === undefined || [onceGone].flat().every((tag) => state.sunk?.has(tag))) &&
       (onceFired === undefined ||
         (state.firedGroups?.get(onceFired.group) ?? -1) >= (onceFired.notBeforeTick ?? 0))
   );

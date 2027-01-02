@@ -1146,11 +1146,16 @@ export interface MissionObjective {
      * (docs/mission-the-dome.md §12, #2618). A beat's field, on its terms. The reading goes the
      * moment the last of them does, and so tells the player: another party's hull, or an animal a
      * beat puts in the water, may be named here only where nothing but the player's own guns will
-     * sink it. Trench Awakening's hunt goes to the next wall, and from the walls to what the trench
-     * brings, as they die (docs/mission-trench-awakening.md §8, #2634). The player's own may always
-     * be, as an order to the two Submersibles is (docs/mission-shallow.md §8).
+     * sink it. Trench Awakening's hunt goes from the walls to what the trench brings, as they die
+     * (docs/mission-trench-awakening.md §8, #2634). The player's own may always be, as an order to
+     * the two Submersibles is (docs/mission-shallow.md §8).
      */
     whileAfloat?: MissionTag | readonly MissionTag[];
+    /**
+     * And only once this one is gone, or every one of these, on the same terms: that hunt names and
+     * rings the one wall that has an animal left, where it had gone on naming both.
+     */
+    onceGone?: MissionTag | readonly MissionTag[];
   }[];
   /**
    * Its `states` say what to do next, and so nothing once the row is settled, once no order can

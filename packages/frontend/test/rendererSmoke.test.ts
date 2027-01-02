@@ -1297,6 +1297,12 @@ describe('renderer smoke test: input and teardown', () => {
       click(row);
       click(other);
       assert.deepEqual([row.pressed(), other.pressed()], [false, true], 'one at a time');
+      // Under a menu every key is the keyboard's, so the button that opened it wears its ring again.
+      world.chart.setMenuOpen(true);
+      press('ArrowDown', other);
+      world.chart.setMenuOpen(false);
+      assert.equal(other.pressed(), false, 'a key under the menu takes the mark off');
+      assert.equal(armsOn(other), false, 'and the button has its keys');
       click(field);
       assert.equal(armsOn(field), false, 'a text field keeps its keys however it was reached');
     } finally {

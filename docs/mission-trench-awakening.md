@@ -407,7 +407,9 @@ the earned campaign read the two against each other. The one that believed the l
 of 260. The other two shot at it, for thirty-five seconds and for three and a half minutes, before anything
 could harm it: a driven creature takes no weapon damage (§13), and nothing on the screen says so. So the row reads by
 the hour and by the animals, in place of its walls, and its ring goes where the work is (`markerId` on a `states`
-entry). It takes the first that holds:
+entry). A line of the hunt names and rings the walls that have an animal left and no other: the ring had stayed
+on the West Overhang, empty or not, and the line had counted six to the last of them. The row takes the first
+that holds:
 
 - **From 14:30, while the first is alive,** it says to attack-move at it, in a ring at the Foundry. That stops a
   hull at gun range: in eight plays from the row's seats to anywhere in the ring nobody was lost, and it was dead at
@@ -417,15 +419,20 @@ entry). It takes the first that holds:
   their six is alive. This is the row that guards its grower. All eight at rest north of it wear that ground to
   Strained by 11:08, so the animal pays 195 (§3), and two of them are lost under it at 14:30. It is dead by 16:12, and
   either wall answers the band with the other six: by 19:19 for a player fifteen seconds late at every line, and by
-  19:44 at forty. With the walls empty too, what is left is the second, and it waits
-  for that.
+  19:44 at forty. It says which of the two is dead, since a second is alive from 16:30 while it is read. With the
+  walls empty too, what is left is the second, and it waits for that. Only a row that spent the walls' Biomass on
+  hulls reads so, and it has sixteen or more: so it speaks of the hulls it began with, and not of eight.
 - **From 10:00** it says to hunt what is left until 14:30, while one of the six is alive. That also takes a row
   that guards its grower off that ground, which then heals: four that left it at 10:00 or 12:00 banked 330, with
   all eight afloat. With the walls empty it says to keep clear of the head of the axis.
-- **From 13:40, with the walls empty,** it says to stand 400 m from the Foundry until 14:30. The animal left the
+- **From 13:40** it says to stand 600 m from the Foundry until 14:30, whoever is alive on a wall. The animal left the
   head of the axis at 13:00, and a row that had kept clear of that at home lay under it: of twelve homes inside the
-  Foundry's ring five lost somebody to the attack-move of 14:32, eight hulls in all, and of the same twelve moved 400 m
-  off at 13:42 none did.
+  Foundry's ring five lost somebody to the attack-move of 14:32, eight hulls in all, and none of the same twelve moved
+  off at 13:42. The hunt goes on meanwhile, and the line of 10:00 had hidden this one under it: with the two heavy
+  hulls at the yard and the Choristers at a wall, 73 days of 170 lost one or both, and in six of them the woken animal
+  went on to the plant and the whole day was lost. Of 42 split so on this line none did. And 600 m is from where
+  the Foundry stood, since that is what it says: the animal lies 161 m north of there, and 400 m from the Foundry on
+  that side is 240 from it, where 21 rows of 30 lost a heavy hull.
 - **With the walls empty before 10:00** it says what comes, when, and from when guns can harm it.
 
 **By the animals, and not by the bank** (#2634, after its first review). It took 180 banked for two empty walls, and
@@ -436,7 +443,11 @@ so a line that ends with an animal tells the player nothing they have not done.
 None of them says before 13:38 where the animal goes at 13:00. That the yard calls a thing and it goes to the yard is
 the mission's turn (§10), and the row names the Foundry only once the grower is spent.
 
-`the-second` is read only once 260 is banked, so the two rows never order the same hulls to two places. From 16:30
+`the-second` is read only once 260 is banked, so the two rows never order the same hulls to two places. With one
+wall's animals short of 400, which is 295 banked, it sends them to what is left on the walls and not to the second.
+That cannot be harmed before 18:30 and is a minute in dying: waiting for it, 24 rows of 28 met the count that
+acted on each line within 25 s, and none of ten that took half a minute. At the walls 27 of 30 had it between 16:36
+and 18:30, and six Choristers alone, who never kill the second in time, in 6 plays of 10. Otherwise, from 16:30
 it has them wait at the Foundry, 1,000 m north of where the second stops. Nobody was lost in ten waits 650 m and more
 from the middle of its ring, and somebody in three of ten inside 450: awake beside it at 18:30, a heavy hull is
 ground as it turns. From a wall it is out of reach by the close. From 18:30 it is the same attack-move, dead by 19:41 from the yard and by 19:46
@@ -731,15 +742,16 @@ or the impersonal:
 - *The band is two hundred and sixty. Rendered: thirty-five.*
 - *The walls are rendered. What is short of the band is what the trench answers with.* With the six dead, until 10:00.
 - *The trench is sounded. What answers is not rendered on its way.* From 10:00.
-- *It went to the loudest thing in the water, which was ours. It is not rendered yet.* From 13:40, with the six dead.
+- *It went to the loudest thing in the water, which was ours. It is not rendered yet.* From 13:40.
 - *What the trench brought is in the row, and it is not steered. It is rendered now.* From 14:30, while it is alive.
-- *What the trench brought is rendered. What is short is still in the water.* Once it is dead and the band is short.
+- *What the trench brought first is rendered. What is short is still in the water.* Once it is dead and the band is short.
 - *What the trench brought is rendered, and the walls are. Nobody said how many would answer.* With the six dead too.
 - *Two answered. What is short is the second.* The same, from 16:30.
 - *The band is answered.*
 - *Eight are mustered.*
 - *Six are mustered. The muster is met.*
 - *Nobody said how many would answer.*
+- *What is short of four hundred is on the walls yet.* With 295 banked, while one of the six is alive.
 - *Two answered. The second is not rendered on its way.* From 16:30.
 - *Two answered. The second is at the head of the axis, and it is rendered now.* From 18:30.
 
@@ -825,17 +837,27 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-band` | Bank 260 Biomass by hunting: 6 animals on the West Overhang and East Overhang hold 35 each, and what comes up the trench at T+10:00 holds up to 260. |
+| `the-band`, and until 10:00 while both walls have an animal | Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260. |
+| the same, with the east wall empty | Bank 260 Biomass by hunting: the animals on the West Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260. |
+| the same, with the west wall empty | Bank 260 Biomass by hunting: the animals on the East Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260. |
 | `the-band`, the walls empty, until 10:00 | The walls are empty: at T+10:00 something comes up the trench to the head of the axis, and from T+14:30 guns can harm it, for up to 260 Biomass. |
-| `the-band`, an animal alive on a wall, 10:00–14:30 | Until T+14:30 hunt what is left on the West Overhang and East Overhang: no gun harms what comes up the trench before then. |
+| `the-band`, an animal alive on both walls, 10:00–13:40 | Until T+14:30 hunt what is left on the West Overhang and East Overhang: no gun harms what comes up the trench before then. |
+| the same, with the east wall empty | Until T+14:30 hunt what is left on the West Overhang: no gun harms what comes up the trench before then. |
+| the same, with the west wall empty | Until T+14:30 hunt what is left on the East Overhang: no gun harms what comes up the trench before then. |
 | `the-band`, the walls empty, 10:00–13:40 | Keep clear of what comes up the trench to the head of the axis: no gun harms it before T+14:30, and from then on it holds up to 260 Biomass. |
-| `the-band`, the walls empty, 13:40–14:30 | Take every hull 400 m from the Foundry: no gun harms what lies there before T+14:30, and it crushes a Submersible beside it. |
+| `the-band`, an animal alive on a wall, 13:40–14:30 | Until T+14:30 keep every hull 600 m from the Foundry and hunt what is left on the walls: what lies there crushes a Submersible, and no gun harms it yet. |
+| `the-band`, the walls empty, 13:40–14:30 | Take every hull 600 m from the Foundry: no gun harms what lies there before T+14:30, and it crushes a Submersible beside it. |
 | `the-band`, from 14:30 while the first is alive | Attack-move at what came up the trench with all your hulls, in the ring at the Foundry: guns harm it now, and it holds up to 260 Biomass. |
-| `the-band`, from 14:30 once it is dead, an animal alive on a wall | What came up the trench is dead, and the band is short: hunt what is left on the West Overhang and East Overhang, for up to 35 Biomass an animal. |
-| `the-band`, from 14:30 once it is dead, the walls empty | The walls are empty and what came up the trench is dead: keep 6 of your 8 hulls afloat, and wait for what else answers. |
-| `the-band`, the same, from 16:30 | Only a second is left, at the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, then attack-move at it with all your hulls. |
+| `the-band`, from 14:30 once it is dead, an animal alive on both walls | What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the West Overhang and East Overhang, for up to 35 Biomass an animal. |
+| the same, with the east wall empty | What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the West Overhang, for up to 35 Biomass an animal. |
+| the same, with the west wall empty | What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the East Overhang, for up to 35 Biomass an animal. |
+| `the-band`, from 14:30 once it is dead, the walls empty | The walls are empty and what came up the trench is dead, so nothing is left to hunt now: keep at least 6 of the hulls you began with afloat. |
+| `the-band`, the same, from 16:30 | Only a second is left, and it comes to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, then attack-move at it with all hulls. |
 | `the-row` | Keep at least 6 of the 8 hulls you began with afloat: one you buy is not counted. |
 | `the-second` | Have 400 Biomass banked at once: what you spend on hulls is off the count. |
+| `the-second`, 295 banked and more, an animal alive on both walls | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang and East Overhang, where an animal holds up to 35. |
+| the same, with the east wall empty | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang, where an animal holds up to 35. |
+| the same, with the west wall empty | At most 105 Biomass are short of 400: attack-move at what is left on the East Overhang, where an animal holds up to 35. |
 | `the-second`, 260 banked, 16:30–18:30 | A second comes up the trench to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, for up to 260 Biomass more. |
 | `the-second`, 260 banked, from 18:30 | Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it. |
 

@@ -3228,13 +3228,13 @@ export class MissionRuntime {
     this.view = next;
   }
 
-  /** The hulls some reading waits on that are gone by now (types.ts, `states`, `whileAfloat`). */
+  /** The hulls some reading waits on that are gone by now (types.ts, `states`, `whileAfloat`, `onceGone`). */
   private sunkTags(): ReadonlySet<MissionTag> {
     const world = this.lastWorld;
     if (world === null) return new Set();
     const named = this.definition.objectives
       .flatMap(({ states }) => states ?? [])
-      .flatMap(({ whileAfloat }) => whileAfloat ?? []);
+      .flatMap(({ whileAfloat = [], onceGone = [] }) => [whileAfloat, onceGone].flat());
     return new Set(named.filter((tag) => this.eidOf(world, tag) === 0));
   }
 

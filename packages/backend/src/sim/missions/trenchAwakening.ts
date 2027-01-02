@@ -252,6 +252,42 @@ const SECOND_COMES = T(16, 30);
 const SECOND_RELEASED = T(18, 30);
 const AFLOAT: MissionPredicate = { kind: 'survive', role: 'yard', count: 1 };
 type Reading = NonNullable<MissionObjective['states']>[number];
+/** §8 — the animals by the wall they lie on. */
+const ON_THE_WEST_WALL = ['hollow-one', 'hollow-two', 'hollow-three'];
+const ON_THE_EAST_WALL = ['hollow-four', 'hollow-five', 'hollow-six'];
+const HOLLOWS = [...ON_THE_WEST_WALL, ...ON_THE_EAST_WALL];
+const FIRST = 'the-first';
+/** §9 — the grower is spent at 13:38, and what spent it lies beside it until it is released. */
+const AT_THE_YARD = T(13, 40);
+/** The animals are in the water from the first pass and not from tick zero. */
+const IN_THE_WATER = T(0, 1);
+/**
+ * One line of the hunt, as it is read while either wall, or both, has an animal left: it names and
+ * rings those and no other (#2634). The ring had stayed on the West Overhang, empty or not.
+ */
+const byWall = (
+  reading: Pick<Reading, 'when' | 'fromTick'> & { text: string; gloss: (walls: string) => string }
+): readonly Reading[] =>
+  [
+    {
+      walls: 'West Overhang',
+      whileAfloat: ON_THE_WEST_WALL,
+      onceGone: ON_THE_EAST_WALL,
+      markerId: 'west-overhang',
+    },
+    {
+      walls: 'East Overhang',
+      whileAfloat: ON_THE_EAST_WALL,
+      onceGone: ON_THE_WEST_WALL,
+      markerId: 'east-overhang',
+    },
+    {
+      walls: 'West Overhang and East Overhang',
+      whileAfloat: HOLLOWS,
+      markerId: 'west-overhang',
+      viaMarkerId: 'east-overhang',
+    },
+  ].map(({ walls, ...where }) => ({ ...reading, ...where, gloss: reading.gloss(walls) }));
 /**
  * §8 — what the band's row says next (#2634). It sent the row to two empty walls until the close, and
  * called *the rest* what the log calls *something is coming*: a row that kept clear ended at 210. One
@@ -261,17 +297,10 @@ type Reading = NonNullable<MissionObjective['states']>[number];
  * Biomass sent the row back to them. Only its own guns kill one, so no line tells it what it has not
  * done. And none says where the first is going until it has been: that is the mission's turn (§10).
  */
-const HOLLOWS = ['one', 'two', 'three', 'four', 'five', 'six'].map((n) => `hollow-${n}`);
-const FIRST = 'the-first';
-/** §9 — the grower is spent at 13:38, and what spent it lies beside it until it is released. */
-const AT_THE_YARD = T(13, 40);
-/** The animals are in the water from the first pass and not from tick zero. */
-const IN_THE_WATER = T(0, 1);
 const HUNT = {
   text: 'The band is two hundred and sixty. It is rendered from what the trench brings, and this tide the trench is sounded.',
-  gloss:
-    'Bank 260 Biomass by hunting: 6 animals on the West Overhang and East Overhang hold 35 each, and what comes up the trench at T+10:00 holds up to 260.',
-  viaMarkerId: 'east-overhang',
+  gloss: (walls: string) =>
+    `Bank 260 Biomass by hunting: the animals on the ${walls} hold up to 35 each, and what comes up the trench at T+10:00 up to 260.`,
 };
 const BAND_BY_THE_HOUR: readonly Reading[] = [
   {
@@ -283,52 +312,62 @@ const BAND_BY_THE_HOUR: readonly Reading[] = [
       'Attack-move at what came up the trench with all your hulls, in the ring at the Foundry: guns harm it now, and it holds up to 260 Biomass.',
     markerId: 'the-grower',
   },
-  {
-    // A row that stood under it by the grower is paid 195 for it, and is short by two of the walls'.
+  // A row that stood under it by the grower is paid 195 for it, and is short by two of the walls'. It
+  // says which of the two is dead, for a second is alive from 16:30.
+  ...byWall({
     when: AFLOAT,
     fromTick: FIRST_RELEASED,
-    whileAfloat: HOLLOWS,
-    text: 'What the trench brought is rendered. What is short is still in the water.',
-    gloss:
-      'What came up the trench is dead, and the band is short: hunt what is left on the West Overhang and East Overhang, for up to 35 Biomass an animal.',
-    viaMarkerId: 'east-overhang',
-  },
+    text: 'What the trench brought first is rendered. What is short is still in the water.',
+    gloss: (walls) =>
+      `What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the ${walls}, for up to 35 Biomass an animal.`,
+  }),
   {
     // Not before the second is in the water, which is the row's other turn.
     when: AFLOAT,
     fromTick: SECOND_COMES,
     text: 'Two answered. What is short is the second.',
     gloss:
-      'Only a second is left, at the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, then attack-move at it with all your hulls.',
+      'Only a second is left, and it comes to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, then attack-move at it with all hulls.',
     markerId: 'the-axis-head',
     viaMarkerId: 'the-grower',
   },
   {
+    // Whoever reads it grew hulls with the walls' Biomass, and has more than the eight it began with.
     when: AFLOAT,
     fromTick: FIRST_RELEASED,
     text: 'What the trench brought is rendered, and the walls are. Nobody said how many would answer.',
     gloss:
-      'The walls are empty and what came up the trench is dead: keep 6 of your 8 hulls afloat, and wait for what else answers.',
+      'The walls are empty and what came up the trench is dead, so nothing is left to hunt now: keep at least 6 of the hulls you began with afloat.',
     markerId: null,
   },
   {
+    // Ahead of the hunt, which goes on: with the heavy hulls at the yard and the rest at a wall, the
+    // line of 10:00 hid this one, and the order of 14:30 cost one or both of them in 73 days of 170.
     when: AFLOAT,
-    fromTick: FIRST_CALLED,
+    fromTick: AT_THE_YARD,
     whileAfloat: HOLLOWS,
-    text: 'The trench is sounded. What answers is not rendered on its way.',
+    text: 'It went to the loudest thing in the water, which was ours. It is not rendered yet.',
     gloss:
-      'Until T+14:30 hunt what is left on the West Overhang and East Overhang: no gun harms what comes up the trench before then.',
-    viaMarkerId: 'east-overhang',
+      'Until T+14:30 keep every hull 600 m from the Foundry and hunt what is left on the walls: what lies there crushes a Submersible, and no gun harms it yet.',
+    markerId: 'the-grower',
   },
   {
-    // Who kept clear at home lay under it, and lost a heavy hull to the order of 14:30.
+    // Who kept clear at home lay under it, and lost a heavy hull to the order of 14:30. It lies 161 m
+    // north of where the Foundry stood, and 400 m from that is 240 from it on that side.
     when: AFLOAT,
     fromTick: AT_THE_YARD,
     text: 'It went to the loudest thing in the water, which was ours. It is not rendered yet.',
     gloss:
-      'Take every hull 400 m from the Foundry: no gun harms what lies there before T+14:30, and it crushes a Submersible beside it.',
+      'Take every hull 600 m from the Foundry: no gun harms what lies there before T+14:30, and it crushes a Submersible beside it.',
     markerId: 'the-grower',
   },
+  ...byWall({
+    when: AFLOAT,
+    fromTick: FIRST_CALLED,
+    text: 'The trench is sounded. What answers is not rendered on its way.',
+    gloss: (walls) =>
+      `Until T+14:30 hunt what is left on the ${walls}: no gun harms what comes up the trench before then.`,
+  }),
   {
     when: AFLOAT,
     fromTick: FIRST_CALLED,
@@ -337,7 +376,7 @@ const BAND_BY_THE_HOUR: readonly Reading[] = [
       'Keep clear of what comes up the trench to the head of the axis: no gun harms it before T+14:30, and from then on it holds up to 260 Biomass.',
     markerId: 'the-axis-head',
   },
-  { when: AFLOAT, fromTick: IN_THE_WATER, whileAfloat: HOLLOWS, ...HUNT },
+  ...byWall({ when: AFLOAT, fromTick: IN_THE_WATER, ...HUNT }),
   {
     when: AFLOAT,
     fromTick: IN_THE_WATER,
@@ -349,7 +388,20 @@ const BAND_BY_THE_HOUR: readonly Reading[] = [
 ];
 /** Only once the band is banked: until then the first row has the same hulls somewhere else. */
 const BAND_BANKED: MissionPredicate = { kind: 'deliver', account: 'biomass', amount: BAND };
+/** §8 — one wall's animals short of it, which are in the record before the second can be harmed. */
+const A_WALL_SHORT: MissionPredicate = {
+  kind: 'deliver',
+  account: 'biomass',
+  amount: SECOND_READING - 3 * faunaStatsFor(FaunaSpecies.Hollow).biomass,
+};
 const SECOND_BY_THE_HOUR: readonly Reading[] = [
+  ...byWall({
+    when: A_WALL_SHORT,
+    fromTick: IN_THE_WATER,
+    text: 'What is short of four hundred is on the walls yet.',
+    gloss: (walls) =>
+      `At most 105 Biomass are short of 400: attack-move at what is left on the ${walls}, where an animal holds up to 35.`,
+  }),
   {
     when: BAND_BANKED,
     fromTick: SECOND_RELEASED,
@@ -570,7 +622,9 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
     {
       id: 'the-band',
       // The nearer wall is the row's own place below, and the east one its second.
-      ...HUNT,
+      text: HUNT.text,
+      gloss: HUNT.gloss('West Overhang and East Overhang'),
+      viaMarkerId: 'east-overhang',
       states: BAND_BY_THE_HOUR,
       statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,

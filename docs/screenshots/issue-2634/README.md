@@ -33,12 +33,13 @@ headless afterwards:
 
 No hull, price, gun, animal or hour moved.
 
-- **The row reads by the hour and by the bank.** [The walls are empty](walls-empty.jpg), and what comes, and when
+- **The row reads by the hour and by the animals.** [The walls are empty](walls-empty.jpg), and what comes, and when
   it can be harmed. Keep clear until 14:30. Then attack-move at it, at the Foundry. Each place has its ring.
 - **It does not say that the animal goes to the grower.** That is the mission's turn, at 13:38.
 - **A row that guards its grower** is [sent to the walls](the-guard.jpg) at 10:00. One that stayed is told
   [where the rest is](worn-ground.jpg).
-- **The second animal** is read only once 260 is banked, and has the hulls [wait north of it](the-second.jpg).
+- **The second animal** is read only once 260 is banked, and has the hulls [wait at the Foundry](the-second.jpg),
+  1,000 m north of it.
 - The other lines say, [in the briefing](the-orders.jpg) too, that a bought hull is not counted and that Biomass
   spent is off the count. Two voices no longer say what is not so.
 - After a click on an order's line [the keys work](the-keys.jpg) (#2633).
@@ -62,8 +63,8 @@ An outside critic obeyed the rows in states the replay had not reached. Three we
 - **Two Choristers bought with the walls' 210 sent the row back to two empty walls.** It took the bank for the
   walls. It reads by which animals are alive now, [whatever is bought](second-bought.jpg).
 - **A guard was told of the second animal, which six Choristers cannot kill by the close.** The line turns as the first
-  dies, at 16:11 and not 16:30, and names what is left. Forty seconds late at every line he had ended at 230. Now it is
-  265, in four plays of four.
+  dies, at 16:11 and not 16:30, and names what is left. Forty seconds late at every line he had ended at 230. Now he
+  has the band in four plays of four, with 260 or 265.
 - **Who kept clear at home lay under the animal from 13:38, and lost a heavy hull to the order of 14:30,** in 5 of 12
   homes. From 13:40 the row says to [stand off](second-stand-off.jpg): 0 of 12.
 
@@ -71,6 +72,35 @@ Live, seed `7707`: both walls, two hulls bought, stood off at 13:46, attacked at
 `MISSION COMPLETE`.
 
 A clicked control no longer wears the focus ring while its keys are the match's. `Tab` brings it back.
+
+## After the second review
+
+- **A split army still lost its heavy hulls.** While an animal lived on a wall, the line to hunt hid the line to stand
+  off. Two Submersibles at the yard and six Choristers hunting: one or both lost in 73 days of 170, and the whole
+  mission in six. The [stand-off comes first](third-stand-off.jpg) now, and the hunt goes on. 42 days of 42 complete.
+- **400 m was measured from the animal.** The line says *from the Foundry*, which stood 161 m south of it. It says
+  600 m: nobody lost on any side a row leaves by, and two days of 24 on the north.
+- **The ring stayed on an empty wall, and the line counted six animals to the last.** It names and rings
+  [the wall that has one](third-one-wall.jpg).
+- **The optional row had a party wait for the second animal, one wall short of 400.** Half a minute late at each line it
+  was never met. It sends them [to the walls](third-a-wall-short.jpg): 27 plays of 30.
+- *Your 8 hulls*, to a row that had grown ten more. *At the head of the axis*, 70 s before the second is there. *What
+  came up the trench is dead*, with a second alive in it. All three are worded by what is so.
+
+Live, both from the same save. `8802`: the heavy hulls at the yard, the six at the east wall, stood off at 13:43,
+attacked at 14:32. 400 at 16:09, eight afloat. `8803`: two animals of the west wall and the first, 330 at 15:58. To the
+walls: 400 at 19:36. On the way the heavy hulls stopped at the head of the axis to shoot at the second, which an
+attack-move does, and the six went on. Both `MISSION COMPLETE`.
+
+## Calls taken
+
+- **Nothing says at 13:00 where the animal goes.** The other side: a warning would save the hull a row loses at its own
+  yard, in 3 homes of 24. But that the yard calls a thing and it comes to the yard is the mission's turn (§10), and the
+  muster holds with six.
+- **The rows read by the animals and not by the bank.** The other side: the bank needs no new field. But it grows
+  hulls, and sent a row back to two empty walls.
+- **One wall short, the optional row goes to the walls.** The other side: wait for the second, which is its point. It
+  cannot be harmed before 18:30 and the close is at 20:00.
 
 ## What is left
 
