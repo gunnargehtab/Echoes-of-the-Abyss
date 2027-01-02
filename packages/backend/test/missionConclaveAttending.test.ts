@@ -1628,7 +1628,7 @@ describe('the rows, obeyed as they read â€” docs/mission-conclave-attending.md Â
   const TOO_LATE =
     /^It is too late to leave the north terrace: send every hull that has left it on to the axis/;
   const EVERY_HULL =
-    /^Send every hull to the axis now, in one group and awake, though the 4 Submersibles go over SIG 25/;
+    /^Send every hull to the axis now, in one group, and leave them awake, though the 4 Submersibles go/;
   const THE_TWELVE = /^Send the 12 Choristers to the axis now and leave them awake/;
   const AFLOAT = /^Keep at least 12 of your 16 hulls afloat\.$/;
   const SILENT_FOUR = /^Send all that has crossed .*, and keep the 4 Submersibles silent/;

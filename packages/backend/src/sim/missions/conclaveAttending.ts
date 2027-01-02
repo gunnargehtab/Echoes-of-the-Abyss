@@ -272,7 +272,7 @@ const CALLING_BY_THE_HOUR: readonly Reading[] = [
     text: 'What is called descends, all of it. Eight of sixteen is a column.',
     // And what it costs, or the order of the fourth row puts the four to sleep on the way.
     gloss:
-      'Send every hull to the axis now, in one group and awake, though the 4 Submersibles go over SIG 25: 8 have to be inside it at T+20:00.',
+      'Send every hull to the axis now, in one group, and leave them awake, though the 4 Submersibles go over SIG 25: 8 have to be inside it at T+20:00.',
   },
   {
     when: { kind: 'survive', role: 'called', count: 8 },
@@ -840,9 +840,10 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
   ],
 
   /**
-   * §9's one conditional beat, fired by the tally rather than by the clock —
-   * the first row entered, which is the first moment a hull has gone far
-   * enough across the crossing to hear who did not answer.
+   * §9's conditional beats. Korrin's calls every hull from 17:40, to a terrace
+   * that has a Chorister on it yet. The stalls' is fired by the tally and not
+   * by the clock: the first row entered, which is the first moment a hull has
+   * gone far enough across the crossing to hear who did not answer.
    */
   conditionalBeats: [
     {

@@ -440,7 +440,9 @@ const stays = (
   markerId: string
 ): Reading => ({
   when: ONE_SHORT,
-  also: { kind: 'extract', role: 'yard', region, count: 1 },
+  // Or on its way: as the first hull came in the line turned over the rest, and as it turned for home
+  // turned back.
+  also: { kind: 'extract', role: 'yard', region, count: 1, orBound: true },
   fromTick: PAST_THE_WALLS,
   whileAfloat,
   text: WALLS_YET.text,
@@ -460,6 +462,15 @@ const THE_SECOND_ITSELF: readonly Reading[] = [
   },
   // Dead, and short yet: no wall is there by the close.
   { when: BAND_BANKED, fromTick: SECOND_RELEASED, ...FOUR_HUNDRED },
+  // Two or three animals short and on a wall, a party has one awake behind it. The way home is a right
+  // click, which holds its fire: all fourteen of 336 days that went at the line's word lost hulls.
+  {
+    ...WAIT_FOR_THE_SECOND,
+    fromTick: PAST_THE_WALLS,
+    whileAfloat: HOLLOWS,
+    gloss:
+      'Kill any animal you have woken, then wait at the Foundry until T+18:30, when guns can harm the second at the head of the axis, for up to 260 Biomass more.',
+  },
   { ...WAIT_FOR_THE_SECOND, fromTick: PAST_THE_WALLS },
 ];
 /** The two it can crush, and the two without which it is not dead by the close. */
@@ -528,7 +539,7 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
       y: 750,
       widthM: 1250,
       heightM: 2000,
-      note: 'The West Overhang and the apron under it: who is here with an animal awake hunts it out',
+      note: 'The West Overhang and the apron under it: who is here one animal short, or on the way here, hunts it out (#2634)',
     },
     {
       id: 'east-wall',

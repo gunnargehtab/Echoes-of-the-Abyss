@@ -115,6 +115,14 @@ The muster's line in the frames above is the shorter one of before.
 By the review's own reader, 2 to 25 s late: 96 days of 96 met the 400, nobody lost. They are 24 each with the west
 wall empty, with the east, with two animals of the west, and with the Choristers alone.
 
+## After the fifth review
+
+That was one animal short. With two or three the line of 17:30 still called a party off a wall with one awake behind it:
+14 of 336 days, rare, and each of them lost hulls. It says *kill any animal you have woken* first now. Obeyed so nobody was
+lost in 144 days of the review's and 48 of mine. And the line no longer turns over a party that is on its way to a
+wall: 40 days of 40, nobody lost, in the state where that had cost a day. This was the fifth round of five, so nobody has
+read the answer.
+
 ## Calls taken
 
 - **Nothing says at 13:00 where the animal goes.** The other side: a warning would save the hull a row loses at its own
