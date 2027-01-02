@@ -412,8 +412,8 @@ export const FURNITURE_OUTLINES: Readonly<Record<string, WeighedOutline>> = {
     loudest: stacked(F.hazardRimWarning, F.hazardCountdownStart + F.hazardCountdownGain),
     colors: hazardColors,
   },
-  // A current draws no rings, so its rim is the quietest; the rest carry the
-  // third ring on theirs, at full heat when the phase begins.
+  // A current and a storm draw no rings, so their rim is the quietest; an
+  // eruption carries the third ring on its own, at full heat when the phase begins.
   hazardRimActive: {
     quietest: F.hazardRimActive,
     loudest: stacked(F.hazardRimActive, F.hazardInnerRing),
