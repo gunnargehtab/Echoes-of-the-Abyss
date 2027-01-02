@@ -541,9 +541,9 @@ for (const [name, sig, share] of [
 /**
  * The five a name can be (§4, #2571), each as it ends: none may be louder than another. Then one
  * that is finished as another hull's is half done: another name's, which comes in over the
- * ringing, and the same one's, which waits for a gap.
+ * ringing, and the same one's, which waits for a gap. The first is hull 0's, as `ends` has it.
  */
-const playing = (interval, share, unitId = 1) => holding(80, share, { name: { interval, unitId } });
+const playing = (interval, share, unitId = 0) => holding(80, share, { name: { interval, unitId } });
 for (const interval of ['third', 'fourth', 'fifth', 'sixth', 'octave']) {
   add(`tone:name-${interval}`, { bus: 'self' }, () => ({ self: playing(interval, 1) }));
 }
@@ -556,7 +556,7 @@ for (const [name, next] of [
       i < 20
         ? playing('sixth', (80 + i) / 100)
         : {
-            ...playing(next, (50 + i - 20) / 100, 2),
+            ...playing(next, (50 + i - 20) / 100, 1),
             ...(i === 20 ? ends(20, { interval: 'sixth' }) : {}),
           },
   }));
