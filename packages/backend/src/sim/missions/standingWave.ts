@@ -120,12 +120,15 @@ const CORRIDOR_STANDS: MissionPredicate = {
   paired: true,
 };
 
-/** So many placed, a site still rising among them: what the rows speak by (§12, #2657). */
+/** §9 — the close, and the last tick a site can be up by. */
+const CLOSE = T(18);
+/** So many placed that stand or will by the close: what the rows speak by (§12, #2657). */
 const placed = (count: number, region?: string): MissionPredicate => ({
   kind: 'build',
   structure: StructureKind.SoundingSpire,
   count,
   rising: true,
+  by: CLOSE,
   ...(region === undefined ? {} : { region }),
 });
 
@@ -133,13 +136,20 @@ const placed = (count: number, region?: string): MissionPredicate => ({
  * The last tick a node can be sited and stand at the close: 150 s short of it. The rows say 15:20,
  * and from here that it is too late (§9).
  */
-const LAST_SITE = T(15, 30);
+const LAST_SITE = CLOSE - T(2, 30);
 
 /** The beat the corridor fires as it stands, by its `choiceGroup`: what a fallen line is known by. */
 const PAIRED = 'pairing';
 
 /** Always so, for a reading the hour alone brings. */
 const AT_ANY_RATE: MissionPredicate = { kind: 'survive', role: 'works', count: 1 };
+
+/** §12 — the withdrawal's words on a day that can have no line any more. */
+const NO_LINE = {
+  text: 'Be north of it all the same. All six, in the Gallery.',
+  gloss:
+    'No line can stand any more. Bring every hull that is out into the North Gallery: the Fifth is read at T+18:00.',
+} as const;
 
 /** One wall has its node: what the row asks of the other (§12). */
 const otherWall = (has: string, region: string, name: string, markerId: string) => ({
@@ -539,6 +549,9 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       viaMarkerId: 'east-wall',
       terminal: true,
       keystone: true,
+      // §8: whether a corridor stands at the close, and not whether one ever did. Latched, a line
+      // that the column had shot down in the last minute was read as closed.
+      counted: true,
       predicate: CORRIDOR_STANDS,
       // In the order they win: a held interval going flat is going flat.
       states: [
@@ -566,6 +579,7 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
         {
           when: AT_ANY_RATE,
           onceFired: { group: PAIRED },
+          lost: true,
           text: 'The interval was held. It is not held now.',
           gloss:
             'A Spire of the pair is gone, and the line with it: a Spire pairs only once, so a new one beside the other would hold nothing.',
@@ -603,11 +617,16 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       // and a latched row would be met before anybody had left (§8).
       standing: true,
       predicate: { kind: 'extract', role: 'works', region: 'north-gallery', count: 6 },
+      // *With the line up* is no order once none can be: it has fallen, or there is no time left.
+      states: [
+        { when: AT_ANY_RATE, onceFired: { group: PAIRED }, unless: CORRIDOR_STANDS, ...NO_LINE },
+        { when: AT_ANY_RATE, fromTick: LAST_SITE, unless: placed(2), ...NO_LINE },
+      ],
       requiresAlive: {
         minimums: [{ role: 'works', count: 6 }],
         text: 'Be north of it, those of you who are left.',
         gloss:
-          'A hull is lost: bring the others to the North Gallery, and with the line up the day is read a minute later.',
+          'A hull is lost: bring the others to the North Gallery. With the line up, or no time left for one, the day is read a minute later.',
       },
     },
     {
@@ -635,6 +654,14 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       statesWhileOpen: true,
       states: [
         {
+          when: AT_ANY_RATE,
+          onceFired: { group: PAIRED },
+          unless: CORRIDOR_STANDS,
+          text: 'Two was the order, and two do not stand.',
+          gloss:
+            'A Spire of the pair is gone, and the nodules the day still brings do not raise 3 by the close at T+18:00.',
+        },
+        {
           when: placed(3),
           text: 'A third voice, rising. It has not spoken yet.',
           gloss:
@@ -651,7 +678,7 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
           when: placed(2),
           text: 'A third voice is twelve and a half minutes of stipend.',
           gloss:
-            'For a 3rd Sounding Spire, in the Narrows, wait for 750 nodules, at T+12:00, with one hull back out of the North Gallery until you have placed it.',
+            'All 6 in the North Gallery end the day with 2 Spires. For a 3rd, in the Narrows, have one hull out until you have placed it: 750 nodules, at T+12:00.',
           markerId: 'narrows',
         },
       ],
@@ -728,7 +755,7 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
     ...walk,
 
     {
-      atTick: T(18),
+      atTick: CLOSE,
       kind: 'resolve',
       conclusion: true,
       note: '§9, 18:00 — the close. Sull reads the Fifth; if the works came home first, she read it then',
@@ -756,6 +783,15 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       when: AT_ANY_RATE,
       notBeforeTick: LAST_SITE,
       unless: placed(2),
+    },
+    {
+      kind: 'objective',
+      id: 'the-interval',
+      status: ObjectiveStatus.Failed,
+      note: '§8 — the line stood and has fallen. Its other Spire has paired once (§4), and two more are past the stipend of any day',
+      when: AT_ANY_RATE,
+      onceFired: { group: PAIRED },
+      unless: CORRIDOR_STANDS,
     },
     {
       kind: 'say',

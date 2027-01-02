@@ -407,9 +407,8 @@ describe('the interval, sour', () => {
     assert.equal(sour?.status, ObjectiveStatus.Met, 'sour is still held');
     assert.deepEqual(sour?.progress, { done: 2, of: 2 }, 'and still counted');
 
-    // One of the two is lost and nothing is paired. The row stays met and its
-    // sentence says what stands, so no count is right: `0 of 2` contradicts the
-    // one and `2 of 2` the other (docs/ui-ux.md §10.5, #2474).
+    // One of the two is lost and nothing is paired: §8 counts the line that stands at the close, so
+    // the row is lost with it, and says why. It stayed met until #2657's second review.
     Health.hp[node.id] = 0;
     for (let i = 0; i < SIM.TICK_HZ; i++) {
       match.update(STEP_MS);
@@ -419,8 +418,8 @@ describe('the interval, sour', () => {
     const alone = view?.objectives.find((o) => o.id === 'the-interval');
     assert.equal(alone?.text, 'The interval was held. It is not held now.');
     assert.match(alone?.gloss ?? '', /pairs only once/);
-    assert.equal(alone?.status, ObjectiveStatus.Met);
-    assert.equal(alone?.progress, undefined);
+    assert.equal(alone?.status, ObjectiveStatus.Failed);
+    assert.deepEqual(alone?.progress, { done: 0, of: 2 });
   });
 });
 
@@ -735,9 +734,15 @@ describe('the rows, by what has been placed (§12, #2657)', () => {
   it('waits for a third that has been placed, whoever is home, and for none that has not', () => {
     // Its hull had to stay out until it stood and then cross the line before the close: placed
     // after 14:30, with nobody lost, that cost the result.
-    for (const at of [T(12, 20), T(14, 50), T(15, 28)]) {
+    for (const [at, lost] of [
+      [T(12, 20), false],
+      [T(14, 50), false],
+      [T(15, 28), false],
+      // And in the minute of a day that has lost a hull, which it ends by as well.
+      [T(14, 50), true],
+    ] as const) {
       const works = new Works();
-      const [one, two, three] = works.corvettes();
+      const [one, two, three, four] = works.corvettes();
       works.seat(one!, { x: 2000, y: 1100 });
       works.seat(two!, { x: 3000, y: 1100 });
       works.seat(three!, { x: 2500, y: 1900 });
@@ -746,17 +751,86 @@ describe('the rows, by what has been placed (§12, #2657)', () => {
       works.site(EAST);
       works.send([one!, two!], HOME);
       works.until(at);
-      assert.match(works.row('the-third-voice').gloss!, /until you have placed it\.$/);
+      if (lost) Health.hp[four!] = 0;
+      assert.match(
+        works.row('the-third-voice').gloss!,
+        /have one hull out until you have placed it/
+      );
       works.site({ x: 2500, y: 2100 });
       assert.match(works.row('the-third-voice').gloss!, /read only once it stands\.$/);
       works.send([three!], HOME);
       works.run(145);
       assert.equal(works.over(), undefined, 'read over a Spire half built');
       assert.ok(!works.view.objectives.some(({ id }) => id === 'last-call'), 'nor is it called');
-      works.until(Math.min(T(18, 1), works.match.world.tick + T(0, 40)));
-      assert.equal(works.over(), MissionOutcome.Complete);
+      works.until(Math.min(T(18, 1), works.match.world.tick + T(0, lost ? 70 : 40)));
+      assert.equal(works.over(), lost ? MissionOutcome.Partial : MissionOutcome.Complete);
       const third = works.match.missionOver!.objectives.find(({ id }) => id === 'the-third-voice')!;
       assert.equal(third.status, ObjectiveStatus.Met);
+    }
+  });
+
+  it('promises nothing to a third that will not stand at the close', () => {
+    // Placed at 15:31, *too late* turned to *read only once it stands*, and it was read at 99 %.
+    const works = new Works();
+    const [one, two, three] = works.corvettes();
+    works.seat(one!, { x: 2000, y: 1100 });
+    works.seat(two!, { x: 3000, y: 1100 });
+    works.seat(three!, { x: 2500, y: 1900 });
+    works.run(0.3);
+    works.site(WEST);
+    works.site(EAST);
+    works.send([one!, two!], HOME);
+    works.until(T(15, 31));
+    const late = /too late for a 3rd/;
+    assert.match(works.row('the-third-voice').gloss!, late);
+    assert.equal(works.site({ x: 2500, y: 2100 }), true, 'the premise: it can be placed');
+    assert.match(works.row('the-third-voice').gloss!, late);
+    // So nothing waits for it, and the day is read once its hull is home.
+    works.send([three!], HOME);
+    works.until(T(16, 40));
+    assert.equal(works.over(), MissionOutcome.Complete);
+  });
+
+  it('reads a line that has fallen as open, in the minute it was being read as held', () => {
+    // §8: "No corridor stands at the close". The row was met for good at the pairing: six hulls that
+    // had fought the column, and the line shot down behind them, were told that it was closed.
+    for (const lost of [true, false]) {
+      const works = new Works();
+      const [one, two, three] = works.corvettes();
+      works.seat(one!, { x: 2000, y: 1100 });
+      works.seat(two!, { x: 3000, y: 1100 });
+      works.run(0.3);
+      works.until(T(14, 15));
+      works.site(WEST);
+      works.site(EAST);
+      works.send([one!, two!], HOME);
+      if (lost) Health.hp[three!] = 0;
+      works.until(T(17, 12));
+      const held = lost
+        ? /and not everybody is north of it\.$/
+        : /and the works are north of it\.$/;
+      assert.match(works.row('last-call').text, held, 'the premise: it is being read as held');
+      const spire = works.own.structures.find((s) => s.kind === StructureKind.SoundingSpire)!;
+      Health.hp[spire.id] = 0;
+      works.run(0.6);
+      const interval = works.row('the-interval');
+      assert.equal(interval.status, ObjectiveStatus.Failed);
+      assert.equal(interval.text, 'The interval was held. It is not held now.');
+      assert.match(works.row('the-third-voice').gloss!, /do not raise 3 by the close/);
+      for (const row of works.view.objectives)
+        assert.doesNotMatch(row.text, /^The interval is held/);
+      assert.match(
+        works.row('the-withdrawal').gloss!,
+        lost ? /or no time left/ : /^No line can stand/
+      );
+      const minute = works.view.objectives.find(({ id }) => id === 'last-call');
+      if (lost) assert.match(minute!.gloss!, /^No line can stand now/);
+      else assert.equal(minute, undefined);
+      // And no clock runs past the day's own end.
+      assert.ok((minute?.endsAtTick ?? 0) <= T(18));
+      works.until(T(18, 1));
+      assert.equal(works.over(), MissionOutcome.Lost, `a hull lost: ${lost}`);
+      assert.match(works.match.missionOver!.epilogue, /^Then it is a canyon/);
     }
   });
 
@@ -778,10 +852,11 @@ describe('the rows, by what has been placed (§12, #2657)', () => {
       works.until(works.match.world.tick + T(0, 151 + lateS));
       const held = works.row('the-interval');
       assert.equal(held.text, 'The interval is held. The Fifth carries at two.');
-      assert.match(held.gloss!, /bring every hull still out into the North Gallery now/);
       const gallery = CHORD_STANDING_WAVE.regions.find(({ id }) => id === held.markerId)!;
-      const out = works.own.units.filter(({ y }) => y > gallery.y + gallery.heightM);
-      assert.equal(out.length, 2);
+      // By the line's own words: whom it does not name stays where they are.
+      assert.match(held.gloss!, /into the North Gallery/);
+      const foot = /any hull south of it/.test(held.gloss!) ? WEST.y : gallery.y + gallery.heightM;
+      const out = works.own.units.filter(({ y }) => y > foot);
       works.send(
         out.map(({ id }) => id),
         HOME
@@ -803,7 +878,8 @@ describe('the rows, by what has been placed (§12, #2657)', () => {
     assert.equal(clock.text, 'The Fifth is open, and nobody else is coming north.');
     assert.match(clock.gloss!, /^No line can stand now/);
     assert.match(works.row('the-interval').text, /^The Fifth is open/);
-    for (const row of works.view.objectives) assert.doesNotMatch(row.text, /interval is held/);
+    assert.match(works.row('the-third-voice').gloss!, /^It is too late for a 3rd/);
+    for (const row of works.view.objectives) assert.doesNotMatch(row.text, /^The interval is held/);
     works.run(61);
     assert.equal(works.over(), MissionOutcome.Lost);
   });

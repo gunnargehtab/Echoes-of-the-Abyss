@@ -66,7 +66,7 @@ A reviewer obeyed each line by its words, late and from every side of the line:
 
 | The line said | What came of it | Now |
 | --- | --- | --- |
-| *Keep one hull out until the 3rd stands, then bring it home* | Placed after 14:30 it was too late for its own hull: 28 days of 28 from 14:50 were `PARTIAL`, nobody lost | [The day waits for a third once it is placed](the-day-waits.jpg), and its hull comes home meanwhile. Forty of forty, placed from 12:10 to 15:29 |
+| *Keep one hull out until the 3rd stands, then bring it home* | Placed late, it was too late for its own hull: three days of 16 from 14:30 to 14:49 were `PARTIAL`, and 28 of 28 from 14:50, nobody lost | [The day waits for a third once it is placed](the-day-waits.jpg), and its hull comes home meanwhile. Forty of forty, placed from 12:10 to 15:29 |
 | *Bring any hull south of it* to the Gallery | Half of the hulls the line comes up on lie to its north. Left there, a quarter of those beside a Spire were lost | *Every hull still out*. None lost |
 | *The interval is held*, in the last minute of a day with no line | | It says that the Fifth is open |
 | *Bring all 6* | One click on all six packed those at home beside the Bastion, where one sent out again could not leave | Only those who are out are called |
@@ -74,8 +74,16 @@ A reviewer obeyed each line by its words, late and from every side of the line:
 Live, seed `5606`: the third placed at 15:06 and its builder home at once. `MISSION COMPLETE` at 18:00, with the
 reading for it.
 
-On HOLD, a carrier told a ping's lie from its truth: it sailed for a phantom and for nothing else. Now it goes after
-neither.
+A carrier told a ping's lie from its truth: it sailed for a phantom and for nothing else. Now it goes after neither.
+
+## After the second review
+
+| What it found | What came of it | Now |
+| --- | --- | --- |
+| The line counted as closed once it had stood | Shot down at 17:00.6, in the minute it was being read: *The interval is held* to 18:00, and *the Fifth is shut* over one Spire | The row is lost as the line falls. The minute says that the Fifth is open, and so does the result |
+| *Bring every hull still out into the North Gallery now*, and *one hull back out* below it | The first, obeyed at 05:00, ended the day at 06:00 without the third | The third's row says that all six in the Gallery end the day with two |
+| *Read only once it stands*, over a third placed at 15:31 | Read at 18:00, at 99 % | *Too late* stays. Nothing waits for one that cannot stand by then |
+| A carrier's flight left its ring for a ping's true return and stood by for its lie. A silent deck opened for the truth alone | One right click sorted the two | Both go where the contact was shown, and both open the deck |
 
 ## Calls taken
 
