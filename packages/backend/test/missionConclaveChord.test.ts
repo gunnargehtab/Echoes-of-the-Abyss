@@ -50,8 +50,11 @@ import {
   structureStatsFor,
   tierFromRatio,
   type EchoSnapshot,
+  type MissionView,
 } from '@echoes/shared';
+import { Health, Position } from '../src/sim/components.ts';
 import { OUTER_FORMATIONS, mapById, missionMapById, terrainFor } from '../src/sim/maps/index.ts';
+import { Match } from '../src/sim/match.ts';
 import {
   CHORD_CONCLAVE,
   MissionRuntime,
@@ -60,6 +63,7 @@ import {
   type MissionDefinition,
   type MissionObjective,
 } from '../src/sim/missions/index.ts';
+import { OPEN_ROLL_ROW_ID } from '../src/sim/missions/view.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { createSimWorld } from '../src/sim/world.ts';
 
@@ -144,13 +148,17 @@ describe('the outer formations, reused whole — docs/mission-conclave-chord.md 
     );
   });
 
-  it('cuts seven regions: the six cells, on the grid, and the Approach', () => {
+  it('cuts eight regions: the six cells, on the grid, the Approach, and a place to wait', () => {
     // §11: "six 500 m cells around the six voices and a restatement of the
     // Approach". The cell is deliberately larger than the formation — §6 asks
     // for a Corvette clipping a corner at 85 m/s, not a hull parked in a gun's
     // face — so the check is that each cell *contains* its voice rather than
     // that it is centred on one.
-    assert.equal(CHORD_CONCLAVE.regions.length, 7);
+    assert.equal(CHORD_CONCLAVE.regions.length, 8);
+    // The eighth is asked after by the panel and by nothing that is counted (#2674).
+    for (const { id, predicate } of CHORD_CONCLAVE.objectives) {
+      assert.ok(!('region' in predicate && predicate.region === 'the-wait'), id);
+    }
     const approach = CHORD_CONCLAVE.regions.find((region) => region.id === 'approach')!;
     assert.deepEqual(
       [approach.x, approach.y, approach.widthM, approach.heightM],
@@ -330,6 +338,7 @@ describe('the Third’s party, as docs/mission-conclave-chord.md §3 fields it',
       kind: 'tolerance',
       ticks: 30 * SIM.TICK_HZ,
       tier: ResolutionTier.Classification,
+      hulls: true,
     });
     // The one that matters: the tone fails `the-rest`, latched, and no other
     // conditional touches an objective.
@@ -725,16 +734,15 @@ describe('the six voices, stood — docs/mission-conclave-chord.md §6 and §8',
     CHORD_CONCLAVE.objectives.find((o) => o.id === `${id}-stood`)!
   );
 
-  it('asks one hull of the party into each cell at the close, revealed at thirteen-thirty', () => {
-    // §8: `revealAtTick` withholds an objective from the panel *and* from
-    // derivation, so a hull that happened to be at the Bass at 04:00 has not
-    // stood the Bass at the interval. And an `extract` latches Met unless it is
-    // authored `standing`, so each voice is read at 14:30 and a hull that
-    // crossed the cell at 13:40 has not stood it either (#1886).
+  it('asks one hull of the party into each cell in the interval, and says so from the start', () => {
+    // §8: on the panel from 00:00, and derived from 14:00 alone, so a hull that happened to be at the
+    // Bass at 04:00 has not stood it. An `extract` latches Met from there, which is the sentence: *a
+    // hull was here inside the interval* (#2674, and for #1886's reason no sooner).
     for (const row of voiceRows) {
       assert.equal(row.terminal, true);
-      assert.equal(row.revealAtTick, T(13, 30), `${row.id}: not scored before it is asked for`);
-      assert.equal(row.standing, true, `${row.id}: read at the close, not latched`);
+      assert.equal(row.revealAtTick, undefined, `${row.id}: nobody is told what to do`);
+      assert.equal(row.countsFromTick, T(14), `${row.id}: read before the interval`);
+      assert.equal(row.standing, undefined, `${row.id}: read at the close alone`);
       assert.deepEqual(row.predicate, {
         kind: 'extract',
         role: 'party',
@@ -763,7 +771,7 @@ describe('the six voices, stood — docs/mission-conclave-chord.md §6 and §8',
   it('starts the party in none of the six cells, so nothing latches at tick zero', () => {
     // The trap an `extract` sets for a mission that seats hulls inside its own
     // region: the row would read Met on the first pass and never be re-derived.
-    // Here the reveal already stops it, and the geometry stops it twice.
+    // Here the interval already stops it, and the geometry stops it twice.
     for (const id of VOICE_IDS) {
       const cell = CHORD_CONCLAVE.regions.find((region) => region.id === id)!;
       for (const unit of player.units) {
@@ -796,9 +804,8 @@ describe('the six voices, stood — docs/mission-conclave-chord.md §6 and §8',
       const speed = id === 'descant' ? CRUISER.speed : CORVETTE.speed;
       assert.equal(Math.round(range / speed), seconds, `${id}: §6's transit`);
     }
-    // §9's unannounced clock: 4,220 m at 85 m/s is fifty seconds, so a Corvette
-    // that has not left the Approach by about 12:40 does not stand the Drone
-    // when the row is revealed.
+    // And fifty seconds to the Drone is longer than the interval, so nobody stands it from the
+    // Approach once the interval has begun. The panel sends a hull to wait near it at 11:20 (§6).
     assert.equal(Math.round(dist(SEAT, spire('the-drone')) / CORVETTE.speed), 50);
   });
 
@@ -1033,6 +1040,7 @@ describe('the close, as docs/mission-conclave-chord.md §8 and §9 read it', () 
       kind: 'tolerance',
       ticks: 30 * SIM.TICK_HZ,
       tier: ResolutionTier.Classification,
+      hulls: true,
     });
     // §8's "Text, in register" column, verbatim. The panel is the only place
     // the player is told what the interval asks, and campaign.md §10 forbids
@@ -1048,7 +1056,7 @@ describe('the close, as docs/mission-conclave-chord.md §8 and §9 read it', () 
         'Bass is stood.',
         'The Drone is stood. The chord does not certify without it.',
         "The interval is the Third's. Nothing is struck. A rest is written down, it is played, and it is not an absence.",
-        'The Third is quiet at its own interval. Twenty-eight, and the Voice under silence.',
+        'The Third is quiet at its own interval.',
         'A concern is coring under a writ. What is classified of the party is filed, and the escort defines obstruction.',
       ]
     );
@@ -1075,14 +1083,14 @@ describe('the close, as docs/mission-conclave-chord.md §8 and §9 read it', () 
     // Trap two, as data: a terminal row met at tick zero would close the
     // mission on its first pass unless `runsItsLength` says otherwise, and this
     // literal authors neither the flag nor the need for it. Six of the seven
-    // terminal rows are withheld from derivation until 13:30 and the seventh is
+    // terminal rows are withheld from derivation until 14:00 and the seventh is
     // an `endure` that cannot read Met before 14:30, so `terminal.every(Met)`
     // is false on every pass before the close's own. Driven at the runtime in
     // the suite above; asserted here as the two authored facts it rests on.
     assert.equal(CHORD_CONCLAVE.runsItsLength, undefined, '§8: nothing needs the flag');
     for (const row of CHORD_CONCLAVE.objectives) {
       if (row.terminal !== true) continue;
-      const withheld = row.revealAtTick === T(13, 30);
+      const withheld = row.countsFromTick === T(14);
       const endures = row.predicate.kind === 'endure';
       assert.ok(withheld || endures, `${row.id}: terminal, derived from tick zero, and latching`);
       assert.equal(row.initial, ObjectiveStatus.Pending);
@@ -1105,6 +1113,18 @@ describe('the close, as docs/mission-conclave-chord.md §8 and §9 read it', () 
       (resolve.atTick - writ.atTick) / SIM.TICK_HZ >= MISSION.FAILURE_TELEGRAPH_S,
       '§8: eleven and a half minutes against §10’s sixty seconds'
     );
+    // And the hours, which the panel's lines go by (§5, #2674).
+    const words = writ.kind === 'say' ? writ.text : '';
+    const from = (minutes: number, seconds = 0) =>
+      CHORD_CONCLAVE.beats.some(
+        (beat) => beat.kind === 'move' && beat.atTick === T(minutes, seconds)
+      );
+    assert.match(
+      words,
+      /north-west one from two-thirty, the south-west one from five, the south one/
+    );
+    assert.match(words, /from ten-thirty, and the relief stands over the second from nine/);
+    assert.ok(from(2, 30) && from(5) && from(10, 30) && from(9), 'and the column keeps them');
     // §9's length: 870 s, inside the header's own advertised band.
     const [low, high] = CHORD_CONCLAVE.lengthBandS;
     assert.equal(resolve.atTick / SIM.TICK_HZ, 870);
@@ -1187,5 +1207,410 @@ describe('the close, as docs/mission-conclave-chord.md §8 and §9 read it', () 
     const rest = CHORD_CONCLAVE.objectives.find((o) => o.id === 'the-rest')!;
     assert.match(drone.reading!.unmet, /passed it as drift/, '§8: Drift');
     assert.match(rest.reading!.unmet, /^The Third called\./, '§8: Called');
+  });
+});
+
+describe('the day, obeyed as the panel has it — docs/mission-conclave-chord.md §6, §8, §12 (#2674)', () => {
+  const STEP_MS = 1000 / SIM.TICK_HZ;
+  const TAGS = player.units.map(({ tag }) => tag);
+  const ring = (id: string) => CHORD_CONCLAVE.markers.find((marker) => marker.id === id)!;
+  const region = (id: string) => CHORD_CONCLAVE.regions.find((candidate) => candidate.id === id)!;
+  const isIn = (id: string, { x, y }: { x: number; y: number }): boolean => {
+    const at = region(id);
+    return x >= at.x && x <= at.x + at.widthM && y >= at.y && y <= at.y + at.heightM;
+  };
+
+  class Day {
+    readonly match: Match;
+    own!: EchoSnapshot;
+    view!: MissionView;
+    readonly lines: string[] = [];
+    private random: number;
+
+    constructor(seed = 7, spent: ReadonlySet<string> = new Set()) {
+      const map = missionMapById(CHORD_CONCLAVE.mapId)!;
+      this.match = new Match(map, { mission: CHORD_CONCLAVE, fauna: false, seed, spent });
+      this.random = seed;
+      while (this.own === undefined || this.view === undefined) this.step();
+    }
+    get tick(): number {
+      return this.match.world.tick;
+    }
+    get over() {
+      return this.match.missionOver;
+    }
+    get runtime() {
+      return (this.match as unknown as { missionRuntime: unknown }).missionRuntime as {
+        eidOf(world: Match['world'], tag: string): number;
+        soundedIds: ReadonlySet<string>;
+        hullsByTier: readonly number[];
+      };
+    }
+    step(): boolean {
+      if (this.over !== null) return false;
+      this.own = this.match.update(STEP_MS)?.get(PLAYER) ?? this.own;
+      this.view = this.match.takeMissionView() ?? this.view;
+      this.lines.push(...this.match.takeMissionLines().map(({ text }) => text));
+      return this.over === null;
+    }
+    until(tick: number, each?: () => void): void {
+      while (this.tick < tick && this.step()) each?.();
+    }
+    roll(): number {
+      this.random = (this.random * 16807) % 2147483647;
+      return this.random / 2147483647;
+    }
+    eid(tag: string): number {
+      return this.runtime.eidOf(this.match.world, tag);
+    }
+    row(id: string) {
+      return this.view.objectives.find((row) => row.id === id);
+    }
+    /** What the open rows that are read as one say, or the one that is left of them. */
+    get five(): string {
+      return (this.row(OPEN_ROLL_ROW_ID) ?? this.row('alto-stood'))?.gloss ?? '';
+    }
+    click(ids: readonly number[], x: number, y: number, queued = false): void {
+      const floorM = this.match.world.terrain.floorAt(x, y);
+      if (ids.length > 0) this.match.orderMoves(PLAYER, [...ids], x, y, queued, floorM);
+    }
+    /** A right click anywhere in a ring of the chart. */
+    into(ids: readonly number[], id: string, queued = false): void {
+      assert.ok(
+        this.view.markers.some((marker) => marker.id === id),
+        `${id} is asked for at ${this.tick / SIM.TICK_HZ} s, and has no ring on the chart`
+      );
+      const [turn, out] = [this.roll() * 2 * Math.PI, Math.sqrt(this.roll()) * ring(id).radiusM];
+      const at = ring(id);
+      this.click(ids, at.x + Math.cos(turn) * out, at.y + Math.sin(turn) * out, queued);
+    }
+    /** At rest on the ground there. */
+    put(tag: string, x: number, y: number): void {
+      const id = this.eid(tag);
+      [Position.x[id], Position.y[id]] = [x, y];
+      Position.depth[id] = this.match.world.terrain.floorAt(x, y) - 30;
+      this.match.orderStop(PLAYER, id);
+    }
+    heardS(): number {
+      const at = this.runtime.hullsByTier.slice(ResolutionTier.Classification);
+      return at.reduce((sum, ticks) => sum + (ticks ?? 0), 0) / SIM.TICK_HZ;
+    }
+    stood(): string[] {
+      const rows = this.over?.objectives ?? [];
+      return rows
+        .filter(({ id, status }) => id.endsWith('-stood') && status === ObjectiveStatus.Met)
+        .map(({ id }) => id.replace(/-stood$/, ''));
+    }
+
+    /** Somebody who knows the plain lines and the chart, and does what each says, `lateS` after it comes. */
+    obey(lateS: number, slip?: (go: (ids: readonly number[], id: string) => void) => void): void {
+      const last = new Map<string, string>();
+      const due: { at: number; act: () => void }[] = [];
+      const sentTo = new Map<number, string>();
+      const go = (ids: readonly number[], id: string, queued = false): void => {
+        this.into(ids, id, queued);
+        for (const hull of ids) sentTo.set(hull, id);
+      };
+      const home = (ids: readonly number[]): void => {
+        this.click(ids, 4500, 600);
+        for (const hull of ids) sentTo.delete(hull);
+      };
+      const placeOf = (unit: { id: number; x: number; y: number }): string | undefined =>
+        sentTo.get(unit.id) ?? CHORD_CONCLAVE.regions.find(({ id }) => isIn(id, unit))?.id;
+      const at = (id: string): number[] =>
+        this.own.units.filter((unit) => placeOf(unit) === id).map((unit) => unit.id);
+      const lancers = (ids: readonly number[]): number[] =>
+        ids.filter((id) => this.own.units.find((u) => u.id === id)!.kind === UnitKind.Corvette);
+      const spare = (): number[] =>
+        ['approach', 'treble', 'tenor', 'descant', 'alto']
+          .flatMap((id) => lancers(at(id)).slice(id === 'approach' ? 0 : id === 'treble' ? 2 : 1))
+          .slice(0, 1);
+      const fill = (id: string, count: number): void => {
+        const wanted = count - at(id).length;
+        if (wanted > 0) go(lancers(at('approach')).slice(0, wanted), id);
+      };
+      const act = (gloss: string): void => {
+        const voice = this.own.units
+          .filter(({ kind }) => kind === UnitKind.Cruiser)
+          .map((u) => u.id);
+        if (/^Send the Voice|^Send one hull into each of the Desc/.test(gloss)) {
+          if (at('descant').length === 0) go(voice.length > 0 ? voice : spare(), 'descant');
+          fill('tenor', 1);
+          fill('treble', gloss.startsWith('Send the Voice') ? 2 : 1);
+        } else if (/^Send every hull left at the Approach into the Bass/.test(gloss)) {
+          go(at('approach'), 'bass');
+        } else if (/^Send a hull that no other ring needs into the Bass/.test(gloss)) {
+          go(spare(), 'bass');
+        } else if (/^Send one of the two at the Bass to the waiting/.test(gloss)) {
+          go(at('bass').slice(0, 1), 'the-wait');
+        } else if (/^Send a hull into the Bass ring, and on from there/.test(gloss)) {
+          const [hull] = [...at('bass'), ...spare(), ...lancers(at('tenor'))];
+          if (hull === undefined) return;
+          if (!at('bass').includes(hull)) go([hull], 'bass');
+          go(
+            [hull],
+            'the-wait',
+            !isIn(
+              'bass',
+              this.own.units.find((u) => u.id === hull)!
+            )
+          );
+        } else if (/^Take every hull out of the (Bass|Drone) ring/.test(gloss)) {
+          home(at(gloss.includes('the Bass ring') ? 'bass' : 'the-drone'));
+        } else if (/^Take every hull out of the Alto ring/.test(gloss)) {
+          go(at('alto'), 'treble');
+        } else if (/^Now send the hull at the waiting place/.test(gloss)) {
+          go(at('the-wait'), 'the-drone');
+        } else if (/^Now send both Corvettes at Treble/.test(gloss)) {
+          go(at('treble'), 'alto');
+        } else if (/^Now send a hull into each ring still on the chart/.test(gloss)) {
+          if (at('treble').length > 1) go(at('treble'), 'alto');
+          for (const { id } of this.view.markers) {
+            if (['descant', 'tenor', 'bass'].includes(id)) go(spare(), id);
+          }
+        } else if (/^Once in its ring, keep the Voice/.test(gloss) && voice.length > 0) {
+          // Once it is there, and has stopped diving.
+          const quiet = (): void => {
+            const unit = this.own.units.find(({ id }) => id === voice[0]);
+            if (unit === undefined || unit.silentRunning === true) return;
+            if (isIn('descant', unit) && unit.depth > 1650) {
+              this.match.setSilentRunning(PLAYER, unit.id, true);
+            } else due.push({ at: this.tick + T(0, 2), act: quiet });
+          };
+          quiet();
+        } else {
+          const says =
+            /^(Hold|Keep|A hull is on its way|Have one hull|How long|At 30 s|Two hulls|Those|All six)/;
+          assert.match(
+            gloss,
+            says,
+            `a line this reader does not know, at ${this.tick / SIM.TICK_HZ} s`
+          );
+        }
+      };
+      if (slip !== undefined) due.push({ at: this.tick + T(0, 15), act: () => slip(go) });
+      while (this.over === null) {
+        if (this.tick % 12 === 0) {
+          for (const order of due.filter(({ at: tick }) => tick <= this.tick)) {
+            due.splice(due.indexOf(order), 1);
+            order.act();
+          }
+          for (const { id, gloss = '' } of this.view.objectives) {
+            if (last.get(id) === gloss) continue;
+            last.set(id, gloss);
+            if (slip !== undefined && this.tick < T(0, 15) && id === OPEN_ROLL_ROW_ID) continue;
+            due.push({ at: this.tick + lateS * SIM.TICK_HZ, act: () => act(gloss) });
+          }
+        }
+        this.step();
+      }
+    }
+  }
+
+  it('gives the interval to whoever does what it says, early or late', () => {
+    // Four natural ways of obeying the speech were lost, 32 days of 32, while no row said any of it.
+    for (const [lateS, seed] of [
+      [3, 7],
+      [9, 8],
+    ] as const) {
+      const day = new Day(seed);
+      day.obey(lateS);
+      const where = `${lateS} s late, seed ${seed}`;
+      assert.deepEqual(day.stood(), [...VOICE_IDS], where);
+      assert.equal(day.over!.outcome, MissionOutcome.Complete, where);
+      assert.equal(day.runtime.soundedIds.size, 0, `${where}: and nothing is struck`);
+      assert.ok(day.heardS() < 30, `${where}: classified for ${day.heardS()} s by obeying`);
+      assert.ok(!day.lines.some((text) => text.startsWith('Contact filed')), where);
+    }
+  });
+
+  it('has the way back for one hull sent into each ring at once, which is the first slip', () => {
+    const day = new Day(9);
+    day.obey(4, (go) => {
+      for (const [i, tag] of TAGS.entries()) go([day.eid(tag)], VOICE_IDS[i]!);
+    });
+    assert.equal(day.over!.outcome, MissionOutcome.Complete, day.stood().join());
+  });
+
+  it('stands the Drone with five hulls, and goes short of the Alto', () => {
+    // §12: the Alto takes two at once, and it is no keystone.
+    const day = new Day(8, new Set(['third']));
+    day.obey(4);
+    assert.deepEqual(
+      day.stood(),
+      VOICE_IDS.filter((id) => id !== 'alto')
+    );
+    assert.equal(day.over!.outcome, MissionOutcome.Partial);
+  });
+
+  it('reads a voice by who was there in the interval, and by nobody sooner', () => {
+    const day = new Day(5);
+    day.until(T(13, 39));
+    day.put('first', 3200, 400);
+    day.until(T(13, 41));
+    assert.deepEqual(day.row(OPEN_ROLL_ROW_ID)!.progress, { done: 1, of: 5 }, 'it is in place');
+    day.put('first', 4300, 400);
+    day.put('second', 3300, 2900);
+    day.until(T(13, 59));
+    assert.equal(day.row(OPEN_ROLL_ROW_ID)!.status, ObjectiveStatus.Pending);
+    day.until(T(14, 2));
+    Health.hp[day.eid('second')] = 0;
+    day.until(T(15));
+    assert.deepEqual(
+      day.stood(),
+      ['treble'],
+      'there at 14:00 and lost at 14:02, and gone by 13:59'
+    );
+    assert.equal(day.over!.outcome, MissionOutcome.Lost, '§8: and the Drone is a keystone');
+  });
+
+  it('gets two into the Alto that leave Treble together, and nobody alone', () => {
+    // §6. The guns take the nearer one, and a second that is three seconds behind it comes alone.
+    const stands = (seed: number, tags: readonly string[], apartS = 0): boolean => {
+      const day = new Day(seed);
+      day.until(T(13, 50));
+      tags.forEach((tag, i) => day.put(tag, 3440 + 25 * i, 3160 + 60 * i));
+      day.until(T(14));
+      const ids = tags.map((tag) => day.eid(tag));
+      if (apartS === 0) day.into(ids, 'alto');
+      else {
+        for (const id of ids) {
+          day.into([id], 'alto');
+          day.until(day.tick + apartS * SIM.TICK_HZ);
+        }
+      }
+      day.until(T(15));
+      assert.ok(day.over !== null);
+      return day.stood().includes('alto');
+    };
+    assert.ok(stands(3, ['first', 'second']));
+    assert.ok(stands(4, ['first', 'second']));
+    assert.ok(!stands(3, ['first']));
+    assert.ok(!stands(4, ['first', 'second'], 3));
+  });
+
+  it('stands the Drone from the waiting place up to twenty-two seconds late', () => {
+    for (const [seed, lateS] of [
+      [3, 0],
+      [4, 22],
+    ] as const) {
+      const day = new Day(seed);
+      day.until(T(13, 50));
+      day.put('first', 440, 2600);
+      day.until(T(14, lateS));
+      assert.equal(Health.hp[day.eid('first')], CORVETTE.maxHp, 'no gun reaches it while it waits');
+      assert.match(day.row('the-drone-stood')!.gloss!, /^Now send the hull at the waiting place/);
+      day.into([day.eid('first')], 'the-drone');
+      day.until(T(14, lateS) + T(0, 1));
+      assert.match(
+        day.row('the-drone-stood')!.gloss!,
+        /^A hull is on its way/,
+        'and no second one'
+      );
+      day.until(T(14, 29));
+      assert.equal(day.row('the-drone-stood')!.status, ObjectiveStatus.Met, `${lateS} s late`);
+    }
+  });
+
+  it('says that the tone is playing while it can be broken, and not as a hull goes by', () => {
+    // §8. One tone finished loses the day, and the first playthrough came within a second of it.
+    const day = new Day(6);
+    const rest = () => day.row('the-rest')!;
+    const own = rest().gloss;
+    // 250 m short of Descant, on the way to it: it lies with its bow on the formation.
+    day.click([day.eid('the-voice')], 4350, 1255);
+    let [saidAt, clock] = [0, 0];
+    day.until(T(1), () => {
+      const unit = day.own.units.find(({ id }) => id === day.eid('the-voice'));
+      const heldS = unit?.sounding?.heldS ?? 0;
+      if (heldS > 0 && heldS < 5) assert.equal(rest().gloss, own, 'held for a moment, going by');
+      if (saidAt === 0 && /^The Voice is playing the tone/.test(rest().gloss ?? '')) {
+        [saidAt, clock] = [day.tick, rest().endsAtTick!];
+      }
+    });
+    assert.ok(saidAt > 0, 'the row never said it');
+    assert.equal(day.runtime.soundedIds.size, 1, 'the premise: left alone it is struck');
+    assert.equal(rest().status, ObjectiveStatus.Failed);
+    const leftS = (clock - saidAt) / SIM.TICK_HZ;
+    assert.ok(leftS > 13 && leftS <= 14, `${leftS} s to break it in`);
+    // And silent within them, it is not.
+    const broken = new Day(6);
+    broken.click([broken.eid('the-voice')], 4350, 1255);
+    broken.until(saidAt + T(0, 12));
+    broken.match.setSilentRunning(PLAYER, broken.eid('the-voice'), true);
+    broken.until(T(2));
+    assert.equal(broken.runtime.soundedIds.size, 0);
+    assert.equal(broken.row('the-rest')!.gloss, own);
+  });
+
+  it('files the hulls it hears, and not the formations it has heard all along', () => {
+    // §8. Nobody stirred, and the record was full at 00:30 with *Knight hulls* filed.
+    const day = new Day(4);
+    day.until(T(1));
+    assert.deepEqual(day.row('the-count')!.progress, { done: 0, of: 30 });
+    assert.ok(!day.lines.some((text) => text.startsWith('Contact filed')));
+  });
+
+  it('rings each voice inside its cell, and a waiting place out of reach of the guns', () => {
+    // §11.
+    for (const id of VOICE_IDS) {
+      const { x, y, radiusM } = ring(id);
+      const cell = region(id);
+      assert.ok(x - radiusM >= cell.x && x + radiusM <= cell.x + cell.widthM, id);
+      assert.ok(y - radiusM >= cell.y && y + radiusM <= cell.y + cell.heightM, id);
+    }
+    const guns = works.units.filter(({ armed }) => armed === true);
+    const reach = (tag: string): number => statsFor(hull(tag).kind).attackRangeM;
+    // From 11:15 nobody on the writ reaches the waiting place, and the escort did until then.
+    const wait = ring('the-wait');
+    const last = (tag: string) => stopsFor(tag).at(-1)!;
+    for (const { tag } of guns) {
+      assert.ok(dist(wait, last(tag)) - wait.radiusM > reach(tag), `${tag} reaches it`);
+    }
+    const escorts = stopsFor('escort');
+    assert.ok(dist(wait, escorts[1]!) < CRUISER.attackRangeM);
+    assert.equal(escorts[2]!.atTick, T(11, 15));
+    // No gun comes near Descant, Tenor and Treble all day, and none returns to the Bass after 05:45.
+    for (const { tag } of guns) {
+      const places = [hull(tag), ...stopsFor(tag)];
+      for (const id of ['descant', 'tenor', 'treble']) {
+        const { x, y, widthM, heightM } = region(id);
+        for (const corner of [
+          { x, y },
+          { x: x + widthM, y },
+          { x, y: y + heightM },
+          { x: x + widthM, y: y + heightM },
+        ]) {
+          for (const place of places) {
+            assert.ok(dist(corner, place) > reach(tag), `${tag} reaches ${id}`);
+          }
+        }
+      }
+      for (const stop of stopsFor(tag).filter(({ atTick }) => atTick > T(3))) {
+        assert.ok(
+          dist(ring('bass'), stop) - ring('bass').radiusM > reach(tag),
+          `${tag} at the Bass`
+        );
+      }
+    }
+    assert.equal(escorts[1]!.atTick, T(5, 45), 'the last to walk off it');
+  });
+
+  it('keeps the panel to six rows, where nine ran past its foot', () => {
+    const day = new Day(3);
+    const most = new Map<number, number>();
+    for (const [tag, id] of [
+      ['the-voice', 'descant'],
+      ['first', 'tenor'],
+      ['second', 'treble'],
+    ] as const) {
+      day.put(tag, ring(id).x, ring(id).y);
+    }
+    day.until(T(15), () => {
+      const minute = Math.floor(day.tick / T(1));
+      most.set(minute, Math.max(most.get(minute) ?? 0, day.view.objectives.length));
+    });
+    assert.ok(Math.max(...most.values()) <= 6, [...most].map((row) => row.join(': ')).join(', '));
+    assert.equal(most.get(0), 4);
   });
 });

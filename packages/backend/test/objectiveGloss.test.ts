@@ -48,6 +48,7 @@ import { readFileSync } from 'node:fs';
 
 import { SIM, UnitKind, type EchoSnapshot, type MissionView } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
+import { OPEN_ROLL_ROW_ID, openRow } from '../src/sim/missions/view.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
 import { PROLOGUE_SORROWGATE, type MissionObjective } from '../src/sim/missions/index.ts';
 import { CHORD_NINETEEN } from '../src/sim/missions/nineteen.ts';
@@ -116,7 +117,10 @@ describe('the gloss beside a mission’s own reading', () => {
       /** Every pair of lines a row may read: its own, its readings', or its roll's (#2668). */
       const pairsOf = (id: string): { text: string; gloss?: string }[] => {
         if (id === 'the-roll') return [mission.roll!.all, mission.roll!.some];
-        const objective = mission.objectives.find((candidate) => candidate.id === id)!;
+        const objective =
+          id === OPEN_ROLL_ROW_ID
+            ? openRow(mission)!
+            : mission.objectives.find((candidate) => candidate.id === id)!;
         return [objective, ...(objective.states ?? [])];
       };
       for (const row of glossed) {

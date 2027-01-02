@@ -218,31 +218,79 @@ export function objectiveViews(
   );
 }
 
-/** The row a roll is read as. No literal's: an objective cannot be authored under it. */
+/** The rows a roll is read as. No literal's: an objective cannot be authored under either. */
 export const ROLL_ROW_ID = 'the-roll';
+export const OPEN_ROLL_ROW_ID = 'the-roll-open';
 
 /**
- * The rows of a roll that hold, as one in the place of the first (`MissionHeader.roll`, #2668). The
- * panel's alone: the card has room for each, and reads each.
+ * The open rows of a roll as one objective: read as any is, off readings that are the mission's and
+ * no one row's (`rollStates`). In the place of the first of them that is open.
  */
-function foldRoll(definition: MissionDefinition, rows: ObjectiveView[]): ObjectiveView[] {
-  const named = new Set(
-    definition.objectives.filter(({ inRoll }) => inRoll === true).map(({ id }) => id)
-  );
-  const fold = rollOf(
-    rows,
-    ({ id }) => named.has(id),
-    ({ status }) => status === ObjectiveStatus.Met
-  );
-  if (definition.roll === undefined || fold === null) return rows;
-  const { kept, whole } = fold;
-  const one: ObjectiveView = {
-    ...kept[0]!,
-    id: ROLL_ROW_ID,
-    ...(whole ? definition.roll.all : definition.roll.some),
-    progress: { done: kept.length, of: kept.length },
+export function openRow(
+  { objectives, roll, rollStates }: MissionDefinition,
+  first?: string
+): MissionObjective | undefined {
+  const row = objectives.find(({ id, inRoll }) => inRoll === true && (first ?? id) === id);
+  if (row === undefined || roll?.open === undefined) return undefined;
+  const open: MissionObjective = {
+    ...row,
+    ...roll.open,
+    id: OPEN_ROLL_ROW_ID,
+    statesWhileOpen: true,
   };
-  return rows.flatMap((row) => (row === kept[0] ? [one] : kept.includes(row) ? [] : [row]));
+  // Each of them has a ring of its own, and one between them is the reading's to name.
+  delete open.markerId;
+  delete open.viaMarkerId;
+  delete open.states;
+  return rollStates === undefined ? open : { ...open, states: rollStates };
+}
+
+/**
+ * The rows of a roll that hold, as one in the place of the first (`MissionHeader.roll`, #2668), and
+ * in a roll of tasks those still to be done as another (#2674). The panel's alone: the card has room
+ * for each, and reads each.
+ */
+function foldRoll(
+  definition: MissionDefinition,
+  rows: ObjectiveView[],
+  state: MissionState,
+  own: OwnForce
+): ObjectiveView[] {
+  const { roll } = definition;
+  if (roll === undefined) return rows;
+  const named = new Map(definition.objectives.map(({ id, inRoll }) => [id, inRoll]));
+  const foldOf = (status: ObjectiveStatus) =>
+    rollOf(
+      rows,
+      ({ id }) =>
+        named.get(id) === true || (named.get(id) === 'met' && status === ObjectiveStatus.Met),
+      (row) => row.status === status
+    );
+  const asOne = (kept: readonly ObjectiveView[], one: ObjectiveView): void => {
+    rows = rows.flatMap((row) => (row === kept[0] ? [one] : kept.includes(row) ? [] : [row]));
+  };
+  const held = foldOf(ObjectiveStatus.Met);
+  const open = roll.open === undefined ? null : foldOf(ObjectiveStatus.Pending);
+  if (held !== null) {
+    const { kept, whole } = held;
+    const { text, gloss } = whole ? roll.all : roll.some;
+    const progress = { done: kept.length, of: kept.length };
+    asOne(kept, { ...kept[0]!, id: ROLL_ROW_ID, text, gloss, progress });
+  }
+  if (open !== null) {
+    const { kept } = open;
+    // Its counter says how many of them have a hull in place.
+    const one = objectiveView(definition, openRow(definition, kept[0]!.id)!, state, own);
+    const inPlace = kept.filter(({ progress }) => progress && progress.done >= progress.of);
+    // And the chart keeps a ring for each, since the line speaks of several.
+    const rings = kept.flatMap(({ markerId }) => markerId ?? []);
+    asOne(kept, {
+      ...one,
+      progress: { done: inPlace.length, of: kept.length },
+      alsoMarkerIds: rings.filter((id) => id !== one.markerId),
+    });
+  }
+  return rows;
 }
 
 export function projectMissionView(
@@ -250,7 +298,7 @@ export function projectMissionView(
   state: MissionState,
   own: OwnForce
 ): MissionView {
-  const objectives = foldRoll(definition, objectiveViews(definition, state, own));
+  const objectives = foldRoll(definition, objectiveViews(definition, state, own), state, own);
   // First, because it is the one thing there is a minute to do something about. A row of the
   // panel's alone: the card is what it was the last call for.
   if (state.calling !== undefined) {
@@ -520,7 +568,7 @@ function objectiveView(
     // A count of sounds keeps its counter: what was heard is still what was heard (#2612). So does
     // one of tones, that a beat has closed (#2649).
     const said = objective.gapped ?? objective.playedOut ?? objective.failed;
-    if (said !== undefined) {
+    if (said !== undefined && reading?.lost !== true) {
       Object.assign(view, { text: said.text, gloss: lineFor(said, definition.spent) });
     }
   }
@@ -552,16 +600,20 @@ function objectiveView(
   // A sounding being held, which moves no count until it is done (#2600), and has no clock to show
   // where the mission closes first (#2622).
   const close = definition.beats.find(({ kind }) => kind === 'resolve')?.atTick ?? Infinity;
-  if (
+  if (reading?.until !== undefined && nextOf(reading.until, own.tick) <= close) {
+    // What the reading waits for, on the same terms (#2649), and ahead of a tone: a line that says
+    // *while this row's clock runs* ran on another hull's tone, and sent its own hull at the end of it.
+    view.endsAtTick = nextOf(reading.until, own.tick);
+  } else if (reading?.whileTone !== undefined && (state.soundsAtTick ?? Infinity) <= close) {
+    // And the tone the day is lost by, on the row that says so (#2674).
+    view.endsAtTick = state.soundsAtTick;
+  } else if (
     objective.predicate.kind === 'sound' &&
     view.status === ObjectiveStatus.Pending &&
     state.soundsAtTick !== undefined &&
     state.soundsAtTick <= close
   ) {
     view.endsAtTick = state.soundsAtTick;
-  } else if (reading?.until !== undefined && nextOf(reading.until, own.tick) <= close) {
-    // Or what the reading waits for, on the same terms (#2649).
-    view.endsAtTick = nextOf(reading.until, own.tick);
   }
   // What ends first is what the clock is for: the row turning or the walk starting over, and the
   // minute somebody has to be got off the player's own ground in (#2596).
@@ -749,12 +801,16 @@ function statesOf(
   // A rule is never settled before the close: it is kept now, and can be broken yet (#2616). Nor is
   // a count that is taken at it (`standing`, #2618).
   const kept = isStanding(objective.predicate) || objective.standing === true;
-  const over = state.calling !== undefined && isOverCall(definition, state.calling.words);
+  // Not where the words are for the row that was never met: no line can stand, and the row that asks
+  // for a third has to say that it cannot either (docs/mission-standing-wave.md §8, #2657).
+  const over = state.calling !== undefined && state.calling.words === definition.overCall;
   const settled = (status !== ObjectiveStatus.Pending && !kept) || over || state.read === true;
   if (objective.statesWhileOpen === true && settled) return [];
   return (objective.states ?? []).filter(
-    ({ fromTick = 0, during, whileAfloat, onceGone, onceFired, onceShort }) =>
+    ({ fromTick = 0, during, whileAfloat, onceGone, onceFired, onceShort, whileTone }) =>
       tick >= fromTick &&
+      (whileTone === undefined ||
+        (state.soundsAtTick ?? Infinity) - tick <= whileTone * SIM.TICK_HZ) &&
       (during === undefined || inCycle(during, tick)) &&
       (onceShort !== true || state.short?.has(objective.id) === true) &&
       (whileAfloat === undefined || [whileAfloat].flat().some((tag) => !state.sunk?.has(tag))) &&

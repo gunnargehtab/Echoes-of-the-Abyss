@@ -35,6 +35,18 @@ export const toneRingAt = (
     .filter((mark) => apartM(click, mark) <= mark.radiusM)
     .sort((a, b) => apartM(click, a) - apartM(click, b))[0];
 
+/**
+ * Whether a click there is the order into a ring, whatever sounds beside it (§10.5): one that waits
+ * for a hull in hand (#2668), or one the mission asks a hull into under guns (`into`, #2674).
+ */
+export const ringTakes = (
+  crew: readonly OwnUnit[],
+  marks: readonly MissionMarker[],
+  click: { x: number; y: number }
+): boolean =>
+  crew.some((unit) => toneRingAt(unit, marks, click) !== undefined) ||
+  marks.some((mark) => mark.into === true && apartM(click, mark) <= mark.radiusM);
+
 /** How far over the place the hull is, less than nothing under it, where it has a depth of its own. */
 const overM = (unit: OwnUnit, { taker }: MissionMarker): number =>
   taker?.depthM === undefined ? 0 : taker.depthM - unit.depth;

@@ -81,6 +81,7 @@ import {
 } from '../src/sim/missions/sounding.ts';
 import { headcountLine } from '../src/sim/missions/headcount.ts';
 import { inRegion, isStanding } from '../src/sim/missions/predicates.ts';
+import { OPEN_ROLL_ROW_ID, ROLL_ROW_ID, openRow } from '../src/sim/missions/view.ts';
 import { DRIFT_SLOT } from '../src/sim/systems/fauna.ts';
 import {
   Health,
@@ -157,6 +158,12 @@ const waysOf = (objective: MissionObjective): string[] =>
     objective.viaMarkerId,
     ...(objective.states ?? []).flatMap((state) => [state.viaMarkerId, state.markerId]),
   ].filter((id): id is string => typeof id === 'string');
+
+/** The rows a mission can put on the panel: its objectives, and those of a roll that are read as one. */
+function rowsOf(mission: MissionDefinition): MissionObjective[] {
+  const open = openRow(mission);
+  return [...mission.objectives, ...(open === undefined ? [] : [open])];
+}
 
 /** Every plain line a row can show: its own, each other reading's, and each for who the campaign had lost. */
 function everyGloss(mission: MissionDefinition, objective: MissionObjective): string[] {
@@ -256,9 +263,15 @@ describe('the mission catalogue', () => {
       if (mission.roll === undefined) continue;
       rolls++;
       assert.ok(named.length > 1, `${mission.id}: a roll of one`);
+      // Tasks are read as one while they are still to be done (#2674), and their rings are all on the
+      // chart meanwhile. A rule in such a roll would be read as done while it is merely kept.
+      const { all, open } = mission.roll;
       for (const { id, predicate, markerId, viaMarkerId } of named) {
-        assert.ok(isStanding(predicate), `${mission.id}: "${id}" is a task, and not kept`);
-        assert.equal(markerId ?? viaMarkerId, undefined, `${mission.id}: "${id}" hides a ring`);
+        if (open === undefined) {
+          assert.ok(isStanding(predicate), `${mission.id}: "${id}" is a task, and not kept`);
+          assert.equal(markerId ?? viaMarkerId, undefined, `${mission.id}: "${id}" hides a ring`);
+        } else
+          assert.ok(!isStanding(predicate), `${mission.id}: "${id}" is a rule, and not a task`);
       }
       const map = missionMapById(mission.mapId)!;
       const match = new Match(map, { mission, fauna: false, seed: 7 });
@@ -269,11 +282,28 @@ describe('the mission catalogue', () => {
       }
       const panel = view!.objectives;
       const briefing = briefingOrders(missionHeaderById(mission.id)!, new Set());
-      const { all } = mission.roll;
-      assert.equal(panel.filter(({ gloss }) => gloss === all.gloss).length, 1, mission.id);
-      assert.equal(briefing.filter(({ gloss }) => gloss === all.gloss).length, 1, mission.id);
+      const rolled = open === undefined ? ROLL_ROW_ID : OPEN_ROLL_ROW_ID;
+      assert.equal(panel.filter(({ id }) => id === rolled).length, 1, mission.id);
+      assert.equal(
+        briefing.filter(({ gloss }) => gloss === (open ?? all).gloss).length,
+        1,
+        mission.id
+      );
+      if (open === undefined) {
+        assert.equal(panel.find(({ id }) => id === rolled)!.gloss, all.gloss, mission.id);
+      } else {
+        // And the one row that speaks for them rings each, since a chart rings what a row names.
+        const one = panel.find(({ id }) => id === rolled)!;
+        const ringed = [one.markerId, one.viaMarkerId, ...(one.alsoMarkerIds ?? [])];
+        for (const { markerId } of named) {
+          assert.ok(
+            ringed.includes(markerId) && view!.markers.some(({ id }) => id === markerId),
+            `${mission.id}: "${markerId}" is asked for, and not on the chart`
+          );
+        }
+      }
       assert.equal(panel.length, briefing.length, `${mission.id}: folded two ways`);
-      assert.equal(panel.length, mission.objectives.length - named.length + 1);
+      assert.equal(panel.length, mission.orders!.length - named.length + 1);
     }
     assert.ok(rolls > 0, 'the control: some mission has one');
   });
@@ -1087,7 +1117,7 @@ describe('the objectives', () => {
       // ships, or no row has revealed yet, excuses nothing here.
       const names = new Map(mission.markers.map((marker) => [marker.id, marker.name]));
 
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         const places = [objective.markerId, objective.viaMarkerId]
           .map((id) => (id === undefined ? undefined : names.get(id)))
           .filter((name): name is string => name !== undefined)
@@ -1261,7 +1291,7 @@ describe('the objectives', () => {
     for (const mission of MISSIONS) {
       const sounds = new Set((mission.soundings ?? []).map(({ id }) => id));
       const asked = [
-        ...mission.objectives.flatMap((row) => [
+        ...rowsOf(mission).flatMap((row) => [
           row.predicate,
           ...(row.states ?? []).flatMap(({ when, also }) => [when, ...(also ? [also] : [])]),
         ]),
@@ -1743,8 +1773,13 @@ describe('the objectives', () => {
             [Position.x[hull], Position.y[hull]] = [way.lies.x, way.lies.y];
             [MoveOrder.x[hull], MoveOrder.y[hull], MoveOrder.active[hull]] = [to.x, to.y, 0];
           }
-          const row = match.missionView!.objectives.find(({ id }) => id === objective.id)!;
-          return row.status === ObjectiveStatus.Met ? predicate.count : (row.progress?.done ?? 0);
+          // Of a roll's open rows the counter says how many have a hull in place (#2674).
+          const rows = match.missionView!.objectives;
+          const row = rows.find(({ id }) => id === objective.id)!;
+          const shown = row ?? rows.find(({ id }) => id === OPEN_ROLL_ROW_ID)!;
+          return shown.status === ObjectiveStatus.Met
+            ? predicate.count
+            : (shown.progress?.done ?? 0);
         };
         counted();
         const before = counted(way.lies);
@@ -1871,8 +1906,13 @@ describe('the objectives', () => {
           assert.ok(roles.has(role), `${mission.id}: ${where} names role "${role}"`);
         }
       };
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         check(objective.predicate, `"${objective.id}"`);
+        // A hull on its way is in no place yet: a reading may count it, and a row never (#2674).
+        assert.ok(
+          !('orBound' in objective.predicate),
+          `${mission.id}: "${objective.id}" is met by an order`
+        );
         for (const state of objective.states ?? []) {
           assert.ok(
             state.text.trim().length > 0,
@@ -1945,6 +1985,7 @@ describe('the objectives', () => {
               'onceGone',
               'onceFired',
               'onceShort',
+              'whileTone',
             ] as const
           ).some(
             (field) =>
@@ -1958,7 +1999,11 @@ describe('the objectives', () => {
           }
           if (until === undefined) continue;
           assert.ok(
-            states.some((state) => JSON.stringify(state.during) === JSON.stringify(until)),
+            states.some(
+              (state) =>
+                JSON.stringify(state.during) === JSON.stringify(until) ||
+                state.fromTick === until.fromTick
+            ),
             `${mission.id}: "${objective.id}" counts down to nothing`
           );
         }
@@ -2330,7 +2375,7 @@ describe('the objectives', () => {
     for (const mission of MISSIONS) {
       const ground = terrainFor(missionMapById(mission.mapId)!);
       const asks = [
-        ...mission.objectives.flatMap(({ predicate, states = [] }) => [
+        ...rowsOf(mission).flatMap(({ predicate, states = [] }) => [
           predicate,
           ...states.flatMap(({ when, also }) => [when, ...(also === undefined ? [] : [also])]),
         ]),
@@ -3003,7 +3048,7 @@ describe('the words a player reads', () => {
     const MAX_GLOSS = 160;
     for (const mission of MISSIONS) {
       const doc = readFileSync(new URL(`../../../${mission.doc}`, import.meta.url), 'utf8');
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         const where = `${mission.id}: "${objective.id}"`;
         assert.ok(objective.gloss !== undefined, `${where} has no plain gloss beside its reading`);
         for (const gloss of everyGloss(mission, objective)) {
@@ -3051,7 +3096,7 @@ describe('the words a player reads', () => {
     // the six north.
     for (const mission of MISSIONS) {
       const markers = new Map(mission.markers.map((marker) => [marker.id, marker]));
-      for (const objective of mission.objectives) {
+      for (const objective of rowsOf(mission)) {
         const readings = [
           ...[objective.gloss, ...(objective.spentGlosses ?? []).map((row) => row.gloss)].map(
             (gloss) => ({ gloss, ids: [objective.markerId, objective.viaMarkerId] })

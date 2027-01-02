@@ -54,6 +54,7 @@ import {
   type MissionUnit,
 } from '../src/sim/missions/index.ts';
 import { CADRE_CALLSIGNS } from '../src/sim/missions/roster.ts';
+import { OPEN_ROLL_ROW_ID, openRow } from '../src/sim/missions/view.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 
@@ -607,7 +608,8 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     // that one is compared by its place, and missionNineteen.test.ts holds what it says.
     for (const mission of SHORTABLE) {
       const rows = new Map(mission.objectives.map((row) => [row.id, row]));
-      const inSteps = (id: string): boolean => rows.get(id)?.statesWhileOpen === true;
+      const inSteps = (id: string): boolean =>
+        rows.get(id)?.statesWhileOpen === true || id === OPEN_ROLL_ROW_ID;
       const rest = (view: MissionView) =>
         view.objectives
           .filter(({ id }) => rows.get(id)?.inRoll !== true && rows.has(id) && !inSteps(id))
@@ -629,8 +631,11 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
           opening.map((objective) => lineFor(objective, spent)),
           where
         );
+        const open = openRow(mission);
         const steps = new Map(
-          opening.filter(({ id }) => inSteps(id)).map((row) => [lineFor(row, spent), row.id])
+          [...opening, ...(open === undefined ? [] : [open])]
+            .filter(({ id }) => inSteps(id))
+            .map((row) => [lineFor(row, spent), row.id])
         );
         // With nobody left to play, the minute before the day is read has a row of its own.
         const shown = view.objectives.filter(({ id }) => id !== 'last-call');

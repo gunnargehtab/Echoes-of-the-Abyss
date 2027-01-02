@@ -21,7 +21,9 @@
  */
 
 import {
+  SIM,
   STANDING_WAVE,
+  structureStatsFor,
   type EchoSnapshot,
   type ResolutionTier,
   type UnitKind,
@@ -58,8 +60,11 @@ export type RegionById = (id: string) => MissionRegion | undefined;
  */
 export type SentTo = ReadonlyMap<number, { x: number; y: number }>;
 
-/** The player's snapshot as the rows count it. */
-export type OwnForce = EchoSnapshot & { sentTo?: SentTo };
+/**
+ * The player's snapshot as the rows count it, with where each hull that is under way was last sent
+ * (`orBound`, types.ts).
+ */
+export type OwnForce = EchoSnapshot & { sentTo?: SentTo; boundFor?: SentTo };
 
 /**
  * The player's own hulls currently carrying a completed lift, by id exactly as
@@ -141,7 +146,8 @@ export function progressOf(
           (predicate.callsign === undefined || u.callsign === predicate.callsign) &&
           (loaded === undefined || loaded.has(u.id)) &&
           (predicate.depthM === undefined || u.depth >= predicate.depthM) &&
-          standsIn(region, u, own.sentTo)
+          (standsIn(region, u, own.sentTo) ||
+            (predicate.orBound === true && isBoundFor(region, u.id, own.boundFor)))
       );
       // Capped, so a third hull arriving cannot render "2 of 1". The count
       // is what the court reads out, and a court does not over-count.
@@ -253,7 +259,11 @@ export function progressOf(
       // interval, and which of those are going flat. Capped, like every
       // counter: a fourth node does not read "4 of 3".
       //
-      // A row's `states` may count the promise too, and by place (types.ts, `rising`, `region`).
+      // A row's `states` may count the promise too, by place, and where it comes in time
+      // (types.ts, `rising`, `region`, `by`).
+      const { by = Infinity } = predicate;
+      const standsAt = (s: (typeof own.structures)[number]): number =>
+        own.tick + (1 - s.buildProgress) * structureStatsFor(s.kind).buildTimeS * SIM.TICK_HZ;
       const place = predicate.region === undefined ? undefined : regionById(predicate.region);
       if (predicate.region !== undefined && place === undefined) {
         return { done: 0, of: predicate.count };
@@ -261,7 +271,7 @@ export function progressOf(
       const standing = own.structures.filter(
         (s) =>
           s.kind === predicate.structure &&
-          (predicate.rising === true || s.buildProgress >= 1) &&
+          (s.buildProgress >= 1 || (predicate.rising === true && standsAt(s) <= by)) &&
           (place === undefined || inRegion(place, s.x, s.y)) &&
           (predicate.paired === undefined || paired.has(s.id)) &&
           (predicate.detuned === undefined || s.hp < STANDING_WAVE.DETUNE_HP_FRACTION * s.maxHp)
@@ -377,6 +387,12 @@ export function standsIn(
     inRegion(region, unit.x, unit.y) || (sent !== undefined && inRegion(region, sent.x, sent.y))
   );
 }
+
+/** Whether a hull is on its way to a region by the player's own order. */
+const isBoundFor = (region: MissionRegion, id: number, boundFor?: SentTo): boolean => {
+  const to = boundFor?.get(id);
+  return to !== undefined && inRegion(region, to.x, to.y);
+};
 
 /** Whether a hull is of the class a count is narrowed to, or it is not narrowed (`hull`, types.ts). */
 const ofClass = ({ kind }: { kind: UnitKind }, hull: UnitKind | undefined): boolean =>

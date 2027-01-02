@@ -367,6 +367,13 @@ export interface MissionRoll {
   all: { text: string; gloss: string };
   /** While some do: the others are broken, each in its own row. */
   some: { text: string; gloss: string };
+  /**
+   * In a roll of tasks, while two or more of them are still to be done: Conclave's voices, which
+   * are on the panel from the start (docs/mission-conclave-chord.md §8, #2674). What the briefing
+   * says of them, and the panel where no reading of the mission's own says what to do next
+   * (`rollStates`, in the literal). One that is left alone is a row of its own.
+   */
+  open?: { text: string; gloss: string; spentGlosses?: readonly SpentGloss[] };
 }
 
 /**
@@ -1914,7 +1921,7 @@ export const CONCLAVE_SPENT_GLOSSES = {
     {
       spent: CHORD_CADRE,
       gloss:
-        'This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30.',
+        'This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a ring at T+14:00.',
     },
     // Nobody is left to break the row, and it says what it asks all the same: that nothing can
     // play the tone reads as a failure on its own (docs/ui-ux.md §10.5).
@@ -1936,23 +1943,116 @@ export const CHORD_CONCLAVE_HEADER: MissionHeader = {
   mapId: 'outer-formations',
   speaker: 'vrey',
   spokenBy: 'Chapter-Master Halden Vrey, from the Third, at the top of the interval',
-  // The interval is at 14:00, lasts sixty seconds, and the tide is over thirty
-  // seconds after it (docs/mission-conclave-chord.md §9) — 870 s, inside
-  // campaign.md §10's 12–25, and the document's own advertised 840–900 s.
+  // The interval is at 14:00 and lasts thirty seconds, and the tide ends with it
+  // (docs/mission-conclave-chord.md §9) — 870 s, inside campaign.md §10's 12–25, and the
+  // document's own advertised 840–900 s.
   lengthBandS: [840, 900],
   orders: [
     {
       gloss:
-        'Until T+14:30, never hold your Cruiser within 400 m of one of the six markers, facing it, out of Silent Running: that plays the tone.',
+        'Have one hull inside the Descant ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Descant ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Tenor ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Tenor ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Treble ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Treble ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Alto ring between T+14:00 and the close at T+14:30. The column stands on it from T+10:45.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Alto ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Bass ring between T+14:00 and the close at T+14:30. The column is on it until T+05:45, and not after.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'No hull sails to be inside the Bass ring at T+14:00: all six were lost in Nineteen.',
+        },
+      ],
+      inRoll: true,
+    },
+    {
+      gloss:
+        'Have one hull inside the Drone ring between T+14:00 and the close at T+14:30. Guns stand over it: one pass counts. A hull lost here is back next mission.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss:
+            'This mission can only end lost: it takes a hull inside the Drone ring at T+14:00, and all six were lost in Nineteen.',
+        },
+      ],
+      weight: ObjectiveWeight.Critical,
+    },
+    {
+      gloss:
+        'Once in its ring, keep the Voice, your Cruiser, in Silent Running until T+14:30: awake 20 s within 400 m of a voice and facing it, it plays the tone.',
       spentGlosses: CONCLAVE_SPENT_GLOSSES['the-rest'],
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'How long your party has been classified; at 30 s the survey files a contact.',
+      gloss: 'How long your hulls have been classified; at 30 s the survey files a contact.',
       form: ObjectiveForm.Record,
       weight: ObjectiveWeight.Optional,
     },
   ],
+  roll: {
+    open: {
+      text: 'Five voices, and at fourteen one of you at each.',
+      gloss:
+        'Between T+14:00 and the close at T+14:30 have one hull inside each of five rings: Descant, Tenor, Treble, Alto and Bass.',
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss: 'No hull sails to stand any of the voices: all six were lost in Nineteen.',
+        },
+      ],
+    },
+    all: {
+      text: 'Six voices are stood.',
+      gloss: 'All six are done, and the hulls in their rings are free to go.',
+    },
+    some: {
+      text: 'The others are stood.',
+      gloss: 'Those rings are done, and the hulls in them are free to go.',
+    },
+  },
   /**
    * Chapter-Master Halden Vrey, setting the interval —
    * docs/mission-conclave-chord.md §12, verbatim.
@@ -1971,7 +2071,7 @@ export const CHORD_CONCLAVE_HEADER: MissionHeader = {
   briefing: [
     'Good. You have stood this ground before and you stood it quiet, and the only thing that has changed is what is standing on it.',
     'The interval is at fourteen. It is the Third’s, it is appointed, and the Order will be listening at it, because that is the whole of what an interval is. What the other eight houses will hear from this house at fourteen is nothing. I would like you to understand that the nothing is the instruction.',
-    'A concern has filed the outer Fields as a coring field and is working them under a Board order. They are within their own procedure and I will not be asking them to leave; we have never written down that this water is ours, and they have now written down that it is theirs. Their column is two Cruisers and five Corvettes by the middle of the tide: four thousand five hundred of hull against your three thousand three hundred, three hundred and forty-two a second against your two hundred and sixty-eight, and a gun that reaches three hundred and fifty metres further than yours. I have done that arithmetic in front of you so that nobody performs it for the first time at fourteen. You will not win it. You are not being asked to.',
+    'A concern has filed the outer Fields as a coring field and is working them under a Board order. They are within their own procedure and I will not be asking them to leave; we have never written down that this water is ours, and they have now written down that it is theirs. Their column is two Cruisers and five Corvettes by the middle of the tide: four thousand five hundred of hull against your three thousand three hundred, two hundred and twenty-eight a second against your hundred and seventy-nine, and a gun that reaches three hundred and fifty metres further than yours. I have done that arithmetic in front of you so that nobody performs it for the first time at fourteen. You will not win it. You are not being asked to.',
     'Six voices stand off the house. At fourteen I want one of you at each of them, under twenty-eight, and I want the tone on the Voice’s hull left exactly where it is. A tone at a voice on the tide of an appointed interval is a stroke on the carriage. The houses will hear it as the Third calling and it will be entered in my name, and I will not be entering a correction, because a correction is a discussion. Torpedoes are struck for the interval — nothing is launched on the tide of one — and nothing is raised, either.',
     'Six of you. Six voices. I said that to a party on this ground a season ago and the two numbers were a courtesy to each other; today they are one number, because a hull you lose out there is a voice the Third cannot stand at fourteen. I will be in the chord. You will not hear me there, which is the point of a chord. Stand the voices.',
   ],
@@ -2529,15 +2629,21 @@ export function briefingOrders(
     const lost = spentGloss(order.spentGlosses, spent);
     return { order: lost === undefined ? order : { ...order, gloss: lost }, lost };
   });
+  const { roll } = header;
+  // Tasks are all open before the descent, whoever sails for them.
+  const open = roll?.open;
   const fold = rollOf(
     rows,
     ({ order }) => order.inRoll === true,
-    ({ lost }) => lost === undefined
+    ({ lost }) => open !== undefined || lost === undefined
   );
-  const { roll } = header;
   if (roll === undefined || fold === null) return rows.map(({ order }) => order);
   const { kept, whole } = fold;
-  const one = { ...kept[0]!.order, gloss: (whole ? roll.all : roll.some).gloss };
+  const gloss =
+    open === undefined
+      ? (whole ? roll.all : roll.some).gloss
+      : (spentGloss(open.spentGlosses, spent) ?? open.gloss);
+  const one = { ...kept[0]!.order, gloss };
   return rows.flatMap((row) => (row === kept[0] ? [one] : kept.includes(row) ? [] : [row.order]));
 }
 
@@ -2686,6 +2792,12 @@ export interface MissionMarker {
     doing?: string;
     faces?: { x: number; y: number };
   };
+  /**
+   * A hull is asked into this ring under guns, so a right click in it is the order to go there and
+   * never an attack on who stands beside it (docs/ui-ux.md §10.5, #2674). A `taker`'s ring is one for
+   * that hull without saying so.
+   */
+  into?: true;
 }
 
 /** The player's own muster. No audit verdict crosses with the watch. */
@@ -2806,7 +2918,9 @@ export interface ObjectiveView {
    * (docs/ui-ux.md §10.5, #1611). Only on running work (a cut, a sounding being held, a row of
    * the walk), an `endure` objective still pending, ground somebody else is taking, or a rule that
    * binds part of the time, where it is the next change: when the rule begins to bind, or when it
-   * lets go (#2587). A met task has nothing left to count.
+   * lets go (#2587). A reading that waits for an hour counts to that one, whoever holds a tone
+   * meanwhile (#2649), and the last seconds of a tone the result is lost by stand on the row that
+   * says so (#2674). A met task has nothing left to count.
    *
    * The end rather than the time left, because the runtime resends the view
    * only when its JSON changes (`rebuildView`): a figure that moved every
@@ -2829,8 +2943,8 @@ export interface ObjectiveView {
   viaMarkerId?: string;
   /**
    * The rest of the places the row is about, where it is about several at once: Convocation's
-   * rows, every one left to turn being live once every bell has rung (#2596). The chart draws
-   * each while the row is open. Absent is none.
+   * rows, every one left to turn being live once every bell has rung (#2596), and Conclave's voices
+   * while they are read as one (#2674). The chart draws each while the row is open. Absent is none.
    */
   alsoMarkerIds?: string[];
 }

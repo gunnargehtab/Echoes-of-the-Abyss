@@ -66,9 +66,10 @@ Third's chord is a kilometre and a half east of the Approach and this rectangle 
 much as its subject: the player is the physical form of an omission, and the omission is inaudible
 by rule and by geometry.
 
-**The interval is at 14:00 and lasts sixty seconds.** It is not a deadline the mission invents: it
-was appointed before the concern filed anything, the Order will be listening at it whatever is
-standing, and it passes at its own time whether or not anybody is alive to be quiet in it.
+**The interval is at 14:00 and lasts thirty seconds, and the tide ends with it.** It is not a deadline
+the mission invents: it was appointed before the concern filed anything, the Order will be listening
+at it whatever is standing, and it passes at its own time whether or not anybody is alive to be quiet
+in it.
 
 ---
 
@@ -161,9 +162,9 @@ name.
    lances to finish the last three hundred. A party with torpedoes sinks both Cruisers before
    either stands, and [campaign.md](campaign.md) §2 rule 4's label becomes false. (The figure was
    8,400 when the torpedo did 700; #463 halved it, and the lock's arithmetic survived with less to
-   spare.) The reason attached is the Order's own: *nothing is launched on the tide of an
-   interval*.
-2. **Construction is locked** — *nothing is raised in a house's water on the tide of an interval*.
+   spare.) The reason attached is the Order's own: *nothing is launched or raised on the
+   tide of an interval*.
+2. **Construction is locked**, for the same reason and in the same words, so the panel says it once.
    The lattice is prebuilt and the Order builds nothing here, so the lock costs nothing and says
    something.
 3. **Active sonar is available**, handed over in [Nineteen](mission-nineteen.md) per
@@ -230,9 +231,9 @@ them, I have chosen"* was rhetorical; here the two counts are welded, which is
 [Nineteen](mission-nineteen.md)'s arithmetic charged to a house.
 
 **4. The rest.** At 14:00 the Third is **quiet — twenty-eight across the party, the Voice under
-silence — and the tone on the Voice's hull is not struck.** Both halves are refusals, both are
-buttons the player has carried since mission 1, and nothing else is asked in the last thirty
-seconds. *A rest is written down, it is played, and it is not an absence* — the Order's own sentence
+silence — and the tone on the Voice's hull is not struck.** Both halves are refusals, and both are
+buttons the player has carried since mission 1. Beside them the last thirty seconds ask for two runs
+under guns (§6). *A rest is written down, it is played, and it is not an absence* — the Order's own sentence
 for a silence somebody meant ([culture.md](culture.md) §3;
 [mission-aptitude.md](mission-aptitude.md) §8) — and this mission is that sentence with a clock on
 it.
@@ -319,6 +320,12 @@ Bass, the Drone, the Alto.** Unopposed, the Bass comes apart at about **02:55**,
 **05:35** and the Alto at about **10:59**; Descant, Tenor and Treble are not on the order and nothing
 goes near them.
 
+**The hours are posted** (#2674). An ear resolves where the column is, and never where it will be, so
+a line of the panel that names an hour has to have it from somebody. It has them from the concern:
+Bramm reads the writ's hours with the writ, at 00:30 and on an open channel, because a works order is
+a schedule. He names no voice, since he does not know that they have names. The north-west formation
+is the Bass, the south-west one the Drone and the south one the Alto.
+
 Naming follows [culture.md](culture.md) §4: Vrey, Sull and Kalliso are title-plus-family, because
 Knight families are finite and the family name is the one kept; Bramm is given-plus-family with no
 hyphen, because he is not Board. The other eight houses are voices on the lattice and are named only
@@ -335,15 +342,15 @@ the same six formations and a document that moved them would be describing a dif
 **What the interval asks is not what the tuning asked.** A year ago the ask was a tone into each,
 bow on, held. This tide it is the opposite: **a hull at each voice, quiet, and no tone at all.** The
 cell around each voice is 500 m on a side — a Corvette clipping a corner at 85 m/s rather than a
-hull parked in a gun's face — and §8 is honest that the format reads it as *a hull was here inside
-the interval* and not *stood here for sixty seconds*.
+hull parked in a gun's face — and what is read is *a hull was here inside the interval*, and not
+*stood here for the whole of it* (§8).
 
 | Voice | On the map | Cell (x, y, w, h) | From the seat | What it costs at the interval |
 | --- | --- | --- | --- | --- |
 | **Descant** | 4,300, 1,500 | 4000, 1250, 500, 500 | 1,020 m · 23 s for the Voice | Nothing. The nearest voice to the house, and the one the Cruiser takes because it is already there |
 | **Tenor** | 3,200, 600 | 3000, 250, 500, 500 | 1,304 m · 15 s | Nothing. Not on the writ, north of everything |
 | **Treble** | 3,600, 3,100 | 3250, 2750, 500, 500 | 2,751 m · 32 s | Nothing, unless the hull overshoots south into the Seam, where PF 1.60 classifies its cone at 2,371 m |
-| **Bass** | 900, 1,100 | 750, 750, 500, 500 | 3,650 m · 43 s | Free **after 05:00**, when the column leaves it and never returns. Before that it is the first thing cut |
+| **Bass** | 900, 1,100 | 750, 750, 500, 500 | 3,650 m · 43 s | Free **from 05:45**, when the escort walks off it and nothing returns. Before that it is the first thing cut |
 | **Alto** | 2,300, 3,300 | 2000, 3000, 500, 500 | 3,561 m · 42 s | **The whole column stands on it from 10:45.** Every metre of the cell is inside the escort's 900 and inside at least one cutter's 550, and over most of it all three bear: 128.1 a second, and a Corvette lives 3.3 seconds in it. At the west corners a hull holding the Approach's depth drops one cutter and lives 4.2 |
 | **The Drone** | 1,100, 3,000 | 750, 2750, 500, 500 | 4,220 m · 50 s | **The relief stands over it from 09:27 and does not leave.** The cheapest metre of the cell is its north-west corner, 652 m from `relief-lead` — inside a Cruiser's 900 and outside both relief Corvettes' 550 — so the keystone costs 44.8 a second, and a Corvette lives 9.4 seconds there. **KEYSTONE** |
 
@@ -351,6 +358,26 @@ Read the last row against [Aptitude](mission-aptitude.md) §6: *a drone is the s
 the other voices are tuned against*, so a lattice missing its Descant has a thin top and **a lattice
 missing its Drone is not a lattice**. It is the same keystone the tuning had, now standing in a
 Cruiser's fire.
+
+**Those lives are of a hull that is already there, and the way in costs more.** Sent in alone at 14:00
+from just outside every gun, a Corvette never reached the Alto's cell, from any of thirteen bearings.
+At the Drone it lived in the cell for 0.6 to 3.4 s, and only from the west and the north. So two
+voices of the six cannot be lain at and waited out. They are run into, inside the interval, and each
+has one way that holds:
+
+- **The Drone, from the north-west.** A hull waits at 440, 2,600, which no gun reaches once the escort
+  has gone on at 11:15. From there it is in the cell five seconds after it is sent, and lives for three
+  or four. That is the cheapest metre of the table above.
+- **The Alto, by two at once, from Treble.** The guns take the nearer one. The other is in the cell for
+  about a second, twelve after the two are sent.
+
+**And the day has an order, which the panel says** (§12, #2674). The Voice goes to Descant, one Corvette
+to Tenor and two to Treble, and no gun comes near those three all day. Two wait at the Approach until
+the Bass is free, and lie there. At 11:20 one of them goes on to the waiting place. At 14:00 four
+voices are stood by who is in them, and the two runs are made. Until #2674 nothing but the speech said
+any of it before 13:30. Thirty-two days of thirty-two, in four natural ways of obeying, were lost: by
+one hull at each voice from the start, by waiting at home for the rows, by both in turn, and by taking
+all six to the Bass.
 
 **The lattice is the party's armour, and this is emergent rather than authored.** A gun takes the
 *nearest* live hostile in range, and a Sounding Spire is a hostile: position, owner, hull points, and
@@ -442,32 +469,33 @@ Two counts and one refusal, and the refusal is the one that can be lost by actin
 
 | Id | Text, in register | Predicate | Standing |
 | --- | --- | --- | --- |
-| `descant-stood` | *Descant is stood. A hull at the voice, under the ceiling, for the interval.* | `{ kind: 'extract', role: 'party', region: 'descant', count: 1 }` | Terminal · read at the close · revealed 13:30 |
-| `tenor-stood`, `treble-stood`, `alto-stood`, `bass-stood` | *Tenor is stood.* · *Treble is stood.* · *Alto is stood.* · *Bass is stood.* | the same predicate, region by region | Terminal · read at the close · revealed 13:30 |
-| `drone-stood` | *The Drone is stood. The chord does not certify without it.* | `{ kind: 'extract', role: 'party', region: 'the-drone', count: 1 }` | Terminal · **KEYSTONE** · read at the close · revealed 13:30 |
+| `descant-stood` | *Descant is stood. A hull at the voice, under the ceiling, for the interval.* | `{ kind: 'extract', role: 'party', region: 'descant', count: 1 }` | Terminal · shown from 00:00 · read from 14:00 to the close |
+| `tenor-stood`, `treble-stood`, `alto-stood`, `bass-stood` | *Tenor is stood.* · *Treble is stood.* · *Alto is stood.* · *Bass is stood.* | the same predicate, region by region | The same |
+| `the-drone-stood` | *The Drone is stood. The chord does not certify without it.* | `{ kind: 'extract', role: 'party', region: 'the-drone', count: 1 }` | The same · **KEYSTONE** |
 | `the-rest` | *The interval is the Third's. Nothing is struck. A rest is written down, it is played, and it is not an absence.* | `{ kind: 'endure', ticks: T(14, 30) - 12 }` — one mission tick short of the close, and the twelve is load-bearing | Terminal · **KEYSTONE** · shown from 00:00 |
-| `the-quiet` | *The Third is quiet at its own interval. Twenty-eight, and the Voice under silence.* | `{ kind: 'quiet', role: 'party', ceilingSig: 28 }` | Non-terminal, standing · revealed 13:30 |
-| `the-count` | *A concern is coring under a writ. What is classified of the party is filed, and the escort defines obstruction.* | `{ kind: 'tolerance', ticks: 30 × 60, tier: Classification }` | Non-terminal |
+| `the-quiet` | *The Third is quiet at its own interval.* | `{ kind: 'quiet', role: 'party', ceilingSig: 28 }` | Non-terminal, standing · revealed 13:30 |
+| `the-count` | *A concern is coring under a writ. What is classified of the party is filed, and the escort defines obstruction.* | `{ kind: 'tolerance', ticks: 30 × 60, tier: Classification, hulls: true }` | Non-terminal, a record |
 
-Six markers, one per voice, shipped only from 13:30 because a marker travels with the objective that
-names it — the Drone's reads *The Drone. The chord does not certify without it.* **Four things a
+Six markers, one per voice, on the chart from the start with the rows that name them — the Drone's reads
+*The Drone. The chord does not certify without it.* `the-rest` has forbidden the Cruiser something at
+*one of the six* since 00:00, and until #2674 there was none to see before 13:30 (#2660). **Five things a
 reader should be able to check:**
 
-**Revealed at 13:30, and not scored before it.** `revealAtTick` withholds an objective from the panel
-*and* from derivation ([Intake](mission-intake.md) §9), which is the latch this mission wants: a hull
-that happened to be at the Bass at 04:00 has not stood the Bass at the interval. A `say` beat shares
-the tick, as the format requires.
+**Shown from 00:00, and not read before 14:00.** The rows are the order of the day, and for thirteen
+minutes and a half of fourteen no row had given one. So the panel has them from the first tick, and
+`countsFromTick` withholds them from derivation until the interval: a hull that happened to be at the
+Bass at 04:00 has not stood the Bass, and neither has a Corvette that clipped the Alto's corner at
+13:40. Until then a row's counter says whether somebody is in place, and its status stays `OPEN`. The
+five that are not the Drone are read as one (§12).
 
-**And an `extract` would latch, so each voice is read at the close.** Only `quiet` and `survive`
-are standing by nature; a met `extract` is never re-derived unless the literal authors it
-`standing`, as [Prospect](mission-prospect.md)'s return is (#1210). Latched, a voice row would read
-*a hull of the party was inside this cell at some tick between 13:30 and the close*, and a Corvette
-that clipped the Alto's corner at 85 m/s at 13:40 would have stood the Alto. Authored `standing`,
-each voice row reads *a hull of the party is inside this cell at 14:30*, and the panel reads it
-`OPEN` until then ([ui-ux.md](ui-ux.md) §10.5). **That is still weaker than §6's sentence** — an
-instant at the close, not sixty seconds of standing, and the hulls rather than the lattice — and
-§13 holds the row that would carry the stronger one; the objective text tells the player what to do
-rather than promising what is measured.
+**And from then an `extract` latches, which is the sentence.** A voice is stood by a hull that is in its
+cell at any moment of the interval. Four of them are met on the stroke of 14:00 by who lies there, and
+the other two by a hull that may not live to the close. From #1886 to #2674 each voice was read at the
+close alone. That asked for a hull alive at the Drone at 14:30, where one lives three seconds and a half,
+and the one keystone that can be stood was lost by who stood it at the hour the speech gives. §6's
+sentence is the one the document was written to, and the interval is the window that it names. **It is
+still weaker than *held for the interval***, and it reads the hulls and not the lattice; §13 holds the row that
+would carry the stronger one.
 
 **`the-rest` is failed by a conditional beat, not by a predicate, and its clock is authored a tick
 short of the close.** No predicate can say *nothing has happened*, so the row is an `endure` run out
@@ -490,6 +518,17 @@ so a ping — SIG 95 omnidirectional, the loudest thing six Knight hulls can do 
 cannot complete one, and cannot fail the rest. That is right in the register as well as in the code:
 the rest is *nothing is struck in the Third's name*, and a ping calls nothing and is entered against
 nobody. It is loud, and loud is the other row.
+
+**The row says so while there is time.** One tone finished loses the day, and a Cruiser sent to a voice
+holds one for a few seconds as it goes by. With fourteen seconds of a tone left or fewer the row reads
+*The tone is on the carriage. It is not struck yet*, its clock is the tone's, and its plain line says how
+to break it (#2674). The first playthrough sent the Voice to the nearest formation, as the speech has it,
+and it broke the tone at nineteen seconds of twenty by the turn it made on arriving. Descant's ring lies
+west of the formation for the same reason (§11).
+
+**The record counts hulls.** The formations are on the player's own slot, and the column has classified
+two of them from its seats since before it moved (§7). Counted with the party they spent the thirty seconds at
+00:30 whatever the party did, and Bramm filed *Knight hulls* that nobody had heard.
 
 **The ceiling is a party figure, and the Spires do not breach it.** `quiet` reads the peak over the
 hulls carrying the role and never the player's whole slot — [mission-sorrowgate.md](mission-sorrowgate.md)
@@ -562,8 +601,8 @@ pursue; it works its order, and a party outside 900 m of a standing Cruiser is n
 ## 9. Length, SIG Budget, and the Beats
 
 **Length: fourteen minutes and thirty seconds.** Inside [campaign.md](campaign.md) §10's 12–25, with
-a band of 840–900 s. The odd figure is the interval: 14:00 is appointed, it lasts sixty seconds, and
-the mission is over thirty seconds after it.
+a band of 840–900 s. The odd figure is the interval: 14:00 is appointed, it lasts thirty seconds, and
+the mission is over with it.
 
 **SIG budget: 28** — §4, and a flat scalar this time rather than a bearing.
 
@@ -576,7 +615,7 @@ party that intervenes moves every one of them.
 | --- | --- |
 | 00:00 | The party at the Third's Approach, six hulls at 1,450 m; the lattice standing at six voices, humming at 30. Vrey sets the interval (§12) |
 | 00:00–02:30 | **The water is empty.** The column is 4,494 m out and 670 m outside the Voice's own threshold. The only thing the Third has is a channel |
-| **00:30** | **Surveyor Ade Bramm, on the works channel.** The writ, filed and read out (§12) |
+| **00:30** | **Surveyor Ade Bramm, on the works channel.** The writ, filed and read out with its hours (§12) |
 | 02:30 | **Move ×4** — the hold and three cutters to the Bass. Cutters standing ~02:40–02:43, the hold ~02:57 |
 | *[02:43–02:55]* | *[The Bass, cut. Three cutters at 83.3 a second against 1,800 hit points, two of the three inside the Third's hearing while they fire and the farthest thirty-eight metres outside it (§7)]* |
 | 03:00 | **Move** — the escort follows to the Bass, standing ~03:18 |
@@ -590,9 +629,10 @@ party that intervenes moves every one of them.
 | 10:30 | **Move ×4** — the hold and cutters to the Alto. Cutters standing ~10:45, the hold ~11:01 |
 | *[10:59]* | *[The Alto, cut. The third and last formation on the writ]* |
 | 11:15 | **Move** — the escort to the Alto, standing ~11:43. The column is on the Alto and the relief is on the Drone, and the two hardest voices are the two the player has left |
-| *[~12:40]* | *[The last tick a Corvette can leave the Approach and reach the Drone. 4,220 m at 85 m/s is fifty seconds, and nothing announces it]* |
-| **13:30** | **The six voices and the quiet are revealed.** Vrey shares the tick (§12) |
-| **14:00** | **The interval.** Sull, from the Ninth, one word: *"Heard."* Whatever is standing |
+| *[05:45]* | *[The Bass is free: the escort has walked off it, and nothing comes back. The panel sends two hulls to it at 05:50]* |
+| *[11:15]* | *[The water north-west of the Drone is out of every gun's reach from here. The panel sends a hull to wait there at 11:20]* |
+| **13:30** | **The quiet is revealed.** Vrey shares the tick (§12) |
+| **14:00** | **The interval, and the voices are read from here.** Sull, from the Ninth, one word: *"Heard."* Whatever is standing |
 | **14:30** | **The interval has passed.** `resolve`, `conclusion: true`. Vrey reads it, then Sull says the sentence that ends the tide (§8, §12) |
 
 Conditional beats, fired by a tally rather than by the clock, and listed apart because a condition
@@ -601,7 +641,7 @@ has no tick:
 | Condition | Beat |
 | --- | --- |
 | `{ kind: 'sound', count: 1 }` | Three effects on one condition, in authored order: `the-rest` is set **Failed**; the lattice answers — *"The Fifth answers. The Ninth answers. The Seventh —"*; and Vrey says what it costs (§12). No `choiceGroup`: nothing here is exclusive with anything, and every one of the three is due on the same pass |
-| `{ kind: 'tolerance', ticks: 1800, tier: Classification }` | Bramm: *"Contact filed: Knight hulls, bearing logged. The escort defines obstruction from here."* (It read *at bearing — .* until #1883, which reads as a missing number.) The concern's documented reflex ([mission-aptitude.md](mission-aptitude.md) §5) and **nothing else**: the column's legs are the clock, and the relief is scheduled rather than conditional because the works order was written before anybody heard the Order |
+| `{ kind: 'tolerance', ticks: 1800, tier: Classification, hulls: true }` | Bramm: *"Contact filed: Knight hulls, bearing logged. The escort defines obstruction from here."* (It read *at bearing — .* until #1883, which reads as a missing number.) The concern's documented reflex ([mission-aptitude.md](mission-aptitude.md) §5) and **nothing else**: the column's legs are the clock, and the relief is scheduled rather than conditional because the works order was written before anybody heard the Order |
 
 The column's transits are authored, not patrol AI, for the standing reason
 ([mission-sorrowgate.md](mission-sorrowgate.md) §9): a mission's beats happen at the time the
@@ -688,6 +728,7 @@ which is what *one system per mission* costs a mission whose system is *nothing 
 | The party — `the-voice`, `first` … `fifth` | 4500, 500 · 4300, 400 · 4700, 400 · 4200, 600 · 4800, 600 · 4500, 700 | 1,450 m | The Approach, floor 1,450. PR-2 ✓ (Mid-Water) |
 | The lattice — six Spires | 4300, 1500 · 3200, 600 · 3600, 3100 · 2300, 3300 · 900, 1100 · 1100, 3000 | 1,700 m | The Fields, floor 1,700 — depth equal to floor, which `admits` allows |
 | The works column and the relief, seated | 150–400, 1900–2100 · 100–250, 2900–3050 | 1,700 m | The Fields ✓. PR-2 ✓ |
+| The waiting place, for the Drone's hull | 440, 2600 | 1,700 m | The Fields ✓. 925 m and more from the relief's Cruiser, which reaches 900 |
 | Every authored stop (§5) | 700–2400, 1250–3450 | 1,700 m | The Fields. The southernmost, 2300, 3450, is 50 m north of the Seam ✓ |
 
 **The room this map does not hold.** [habitats.md](habitats.md) §5's "As a map" paragraph imagines a
@@ -707,7 +748,26 @@ mission ids.
 
 **Named on the chart** (#1617). Each voice's marker carries the voice's own name — *Descant*,
 *Tenor*, *Treble*, *Alto*, *Bass* and *The Drone* — printed with its ring while the row that
-names it is open, which is from 13:30 ([ui-ux.md](ui-ux.md) §10.5).
+names it is open, which is from the start ([ui-ux.md](ui-ux.md) §10.5, #2674).
+
+**Where a hull is asked to lie** (#2674). The whole cell is measured, and the ring is where the player is
+sent. Tenor's and the Bass's are the widest circle their cells hold about the formation, 150 m. The other
+four lie off it:
+
+| Ring | Centre | Radius | Why there |
+| --- | --- | --- | --- |
+| Descant | 4110, 1500 | 80 m | West of the formation. The Voice comes past with its side to it, and the tone holds for five seconds and not for twenty (§8) |
+| Treble | 3440, 3185 | 60 m | On the Alto's side, 940 m from that cell. Two hulls lie there with the column abeam, where it does not classify them |
+| Alto | 2420, 3080 | 75 m | The corner nearest Treble |
+| The Drone | 850, 2850 | 95 m | The corner nearest the waiting place, and the cheapest metres of the cell (§6) |
+
+**A right click in any of them is the order into it**, and in the waiting place's too, whatever is heard beside it
+([ui-ux.md](ui-ux.md) §10.5). A cutter stands 98 m from the middle of the Alto's, and a contact takes every click within
+160 m. The two that were to run in were sent at it and stopped short to fire, and a day obeyed to the letter was short of
+the Alto.
+
+**A hull lost here sails again.** This mission spends nobody (§13), and the one before it spends for good and says
+so, of its own *here*. The Drone's line asks for a hull under guns, so it says which of the two this is.
 
 ---
 
@@ -732,8 +792,8 @@ condescension.
 > They are within their own procedure and I will not be asking them to leave; we have never written
 > down that this water is ours, and they have now written down that it is theirs. Their column is
 > two Cruisers and five Corvettes by the middle of the tide: four thousand five hundred of hull
-> against your three thousand three hundred, three hundred and forty-two a second against your two
-> hundred and sixty-eight, and a gun that reaches three hundred and fifty metres further than yours.
+> against your three thousand three hundred, two hundred and twenty-eight a second against your
+> hundred and seventy-nine, and a gun that reaches three hundred and fifty metres further than yours.
 > I have done that arithmetic in front of you so that nobody performs it for the first time at
 > fourteen. You will not win it. You are not being asked to.
 >
@@ -756,15 +816,22 @@ The Order states intervals and conditions, never tasks, and is courteous to the 
 - *The interval is at fourteen. Nothing is struck.*
 - *Descant is stood. A hull at the voice, under the ceiling, for the interval.*
 - *The Drone is stood. The chord does not certify without it.*
-- *The Third is quiet. Twenty-eight, and the Voice under silence.*
 - *Nineteen of thirty are entered. The escort defines obstruction.*
+- *Five voices, and at fourteen one of you at each*, for the five that are not the Drone, while two or more
+  of them are open (#2674). *The others are stood*, and *Six voices are stood*, once they are.
+- *The tone is on the carriage. It is not struck yet*, with fourteen seconds of it left or fewer.
+- *Nothing is struck*, and *What is classified of the party is filed*, from 13:30, and *The Drone is
+  stood* from 14:00: six rows are on the panel then, and each has one line of it or two.
+- *The Voice is lost, and the tone with it. Nothing is struck*, once the Cruiser is sunk.
 
 ### The voices in the water
 
 **Surveyor Ade Bramm, on the works channel — 00:30**
 
-> Works order for the shift: three formations, cored to the registry's grade. The ground is filed.
-> Nothing that does not obstruct will be fired upon, and the escort defines obstruction.
+> Works order for the shift: three formations, cored to the registry's grade. The north-west one from
+> two-thirty, the south-west one from five, the south one from ten-thirty, and the relief stands over
+> the second from nine to the end of the shift. The ground is filed. Nothing that does not obstruct
+> will be fired upon, and the escort defines obstruction.
 
 **Chapter-Master Halden Vrey, on the chapter channel — 08:00**
 
@@ -816,15 +883,49 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `descant-stood` | Have one of your hulls inside the Descant marker when the mission closes at T+14:30. |
-| `tenor-stood` | Have one hull inside the Tenor marker when the mission closes at T+14:30. |
-| `treble-stood` | Have one hull inside the Treble marker when the mission closes at T+14:30. |
-| `alto-stood` | Have one hull inside the Alto marker when the mission closes at T+14:30. |
-| `bass-stood` | Have one hull inside the Bass marker when the mission closes at T+14:30. |
-| `the-drone-stood` | Have one hull inside the Drone marker when the mission closes at T+14:30. |
-| `the-rest` | Until T+14:30, never hold your Cruiser within 400 m of one of the six markers, facing it, out of Silent Running: that plays the tone. |
+| `descant-stood` | Have one hull inside the Descant ring between T+14:00 and the close at T+14:30. No gun comes near it. |
+| `tenor-stood` | Have one hull inside the Tenor ring between T+14:00 and the close at T+14:30. No gun comes near it. |
+| `treble-stood` | Have one hull inside the Treble ring between T+14:00 and the close at T+14:30. No gun comes near it. |
+| `alto-stood` | Have one hull inside the Alto ring between T+14:00 and the close at T+14:30. The column stands on it from T+10:45. |
+| `alto-stood`, from 14:00 with a hull on its way | A hull is on its way into the Alto ring: one pass counts. |
+| `alto-stood`, from 14:00 with two at Treble | Now send both Corvettes at Treble into the Alto ring together, in one click: one hull alone is sunk on the way. |
+| `alto-stood`, from 14:00 otherwise | Two hulls sent into the Alto ring together can stand it. One alone is sunk on the way by the column: with no two to send, leave it. |
+| `bass-stood` | Have one hull inside the Bass ring between T+14:00 and the close at T+14:30. The column is on it until T+05:45, and not after. |
+| `the-drone-stood` | Have one hull inside the Drone ring between T+14:00 and the close at T+14:30. Guns stand over it: one pass counts. A hull lost here is back next mission. |
+| `the-drone-stood`, from 00:31 | Keep every hull clear of the Drone until T+14:00. The column comes to it at T+05:00, and another stands over it from T+09:00 to the close. |
+| `the-drone-stood`, from 00:31 with a hull in it or on its way | Take every hull out of the Drone ring and back to the Approach until T+14:00: guns stand over it from T+05:00, and nothing sooner is counted. |
+| `the-drone-stood`, from 11:20 with two at the Bass | Send one of the two at the Bass to the waiting place, out of reach of the guns that stand over the Drone. |
+| `the-drone-stood`, from 11:20 with fewer | Send a hull into the Bass ring, and on from there to the waiting place: any other way goes under the guns over the Drone. |
+| `the-drone-stood`, from 11:20 with a hull at the waiting place or on its way | Keep a hull at the waiting place, and send it into the Drone ring at T+14:00. One pass counts, and a hull sunk there is back next mission. |
+| `the-drone-stood`, from 14:00 with a hull at the waiting place | Now send the hull at the waiting place into the Drone ring. |
+| `the-drone-stood`, from 14:00 with none there | Now send a hull into the Drone ring, from the north-west. |
+| `the-drone-stood`, from 14:00 with a hull on its way | A hull is on its way into the Drone ring: one pass counts. |
+| The five, in the briefing | Between T+14:00 and the close at T+14:30 have one hull inside each of five rings: Descant, Tenor, Treble, Alto and Bass. |
+| The five, with six hulls afloat and one of the three short of its own | Send the Voice, your Cruiser, into the Descant ring, one Corvette into Tenor’s and two into Treble’s: no gun comes near those three. |
+| The five, with fewer | Send one hull into each of the Descant, Tenor and Treble rings first: no gun comes near those three. The others wait at the Approach. |
+| The five, from 00:31 to 05:50 with a hull at the Bass or on its way | Take every hull out of the Bass ring and back to the Approach until T+05:50: the column comes to cut it at T+02:30, and sinks who lies there. |
+| The five, from 09:00 with a hull at the Alto or on its way | Take every hull out of the Alto ring and back to Treble until T+14:00: the column comes to cut it at T+10:30, and sinks who lies there. |
+| The five, to 05:50 with somebody left at the Approach | Hold them there, and keep the others at the Approach until T+05:50: the column cuts the Bass first, and has gone on from it by then. |
+| The five, from 05:50 with somebody left at the Approach | Send every hull left at the Approach into the Bass ring: the column has gone on from it. One is for the Bass, and one for the Drone. |
+| The five, from 05:50 with nobody there and nobody at the Bass | Send a hull that no other ring needs into the Bass ring: the column has gone on from it, and does not come back. |
+| The five, with two at Treble and nothing to do | Hold them in their rings: whoever is inside one from T+14:00 has stood it. The two at Treble go into the Alto together then. |
+| The five, with fewer there | Hold them in their rings: whoever is inside one from T+14:00 has stood it. |
+| The five, from 14:00 with two or more of them open | Now send a hull into each ring still on the chart, and two together into the Alto’s: one alone is sunk on the way. |
+| The others, once two or more are stood, the Drone among them | Those rings are done, and the hulls in them are free to go. |
+| All six, once they are stood | All six are done, and the hulls in their rings are free to go. |
+| `the-rest` | Once in its ring, keep the Voice, your Cruiser, in Silent Running until T+14:30: awake 20 s within 400 m of a voice and facing it, it plays the tone. |
+| `the-rest`, with fourteen seconds of a tone left | The Voice is playing the tone: take it Silent Running now. |
+| `the-rest`, with the Voice sunk | The tone must not play before T+14:30, and nothing can play it: the Voice, your Cruiser, is sunk. |
+| `the-rest`, from 13:30 | Keep the Voice silent until T+14:30, or turned from every voice. |
 | `the-quiet` | Keep every hull at SIG 28 or less, the Cruiser in Silent Running. |
-| `the-count` | How long your party has been classified; at 30 s the survey files a contact. |
+| `the-count` | How long your hulls have been classified; at 30 s the survey files a contact. |
+| `the-count`, from 13:30 | At 30 s of your hulls classified the survey files a contact. |
+
+**Five of the voices are read as one row** while two or more of them are open, and as another once two or
+more are stood, the Drone among them ([ui-ux.md](ui-ux.md) §10.5, "Rows that repeat are one row"). Its counter says how many have a hull in place, and its
+line is the next thing to do for any of them. Six rows with a line each, the rest, the quiet and the
+record ran three rows past the panel's foot at 1280 × 720, and the one that the day is lost without was
+the sixth.
 
 `the-count` is authored `record` (#1883): the concern's filing, which meeting is not bad news for, so the panel counts its seconds under
 *RECORD* and grades nothing, where a budget would read *SPENT* in amber.
@@ -838,24 +939,26 @@ speak to one hull, the Voice: every tone is rigged to it and to nothing else (§
 that idles over the ceiling (§4). Without it no tone can play, so `the-rest` is kept whatever the
 others do. Its gloss says that the tone must not play and that nothing can play it. The six voices
 ask for a hull each and any hull will do, so their glosses change only when nobody sails. Five hulls
-still read six of them, and which voice goes unstood is the player's to choose.
+still read six of them: the Alto takes two at once, so it is the one that goes short, and its line says so.
 
-With nobody left the Drone is not stood and the mission can only end lost. That row comes at 13:30,
-so `the-rest` says it too, and it is read before the descent. *Descend* still launches. Only the
+With nobody left the Drone is not stood and the mission can only end lost. `the-rest` and the Drone's own
+row both say it, and it is read before the descent. *Descend* still launches. Only the
 plain line moves. The readings, Vrey's briefing and every row, count and region stay as authored.
 
 | Row | Lost in Nineteen | Gloss |
 | --- | --- | --- |
-| `the-rest` | all six | This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a marker at T+14:30. |
+| `the-rest` | all six | This mission can only end lost: all six of your hulls were lost in Nineteen, so none can be inside a ring at T+14:00. |
 | `the-rest` | Voice | The tone must not play before T+14:30, and nothing can play it: the Voice, your Cruiser, was lost in Nineteen, and no other hull can. |
 | `the-quiet` | all six | Nothing to keep quiet: all six of your hulls were lost in Nineteen. |
 | `the-quiet` | Voice | Keep every hull at SIG 28 or less; the Voice, your Cruiser, was lost in Nineteen. |
-| `descant-stood` | all six | No hull sails to be inside the Descant marker at T+14:30: all six were lost in Nineteen. |
-| `tenor-stood` | all six | No hull sails to be inside the Tenor marker at T+14:30: all six were lost in Nineteen. |
-| `treble-stood` | all six | No hull sails to be inside the Treble marker at T+14:30: all six were lost in Nineteen. |
-| `alto-stood` | all six | No hull sails to be inside the Alto marker at T+14:30: all six were lost in Nineteen. |
-| `bass-stood` | all six | No hull sails to be inside the Bass marker at T+14:30: all six were lost in Nineteen. |
-| `the-drone-stood` | all six | This mission can only end lost: it takes a hull inside the Drone marker at T+14:30, and all six were lost in Nineteen. |
+| `descant-stood` | all six | No hull sails to be inside the Descant ring at T+14:00: all six were lost in Nineteen. |
+| `tenor-stood` | all six | No hull sails to be inside the Tenor ring at T+14:00: all six were lost in Nineteen. |
+| `treble-stood` | all six | No hull sails to be inside the Treble ring at T+14:00: all six were lost in Nineteen. |
+| `alto-stood` | all six | No hull sails to be inside the Alto ring at T+14:00: all six were lost in Nineteen. |
+| `bass-stood` | all six | No hull sails to be inside the Bass ring at T+14:00: all six were lost in Nineteen. |
+| `the-drone-stood` | all six | This mission can only end lost: it takes a hull inside the Drone ring at T+14:00, and all six were lost in Nineteen. |
+
+Read as one row, the five say *No hull sails to stand any of the voices: all six were lost in Nineteen.*
 
 ---
 
@@ -883,11 +986,16 @@ the propagation model. A tenth reads *Not written*, and it is [units.md](units.m
 | Requirement | Status |
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190), and the literal spends four of the nine predicate kinds the union now carries: `extract` ×6, `endure`, `quiet` and `tolerance` are the objective table, and `sound` is a *condition* and never a row (below). §9's whole schedule is twenty-six beats — eighteen `move`, seven `say`, one `resolve` — plus four conditional beats, three of them on `{ kind: 'sound', count: 1 }` in the document's order and one on the tolerance. **No `ground` beat**, because §11 adds regions and markers rather than water, and the test asserts that absence rather than leaving it to be noticed. **Two of the format's newer rows go deliberately unspent**: the `walk` and its `bell` (#385) belong to a circuit, and a mission with no walk has no bells to ring; and `MissionHold` — which since #391 holds a hull named by the mission whether or not it is escorting anything — has no customer here, because the ground the concern takes is a formation and not a rectangle. `walk`, `holds`, `lifts` and `sweep` are all `undefined` in the literal, and all four are asserted so |
-| **A predicate over what the player has built, or holds standing** | **Not built, and this document is still its second customer.** The union is nine kinds and none of them reads a structure. [mission-standing-wave.md](mission-standing-wave.md) §13 asks for `{ kind: 'build'; structure: StructureKind; count: number }` for a corridor; this mission wants the simpler half — six prebuilt structures on the player's own party, no pairing, which is a sentence about the predicate and not the reason the lattice does not pair (§3 carries that, off [mission-standing-wave.md](mission-standing-wave.md) §4) — plus the thing [mission-aptitude.md](mission-aptitude.md) §13 could not get either: **a way to name one of them.** The intended terminal row is *four voices and the Drone stand at 14:30*, and the shape it needs is that predicate with an optional `tag?` beside the count, exactly as `extract` carries `loaded?: true \| string`. **What §8 authored is what shipped**: six `extract` rows over the party plus the keystone rest, which read the *hulls* and not the *lattice*, so a formation the column cored at 05:00 with a Knight hull standing in its cell at 14:00 reads as stood. The gap is in the document rather than hidden in it, and the mission is playable because §6's real defence is at the column's legs. **What the transcription added is the trap that would have made the approximation dishonest**: an `extract` latches, so a party seated inside one of its own cells would read Met on the first pass and never be re-derived. The reveal at 13:30 stops that, the voice rows are authored `standing` so a hull that passes through a cell after 13:30 does not stand it either (#1886), and the geometry stops it a third time — the test walks all six hulls against all six cells at tick zero and none of them is inside one |
+| **A predicate over what the player has built, or holds standing** | **Not built, and this document is still its second customer.** The union is nine kinds and none of them reads a structure. [mission-standing-wave.md](mission-standing-wave.md) §13 asks for `{ kind: 'build'; structure: StructureKind; count: number }` for a corridor; this mission wants the simpler half — six prebuilt structures on the player's own party, no pairing, which is a sentence about the predicate and not the reason the lattice does not pair (§3 carries that, off [mission-standing-wave.md](mission-standing-wave.md) §4) — plus the thing [mission-aptitude.md](mission-aptitude.md) §13 could not get either: **a way to name one of them.** The intended terminal row is *four voices and the Drone stand at 14:30*, and the shape it needs is that predicate with an optional `tag?` beside the count, exactly as `extract` carries `loaded?: true \| string`. **What §8 authored is what shipped**: six `extract` rows over the party plus the keystone rest, which read the *hulls* and not the *lattice*, so a formation the column cored at 05:00 with a Knight hull standing in its cell at 14:00 reads as stood. The gap is in the document rather than hidden in it, and the mission is playable because §6's real defence is at the column's legs. **What the transcription added is the trap that would have made the approximation dishonest**: an `extract` latches, so a party seated inside one of its own cells would read Met on the first pass and never be re-derived. `countsFromTick` stops that (#2674): nothing is derived before the interval. From then the latch is the sentence (§8), and the geometry stops the first pass a second time — the test walks all six hulls against all six cells at tick zero and none of them is inside one |
 | **Authored structure hull points** | **Not built**, and unchanged by the build. `MissionStructure` carries `tag`, `kind`, `x`, `y`, `depthM` and `note` and nothing else, where `MissionEmitter` beside it carries an authored `hp`. So a formation is the roster's 1,800 and dies to the column in 14.0 s, and the test re-derives that from the shipped stat line rather than quoting §4: 83.3 a second from three cutters is 21.6 s alone, 128.1 with the escort under the Klaxon is 14.0. A coring that took minutes — which is what a works order actually looks like — wants either an `hp?` on `MissionStructure` or a second `StructureKind` for a formation that is not a Spire. **Specified, not built, and playable without it**: the defence this mission asks for is at the legs and not at the cut, and a longer cut would make the mission *easier* rather than truer. §3's other claim about the Spire is pinned in passing — `crystalCost` is 120, and six of them would be 720 against the 600 the Ninth holds in total ([mission-the-three.md](mission-the-three.md) §3), which is why a formation carries the Spire's figures and not its price |
 | **The sounding — six tones on the Voice's hull, and none of them asked for** | **Built** (#275), and this is the mission that spends it as a *refusal*. Six `MissionSounding` rows at [Aptitude](mission-aptitude.md) §4's figures unchanged — **400 m, twenty seconds, SIG 80** — every one of them `tag: 'the-voice'` and sited on its own formation's metre, which is the trade standard both Knight documents quote. What is new is not the figures but the wiring: **no objective's predicate is `sound`**, and the test asserts that emptiness directly. The tally's only consumer is the conditional beat that fails the keystone, so the format's counting mechanism is authored here purely as the thing that can go wrong. The three effects on that one condition ship in §9's order — the rest fails first, then the lattice answers, then Vrey — with no `choiceGroup`, because nothing here is exclusive with anything and all three are due on the same pass |
 | **A latched `Failed` status, set by a condition** | **Built** ([mission-tolerance.md](mission-tolerance.md) §6), and **§13's one instruction to the per-mission test was carried out**: the row asked that the test assert both tick orders and the offset, and `missionConclaveChord.test.ts` drives all three against a real `MissionRuntime` rather than reading them off the literal. The keystone rest is authored at `T(14, 30) − 12` — **52,188 ticks and not 52,200** — and the twelve is `SIM.TICK_HZ / SIM.ECHO_HZ`, the mission pass. Driven empty, the authored figure comes due on pass **4,350**, which is the close's own pass; the round figure comes due on **4,351**, one pass after the tide the mission can have, which would be a Lost reading on a perfect defence. The two orders hold as the document states them: a tone completed on the closing pass fails the rest before derivation reaches it, and the run returns Lost with the row `Failed` while the same tide with nothing struck returns Complete; and a tone one pass *after* the rest came due cannot un-play it, because derivation refuses to fail a row that is already Met. Three assertions, and none of the three is obvious from the data |
-| **Reveal-at-tick, not scored before** | **Built** ([mission-intake.md](mission-intake.md) §9). All six voice rows and `the-quiet` carry `revealAtTick: T(13, 30)`, and a `say` beat shares the tick as the format requires — Vrey's thirty-seconds line, asserted to be there. It is the only reason an `extract` read at the close is honest at all: without it every voice the party crossed during the tide would already be Met, and the row above is what that would have cost |
+| **Reveal-at-tick, not scored before** | **Built** ([mission-intake.md](mission-intake.md) §9). `the-quiet` carries `revealAtTick: T(13, 30)`, and a `say` beat shares the tick as the format requires — Vrey's thirty-seconds line, asserted to be there. The six voice rows carried it too until #2674, and with it nothing on the panel said what the fourteen minutes were for |
+| **A row shown before it is read** | **Built** (#2674). `MissionObjective.countsFromTick`: on the panel from the start, its counter saying who is in place, and derived only from that tick |
+| **Open rows that repeat, read as one** | **Built** (#2674), on [Nineteen](mission-nineteen.md)'s roll (#2668). `MissionRoll.open` is what the briefing says of them, and `MissionDefinition.rollStates` what the panel does, by where the hulls are and at what hour. `orBound` lets a reading count a hull that is on its way: without it the line that had just been obeyed went on asking, and a second hull was sent after the first. No objective may carry it |
+| **A tone that is being held, on the row it would break** | **Built** (#2674). A reading's `whileTone` is how many seconds of it may be left, and the row's clock is the tone's. It is the player's own hull and the player's own act |
+| **The fight is lost at fourteen, and not at the Bass** | **A finding, left to the owner** (#2675). §4's arithmetic is of the whole column from 09:00. Five Corvettes that wait at the Bass from 02:00 sink the cutters, the barge and the escort by 03:22 and lose nobody in four days of five, because the column comes in parts and holds its fire while it walks. The panel's way needs no fight |
+| **The day asks for little** | **A finding, left to the owner** (#2679). By the panel's lines four hulls are in their rings by 01:15, two go to the Bass at 05:50 and one on from it at 11:20. The twelve and a half minutes between ask for nothing. That a rest is played is §1's own idea; how long it lasts is open |
 | **Scripted hulls that shoot structures** | **Built, and emergent rather than authored.** The auto-acquire loop walks everything carrying a position, an owner and hull points; it excludes ordnance, static emitters and harmless fauna, and it does **not** exclude structures. So the column cores a formation by shooting it, the nearest-in-range rule makes a standing formation the shield for the hull beside it, and §6's best sentence is a consequence of the engine rather than a script. **This is the honest reason the formations are structures and not emitters** — no gun acquires an emitter by itself, so the column could not core one, which is exactly backwards here. The geometry it depends on is now held by test rather than by care: every column seat is outside its own gun's reach of a formation, the nearest being `cutter-three` at 1,030 m against a 550 m gun, and every authored stop puts its cutters 150–250 m from the formation they are cutting |
 | **A scripted hull under a move order holds its fire** | **Built, and a finding this document authors around.** The auto-acquire path skips a mobile entity whose move order is active, so a walking column is a target and a standing one is a gun. §5's legs are written to that, and the test recomputes every arrival time from the beats and the roster instead of copying the table: the cutters stand at 160, 163 and 160 s, the barge at 177, the escort at 198 — half a minute behind three cutters that need 21.6 seconds, so unopposed it arrives after every cut and its 44.8 a second is a figure the player buys by standing in front of it. On the third leg all three cutters stand at 645 s and the escort at 702; the relief stands at 567 and has exactly one stop, which is what "does not move again" means in data. Stated rather than discovered, because a reader checking §4's damage figures against a walking column would find them wrong |
 | **A column that moves at its barge's pace** | **Not built, and deliberately not asked for.** Movement gives every hull its own roster speed, so one order issued to four hulls arrives spread over seventeen seconds on the first leg and twenty-three on the second. §5 states the real arrival time of every leg instead of pretending to a formation speed, §9's beat table carries them, and the test re-derives them to the second. A formation-speed order would be a new field on `move` for one mission's cosmetics |

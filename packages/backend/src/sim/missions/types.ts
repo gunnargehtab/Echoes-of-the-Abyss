@@ -374,6 +374,12 @@ export type MissionPredicate =
        * 1,530 m over a furrow were read as having come down (#2622). Omitted asks the plan alone.
        */
       depthM?: number;
+      /**
+       * Or on its way there by the player's own order. For a reading and never for an objective: a
+       * line that goes on asking for a hull already sent has a second one sent after it
+       * (docs/mission-conclave-chord.md §12, #2674).
+       */
+      orBound?: true;
     }
   /**
    * Hulls of a role farther than a ring's radius from its middle: a place they have left. For a
@@ -540,7 +546,8 @@ export type MissionPredicate =
    *
    * `rising` counts a site as well, and `region` only what was raised there. Both are for a row's
    * `states`: *both are on their way up, so come home now* is said while there is time to
-   * (docs/mission-standing-wave.md §12, #2657), and a promise meets no row.
+   * (docs/mission-standing-wave.md §12, #2657), and a promise meets no row. `by` leaves out a site
+   * that will not stand by that tick: a third placed after 15:30 was promised the count.
    */
   | {
       kind: 'build';
@@ -549,6 +556,7 @@ export type MissionPredicate =
       paired?: true;
       detuned?: true;
       rising?: true;
+      by?: number;
       region?: string;
     };
 
@@ -1016,9 +1024,11 @@ export interface MissionObjective {
   spentGlosses?: readonly SpentGloss[];
   /**
    * One of the rows the panel and the briefing read as one while they hold (`MissionHeader.roll`,
-   * #2668): a rule about one hull each. The card lists every one.
+   * #2668): a rule about one hull each. The card lists every one. `'met'` is one that joins it only
+   * once it is met, and has a row of its own until then: Conclave's Drone is the voice that its day is
+   * lost without (#2674).
    */
-  inRoll?: true;
+  inRoll?: true | 'met';
   /**
    * The gloss for `debtText`, when the debt reading wants its own.
    *
@@ -1074,6 +1084,13 @@ export interface MissionObjective {
    */
   revealAtTick?: number;
   /**
+   * Read only from this tick, in a row the player has before it. What a hull does sooner is not
+   * counted, and the row's counter says who is in place. Conclave's voices are stood in the
+   * interval, and for thirteen minutes and a half of fourteen no row had said that they would be
+   * (docs/mission-conclave-chord.md §8, #2674).
+   */
+  countsFromTick?: number;
+  /**
    * Shown once that row is met, by id, and not by the clock: the way home, which the recall brings
    * with it and no hour does (docs/mission-aptitude.md §5, #2649). `revealAtTick`'s rules are its
    * own: an absence and no status till then, and nothing of it on the wire. Only a row that latches
@@ -1115,7 +1132,8 @@ export interface MissionObjective {
   /**
    * Who is there when the count is read, in a mission whose count waits (`lastCall`, #2591), and
    * until then who is there now: `MET` while enough are, and `OPEN` again if one leaves. Latched,
-   * a column called back out of the gate in the minute the count waited was still read as home.
+   * a column called back out of the gate in the minute the count waited was still read as home. Or
+   * what stands: a line that had fallen was read as closed (docs/mission-standing-wave.md §8, #2657).
    */
   counted?: true;
   /**
@@ -1161,6 +1179,8 @@ export interface MissionObjective {
      * hears: it puts nothing on the row that the water has not said.
      */
     onceFired?: { group: string; notBeforeTick?: number };
+    /** And of the row once it has failed, before its `failed`, where two things can lose it (#2657). */
+    lost?: true;
     text: string;
     /** The plain line beside this reading, paired as `debtGloss` is (#1883). */
     gloss?: string;
@@ -1203,6 +1223,12 @@ export interface MissionObjective {
      * awake on its way, and was put to sleep by who kept both (docs/mission-conclave-attending.md §8).
      */
     inDebt?: true;
+    /**
+     * Only while a tone of the player's is being held with this many seconds of it left, or fewer.
+     * The row's clock is that tone's. Conclave is lost by the first one that is finished
+     * (docs/mission-conclave-chord.md §8, #2674); a hull going by a formation holds one for five.
+     */
+    whileTone?: number;
     /**
      * Only once the row's own count of tones is out of reach, a hull lost that had some still to
      * hold. The row stays open, since what the others play is still counted, and has to say so
@@ -1636,6 +1662,11 @@ export type MissionConditionalBeat = Exclude<MissionBeatEffect, { kind: 'resolve
    */
   unless?: MissionPredicate;
   /**
+   * Only once a beat of this `choiceGroup` has fired, as a row's `states` have it: with `unless`, for
+   * what stood and does not any more (docs/mission-standing-wave.md §8, #2657).
+   */
+  onceFired?: { group: string };
+  /**
    * And only while this hull is afloat, or one of these: whoever speaks is aboard it. Nineteen's Voice
    * had a line of her own at 09:00 over her own wreck (docs/mission-nineteen.md §9, #2668).
    */
@@ -1919,6 +1950,12 @@ export interface MissionDefinition extends MissionHeader {
   markers: readonly AuthoredMarker[];
   parties: readonly MissionParty[];
   locks: readonly AbilityLock[];
+  /**
+   * What the open rows of the roll say as one, by where the player's hulls are and at what hour
+   * (`MissionRoll.open`): the next thing to do for any of them. An objective's `states`, on their
+   * terms, and its `statesWhileOpen`.
+   */
+  rollStates?: MissionObjective['states'];
   objectives: readonly MissionObjective[];
   beats: readonly MissionBeat[];
   /**
@@ -1969,8 +2006,9 @@ export interface MissionDefinition extends MissionHeader {
   /**
    * The minute before a mission that runs its length is read early, because nothing the player
    * does can change its result (docs/mission-deep-furrow.md §8, #2600): each row it counts is met
-   * for good or has lost the hulls it needs (`requiresAlive`, or a `survive` short of its own
-   * count), or a beat has failed it, one not yet shown included, and not every one is met.
+   * for good or has lost the hulls it needs (`requiresAlive`, or with `tonesLeft` a `survive` or a
+   * count of tones that is short), or a beat has failed it, one not yet shown included, and not every
+   * one is met.
    * Omitted runs on.
    */
   overCall?: MissionLastCallWords & {

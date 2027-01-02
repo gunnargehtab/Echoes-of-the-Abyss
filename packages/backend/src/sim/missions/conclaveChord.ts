@@ -42,12 +42,11 @@
  *    the *hulls* and not the *lattice*: a formation the column cored at 05:00,
  *    with a Knight hull in its cell at 14:00, reads as stood. The mission's
  *    argument survives because §6's real defence is at the column's legs.
- * 2. **An `extract` latches** (`isStanding`), so each voice row is authored
- *    `standing` and reads *a hull of the party is inside this cell at 14:30*
- *    (#1886) — an instant at the close, not sixty seconds of standing. Latched,
- *    it would read *at some tick between 13:30 and the close*, and a Corvette
- *    clipping a cell's corner at 13:40 would stand it. The reveal at 13:30
- *    still withholds the row from the panel and from derivation.
+ * 2. **An `extract` latches** (`isStanding`), and that is what a voice asks: a hull at it *in the
+ *    interval*, at any moment from 14:00 to the close (§6, §8). Nothing sooner is read
+ *    (`countsFromTick`), so a Corvette clipping a cell's corner at 13:40 has stood nothing. From
+ *    #1886 to #2674 it was read at the close alone. Nobody lives at the Drone for more than three
+ *    and a half seconds then, and it is the one voice the day is lost without.
  * 3. **No predicate reads the player's own transmissions** (§13, off
  *    docs/mission-the-dome.md §9). `sound` counts the authored `soundings` and
  *    no other emission, so a ping — SIG 95 omnidirectional, at the one moment
@@ -84,8 +83,10 @@ import {
 } from '@echoes/shared';
 
 import type {
+  MissionCycle,
   MissionDefinition,
   MissionObjective,
+  MissionPredicate,
   MissionRegion,
   MissionSounding,
   MissionStructure,
@@ -127,6 +128,8 @@ const APPROACH_FLOOR_M = 1450;
 const SOUND_RADIUS_M = 400;
 const SOUND_HOLD_TICKS = 20 * SIM.TICK_HZ;
 const SOUND_SIG = 80;
+/** §8 — what is left of a tone when the panel says that one is playing: a hull going by holds one for less. */
+const TONE_LEFT_S = 14;
 
 /** §4 and §8 — the ceiling, read as a flat scalar and not in the cone. */
 const CEILING_SIG = 28;
@@ -172,6 +175,11 @@ interface Voice {
   /** The cell's south-west corner (§6). */
   cellX: number;
   cellY: number;
+  /**
+   * §11 — where a hull is asked to lie, in the cell, where that is not the formation itself: the
+   * ring of the chart. Every metre of the cell counts.
+   */
+  ring?: { x: number; y: number; radiusM: number };
   note: string;
 }
 
@@ -184,6 +192,8 @@ const VOICES: readonly Voice[] = [
     y: 1500,
     cellX: 4000,
     cellY: 1250,
+    // West of it, so that the Voice comes past with its side to the formation: the tone holds for five seconds there and not for twenty.
+    ring: { x: 4110, y: 1500, radiusM: 80 },
     note: 'Descant — 1,020 m from the seat, 23 s for the Voice. Nothing on the writ goes near it, and the Cruiser takes it because it is already there',
   },
   {
@@ -202,6 +212,10 @@ const VOICES: readonly Voice[] = [
     y: 3100,
     cellX: 3250,
     cellY: 2750,
+    // On the Alto’s side of the formation and clear of it, 940 m from that cell: two hulls that leave it
+    // together are in the Alto twelve seconds later. They lie there with the column abeam, where it
+    // does not classify them; a hundred metres nearer it did in half of the days.
+    ring: { x: 3440, y: 3185, radiusM: 60 },
     note: "Treble — 2,751 m, 32 s. Free, unless the hull overshoots south into the Seam, where PF 1.60 classifies a Corvette's cone at 2,371 m",
   },
   {
@@ -211,6 +225,8 @@ const VOICES: readonly Voice[] = [
     y: 3300,
     cellX: 2000,
     cellY: 3000,
+    // The corner of the cell nearest Treble.
+    ring: { x: 2420, y: 3080, radiusM: 75 },
     note: 'Alto — 3,561 m, 42 s. The whole column stands on it from 10:45: every metre inside the escort’s 900 and one cutter’s 550, and over most of it all three bear at 128.1 a second',
   },
   {
@@ -229,11 +245,236 @@ const VOICES: readonly Voice[] = [
     y: 3000,
     cellX: 750,
     cellY: 2750,
+    // The cheapest metres of the cell (§6).
+    ring: { x: 850, y: 2850, radiusM: 95 },
     note: 'The Drone — 4,220 m, 50 s. The relief stands over it from 09:27 and does not leave; the cheapest metre is the north-west corner at 652 m from relief-lead, one Cruiser and neither Corvette, 44.8 a second. KEYSTONE',
   },
 ];
 
 const voiceBy = (id: string): Voice => VOICES.find((voice) => voice.id === id)!;
+
+/** §8 — the interval: what is read, is read from here to the close. */
+const INTERVAL = T(14);
+/** §9 — the minute the quiet is asked in, from which every row that runs on is one line (#2674). */
+const THE_LAST_MINUTE = T(13, 30);
+/** §5, §6 — the escort walks off the Bass at 05:45, and nothing comes back to it. */
+const BASS_IS_FREE = T(5, 50);
+/** §5 — and off the Drone's water at 11:15, from where a hull can wait north-west of it. */
+const WAIT_IS_FREE = T(11, 20);
+
+type Reading = NonNullable<MissionDefinition['rollStates']>[number];
+
+/** Hulls of the party in one of the regions now, or sent there where that will do. */
+const inRegion = (region: string, count: number, orBound?: true): MissionPredicate => ({
+  kind: 'extract',
+  role: 'party',
+  region,
+  count,
+  ...(orBound === undefined ? {} : { orBound }),
+});
+const ANYBODY: MissionPredicate = { kind: 'survive', role: 'party', count: 0 };
+/** Counts down to an hour, on a row whose reading waits for it, and the day before that hour. */
+const until = (tick: number): MissionCycle => ({
+  fromTick: tick,
+  everyTicks: T(60),
+  forTicks: T(60),
+});
+const before = (tick: number): MissionCycle => ({ fromTick: 0, everyTicks: T(60), forTicks: tick });
+
+const FIVE = 'Five voices, and at fourteen one of you at each.';
+/**
+ * §12 — what the five voices say as one row, and the order of the day with it (#2674). The hours are
+ * the concern's own, which Bramm reads on an open channel at 00:30 (§9): an ear has where the column
+ * is, and never where it will be.
+ */
+const THE_FIVE: readonly Reading[] = [
+  {
+    when: ANYBODY,
+    fromTick: INTERVAL,
+    text: FIVE,
+    gloss:
+      'Now send a hull into each ring still on the chart, and two together into the Alto’s: one alone is sunk on the way.',
+    markerId: null,
+  },
+  // Who has taken the rings in any order has a hull where the column is about to be.
+  {
+    when: inRegion('alto', 1, true),
+    fromTick: T(9),
+    text: FIVE,
+    gloss:
+      'Take every hull out of the Alto ring and back to Treble until T+14:00: the column comes to cut it at T+10:30, and sinks who lies there.',
+    markerId: 'alto',
+    viaMarkerId: 'treble',
+  },
+  {
+    when: inRegion('bass', 1, true),
+    fromTick: T(0, 31),
+    during: before(BASS_IS_FREE),
+    text: FIVE,
+    gloss:
+      'Take every hull out of the Bass ring and back to the Approach until T+05:50: the column comes to cut it at T+02:30, and sinks who lies there.',
+    markerId: 'bass',
+  },
+  // Six hulls are enough for all six voices, and for the two that the Alto takes.
+  ...(
+    [
+      ['descant', 1],
+      ['tenor', 1],
+      ['treble', 2],
+    ] as const
+  ).map(([region, count]): Reading => ({
+    when: { kind: 'survive', role: 'party', count: 6 },
+    unless: inRegion(region, count, true),
+    text: FIVE,
+    gloss:
+      'Send the Voice, your Cruiser, into the Descant ring, one Corvette into Tenor’s and two into Treble’s: no gun comes near those three.',
+    markerId: region,
+  })),
+  // And with one lost already the Alto is the one that goes short.
+  ...['descant', 'tenor', 'treble'].map((region): Reading => ({
+    when: ANYBODY,
+    unless: inRegion(region, 1, true),
+    text: FIVE,
+    gloss:
+      'Send one hull into each of the Descant, Tenor and Treble rings first: no gun comes near those three. The others wait at the Approach.',
+    markerId: region,
+  })),
+  {
+    when: inRegion('approach', 1),
+    unless: inRegion('bass', 2, true),
+    fromTick: BASS_IS_FREE,
+    text: FIVE,
+    gloss:
+      'Send every hull left at the Approach into the Bass ring: the column has gone on from it. One is for the Bass, and one for the Drone.',
+    markerId: 'bass',
+  },
+  {
+    when: ANYBODY,
+    unless: inRegion('bass', 1, true),
+    fromTick: BASS_IS_FREE,
+    text: FIVE,
+    gloss:
+      'Send a hull that no other ring needs into the Bass ring: the column has gone on from it, and does not come back.',
+    markerId: 'bass',
+  },
+  {
+    when: inRegion('approach', 1),
+    during: before(BASS_IS_FREE),
+    text: FIVE,
+    gloss:
+      'Hold them there, and keep the others at the Approach until T+05:50: the column cuts the Bass first, and has gone on from it by then.',
+    until: until(BASS_IS_FREE),
+    markerId: null,
+  },
+  {
+    when: inRegion('treble', 2, true),
+    text: FIVE,
+    gloss:
+      'Hold them in their rings: whoever is inside one from T+14:00 has stood it. The two at Treble go into the Alto together then.',
+    until: until(INTERVAL),
+    markerId: null,
+  },
+  {
+    when: ANYBODY,
+    text: FIVE,
+    gloss: 'Hold them in their rings: whoever is inside one from T+14:00 has stood it.',
+    until: until(INTERVAL),
+    markerId: null,
+  },
+];
+
+const THE_ALTO = 'Alto is stood.';
+/** One hull alone was sunk on the way from every side it was tried, and two together got one in. */
+const THE_ALTO_ALONE: readonly Reading[] = [
+  {
+    when: inRegion('alto', 1, true),
+    fromTick: INTERVAL,
+    text: THE_ALTO,
+    gloss: 'A hull is on its way into the Alto ring: one pass counts.',
+  },
+  {
+    when: inRegion('treble', 2),
+    fromTick: INTERVAL,
+    text: THE_ALTO,
+    gloss:
+      'Now send both Corvettes at Treble into the Alto ring together, in one click: one hull alone is sunk on the way.',
+    viaMarkerId: 'treble',
+  },
+  {
+    when: ANYBODY,
+    fromTick: INTERVAL,
+    text: THE_ALTO,
+    gloss:
+      'Two hulls sent into the Alto ring together can stand it. One alone is sunk on the way by the column: with no two to send, leave it.',
+  },
+];
+
+const THE_DRONE = 'The Drone is stood. The chord does not certify without it.';
+/** Once it is asked for. Six rows are on the panel then, and each has a line or two (#2674). */
+const THE_DRONE_NOW = 'The Drone is stood.';
+const THE_DRONE_BY_THE_HOUR: readonly Reading[] = [
+  {
+    when: inRegion('the-drone', 1, true),
+    fromTick: INTERVAL,
+    text: THE_DRONE_NOW,
+    gloss: 'A hull is on its way into the Drone ring: one pass counts.',
+  },
+  {
+    when: inRegion('the-wait', 1),
+    fromTick: INTERVAL,
+    text: THE_DRONE_NOW,
+    gloss: 'Now send the hull at the waiting place into the Drone ring.',
+    viaMarkerId: 'the-wait',
+  },
+  {
+    when: ANYBODY,
+    fromTick: INTERVAL,
+    text: THE_DRONE_NOW,
+    gloss: 'Now send a hull into the Drone ring, from the north-west.',
+  },
+  {
+    when: inRegion('the-drone', 1, true),
+    fromTick: T(0, 31),
+    text: THE_DRONE,
+    gloss:
+      'Take every hull out of the Drone ring and back to the Approach until T+14:00: guns stand over it from T+05:00, and nothing sooner is counted.',
+  },
+  {
+    when: inRegion('the-wait', 1, true),
+    fromTick: WAIT_IS_FREE,
+    text: THE_DRONE,
+    gloss:
+      'Keep a hull at the waiting place, and send it into the Drone ring at T+14:00. One pass counts, and a hull sunk there is back next mission.',
+    viaMarkerId: 'the-wait',
+    until: until(INTERVAL),
+  },
+  {
+    when: inRegion('bass', 2),
+    fromTick: WAIT_IS_FREE,
+    text: THE_DRONE,
+    gloss:
+      'Send one of the two at the Bass to the waiting place, out of reach of the guns that stand over the Drone.',
+    viaMarkerId: 'the-wait',
+  },
+  // Straight across from Treble, Descant or the Approach passes under the relief.
+  {
+    when: ANYBODY,
+    fromTick: WAIT_IS_FREE,
+    text: THE_DRONE,
+    gloss:
+      'Send a hull into the Bass ring, and on from there to the waiting place: any other way goes under the guns over the Drone.',
+    markerId: 'bass',
+    viaMarkerId: 'the-wait',
+  },
+  {
+    when: ANYBODY,
+    fromTick: T(0, 31),
+    text: THE_DRONE,
+    gloss:
+      'Keep every hull clear of the Drone until T+14:00. The column comes to it at T+05:00, and another stands over it from T+09:00 to the close.',
+    until: until(WAIT_IS_FREE),
+  },
+];
 
 /** §6 — the cell, 500 m on a side, on the 250 m grid. */
 const CELL_M = 500;
@@ -284,7 +525,7 @@ const stood = (
   gloss: string,
   /** §12's line for the party that has nobody left: any one hull answers the row, so only then. */
   nobody: string,
-  keystone?: true
+  more: Partial<MissionObjective> = { inRoll: true }
 ): MissionObjective => {
   const voice = voiceBy(id);
   return {
@@ -295,19 +536,15 @@ const stood = (
     initial: ObjectiveStatus.Pending,
     markerId: id,
     terminal: true,
-    ...(keystone === true ? { keystone } : {}),
-    // §8: withheld from the panel *and* from derivation until the interval is
-    // thirty seconds out — a hull that happened to be at the Bass at 04:00
-    // has not stood the Bass at the interval.
-    revealAtTick: T(13, 30),
-    // §8: and read at the close rather than latched, so a hull that crossed
-    // the cell at 13:40 and left has not stood it either (#1886).
-    standing: true,
+    // §8: on the panel from the start, and read in the interval alone — a hull that happened to be
+    // at the Bass at 04:00 has not stood the Bass, and one that passes the Drone at 14:08 has.
+    countsFromTick: INTERVAL,
     predicate: { kind: 'extract', role: 'party', region: id, count: 1 },
     reading: {
       met: `${voice.name} was stood.`,
       unmet: `${voice.name} was not stood. The interval passed it as drift.`,
     },
+    ...more,
   };
 };
 
@@ -360,6 +597,14 @@ export const CHORD_CONCLAVE: MissionDefinition = {
       heightM: 1000,
       note: "The Third's Approach — the chapter-house's own water, at 1,450 m. The party sets out from it, and the 250 m between it and the Fields is 490 m of a cutter's 550 and 865 m of the escort's 900",
     },
+    {
+      id: 'the-wait',
+      x: 340,
+      y: 2500,
+      widthM: 200,
+      heightM: 200,
+      note: 'Where a hull waits for the Drone, 900 m and more from every gun that stands over it. Counted by nothing: the panel asks whether somebody is there (#2674)',
+    },
   ],
 
   /**
@@ -372,29 +617,44 @@ export const CHORD_CONCLAVE: MissionDefinition = {
   soundings: VOICES.map(tone),
 
   /**
-   * §8 — six markers, one per voice, and they ship only from 13:30 because a
-   * marker travels with the objective that names it (`projectMissionView`).
-   * The marker points at the voice, and the cell is what is measured, so the
-   * ring is the widest circle the cell holds about the voice: a voice stands
-   * off its cell's centre, and the cell's half-width spilled up to 28% of the
-   * ring onto water that counts nothing (#1971, docs/ui-ux.md §10.5).
+   * §8, §11 — six markers, one per voice, and on the chart from the start (#2660, #2674): a row has
+   * forbidden the Cruiser something at *one of the six markers* since 00:00. The ring is where a hull
+   * is asked to lie, and the cell is what is measured, so it is the widest circle the cell holds
+   * about the voice (#1971, docs/ui-ux.md §10.5), or a smaller one where the voice has a better place
+   * in its cell (`Voice.ring`).
    */
-  markers: VOICES.map((voice) => ({
-    id: voice.id,
-    label:
-      voice.id === 'the-drone'
-        ? 'The Drone. The chord does not certify without it.'
-        : `${voice.name}. A hull at the voice, under the ceiling, for the interval.`,
-    name: voice.name,
-    x: voice.x,
-    y: voice.y,
-    radiusM: Math.min(
-      voice.x - voice.cellX,
-      voice.cellX + CELL_M - voice.x,
-      voice.y - voice.cellY,
-      voice.cellY + CELL_M - voice.y
-    ),
-  })),
+  markers: [
+    ...VOICES.map((voice) => ({
+      id: voice.id,
+      label:
+        voice.id === 'the-drone'
+          ? 'The Drone. The chord does not certify without it.'
+          : `${voice.name}. A hull at the voice, under the ceiling, for the interval.`,
+      name: voice.name,
+      // A cutter stands 98 m from the middle of the Alto's: the click was an attack on it, and the two
+      // that were to run in stopped short to fire.
+      into: true as const,
+      ...(voice.ring ?? {
+        x: voice.x,
+        y: voice.y,
+        radiusM: Math.min(
+          voice.x - voice.cellX,
+          voice.cellX + CELL_M - voice.x,
+          voice.y - voice.cellY,
+          voice.cellY + CELL_M - voice.y
+        ),
+      }),
+    })),
+    {
+      id: 'the-wait',
+      label: 'Out of reach of the guns over the Drone. A hull waits here for the interval.',
+      name: 'The waiting place',
+      into: true,
+      x: 440,
+      y: 2600,
+      radiusM: 70,
+    },
+  ],
 
   parties: [
     {
@@ -605,11 +865,11 @@ export const CHORD_CONCLAVE: MissionDefinition = {
   locks: [
     {
       ability: 'torpedoes',
-      reason: 'nothing is launched on the tide of an interval',
+      reason: 'nothing is launched or raised on the tide of an interval',
     },
     {
       ability: 'construction',
-      reason: "nothing is raised in a house's water on the tide of an interval",
+      reason: 'nothing is launched or raised on the tide of an interval',
     },
   ],
 
@@ -623,50 +883,75 @@ export const CHORD_CONCLAVE: MissionDefinition = {
    * `the-count` are readings rather than rungs and close nothing — §13 defends
    * the first of those decisions at length and states what it costs.
    */
+  rollStates: THE_FIVE,
   objectives: [
     stood(
       'descant',
       'Descant is stood. A hull at the voice, under the ceiling, for the interval.',
-      'Have one of your hulls inside the Descant marker when the mission closes at T+14:30.',
-      'No hull sails to be inside the Descant marker at T+14:30: all six were lost in Nineteen.'
+      'Have one hull inside the Descant ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      'No hull sails to be inside the Descant ring at T+14:00: all six were lost in Nineteen.'
     ),
     stood(
       'tenor',
       'Tenor is stood.',
-      'Have one hull inside the Tenor marker when the mission closes at T+14:30.',
-      'No hull sails to be inside the Tenor marker at T+14:30: all six were lost in Nineteen.'
+      'Have one hull inside the Tenor ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      'No hull sails to be inside the Tenor ring at T+14:00: all six were lost in Nineteen.'
     ),
     stood(
       'treble',
       'Treble is stood.',
-      'Have one hull inside the Treble marker when the mission closes at T+14:30.',
-      'No hull sails to be inside the Treble marker at T+14:30: all six were lost in Nineteen.'
+      'Have one hull inside the Treble ring between T+14:00 and the close at T+14:30. No gun comes near it.',
+      'No hull sails to be inside the Treble ring at T+14:00: all six were lost in Nineteen.'
     ),
     stood(
       'alto',
-      'Alto is stood.',
-      'Have one hull inside the Alto marker when the mission closes at T+14:30.',
-      'No hull sails to be inside the Alto marker at T+14:30: all six were lost in Nineteen.'
+      THE_ALTO,
+      'Have one hull inside the Alto ring between T+14:00 and the close at T+14:30. The column stands on it from T+10:45.',
+      'No hull sails to be inside the Alto ring at T+14:00: all six were lost in Nineteen.',
+      { inRoll: true, states: THE_ALTO_ALONE, statesWhileOpen: true }
     ),
     stood(
       'bass',
       'Bass is stood.',
-      'Have one hull inside the Bass marker when the mission closes at T+14:30.',
-      'No hull sails to be inside the Bass marker at T+14:30: all six were lost in Nineteen.'
+      'Have one hull inside the Bass ring between T+14:00 and the close at T+14:30. The column is on it until T+05:45, and not after.',
+      'No hull sails to be inside the Bass ring at T+14:00: all six were lost in Nineteen.'
     ),
     stood(
       'the-drone',
-      'The Drone is stood. The chord does not certify without it.',
-      'Have one hull inside the Drone marker when the mission closes at T+14:30.',
-      'This mission can only end lost: it takes a hull inside the Drone marker at T+14:30, and all six were lost in Nineteen.',
-      true
+      THE_DRONE,
+      'Have one hull inside the Drone ring between T+14:00 and the close at T+14:30. Guns stand over it: one pass counts. A hull lost here is back next mission.',
+      'This mission can only end lost: it takes a hull inside the Drone ring at T+14:00, and all six were lost in Nineteen.',
+      { keystone: true, inRoll: 'met', states: THE_DRONE_BY_THE_HOUR, statesWhileOpen: true }
     ),
     {
       id: 'the-rest',
       text: "The interval is the Third's. Nothing is struck. A rest is written down, it is played, and it is not an absence.",
       gloss:
-        'Until T+14:30, never hold your Cruiser within 400 m of one of the six markers, facing it, out of Silent Running: that plays the tone.',
+        'Once in its ring, keep the Voice, your Cruiser, in Silent Running until T+14:30: awake 20 s within 400 m of a voice and facing it, it plays the tone.',
       spentGlosses: CONCLAVE_SPENT_GLOSSES['the-rest'],
+      states: [
+        {
+          when: ANYBODY,
+          whileTone: TONE_LEFT_S,
+          text: 'The tone is on the carriage. It is not struck yet.',
+          gloss: 'The Voice is playing the tone: take it Silent Running now.',
+        },
+        {
+          when: ANYBODY,
+          onceGone: 'the-voice',
+          text: 'The Voice is lost, and the tone with it. Nothing is struck.',
+          gloss:
+            'The tone must not play before T+14:30, and nothing can play it: the Voice, your Cruiser, is sunk.',
+          spentGlosses: CONCLAVE_SPENT_GLOSSES['the-rest'],
+        },
+        {
+          when: ANYBODY,
+          fromTick: THE_LAST_MINUTE,
+          text: 'Nothing is struck.',
+          gloss: 'Keep the Voice silent until T+14:30, or turned from every voice.',
+        },
+      ],
+      statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,
       terminal: true,
       keystone: true,
@@ -693,7 +978,7 @@ export const CHORD_CONCLAVE: MissionDefinition = {
     },
     {
       id: 'the-quiet',
-      text: 'The Third is quiet at its own interval. Twenty-eight, and the Voice under silence.',
+      text: 'The Third is quiet at its own interval.',
       gloss: 'Keep every hull at SIG 28 or less, the Cruiser in Silent Running.',
       // Here and not in the shared header: a row that comes at 13:30 is not one the briefing lists.
       spentGlosses: [
@@ -708,7 +993,7 @@ export const CHORD_CONCLAVE: MissionDefinition = {
         },
       ],
       initial: ObjectiveStatus.Pending,
-      revealAtTick: T(13, 30),
+      revealAtTick: THE_LAST_MINUTE,
       /**
        * Non-terminal on purpose (§13): `quiet` is standing and re-derived every
        * tick, so as a rung it would flip the whole outcome on one tick's SIG —
@@ -731,7 +1016,16 @@ export const CHORD_CONCLAVE: MissionDefinition = {
     {
       id: 'the-count',
       text: 'A concern is coring under a writ. What is classified of the party is filed, and the escort defines obstruction.',
-      gloss: 'How long your party has been classified; at 30 s the survey files a contact.',
+      gloss: 'How long your hulls have been classified; at 30 s the survey files a contact.',
+      states: [
+        {
+          when: ANYBODY,
+          fromTick: THE_LAST_MINUTE,
+          text: 'What is classified of the party is filed.',
+          gloss: 'At 30 s of your hulls classified the survey files a contact.',
+        },
+      ],
+      statesWhileOpen: true,
       // A record, not a budget: the concern's filing, which meeting is not bad news for (#1883).
       record: true,
       initial: ObjectiveStatus.Pending,
@@ -742,6 +1036,9 @@ export const CHORD_CONCLAVE: MissionDefinition = {
         kind: 'tolerance',
         ticks: TOLERANCE_TICKS,
         tier: ResolutionTier.Classification,
+        // And not the formations, which the column has classified from its own seats since before it
+        // moved: they spent the record at 00:30, whatever the party did (#2674).
+        hulls: true,
       },
       reading: {
         met: 'The concern classified the party at length and filed it. The ground was filed first, which the register will say is the whole of the difference.',
@@ -779,8 +1076,8 @@ export const CHORD_CONCLAVE: MissionDefinition = {
       kind: 'say',
       speaker: 'Surveyor Ade Bramm, on the works channel',
       voice: 'concern',
-      text: 'Works order for the shift: three formations, cored to the registry’s grade. The ground is filed. Nothing that does not obstruct will be fired upon, and the escort defines obstruction.',
-      note: '§9 — the writ, filed and read out by the party that will execute it. A document rather than an alarm, and the mission’s telegraph eleven and a half minutes early',
+      text: 'Works order for the shift: three formations, cored to the registry’s grade. The north-west one from two-thirty, the south-west one from five, the south one from ten-thirty, and the relief stands over the second from nine to the end of the shift. The ground is filed. Nothing that does not obstruct will be fired upon, and the escort defines obstruction.',
+      note: '§9 — the writ, filed and read out by the party that will execute it, its hours with it (#2674). A document rather than an alarm, and the mission’s telegraph eleven and a half minutes early',
     },
 
     // 02:30 — the first leg, and the writ's first formation. The cutters stand
@@ -966,7 +1263,12 @@ export const CHORD_CONCLAVE: MissionDefinition = {
       voice: 'concern',
       text: 'Contact filed: Knight hulls, bearing logged. The escort defines obstruction from here.',
       note: '§9 — the concern’s documented reflex at thirty seconds of Classification, and nothing else: the column’s legs are the clock, and the relief is scheduled rather than conditional because the works order was written before anybody heard the Order',
-      when: { kind: 'tolerance', ticks: TOLERANCE_TICKS, tier: ResolutionTier.Classification },
+      when: {
+        kind: 'tolerance',
+        ticks: TOLERANCE_TICKS,
+        tier: ResolutionTier.Classification,
+        hulls: true,
+      },
     },
   ],
 

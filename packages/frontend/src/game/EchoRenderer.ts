@@ -349,7 +349,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
-import { toneCard, toneHint, toneRingAt, toneWord } from './tonePlaces.ts';
+import { ringTakes, toneCard, toneHint, toneRingAt, toneWord } from './tonePlaces.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
 import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
@@ -8032,7 +8032,7 @@ export class EchoRenderer {
       }
     }
 
-    const contact = this.nearestContactAt(clientX, clientY);
+    const contact = this.targetAt(selectedUnits, clientX, clientY);
     if (contact !== null && unitIds.length > 0) {
       // Weapons struck: the order that would have been an attack falls
       // through to the move it can still be, rather than being swallowed.
@@ -8093,6 +8093,23 @@ export class EchoRenderer {
       }
     }
     return best;
+  }
+
+  /**
+   * The contact a right click there attacks with these hulls, or null where it is a move: no contact
+   * is near, or the click is the order into a ring of the mission's (docs/ui-ux.md §10.5). A contact
+   * took every click within 160 m of it, and eight hulls of *Nineteen*'s were sent at an animal
+   * beside the ring they had been told to go to (#2668). With the focus raised the click is into open
+   * water (§9), and no ring takes it.
+   */
+  private targetAt(crew: readonly OwnUnit[], clientX: number, clientY: number): Contact | null {
+    const water = this.screenToWater(clientX, clientY);
+    const floor =
+      water === null ? undefined : this.terrain?.floor[this.terrainCell(water.x, water.y)];
+    if (water !== null && floor !== undefined && onTheGround(floor, water.depthM)) {
+      if (ringTakes(crew, this.missionMarks, water)) return null;
+    }
+    return this.nearestContactAt(clientX, clientY);
   }
 
   private nearestContactAt(clientX: number, clientY: number): Contact | null {
@@ -15783,7 +15800,7 @@ export class EchoRenderer {
     // A hull with a gun to fire is a hull with a suite (`carriesDecoy`).
     if (!crew.some((unit) => ids.includes(unit.id) && carriesDecoy(unit))) return null;
     const { x, y } = this.pointerClient;
-    const at = this.nearestContactAt(x, y);
+    const at = this.targetAt(crew, x, y);
     if (at?.gunsHold !== true) return null;
     const mines = crew.some((unit) => unit.throttle !== undefined);
     if (this.carrierAt(x, y) !== undefined || (mines && this.nearestNodeAt(x, y) !== null)) {
@@ -15855,7 +15872,7 @@ export class EchoRenderer {
       }
     }
     if (!this.pointerDives(silent)) return false;
-    return this.missionLock('weapons') !== null || this.nearestContactAt(x, y) === null;
+    return this.missionLock('weapons') !== null || this.targetAt(crew, x, y) === null;
   }
 
   /** The hulls in hand that run silent, and that no mission is holding where they are. */

@@ -727,7 +727,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Left click | Select nearest own unit; `Shift` adds, `Ctrl` subtracts. On a carrier's craft, its carrier (below) |
 | Left drag | Box select own units; `Shift` adds, `Ctrl` subtracts. A box passes over buildings and a carrier's craft |
 | Double click | Select every visible unit of that class (`Alt`-click does the same). It also glides to the hull clicked and follows it, until a pan or a focus step lets go ([free-camera.md](free-camera.md) §4, "The camera's feel"). On a carrier's craft, both read its carrier (below) |
-| Right click | Context order — move, attack a contact, or work a field — given on release. None on the console, the scope included (below). A move lands at a depth as well as a place (below), and a hull on one does not stop to fight or fire back ([systems-combat.md](systems-combat.md) §4). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
+| Right click | Context order — move, attack a contact, or work a field — given on release. In a ring that asks for the hull in hand it is the move into it (§10.5). None on the console, the scope included (below). A move lands at a depth as well as a place (below), and a hull on one does not stop to fight or fire back ([systems-combat.md](systems-combat.md) §4). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
 | `Shift` + right click | Queue the order behind the unit's current plan |
 | Right drag | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #2370**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above. Let go while moving, the view coasts on; the hint line says how to stop it (below) |
 | `W`, then click | Attack-move: go there, and stop to fight whatever is met on the way, then carry on. The one order that advances a force into water it cannot hear — which is most of it. `Esc` disarms; `Shift` + click queues it |
@@ -1605,13 +1605,34 @@ something new, and a log role would re-announce the whole panel every time a cou
   shoved it off its bow on more than half the clicks. The hint and the card are as for any such ring,
   and *turn the bow to it* means the place. [Nineteen](mission-nineteen.md) §6 has nineteen, down the middle of
   a trench whose walls strike at 500 m.
+- **And it is that order whatever sounds beside it** (#2668, #2674). Anywhere else a right click within 160 m
+  of a contact is an attack on it (§9). In the ring of a hull in hand it sends that hull into the ring,
+  and the hint and the press read it alike: no warning stands there that the click opens fire. A mission may
+  say the same of a ring that any hull is asked into under guns (`into`), and
+  [Conclave](mission-conclave-chord.md) does of its six: a cutter stands 98 m from the middle of the Alto's, and
+  the two that were to run in stopped short to fire at it. Nineteen's rings are 100 m across, with seven
+  animals beside them and a watch that stops on three, and a reader of the hint sent eight hulls at one of
+  them in 176 days. A contact in such a ring is attacked from outside it, or by `ENGAGE`. With the
+  camera's focus raised the click is into open water (§9), and no ring takes it.
 - **Rows that repeat are one row while they hold** (#2668). A mission that asks one thing of each of several
   hulls has a row for each, and the panel has to have every objective on screen at once (§2): Nineteen's
   six left two of its eight rows under the panel's foot at 1280 × 720. So while two or more of them hold, the
   panel and the briefing read those as one, in words the mission wrote for all of them and for some, with
   the count of the ones that hold. One that is broken leaves for a row of its own, in its own place, and is
-  read alone. Only a rule may be read so: a task in a roll would hide what is asked behind what is
+  read alone. A rule and a task never share a roll: what is asked would hide behind what is
   kept. The result card lists every row.
+- **And tasks that repeat are one row while they are open** (#2674).
+  [Conclave](mission-conclave-chord.md) asks a hull into each of five places, and with the other four rows
+  three of its nine were under the panel's foot. While two or more are open their row says how many have
+  a hull in place, its line is the next thing to do for any of them, in the mission's own words by where the hulls
+  are and at what hour, and the chart rings every one. Two or more that are met are one row as well. One
+  that is left open alone is read alone, and so is one that the result is lost without, until it is met.
+- **A row may stand on the panel before it is read** (#2674). Where a mission counts something at an hour,
+  the row is there from the start, `OPEN`, with a counter that says who is in place, and nothing done sooner is
+  counted. Kept back until the hour, it says what the day was for when the day is over.
+- **A line gives way once it is obeyed** (#2674). A reading may ask whether a hull is on its way to a place, by
+  the player's own order, and not only whether it has come. *Now send a hull into the ring* stood on after
+  the click, and a second hull was sent after the first.
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
