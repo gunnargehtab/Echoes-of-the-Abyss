@@ -97,6 +97,17 @@ function until(match: Match, done: () => boolean): void {
   }
 }
 
+/** The first contact that the first player hears well enough to fire on, within a minute. */
+function heard(match: Match): number {
+  for (let tick = 0; tick < 60 * SIM.TICK_HZ; tick++) {
+    match.world.hazards.length = 0;
+    const contacts = match.update(1000 / SIM.TICK_HZ)?.get(0)?.contacts;
+    const first = contacts?.find(({ tier }) => tier >= ResolutionTier.Bearing);
+    if (first !== undefined) return first.id;
+  }
+  return assert.fail('the premise: one is heard');
+}
+
 const placeOf = (eid: number): Place => [Position.x[eid]!, Position.y[eid]!];
 const offM = (eid: number, [x, y]: Place): number =>
   Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y);
@@ -343,6 +354,80 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
       const sent = trip(match, lie, OWN, [UnitKind.Bulwark, 3200, 3125], [7000, 3125], 90);
       assert.ok(sent.ended, 'still under way after 90 s');
       assert.ok(sent.movedM < 1, `it moved one ${sent.movedM.toFixed(0)} m`);
+    });
+  }
+
+  /** One in the middle of six parked ones of its kind. */
+  function ringedIn(match: Match, who: typeof OWN, [kind, x, y]: Hull, depth: number): number {
+    for (const at of ring([x, y], 2 * unitRadiusM(kind) + 3, 6)) {
+      hull(match, who, [kind, ...at], depth);
+    }
+    return hull(match, who, [kind, x, y], depth);
+  }
+
+  it('but where its way on is out of sight past a corner of rock that its route cuts', () => {
+    const match = onMap('ventfront-divide');
+    const eid = ringedIn(match, OWN, [UnitKind.Harvester, 3508, 4715], 1300);
+    const floorM = match.world.terrain.floorAt(1887, 2325);
+    match.orderMove(0, eid, 1887, 2325, false, floorM);
+    assert.ok(untilEnded(match, [eid], 120) < 120, 'still under way after two minutes');
+    assert.ok(offM(eid, [1887, 2325]) < 10, `${offM(eid, [1887, 2325]).toFixed(0)} m short`);
+  });
+
+  it('and where a building shuts the nearer of two gaps, and the other is out of sight', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(0, 4750, 9000, 250, SOLID);
+      terrain.fillGround(3000, 4750, 250, 250, { floorM: 1800 });
+      terrain.fillGround(4000, 4750, 500, 250, { floorM: 1800 });
+    });
+    work(match, OWN, StructureKind.Refinery, [3125, 4875]);
+    const eid = ringedIn(match, OWN, [UnitKind.Cruiser, 2225, 6000], 600);
+    match.orderMove(0, eid, 3125, 3375);
+    assert.ok(untilEnded(match, [eid], 150) < 150, 'still under way after 150 s');
+    assert.ok(offM(eid, [3125, 3375]) < 10, `${offM(eid, [3125, 3375]).toFixed(0)} m short`);
+  });
+
+  it('and for one told to fire on a ship where it cannot go itself', () => {
+    // Up on a shelf. It has that in range from the foot, and stayed in its berth for good.
+    const match = water((terrain) => {
+      terrain.fillGround(0, 0, 9000, 9000, { floorM: 1400 });
+      terrain.fillGround(6000, 0, 3000, 9000, { floorM: 700 });
+    });
+    match.addPlayer(0, Faction.Bathyarch);
+    match.addPlayer(1, Faction.Pelagia);
+    const eid = ringedIn(
+      match,
+      { ...OWN, weaponsCold: false },
+      [UnitKind.Cruiser, 3000, 4500],
+      1370
+    );
+    for (const x of [5200, 6400]) hull(match, OWN, [UnitKind.LightScout, x, 5400], 400);
+    const prey = hull(match, THEIRS, [UnitKind.Freighter, 6300, 4500], 670);
+    match.orderAttackContact(0, eid, heard(match));
+    const unhurt = Health.hp[prey]!;
+    for (let tick = 0; Health.hp[prey] === unhurt; tick++) {
+      assert.ok(
+        tick < 120 * SIM.TICK_HZ,
+        `no shot in two minutes, ${placeOf(eid).map(Math.round)}`
+      );
+      step(match);
+    }
+  });
+
+  for (const filled of [false, true]) {
+    const whose = filled ? 'that two of its own fill' : 'off its straight line, and nobody by';
+    it(`and through a tunnel that a dive of 20 m opens, ${whose}`, () => {
+      // Its route was found at 890 m, where the tunnel's roof shuts it, and was kept for that little.
+      const match = water((terrain) => {
+        terrain.fillGround(4000, 0, 500, 9000, SOLID);
+        terrain.fillGround(4000, 3500, 500, 250, { floorM: 1800, ceilingM: 900 });
+      });
+      const lie = filled ? [3560, 3692] : [];
+      for (const y of lie) hull(match, OWN, [UnitKind.Cruiser, 4250, y], 1200);
+      const eid = hull(match, OWN, [UnitKind.Corvette, 3300, 4125], 890);
+      match.orderMove(0, eid, 5300, 4125, false, 910, 0, true);
+      assert.ok(untilEnded(match, [eid], 90) < 90, 'still under way after 90 s');
+      assert.ok(offM(eid, [5300, 4125]) < 10, `${offM(eid, [5300, 4125]).toFixed(0)} m short`);
     });
   }
 
@@ -1983,13 +2068,7 @@ describe('a move ends whatever is in its way (#2547)', () => {
     const eid = hull(match, { ...OWN, weaponsCold: false }, [UnitKind.Cruiser, 1600, 4500]);
     const prey = hull(match, THEIRS, [UnitKind.Clarion, 3400, 4500]);
     Health.hp[prey] = 1e9;
-    let contact: number | undefined;
-    for (let tick = 0; contact === undefined && tick < 60 * SIM.TICK_HZ; tick++) {
-      const heard = match.update(1000 / SIM.TICK_HZ)?.get(0)?.contacts;
-      contact = heard?.find(({ tier }) => tier >= ResolutionTier.Bearing)?.id;
-    }
-    assert.ok(contact !== undefined, 'the premise: it is heard');
-    match.orderAttackContact(0, eid, contact);
+    match.orderAttackContact(0, eid, heard(match));
     match.orderMove(1, prey, 15500, 4500);
     advance(match, 110);
     assert.ok(Weapon.orderedTargetEid[eid] === prey, 'the premise: it is after it still');

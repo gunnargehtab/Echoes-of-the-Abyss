@@ -47,6 +47,10 @@ const FREE = 2;
 const OPEN_WATER = FINE * FINE;
 /** From a cell to those that share a side with it. */
 const STEPS = [-SIDE, -1, 1, SIDE];
+/** The cells at the edge of the water searched. */
+const EDGE = Array.from({ length: SIDE }, (_, i) => {
+  return [i, (SIDE - 1) * SIDE + i, i * SIDE, i * SIDE + SIDE - 1];
+}).flat();
 
 /**
  * What a search found: a way on; a way to water beside the hull's place, where its move ends, others
@@ -101,7 +105,7 @@ export class Detour {
   private readonly parent = new Int32Array(SIDE * SIDE);
   /** How far each cell is from the place the hull is bound for, by water, whoever lies in it. */
   private readonly away = new Int32Array(SIDE * SIDE);
-  /** The free cells `shutGaps` has been over. */
+  /** The free cells `shutGaps` has been over, or those at the edge that a search got to (`gains`). */
   private readonly seen = new Uint8Array(SIDE * SIDE);
   /** Fine cells by the cost they were reached at, in buckets a step apart. */
   private readonly buckets: number[][] = Array.from({ length: DIAGONAL + 1 }, () => []);
@@ -198,10 +202,13 @@ export class Detour {
     if (goal === null && hulls.length > 0 && hull.givenRoom) {
       inWay = works;
       way = 'through';
+      for (const cell of EDGE) this.seen[cell] = this.cost[cell]! < 0 ? 0 : 1;
       this.reach(terrain, inWay, hull, LAIN_ON);
       goal = this.wayOn(terrain, inWay, hull);
-      // To no avail where a building or the ground shuts it behind them.
-      if (this.endShut) goal = null;
+      // To no avail where a building or the ground shuts it behind them, unless the water it gets
+      // to goes on out of sight: there may be another way from there.
+      const gains = EDGE.some((cell) => this.cost[cell]! >= 0 && this.seen[cell] === 0);
+      if (this.endShut && !gains) goal = null;
     }
     if (goal === null) return 'none';
     const [goalX, goalY, passes = 0] = goal;

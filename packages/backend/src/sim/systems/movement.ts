@@ -158,10 +158,15 @@ function steerPoint(
   const groundMoved = plan !== undefined && plan.revision !== terrain.revision;
   // A volumetric route already says where the hull's depth goes, so the hull
   // moving down it is no reason to search again; only a sealed one waits on it.
+  const movedM = plan === undefined ? 0 : Math.abs(depthM - plan.depthM);
   const depthMoved =
     plan !== undefined &&
     (plan.throughDepths ? false : !volumetric || plan.exhausted) &&
-    Math.abs(depthM - plan.depthM) > MOVEMENT.ROUTE_DEPTH_TOLERANCE_M;
+    movedM > MOVEMENT.ROUTE_DEPTH_TOLERANCE_M;
+  // A level one that found no way is searched again once the climb or the dive is done, however
+  // short that was: 20 m down a tunnel began, and the hull stood beside it for good (#2547).
+  const level = plan !== undefined && !volumetric && !plan.throughDepths;
+  const settled = level && plan!.exhausted && movedM > 0 && depthM === plan!.fromDepthM;
   // One that climbs and dives is kept to (`wayThroughDepths`): of two ways as good, a search
   // on the beat took now the one and now the other, and the hull went nowhere. And so is any while
   // the hull climbs or dives beside a turn that is shut: searched again, it led to that turn (#2547).
@@ -185,7 +190,8 @@ function steerPoint(
   const held = stalled || atRoof;
   // Given a depth of its own on the way, it follows the floor no more, and nor does its route.
   const left = plan !== undefined && plan.throughDepths && !follows;
-  if (plan === undefined || groundMoved || depthMoved || due || held || toldToRise || left) {
+  const again = groundMoved || depthMoved || settled || due || held || toldToRise || left;
+  if (plan === undefined || again) {
     if (plan === undefined) {
       plan = {
         targetX: tx,
@@ -600,10 +606,12 @@ function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
  * Whether those at rest in a hull's way make room for it. Not where its route does not lead to its
  * order at the depth it is at: at the foot of a shelf that it had to climb to, one pushed two that
  * were parked there aside, and waited (#2547). But under a roof that stops its climb it has to come
- * out first, as far as that route leads.
+ * out first, as far as that route leads. And one that is sent afresh does what it is there for from
+ * short of its point: told to fire on a ship up on a shelf, it never left its berth.
  */
 function givenRoom(world: SimWorld, eid: number, plan: PathPlan): boolean {
-  return !plan.exhausted || (plan.risesToM < Infinity && isSettled(world, eid, plan));
+  if (!plan.exhausted || sentAfresh(world, eid)) return true;
+  return plan.risesToM < Infinity && isSettled(world, eid, plan);
 }
 
 /** How long a hull's route is from where it is, past the turns ahead to its order, metres. */
