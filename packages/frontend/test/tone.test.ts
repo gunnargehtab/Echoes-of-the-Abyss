@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Text } from 'pixi.js';
 import {
+  SIM,
   SelfEventKind,
   type OwnUnit,
   type SelfEvent,
@@ -21,6 +22,8 @@ import {
 } from './support/headlessAudio.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { quietChart } from './support/quietChart.ts';
+import { lcg } from '../src/audio/menuBed.ts';
+import { SelfMixer, type SelfSink } from '../src/audio/selfMixer.ts';
 import {
   LOWER_HZ,
   REPLIES,
@@ -249,61 +252,206 @@ describe('the tone (§4)', () => {
       assert.deepEqual([cut.value, cut.at, cut.timeConstant], [0, 5, TONE.CUT_S]);
       const [back] = gainOf('fourth').writes;
       assert.ok(back!.at! >= 5 + TONE.GAP_S, `${back!.at} s`);
-      // A hull lost with its tone is no break of the other's, which waits for nothing.
-      bed.update(0.3, null, 9, 'octave');
+      // A hull lost with its tone is no break, and the next waits for nothing.
+      bed.update(0.3, 'lost', 9, 'octave');
       const [lost, next] = [gainOf('fourth').writes.at(-1)!, gainOf('octave').writes.at(-1)!];
       assert.deepEqual([lost.value, lost.at, lost.timeConstant], [0, 9, TONE.CUT_S]);
       assert.deepEqual([next.value, next.at], [0.3, 9]);
     });
 
-    it('is cut off with its hull though another holds the same one, and no other tone is', () => {
-      for (const [interval, lost] of [
-        ['sixth', true],
-        [undefined, false],
+    it('comes in again after a gap where the next is the same one, or they would be one', () => {
+      for (const [stop, tau] of [
+        ['held', TONE.RING_S],
+        ['broken', TONE.CUT_S],
+        ['lost', TONE.CUT_S],
       ] as const) {
         const { ctx, out } = rig();
         const { bed, gainOf } = levels(ctx, out);
-        bed.update(0.3, null, 1, interval);
-        bed.update(0.31, null, 1.2, interval);
-        // No event of the tone's: what says it is another's is that a hold only swells.
-        for (const at of [5, 5.2, 5.4, 5.6]) bed.update(0.2, null, at, interval);
-        const [first, ...rest] = gainOf(interval ?? 'fifth').writes.slice(2);
-        const { value, at, timeConstant } = first!;
+        bed.update(0.3, null, 1, 'fifth');
+        bed.update(0.2, stop, 5, 'fifth');
+        for (const at of [5.2, 5.4, 5.6]) bed.update(0.2, null, at, 'fifth');
+        const [, off, ...back] = gainOf('fifth').writes;
+        assert.deepEqual([off!.value, off!.at, off!.timeConstant], [0, 5, tau], stop);
         assert.deepEqual(
-          [value, at, timeConstant],
-          lost ? [0, 5, TONE.CUT_S] : [0.2, 5, TONE.IN_S]
+          back.map(({ value, at }) => [value, at]),
+          [
+            [0.2, 5.4],
+            [0.2, 5.6],
+          ],
+          stop
         );
-        assert.ok(rest.every((write) => write.value === 0.2 && write.at! >= (lost ? 5.35 : 5)));
       }
     });
+  });
+});
 
-    it('plays two hulls on one surname as two tones, where two on no name are one', () => {
-      // docs/mission-nineteen.md §6: "the Order does not play one tone for four people, it plays
-      // four tones". The fifth is a Tessaly's and every other mission's, so it is asked as both.
-      const played = (interval?: ToneInterval) => {
-        const { ctx, out } = rig();
-        const { bed, gainOf } = levels(ctx, out);
-        bed.update(0.3, null, 1, interval);
-        bed.update(0.2, 'held', 5, interval);
-        for (const at of [5.2, 5.4, 5.6]) bed.update(0.2, null, at, interval);
-        return gainOf(interval ?? 'fifth').writes.slice(1);
+describe('two names are two tones (§4, #2571)', () => {
+  /** A hold, in ticks of a fifth of a second: told of from the tick after it begins. */
+  interface Hold {
+    hull: number;
+    interval?: ToneInterval;
+    from: number;
+    to: number;
+    end?: 'broken' | 'lost';
+  }
+  const TWENTY_S = 20 * SIM.ECHO_HZ;
+  const GAP_TICKS = Math.ceil(TONE.GAP_S * SIM.ECHO_HZ);
+  const lastOf = (holds: readonly Hold[]): number => Math.max(...holds.map(({ to }) => to)) + 3;
+
+  /** Who is heard on a tick: the one nearest its end, and so the one begun first. */
+  const heardAt = (holds: readonly Hold[], tick: number): Hold | undefined =>
+    holds
+      .filter(({ from, to }) => tick > from && tick < to)
+      .reduce<Hold | undefined>((a, b) => (a === undefined || b.from < a.from ? b : a), undefined);
+
+  /** What the mixer and the bed make of it: when each tone comes in, and how it stops. */
+  function played(holds: readonly Hold[]): string[] {
+    const { ctx, out } = rig();
+    const bed = new ToneBed(ctx, out);
+    const mixer = new SelfMixer(
+      new Proxy({} as SelfSink, {
+        get: (_, cue) =>
+          cue === 'tone'
+            ? (...told: Parameters<ToneBed['update']>) => bed.update(...told)
+            : () => undefined,
+      })
+    );
+    for (let tick = 1; tick <= lastOf(holds); tick++) {
+      const heard = heardAt(holds, tick);
+      const events = holds.flatMap(({ hull, interval, from, to, end }): SelfEvent[] => {
+        // Nothing is said of one lost, nor of one that broke before it was told of.
+        if (to !== tick || end === 'lost' || to - from < 2) return [];
+        const heldS = end === 'broken' ? (to - from - 1) / SIM.ECHO_HZ : 20;
+        const tone = { heldS, ofS: 20, ...(interval === undefined ? {} : { interval }) };
+        return [{ kind: SelfEventKind.ToneEnded, unitId: hull, tone }];
+      });
+      const name = heard?.interval && { interval: heard.interval, unitId: heard.hull };
+      const tone = heard && {
+        sig: 80,
+        share: (tick - heard.from) / TWENTY_S,
+        ...(name && { name }),
       };
-      for (const interval of ALL) {
-        const [rung, ...back] = played(interval);
-        assert.deepEqual(
-          [rung!.value, rung!.at, rung!.timeConstant],
-          [0, 5, TONE.RING_S],
-          interval
-        );
-        assert.ok(back.length > 0 && back.every(({ value }) => value === 0.2), interval);
-        assert.ok(back[0]!.at >= 5 + TONE.GAP_S, `${interval}: back at ${back[0]!.at} s`);
-      }
-      const plain = played();
-      assert.equal(plain.length, 4);
-      assert.ok(
-        plain.every(({ value, timeConstant }) => value === 0.2 && timeConstant === TONE.IN_S)
+      mixer.update(
+        {
+          tick: tick * (SIM.TICK_HZ / SIM.ECHO_HZ),
+          fleetSig: 80,
+          silentRunning: false,
+          sourS: 0,
+          events,
+          returns: [],
+          yawRad: 0,
+          ...(tone && { tone }),
+        },
+        tick / SIM.ECHO_HZ
       );
-    });
+    }
+    const { tones } = bed as unknown as { tones: Record<string, { level: StubGainNode }> };
+    return Object.entries(tones)
+      .flatMap(([interval, { level }]) =>
+        level.gain.writes.flatMap(({ value, at, timeConstant }, i, all) => {
+          const tick = Math.round(at * SIM.ECHO_HZ);
+          const stops = timeConstant === TONE.RING_S ? 'rings off' : 'is cut off';
+          if (value === 0) return [{ tick, order: 0, line: `${tick} ${interval} ${stops}` }];
+          const goesOn = i > 0 && all[i - 1]!.value > 0;
+          return goesOn ? [] : [{ tick, order: 1, line: `${tick} ${interval} comes in` }];
+        })
+      )
+      .sort((a, b) => a.tick - b.tick || a.order - b.order)
+      .map(({ line }) => line);
+  }
+
+  const hold = (
+    hull: number,
+    interval: ToneInterval | undefined,
+    from: number,
+    to = from + TWENTY_S,
+    end?: Hold['end']
+  ): Hold => ({ hull, interval, from, to, ...(end === undefined ? {} : { end }) });
+
+  const CASES: readonly [what: string, holds: Hold[], heard: string[]][] = [
+    [
+      'two on one surname',
+      [hold(1, 'fifth', 0), hold(2, 'fifth', 50)],
+      ['1 fifth comes in', '100 fifth rings off', '102 fifth comes in', '150 fifth rings off'],
+    ],
+    [
+      'two on two, the next over the ringing of the first',
+      [hold(1, 'sixth', 0), hold(2, 'octave', 50)],
+      ['1 sixth comes in', '100 sixth rings off', '100 octave comes in', '150 octave rings off'],
+    ],
+    [
+      'one that another hull passes a mark beside',
+      [hold(1, 'fifth', 0), hold(2, 'fourth', 40, 43, 'broken')],
+      ['1 fifth comes in', '100 fifth rings off'],
+    ],
+    [
+      'one finished on the tick another breaks',
+      [hold(1, 'sixth', 0), hold(2, 'sixth', 60, 100, 'broken')],
+      ['1 sixth comes in', '100 sixth rings off'],
+    ],
+    [
+      'one that broke, which the next waits for',
+      [hold(1, 'sixth', 0, 60, 'broken'), hold(2, 'octave', 10)],
+      ['1 sixth comes in', '60 sixth is cut off', '62 octave comes in', '110 octave rings off'],
+    ],
+    [
+      'one lost a tick ahead of another on its surname',
+      [hold(1, 'fifth', 0, 60, 'lost'), hold(2, 'fifth', 1)],
+      ['1 fifth comes in', '60 fifth is cut off', '62 fifth comes in', '101 fifth rings off'],
+    ],
+    [
+      'two that are nobody’s name, which are one tone',
+      [hold(1, undefined, 0), hold(2, undefined, 50)],
+      ['1 fifth comes in', '150 fifth rings off'],
+    ],
+    [
+      'a break in that one tone where any of theirs breaks',
+      [hold(1, undefined, 0), hold(2, undefined, 40, 43, 'broken')],
+      ['1 fifth comes in', '43 fifth is cut off', '45 fifth comes in', '100 fifth rings off'],
+    ],
+  ];
+  for (const [what, holds, heard] of CASES) {
+    it(`plays ${what}`, () => assert.deepEqual(played(holds), heard));
+  }
+
+  it('stops each with its own hull and for no other, whatever six hulls do', () => {
+    const next = lcg(2571);
+    const pick = <T>(from: readonly T[]): T => from[Math.floor(next() * from.length)]!;
+    /** §4's paragraph, off the holds alone. */
+    const due = (holds: readonly Hold[]): string[] => {
+      const lines: string[] = [];
+      let on: Hold | undefined;
+      let from = 0;
+      for (let tick = 1; tick <= lastOf(holds); tick++) {
+        const heard = heardAt(holds, tick);
+        if (on !== undefined && heard !== on) {
+          lines.push(`${tick} ${on.interval} ${on.end === undefined ? 'rings off' : 'is cut off'}`);
+          const waits = on.end === 'broken' || heard?.interval === on.interval;
+          from = waits ? tick + GAP_TICKS : tick;
+          on = undefined;
+        }
+        if (on === undefined && heard !== undefined && tick >= from) {
+          lines.push(`${tick} ${heard.interval} comes in`);
+          on = heard;
+        }
+      }
+      return lines;
+    };
+    for (let run = 0; run < 300; run++) {
+      const names = pick<readonly ToneInterval[]>([ALL, ['fifth'], ['sixth', 'octave']]);
+      const holds = [1, 2, 3, 4, 5, 6].flatMap((hull) => {
+        let from = Math.floor(next() * 60);
+        const own: Hold[] = [];
+        for (let n = 0; n < 3 && own.at(-1)?.end !== 'lost'; n++) {
+          const end = pick([undefined, undefined, undefined, 'broken', 'broken', 'lost'] as const);
+          const to = from + (end === undefined ? TWENTY_S : 1 + Math.floor(next() * TWENTY_S));
+          own.push(hold(hull, pick(names), from, to, end));
+          from = to + Math.floor(next() * 40);
+        }
+        return own;
+      });
+      assert.deepEqual(played(holds), due(holds), `run ${run}`);
+    }
   });
 });
 
@@ -405,14 +553,15 @@ describe('a held tone with the mix muted (docs/ui-ux.md §5)', () => {
   });
 
   it('hands the mix the tone, and the plant of the hulls that are not holding', async () => {
-    const { chart, heard, send } = await boot();
+    const { chart, heard, hull, send } = await boot();
     try {
       send({ heldS: 5, ofS: 20, sig: 80 });
       const { fleetSig, plantSig, tone } = heard.at(-1)!;
       assert.deepEqual([fleetSig, plantSig, tone], [80, 20, { sig: 80, share: 0.25 }]);
-      // And which interval it is, where the mission says (#2571).
+      // And which interval it is and whose, where the mission says (#2571).
       send({ heldS: 5, ofS: 20, sig: 80, interval: 'sixth' });
-      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.25, interval: 'sixth' });
+      const name = { interval: 'sixth', unitId: hull.id };
+      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.25, name });
       send();
       assert.ok(!('tone' in heard.at(-1)!));
       assert.equal(heard.at(-1)!.plantSig, 20);
@@ -435,10 +584,12 @@ describe('a held tone with the mix muted (docs/ui-ux.md §5)', () => {
           return sounding === undefined ? { ...unit, sig: 20 } : { ...unit, sig: 80, sounding };
         });
       send(1, { units: holding() });
-      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.6, interval: 'octave' });
+      const octave = { interval: 'octave', unitId: units[1]!.id };
+      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.6, name: octave });
       holds.delete(units[1]!.id);
       send(2, { units: holding() });
-      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.25, interval: 'sixth' });
+      const sixth = { interval: 'sixth', unitId: units[0]!.id };
+      assert.deepEqual(heard.at(-1)!.tone, { sig: 80, share: 0.25, name: sixth });
     } finally {
       chart.destroy();
     }

@@ -543,20 +543,22 @@ for (const [name, sig, share] of [
  * that is finished as another hull's is half done: another name's, which comes in over the
  * ringing, and the same one's, which waits for a gap.
  */
+const playing = (interval, share, unitId = 1) => holding(80, share, { name: { interval, unitId } });
 for (const interval of ['third', 'fourth', 'fifth', 'sixth', 'octave']) {
-  add(`tone:name-${interval}`, { bus: 'self' }, () => ({ self: holding(80, 1, { interval }) }));
+  add(`tone:name-${interval}`, { bus: 'self' }, () => ({ self: playing(interval, 1) }));
 }
 for (const [name, next] of [
   ['name-to-name', 'octave'],
   ['name-twice', 'sixth'],
 ]) {
   add(`tone:${name}`, { bus: 'self', seconds: 8 }, (_, i) => ({
-    self: {
-      ...(i < 20
-        ? holding(80, (80 + i) / 100, { interval: 'sixth' })
-        : holding(80, (50 + i - 20) / 100, { interval: next })),
-      ...(i === 20 ? ends(20, { interval: 'sixth' }) : {}),
-    },
+    self:
+      i < 20
+        ? playing('sixth', (80 + i) / 100)
+        : {
+            ...playing(next, (50 + i - 20) / 100, 2),
+            ...(i === 20 ? ends(20, { interval: 'sixth' }) : {}),
+          },
   }));
 }
 cue('reply', 'self', ends(20, { answered: true }));

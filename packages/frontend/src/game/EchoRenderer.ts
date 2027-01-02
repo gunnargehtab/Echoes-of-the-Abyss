@@ -9016,7 +9016,7 @@ export class EchoRenderer {
       } else {
         const { heldS, ofS, sig, interval } = unit.sounding;
         const held: ToneHeard = { sig, share: heldS / ofS };
-        if (interval !== undefined) held.interval = interval;
+        if (interval !== undefined) held.name = { interval, unitId: unit.id };
         if (toneGainFor(held) > toneGainFor(tone)) tone = held;
       }
       // A hull with its drive cut is quieter than one running silent, and the

@@ -1719,7 +1719,7 @@ describe('a held tone in the plant’s place (§4, #2465)', () => {
 
   it('says which interval it is where the mission does, and answers in the one it was (#2571)', () => {
     const { send, mixer, tones, answers, now } = play();
-    send({ tone: { ...tone(0.5), interval: 'sixth' }, plantSig: 0 });
+    send({ tone: { ...tone(0.5), name: { interval: 'sixth', unitId: 1 } }, plantSig: 0 });
     send({ tone: tone(0.5), plantSig: 0 });
     assert.deepEqual(
       tones.map(({ interval }) => interval),
@@ -1730,7 +1730,7 @@ describe('a held tone in the plant’s place (§4, #2465)', () => {
       tone: { heldS: 20, ofS: 20, answered: true, interval: 'sixth' },
     };
     // Another hull's goes on in its own while the answer is waited for.
-    const other: ToneHeard = { ...tone(0.2), interval: 'third' };
+    const other: ToneHeard = { ...tone(0.2), name: { interval: 'third', unitId: 2 } };
     send({ events: [end], tone: other });
     send({ tone: other }, 10);
     assert.deepEqual(answers, ['sixth']);
