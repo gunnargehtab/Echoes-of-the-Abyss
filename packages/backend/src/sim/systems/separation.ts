@@ -757,9 +757,7 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * that was and finds it gone or leaving. A hull under way is gone by the time this one is there.
  * But one that touches it and comes against it is in its way too, and goes into `moving`: two that
  * meet head-on in a gap each waited for the other to clear it, and at a corner of rock they turned
- * about each other till the clock ended their moves (#2547). And so is any that touches it, where
- * this one has been about one spot since `heldFrom` and that about its own for as long. One of a
- * stream that passes is not.
+ * about each other till the clock ended their moves (#2547). One of a stream that passes is not.
  *
  * False where the hull is at such a work already: it is as near its order as it gets.
  */
@@ -767,7 +765,6 @@ export function inWayAbout(
   world: SimWorld,
   eid: number,
   reachM: number,
-  heldFrom: number,
   works: number[],
   hulls: number[],
   moving: number[],
@@ -823,9 +820,7 @@ export function inWayAbout(
     // Aboard a transport since the grid was made, it is out of the water.
     if (!hasComponent(world, Unit, b) || !hasComponent(world, Position, b)) continue;
     const known = Owner.slot[b] === slot && !underWay(b);
-    const stands =
-      underWay(b) && ((world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom || areOpposed(eid, b));
-    if (!known && !stands) continue;
+    if (!known && !(underWay(b) && areOpposed(eid, b))) continue;
     world.stepWork.separationPairs++;
     const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
     const keepM = keptOffM(world, minD, Position.depth[b]! - depthM);

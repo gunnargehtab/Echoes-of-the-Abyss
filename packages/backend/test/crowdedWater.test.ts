@@ -879,7 +879,7 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
     match.orderMove(0, eid, 3900, 3000);
     advance(match, 1);
     const moving: number[] = [];
-    inWayAbout(match.world, eid, 2000, match.world.tick, [], [], moving, []);
+    inWayAbout(match.world, eid, 2000, [], [], moving, []);
     assert.ok(MoveOrder.active[theirs], 'the premise: theirs is under way');
     assert.deepEqual(moving, []);
   });
@@ -1322,6 +1322,116 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     assert.ok(untilEnded(match, fleet, 60) < 60, 'one is still under way after 60 s');
     const nearM = Math.min(...fleet.map((eid) => offM(eid, [4500, 4500])));
     assert.ok(nearM < 10, `none lies nearer than ${nearM.toFixed(0)} m`);
+  });
+
+  /** A fleet sent to where others are parked, until every move has ended: who was moved, and who lies where. */
+  function gather(
+    ground: (terrain: Terrain) => void,
+    lie: readonly (readonly [...Hull, number, typeof OWN?])[],
+    fleet: readonly (readonly [...Hull, number])[],
+    to: Place
+  ) {
+    const match = water(ground);
+    const floorM = match.world.terrain.floorAt(...to);
+    const parked = lie.map(([kind, x, y, depth, whose = OWN]) => {
+      return hull(match, whose, [kind, x, y], depth);
+    });
+    const sent = fleet.map(([kind, x, y, depth]) => hull(match, OWN, [kind, x, y], depth));
+    match.orderMoves(0, sent, ...to, false, floorM);
+    let first: number | undefined;
+    while (sent.some((eid) => MoveOrder.active[eid])) {
+      assert.ok(match.world.tick < 120 * SIM.TICK_HZ, 'one is still under way after two minutes');
+      step(match);
+      first ??= sent.find((eid) => !MoveOrder.active[eid] && offM(eid, to) < 10);
+    }
+    const movedM = parked.map((eid, i) => offM(eid, [lie[i]![1], lie[i]![2]]));
+    const over = sent.filter((eid) => match.world.terrain.floorAt(...placeOf(eid)) !== floorM);
+    return {
+      firstM: first === undefined ? NaN : offM(first, to),
+      movedM: Math.max(0, ...movedM),
+      over: over.map((eid) => placeOf(eid).map(Math.round)),
+    };
+  }
+
+  it('nor do the last of six, in a corner of rock where others are parked as well', () => {
+    const { firstM } = gather(
+      (terrain) => {
+        terrain.fillGround(0, 0, 1500, 500, { floorM: 1100 });
+        terrain.fillGround(1500, 0, 7500, 500, { floorM: 900 });
+        terrain.fillGround(0, 500, 1250, 8500, SOLID);
+        terrain.fillGround(0, 500, 500, 250, { floorM: 1100 });
+        terrain.fillGround(0, 750, 250, 250, { floorM: 1100 });
+      },
+      [
+        [UnitKind.Chorister, 1445, 655, 1400],
+        [UnitKind.Chorister, 1579, 725, 1038],
+        [UnitKind.Spinner, 1487, 740, 758],
+        [UnitKind.Bower, 1154, 419, 1070],
+      ],
+      [
+        [UnitKind.LightScout, 198, 883, 1070],
+        [UnitKind.LightScout, 125, 990, 1070],
+        [UnitKind.LightScout, 207, 982, 1070],
+        [UnitKind.LightScout, 112, 896, 1070],
+        [UnitKind.LightScout, 134, 833, 1070],
+        [UnitKind.LightScout, 101, 744, 1070],
+      ],
+      [1544, 564]
+    );
+    assert.ok(firstM < 10, `the first lies ${firstM.toFixed(0)} m off`);
+  });
+
+  it('but let in where it would lie over other ground than its place', () => {
+    const { over } = gather(
+      (terrain) => {
+        terrain.fillGround(0, 0, 9000, 1000, { floorM: 1500 });
+        terrain.fillGround(0, 1000, 9000, 1000, { floorM: 2200 });
+        terrain.fillGround(0, 2000, 9000, 7000, { floorM: 2600 });
+      },
+      [
+        [UnitKind.Caisson, 3777, 1690, 1400],
+        [UnitKind.Thurible, 3937, 1950, 822],
+        [UnitKind.Broadside, 3860, 1495, 1400],
+        [UnitKind.Spinner, 3575, 955, 1400],
+        [UnitKind.AbyssalSubmersible, 3996, 1784, 807],
+        [UnitKind.Bower, 4124, 1920, 1400, THEIRS],
+      ],
+      [
+        [UnitKind.Harvester, 3302, 364, 1400],
+        [UnitKind.Harvester, 3301, 489, 1400],
+      ],
+      [4036, 2013]
+    );
+    assert.deepEqual(over, [], 'it ended over the shallower ground beside');
+  });
+
+  it('nor does one that waits to look again press on, and push a parked one in its passage', () => {
+    const { movedM } = gather(
+      (terrain) => {
+        terrain.fillGround(0, 0, 9000, 4250, SOLID);
+        terrain.fillGround(1250, 0, 500, 4250, { floorM: 1700 });
+        terrain.fillGround(0, 4250, 2250, 500, { floorM: 1650 });
+        terrain.fillGround(2250, 4250, 6750, 500, { floorM: 1450 });
+        terrain.fillGround(0, 4750, 9000, 4250, { floorM: 1450 });
+      },
+      [
+        [UnitKind.Clarion, 1347, 3648, 283],
+        [UnitKind.Thurible, 1541, 3707, 1400],
+      ],
+      [
+        [UnitKind.Precentor, 2147, 4388, 1079],
+        [UnitKind.Precentor, 2261, 4389, 1400],
+        [UnitKind.Precentor, 2097, 4301, 882],
+        [UnitKind.Precentor, 2179, 4524, 1400],
+        [UnitKind.Precentor, 2011, 4411, 1400],
+        [UnitKind.Precentor, 2277, 4531, 1366],
+        [UnitKind.Precentor, 2144, 4457, 1400],
+        [UnitKind.Precentor, 2161, 4282, 720],
+        [UnitKind.Precentor, 2252, 4261, 1400],
+      ],
+      [1267, 3643]
+    );
+    assert.ok(movedM < 1, `it was moved ${movedM.toFixed(0)} m`);
   });
 
   it('nor one of its fleet that has got there since it began to press for the place', () => {

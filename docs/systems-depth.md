@@ -281,13 +281,14 @@ formation off itself ([bestiary.md](bestiary.md) §4) and is not a wall to hold 
 looks again each second, and stops pressing as soon as there is a way. It sails on along the one
 it is on then, and takes the new one only once something holds it again. It gives up where five
 searches in a row find it held, and not while it comes on at a twentieth of its speed or more.
-One that it has pushed onto its own place, which was free, makes room there as well. But one that
-was sent there too, and has got there since, keeps it. It never presses on the transport it is
-boarding, nor on any where a building or the ground shuts the way as well. But where the water
-behind them goes on past those 1,500 m it does press, since there may be another way from there.
-One told to climb onto a shelf moves nobody at its foot, and waits until it is up; one told to
-fire on a ship up there is let out of its berth, as it fires from below. A gap less than some 30
-m wider than the hull may not be seen, and count as none.
+One that it has pushed onto its own place, which was free, makes room there as well, but not for
+one of a fleet: that ends beside its place (below), since the first of them may have got there by
+then. It never presses on the transport it is boarding, nor on any where a building or the ground
+shuts the way as well. But where the water behind them goes on past those 1,500 m it does press,
+since there may be another way from there. One told to climb onto a shelf moves nobody at its
+foot, and waits until it is up; one told to fire on a ship up there is let out of its berth, as
+it fires from below. A gap less than some 30 m wider than the hull may not be seen, and count as
+none.
 
 An order that can be done from beside its place is done from the nearest open water there, if
 there is any, and moves nobody: a field is mined from 80 m off, a craft holds within 70 m of its
@@ -298,12 +299,11 @@ the deep beside it.
 **A hull under way is in nobody's way, but for one that it comes against.** It is gone by the
 time the other is there. But of two that meet head-on in a gap each waited for the other to clear
 it, and neither did. So a hull that stands goes round one under way that touches it and comes the
-other way, as it does round a building, and after five searches from one spot round any that
-touches it there and has stood for as long. It moves none of those at rest aside for one that may
-yet sail on. Where they leave it no way it waits for them, and its move does not end before a
-minute of that: where two fleets crossed in a gap, one that gave up in the crowd lay kilometres
-short of its order. One that waits at a gap while its fleet passes through is held by none of
-them, and keeps its turn.
+other way, as it does round a building. Where that shuts its way it waits for the other to sail
+on. Nobody at rest is moved aside for that, nor a climb begun short of its turn, and its move
+does not end before a minute of it: where two fleets crossed in a gap, one that gave up in the
+crowd lay kilometres short of its order. One that waits at a gap while its fleet passes through
+is held by none of them, and keeps its turn.
 
 **Where others lie on its place, a move ends beside them**: at the free water nearest the place
 that the hull can get to, and of what is about as near at the side it came from. Along the one
@@ -311,12 +311,13 @@ that lies there it slides on for as long as that brings it nearer. It looks twic
 or more, before it ends there, and goes on to the place if that is free by then. It has to come
 to lie as deep as over the place: on the same ground where it follows the floor, or at the depth
 it was told. For one of a fleet, all such water in the disk the fleet fills when packed (below)
-is as near, and shut in there by the others it makes none of them move. To come into that disk
-from no more than its radius outside is worth a way once round it: with walls about the place the
-last of eleven sailed 5 km round them to lie 90 m nearer, and now it ends where it is. On
-volumetric ground only those count that it would touch at the depth it is to lie at there: past
-the others it climbs or dives. No move ends so at a turn where its route climbs or dives, since
-that can take it clear of them. There the others make room.
+is as near, and shut in there by the others it makes none of them move. From no more than its
+radius outside that disk it goes no farther than once round it to come in, and pushes none of
+them aside for that, but ends beside them: with walls about the place the last of eleven had
+sailed 5 km round them to lie 90 m nearer. On volumetric ground only those count that it would
+touch at the depth it is to lie at there: past the others it climbs or dives. No move ends so at
+a turn where its route climbs or dives, since that can take it clear of them. There the others
+make room.
 
 **A way round shows a player nothing they have not met.** It is made of the hull's own navy's
 buildings and hulls, and of what the hull has run into since its order. Another navy's ship or

@@ -189,7 +189,7 @@ export class Detour {
     }
     if (goal === null) {
       way = 'on';
-      goal = this.wayOn(terrain, inWay, hull);
+      goal = this.wayOn(inWay, hull);
     }
     if (goal === null && !hull.toPlace) {
       way = 'beside';
@@ -204,7 +204,7 @@ export class Detour {
       way = 'through';
       for (const cell of EDGE) this.seen[cell] = this.cost[cell]! < 0 ? 0 : 1;
       this.reach(terrain, inWay, hull, LAIN_ON);
-      goal = this.wayOn(terrain, inWay, hull);
+      goal = this.wayOn(inWay, hull);
       // To no avail where a building or the ground shuts it behind them, unless the water it gets
       // to goes on out of sight: there may be another way from there.
       const gains = EDGE.some((cell) => this.cost[cell]! >= 0 && this.seen[cell] === 0);
@@ -252,8 +252,8 @@ export class Detour {
    * before it will do: no way there could ever be found. Whether it cannot get to the last place in
    * sight goes into `endShut`.
    */
-  private wayOn(terrain: Terrain, inWay: Footprints, hull: Seeker): Goal | null {
-    const { x: px, y: py, depthM, route } = hull;
+  private wayOn(inWay: Footprints, hull: Seeker): Goal | null {
+    const { x: px, y: py, route } = hull;
     let goal: Goal | null = null;
     let before: Goal | null = null;
     let inSight = false;
@@ -273,12 +273,8 @@ export class Detour {
         if (cell === -1) break;
         const past = alongM + (legM * k) / samples >= hull.pastM;
         inSight ||= past;
-        const shut = this.cost[cell]! < 0;
-        // What a building covers says nothing of the way past that.
-        const covers = shut && this.open[cell] === SHUT && terrain.admits(x, y, depthM);
-        const covered = covers || hits(inWay, x, y);
-        if (!covered) this.endShut = shut;
-        if (shut || covered) continue;
+        this.endShut = this.cost[cell]! < 0;
+        if (this.endShut || hits(inWay, x, y)) continue;
         // To its end a way may lead however near that is.
         const end = i + 2 === route.length && k === samples;
         if (!end && Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
@@ -433,8 +429,8 @@ export class Detour {
     }
     // For one beside its fleet, to come in among that is worth a way once round it, and no more:
     // with walls about the place the last of eleven sailed 5 km round them, to lie 90 m nearer
-    // (#2547).
-    if (best !== -1 && leastM > otherM + 2 * Math.PI * hull.packedM) best = other;
+    // (#2547). Nor does it push in where there is no way.
+    if (leastM > otherM + 2 * Math.PI * hull.packedM) best = other;
     return best === -1 ? null : [this.xOf(best), this.yOf(best)];
   }
 

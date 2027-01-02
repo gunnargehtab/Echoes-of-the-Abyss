@@ -169,10 +169,7 @@ export interface PathPlan {
   ends: boolean;
   /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
-  /**
-   * Whether its place was free as it began to lean: what lies on that now it has pushed there, but
-   * for one that was sent there too (`hasCome` in systems/movement.ts).
-   */
+  /** Whether its place was free as it began to lean: what lies on that now it has pushed there. */
   clears: boolean;
   /** What it has run into on this order of other navies': all a search may know of theirs. */
   metWorks: MetWork[];

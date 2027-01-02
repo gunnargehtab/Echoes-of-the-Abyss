@@ -69,7 +69,7 @@ import {
   underWay,
 } from './separation.ts';
 import { STATION_TOLERANCE_M } from './flight.ts';
-import { allWater, hits, type Seeker, type Way } from '../detour.ts';
+import { allWater, hits, type Seeker } from '../detour.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -427,8 +427,7 @@ function doneFromM(world: SimWorld, eid: number): number {
  *
  * Where hulls at rest leave it no way round, they make room (`PathPlan.leans`). One under way that
  * touches it and comes against it makes none, and is gone round like a building, or waited for a
- * while. So is any other that touches it and has stood for as long as it has, once a few searches
- * have brought it no farther (docs/systems-depth.md §2, #2547).
+ * while (docs/systems-depth.md §2, #2547).
  *
  * Where the turn at which its route climbs or dives is shut, or the last of one that stops short of
  * its order, it goes on with that from as near as it gets (#2391). In a notch with no way round the
@@ -448,8 +447,10 @@ function goRoundWorks(
   // One that is held by nothing now, and has been given room so far, keeps the way it is on.
   const { held } = plan;
   const keeps = held ? null : [...detour];
-  // Those it has pushed onto its place make room as well: it moved them, and ended short of that.
-  const clears = plan.clears && !hasCome(world, eid);
+  // Those it has pushed onto its place make room as well: it moved them, and ended short of that. Not
+  // for one of a fleet: pressing on, the last pushed the first 75 m off, which had got there (#2547).
+  const packedM = packAtPlace(world, eid);
+  const clears = plan.clears && packedM === 0;
   plan.held = false;
   plan.wedged = false;
   plan.leans = false;
@@ -464,8 +465,7 @@ function goRoundWorks(
   const squareM = (MOVEMENT.DETOUR_CELLS + 1) * terrain.cellM * Math.SQRT2;
   const aboutM = squareM + MAX_STRUCTURE_RADIUS_M + MAX_UNIT_RADIUS_M;
   const stuck = ++plan.tries > MOVEMENT.NO_WAY_TRIES;
-  const heldFrom = stuck ? plan.spotTick : -Infinity;
-  const others = inWayAbout(world, eid, aboutM, heldFrom, works, hulls, moving, within);
+  const others = inWayAbout(world, eid, aboutM, works, hulls, moving, within);
   if (hasComponent(world, Craft, eid)) {
     const carrier = Craft.carrier[eid]!;
     if (hasComponent(world, Position, carrier)) {
@@ -505,23 +505,18 @@ function goRoundWorks(
     pastM: heldM,
     mayEnd,
     within,
-    packedM: packAtPlace(world, eid),
+    packedM,
     doneM: toPlace ? doneFromM(world, eid) : 0,
     stuck,
     givenRoom: givenRoom(world, eid, plan),
   };
-  const look = (shut: number[]): Way => {
-    return world.detour.find(terrain, shut, hulls, seeker, detour);
-  };
-  // One under way makes no room, and a way leads round it. Where there is none, the hull does as it
-  // would without that one, but for a way that is open then: it waits for that, and has nobody at
-  // rest make room, and no climb begun far from where its route has it.
-  let way = others ? look([...works, ...moving]) : 'none';
-  let waits = false;
-  if (moving.length > 0 && (way === 'none' || way === 'through')) {
-    way = others ? look(works) : 'none';
-    waits = way === 'on' || way === 'beside';
-  }
+  // One under way makes no room, and a way leads round it. Where there is none, the hull waits for it
+  // to sail on first: nobody at rest makes room for that, nor is a climb begun far from where its
+  // route has it.
+  let way = others
+    ? world.detour.find(terrain, [...works, ...moving], hulls, seeker, detour)
+    : 'none';
+  const waits = moving.length > 0 && (way === 'none' || way === 'through');
   if (waits) {
     way = 'none';
     detour.length = 0;
@@ -563,8 +558,7 @@ function goRoundWorks(
     plan.leans = true;
     plan.clears = clears || !hits(hulls, plan.targetX, plan.targetY);
   }
-  // Those under way may yet sail on, and out of a gap too narrow to be seen as a way.
-  const tries = moving.length > 0 ? MOVEMENT.WAIT_TRIES : MOVEMENT.NO_WAY_TRIES;
+  const tries = waits ? MOVEMENT.WAIT_TRIES : MOVEMENT.NO_WAY_TRIES;
   if (plan.noWay >= tries || (wedged && settled && way === 'none')) plan.ends = ends;
 }
 
@@ -599,12 +593,12 @@ function isSettled(world: SimWorld, eid: number, plan: PathPlan): boolean {
 }
 
 /**
- * Whether the climb or dive a hull is on can yet take it over or under those in its way: on
- * volumetric ground alone, since elsewhere hulls keep each other off at every depth. Not where one
- * that it knows lies on its place, as deep as it is to lie there (`liesOnPlace`).
+ * Whether the climb or dive a hull is on can yet take it over or under those in its way. Not where
+ * one that it knows lies on its place as deep as it is to lie there (`liesOnPlace`), and so never on
+ * planar ground, where hulls keep each other off at every depth.
  */
 function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
-  if (!world.volumetric || isSettled(world, eid, plan)) return false;
+  if (isSettled(world, eid, plan)) return false;
   packAtPlace(world, eid);
   return !atPlace.some((b) => {
     const own = Owner.slot[b] === Owner.slot[eid];
@@ -1221,19 +1215,6 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
 
 /** Reused across hulls and ticks: who a hull shares its place with, and who else lies on it. */
 const atPlace: number[] = [];
-
-/**
- * Whether one that was sent to a hull's place as well has got there, and keeps it: pressing on
- * since the place was free, the last of a fleet pushed the first 75 m off that (#2547).
- */
-function hasCome(world: SimWorld, eid: number): boolean {
-  packAtPlace(world, eid);
-  const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
-  return atPlace.some((b) => {
-    const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
-    return sharePlace(world, eid, b, minD) && liesOnPlace(world, eid, b, minD);
-  });
-}
 
 /**
  * How far from its place a hull's fleet lies once it is packed about it, with those of its navy

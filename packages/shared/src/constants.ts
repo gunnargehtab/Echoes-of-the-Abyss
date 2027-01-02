@@ -4021,14 +4021,13 @@ export const MOVEMENT = {
   /**
    * How many searches in a row, a second apart, find no way round what holds a hull before its
    * move ends there (docs/systems-depth.md §2, "Round buildings, and into a crowd"; #2399).
-   * After as many from one spot, a hull under way that touches it there and has stood for as
-   * long counts as in its way too (#2547).
+   * After as many from one spot, a gap by which it fits in but for a metre is none (#2547).
    */
   NO_WAY_TRIES: 5,
   /**
-   * How many it makes instead where such a hull under way is in its way, since that may yet sail
-   * on (the same section, #2547). Where two fleets cross in a gap, half as many ships then give
-   * up short of their orders as at five, and with no such limit no fewer do.
+   * How many it makes instead where one under way that comes against it shuts its way, since that
+   * may yet sail on (the same section, #2547). Of 1,600 pairs of fleets that met in one gap 190
+   * ships gave up short of their orders at five, 3 at this, and as many with no such limit.
    */
   WAIT_TRIES: 60,
   /**
