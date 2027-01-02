@@ -2246,6 +2246,8 @@ describe('the shell: the persistent world view', () => {
     try {
       assert.ok(shows(world.tree, 'No signal'));
       assert.ok(shows(world.tree, 'The game server is not answering.'));
+      // §14: a player who waited a minute could lose the seat they reloaded for (#2538).
+      assert.equal(shows(world.tree, 'minute'), false, 'and no time to wait is named');
       const labels = world.tree.root
         .findAll((node) => node.type === 'button')
         .map((node) => node.children.join(''));

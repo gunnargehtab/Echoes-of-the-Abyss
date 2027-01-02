@@ -1381,7 +1381,7 @@ export function GameCanvas({
           {status === 'error' && joinFailed === 'unanswered' && (
             <p>
               The game server is not answering. It may be down or restarting, or your connection may
-              have dropped; nothing you did caused it. Try again in a minute.
+              have dropped; nothing you did caused it. Try again.
             </p>
           )}
           {status === 'error' && joinFailed === 'refused' && (

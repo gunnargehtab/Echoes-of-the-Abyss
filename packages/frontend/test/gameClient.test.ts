@@ -1070,7 +1070,8 @@ describe('the match client: a signal lost for a while', () => {
   it('finds its seat whenever it comes back inside the grace, however young the seat', async () => {
     for (const ageS of [0, 60]) {
       for (const noticedS of [0, 6, LATEST_S]) {
-        // The room's ninety seconds, or the player's own where the room's end later.
+        // All the 90 s the overlay promises, but for the wait between two tries
+        // where the room noticed as soon as the client and lets go as they end.
         const lastS = Math.min(GRACE_S, GRACE_S + noticedS - WAIT_S);
         for (let backS = 0; backS <= lastS; backS += 5) {
           const { line, log } = await lost('refuses', { ageS, noticedS });

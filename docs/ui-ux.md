@@ -2844,7 +2844,7 @@ player is told the server is not answering and that nothing they did caused it.
 
 | What failed | Heading | What it says, and offers |
 | --- | --- | --- |
-| A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again in a minute. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
+| A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again. It names no time to wait, because the seat a reload asks for is held for 90 s at most. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
 | A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player. Retry and Back |
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
