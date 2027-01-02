@@ -72,19 +72,19 @@ is not a party.
 | Cruiser — the flagship | 1 | SIG 55 / 65 systems live · HYD 65 · PR-2 ([units.md](units.md)) | The Klaxon anchor, third mission running. In the trench it is audible from one end to the other, and that is the doctrine, not the problem |
 | Corvette | 2 | SIG 28 / 28 / +25 firing · HYD 50 · PR-2 | The working escort — the guns that finish what the corridor forces |
 | Compressor barge | 1 | Harvester hull, lift rigged · SIG 18 idle · HYD 30 · PR-2 | The slow thing. Deaf, unarmed, and the entire mission. It moves only with an escort in earshot, because a deaf hull in a corridor full of firing solutions does not move alone |
-| Baffle station | 2 | Structure · SIG 30 idle / 40 active · 400 m bubble, PF × 0.6 ([units.md](units.md)) | Moored at the lay-bys in advance. Not hidden — a moored station is on every chart including theirs — and not required to be: what it sells is not secrecy but ground |
+| Baffle station | 2 | Structure · SIG 30 idle / 40 active · HYD 40 · 400 m bubble, PF × 0.6 ([units.md](units.md)) | Moored at the lay-bys in advance. Not hidden — a moored station is on every chart including theirs — and not required to be: what it sells is not secrecy but ground, and the ears on it (§4) |
 
 ### What the convoy carries, at last
 
 **Active sonar.** [campaign.md](campaign.md) §10 withholds the ping until mission 3, and this
 is mission 3: the writ funds the survey array, and the escort carries it. Two missions of
 being attended by things the player could not resolve on demand are the tuition; this corridor
-is the exam. The doc teaches the doctrine straight ([systems-echo.md](systems-echo.md) §5):
-ping late, briefly, and just before committing — a ping is the last thing you do before you
-are already winning the fight, it grants Tier-4 firing solutions for its window, and in a
-PF 1.6 corridor its self-reveal carries even further than its reputation. The pickets already
-know the convoy is there. What they do not have, until it transmits, is a *solution* — and
-neither does the convoy.
+is the exam, and the answer is to leave the button alone. The doc teaches the doctrine straight
+([systems-echo.md](systems-echo.md) §5): ping late, briefly, and just before committing — a ping
+is the last thing you do before you are already winning the fight, it grants Tier-4 firing
+solutions for its window, and in a PF 1.6 corridor its self-reveal carries even further than its
+reputation. Here both sides have their solution without it. The cohort's ears hold the flagship
+at Track from muster, and the moored stations hold the picket (§4).
 
 **No construction.** The trench is closed water under somebody else's claim; the writ moves
 one plant through it and builds nothing over it.
@@ -111,6 +111,11 @@ correction the doctrine actually rests on:
    the pocket behind as the ground already spent.
 4. **A moored station is a stake.** It cannot run, it sings its own position at thirty SIG,
    and the party that objects to it can find it. §8 prices exactly that.
+5. **A moored station listens.** Its HYD 40 is poor beside the cohort's 85, and in this water it
+   is enough: a watch at rest is SIG 22, and at muster each stands 710 to 825 m from a station.
+   From the first tick the northern station holds the first watch at Track and the southern one
+   holds the far watch, and none of the four drops below Classification while its station stands.
+   The chart names who, where and how many before the convoy has moved.
 
 Advance bubble to bubble; fight at the mouths; never at the middle of a leg. That sentence is
 the mission, and the last five minutes are load-bearing on it.
@@ -157,17 +162,23 @@ ago. The corridor is their dome. The convoy is inside it from the first bend.
 
 What that means at the table:
 
-- **The transit legs are timing.** The watches walk their beats on their own clock. A convoy
-  that reads the pattern moves between bubbles while the near watch is at the far end of its
-  leg, and meets the gate fight at the pocket mouth it chose.
+- **The transit legs are timing.** The watches walk their beats on their own clock, and the
+  stations hear them do it. A convoy that reads the pattern moves between bubbles while the near
+  watch is at the far end of its leg, and meets the gate fight at the pocket mouth it chose.
 - **The gate fights are the Klaxon bill.** A watch that is stood into engages — nearest, in
   range, no drama. Two submersibles against a braced escort at a bubble mouth is an exchange
   the Consortium wins loud; the same two in open corridor against a strung-out convoy is how
   the barge dies.
-- **The ping is the difference between those two fights.** A watch at rest is quiet — silent
-  hulls in trench shadow, smudges at best. The transmit resolves the gate before the convoy
-  commits to it: who, where, how many, for three seconds, at the price of telling the whole
-  trench — which already knew — and the Drift, which now cares.
+- **The stations' ears are the difference between those two fights, and the ping is not.** They
+  resolve the gate before the convoy commits to it: who, where, how many, from the first tick
+  (§4). A watch at rest is not silent, because a silent hull holds its fire and this law is that
+  what stands into a watch is engaged. *The Dome* seats the same four hulls silent, and there
+  their fire is the player's to give ([mission-the-dome.md](mission-the-dome.md) §3). Past the
+  staging the escorts' own ears would do: in clean trench a Corvette holds a watch at rest at
+  Track to 1,290 m and the Cruiser to 1,520, where a ping reaches 900. So while both stations
+  stand a transmission returns what the chart already names, for three seconds, at the price of
+  telling the whole trench, which already knew. The array is for a hull the chart does not name,
+  and the writ says so (§12).
 
 ---
 
@@ -181,12 +192,14 @@ cutter cohort takes it at its mooring — not as an escalation but as a correcti
 was never in the charter, the inquiry's water is not to be re-rigged, and the Directorate
 removes what was installed against it. Their announcement afterwards is one sentence in the
 passive voice. The convoy's road home now has one quiet chamber in it instead of two, and
-every player will feel exactly what was lost, because they stood in it twenty minutes ago.
+every player will feel exactly what was lost, because they stood in it twenty minutes ago. Its
+ears go with it: from 13:00 a first watch still standing is named only by a convoy near enough to
+hear it, or to ping it.
 
 The rest of the cost is emergent and expected: the gate fights are real, the barge is soft,
 and the escort is three hulls against four in ground that carries every mistake to every ear.
-The mission is tuned so the push *works* — a read schedule, held mouths, and a spent ping
-bring the plant through — and so that it never works clean.
+The mission is tuned so the push *works* — a read schedule and held mouths bring the plant
+through — and so that it never works clean.
 
 ---
 
@@ -269,12 +282,12 @@ in ([campaign.md](campaign.md) §10).
 | 01:30 | Vail, on the plant (§12) |
 | 02:30 | The trench. PF 0.45 to 1.6 in one cell, mission 1's lesson at freight scale: the meter does not move and the world's response does |
 | 04:00 | **The first challenge.** The picket names its law, once, in the passive voice (§12). Nothing moves toward the convoy. Counting has begun |
-| 05:00–08:00 | The first watch walks its beat across the corridor at the first bend. The first gate: read the legs, hold the lay-by mouth, spend the first ping when the escort is braced — and the first exchange is won loud at the pocket the convoy chose, or lost strung out in the middle of a leg |
+| 05:00–08:00 | The first watch walks its beat across the corridor at the first bend. The first gate: read the legs as the northern station hears them, hold the lay-by mouth, commit when the escort is braced — and the first exchange is won loud at the pocket the convoy chose, or lost strung out in the middle of a leg |
 | 08:30 | The first lay-by. Bubble and vent pocket together: the loudest corridor in the region holds one chamber of quiet water, and the column is breathing in it |
 | 10:00–13:00 | The second leg — the long one, tracked the whole way, the barge's pace against the far watch's clock |
-| **13:00** | **The northern station goes off the chart** (§7). One sentence from the picket, in the passive. The road home is now loud |
+| **13:00** | **The northern station goes off the chart** (§7). One sentence from the picket, in the passive. The road home is now loud, and no station names what stands at the first bend |
 | 13:30 | The second lay-by, and the last quiet water in the mission |
-| 14:00–17:00 | **The second gate.** The far watch stands across the trench mouth between the convoy and the yard. The second ping, the second braced fight, and the Klaxon bill paid in full |
+| 14:00–17:00 | **The second gate.** The far watch stands across the trench mouth between the convoy and the yard, where the southern station has held it since the first tick. The second braced fight, and the Klaxon bill paid in full |
 | 18:30 | **The pack arrives** — up the axis, loud, drawn by everything the last eighteen minutes were. Not a gate: a bill. It commits to the loudest hull in reach, which by now the player can conduct |
 | 20:00 | **The yard's plant fails.** Whatever is berthed is the relief; whatever is not is the file. The writ closes at the count |
 
@@ -288,9 +301,10 @@ advance. Load-bearing by the last five minutes: the second gate is only winnable
 mouth, and the road home lost its northern chamber at 13:00.
 
 The ping is handed over here, per §10's schedule, and taught inside the system rather than
-beside it: masking decides where the fight happens, the ping decides how much of it the
-escort sees, and the two together are the Consortium's whole tactical grammar — install quiet
-ground, advance loud between it, transmit once, commit.
+beside it, as the thing a moored ear makes unnecessary: masking decides where the fight happens,
+the stations' ears decide how much of it the escort knows first, and the two together are the
+Consortium's whole tactical grammar — install quiet ground, listen from it, advance loud between
+it, commit. The array is for a hull those ears cannot name.
 
 What this mission deliberately does not teach:
 
@@ -386,11 +400,13 @@ register is defined in [culture.md](culture.md) §3.
 > exposure is priced above yours. You are advised of the pricing so that nobody mistakes it
 > for an oversight.
 >
-> Two baffle stations are moored at the chartered lay-bys. Advance station to station. Fight
-> at the mouths, where the bubble bends the water your way; do not fight in the open corridor,
-> which is theirs from end to end and carries everything. The escort carries the survey array.
-> Transmit once, late, and commit on what it returns. The trench will hear the transmission.
-> The trench hears everything; that is what a trench is.
+> Two baffle stations are moored at the chartered lay-bys. They mask, and they listen: your
+> chart names the picket because they have heard it. Advance station to station. Fight at the
+> mouths, where the bubble bends the water your way; do not fight in the open corridor, which is
+> theirs from end to end and carries everything. The escort carries the survey array. Do not
+> transmit for what the chart already names. For what it does not, transmit once, late, and
+> commit on what it returns. The trench will hear the transmission. The trench hears everything;
+> that is what a trench is.
 >
 > The picket will announce the closure. It will be correct. Proceed.
 >
@@ -473,6 +489,7 @@ What exists against this document and what does not, continuing the Ledger's lis
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190). The watches are `move` beats, the challenges `say` beats, the station loss a `lose` beat on a player structure, and the close a plain `resolve` with the telegraph in front of it |
 | The Baffle bubble — 400 m, PF × 0.6, allied units inside | **Built** (`STRUCTURE_AURAS.BAFFLE_BARGE`; [units.md](units.md)). The mission moors two as pre-built player structures and adds nothing to the aura |
+| The stations' ears, and a picket named from the first tick | **Built, and it was the documents that were silent** (#2570). `structures.ts` has the Barge at HYD 40 and [units.md](units.md) gave it none, so §6 had the watches as "smudges at best" and the writ ordered a ping that returned nothing new. The documents and the writ moved, and no number did. `missionBaffle.test.ts` holds who is named and for how long, that a ping from six places on the road names nobody else while both stations stand, and whom it names once the northern one is gone |
 | The yard's sound as the yard's own, and the stations as places on the way | **Built** (#2567, #2568) — `sound` on the yard's marker, and a `viaMarkerId` on the plant row and each of its readings but the last leg's |
 | The escort hold, with guns outside it | **Built** (#190 — Sorrowgate's `escortRadiusM`, non-zero here for the first time since the prologue: the barge is deaf freight again, and this corridor prices deafness) |
 | Active sonar as a player ability, with its §5 costs | **Built** — the ping, its self-reveal, its Tier-4 solutions and its tripled fauna aggro are core systems; this mission is merely the first in the campaign that does not lock the button |
