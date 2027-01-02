@@ -584,10 +584,16 @@ function isSettled(world: SimWorld, eid: number, plan: PathPlan): boolean {
 
 /**
  * Whether the climb or dive a hull is on can yet take it over or under those in its way: on
- * volumetric ground alone, since elsewhere hulls keep each other off at every depth.
+ * volumetric ground alone, since elsewhere hulls keep each other off at every depth. Not where one
+ * that it knows lies on its place, as deep as it is to lie there (`liesOnPlace`).
  */
 function mayPass(world: SimWorld, eid: number, plan: PathPlan): boolean {
-  return world.volumetric && !isSettled(world, eid, plan);
+  if (!world.volumetric || isSettled(world, eid, plan)) return false;
+  packAtPlace(world, eid);
+  return !atPlace.some((b) => {
+    const own = Owner.slot[b] === Owner.slot[eid];
+    return !underWay(b) && (own || plan.metHulls.some((it) => it.eid === b));
+  });
 }
 
 /**
@@ -1146,11 +1152,9 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
   const { tick, terrain } = world;
   const [x, y] = [Position.x[eid]!, Position.y[eid]!];
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
-  // Out of the crowd for a moment, or with a climb to finish first, or a dive past those in its
-  // way, it is not pressing yet.
+  // Out of the crowd for a moment, or with a climb to finish first, it is not pressing yet.
   const pressed = tick - plan.crowdTick <= MOVEMENT.CROWD_JOSTLE_TICKS;
-  const passes = mayPass(world, eid, plan);
-  const free = pressed && !passes && terrain.segmentAdmits(x, y, toX, toY, Position.depth[eid]!);
+  const free = pressed && terrain.segmentAdmits(x, y, toX, toY, Position.depth[eid]!);
   if (!free || distanceM < plan.nearestOrderM - 1) {
     plan.nearestOrderM = distanceM;
     plan.nearestOrderTick = tick;
@@ -1174,8 +1178,8 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
   for (let i = 0; i < atPlace.length; i++) {
     const b = atPlace[i]!;
     const rb = unitRadiusM(Unit.kind[b] as UnitKind);
-    const share = sharePlace(eid, b, ra + rb);
-    const onPlace = liesOnPlace(eid, b, ra + rb);
+    const share = sharePlace(world, eid, b, ra + rb);
+    const onPlace = liesOnPlace(world, eid, b, ra + rb);
     const contactM = ra + rb + MOVEMENT.ARRIVAL_EPSILON_M;
     const touches = Math.hypot(x - Position.x[b]!, y - Position.y[b]!) < contactM;
     if (onPlace && touches && !underWay(b)) {
@@ -1221,8 +1225,8 @@ function packAtPlace(world: SimWorld, eid: number): number {
     if (b === eid || !hasComponent(world, MoveOrder, b) || !hasComponent(world, Position, b))
       continue;
     const rb = unitRadiusM(Unit.kind[b] as UnitKind);
-    const share = sharePlace(eid, b, ra + rb);
-    if (!share && !liesOnPlace(eid, b, ra + rb)) continue;
+    const share = sharePlace(world, eid, b, ra + rb);
+    if (!share && !liesOnPlace(world, eid, b, ra + rb)) continue;
     atPlace.push(b);
     alone &&= !share;
     if (Owner.slot[b] === Owner.slot[eid]) area += rb * rb;

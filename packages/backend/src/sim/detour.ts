@@ -47,10 +47,6 @@ const FREE = 2;
 const OPEN_WATER = FINE * FINE;
 /** From a cell to those that share a side with it. */
 const STEPS = [-SIDE, -1, 1, SIDE];
-/** How much farther off its place than the nearest free water a hull may come to lie, in cost. */
-const AS_NEAR = 2 * STRAIGHT;
-/** How many metres of way a metre nearer its place is worth: not as many as half round who lies there. */
-const WAY_FOR_NEARER = 2;
 
 /**
  * What a search found: a way on; a way to water beside the hull's place, where its move ends, others
@@ -408,19 +404,19 @@ export class Detour {
     for (let cell = 0; cell < open.length; cell++) {
       if (away[cell]! < nearest && suits(cell)) nearest = away[cell]!;
     }
-    const packed = (hull.packedM / this.fineM) * STRAIGHT;
-    const farthest = nearest <= packed ? packed : nearest + AS_NEAR;
+    const perCost = this.fineM / STRAIGHT;
+    const packed = hull.packedM / perCost;
+    const farthest = nearest <= packed ? packed : nearest + MOVEMENT.BESIDE_PLACE_M / perCost;
     // By the way there and how far off its place that is. What it can set out for at once has no cost
     // (`startsAt`), so its way is as far as it lies off: counted as none, the nearest to the place
     // was always the best, and it went half round who lies there (#2547).
-    const perCost = this.fineM / STRAIGHT;
     let best = -1;
     let leastM = Infinity;
     for (let cell = 0; cell < open.length; cell++) {
       if (cost[cell]! < 0 || away[cell]! > farthest || !suits(cell)) continue;
       const offM = Math.hypot(this.xOf(cell) - hull.x, this.yOf(cell) - hull.y);
       const wayM = Math.max(offM, cost[cell]! * perCost);
-      const byM = wayM + WAY_FOR_NEARER * away[cell]! * perCost;
+      const byM = wayM + MOVEMENT.WAY_PER_M_NEARER * away[cell]! * perCost;
       if (byM < leastM) [best, leastM] = [cell, byM];
     }
     return best === -1 ? null : [this.xOf(best), this.yOf(best)];

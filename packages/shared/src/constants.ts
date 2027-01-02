@@ -4072,6 +4072,17 @@ export const MOVEMENT = {
    * first, since it climbs as late as it can (docs/systems-depth.md §2).
    */
   BESIDE_TURN_M: 500,
+  /**
+   * TUNABLE — how much farther off a place that others lie on than the free water nearest it a
+   * hull may come to lie, metres, where that is its own side of them: two cells of the search
+   * (sim/detour.ts; docs/systems-depth.md §2, "Where others lie on its place"; #2547).
+   */
+  BESIDE_PLACE_M: 62.5,
+  /**
+   * TUNABLE — how many metres of way it is worth to come to lie a metre nearer such a place: fewer
+   * than it takes to go half round the one that lies there (the same paragraph, #2547).
+   */
+  WAY_PER_M_NEARER: 2,
   /** A turn of such a way is passed inside this, metres: a third of what it is searched at. */
   DETOUR_TURN_M: 10,
   /** How far a held hull is jostled about one spot, metres. */

@@ -23,6 +23,7 @@
 import { hasComponent } from 'bitecs';
 import { defineQuery } from '../query.ts';
 import {
+  DEPTH,
   DEPTH_VISUAL_M_PER_M,
   FOLLOW_FLOOR,
   MAX_STRUCTURE_RADIUS_M,
@@ -247,9 +248,9 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
         continue;
       }
 
-      const share = sharePlace(a, b, minD);
-      if (share || liesOnPlace(a, b, minD)) noteCrowd(world, a);
-      if (share || liesOnPlace(b, a, minD)) noteCrowd(world, b);
+      const share = sharePlace(world, a, b, minD);
+      if (share || liesOnPlace(world, a, b, minD)) noteCrowd(world, a);
+      if (share || liesOnPlace(world, b, a, minD)) noteCrowd(world, b);
       noteHull(world, a, b, clearD);
       noteHull(world, b, a, clearD);
 
@@ -301,17 +302,12 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
 }
 
 /**
- * How far off in the plan a hull is kept from another: their radii, and less on volumetric
- * ground where the two lie apart in depth, down to 0 where they are drawn clear.
+ * How far off in the plan two hulls keep each other: their radii together, `minD`, and less on
+ * volumetric ground where they lie `apartM` apart in depth, down to 0 where they are drawn clear.
  */
-function keptOffM(
-  world: SimWorld,
-  eid: number,
-  other: Pick<MetHull, 'depthM' | 'radiusM'>
-): number {
-  const minD = unitRadiusM(Unit.kind[eid] as UnitKind) + other.radiusM;
+function keptOffM(world: SimWorld, minD: number, apartM: number): number {
   if (!world.volumetric) return minD;
-  const dz = (other.depthM - Position.depth[eid]!) * DEPTH_VISUAL_M_PER_M;
+  const dz = apartM * DEPTH_VISUAL_M_PER_M;
   return Math.sqrt(Math.max(0, minD * minD - dz * dz));
 }
 
@@ -377,21 +373,37 @@ function hasLeft(world: SimWorld, { eid, x, y }: MetHull): boolean {
  * that no more than one of them gets to its own (#2400). A hull that has got there keeps
  * the place it was sent to.
  */
-export function sharePlace(a: number, b: number, minD: number): boolean {
+export function sharePlace(world: SimWorld, a: number, b: number, minD: number): boolean {
   if (Owner.slot[a] !== Owner.slot[b]) return false;
-  const dx = MoveOrder.x[a]! - MoveOrder.x[b]!;
-  const dy = MoveOrder.y[a]! - MoveOrder.y[b]!;
-  return dx * dx + dy * dy < minD * minD;
+  const [x, y] = [MoveOrder.x[b]!, MoveOrder.y[b]!];
+  return isOnPlace(world, a, x, y, world.volumetric ? liesAtM(world, b, x, y) : 0, minD);
 }
 
 /**
  * Whether hull `b` lies where `a` was sent, whatever its own orders are. One that a building
  * pins there cannot be pushed off, and held `a` a few metres short for good.
  */
-export function liesOnPlace(a: number, b: number, minD: number): boolean {
-  const dx = MoveOrder.x[a]! - Position.x[b]!;
-  const dy = MoveOrder.y[a]! - Position.y[b]!;
-  return dx * dx + dy * dy < minD * minD;
+export function liesOnPlace(world: SimWorld, a: number, b: number, minD: number): boolean {
+  return isOnPlace(world, a, Position.x[b]!, Position.y[b]!, Position.depth[b]!, minD);
+}
+
+/**
+ * Whether one at (x, y) and `depthM` keeps hull `a` off the place it was sent to, `minD` their radii
+ * together. As deep as `a` comes to lie there, and not as it is on its way: a climb that ends beside
+ * another takes it past none, and waiting for it a hull bobbed at a shelf's edge (#2547).
+ */
+function isOnPlace(
+  world: SimWorld,
+  a: number,
+  x: number,
+  y: number,
+  depthM: number,
+  minD: number
+): boolean {
+  const [toX, toY] = [MoveOrder.x[a]!, MoveOrder.y[a]!];
+  const keepM = keptOffM(world, minD, world.volumetric ? depthM - liesAtM(world, a, toX, toY) : 0);
+  const [dx, dy] = [toX - x, toY - y];
+  return dx * dx + dy * dy < keepM * keepM;
 }
 
 /** Tell a hull's route that one in the way of its place pressed on it this tick (`crowdedOut`). */
@@ -652,7 +664,11 @@ function orderEndsM(terrain: Terrain, a: number, x: number, y: number): number {
 export function liesAtM(world: SimWorld, eid: number, x: number, y: number): number {
   const { terrain } = world;
   if (hasComponent(world, DepthOrder, eid)) {
-    if (DepthOrder.follow[eid] === 1) return terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+    if (DepthOrder.follow[eid] === 1) {
+      // As `followTheFloor` holds it: no deeper than an order reaches, and under a roof.
+      const holdM = Math.min(terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M, DEPTH.MAX_M);
+      return Math.max(holdM, terrain.ceilingAt(x, y));
+    }
     if (DepthOrder.active[eid] === 1) return orderEndsM(terrain, eid, x, y);
   }
   return Position.depth[eid]!;
@@ -714,6 +730,7 @@ export function inWayAbout(
   const slot = Owner.slot[eid];
   const x = Position.x[eid]!;
   const y = Position.y[eid]!;
+  const depthM = Position.depth[eid]!;
   const { metWorks = [], metHulls = [] } = world.paths.get(eid) ?? {};
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
   const toEdge = orderedTo(world, eid).onWork;
@@ -758,15 +775,15 @@ export function inWayAbout(
     const stands = underWay(b) && (world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom;
     if (!known && !stands) continue;
     world.stepWork.separationPairs++;
-    const radiusM = unitRadiusM(Unit.kind[b] as UnitKind);
-    const keepM = keptOffM(world, eid, { depthM: Position.depth[b]!, radiusM });
+    const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
+    const keepM = keptOffM(world, minD, Position.depth[b]! - depthM);
     const [bx, by] = [Position.x[b]!, Position.y[b]!];
     const touches = Math.hypot(x - bx, y - by) < keepM + MOVEMENT.ARRIVAL_EPSILON_M;
     if (keepM > 0 && (known || touches)) (known ? hulls : moving).push(bx, by, keepM);
   }
   for (let i = metHulls.length - 1; i >= 0; i--) {
     const it = metHulls[i]!;
-    const keepM = keptOffM(world, eid, it);
+    const keepM = keptOffM(world, ra + it.radiusM, it.depthM - depthM);
     const beside = Math.hypot(x - it.x, y - it.y) < keepM + MOVEMENT.MET_BESIDE_M;
     if (beside && hasLeft(world, it)) metHulls.splice(i, 1);
     else if (keepM > 0) hulls.push(it.x, it.y, keepM);

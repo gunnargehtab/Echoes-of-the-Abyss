@@ -301,9 +301,9 @@ or more, before it ends there, and goes on to the place if that is free by then.
 lie as deep as over the place: on the same ground where it follows the floor, or at the depth it
 was told. For one of a fleet, all such water in the disk the fleet fills when packed (below) is as
 near, and shut in there by the others it makes none of them move. On volumetric ground
-([free-water-slice.md](free-water-slice.md) §9) a hull that is drawn clear over the place or under
-it does not lie on it. No move ends so at a turn where its route climbs or dives, since that can
-take it clear of them. There the others make room.
+([free-water-slice.md](free-water-slice.md) §9) only those count that it would touch at the depth
+it is to lie at there: past the others it climbs or dives. No move ends so at a turn where its
+route climbs or dives, since that can take it clear of them. There the others make room.
 
 **A way round shows a player nothing they have not met.** It is made of the hull's own navy's
 buildings and hulls, and of what the hull has run into since its order. Another navy's ship or
