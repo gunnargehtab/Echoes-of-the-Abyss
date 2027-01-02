@@ -94,6 +94,7 @@ import {
   Faction,
   FaunaSpecies,
   MissionOutcome,
+  NINETEEN_SPENT_GLOSSES,
   ObjectiveStatus,
   ResolutionTier,
   SIM,
@@ -280,12 +281,18 @@ const hull = (
  * `the-nineteen` is terminal and Pending, so the close cannot fire on the first
  * one.
  */
-const answers = (id: string, role: MissionRole, name: string, gloss: string): MissionObjective => ({
+const answers = (
+  id: keyof typeof NINETEEN_SPENT_GLOSSES,
+  role: MissionRole,
+  name: string,
+  gloss: string
+): MissionObjective => ({
   id,
   text: `${name} answers the count.`,
   // Authored per hull at the call, never assembled: docs/mission-nineteen.md
   // §12's table is where each sentence lives (#1883).
   gloss,
+  spentGlosses: NINETEEN_SPENT_GLOSSES[id],
   initial: ObjectiveStatus.Met,
   terminal: true,
   predicate: { kind: 'survive', role, count: 1 },
@@ -653,6 +660,7 @@ export const CHORD_NINETEEN: MissionDefinition = {
       text: 'Nineteen intervals stand over the Rest. Each is held twenty seconds at the eightieth, bow to the ground the name resolves to. A tone you interrupt is a tone you have not played.',
       gloss:
         "Over the Rest, at 1,750 m, use each mark's assigned hull within 400 m horizontally and hold its tone bow-on for 20 s at SIG 80; an interrupted tone restarts.",
+      spentGlosses: NINETEEN_SPENT_GLOSSES['the-nineteen'],
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rest',
       terminal: true,

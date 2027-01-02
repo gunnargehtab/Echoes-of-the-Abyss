@@ -172,6 +172,7 @@ import {
   MissionOutcome,
   ObjectiveStatus,
   ResolutionTier,
+  SECOND_CHORD_SPENT_GLOSSES,
   SIM,
   StructureKind,
   UnitKind,
@@ -1039,6 +1040,7 @@ export const CHORD_SECOND_CHORD: MissionDefinition = {
       id: 'the-choirmaster',
       text: 'The Choirmaster answers the count.',
       gloss: 'Keep the Cruiser your escort guards afloat; it is released at T+15:30.',
+      spentGlosses: SECOND_CHORD_SPENT_GLOSSES['the-choirmaster'],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // §8 — standing, and re-derived every tick (`isStanding`), so a hull lost
@@ -1054,6 +1056,7 @@ export const CHORD_SECOND_CHORD: MissionDefinition = {
       id: 'the-escort',
       text: 'Three of the escort answer the count.',
       gloss: 'Keep your other Cruiser and both escort Corvettes afloat.',
+      spentGlosses: SECOND_CHORD_SPENT_GLOSSES['the-escort'],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       predicate: { kind: 'survive', role: 'escort', count: 3 },
@@ -1079,6 +1082,14 @@ export const CHORD_SECOND_CHORD: MissionDefinition = {
       text: 'Thirty seconds at the hundredth, bow to the Mouth, from the Chord. A tone you interrupt is a tone you have not played.',
       gloss:
         'Hold the escorted Cruiser within 400 m of the sounding point, facing it (south, to the Mouth), out of Silent Running, for 30 s.',
+      // Here and not in the shared header: a row that comes at 16:00 is not one the briefing lists.
+      spentGlosses: [
+        {
+          spent: ['voice', 'fourth', 'fifth'],
+          gloss:
+            'Your Cruiser cannot reach the sounding point: it moves only with an escort within 600 m, and the Voice, Fourth and Fifth were all lost in Nineteen.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       // §8 — **non-terminal**, and that is the ending. It cannot touch
       // Complete, Partial or Lost, and it prints beneath whatever the count

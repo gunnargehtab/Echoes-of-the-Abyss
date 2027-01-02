@@ -71,7 +71,9 @@
  */
 
 import {
+  CHORD_CADRE,
   CHORD_CONCLAVE_HEADER,
+  CONCLAVE_SPENT_GLOSSES,
   Faction,
   MissionOutcome,
   ObjectiveStatus,
@@ -276,12 +278,20 @@ const formation = (voice: Voice): MissionStructure => ({
  * per row instead, because Descant's carries the rule and the Drone's carries
  * the keystone.
  */
-const stood = (id: string, text: string, gloss: string, keystone?: true): MissionObjective => {
+const stood = (
+  id: string,
+  text: string,
+  gloss: string,
+  /** §12's line for the party that has nobody left: any one hull answers the row, so only then. */
+  nobody: string,
+  keystone?: true
+): MissionObjective => {
   const voice = voiceBy(id);
   return {
     id: `${id}-stood`,
     text,
     gloss,
+    spentGlosses: [{ spent: CHORD_CADRE, gloss: nobody }],
     initial: ObjectiveStatus.Pending,
     markerId: id,
     terminal: true,
@@ -617,32 +627,38 @@ export const CHORD_CONCLAVE: MissionDefinition = {
     stood(
       'descant',
       'Descant is stood. A hull at the voice, under the ceiling, for the interval.',
-      'Have one of your hulls inside the Descant marker when the mission closes at T+14:30.'
+      'Have one of your hulls inside the Descant marker when the mission closes at T+14:30.',
+      'No hull sails to be inside the Descant marker at T+14:30: all six were lost in Nineteen.'
     ),
     stood(
       'tenor',
       'Tenor is stood.',
-      'Have one hull inside the Tenor marker when the mission closes at T+14:30.'
+      'Have one hull inside the Tenor marker when the mission closes at T+14:30.',
+      'No hull sails to be inside the Tenor marker at T+14:30: all six were lost in Nineteen.'
     ),
     stood(
       'treble',
       'Treble is stood.',
-      'Have one hull inside the Treble marker when the mission closes at T+14:30.'
+      'Have one hull inside the Treble marker when the mission closes at T+14:30.',
+      'No hull sails to be inside the Treble marker at T+14:30: all six were lost in Nineteen.'
     ),
     stood(
       'alto',
       'Alto is stood.',
-      'Have one hull inside the Alto marker when the mission closes at T+14:30.'
+      'Have one hull inside the Alto marker when the mission closes at T+14:30.',
+      'No hull sails to be inside the Alto marker at T+14:30: all six were lost in Nineteen.'
     ),
     stood(
       'bass',
       'Bass is stood.',
-      'Have one hull inside the Bass marker when the mission closes at T+14:30.'
+      'Have one hull inside the Bass marker when the mission closes at T+14:30.',
+      'No hull sails to be inside the Bass marker at T+14:30: all six were lost in Nineteen.'
     ),
     stood(
       'the-drone',
       'The Drone is stood. The chord does not certify without it.',
       'Have one hull inside the Drone marker when the mission closes at T+14:30.',
+      'This mission can only end lost: it takes a hull inside the Drone marker at T+14:30, and all six were lost in Nineteen.',
       true
     ),
     {
@@ -650,6 +666,7 @@ export const CHORD_CONCLAVE: MissionDefinition = {
       text: "The interval is the Third's. Nothing is struck. A rest is written down, it is played, and it is not an absence.",
       gloss:
         'Until T+14:30, never hold your Cruiser within 400 m of one of the six markers, facing it, out of Silent Running: that plays the tone.',
+      spentGlosses: CONCLAVE_SPENT_GLOSSES['the-rest'],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       keystone: true,
@@ -678,6 +695,18 @@ export const CHORD_CONCLAVE: MissionDefinition = {
       id: 'the-quiet',
       text: 'The Third is quiet at its own interval. Twenty-eight, and the Voice under silence.',
       gloss: 'Keep every hull at SIG 28 or less, the Cruiser in Silent Running.',
+      // Here and not in the shared header: a row that comes at 13:30 is not one the briefing lists.
+      spentGlosses: [
+        {
+          spent: CHORD_CADRE,
+          gloss: 'Nothing to keep quiet: all six of your hulls were lost in Nineteen.',
+        },
+        {
+          spent: ['voice'],
+          gloss:
+            'Keep every hull at SIG 28 or less; the Voice, your Cruiser, was lost in Nineteen.',
+        },
+      ],
       initial: ObjectiveStatus.Pending,
       revealAtTick: T(13, 30),
       /**

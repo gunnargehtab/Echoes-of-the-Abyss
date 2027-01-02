@@ -85,6 +85,7 @@ import {
   SILENT_RUNNING,
   SIM,
   StructureKind,
+  THE_THREE_SPENT_GLOSSES,
   UnitKind,
 } from '@echoes/shared';
 
@@ -496,6 +497,7 @@ export const CHORD_THE_THREE: MissionDefinition = {
       text: 'The Choirmaster reads alone. The room is dry and the cases are sealed a season at a time.',
       gloss:
         'Keep an escort within 600 m of your tender so it can reach the sealed room at 2,900 m.',
+      spentGlosses: THE_THREE_SPENT_GLOSSES['the-room'],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       markerId: 'the-room',
@@ -515,6 +517,7 @@ export const CHORD_THE_THREE: MissionDefinition = {
       text: 'The chord is where the house keeps its silence. The escort is silent in it: eight, and nothing struck.',
       gloss:
         'Keep the three escort hulls in Silent Running at SIG 8 or less; the 12:00 count excludes the tender.',
+      spentGlosses: THE_THREE_SPENT_GLOSSES['the-hush'],
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // `quiet` reads the peak emitted SIG over the named role and never
@@ -537,6 +540,7 @@ export const CHORD_THE_THREE: MissionDefinition = {
       text: 'The house hears what comes to it. What is heard is entered as the time.',
       gloss:
         'Hear both sounds in the house; each counts once your contact log shows it with a bearing.',
+      spentGlosses: THE_THREE_SPENT_GLOSSES['the-house-hears'],
       initial: ObjectiveStatus.Pending,
       // Non-terminal, deliberately: read out at the close and unable to touch
       // the ladder (docs/mission-intake.md §5's neutrality guard). Two
