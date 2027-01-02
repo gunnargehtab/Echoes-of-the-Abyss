@@ -4961,7 +4961,8 @@ sideways motion in the water, by the owner's call ([map-visuals.md](map-visuals.
 
 No second holds more than three white flashes, however many mines go off in it
 ([ui-ux.md](ui-ux.md) §11). One that would be the fourth keeps its front, its gas, its column
-and its silt, and a quarter of its glow. Reduced motion keeps that quarter of the glow and
+and its silt, and a quarter of its glow. From near, that front and that glow are wide flashes of
+their own, which nothing counts yet (#2678). Reduced motion keeps that quarter of the glow and
 stands the front at its reach from the first, where it fades over 1.5 s: nothing runs,
 swells, climbs or rolls.
 

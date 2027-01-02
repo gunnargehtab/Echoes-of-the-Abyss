@@ -117,12 +117,13 @@ the same where the storm behind it is over half white:
 
 | Mark | Camera | Asleep | Gathering, 8 s | Standing, 12.5, 14 and 27 s | Over half white |
 | --- | --- | ---: | ---: | ---: | ---: |
-| An own ring | Home | 107 | 109 | 109 to 111 | none of the storm's |
+| An own ring | Home | 107 | 109 | 109 to 111 | 38 to 56 |
 | An own ring | Low | 111 | 111 | 101 to 113 | 79 to 86 |
 | The red rim | Home | 17 | 77 | 102 to 103 | none there |
 | The red rim | Low | 16 | 76 | 103 to 104 | 93 |
 
-From home 29 to 44 pixels of the harvester's ring lie over white with the storm asleep as well: that is its own work light.
+From home, 29 pixels of the harvester's ring lie over its own work light with the storm asleep, where it reads 4. The storm
+tips up to 15 more beside the lamp over half white, and those 32 to 44 together read 38 to 56.
 
 ```sh
 python3 docs/screenshots/issue-2643/marks.py /tmp/takes/marks

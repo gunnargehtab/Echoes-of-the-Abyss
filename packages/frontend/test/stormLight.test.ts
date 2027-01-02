@@ -156,8 +156,11 @@ function floorUnder(camera: PerspectiveCamera, [u, v]: number[]) {
   return { at, depth: at.clone().project(camera).z * 0.5 + 0.5 };
 }
 
-/** A composite's own text over that floor, seen from `eye`, with no bank before it. */
-function composite(which: 'material' | 'stormMaterial', eye: Vector3, at = MIDDLE) {
+/**
+ * A composite's own text over that floor, seen from `eye`, with no bank before it. The water
+ * between has left `spared` of the floor's light, which the world pass writes to alpha.
+ */
+function composite(which: 'material' | 'stormMaterial', eye: Vector3, at = MIDDLE, spared = 0.8) {
   const material = (new HighFrame() as unknown as Record<string, ShaderMaterial>)[which]!;
   const { fragmentShader, uniforms } = material;
   const program = glslProgram(fragmentShader.slice(0, fragmentShader.indexOf('void main() {')));
@@ -167,7 +170,10 @@ function composite(which: 'material' | 'stormMaterial', eye: Vector3, at = MIDDL
   return (uv: number[]) =>
     program({
       ...boundAll(uniforms),
-      tWorld: (at) => [0.02, 0.024, 0.022, floorUnder(camera, at).at === null ? 0 : 0.8],
+      tWorld: (at) => {
+        const left = floorUnder(camera, at).at === null ? 0 : spared;
+        return [0.025 * spared, 0.03 * spared, 0.0275 * spared, left];
+      },
       tDepth: (at) => [floorUnder(camera, at).depth, 0, 0, 1],
       tScatter: () => [0, 0, 0, 1],
       tOcclusion: () => [1, 1, 1, 1],
@@ -265,6 +271,20 @@ describe('a storm in the composite', () => {
           );
         }
       }
+    }
+    // And through the whole composite, which reads that share off the world pass.
+    const added = (spared: number): number => {
+      const [plain, storms] = (['material', 'stormMaterial'] as const).map((which) =>
+        composite(which, ABOVE, MIDDLE, spared)
+      );
+      const seen = (of: ReturnType<typeof composite>, uv: number[]) => sum(pixel(of, uv).world);
+      return GRID.reduce((all, uv) => all + seen(storms!, uv) - seen(plain!, uv), 0);
+    };
+    const whole = added(1);
+    assert.ok(whole > 0);
+    for (const spared of [0.8, 0.4, 0.1, 0.018]) {
+      const left = added(spared) / whole;
+      assert.ok(Math.abs(left - spared) < 0.02 * spared, `${left} of it where ${spared} is left`);
     }
   });
 
