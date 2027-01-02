@@ -66,9 +66,18 @@ Headless, by a reader who clicks anywhere in a ring:
 | --- | --- |
 | Acts 2 to 6 s after a hull is free | 12 of 12 complete, 02:20 to 02:31, nobody lost |
 | Acts 8 to 25 s after it | 8 of 8 complete, 03:19 to 03:35, nobody lost |
-| Takes all six to every ring as one group | 5 of 5 complete, 09:20 to 11:47, nobody lost |
+| Takes all six to every ring as one group | 11 of 12 complete, 09:13 to 11:47. The basin took the Voice in one, at 04:41: it comes to the tones, and she is the slowest |
 
 Kalliso's line about the hulls and the Knights came at 09:00. It is said on the tenth name now, if that is sooner.
+
+## After the first review
+
+| What it found | What came of it | Now |
+| --- | --- | --- |
+| A right click in a ring was an attack where something sounds within 160 m of it | Eight hulls lost in 176 days. The watch stops on three of the rings, and the Fourth's was refused all click long | [In a ring that asks for the hull in hand](../../ui-ux.md) it is the order into it, and the hint says so |
+| The ring of the way down reached to 468 m from a coil | Five of 90 quick days lost a hull before the first name was played | It lies 125 m farther north, and is 100 m round. Nobody touched in 145 descents, and 90 quick days of 90 whole |
+| A hull that came to rest 2 m north of *the middle* | No ring of its own on the chart, and no line that said so, to 18:00 | The middle reaches 150 m past the names |
+| The rule that reads this day early was Aptitude's too | A hull lost there at 00:30 closed the day at 01:30 | It is for a mission of tones alone |
 
 ## Calls taken
 
@@ -77,7 +86,7 @@ Kalliso's line about the hulls and the Knights came at 09:00. It is said on the 
 - **The animals are spared until somebody shoots.** The other side: let guns open as they do anywhere. The
   briefing promises that what lives there *answers*, and nothing said that a hull at rest would begin it.
 - **Six rows read as one.** The other side: a smaller type. They were at its floor already.
-- **The record is not warned about.** An obedient day spends 124 to 181 s of 60. The document has the watch hear it on
+- **The record is not warned about.** An obedient day spends 121 to 312 s of 60. The document has the watch hear it on
   every run, and the row is optional.
 
 Left to the owner: with its rings on the chart the mission is over in three to six minutes, and the briefing

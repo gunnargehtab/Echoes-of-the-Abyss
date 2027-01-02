@@ -216,11 +216,14 @@ const STATION = { one: { x: 4800, y: AXIS_Y }, two: { x: 4850, y: 2080 } };
 const BASIN = { x: 4700, y: 2700 };
 
 /**
- * The middle of the trench — §6, §11: the line the stands lie on, and the ring the party goes down to.
- * Six hundred metres from every coil on either wall, which strikes at five hundred.
+ * The middle of the trench — §6, §11: the line the stands lie on, six hundred metres from every coil on
+ * either wall, which strikes at five hundred. And the ring the party goes down to, north of that line:
+ * a hull comes down with its bow south and begins a tone by itself wherever a name lies before it. Six
+ * clicked at the south edge of a ring 150 m round the line itself came to rest 468 m from a coil, and
+ * the Third was lost to it by 00:36 (#2668).
  */
 const STAND_Y = 2000;
-const MIDDLE = { x: 2625, y: STAND_Y };
+const MIDDLE = { x: 2625, y: 1875 };
 /** A stand's ring: 250 m from the next, so no click is in two. */
 const STAND_RADIUS_M = 100;
 
@@ -659,10 +662,10 @@ export const CHORD_NINETEEN: MissionDefinition = {
     {
       id: 'the-middle',
       x: 0,
-      y: 1750,
+      y: 1600,
       widthM: 5000,
-      heightM: 500,
-      note: 'Between the two rows of names, the whole length of the trench',
+      heightM: 800,
+      note: 'The length of the trench, 150 m past either row of names: a hull set down 100 m off its squad is in it, or has no ring of its own and no line to say so (#2668)',
     },
   ],
 
@@ -687,7 +690,7 @@ export const CHORD_NINETEEN: MissionDefinition = {
       label: 'The middle of the trench, and out of reach of either wall.',
       name: 'The middle of the trench',
       ...MIDDLE,
-      radiusM: 150,
+      radiusM: 100,
     },
     ...NINETEEN.map(stand),
   ],

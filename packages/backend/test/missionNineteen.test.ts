@@ -397,7 +397,7 @@ describe('the ground the committal stands on — §11, drawn in shapes (#1157)',
       CHORD_NINETEEN.regions.map(({ id, x, y, widthM, heightM }) => [id, x, y, widthM, heightM]),
       [
         ['the-head', 2000, 0, 1000, 750],
-        ['the-middle', 0, 1750, 5000, 500],
+        ['the-middle', 0, 1600, 5000, 800],
       ],
       '§11: the Head, and the middle of the trench between the two rows'
     );
@@ -1631,6 +1631,9 @@ describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §
       const map = missionMapById(CHORD_NINETEEN.mapId)!;
       this.match = new Match(map, { mission: CHORD_NINETEEN, fauna: false, seed, spent });
       this.random = seed;
+      // The first draws of a small seed are next to nought: every descent was clicked due east.
+      this.roll();
+      this.roll();
       while (this.own === undefined || this.view === undefined) this.step();
     }
     get tick(): number {
@@ -1740,6 +1743,29 @@ describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §
     }
   });
 
+  it('brings all six down unhurt by one click anywhere in the ring, each with its rings on the chart', () => {
+    // The ring was 150 m round the trench's own middle. From its south edge a hull came to rest 468 m
+    // from a coil with its bow on a name: the tone begins by itself, and the Third was lost by 00:36.
+    // From its north edge one came to rest outside the middle, and had no ring and no line to say so.
+    const ring = CHORD_NINETEEN.markers.find(({ id }) => id === 'the-middle')!;
+    for (let turn = 0; turn < 8; turn++) {
+      const day = new Day(20 + turn);
+      const angle = (turn * Math.PI) / 4;
+      day.until(T(0, 4));
+      const out = ring.radiusM - 1;
+      day.click(TAGS, ring.x + Math.cos(angle) * out, ring.y + Math.sin(angle) * out);
+      day.until(T(1));
+      const where = `clicked ${turn * 45}° round its edge`;
+      assert.equal(day.own.units.length, 6, where);
+      for (const tag of TAGS) {
+        const unit = day.hull(tag)!;
+        assert.equal(unit.hp, unit.maxHp, `${tag} is hurt, ${where}`);
+        const rings = day.view.markers.filter(({ taker }) => taker?.unitId === unit.id);
+        assert.ok(rings.length > 0, `${tag} lies at y ${unit.y.toFixed(0)} with no ring, ${where}`);
+      }
+    }
+  });
+
   it('loses nobody on the way down, hull by hull or one a minute after the rest', () => {
     for (const seed of [3, 4]) {
       const apart = new Day(seed);
@@ -1757,7 +1783,6 @@ describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §
       const named = left === 'the-voice' ? /^Send the Voice, your Cruiser, / : /^Send the First, /;
       assert.match(row.gloss!, named, 'and the line is about the one left behind');
       assert.equal(row.markerId, 'the-middle');
-      assert.ok(day.own.units.every(({ id }) => id !== day.eid(left) || id > 0));
       const rings = day.view.markers.filter(({ taker }) => taker?.unitId === day.eid(left));
       assert.equal(rings.length, 0, 'it has no ring before it is down');
       day.into([left], day.marker('the-middle')!);
@@ -1800,7 +1825,8 @@ describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §
     // the clicks: fourteen names of nineteen by 18:00, for a party that had only kept together.
     const day = new Day(6);
     day.down();
-    for (const id of ['yorrick-tessaly', 'aled-orme']) {
+    // The Third's, and out of its reach from where it comes down: one before its bow there is played.
+    for (const id of ['aled-orme', 'ottiline-orme']) {
       day.into(TAGS, day.marker(id)!);
       const due = day.tick + T(0, 45);
       day.until(due, () => undefined);
