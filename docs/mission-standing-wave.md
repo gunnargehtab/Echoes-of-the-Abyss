@@ -166,7 +166,10 @@ takes the cheaper doc change over the cheaper mission, and §13 carries the row.
 2. **No production, and nothing to extract.** The build pages open on exactly one entry. There is
    no Foundry, no Refinery, no reinforcement and no resource field anywhere on the map: the
    Knight economy is a stipend, not an extraction (§4), and a crystal node in the Fifth would
-   make the mission about cutting crystal in a canyon rather than about closing one.
+   make the mission about cutting crystal in a canyon rather than about closing one. The base is
+   withheld, with its reason in the panel's list, and the page then holds the navy's own structure
+   and nothing else ([ui-ux.md](ui-ux.md) §9, #2657). Until then it held seven, all lit, and a
+   Refinery went up in the Gallery for 300 of the 1,530.
 3. **No projected depth.** The Spire's PR+1 aura is live, granted, and inert, because every metre
    of the map is Mid-Water and the party is PR-2 (§1). This is the one deferral mission 1 flagged
    as a *campaign* gap rather than a mission one — no mission in [campaign.md](campaign.md) §7
@@ -207,10 +210,12 @@ saying what each of them costs.
   dead node's partner and swing a kill-line across ground the player was standing on. The Order
   builds instruments; an instrument does not re-tune itself while you are inside it.
 
-**The odd node is the teaching beat.** The first node completes at about four minutes, alone, and
-does nothing at all: no line, no PF, no damage, 30 SIG of hum and 750 nodules gone. The objective
-reads *One voice. A voice is not an interval.* — and a player who has understood the sentence has
-understood the mechanic before the second site is placed.
+**The odd node is the teaching beat.** A node raised before its pair completes alone and does
+nothing at all: no line, no PF, no damage, 30 SIG of hum and 750 nodules gone. The objective
+reads *One voice. A voice is not an interval.* — from the moment the first is placed, with the
+ring on the other wall — and a player who has understood the sentence has understood the mechanic
+before the second site is. Both are paid for at 00:00, so most players place the two together and
+meet it as a sentence rather than as a wait.
 
 ### What the corridor is
 
@@ -243,7 +248,7 @@ commander while the Bastion stands, independent of extraction and independent of
 Spire costs **750**. The mission opens the player on **1,530 nodules**: two nodes and thirty over.
 
 So the arithmetic of the whole mission is on one line. **Two nodes are paid for at 00:00. A third
-costs twelve and a half minutes of stipend.**
+costs twelve and a half minutes of stipend**, and with the thirty over it is paid for at 12:00.
 
 That is the difficulty, and it is the doctrine rather than an accident, which is the question the
 mission is here to answer:
@@ -446,30 +451,59 @@ withdrawal is north through it, and there is no eastern or western way around in
 **The transcription found the breach anyway, one step over from where this paragraph looked for
 it.** The engine has no builder hull — a structure is a command with a position, buildable from
 anywhere inside an own structure's radius — so the line could be laid from a Gallery no Knight
-hull ever left. The literal closes it with one rule and §13 records it: a site needs one of the
+hull ever left. The literal closes it with two rules and §13 records them. A site needs one of the
 works within 400 m of it, the sounding radius, the distance at which a Knight hull is doing a
-thing to the water by hand. So the line is laid from inside the ground it makes lethal, and the
-six come back out through it, which is the mission.
+thing to the water by hand.
+
+**That rule alone did not close it** (#2657). The six are seated within 400 m of the defile's
+mouth, so two nodes 360 m apart went up there from the Gallery: the Fifth read as closed at 02:30,
+with no hull moved, by a line that crossed nothing. So the works order says where as well: **one
+node on each wall, and a third in the Narrows once both are placed.** The wall's ground is 300 m
+wide and runs from 950 to 1,690 m down the map (§11), which settles three things at once:
+
+- The nearest of it is 450 m from the Gallery, so somebody has to leave.
+- Any point on one wall is within 1,496 m of any on the other, so **every pair the order allows is a
+  pair that holds**. The one ring the mission drew was 1,800 m across, and two nodes at its edges
+  spent both on nothing.
+- A place the order is not for is refused before the press, in words, and costs nothing
+  ([ui-ux.md](ui-ux.md) §7). How far down the wall is still the player's, and still not undone.
+
+What it costs is then the player's to choose. A hull standing north of its site never crosses the
+line, and one left beside it is in the line when it comes up: 8 hull a second within 125 m, which
+is a Corvette in fifty-two seconds.
 
 ### Results
 
 | Result | Condition | Sull's reading |
 | --- | --- | --- |
 | **The Fifth is closed** | A corridor stands at the close and all six hulls are in the North Gallery | "It is closed. It is closed against them and it is closed against us, and I am told that the second half of that sentence is the part the chapter will argue about. Let them. An instrument you can only play in one direction is not an instrument, it is a grievance with a mounting bracket." |
-| **The Fifth is closed and the works are not clear** | A corridor stands; fewer than six hulls in the Gallery | "You built it and then you stood in it. I am not going to pretend that is a different mission from the one I set, because it is not — the Fifth is shut. I would only observe that we have four fewer people to be pleased about it with, and that the number of people we have is the only number the Order has ever been short of." |
+| **The Fifth is closed and the works are not clear** | A corridor stands; fewer than six hulls in the Gallery | "You built it and then you stood in it. I am not going to pretend that is a different mission from the one I set, because it is not — the Fifth is shut. I would only observe that not everybody is north of it to be pleased, and that the number of people we have is the only number the Order has ever been short of." |
 | **The Fifth is open** | No corridor stands at the close | "Then it is a canyon, and it was always a canyon, and we have spent a stipend finding out that we did not close it. Bring them home. The interval is still there; nobody has taken the interval." |
 
 Two further readings hang off their own objectives and print beneath whichever row the run earned,
 in the arrangement [mission-shift-change.md](mission-shift-change.md) §8 built:
 
 - **Untouched** — `{ kind: 'survive'; role: 'works'; count: 6 }`, non-terminal, revealed at 00:00.
-  Met: "Six went and six are back and none of them was struck by anything we own. That is the
-  standard. I am aware it will not be met again." Unmet: "The instrument does not know whose hulls
-  those were. That is the property we asked it for."
+  Met: "Six went, and there are six still. That is the standard. I am aware it will not be met
+  again." Unmet: "The instrument does not know whose hulls those were. That is the property we asked
+  it for." It said "none of them was struck by anything we own" until #2657, over hulls that had
+  come home through the line: `survive` counts who is afloat and not who was hurt (§13).
 - **The third voice** — met when a third node stands at the close. Met: "You waited for the
   stipend. Twelve minutes of the Order's income, spent on being nine hundred metres further south
   than you could otherwise have been. I would like the chapter to notice that this is what our
-  economy is *for*." Unmet: "Two was the order and two is closed."
+  economy is *for*." Unmet: "Two was the order. The third was an offer, and the Order does not hold
+  a declined offer against anybody." It read "Two was the order and two is closed" under a Fifth
+  that was open (#2657).
+
+**The count is read thirty seconds after both rows are met**, and not on the tick (#2657). A party
+that is home before its nodes are up is the best-run day there is, and it ended in the same instant
+as the pairing: the line, Sull's line and the column's were under the result before anybody had read
+them. So the clock stands in the panel, and a hull that leaves the Gallery stops it. That is also
+how the third voice is had: six at home is the end of the mission, and the stipend is not done.
+
+**A hull lost settles the withdrawal.** All six cannot be north of it any more, the row fails and
+says so, and with the line up and everybody left in the Gallery the Fifth is read a minute later.
+Two Corvettes lost at 04:08 were fourteen minutes of an order nobody could keep.
 
 ### The failure, and the sounds that precede it
 
@@ -519,17 +553,18 @@ runtime enforces them.
 | 00:00 | Six hulls and a Bastion at the head of the Fifth. Sull sets the works order from the Ninth (§12), and the build pages open on one entry |
 | 00:40 | **The column crosses the South Mouth** — trench water, PF 1.60, a Cantor carrying as 56 from four kilometres away. The mission's opening gift, and the last time the column is easy to hear |
 | *[01:30]* | *[The first site. 70 SIG, sustained, in front of a Tier-3 dome — and the mission's first irreversible 750]* |
-| 03:00 | **Adze, on the cohort's open channel** (§12). The column states what it has heard and what it intends. Nobody is talking to the Knights and the Knights are listening, which is the Rift's oldest way of being told something |
+| 03:00 | **Adze, on the cohort's open channel** (§12), once a site is up to be heard and never over a line that stands. The column states what it has heard and what it intends. Nobody is talking to the Knights and the Knights are listening, which is the Rift's oldest way of being told something |
 | *[04:00]* | *[The first node completes, alone and silent. **One voice. A voice is not an interval.**]* |
 | *[04:30]* | *[The second site]* |
 | 06:00 | The column enters the Fifth proper and **gets quieter** — 1.60 water to 0.70 — while getting closer. Nothing announces this either |
 | *[07:00]* | *[**The interval closes.** The corridor stands; both Spires go to 80; the PF write lands. Sull, once (§12)]* |
 | 09:00 | **Adze reads the corridor and decides.** A conditional beat, not a clock: standing corridor, the column turns for the Seam; no corridor, the column presses (§6) |
-| 12:30 | **The stipend has paid for a third node.** Nothing marks the tick; the player is looking at their own number or they are not |
-| *[15:00]* | *[A third node, if it was sited at 12:30, completes — and the corridor it makes is the one that reaches south of the narrows]* |
+| 12:00 | **The stipend has paid for a third node**, the thirty over being the rest of it. Nothing marks the tick; the player is looking at their own number or they are not |
+| *[14:30]* | *[A third node, if it was sited at 12:00, completes in the Narrows, 900 m further south: a lone voice, since the two before it are a pair already and §4 re-decides none]* |
+| **15:30** | The last tick a node can be sited and stand at the close. The row says 15:20. With fewer than two placed it is lost here, and says so |
 | **16:30** | **Formation transit.** The column's last leg, in step, 1,800 m out. §8's sixty seconds, and the only warning the mission gives |
 | 17:30 | The column is at the North Gallery, or it is not |
-| **18:00** | **The close.** Sull reads the Fifth. If the works came home first, she read it then |
+| **18:00** | **The close.** Sull reads the Fifth. If the works came home first, she read it then, thirty seconds after both rows were met (§8) |
 
 ---
 
@@ -607,7 +642,7 @@ a player can feel rather than read.
 
 | What | Where | Note |
 | --- | --- | --- |
-| The works | spawn 2,500, 400 | Six hulls at 1,450 m, in the Gallery, beside the Bastion — east of its 220 m footprint, since a hull seated inside one is shoved out of it (§13) |
+| The works | spawn 2,500, 400 | Six hulls at 1,450 m, in the Gallery, beside the Bastion — east of its 220 m footprint, since a hull seated inside one is shoved out of it (§13), in two rows of three 140 m and 200 m apart, so that any one of them can be sent anywhere by itself |
 | The Bastion | 2,500, 400 | Pre-placed and never attacked. The tithe's seat, and every build radius's origin |
 | The column | enters 2,500, 3,900 at 00:40 | Seven hulls, north up the defile's axis, formation transit from 16:30 |
 
@@ -623,16 +658,24 @@ defile a kilometre wide, produces the whole decision space without anything bein
   something else being sited first. (It was the northern eleven hundred, to y = 1,400, when the
   radius was 1,200 m — #372 moved it, and §4's stipend timing has not been re-tuned against the
   wider band.)
-- **A corridor laid wall to wall is 900–1,000 m** — inside the pairing range with room to spare,
-  and long enough to span the defile. Nodes set in from the walls leave a gap, and a gap is a
-  road; the column will use it and the mission will not mention that it did.
-- **Reaching south of the narrows costs a third structure**, sited as far south as the band allows
-  and paid for by the stipend at 12:30 (§4). That is the only reason a player would ever want a
+- **A corridor laid wall to wall is about 1,000 m** — inside the pairing range with room to spare,
+  and long enough to span the defile. Nodes set in from the walls would leave a gap, and a gap is a
+  road, so the works order is for the walls and for nowhere between them (§8).
+- **Reaching the narrows costs a third structure**, sited where the Bastion no longer reaches and
+  paid for by the stipend at 12:00 (§4). That is the only reason a player would ever want a
   third node, and it is why the economy and the geometry are the same decision rather than two.
 - **The build radius and the pairing range are the same number**, by decision rather than
   coincidence (#372): a node a commander can site off its partner is a node that pairs, so the
   longest corridor the rules describe is also the longest one that can be built. The mission was
   arranged to work under the smaller of the two numbers while they disagreed, and still does.
+
+**The works order's three places** (#2657), each a region of the mission's, and each taken by one node:
+
+| Region | Rect | Ring | What fits in it |
+| --- | --- | --- | --- |
+| `the-west-wall` | 1850, 950, 300, 740 | *The West Wall*, 2000, 1200, 150 m | 150 m either side of the wall, from 450 m south of the Gallery to where the Bastion's 1,500 m ends |
+| `the-east-wall` | 2850, 950, 300, 740 | *The East Wall*, 3000, 1200, 150 m | The same of the other. The farthest two points of the two are 1,496 m apart |
+| `the-narrows` | 2000, 1900, 1000, 400 | *The Narrows*, 2500, 2100, 200 m | Past the Bastion's reach down the axis, 900 m south of the walls' rings, and within 1,500 m of one wall's node wherever the two stand. Only once both walls have theirs |
 
 **Drawn in shapes since issue #1159, a box of #1139.** The shoulders are painted first and the
 three cut into them in the order of the table, so the Gallery and the Mouth overwrite the Fields
@@ -682,8 +725,11 @@ took in rectangles. Played with no input, every hull and the Bastion keep the tr
 rectangles, sampled every five seconds to 18:00, to the same reading and the same lines
 (`missionStandingWave.test.ts`).
 
-**Named on the chart** (#1617). *The Fifth* and *The North Gallery* are printed with their markers'
-rings while a row that names each is open ([ui-ux.md](ui-ux.md) §10.5).
+**Named on the chart** (#1617). *The West Wall*, *The East Wall*, *The Narrows* and *The North
+Gallery* are printed with their markers' rings while a reading that names each stands
+([ui-ux.md](ui-ux.md) §10.5). There was one ring for the line, *The Fifth*, 900 m round the axis: it
+showed a canyon the chart does not draw, and its edges, where a player told of two walls puts two
+nodes, were 300 m too far apart to pair (#2657).
 
 ---
 
@@ -720,13 +766,21 @@ formality:
 
 - *The Fifth is open. No voice stands.*
 - *One voice. A voice is not an interval.*
+- *Two voices, and no interval yet.*
 - *The interval is held. The Fifth carries at two.*
 - *The interval is sour.*
+- *The interval was held. It is not held now.*
 - *The interval is held and the works are north of it.*
+- *The interval is held, and not everybody is north of it.*
+- *The Fifth is open, and no voice raised now would be heard in time.*
+- *A third voice is twelve and a half minutes of stipend.*
+- *A third voice, rising. It has not spoken yet.*
+- *There are not twelve and a half minutes left.*
 
 ### The voices in the water
 
-**Cohort-Prime Adze, on the cohort's open channel — 03:00**
+**Cohort-Prime Adze, on the cohort's open channel — from 03:00, over a site that is rising or a node
+that stands alone**
 
 > Route is filed. Works are audible at bearing three-five-two, seventy, sustained, which is a
 > commissioning and not a hull. The route does not change on account of a building. It changes on
@@ -737,7 +791,8 @@ formality:
 > There. That is the Fifth, and that is the last time anybody hears it the way it was. Somebody
 > should write down what it sounded like before. I am aware nobody will.
 
-**Voice Ren Kalliso, once, to nobody in particular — on the first node completing**
+**Voice Ren Kalliso, once, to nobody in particular — on the first node completing, and not where
+the second completes with it**
 
 > One of them does nothing. Of course it does nothing. Half a chord is not a quieter chord, it is
 > a note, and a note is just a fact about a string.
@@ -747,6 +802,10 @@ formality:
 > Corridor stands at two. Transit cost through it exceeds the route's value by a factor I am not
 > going to argue with. We turn at the Mouth and file the ground as closed. Log it as closed by
 > them, not against us — the distinction will matter to somebody who was not here.
+
+**Choirmaster Ivane Sull, once the line is up, a hull is lost and everybody left is home**
+
+> That is everybody who is coming north. In one minute I read the Fifth, and the count with it.
 
 **Choirmaster Ivane Sull, at the close — 18:00**
 
@@ -773,13 +832,23 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 
 | Row | Gloss |
 | --- | --- |
-| `the-interval` | Raise 2 Sounding Spires, one on each wall of the Fifth, so they pair into a line. |
-| `the-interval`, while one node of the pair is badly damaged | One of the paired Sounding Spires is badly damaged, and the line between them is failing. |
-| `the-interval`, once the pair holds | The line is up; now take all 6 hulls north to the North Gallery. |
-| `the-interval`, while one node stands alone | One Sounding Spire stands; raise its pair on the opposite wall. |
-| `the-withdrawal` | Once the line is up, have all 6 hulls in the North Gallery at the close. |
-| `untouched` | Keep all 6 hulls afloat; the line harms your hulls as much as anyone's. |
-| `the-third-voice` | A 3rd Sounding Spire, 900 m further south, costs about 12.5 minutes of income. |
+| `the-interval` | Send a hull to each ring, the West Wall and the East Wall, and place a Sounding Spire in both by T+15:20: a site needs a hull within 400 m. |
+| `the-interval`, while one node of the pair is badly damaged | One of the paired Sounding Spires is badly damaged, and the line is failing: bring all 6 hulls to the North Gallery before it falls. |
+| `the-interval`, once the pair holds | The line is up: bring any hull south of it to the North Gallery without stopping on the way, as it takes 8 hull a second within 125 m. |
+| `the-interval`, once a line that stood has fallen | A Spire of the pair is gone, and the line with it: a Spire pairs only once, so a new one beside the other would hold nothing. |
+| `the-interval`, once both are placed | Both Spires are rising, and the line between them will take 8 hull a second from any hull within 125 m: bring all 6 to the North Gallery now. |
+| `the-interval`, lost at 15:30 with fewer than two placed | A Sounding Spire takes 150 s to rise, so one placed now would stand after the close at T+18:00. |
+| `the-interval`, with the West Wall's placed | One Sounding Spire is placed on the West Wall: send a hull to the ring on the East Wall, and place the other there by T+15:20. |
+| `the-interval`, with the East Wall's placed | One Sounding Spire is placed on the East Wall: send a hull to the ring on the West Wall, and place the other there by T+15:20. |
+| `the-withdrawal` | Have all 6 hulls in the North Gallery with the line up, for 30 s: then the Fifth is read, and the mission is over. |
+| `the-withdrawal`, once a hull is lost | A hull is lost: bring the others to the North Gallery, and with the line up the day is read a minute later. |
+| `untouched` | Keep all 6 hulls afloat: the line harms your own as well. |
+| `the-third-voice` | Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until it stands. |
+| `the-third-voice`, once both are placed | For a 3rd Sounding Spire, in the Narrows, wait for 750 nodules, at T+12:00, with one hull back out of the North Gallery until it stands. |
+| `the-third-voice`, while it rises | The 3rd Spire is rising, and takes 150 s: keep one hull out of the North Gallery until it stands, then bring it home. |
+| `the-third-voice`, from 15:30 without it | It is too late for a 3rd Sounding Spire: one placed now would stand after the close at T+18:00. |
+| the thirty seconds before a day with both rows met is read | The line is up and all 6 hulls are north of it: the Fifth is read when this clock ends, unless one leaves the North Gallery. |
+| the minute before a day that has lost a hull is read | Every hull that is left is in the North Gallery: the Fifth is read when this clock ends, unless one goes out again. |
 
 ---
 
@@ -809,16 +878,18 @@ works left standing in it.
 | **A Spire holding an interval is *active*** | **Built, and the [units.md](units.md) edit made** (#382). The Spire's line now reads that *active* is either the depth grant being load-bearing or an interval being held, and the pass adds both ends of every standing corridor to `world.spireActive` on the same tick `aurasSystem` rebuilds it from the grant, so a Spire holding a corridor sings at 80 whatever is under it. §4's reason stands: a hazard nobody can hear is confusion rather than dread |
 | **`BUILD_RADIUS_M` 1,200 against a pairing range of 1,500** | **Resolved** (#372) — `CONSTRUCTION.BUILD_RADIUS_M` is **1,500 m** for every structure, [economy.md](economy.md) and [units.md](units.md) say so, and `STANDING_WAVE.PAIR_RANGE_M` is the same number by decision: a node a commander can site off its partner is a node that pairs. It was 1,200 m, and the longest corridor the doctrine described could not be chained off a single node; §11 arranged this mission to work under the smaller number and still does, with the buildable band 400 m deeper than it was — §11 says how, and §4's stipend timing has not been re-tuned against it |
 | **A player-built structure sits at 600 m, wherever the ground is** | **Built, and scoped to the mission rather than fixed for the world — and the reason is not timidity.** `MissionDefinition.works.onFloor` seats a sited structure at `Terrain.floorAt` instead of `CONSTRUCTION.WORKING_DEPTH_M`, and this mission authors it. It is not a global change because the three skirmish maps seat every structure at 600 m over floors of 1,400–2,900 m with the thermocline between the two: a structure that sat on its floor there would cross the duct and re-price every pair in every skirmish. The row above also under-described the cost. It said 600 m and 1,450 were "on the same side of the duct"; they are not — the duct is 1,100–1,300 m — so a node at 600 m would have been heard by the hulls it closes the water over through the layer's 0.3, and the whole of §7's table would have been wrong for the one structure the mission is about. `missionStandingWave.test.ts` reads a sited node back at 1,700 m |
-| **A predicate over what the player has built** | **Built** (#382) — the union's tenth row, in the shape this row proposed: `{ kind: 'build'; structure; count; paired?; detuned? }`, counting the observer's own *completed* structures of a kind off the same `own.structures` their HUD draws. It passes the wall test on `deliver`'s argument, and `predicates.ts` gained one parameter for it — the set of the player's own paired nodes, which the runtime asks `pairedNodesOf` for about `playerSlot` and has no second slot to ask about. "A corridor stands" is `count: 2, paired: true`; it is the keystone here, so no corridor reads the whole close as *open* whatever the six did. **Two more rows came with it, and both are the format's rather than the mission's.** `MissionObjective.standing` lets an author say a row is a sentence about now — the withdrawal is `extract` to the Gallery the six are *seated* in, and latched it would have read met before anybody had left and closed the mission the moment the line was laid, with the works still inside it. And `MissionObjective.states` carries §12's readings in play keyed on predicates, judged by the same `isMet` an objective is: *One voice*, *held*, and *sour*, in the order they win |
+| **A predicate over what the player has built** | **Built** (#382) — the union's tenth row, in the shape this row proposed: `{ kind: 'build'; structure; count; paired?; detuned? }`, counting the observer's own *completed* structures of a kind off the same `own.structures` their HUD draws. It passes the wall test on `deliver`'s argument, and `predicates.ts` gained one parameter for it — the set of the player's own paired nodes, which the runtime asks `pairedNodesOf` for about `playerSlot` and has no second slot to ask about. "A corridor stands" is `count: 2, paired: true`; it is the keystone here, so no corridor reads the whole close as *open* whatever the six did. **Two more rows came with it, and both are the format's rather than the mission's.** `MissionObjective.standing` lets an author say a row is a sentence about now — the withdrawal is `extract` to the Gallery the six are *seated* in, and latched it would have read met before anybody had left and closed the mission the moment the line was laid, with the works still inside it. And `MissionObjective.states` carries §12's readings in play keyed on predicates, judged by the same `isMet` an objective is: *One voice*, *held*, and *sour*, in the order they win. Since #2657 a reading may count a site still rising, and count by region (`rising`, `region`): *bring all 6 to the North Gallery now* is said while there are 150 s to do it in, where the row had gone on asking for two Spires that were both paid for |
 | **The withdrawal, and the reading that prices the symmetry** | **Built, both of them.** §8's terminal row is `extract` with a region and a count, which is the predicate [mission-thin-water.md](mission-thin-water.md) §8 spends and needs nothing new; the "Untouched" reading is `survive` with a role and a count. **What is not expressible is the finer reading**, and it is worth naming rather than quietly substituting: *no Knight hull was struck by the corridor* is a fact about what damaged a hull, and nothing in the union asks about a damage source. `survive` counts hulls that are alive, so a player who lost a hull to the column reads the same sentence as a player who lost one to their own line. The mission is honest about this in the unmet text — "the instrument does not know whose hulls those were" is true of the objective as well as of the corridor — and a `struck` predicate is not proposed, because a predicate that asked *what killed this* would be the first one in the union to be about an event rather than a state |
 | **`quiet` cannot see the corridor, and this is correct** | **Built and deliberately not used.** `{ kind: 'quiet'; role; ceilingSig }` reads emitted SIG, and a hull inside the corridor emits exactly what it emitted outside it — the 2.00 is on the *path*, not on the emitter. So the union genuinely cannot express "stay quiet in the megaphone", and it should not: §7's whole first reading is that nothing about the hull changed. This is [mission-thin-water.md](mission-thin-water.md) §1's distinction reached from the other side, and the format was right the first time |
-| **Construction offered, rather than locked** | **Built.** `MissionAbility` carries `'construction'` precisely so a mission that has no economy can grey the build pages out with a reason attached ([ui-ux.md](ui-ux.md) §7), and this is the first specified mission that simply does not author that lock. `AbilityLock` is a list; omitting a row is the whole change |
+| **Construction offered, rather than locked** | **Built, and for a while too widely.** `MissionAbility` carries `'construction'` precisely so a mission that has no economy can grey the build pages out with a reason attached ([ui-ux.md](ui-ux.md) §7), and this is the first specified mission that simply does not author that lock. Omitting the row opened all seven entries and both yards, over a §3 that says one. `'base'` is the other half of that lock (#2657): every structure but the navy's own, and whatever a yard would make or fit |
+| **Where a site may go** | **Built** (#2657): `MissionWorks.sites`, each a region and one structure to it, with one reason for anywhere else. `hullRadiusM` was the one rule, and the seats are 400 m from the defile's mouth (§8). The rule is asked by the server and by the client, which learns it from `MissionView.works` and refuses before the press. What only the server knows, another commander's structure in the way, is still refused without a word. The line is likewise told by name to a hull of whoever raised it, and to nobody else (`SelfEvent.ownLine`) |
+| **The close, thirty seconds on** | **Built** (#2657): `MissionDefinition.metCall`, a pause between the last row met and the reading, which a row unmet again stops. And `overCall`, as [mission-aptitude.md](mission-aptitude.md) §8 has it, for the day a hull is lost |
 | **The tithe, paid to a mission's player slot** | **Built** (#140), and it works here without modification: `titheSystem` pays `HADRON.TITHE_PER_S` per second to any slot owning a completed, Hadron-owned Bastion, and §11 places one. Two consequences worth stating rather than discovering. The Bastion is **the mission's stake by accident** — the tithe stops if it falls and the third node becomes unaffordable — which is why §5 has the column never attack it and why the map gives it no reason to. And `startingNodules` is on `MissionDefinition` and takes the 1,530 §4 authors |
 | **Starting crystal** | **Built** (#382): `MissionDefinition.startingCrystal`, beside the nodules and zero unless the document says, and this one says 360 — three Spires' worth, since the third voice is priced in stipend and not in crystal. `missionStandingWave.test.ts` reads both figures off the first snapshot |
 | **Detune — a structure whose damage state is audible** | **Built, both halves** (#382 for the panel, #402 for the ear). `STANDING_WAVE.DETUNE_HP_FRACTION` is the 40% (SPEC, this §8), the `build` predicate's `detuned` flag counts paired nodes under it, and *The interval is sour* is the first `states` reading on the interval objective — listed before *held*, because a held interval that is going flat is going flat. It is held to the runtime in the test: a paired node cut to 35% reads sour on the next view and is still met. **And [audio-direction.md](audio-direction.md) §9 has now said what a fifth going flat sounds like.** The corridor's fifth is dragged flat, twelve cents at the crossing and fifty — a quarter-tone — at zero hull, tracking the worse of the two nodes downward. Fifty because a quarter-tone is the widest error still unambiguously *this interval, wrong*: wider reads as a different interval, which would be the party retuning rather than the party being shot. Twelve at the crossing rather than zero because a flat that grew from nothing would make the crossing inaudible, and the crossing is the warning. **The flat is on the corridor's fifth and never on the canyon's**, which is not a mixing convenience but what is happening — the ground goes on ringing true, the instrument stops agreeing with it, and what the player hears is the beat between the two, about 9 Hz at 40% and widening as the node falls. It is a slide and not a step, because §8 asks for the line to be heard *failing* |
 | The column's walk | **Built, and it asked for one thing** — the `transit` beat, the format's twelfth kind: one hull, a route of legs, and the runtime re-asserting on every pass an order to where the route says the hull should be *now*. `MissionSweep` turned out to be the wrong tool: it is a listener whose hearing is an outcome, and this column is a walk whose *schedule* is the mission. A `move` beat could not be it either, for the reason the next row gives. Seven transits at 00:40 — 400 m of trench water in five minutes twenty, 1,200 m of the defile in ten and a half, and the last leg in one minute in step from the narrows, 1,800 m out, climbing to the Gallery's 1,450 m and coming in west of the works' Bastion (#1239) — and the block arrives as a block because each hull keeps its own offset. Walked at the defile's 1,700 m onto the axis, the block parked against the Bastion's 220 m footprint at the Gallery's rim, short of the region §8 reads its arrival in; that was hidden while the works' idle guns ended the column first |
 | Adze's turn, fired by the corridor standing | **Built** (#382). Seven conditional transits and one line, all keyed on `build` at two paired, and a second transit for a tag *replaces* the first outright — the `creature` beat's rule — so the walk north is cancelled by being the walk south now. That is the whole reason the walk is a transit and not a schedule of `move` beats: a schedule is a cursor and a condition cannot reach into one, and a corridor that stood at 09:00 would have had its column re-ordered north at 09:30 by a beat the mission could not retire. A corridor that stands at 04:00 turns the column at 04:00; one that stands at 15:00 turns it at the narrows; one that never stands never does, and the walk arrives at 17:30 as filed. `missionStandingWave.test.ts` plays both |
-| The map, four regions, no resources | **Built** — `the-fifth`, one row of the literal per row of §11's table, painted in the document's order, `fauna: false`. One correction to §11's parties table, made in the literal and recorded here: the six are seated *beside* the Bastion rather than on its coordinates, because a Bastion's footprint is 220 m and `separationSystem` shoves a hull clear of it on the first tick — seated at (2,500, 400) four of the six were in the defile before the works order had been read. They stand east of it, at 1,450 m, in the Gallery, which is what the row says |
+| The map, four regions, no resources | **Built** — `the-fifth`, one row of the literal per row of §11's table, painted in the document's order, `fauna: false`. One correction to §11's parties table, made in the literal and recorded here: the six are seated *beside* the Bastion rather than on its coordinates, because a Bastion's footprint is 220 m and `separationSystem` shoves a hull clear of it on the first tick — seated at (2,500, 400) four of the six were in the defile before the works order had been read. They stand east of it, at 1,450 m, in the Gallery, which is what the row says. At first 80 m apart, with the Cruiser against the Bastion, and there it and one Corvette could not leave by themselves in any direction the order sends them: the hulls at rest beside them do not give way ([#2621](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2621)). Every one of the six now can (#2657) |
 | A Knight hull in the roster | **Written, and not yet fielded here** (#401) — unchanged from [mission-aptitude.md](mission-aptitude.md) §13, which owns the decision for both parties. [units.md](units.md) carries the Clarion; §3 still fields generic hulls and still says so, and §7's tables are the cost of changing that |
 | Resonance Field 0.70 as **scattered** — bearings that lie, pings that return phantoms | **Built** (#400), and §7's tables survived intact, for the reason [mission-aptitude.md](mission-aptitude.md) §13 gives: scatter is a rule about *where* and never about *how loud*, so every figure in §7 is unchanged and `missionStandingWave.test.ts` plays the Fifth closed, open and sour exactly as before. The second-order effect this row warned about was decided rather than discovered: **a corridor un-scatters its cells.** An absolute PF write is water that has been *tuned*, and crystal ringing at one interval is the opposite of scatter — §7 now says so, and `scatter.test.ts` holds a corridor cut through the Fields to it, truth inside the line and the lie back the tick it comes down. A Resonance Storm over the same cells scales PF and leaves scatter alone. What it cost this mission: nothing in tuning, and one sentence of doctrine — the line the Knights raise is now the one place in their own water their instruments are honest, which is a reading §10 did not have and a reason to stand in it that the damage figure argues against |
 | Permanent roster attrition | **Built elsewhere, and declined here** (#380). The mechanism is `MissionDefinition.attrition` — the flag [mission-nineteen.md](mission-nineteen.md) alone authors — and `MissionUnit.cadre`, the roster name a spent hull is kept under; a mission that authors neither neither spends nor reads the spent set, and this literal authors neither, which is §10's argument made as an absence rather than a rule. Hulls lost here are lost for this tide and no further |

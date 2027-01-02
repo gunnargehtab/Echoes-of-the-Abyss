@@ -4387,6 +4387,8 @@ export const CONSTRUCTION = {
    * coincidence (#372): a Spire chained off its partner always pairs.
    */
   BUILD_RADIUS_M: 1500,
+  /** TUNABLE. Clear ground between a new structure's footprint and anything else's, or a field. */
+  CLEARANCE_M: 40,
   /** Fraction of max HP a structure has the moment the site is placed. */
   INITIAL_HP_FRACTION: 0.1,
 } as const;

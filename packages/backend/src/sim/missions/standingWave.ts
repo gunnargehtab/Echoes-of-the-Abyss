@@ -119,6 +119,35 @@ const CORRIDOR_STANDS: MissionPredicate = {
   paired: true,
 };
 
+/** So many placed, a site still rising among them: what the rows speak by (§12, #2657). */
+const placed = (count: number, region?: string): MissionPredicate => ({
+  kind: 'build',
+  structure: StructureKind.SoundingSpire,
+  count,
+  rising: true,
+  ...(region === undefined ? {} : { region }),
+});
+
+/**
+ * The last tick a node can be sited and stand at the close: 150 s short of it. The rows say 15:20,
+ * and from here that it is too late (§9).
+ */
+const LAST_SITE = T(15, 30);
+
+/** The beat the corridor fires as it stands, by its `choiceGroup`: what a fallen line is known by. */
+const PAIRED = 'pairing';
+
+/** Always so, for a reading the hour alone brings. */
+const AT_ANY_RATE: MissionPredicate = { kind: 'survive', role: 'works', count: 1 };
+
+/** One wall has its node: what the row asks of the other (§12). */
+const otherWall = (has: string, region: string, name: string, markerId: string) => ({
+  when: placed(1, region),
+  text: 'One voice. A voice is not an interval.',
+  gloss: `One Sounding Spire is placed on the ${has}: send a hull to the ring on the ${name}, and place the other there by T+15:20.`,
+  markerId,
+});
+
 /**
  * One hull of the column — §5's table. Cruisers and Submersibles both at the
  * defile's floor, all armed: the column is competent, and a Knight that fires
@@ -293,11 +322,25 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
   /** §3, §13 — three Spires' worth of crystal, since no field on this map cuts any. */
   startingCrystal: 360,
   /**
-   * The two findings of §13 that are rules rather than rows — see
-   * `MissionWorks`. A site needs a hull within 400 m of it, and the works sit
-   * on the floor where they are placed.
+   * The findings of §13 that are rules rather than rows — see `MissionWorks`.
+   * A site needs a hull within 400 m of it, the works sit on the floor where
+   * they are placed, and the order is for the two walls and then the Narrows:
+   * with the first rule alone, a pair went up at the Gallery's mouth with
+   * nobody moved and the Fifth read as closed at 02:30 (§8, #2657).
    */
-  works: { hullRadiusM: WORKS_RADIUS_M, onFloor: true },
+  works: {
+    hullRadiusM: WORKS_RADIUS_M,
+    onFloor: true,
+    sites: {
+      places: [
+        { region: 'the-west-wall' },
+        { region: 'the-east-wall' },
+        { region: 'the-narrows', inTurn: true },
+      ],
+      reason:
+        'Place it in a ring: one Spire on each wall of the Fifth, and a 3rd in the Narrows once both are placed.',
+    },
+  },
 
   /**
    * Three of §11's four regions, restated as the mission's own, each the same
@@ -330,16 +373,56 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       heightM: 500,
       note: "The North Gallery — the spawn, the Bastion, and the region §8 extracts to. Above the corridor, in the sentence's sense",
     },
+    {
+      id: 'the-west-wall',
+      x: 1850,
+      y: 950,
+      widthM: 300,
+      heightM: 740,
+      note: 'Where the order puts its first node or its second: 450 m south of the Gallery at the nearest, and never more than 1,496 m from a point on the other wall (§11)',
+    },
+    {
+      id: 'the-east-wall',
+      x: 2850,
+      y: 950,
+      widthM: 300,
+      heightM: 740,
+      note: 'The same of the other wall',
+    },
+    {
+      id: 'the-narrows',
+      x: 2000,
+      y: 1900,
+      widthM: 1000,
+      heightM: 400,
+      note: 'The third place: past the reach of the Bastion down the axis, and within a wall node’s wherever the two stand',
+    },
   ],
 
   markers: [
     {
-      id: 'the-fifth',
-      label: 'The Fifth. Two nodes, either wall, and the interval between them.',
-      name: 'The Fifth',
-      x: AXIS_X,
+      id: 'west-wall',
+      label: 'The West Wall of the Fifth. One node, and a hull beside it to raise it.',
+      name: 'The West Wall',
+      x: 2000,
       y: 1200,
-      radiusM: 900,
+      radiusM: 150,
+    },
+    {
+      id: 'east-wall',
+      label: 'The East Wall. The other node, and the interval between them.',
+      name: 'The East Wall',
+      x: 3000,
+      y: 1200,
+      radiusM: 150,
+    },
+    {
+      id: 'narrows',
+      label: 'The Narrows. A third voice, nine hundred metres further south.',
+      name: 'The Narrows',
+      x: AXIS_X,
+      y: 2100,
+      radiusM: 200,
     },
     {
       id: 'north-gallery',
@@ -361,25 +444,30 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       // clear of it on the first tick, which would put four of the six in
       // the defile before the works order had been read. Beside it, in the
       // Gallery, at 1,450 m — which is what §11 says.
+      //
+      // And 140 m apart in two rows of three, so that any one of them can go
+      // anywhere by itself. Nearer, the Cruiser lay against the Bastion and a
+      // Corvette behind them both, and neither left its seat all day when it
+      // was the only one sent (#2657).
       units: [
         hull(
           'the-voice',
           UnitKind.Cruiser,
-          BASTION_X + 290,
-          BASTION_Y - 20,
+          BASTION_X + 360,
+          BASTION_Y,
           "Kalliso's hull and the party's ears — 55 idle / 65 live in the cone, HYD 65, unchanged from mission 1"
         ),
         hull(
           'corvette-one',
           UnitKind.Corvette,
-          BASTION_X + 370,
-          BASTION_Y - 90,
+          BASTION_X + 360,
+          BASTION_Y - 200,
           'The working hulls — 28 in the cone, 9.8 on the flank, 2.8 in the wake. The same five, and the mission never says so'
         ),
-        hull('corvette-two', UnitKind.Corvette, BASTION_X + 370, BASTION_Y + 50, ''),
-        hull('corvette-three', UnitKind.Corvette, BASTION_X + 450, BASTION_Y - 110, ''),
-        hull('corvette-four', UnitKind.Corvette, BASTION_X + 450, BASTION_Y + 70, ''),
-        hull('corvette-five', UnitKind.Corvette, BASTION_X + 530, BASTION_Y - 20, ''),
+        hull('corvette-two', UnitKind.Corvette, BASTION_X + 500, BASTION_Y, ''),
+        hull('corvette-three', UnitKind.Corvette, BASTION_X + 500, BASTION_Y - 200, ''),
+        hull('corvette-four', UnitKind.Corvette, BASTION_X + 640, BASTION_Y, ''),
+        hull('corvette-five', UnitKind.Corvette, BASTION_X + 640, BASTION_Y - 200, ''),
       ],
       structures: [
         /**
@@ -422,6 +510,11 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       ability: 'activeSonar',
       reason: 'the one emission the Order owns that has no bow — discourteous, and withheld',
     },
+    // §3 — "the build pages open on exactly one entry". Seven stood there, lit, until #2657.
+    {
+      ability: 'base',
+      reason: 'the works order is for Sounding Spires alone',
+    },
   ],
 
   /**
@@ -438,9 +531,11 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
     {
       id: 'the-interval',
       text: 'The Fifth is open. No voice stands.',
-      gloss: 'Raise 2 Sounding Spires, one on each wall of the Fifth, so they pair into a line.',
+      gloss:
+        'Send a hull to each ring, the West Wall and the East Wall, and place a Sounding Spire in both by T+15:20: a site needs a hull within 400 m.',
       initial: ObjectiveStatus.Pending,
-      markerId: 'the-fifth',
+      markerId: 'west-wall',
+      viaMarkerId: 'east-wall',
       terminal: true,
       keystone: true,
       predicate: CORRIDOR_STANDS,
@@ -456,24 +551,49 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
           },
           text: 'The interval is sour.',
           gloss:
-            'One of the paired Sounding Spires is badly damaged, and the line between them is failing.',
+            'One of the paired Sounding Spires is badly damaged, and the line is failing: bring all 6 hulls to the North Gallery before it falls.',
+          markerId: 'north-gallery',
         },
         {
           when: CORRIDOR_STANDS,
           text: 'The interval is held. The Fifth carries at two.',
-          gloss: 'The line is up; now take all 6 hulls north to the North Gallery.',
+          gloss:
+            'The line is up: bring any hull south of it to the North Gallery without stopping on the way, as it takes 8 hull a second within 125 m.',
+          markerId: 'north-gallery',
         },
+        // It stood and does not. §4 pairs a node once, so what the rows below ask would hold nothing.
         {
-          when: { kind: 'build', structure: StructureKind.SoundingSpire, count: 1 },
-          text: 'One voice. A voice is not an interval.',
-          gloss: 'One Sounding Spire stands; raise its pair on the opposite wall.',
+          when: AT_ANY_RATE,
+          onceFired: { group: PAIRED },
+          text: 'The interval was held. It is not held now.',
+          gloss:
+            'A Spire of the pair is gone, and the line with it: a Spire pairs only once, so a new one beside the other would hold nothing.',
+          markerId: null,
         },
+        // Before the line and not after: a hull left beside its Spire is in it as it comes up, and
+        // a Corvette lasts 52 s there (§8).
+        {
+          when: placed(2),
+          text: 'Two voices, and no interval yet.',
+          gloss:
+            'Both Spires are rising, and the line between them will take 8 hull a second from any hull within 125 m: bring all 6 to the North Gallery now.',
+          markerId: 'north-gallery',
+        },
+        otherWall('West Wall', 'the-west-wall', 'East Wall', 'east-wall'),
+        otherWall('East Wall', 'the-east-wall', 'West Wall', 'west-wall'),
       ],
+      // From 15:30, by the beat below. Not its `states`' to say: the row is lost, and not late.
+      failed: {
+        text: 'The Fifth is open, and no voice raised now would be heard in time.',
+        gloss:
+          'A Sounding Spire takes 150 s to rise, so one placed now would stand after the close at T+18:00.',
+      },
     },
     {
       id: 'the-withdrawal',
       text: 'Be north of it. All six, in the Gallery, when the interval is held.',
-      gloss: 'Once the line is up, have all 6 hulls in the North Gallery at the close.',
+      gloss:
+        'Have all 6 hulls in the North Gallery with the line up, for 30 s: then the Fifth is read, and the mission is over.',
       initial: ObjectiveStatus.Pending,
       markerId: 'north-gallery',
       terminal: true,
@@ -481,31 +601,87 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       // and a latched row would be met before anybody had left (§8).
       standing: true,
       predicate: { kind: 'extract', role: 'works', region: 'north-gallery', count: 6 },
+      requiresAlive: {
+        minimums: [{ role: 'works', count: 6 }],
+        text: 'Be north of it, those of you who are left.',
+        gloss:
+          'A hull is lost: bring the others to the North Gallery, and with the line up the day is read a minute later.',
+      },
     },
     {
       id: 'untouched',
       text: 'Six went. The instrument does not know whose hulls those are.',
-      gloss: "Keep all 6 hulls afloat; the line harms your hulls as much as anyone's.",
+      gloss: 'Keep all 6 hulls afloat: the line harms your own as well.',
       initial: ObjectiveStatus.Pending,
       predicate: { kind: 'survive', role: 'works', count: 6 },
       reading: {
-        met: 'Six went and six are back and none of them was struck by anything we own. That is the standard. I am aware it will not be met again.',
+        met: 'Six went, and there are six still. That is the standard. I am aware it will not be met again.',
         unmet:
           'The instrument does not know whose hulls those were. That is the property we asked it for.',
       },
     },
     {
       id: 'the-third-voice',
-      text: 'A third voice is twelve and a half minutes of stipend, and nine hundred metres further south.',
-      gloss: 'A 3rd Sounding Spire, 900 m further south, costs about 12.5 minutes of income.',
+      text: 'A third voice is twelve and a half minutes of stipend.',
+      gloss:
+        'Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until it stands.',
       initial: ObjectiveStatus.Pending,
       predicate: { kind: 'build', structure: StructureKind.SoundingSpire, count: 3 },
+      // What to do next, and so nothing once it stands. All six at home end the mission, which the
+      // row above asks for: until #2657 nobody who obeyed it could have this one.
+      statesWhileOpen: true,
+      states: [
+        {
+          when: placed(3),
+          text: 'A third voice, rising. It has not spoken yet.',
+          gloss:
+            'The 3rd Spire is rising, and takes 150 s: keep one hull out of the North Gallery until it stands, then bring it home.',
+        },
+        {
+          when: AT_ANY_RATE,
+          fromTick: LAST_SITE,
+          text: 'There are not twelve and a half minutes left.',
+          gloss:
+            'It is too late for a 3rd Sounding Spire: one placed now would stand after the close at T+18:00.',
+        },
+        {
+          when: placed(2),
+          text: 'A third voice is twelve and a half minutes of stipend.',
+          gloss:
+            'For a 3rd Sounding Spire, in the Narrows, wait for 750 nodules, at T+12:00, with one hull back out of the North Gallery until it stands.',
+          markerId: 'narrows',
+        },
+      ],
       reading: {
         met: 'You waited for the stipend. Twelve minutes of the Order’s income, spent on being nine hundred metres further south than you could otherwise have been. I would like the chapter to notice that this is what our economy is for.',
-        unmet: 'Two was the order and two is closed.',
+        unmet:
+          'Two was the order. The third was an offer, and the Order does not hold a declined offer against anybody.',
       },
     },
   ],
+
+  /**
+   * §8 — the count is read thirty seconds after both rows are met. A party already home when its
+   * nodes come up ended the mission on the tick of the pairing, and the line, Sull's words and the
+   * column's were under the result before anybody had read them (#2657).
+   */
+  metCall: {
+    graceTicks: T(0, 30),
+    text: 'The interval is held and the works are north of it.',
+    gloss:
+      'The line is up and all 6 hulls are north of it: the Fifth is read when this clock ends, unless one leaves the North Gallery.',
+  },
+
+  /** §8 — a hull lost settles the withdrawal, and the day ends with whoever is left at home. */
+  overCall: {
+    graceTicks: T(1),
+    speaker: 'Choirmaster Ivane Sull, from the Ninth',
+    line: 'That is everybody who is coming north. In one minute I read the Fifth, and the count with it.',
+    text: 'The interval is held, and not everybody is north of it.',
+    gloss:
+      'Every hull that is left is in the North Gallery: the Fifth is read when this clock ends, unless one goes out again.',
+    notWhile: { role: 'works', outside: 'north-gallery' },
+  },
 
   /**
    * §9's beat table — the world's clock, not the player's. The siting, the
@@ -531,15 +707,6 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
     ...walk,
 
     {
-      atTick: T(3),
-      kind: 'say',
-      speaker: 'Cohort-Prime Adze, 9th Trench Cohort',
-      voice: 'cohorts',
-      text: 'Route is filed. Works are audible at bearing three-five-two, seventy, sustained, which is a commissioning and not a hull. The route does not change on account of a building. It changes on account of what the building is for, and we will know that in four minutes.',
-      note: "§9, 03:00 — the column states what it has heard and what it intends, on the cohort's open channel. Nobody is talking to the Knights and the Knights are listening",
-    },
-
-    {
       atTick: T(18),
       kind: 'resolve',
       conclusion: true,
@@ -561,11 +728,32 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
    */
   conditionalBeats: [
     {
+      kind: 'objective',
+      id: 'the-interval',
+      status: ObjectiveStatus.Failed,
+      note: '§9, 15:30 — no node sited from here stands at the close. Two on their way up are in time, and the row waits for them',
+      when: AT_ANY_RATE,
+      notBeforeTick: LAST_SITE,
+      unless: placed(2),
+    },
+    {
+      kind: 'say',
+      speaker: 'Cohort-Prime Adze, 9th Trench Cohort',
+      voice: 'cohorts',
+      text: 'Route is filed. Works are audible at bearing three-five-two, seventy, sustained, which is a commissioning and not a hull. The route does not change on account of a building. It changes on account of what the building is for, and we will know that in four minutes.',
+      note: "§9, from 03:00 — the column states what it has heard and what it intends, on the cohort's open channel. Nobody is talking to the Knights and the Knights are listening. Heard over no works at all until #2657",
+      when: placed(1),
+      notBeforeTick: T(3),
+      unless: CORRIDOR_STANDS,
+    },
+    {
       kind: 'say',
       speaker: 'Voice Ren Kalliso, once, to nobody in particular',
       text: 'One of them does nothing. Of course it does nothing. Half a chord is not a quieter chord, it is a note, and a note is just a fact about a string.',
       note: '§12 — on the first node completing, alone and silent. The odd node is the teaching beat (§4)',
       when: { kind: 'build', structure: StructureKind.SoundingSpire, count: 1 },
+      // Two that come up together are never one of them.
+      unless: CORRIDOR_STANDS,
     },
     {
       kind: 'say',
@@ -573,6 +761,7 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
       text: 'There. That is the Fifth, and that is the last time anybody hears it the way it was. Somebody should write down what it sounded like before. I am aware nobody will.',
       note: '§12 — on the interval closing. Both Spires go to 80 and the PF write lands on the same tick',
       when: CORRIDOR_STANDS,
+      choiceGroup: PAIRED,
     },
     {
       kind: 'say',
@@ -595,7 +784,7 @@ export const CHORD_STANDING_WAVE: MissionDefinition = {
     [MissionOutcome.Complete]:
       'It is closed. It is closed against them and it is closed against us, and I am told that the second half of that sentence is the part the chapter will argue about. Let them. An instrument you can only play in one direction is not an instrument, it is a grievance with a mounting bracket. Go and be dry.',
     [MissionOutcome.Partial]:
-      'You built it and then you stood in it. I am not going to pretend that is a different mission from the one I set, because it is not — the Fifth is shut. I would only observe that we have four fewer people to be pleased about it with, and that the number of people we have is the only number the Order has ever been short of. Go and be dry.',
+      'You built it and then you stood in it. I am not going to pretend that is a different mission from the one I set, because it is not — the Fifth is shut. I would only observe that not everybody is north of it to be pleased, and that the number of people we have is the only number the Order has ever been short of. Go and be dry.',
     [MissionOutcome.Lost]:
       'Then it is a canyon, and it was always a canyon, and we have spent a stipend finding out that we did not close it. Bring them home. The interval is still there; nobody has taken the interval.',
   },

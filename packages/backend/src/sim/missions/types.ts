@@ -530,6 +530,10 @@ export type MissionPredicate =
    * Monotone in neither direction and not made so: a node can fall, and the
    * status an objective derives from it is latched by `deriveObjectives`
    * unless the objective is authored `standing`.
+   *
+   * `rising` counts a site as well, and `region` only what was raised there. Both are for a row's
+   * `states`: *both are on their way up, so come home now* is said while there is time to
+   * (docs/mission-standing-wave.md §12, #2657), and a promise meets no row.
    */
   | {
       kind: 'build';
@@ -537,6 +541,8 @@ export type MissionPredicate =
       count: number;
       paired?: true;
       detuned?: true;
+      rising?: true;
+      region?: string;
     };
 
 /**
@@ -1564,6 +1570,11 @@ export type MissionConditionalBeat = Exclude<MissionBeatEffect, { kind: 'resolve
   choiceGroup?: string;
   /** Not before this tick, whenever its condition is met. Omitted is at once. */
   notBeforeTick?: number;
+  /**
+   * And not while this holds, for a line its own condition outlives: *one of them does nothing*,
+   * over two that came up together and hold (docs/mission-standing-wave.md §12, #2657).
+   */
+  unless?: MissionPredicate;
 };
 
 /** A span in which something listens, and what the player is told of it beforehand. */
@@ -1647,6 +1658,17 @@ export interface MissionWorks {
    * the ground it makes lethal and the six have to come back out.
    */
   hullRadiusM?: number;
+  /**
+   * Where the order is for, each place for one structure: anywhere else is refused before the
+   * press, with this reason. The radius above did not close the breach alone, since the works are
+   * seated 400 m from the defile's mouth and a pair went up there with nobody moved (#2657).
+   */
+  sites?: {
+    /** In the order asked. `inTurn` is open only once every place before it has its own. */
+    places: readonly { region: string; inTurn?: true }[];
+    /** Said in the hint bar, verbatim and in plain words. */
+    reason: string;
+  };
   /**
    * Sited structures sit on the floor where they are placed rather than at
    * `CONSTRUCTION.WORKING_DEPTH_M`.
@@ -1866,6 +1888,13 @@ export interface MissionDefinition extends MissionHeader {
   headcount?: MissionHeadcount;
   /** A count that waits for whoever can still come. Omitted closes on the last terminal row. */
   lastCall?: MissionLastCall;
+  /**
+   * How long a mission that closes on its rows waits once the last is met, and what the panel says
+   * meanwhile: the row that closes it may be the thing the mission is about, and its own lines went
+   * under the result on the tick they were said (docs/mission-standing-wave.md §8, #2657). A row
+   * unmet again stops it. None is given past the `resolve`. Omitted reads at once.
+   */
+  metCall?: RowReading & { graceTicks: number };
   /**
    * The minute before a mission that runs its length is read early, because nothing the player
    * does can change its result (docs/mission-deep-furrow.md §8, #2600): each row it counts is met

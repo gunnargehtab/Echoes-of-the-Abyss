@@ -3553,11 +3553,14 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
       assert.deepEqual(rowWords(world, 1), ['FOUNDRY', 'not built']);
       assert.deepEqual(rowWords(world, 2), ['SLIPWAY', 'not built']);
       assert.equal(chartOf(world).yardButtons.length, 1, 'what is not built is no control');
-      world.chart.setMissionLocks([{ ability: 'construction', reason: 'withheld' }]);
-      world.frame(1);
-      assert.deepEqual(rowWords(world, 1), []);
-      assert.deepEqual(rowWords(world, 0), ['BASTION', 'withheld', '—'], 'and is not idle');
-      assert.doesNotMatch(chartOf(world).yardButtons[0]!.hover!, /page/);
+      // And where it withholds the base alone: nothing a yard makes is offered there (#2657).
+      for (const ability of ['construction', 'base'] as const) {
+        world.chart.setMissionLocks([{ ability, reason: 'withheld' }]);
+        world.frame(1);
+        assert.deepEqual(rowWords(world, 1), [], ability);
+        assert.deepEqual(rowWords(world, 0), ['BASTION', 'withheld', '—'], 'and is not idle');
+        assert.doesNotMatch(chartOf(world).yardButtons[0]!.hover!, /page/);
+      }
     } finally {
       world.teardown();
     }

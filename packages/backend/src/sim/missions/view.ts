@@ -35,6 +35,7 @@ import {
   type OwnForce,
   type PairedIds,
 } from './predicates.ts';
+import { worksRuleOf } from './works.ts';
 import type {
   AuthoredMarker,
   MissionDefinition,
@@ -257,6 +258,7 @@ export function projectMissionView(
     (counting ? (state.tonePlaces ?? []) : []).map(({ markerId, taker }) => [markerId, taker])
   );
   for (const markerId of takers.keys()) named.add(markerId);
+  const works = worksRuleOf(definition);
   const loads = loadViews(definition, state, own);
   // A row with one load is that load's clock, and a count beside it reads as no work done.
   for (const row of objectives) {
@@ -311,6 +313,9 @@ export function projectMissionView(
       ? {}
       : { struck: [...state.struck].sort((a, b) => a - b) }),
     ...(loads.length === 0 ? {} : { loads }),
+    // The rule the player's own clicks are held to, so the client can refuse one before the press
+    // (docs/ui-ux.md §7). The rows say the same in words, and it names nobody else's anything.
+    ...(works === undefined ? {} : { works }),
     sigBudget: definition.sigBudget,
     debtS: state.debtS,
     ...(state.debtS > 0 && definition.debtNote !== undefined

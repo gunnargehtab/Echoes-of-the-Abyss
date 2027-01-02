@@ -64,6 +64,13 @@ import { screenBearing, type ScreenRight } from './screenPan.ts';
 const UNDER_FIRE_REARM_TICKS = PERSISTENCE.UNDER_FIRE_REARM_S * SIM.TICK_HZ;
 
 /**
+ * Which engagement a blow belongs to. A line the hull's own commander raised is not the guns', so
+ * neither swallows the other's news (docs/mission-standing-wave.md §4, #2657).
+ */
+export const engagementOf = ({ unitId, ownLine }: SelfEvent): number =>
+  ownLine === true ? -unitId : unitId;
+
+/**
  * The least time between two sounds of the player's own guns, seconds — §5,
  * "Your guns". TUNABLE.
  *
@@ -791,8 +798,9 @@ export class SelfMixer {
         this.raise('self-exposure', now, STRUCK_S);
         return true;
       case SelfEventKind.Damaged: {
-        const last = this.underFireTick.get(event.unitId);
-        this.underFireTick.set(event.unitId, tick);
+        const fight = engagementOf(event);
+        const last = this.underFireTick.get(fight);
+        this.underFireTick.set(fight, tick);
         if (last !== undefined && tick - last < UNDER_FIRE_REARM_TICKS) return false;
         if (!this.once(event.kind, tick)) return false;
         this.sink.underFire(now);
@@ -882,7 +890,9 @@ export class SelfMixer {
   miss(frame: SelfAudioFrame): void {
     this.dropWaiting();
     for (const event of frame.events) {
-      if (event.kind === SelfEventKind.Damaged) this.underFireTick.set(event.unitId, frame.tick);
+      if (event.kind === SelfEventKind.Damaged) {
+        this.underFireTick.set(engagementOf(event), frame.tick);
+      }
     }
   }
 

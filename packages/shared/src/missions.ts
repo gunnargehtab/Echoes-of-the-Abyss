@@ -15,6 +15,7 @@
 
 import { DRIFT, SIM } from './constants.js';
 import { Faction, type UnitKind } from './types.js';
+import type { WorksRule } from './sites.js';
 import type { PlanPoint } from './world.js';
 
 /**
@@ -1598,20 +1599,23 @@ export const CHORD_STANDING_WAVE_HEADER: MissionHeader = {
   lengthBandS: [1020, 1140],
   orders: [
     {
-      gloss: 'Raise 2 Sounding Spires, one on each wall of the Fifth, so they pair into a line.',
+      gloss:
+        'Send a hull to each ring, the West Wall and the East Wall, and place a Sounding Spire in both by T+15:20: a site needs a hull within 400 m.',
       weight: ObjectiveWeight.Critical,
     },
     {
-      gloss: 'Once the line is up, have all 6 hulls in the North Gallery at the close.',
+      gloss:
+        'Have all 6 hulls in the North Gallery with the line up, for 30 s: then the Fifth is read, and the mission is over.',
       form: ObjectiveForm.Close,
     },
     {
-      gloss: "Keep all 6 hulls afloat; the line harms your hulls as much as anyone's.",
+      gloss: 'Keep all 6 hulls afloat: the line harms your own as well.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'A 3rd Sounding Spire, 900 m further south, costs about 12.5 minutes of income.',
+      gloss:
+        'Once two are placed, a 3rd Sounding Spire needs 750 nodules, at T+12:00, and one hull out of the North Gallery until it stands.',
       weight: ObjectiveWeight.Optional,
     },
   ],
@@ -2275,7 +2279,12 @@ export type MissionAbility =
    * ghost that follows the cursor to a click the server drops on cost — a
    * silent refusal, which docs/ui-ux.md §7 forbids by name.
    */
-  | 'construction';
+  | 'construction'
+  /**
+   * The base: every structure but the navy's own, and whatever a yard would make or fit. What is
+   * left is a works order, one entry on the build page (docs/mission-standing-wave.md §3, #2657).
+   */
+  | 'base';
 
 /**
  * docs/ui-ux.md — a disabled action greys out *with a reason attached*, never
@@ -2613,6 +2622,8 @@ export interface MissionView {
    * still to begin that an open row names. Absent while there is none to speak of.
    */
   loads?: readonly LoadView[];
+  /** The mission's own rules for what the player builds. Absent where it has none. */
+  works?: WorksRule;
   /** docs/campaign.md §10 metadata, labelled as a budget and never as a ceiling (ui-ux.md §10.5). */
   sigBudget: number;
   /** Seconds of silence-debt owed. 0 while compliant (docs/mission-sorrowgate.md §4). */

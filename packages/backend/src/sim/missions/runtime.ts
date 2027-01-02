@@ -143,6 +143,7 @@ import type {
   MissionTag,
   MissionWalk,
   MissionWalkRow,
+  RowReading,
   WalkStand,
 } from './types.ts';
 
@@ -320,7 +321,7 @@ export class MissionRuntime {
   /** Those a Stop or a Hold took off their way, until they are sent again. */
   private readonly stoppedShort = new Set<number>();
   /** The minute before an early count, while it runs, and the lines said at one. */
-  private calling: { words: MissionLastCallWords; readsAtTick: number } | null = null;
+  private calling: { words: RowReading; readsAtTick: number } | null = null;
   private readonly called = new Set<string>();
   /** Who is at the gate on this pass (see `applyHeadcount`). */
   private heads = { hulls: 0, people: 0 };
@@ -1148,6 +1149,7 @@ export class MissionRuntime {
     const due = dueConditionalBeats(beats, this.firedConditions, (beat, index) => {
       if (!this.conditionStartedAt.has(index)) this.conditionStartedAt.set(index, world.tick);
       if (beat.notBeforeTick !== undefined && world.tick < beat.notBeforeTick) return false;
+      if (beat.unless !== undefined && this.meets(beat.unless, own, world.tick)) return false;
       return this.meets(beat.when, own, this.conditionStartedAt.get(index) ?? world.tick);
     });
     for (const index of due) {
@@ -2941,8 +2943,28 @@ export class MissionRuntime {
     }
     const met = this.terminalMet();
     if (this.definition.lastCall !== undefined) this.applyLastCall(world, own, met);
-    else if (met) this.readEarly(world, own);
-    else this.applyOverCall(world, own);
+    else if (met) this.applyMetCall(world, own);
+    else {
+      if (this.calling !== null && this.calling.words === this.definition.metCall) {
+        this.calling = null;
+      }
+      this.applyOverCall(world, own);
+    }
+  }
+
+  /**
+   * Every row is met: read now, or once the mission's own pause has run (types.ts, `metCall`).
+   * Nothing is said as it begins, since what met the last row has just been.
+   */
+  private applyMetCall(world: SimWorld, own: OwnForce): void {
+    const call = this.definition.metCall;
+    if (call === undefined) this.readEarly(world, own);
+    else if (this.calling?.words !== call) {
+      const readsAtTick = world.tick + call.graceTicks;
+      const close = this.definition.beats.find(({ kind }) => kind === 'resolve');
+      if (close !== undefined && readsAtTick > close.atTick) return;
+      this.calling = { words: call, readsAtTick };
+    } else if (world.tick >= this.calling.readsAtTick) this.readEarly(world, own);
   }
 
   /** Whether every row the result counts is met, in a mission that has one. */

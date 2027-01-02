@@ -121,6 +121,7 @@ const ABILITY_LABEL: Record<MissionAbility, string> = {
   noisemakers: 'noisemakers',
   activeSonar: 'active sonar',
   construction: 'construction',
+  base: 'base building',
 };
 
 /**

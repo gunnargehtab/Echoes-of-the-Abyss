@@ -58,6 +58,7 @@ import {
   BERTHS,
   BellCall,
   Biome,
+  CONSTRUCTION,
   damageMultiplierFor,
   DEPTH,
   DEPTH_BANDS,
@@ -119,6 +120,7 @@ import {
   refitLineTimeS,
   silentSpeedMultiplierFor,
   SIM,
+  siteRefusal,
   statsFor,
   StructureKind,
   structureStatsFor,
@@ -158,8 +160,10 @@ import {
   type ResourceNodeInfo,
   type SelfEvent,
   type ShoalTell,
+  type SiteRefusal,
   type Stockpile,
   type WatchView,
+  type WorksRule,
 } from '@echoes/shared';
 import {
   ACTIVE_PALETTE,
@@ -267,6 +271,7 @@ import { foremostLoad, loadCard, loadHint } from './loads.ts';
 import { liftCard, liftHint } from './recovery.ts';
 import { shiftHint, watchLine } from './shiftWatch.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
+import { siteReason } from './siteWords.ts';
 import {
   drawScopeEchoMarks,
   markRadiusM,
@@ -288,7 +293,12 @@ import {
   type ContactAudioFrame,
 } from '../audio/contactMixer.ts';
 import { ROUSED_WAIT } from '../audio/contactVoice.ts';
-import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
+import {
+  engagementOf,
+  returnDelayS,
+  type PingReturn,
+  type SelfAudioFrame,
+} from '../audio/selfMixer.ts';
 import { bellsFrom } from '../audio/bells.ts';
 import { BANG_FAR_M } from '../audio/chargeBang.ts';
 import { toneGainFor, type ToneHeard } from '../audio/tone.ts';
@@ -774,6 +784,7 @@ const LOSS_CAUSE_WORDS: Record<LossCause, string> = {
   [LossCause.Eruption]: 'eruption',
   [LossCause.Storm]: 'storm',
   [LossCause.Aboard]: 'still aboard',
+  [LossCause.OwnLine]: 'your own line',
 };
 
 /** What the plateau's bells rang for, as their log row ends (docs/ui-ux.md §5). */
@@ -2993,6 +3004,8 @@ export class EchoRenderer {
    * Empty in a skirmish, which is every match that is not a mission.
    */
   private missionLocks: AbilityLock[] = [];
+  /** The mission's own rules for what is built in it, where it has any (`MissionView.works`). */
+  private missionWorks: WorksRule | undefined;
   /**
    * A mission room whose first view has not landed yet. Its locks are unknown
    * rather than empty, and until they arrive the HUD must not draw the
@@ -3156,6 +3169,8 @@ export class EchoRenderer {
   private lastClick = { at: 0, x: 0, y: 0 };
   /** Non-null while the next left-click places this structure. */
   private pendingBuild: StructureKind | null = null;
+  /** What `placeUnderPointer` last found, and where. */
+  private placeAim: { key: string; refusal: SiteRefusal | null } = { key: '', refusal: null };
   /** The camera opens on the player's own base exactly once a match. */
   private cameraCentered = false;
   /** Contact handle to the moment it reached Tier 4, for the lock brackets. */
@@ -4857,6 +4872,7 @@ export class EchoRenderer {
         // and the key is that button.
         if (this.refusedByMission('construction')) return;
         const stats = structureStatsFor(buildKind);
+        if (stats.faction === undefined && this.refusedByMission('base')) return;
         if (this.refusedByPrice(stats.name, priceOf(stats))) return;
         this.armBuild(buildKind);
         return;
@@ -5447,7 +5463,9 @@ export class EchoRenderer {
    * player's own last choice survives a mission that merely hid it.
    */
   private get shownTab(): CommandTab {
-    return this.economyShown() ? this.activeTab : 'squad';
+    if (!this.economyShown()) return 'squad';
+    // A mission that withholds the base has one page to build from, and no yard's (#2657).
+    return this.activeTab === 'units' && !this.baseShown() ? 'build' : this.activeTab;
   }
 
   /** Auto-open the page that matches what was just selected. */
@@ -5970,14 +5988,16 @@ export class EchoRenderer {
         });
       }
     } else {
-      const roster = [
-        StructureKind.Refinery,
-        StructureKind.Foundry,
-        StructureKind.SentinelTurret,
-        StructureKind.VentTap,
-        StructureKind.BioReactor,
-        StructureKind.Slipway,
-      ];
+      const roster = !this.baseShown()
+        ? []
+        : [
+            StructureKind.Refinery,
+            StructureKind.Foundry,
+            StructureKind.SentinelTurret,
+            StructureKind.VentTap,
+            StructureKind.BioReactor,
+            StructureKind.Slipway,
+          ];
       const signature = FACTION_STRUCTURE[this.faction];
       if (signature !== undefined) roster.push(signature);
       const stockpile = this.stockpile();
@@ -6023,12 +6043,14 @@ export class EchoRenderer {
    * wearing a better coat.
    */
   private buildKeyHint(): string {
-    const codes = [
-      this.bindings.buildRefinery,
-      this.bindings.buildFoundry,
-      this.bindings.buildTurret,
-      this.bindings.buildVentTap,
-    ];
+    const codes = !this.baseShown()
+      ? []
+      : [
+          this.bindings.buildRefinery,
+          this.bindings.buildFoundry,
+          this.bindings.buildTurret,
+          this.bindings.buildVentTap,
+        ];
     if (FACTION_STRUCTURE[this.faction] !== undefined) codes.push(this.bindings.buildSignature);
     return codes.map((code) => keyLabel(code).toUpperCase()).join('/');
   }
@@ -6195,7 +6217,7 @@ export class EchoRenderer {
     }
     const kind = yard.queue[0];
     if (kind === undefined) {
-      const locked = this.missionLock('construction') !== null;
+      const locked = this.missionLock('construction') !== null || !this.baseShown();
       return { does: locked ? 'withheld' : 'idle', progress: 0, waiting: [] };
     }
     return {
@@ -6256,7 +6278,7 @@ export class EchoRenderer {
     }
 
     const words = slot.w >= PROD.words;
-    const canBuild = this.economyShown();
+    const canBuild = this.baseShown();
     const side = canBuild && slot.w >= PROD.column;
     const left = slot.x + PROD.margin;
     const rowW = side ? PROD.rowW : slot.w - PROD.margin * 2;
@@ -7093,14 +7115,14 @@ export class EchoRenderer {
           this.activeTab = 'build';
         },
       });
-      for (const yard of YARDS) page(yard);
+      if (this.baseShown()) for (const yard of YARDS) page(yard);
       // The Bastion's page has no standing tab — it is a depot, not a yard,
       // and selecting it is what opens it. It gets one for as long as it is
       // the page the card would return to, which is not the same as being the
       // page on show: gated on `shownTab === 'units'`, pressing BUILD with the
       // Bastion still selected took away the only route back to it, and the
       // player had to go and click the structure again.
-      if (!YARDS.includes(this.activePage)) page(this.activePage);
+      if (this.baseShown() && !YARDS.includes(this.activePage)) page(this.activePage);
     }
     if (!canBuild || this.selectedUnits().length > 0) {
       strip.push({
@@ -7493,12 +7515,13 @@ export class EchoRenderer {
   /**
    * Place the armed structure at a screen point.
    *
-   * The server rejects illegal sites; the client does not pre-simulate
-   * placement rules. It does re-check the price, because that it already
-   * knows: the balance can only have fallen since the key was pressed by
-   * something the player did meanwhile, and a ghost that vanished on click
-   * with nothing said would be §7's silent drop. Refused, the ghost stays
-   * armed for when the account catches up.
+   * The server rejects illegal sites, and says nothing when it does. So what
+   * the player already knows is asked here first, and a refusal says why: the
+   * price, since the balance can have fallen since the key was pressed, and
+   * the place, by the rule the server refuses by (`siteRefusal`). Either
+   * dropped the structure from the hand with nothing said until #2657, which
+   * is §7's silent drop. Refused, it stays armed: the account catches up, and
+   * the pointer moves.
    */
   private commandPlace(clientX: number, clientY: number): void {
     if (this.pendingBuild === null) return;
@@ -7509,9 +7532,39 @@ export class EchoRenderer {
     }
     const stats = structureStatsFor(this.pendingBuild);
     if (this.refusedByPrice(stats.name, priceOf(stats))) return;
+    const refusal = this.siteRefusalAt(this.pendingBuild, water.x, water.y);
+    if (refusal !== null) {
+      this.refuse(`${stats.name}: ${siteReason(refusal)}`);
+      return;
+    }
     this.callbacks.onBuild(this.pendingBuild, water.x, water.y);
     this.callbacks.onInterfaceCue('placed');
     this.pendingBuild = null;
+  }
+
+  /** What keeps a structure off this place, of all that its commander knows (`siteRefusal`). */
+  private siteRefusalAt(kind: StructureKind, x: number, y: number): SiteRefusal | null {
+    const terrain = this.terrain;
+    const cell = this.terrainCell(x, y);
+    const depthM = CONSTRUCTION.WORKING_DEPTH_M;
+    return siteRefusal({
+      kind,
+      x,
+      y,
+      ...(terrain === null
+        ? {}
+        : {
+            chart: {
+              widthM: terrain.cols * terrain.cellM,
+              heightM: terrain.rows * terrain.cellM,
+              biome: this.biomeAt(x, y),
+              admits: terrain.ceiling[cell]! <= depthM && depthM <= terrain.floor[cell]!,
+            },
+          }),
+      hulls: this.units,
+      structures: this.structures,
+      works: this.missionWorks,
+    });
   }
 
   /**
@@ -7540,7 +7593,7 @@ export class EchoRenderer {
     // trusted from the button, for `commandProduce`'s reason: the button greys
     // on the last snapshot, and an order the server would refuse between two
     // of them should answer for itself rather than vanish into the socket.
-    if (this.refusedByMission('construction')) return;
+    if (this.refusedByMission('construction') || this.refusedByMission('base')) return;
     const price = refitPriceFor(kind, this.faction);
     if (this.refusedByPrice(REFIT_STATS[kind].name, price)) return;
     const yard = this.refitTargetFor(kind);
@@ -7558,7 +7611,7 @@ export class EchoRenderer {
     // is checked here for the same reason: the button greys on the last
     // snapshot, and an order the server would refuse between two of them
     // answers for itself rather than vanishing into the socket.
-    if (this.refusedByMission('construction')) return;
+    if (this.refusedByMission('construction') || this.refusedByMission('base')) return;
     const stats = statsFor(kind);
     if (this.refusedByPrice(stats.name, priceOf(stats))) return;
     const selectedTargets = this.structures.filter(
@@ -8348,6 +8401,11 @@ export class EchoRenderer {
     this.missionViewPending = false;
   }
 
+  /** The rules its works are held to, so a site is refused in words and before the press. */
+  setMissionWorks(works: WorksRule | undefined): void {
+    this.missionWorks = works;
+  }
+
   /** This is a mission room: hold the economy back until its view says (#1693). */
   awaitMissionView(): void {
     this.missionViewPending = true;
@@ -8458,6 +8516,14 @@ export class EchoRenderer {
     return !this.missionViewPending && this.missionLock('construction') === null;
   }
 
+  /**
+   * And its base half: the structures every navy raises, and the pages and lines of its yards. A
+   * works order leaves the navy's own structure and no more (docs/ui-ux.md §9, #2657).
+   */
+  private baseShown(): boolean {
+    return this.economyShown() && this.missionLock('base') === null;
+  }
+
   /** The reason this ability is refused, or null while it is available. */
   private missionLock(ability: MissionAbility): string | null {
     return this.missionLocks.find((lock) => lock.ability === ability)?.reason ?? null;
@@ -8562,6 +8628,7 @@ export class EchoRenderer {
     // Not optional: a mission followed by another run would otherwise keep a
     // greyed-out ping key over live water for the rest of the session.
     this.missionLocks = [];
+    this.missionWorks = undefined;
     this.missionHolds = [];
     this.atSorrowgate = false;
     this.atBaffle = false;
@@ -8909,9 +8976,10 @@ export class EchoRenderer {
           // mixer measures this same window in the same ticks, so the ear and
           // the record cannot disagree about what one engagement is.
           const subject = this.ownEntity(event.unitId);
-          const last = this.underFire.get(event.unitId);
+          const fight = engagementOf(event);
+          const last = this.underFire.get(fight);
           if (subject !== undefined) {
-            this.underFire.set(event.unitId, {
+            this.underFire.set(fight, {
               tick: snapshot.tick,
               atMs: now,
               x: subject.x,
@@ -8919,7 +8987,9 @@ export class EchoRenderer {
             });
           }
           if (last === undefined || snapshot.tick - last.tick >= UNDER_FIRE_REARM_TICKS) {
-            this.emitOwnForceEvent(snapshot.tick, event.unitId, 'under fire');
+            // Nobody is shooting at a hull in a line its own commander raised (#2657).
+            const what = event.ownLine === true ? 'in your own line' : 'under fire';
+            this.emitOwnForceEvent(snapshot.tick, event.unitId, what);
           }
           break;
         }
@@ -15513,7 +15583,33 @@ export class EchoRenderer {
     if (this.pendingBuild === null) return null;
     const stats = structureStatsFor(this.pendingBuild);
     const price = priceWords(priceOf(stats));
-    return `placing ${stats.name} (${price})  \u00b7  LMB place  \u00b7  ESC cancel`;
+    // Why not here, while the pointer is on a place the press would be refused at (§7): the player
+    // learns it before the click rather than from one. It leads, because the line is trimmed from
+    // its end, and a mission's reason is a sentence.
+    const why = this.placeUnderPointer(this.pendingBuild);
+    return why === null
+      ? `placing ${stats.name} (${price})  \u00b7  LMB place  \u00b7  ESC cancel`
+      : `${siteReason(why)}  \u00b7  placing ${stats.name}  \u00b7  ESC cancel`;
+  }
+
+  /**
+   * What would refuse the armed structure under the pointer, or null off the water and over the
+   * console, where a press places nothing. Held by pointer, view and snapshot, since the hint is
+   * worded every frame and a pick walks the ground.
+   */
+  private placeUnderPointer(kind: StructureKind): SiteRefusal | null {
+    const { x, y } = this.pointerClient;
+    const view = this.conn?.viewRevision ?? 0;
+    const over = this.pointerOverWater && !this.menuOpen && !this.overConsole(x, y);
+    const key = [kind, over, x, y, view, this.snapshotSeq].join('|');
+    if (this.placeAim.key !== key) {
+      const water = over ? this.screenToWorld(x, y) : null;
+      this.placeAim = {
+        key,
+        refusal: water === null ? null : this.siteRefusalAt(kind, water.x, water.y),
+      };
+    }
+    return this.placeAim.refusal;
   }
 
   /**
@@ -15594,8 +15690,11 @@ export class EchoRenderer {
       // Not "UNITS tab to produce" any more: selecting a yard *is* what opens
       // its page (§9), so by the time this line is read the roster is already
       // on the card. Naming a tab the strip no longer carries would send a
-      // commander looking for it.
-      return `${name}${queue}  ·  produce on the card  ·  ${this.buildKeyHint()} build`;
+      // commander looking for it. And nothing of it over a structure that
+      // makes nothing, or where the mission lets no yard (#2657).
+      const makes = this.baseShown() && (PRODUCIBLE[structure.kind]?.length ?? 0) > 0;
+      const produce = makes ? '  ·  produce on the card' : '';
+      return `${name}${queue}${produce}  ·  ${this.buildKeyHint()} build`;
     }
     // A selection the mission is holding whole says so where it would
     // otherwise say how to move it. §10.5 wants continuous state rather than

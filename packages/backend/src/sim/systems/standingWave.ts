@@ -38,7 +38,7 @@
 
 import { hasComponent } from 'bitecs';
 import { defineQuery } from '../query.ts';
-import { STANDING_WAVE, SelfEventKind, StructureKind } from '@echoes/shared';
+import { LossCause, STANDING_WAVE, SelfEventKind, StructureKind } from '@echoes/shared';
 import {
   Fauna,
   Health,
@@ -190,6 +190,7 @@ export function standingWaveSystem(world: SimWorld, destroyed: number[]): boolea
     const ay = Position.y[a]!;
     const bx = Position.x[b]!;
     const by = Position.y[b]!;
+    const raisedBy = Owner.slot[a];
     for (let i = 0; i < things.length; i++) {
       const eid = things[i]!;
       // Hulls and creatures. Not the nodes themselves, not a Bastion the line
@@ -206,11 +207,22 @@ export function standingWaveSystem(world: SimWorld, destroyed: number[]): boolea
       Health.hp[eid] = Health.hp[eid]! - bite;
       struck.next.add(eid);
       // The owner is told on the way in, and once — a client watching its own
-      // hp could not tell the line from crush, and §8 keeps those apart.
+      // hp could not tell the line from crush, and §8 keeps those apart. By name
+      // where the line is their own: two Corvettes died beside the Spires they had
+      // raised, and the log called it fire (#2657). Somebody else's stays a blow like
+      // any other, since its name would place two Spires nobody has resolved.
+      const own = Owner.slot[eid] === raisedBy;
       if (!struck.last.has(eid) && hasComponent(world, Unit, eid)) {
-        raiseSelfEvent(world, { kind: SelfEventKind.Damaged, eid });
+        raiseSelfEvent(world, {
+          kind: SelfEventKind.Damaged,
+          eid,
+          ...(own ? { ownLine: true } : {}),
+        });
       }
-      if (Health.hp[eid]! <= 0 && !destroyed.includes(eid)) destroyed.push(eid);
+      if (Health.hp[eid]! <= 0 && !destroyed.includes(eid)) {
+        destroyed.push(eid);
+        if (own) world.lossCauses.set(eid, LossCause.OwnLine);
+      }
     }
   }
   const swap = struck.last;

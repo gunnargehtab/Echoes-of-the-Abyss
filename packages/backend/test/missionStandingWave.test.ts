@@ -32,15 +32,24 @@ import assert from 'node:assert/strict';
 
 import {
   Biome,
+  CONSTRUCTION,
   Faction,
+  LossCause,
   MissionOutcome,
   ObjectiveStatus,
+  PRODUCIBLE,
+  REFIT_KINDS,
   SIM,
   STANDING_WAVE,
+  SelfEventKind,
   StructureKind,
+  UnitKind,
+  siteRefusal,
   structureStatsFor,
   type EchoSnapshot,
   type MissionView,
+  type ObjectiveView,
+  type SelfEvent,
 } from '@echoes/shared';
 import { defineQuery, hasComponent } from 'bitecs';
 import { Match } from '../src/sim/match.ts';
@@ -63,6 +72,9 @@ const EAST_NODE = { x: 2950, y: 1500 };
 /** Where a corvette stands to site a node: inside 400 m of it, outside the line's cell. */
 const WEST_WORKS = { x: 2050, y: 1350 };
 const EAST_WORKS = { x: 2950, y: 1350 };
+/** §11 — the order's third place, and where a Corvette stands to site a node in it. */
+const NARROWS = { x: 2500, y: 2100 };
+const NARROWS_WORKS = { x: 2500, y: 1950 };
 /** §11 — the Gallery, where the six are counted. */
 const HOME = { x: 2500, y: 250 };
 
@@ -159,6 +171,7 @@ function play(drive: Drive, untilTick = T(18, 10)): Run {
 function closeTheFifth(options: { thirdVoice?: boolean; stayInIt?: boolean } = {}): Drive {
   let sent = false;
   let sited = 0;
+  let south = false;
   let third = false;
   let home = false;
   return (match, tick, byTag, own) => {
@@ -178,11 +191,13 @@ function closeTheFifth(options: { thirdVoice?: boolean; stayInIt?: boolean } = {
     const nodes = own.structures.filter((s) => s.kind === StructureKind.SoundingSpire);
     const standing = nodes.filter((s) => s.buildProgress >= 1).length;
     if (options.thirdVoice === true && !third && standing >= 2) {
-      // §4 — the third costs twelve and a half minutes of stipend. Sited from
-      // the west corvette's station, as far south as the band allows.
-      if (match.build(PLAYER, StructureKind.SoundingSpire, WEST_NODE.x, WEST_NODE.y + 200)) {
-        third = true;
+      // §4 — the third costs twelve and a half minutes of stipend, and §8 puts it in the Narrows,
+      // with one of the works beside it.
+      if (!south) {
+        south = true;
+        match.orderMove(PLAYER, byTag.get('corvette-one')!, NARROWS_WORKS.x, NARROWS_WORKS.y);
       }
+      third = match.build(PLAYER, StructureKind.SoundingSpire, NARROWS.x, NARROWS.y);
       return;
     }
     const wanted = options.thirdVoice === true ? 3 : 2;
@@ -235,9 +250,7 @@ describe('the build path, as §8 and §13 found it', () => {
       false,
       '§8: a line laid from a Gallery nobody left is the breach'
     );
-    // The southern Corvette has a clear course; the northern one cannot
-    // push through the other five when they stay in the Gallery.
-    const corvette = own.units.find((u) => Math.hypot(u.x - 2870, u.y - 450) < 1)!;
+    const corvette = own.units.find((u) => u.kind === UnitKind.Corvette)!;
     match.orderMove(PLAYER, corvette.id, WEST_WORKS.x, WEST_WORKS.y);
     for (let i = 0; i < 20 * SIM.TICK_HZ; i++) match.update(STEP_MS);
     assert.equal(match.build(PLAYER, StructureKind.SoundingSpire, WEST_NODE.x, WEST_NODE.y), true);
@@ -251,7 +264,8 @@ describe('the Fifth, closed', () => {
   it('reads the odd node as one voice, once, and the pair as the interval held', () => {
     const run = closed();
     const kalliso = run.spoken.filter((line) => line.speaker.startsWith('Voice Ren Kalliso'));
-    assert.equal(kalliso.length, 1, '§12: once, on the first node completing');
+    // The drive sites the second up to a second after the first, as its hull comes in reach.
+    assert.equal(kalliso.length, 1, '§12: once, on the first node completing alone');
     const sull = run.spoken.filter((line) => line.speaker.startsWith('Choirmaster Ivane Sull'));
     assert.ok(
       sull.some((line) => line.text.startsWith('There. That is the Fifth')),
@@ -281,7 +295,7 @@ describe('the Fifth, closed', () => {
       "§8: the third voice's unmet reading, beneath the result"
     );
     assert.ok(
-      run.lines.some((line) => line.startsWith('Six went and six are back')),
+      run.lines.some((line) => line.startsWith('Six went, and there are six still')),
       '§8: untouched'
     );
     assert.equal(run.survivors, 6);
@@ -299,9 +313,10 @@ describe('the Fifth, open', () => {
       !run.spoken.some((line) => line.text.startsWith('Corridor stands')),
       'Adze read no corridor, because there was none'
     );
+    // §9: from 03:00 the column says what it has heard, and here there was nothing to hear (#2657).
     assert.ok(
-      run.spoken.some((line) => line.text.startsWith('Route is filed')),
-      '§9, 03:00 — the column states what it heard'
+      !run.spoken.some((line) => line.text.startsWith('Route is filed')),
+      'works were audible that nobody had raised'
     );
     assert.ok(
       run.domeY < 500,
@@ -313,12 +328,20 @@ describe('the Fifth, open', () => {
     assert.equal(run.bastion, 1, '§5: the column never attacked the Bastion');
     assert.equal(run.survivors, 6, '§5: and the works never fought the column');
     assert.ok(
-      run.lines.some((line) => line.startsWith('Six went and six are back')),
+      run.lines.some((line) => line.startsWith('Six went, and there are six still')),
       `§8: the untouched reading, not ${JSON.stringify(run.lines)}`
     );
+    // And nothing under a Fifth that is open says that it is closed.
+    assert.ok(
+      run.lines.every((line) => !/\bis closed\b/.test(line)),
+      `§8: ${JSON.stringify(run.lines)}`
+    );
     const interval = run.view?.objectives.find((o) => o.id === 'the-interval');
-    assert.equal(interval?.text, 'The Fifth is open. No voice stands.');
-    assert.equal(interval?.status, ObjectiveStatus.Pending);
+    assert.equal(
+      interval?.text,
+      'The Fifth is open, and no voice raised now would be heard in time.'
+    );
+    assert.equal(interval?.status, ObjectiveStatus.Failed, '§9: lost at 15:30, and not at 18:00');
   });
 });
 
@@ -331,8 +354,8 @@ describe('the third voice, and the works left standing in it', () => {
       '§8: the third voice'
     );
     assert.ok(
-      run.resolvedAtTick > T(12, 30),
-      '§9: nothing marks 12:30, and the third could not be sited before it'
+      run.resolvedAtTick > T(14, 30),
+      '§9: paid for at 12:00 with nothing to mark it, and 150 s in the raising'
     );
   });
 
@@ -395,10 +418,375 @@ describe('the interval, sour', () => {
       match.update(STEP_MS);
       view = match.takeMissionView() ?? view;
     }
+    // Nor does it ask for another: §4 pairs a node once (#2657).
     const alone = view?.objectives.find((o) => o.id === 'the-interval');
-    assert.equal(alone?.text, 'One voice. A voice is not an interval.');
+    assert.equal(alone?.text, 'The interval was held. It is not held now.');
+    assert.match(alone?.gloss ?? '', /pairs only once/);
     assert.equal(alone?.status, ObjectiveStatus.Met);
     assert.equal(alone?.progress, undefined);
+  });
+});
+
+/** A day driven by hand: orders and sites by the clock, and the panel as it then reads. */
+class Works {
+  readonly match = new Match(missionMapById(CHORD_STANDING_WAVE.mapId)!, {
+    mission: CHORD_STANDING_WAVE,
+    fauna: false,
+    seed: 7,
+  });
+  own!: EchoSnapshot;
+  view!: MissionView;
+  readonly spoken: string[] = [];
+  readonly told: SelfEvent[] = [];
+
+  constructor() {
+    this.run(0.3);
+  }
+  run(seconds: number): void {
+    for (let i = 0; i < Math.round(seconds * SIM.TICK_HZ); i++) {
+      const own = this.match.update(STEP_MS)?.get(PLAYER);
+      if (own !== undefined) {
+        this.own = own;
+        this.told.push(...own.selfEvents);
+      }
+      this.view = this.match.takeMissionView() ?? this.view;
+      this.spoken.push(...this.match.takeMissionLines().map((line) => line.text));
+    }
+  }
+  until(tick: number): void {
+    this.run((tick - this.match.world.tick) / SIM.TICK_HZ);
+  }
+  /** The Corvettes, in the order the literal seats them. */
+  corvettes(): number[] {
+    return this.own.units.filter((u) => u.kind === UnitKind.Corvette).map((u) => u.id);
+  }
+  send(ids: readonly number[], at: { x: number; y: number }): void {
+    this.match.orderMoves(PLAYER, ids, at.x, at.y, false);
+  }
+  /** Set a hull down beside a place, where how it got there is not the question. */
+  seat(id: number, at: { x: number; y: number }): void {
+    Position.x[id] = at.x;
+    Position.y[id] = at.y;
+  }
+  site(at: { x: number; y: number }, kind = StructureKind.SoundingSpire): boolean {
+    const built = this.match.build(PLAYER, kind, at.x, at.y);
+    this.run(0.3);
+    return built;
+  }
+  row(id: string): ObjectiveView {
+    const row = this.view.objectives.find((o) => o.id === id);
+    assert.ok(row !== undefined, `no row "${id}"`);
+    return row;
+  }
+  over(): MissionOutcome | undefined {
+    return this.match.missionOver?.outcome;
+  }
+  /** What keeps a Spire off a place, in the shared rule's word for it. */
+  refused(at: { x: number; y: number }): string | undefined {
+    return siteRefusal({
+      kind: StructureKind.SoundingSpire,
+      ...at,
+      hulls: this.own.units,
+      structures: this.own.structures,
+      works: this.view.works,
+    })?.why;
+  }
+}
+
+describe('the works order, as §3, §8 and §11 give it (#2657)', () => {
+  const rect = (id: string) => CHORD_STANDING_WAVE.regions.find((region) => region.id === id)!;
+  const corners = ({ x, y, widthM, heightM }: ReturnType<typeof rect>) => [
+    { x, y },
+    { x: x + widthM, y },
+    { x, y: y + heightM },
+    { x: x + widthM, y: y + heightM },
+  ];
+  const apart = (a: { x: number; y: number }, b: { x: number; y: number }): number =>
+    Math.hypot(a.x - b.x, a.y - b.y);
+
+  it('opens the build page on one entry, and charges for nothing else', () => {
+    // §3: "There is no Foundry, no Refinery, no reinforcement". Seven were on the page, lit.
+    const works = new Works();
+    const beside = { x: 3000, y: 650 };
+    for (const kind of [
+      StructureKind.Refinery,
+      StructureKind.Foundry,
+      StructureKind.SentinelTurret,
+      StructureKind.VentTap,
+      StructureKind.BioReactor,
+      StructureKind.Slipway,
+    ]) {
+      assert.equal(works.site(beside, kind), false, `${structureStatsFor(kind).name} went up`);
+    }
+    const bastion = works.own.structures[0]!;
+    const before = works.own.nodules;
+    for (const kind of PRODUCIBLE[StructureKind.Bastion] ?? []) {
+      assert.equal(works.match.produce(PLAYER, bastion.id, kind), false, 'the Bastion built');
+    }
+    for (const kind of REFIT_KINDS) {
+      assert.equal(works.match.refit(PLAYER, bastion.id, kind), false, 'and fitted');
+    }
+    works.run(0.3);
+    assert.ok(works.own.nodules >= before, 'a refusal still charged');
+    assert.ok(
+      CHORD_STANDING_WAVE.locks.some((lock) => lock.ability === 'base'),
+      'and the panel says why'
+    );
+  });
+
+  it('takes no line from a Gallery nobody left, and one node on each wall before the third', () => {
+    // §8's breach. Two nodes 360 m apart went up at the Gallery's mouth from the seats, and the
+    // Fifth read as closed at 02:30 with no hull moved.
+    const works = new Works();
+    assert.equal(works.site({ x: 2790, y: 560 }), false);
+    assert.equal(works.site({ x: 3150, y: 560 }), false);
+    assert.equal(Math.floor(works.own.nodules), 1530, 'and nothing was spent on them');
+    const [one, two] = works.corvettes();
+    works.seat(one!, { x: 2000, y: 1100 });
+    works.seat(two!, { x: 2500, y: 1900 });
+    works.run(0.3);
+    assert.equal(works.refused({ x: 2500, y: 1200 }), 'order', 'the middle of the road');
+    assert.equal(works.refused(NARROWS), 'order', 'the third, before the two');
+    assert.equal(works.refused({ x: 3000, y: 1200 }), 'unattended', 'a wall with nobody beside it');
+    assert.equal(works.refused({ x: 2000, y: 1200 }), undefined, 'and one with a hull at it');
+    assert.equal(works.site({ x: 2000, y: 1200 }), true);
+    assert.equal(works.refused({ x: 2000, y: 1450 }), 'order', 'the same wall again');
+    works.seat(one!, { x: 3000, y: 1100 });
+    works.run(0.3);
+    assert.equal(works.site({ x: 3000, y: 1200 }), true);
+    assert.equal(works.refused(NARROWS), undefined, 'and then the third');
+  });
+
+  it('allows no two nodes that could not pair, and no place a hull cannot be told of', () => {
+    const [west, east, narrows, gallery] = [
+      rect('the-west-wall'),
+      rect('the-east-wall'),
+      rect('the-narrows'),
+      rect('north-gallery'),
+    ];
+    // §8: "every pair the order allows is a pair that holds".
+    for (const a of corners(west)) {
+      for (const b of corners(east)) {
+        assert.ok(apart(a, b) <= STANDING_WAVE.PAIR_RANGE_M, `${a.x},${a.y} to ${b.x},${b.y}`);
+      }
+    }
+    // "So somebody has to leave": no hull in the Gallery is near enough to either wall.
+    const { hullRadiusM } = CHORD_STANDING_WAVE.works!;
+    for (const wall of [west, east]) {
+      assert.ok(wall.y - (gallery.y + gallery.heightM) > hullRadiusM!, `${wall.id} is at hand`);
+      for (const c of corners(wall)) {
+        assert.ok(apart(c, { x: 2500, y: 400 }) <= CONSTRUCTION.BUILD_RADIUS_M, `${wall.id}'s end`);
+      }
+    }
+    // The third is further than the Bastion reaches, and in a wall node's reach wherever that is.
+    for (let x = narrows.x; x <= narrows.x + narrows.widthM; x += 50) {
+      for (let y = narrows.y; y <= narrows.y + narrows.heightM; y += 50) {
+        assert.ok(apart({ x, y }, { x: 2500, y: 400 }) >= CONSTRUCTION.BUILD_RADIUS_M, `${x},${y}`);
+        const worst = (wall: typeof west): number =>
+          Math.max(...corners(wall).map((c) => apart(c, { x, y })));
+        assert.ok(Math.min(worst(west), worst(east)) <= CONSTRUCTION.BUILD_RADIUS_M, `${x},${y}`);
+      }
+    }
+    // And a click anywhere in a ring is a click the order is for.
+    for (const [id, place] of [
+      ['west-wall', west],
+      ['east-wall', east],
+      ['narrows', narrows],
+    ] as const) {
+      const ring = CHORD_STANDING_WAVE.markers.find((marker) => marker.id === id)!;
+      assert.ok(
+        ring.x - ring.radiusM >= place.x &&
+          ring.x + ring.radiusM <= place.x + place.widthM &&
+          ring.y - ring.radiusM >= place.y &&
+          ring.y + ring.radiusM <= place.y + place.heightM,
+        `${id} runs out of its place`
+      );
+    }
+  });
+
+  it('seats the six so that any one of them can go anywhere by itself', () => {
+    // The Cruiser lay against the Bastion and a Corvette behind them both: neither left its seat
+    // all day when it was the only one sent.
+    const rings = ['west-wall', 'east-wall'].map((id) =>
+      CHORD_STANDING_WAVE.markers.find((marker) => marker.id === id)!
+    );
+    for (let i = 0; i < 6; i++) {
+      for (const ring of rings) {
+        const works = new Works();
+        const hull = works.own.units[i]!;
+        works.send([hull.id], ring);
+        works.run(40);
+        const now = works.own.units.find((u) => u.id === hull.id)!;
+        assert.ok(
+          apart(now, ring) < ring.radiusM,
+          `the hull seated at ${hull.x},${hull.y} lies at ${now.x.toFixed(0)},${now.y.toFixed(0)}`
+        );
+      }
+    }
+  });
+});
+
+describe('the rows, by what has been placed (§12, #2657)', () => {
+  const WEST = { x: 2000, y: 1200 };
+  const EAST = { x: 3000, y: 1200 };
+
+  it('asks for the wall that has none, and calls the six out before the line is up', () => {
+    for (const [first, other, ring] of [
+      [WEST, EAST, 'east-wall'],
+      [EAST, WEST, 'west-wall'],
+    ] as const) {
+      const works = new Works();
+      const [one, two] = works.corvettes();
+      assert.match(works.row('the-interval').gloss!, /West Wall and the East Wall.*T\+15:20/);
+      assert.deepEqual(
+        [works.row('the-interval').markerId, works.row('the-interval').viaMarkerId],
+        ['west-wall', 'east-wall']
+      );
+      assert.equal(works.row('the-third-voice').markerId, undefined, 'nowhere to go for it yet');
+
+      works.seat(one!, { x: first.x, y: first.y - 100 });
+      works.seat(two!, { x: other.x, y: other.y - 100 });
+      works.run(0.3);
+      works.site(first);
+      // From the moment it is placed. It used to ask for two until the first had stood for 150 s.
+      assert.equal(works.row('the-interval').text, 'One voice. A voice is not an interval.');
+      assert.equal(works.row('the-interval').markerId, ring);
+      assert.equal(works.row('the-interval').viaMarkerId, undefined);
+
+      works.site(other);
+      const rising = works.row('the-interval');
+      assert.equal(rising.text, 'Two voices, and no interval yet.');
+      assert.match(
+        rising.gloss!,
+        /8 hull a second.*within 125 m: bring all 6 to the North Gallery/
+      );
+      assert.equal(rising.markerId, 'north-gallery');
+      assert.equal(works.row('the-third-voice').markerId, 'narrows');
+
+      works.run(151);
+      assert.equal(works.row('the-interval').status, ObjectiveStatus.Met);
+      assert.equal(
+        works.row('the-interval').text,
+        'The interval is held. The Fifth carries at two.'
+      );
+    }
+    // The two figures those lines give are the line's own.
+    assert.equal(STANDING_WAVE.CORRIDOR_DAMAGE_PER_S, 8);
+    assert.equal(STANDING_WAVE.CORRIDOR_HALF_WIDTH_M, 125);
+  });
+
+  it('says from 15:30 that nothing placed now would stand at the close', () => {
+    const works = new Works();
+    const [one, two] = works.corvettes();
+    works.until(T(15, 29));
+    assert.match(works.row('the-interval').gloss!, /by T\+15:20/);
+    works.until(T(15, 31));
+    assert.equal(works.row('the-interval').status, ObjectiveStatus.Failed);
+    assert.match(works.row('the-interval').gloss!, /150 s to rise.*after the close at T\+18:00/);
+    assert.match(works.row('the-third-voice').gloss!, /too late for a 3rd/);
+    // And it is so: a pair placed on this tick is still going up as the Ninth reads the Fifth.
+    works.seat(one!, { x: 2000, y: 1100 });
+    works.seat(two!, { x: 3000, y: 1100 });
+    works.run(0.3);
+    works.site(WEST);
+    works.site(EAST);
+    works.until(T(18, 1));
+    assert.equal(works.over(), MissionOutcome.Lost);
+
+    // Two on their way up at 15:30 are in time, and the row waits for them.
+    const late = new Works();
+    const [three, four] = late.corvettes();
+    late.seat(three!, { x: 2000, y: 1100 });
+    late.seat(four!, { x: 3000, y: 1100 });
+    late.until(T(15, 20));
+    late.site(WEST);
+    late.site(EAST);
+    late.send([three!, four!], HOME);
+    late.until(T(15, 40));
+    assert.equal(late.row('the-interval').status, ObjectiveStatus.Pending);
+    late.until(T(18, 1));
+    assert.equal(late.over(), MissionOutcome.Complete, 'and with no thirty seconds to spare');
+  });
+
+  it('waits thirty seconds over a met day, and lets a hull out again for the third', () => {
+    const works = new Works();
+    const [one, two, three] = works.corvettes();
+    works.seat(one!, { x: 2000, y: 1100 });
+    works.seat(two!, { x: 3000, y: 1100 });
+    works.run(0.3);
+    works.site(WEST);
+    works.site(EAST);
+    works.send([one!, two!], HOME);
+    works.run(150);
+    // Everybody is home as the line comes up, which ended the mission on the tick of the pairing.
+    const clock = works.row('last-call');
+    assert.equal(clock.text, 'The interval is held and the works are north of it.');
+    assert.ok(works.spoken.some((text) => text.startsWith('There. That is the Fifth')));
+    assert.equal(works.over(), undefined);
+    works.send([three!], { x: 2900, y: 750 });
+    works.run(20);
+    assert.ok(!works.view.objectives.some(({ id }) => id === 'last-call'), 'a hull is out');
+    works.run(60);
+    assert.equal(works.over(), undefined, 'and the day goes on for as long as it is');
+    works.send([three!], HOME);
+    works.run(25);
+    assert.ok(works.view.objectives.some(({ id }) => id === 'last-call'));
+    works.run(31);
+    assert.equal(works.over(), MissionOutcome.Complete);
+  });
+
+  it('tells a hull lost in its own line by that name, and reads the day a minute later', () => {
+    const works = new Works();
+    const [one, two] = works.corvettes();
+    works.seat(one!, { x: 2000, y: 1100 });
+    works.seat(two!, { x: 3000, y: 1100 });
+    works.run(0.3);
+    works.site(WEST);
+    works.site(EAST);
+    works.run(150);
+    const struck = works.told.filter((event) => event.kind === SelfEventKind.Damaged);
+    assert.ok(struck.length >= 2, 'nobody was told');
+    assert.ok(
+      struck.every((event) => event.ownLine === true),
+      'and somebody was said to be under fire'
+    );
+    works.run(60);
+    const lost = works.told.flatMap(({ loss }) => (loss === undefined ? [] : [loss]));
+    assert.deepEqual(
+      lost.map(({ cause }) => cause),
+      [LossCause.OwnLine, LossCause.OwnLine]
+    );
+    assert.equal(works.row('the-withdrawal').status, ObjectiveStatus.Failed);
+    assert.match(
+      works.row('the-withdrawal').gloss!,
+      /^A hull is lost: bring the others to the North Gallery/
+    );
+    assert.equal(
+      works.row('last-call').text,
+      'The interval is held, and not everybody is north of it.'
+    );
+    works.run(61);
+    const over = works.match.missionOver!;
+    assert.equal(over.outcome, MissionOutcome.Partial);
+    assert.doesNotMatch(over.epilogue, /four fewer/, 'two were lost');
+  });
+
+  it('hears no works before there are any, and no lone voice where two come up together', () => {
+    const works = new Works();
+    works.until(T(3, 30));
+    assert.ok(!works.spoken.some((text) => text.startsWith('Route is filed')));
+    const [one, two] = works.corvettes();
+    works.seat(one!, { x: 2000, y: 1100 });
+    works.seat(two!, { x: 3000, y: 1100 });
+    works.run(0.3);
+    // On one tick, as a click and a key are within one Echo pass.
+    works.match.build(PLAYER, StructureKind.SoundingSpire, WEST.x, WEST.y);
+    works.match.build(PLAYER, StructureKind.SoundingSpire, EAST.x, EAST.y);
+    works.run(1);
+    assert.ok(works.spoken.some((text) => text.startsWith('Route is filed')));
+    works.run(151);
+    assert.ok(works.spoken.some((text) => text.startsWith('There. That is the Fifth')));
+    assert.ok(!works.spoken.some((text) => text.startsWith('One of them does nothing')));
   });
 });
 
@@ -506,8 +894,8 @@ describe('The Fifth, as §11 draws it (#1159)', () => {
       assert.deepEqual(at(ground, x, y), at(was, x, y), `${what} at ${x},${y}`);
     }
     // The spawn and its Foundry, six hulls, the Bastion, seven column hulls,
-    // two markers, twenty-one legs of the walk and seven of the turn.
-    assert.equal(points.length, 2 + 6 + 1 + 7 + 2 + 21 + 7);
+    // four markers, twenty-one legs of the walk and seven of the turn.
+    assert.equal(points.length, 2 + 6 + 1 + 7 + 4 + 21 + 7);
     // §11's parties table: the works and the Bastion on the Gallery's 1,450 m,
     // and the column seated in the Mouth's trench water at 1,780 m.
     for (const party of CHORD_STANDING_WAVE.parties) {
@@ -536,9 +924,10 @@ describe('The Fifth, as §11 draws it (#1159)', () => {
     }
     assert.deepEqual(
       CHORD_STANDING_WAVE.regions.map((region) => region.id),
-      ['shoulders', 'the-fifth', 'north-gallery']
+      ['shoulders', 'the-fifth', 'north-gallery', 'the-west-wall', 'the-east-wall', 'the-narrows']
     );
-    assert.equal(cells, 320 + 48 + 12);
+    // The works order's three places are strips of that same ground, read from their own corners.
+    assert.equal(cells, 320 + 48 + 12 + 3 + 3 + 8);
   });
 
   it('fans the Mouth onto 2 cells, off every line between the works and the column', () => {

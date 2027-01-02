@@ -318,6 +318,11 @@ describe('the order layer refuses what the mission locked', () => {
           economy.nodules = before;
           break;
         }
+        case 'base':
+          // The other half of it, for a mission with a works order of its own, whose file holds
+          // that gate (docs/mission-standing-wave.md §3, `missionStandingWave.test.ts`).
+          assert.fail('the court withholds construction whole');
+          break;
         default: {
           // Exhaustive on purpose. The published lock list is a promise to the
           // player, so an ability added to the literal without a gate behind it

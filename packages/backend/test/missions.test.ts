@@ -1792,9 +1792,12 @@ describe('the objectives', () => {
             );
           }
         }
-        if (predicate.kind === 'extract') {
+        if (
+          predicate.kind === 'extract' ||
+          (predicate.kind === 'build' && predicate.region !== undefined)
+        ) {
           assert.ok(
-            regions.has(predicate.region),
+            regions.has(predicate.region!),
             `${mission.id}: ${where} names region "${predicate.region}"`
           );
         }
@@ -1894,7 +1897,12 @@ describe('the objectives', () => {
           );
         });
       }
-      for (const beat of mission.conditionalBeats ?? []) check(beat.when, 'a conditional beat');
+      for (const beat of mission.conditionalBeats ?? []) {
+        check(beat.when, 'a conditional beat');
+        if (beat.unless === undefined) continue;
+        check(beat.unless, 'a conditional beat');
+        assert.notDeepEqual(beat.unless, beat.when, `${mission.id}: "${beat.kind}" never fires`);
+      }
       // The works rules are a mission's own, and both halves are numbers a
       // skirmish never sees — so a nonsense reach fails here, not in play.
       if (mission.works?.hullRadiusM !== undefined) {
@@ -1907,6 +1915,23 @@ describe('the objectives', () => {
           `${mission.id}: works rules on a mission that locks construction`
         );
       }
+      // And a place the order is for is one the chart rings, or the reason it gives for refusing
+      // every other sends the player nowhere (docs/mission-standing-wave.md §8, #2657).
+      (mission.works?.sites?.places ?? []).forEach(({ region: id, inTurn }, i) => {
+        const place = mission.regions.find((region) => region.id === id);
+        assert.ok(place !== undefined, `${mission.id}: the works are for "${id}", and it has none`);
+        assert.ok(
+          mission.markers.some(
+            ({ x, y }) =>
+              x >= place.x &&
+              x <= place.x + place.widthM &&
+              y >= place.y &&
+              y <= place.y + place.heightM
+          ),
+          `${mission.id}: no ring shows "${id}"`
+        );
+        assert.ok(inTurn !== true || i > 0, `${mission.id}: "${id}" waits for nothing`);
+      });
     }
   });
 
@@ -2068,6 +2093,20 @@ describe('the objectives', () => {
       assert.ok(notWhile !== undefined, `${mission.id}: nobody could say that they have stopped`);
     }
     assert.ok(called > 0, 'the control: some mission is read early');
+  });
+
+  it('waits over a met day only where the day closes on its rows (#2657)', () => {
+    // docs/mission-standing-wave.md §8. One that runs its length, or whose count waits by another
+    // rule, would never come to it.
+    let waits = 0;
+    for (const { id, metCall, lastCall, runsItsLength } of MISSIONS) {
+      if (metCall === undefined) continue;
+      waits++;
+      assert.ok(metCall.graceTicks > 0, `${id}: it waits for nothing`);
+      assert.equal(lastCall, undefined, `${id}: two rules for one reading`);
+      assert.notEqual(runsItsLength, true, `${id}: its rows do not close it`);
+    }
+    assert.ok(waits > 0, 'the control: some mission waits');
   });
 
   it('fails a row for want of sounds, and reads a debt, only where there is one (#2612)', () => {
@@ -2910,8 +2949,13 @@ describe('the words a player reads', () => {
         }
       }
       // The minute before an early reading has a row of its own, and a gloss like any other.
-      const { lastCall, overCall } = mission;
-      for (const gloss of [lastCall?.fetch.gloss, lastCall?.settled.gloss, overCall?.gloss]) {
+      const { lastCall, overCall, metCall } = mission;
+      for (const gloss of [
+        lastCall?.fetch.gloss,
+        lastCall?.settled.gloss,
+        overCall?.gloss,
+        metCall?.gloss,
+      ]) {
         if (gloss === undefined) continue;
         assert.ok(doc.includes(gloss), `${mission.id}: "${gloss}" is not in ${mission.doc}`);
         assert.ok(gloss.length <= MAX_GLOSS, `${mission.id}: a ${gloss.length}-character gloss`);

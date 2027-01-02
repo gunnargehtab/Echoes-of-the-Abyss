@@ -594,6 +594,8 @@ export interface PendingSelfEvent {
   loss?: Loss;
   /** `Ping` only — a picket's own cadence sent it, and nobody ordered it. */
   routine?: boolean;
+  /** `Damaged` only — what bites is a line the hull's own commander raised. */
+  ownLine?: true;
 }
 
 /**

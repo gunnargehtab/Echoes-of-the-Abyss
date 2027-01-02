@@ -252,10 +252,17 @@ export function progressOf(
       // both narrowings of the same own-force list: which of my nodes hold an
       // interval, and which of those are going flat. Capped, like every
       // counter: a fourth node does not read "4 of 3".
+      //
+      // A row's `states` may count the promise too, and by place (types.ts, `rising`, `region`).
+      const place = predicate.region === undefined ? undefined : regionById(predicate.region);
+      if (predicate.region !== undefined && place === undefined) {
+        return { done: 0, of: predicate.count };
+      }
       const standing = own.structures.filter(
         (s) =>
           s.kind === predicate.structure &&
-          s.buildProgress >= 1 &&
+          (predicate.rising === true || s.buildProgress >= 1) &&
+          (place === undefined || inRegion(place, s.x, s.y)) &&
           (predicate.paired === undefined || paired.has(s.id)) &&
           (predicate.detuned === undefined || s.hp < STANDING_WAVE.DETUNE_HP_FRACTION * s.maxHp)
       );
