@@ -263,7 +263,7 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       // nowhere to go, and lay in one of them for 20 s.
       const mover = loneMover(world, a, b);
       const still = mover === a ? b : a;
-      const deep = volumetric && overlap > SEPARATION.DEEP_IN * minD;
+      const deep = dz !== 0 && overlap > SEPARATION.DEEP_IN * minD;
       const divesIn = deep && dz * (depthCourse(world, b) - depthCourse(world, a)) < 0;
       if (mover !== 0 && !divesIn && !leansOn(world, mover, still)) {
         const away = mover === b ? 1 : -1;

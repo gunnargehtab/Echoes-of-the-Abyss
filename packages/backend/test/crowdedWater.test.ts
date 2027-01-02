@@ -2652,6 +2652,17 @@ describe('a move ends whatever is in its way (#2547)', () => {
     assert.ok(seconds < 120, `one is still under way after ${seconds.toFixed(0)} s`);
   });
 
+  it('and soon where a building shuts the gap for a whole fleet, though that is all under way', () => {
+    const match = gapInWall();
+    work(match, OWN, StructureKind.Refinery, [5250, 4625]);
+    const fleet = [4300, 4165].flatMap((x) => {
+      return [4560, 4695].map((y) => hull(match, OWN, [UnitKind.Cruiser, x, y]));
+    });
+    match.orderMoves(0, fleet, 7000, 4625);
+    const seconds = untilEnded(match, fleet, 200);
+    assert.ok(seconds < 50, `one is still under way after ${seconds.toFixed(0)} s`);
+  });
+
   it('a wall of parked hulls, afresh on each leg of a hauler’s rounds, and moves none', () => {
     // How near its depot it had been on the last leg was taken for its way out on the next.
     const match = water();
