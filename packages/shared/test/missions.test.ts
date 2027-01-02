@@ -120,6 +120,10 @@ describe('the public mission catalogue', () => {
       // frame of the match shows. No other party's place may ever follow it, and a mission that
       // withholds its briefing withholds this too.
       'musterAt',
+      // Added on purpose (#2577): what the result card is headed by on a partial result, where no
+      // order can complete the mission and that is its best ending. Authored prose, read after the
+      // close, and the premise already says there is one casting for two apertures.
+      'partialHeading',
     ]);
     for (const mission of MISSION_HEADERS) {
       assert.ok(

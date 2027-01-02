@@ -2599,7 +2599,9 @@ line or ran through its letters, by how much the ending had to say. A mission's 
 card's heading, then, and the canvas writes none. A heading is in the friendly teal for a mission
 complete, in red for a match or a mission lost, and in the tells ink for a match won and for a
 partial result, which is a result and not a failure ([mission-sorrowgate.md](mission-sorrowgate.md)
-§8). A match that ends with no commander standing ([tech-stack.md](tech-stack.md), "The result,
+§8). A mission that no order can complete names its own best ending there instead: *Tolerance*'s card is
+headed *One order signed* ([mission-tolerance.md](mission-tolerance.md) §8, #2577), in the same ink.
+A match that ends with no commander standing ([tech-stack.md](tech-stack.md), "The result,
 and the rematch") is one too, on the canvas and on the card.
 
 **The water round a menu is shaded, and the water under it is not.** The shade is `abyss-void`,

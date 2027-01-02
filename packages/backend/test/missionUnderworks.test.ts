@@ -20,22 +20,30 @@
  *   since Kell.
  * - **The writ says how it stands** (#2576) — the pour's clock, the advice as
  *   it ends, the sealed aperture's silence, and the orders a loss closes.
+ * - **A pack stands on each road** (§7, #2577) — played alone, led, silent and
+ *   late, because the document says what becomes of each. None of the packs
+ *   came within earshot of a haul before that, and no run was ever bitten.
  */
 
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
   Biome,
+  DEPTH_BANDS,
+  DepthBand,
+  FaunaSpecies,
   MissionOutcome,
   ObjectiveStatus,
   ResolutionTier,
   SIM,
   crushAttritionPerSecond,
+  faunaStatsFor,
   type EchoSnapshot,
 } from '@echoes/shared';
 import { defineQuery } from 'bitecs';
-import { Health, Position, StaticEmitter } from '../src/sim/components.ts';
+import { Fauna, Health, Position, StaticEmitter } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById, terrainFor } from '../src/sim/maps/index.ts';
 import { LEDGER_TOLERANCE, PROLOGUE_SORROWGATE } from '../src/sim/missions/index.ts';
@@ -45,6 +53,7 @@ import { createSimWorld } from '../src/sim/world.ts';
 import type { MissionDefinition, MissionLine } from '../src/sim/missions/index.ts';
 
 const placed = defineQuery([StaticEmitter, Position]);
+const creatures = defineQuery([Fauna, Health]);
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const ECHO_TICK_INTERVAL = Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
@@ -137,19 +146,25 @@ describe('the ground the writ stands on — §11, drawn in shapes (#1145)', () =
   const holding = LEDGER_TOLERANCE.parties.find((party) => party.slot === 2)!;
   const emitter = (tag: string) => holding.emitters!.find((e) => e.tag === tag)!;
   const marker = (id: string) => LEDGER_TOLERANCE.markers.find((m) => m.id === id)!;
-  /** Each pack's authored legs, from where the mission last put it, at its spawn depth. */
+  /**
+   * Each pack's authored legs, from where the mission last put it, at the depth the beat drives
+   * it to or the species' own. The last press names a place for a hound that is dead by then.
+   */
   type Point = { x: number; y: number };
-  const packLegs: { tag: string; from: Point; to: Point; depthM: number }[] = [];
+  const packLegs: { tag: string; tick: number; from: Point; to: Point; depthM: number }[] = [];
   {
-    const at = new Map<string, Point & { depthM: number }>();
+    const at = new Map<string, Point>();
     for (const beat of LEDGER_TOLERANCE.beats) {
       if (beat.kind !== 'creature') continue;
-      if (beat.spawnAt) at.set(beat.tag, beat.spawnAt);
-      const from = at.get(beat.tag)!;
-      packLegs.push({ tag: beat.tag, from, to: beat.driveTo, depthM: from.depthM });
-      at.set(beat.tag, { x: beat.driveTo.x, y: beat.driveTo.y, depthM: from.depthM });
+      const { tag, atTick: tick, driveTo: to } = beat;
+      const depthM = to.depthM ?? faunaStatsFor(FaunaSpecies.Draymaw).workingDepthM;
+      for (const from of [beat.spawnAt, at.get(tag)]) {
+        if (from !== undefined) packLegs.push({ tag, tick, from, to, depthM });
+      }
+      at.set(tag, to);
     }
   }
+  const LAST_PRESS = T(15, 30);
   /** Cells reached from a point at one depth, cell by cell through water that admits it. */
   const reach = (x: number, y: number, depth: number): Set<string> => {
     const start = [Math.floor(x / map.cellM), Math.floor(y / map.cellM)] as const;
@@ -174,8 +189,8 @@ describe('the ground the writ stands on — §11, drawn in shapes (#1145)', () =
 
   it("seats the column, its Foundry and the packs' last press on the Works Yard", () => {
     const spawn = map.spawns[0]!;
-    const lastPress = packLegs.filter((leg) => leg.to.y < 1250);
-    assert.equal(lastPress.length, 2, 'the last press grew or shrank');
+    const lastPress = packLegs.filter((leg) => leg.tick === LAST_PRESS);
+    assert.equal(new Set(lastPress.map((leg) => leg.tag)).size, 2, 'the last press grew or shrank');
     for (const [what, x, y] of [
       ['the spawn', spawn.x, spawn.y],
       ['its Foundry', spawn.x + spawn.foundryOffsetX, spawn.y + spawn.foundryOffsetY],
@@ -232,13 +247,16 @@ describe('the ground the writ stands on — §11, drawn in shapes (#1145)', () =
     }
   });
 
-  it('keeps both packs on the open Face, and every leg in Thermal Vein water that admits it', () => {
-    assert.equal(packLegs.length, 8, "the packs' authored legs grew or shrank");
+  it('keeps the first pack on the wall and the second in the throat, in vein water that admits them', () => {
+    const before = packLegs.filter((leg) => leg.tick < LAST_PRESS);
+    assert.equal(before.length, 9, "the packs' authored legs grew or shrank");
+    for (const { tag, from, to } of before) {
+      const grounds = [from, to].map(({ x, y }) => regionAt(x, y));
+      if (tag.startsWith('pack-two')) assert.deepEqual(grounds, ['The Throat', 'The Throat'], tag);
+      // Vayle's road leaves the Face for the berths on its last stretch.
+      else assert.equal(grounds[0], 'The Face', tag);
+    }
     for (const leg of packLegs) {
-      if (leg.to.y >= 1250) {
-        assert.deepEqual(groundAt(leg.from.x, leg.from.y), ['The Face', 1300, 0], leg.tag);
-        assert.deepEqual(groundAt(leg.to.x, leg.to.y), ['The Face', 1300, 0], leg.tag);
-      }
       for (let i = 0; i <= 100; i++) {
         const x = leg.from.x + ((leg.to.x - leg.from.x) * i) / 100;
         const y = leg.from.y + ((leg.to.y - leg.from.y) * i) / 100;
@@ -476,48 +494,64 @@ describe('the writ, run out — docs/mission-tolerance.md §8', () => {
   });
 });
 
+const YARD = [2000, 1000] as const;
+const FRAME = [875, 500] as const;
+/** A click inside the root's ring lands on the overhang, and orders the depth of its underside. */
+const ROOT = [2000, 1875, 1900] as const;
+/** Where each pack stands as the casting comes aboard, and where the escorts are sent (§7, #2577). */
+const VAYLES_PACK = [1335, 780] as const;
+const THROAT_PACK = [2000, 1600] as const;
+
+/** The writ under way, driven a stretch at a time and read off the player's own panel. */
+function writ() {
+  const map = missionMapById(LEDGER_TOLERANCE.mapId)!;
+  const match = new Match(map, { mission: LEDGER_TOLERANCE, fauna: false, seed: 53 });
+  const player = LEDGER_TOLERANCE.playerSlot;
+  const lines: MissionLine[] = [];
+  let own: EchoSnapshot | undefined;
+  const run = (seconds: number, until: () => boolean = () => false): void => {
+    for (let i = 0; i < seconds * SIM.TICK_HZ && match.missionOver === null && !until(); i++) {
+      own = match.update(STEP_MS)?.get(player) ?? own;
+      lines.push(...match.takeMissionLines());
+    }
+  };
+  const to = (seconds: number): void => run(seconds - match.world.tick / SIM.TICK_HZ);
+  run(1);
+  const barge = own!.units.find((unit) => unit.callsign === 'Casting Barge')!.id;
+  const escorts = own!.units.map((unit) => unit.id).filter((id) => id !== barge);
+  /** One click on the ground there, with the barge in hand. */
+  const send = ([x, y, depthM]: readonly [number, number, number?]): void =>
+    match.orderMoves(player, [barge], x, y, false, depthM ?? match.world.terrain.floorAt(x, y));
+  /** The same click with every escort in hand and `ENGAGE` armed. */
+  const engage = ([x, y]: readonly [number, number]): void => {
+    for (const id of escorts) {
+      match.orderAttackMove(player, id, x, y, false, match.world.terrain.floorAt(x, y));
+    }
+  };
+  /** A haul as §7 has it: the escorts first, at the pack on that road, and the barge 20 s behind. */
+  const lead = (at: readonly [number, number], place: readonly [number, number, number?]): void => {
+    engage(at);
+    run(20);
+    send(place);
+  };
+  const row = (id: string) => match.missionView!.objectives.find((o) => o.id === id)!;
+  const said = (start: string) => lines.find((line) => line.text.startsWith(start));
+  /** Whether that aperture's own sound is still going, on its own pattern. */
+  const sounds = (tag: string): boolean => {
+    const { x, y } = LEDGER_TOLERANCE.parties
+      .flatMap((party) => party.emitters ?? [])
+      .find((emitter) => emitter.tag === tag)!;
+    let heard = false;
+    for (const eid of placed(match.world)) {
+      if (Position.x[eid] !== x || Position.y[eid] !== y) continue;
+      heard = StaticEmitter.active[eid] === 1;
+    }
+    return heard;
+  };
+  return { match, run, to, barge, escorts, send, lead, row, said, sounds, own: () => own! };
+}
+
 describe('what the writ tells the player as it runs (#2576)', () => {
-  const YARD = [2000, 1000] as const;
-  const FRAME = [875, 500] as const;
-  /** A click inside the root's ring lands on the overhang, and orders the depth of its underside. */
-  const ROOT = [2000, 1875, 1900] as const;
-
-  /** The writ under way, driven a stretch at a time and read off the player's own panel. */
-  function writ() {
-    const map = missionMapById(LEDGER_TOLERANCE.mapId)!;
-    const match = new Match(map, { mission: LEDGER_TOLERANCE, fauna: false, seed: 53 });
-    const player = LEDGER_TOLERANCE.playerSlot;
-    const lines: MissionLine[] = [];
-    let own: EchoSnapshot | undefined;
-    const run = (seconds: number, until: () => boolean = () => false): void => {
-      for (let i = 0; i < seconds * SIM.TICK_HZ && match.missionOver === null && !until(); i++) {
-        own = match.update(STEP_MS)?.get(player) ?? own;
-        lines.push(...match.takeMissionLines());
-      }
-    };
-    const to = (seconds: number): void => run(seconds - match.world.tick / SIM.TICK_HZ);
-    run(1);
-    const barge = own!.units.find((unit) => unit.callsign === 'Casting Barge')!.id;
-    /** One click on the ground there, with the barge in hand. */
-    const send = ([x, y, depthM]: readonly [number, number, number?]): void =>
-      match.orderMoves(player, [barge], x, y, false, depthM ?? match.world.terrain.floorAt(x, y));
-    const row = (id: string) => match.missionView!.objectives.find((o) => o.id === id)!;
-    const said = (start: string) => lines.find((line) => line.text.startsWith(start));
-    /** Whether that aperture's own sound is still going, on its own pattern. */
-    const sounds = (tag: string): boolean => {
-      const { x, y } = LEDGER_TOLERANCE.parties
-        .flatMap((party) => party.emitters ?? [])
-        .find((emitter) => emitter.tag === tag)!;
-      let heard = false;
-      for (const eid of placed(match.world)) {
-        if (Position.x[eid] !== x || Position.y[eid] !== y) continue;
-        heard = StaticEmitter.active[eid] === 1;
-      }
-      return heard;
-    };
-    return { match, run, to, barge, send, row, said, sounds, own: () => own! };
-  }
-
   it('runs a clock on the pour, stops it with the barge, and says when it is aboard', () => {
     const { run, to, send, row, own, barge } = writ();
     assert.equal(own().units.find((unit) => unit.id === barge)!.callsign, 'Casting Barge');
@@ -541,11 +575,11 @@ describe('what the writ tells the player as it runs (#2576)', () => {
   });
 
   it('gives the advice as the casting comes aboard, and never after the choice', () => {
-    const { to, run, send, said, row } = writ();
+    const { to, run, lead, said, row } = writ();
     to(91);
     const advice = said('Below the line your hulls spend');
     assert.ok(advice !== undefined, 'Ohlen spoke as the pour ended');
-    send(FRAME);
+    lead(VAYLES_PACK, FRAME);
     run(60, () => row('the-section').status === ObjectiveStatus.Met);
     run(0.2);
     const entered = said('Entered.');
@@ -555,10 +589,10 @@ describe('what the writ tells the player as it runs (#2576)', () => {
   });
 
   it('quiets a sealed aperture, and speaks no stage two over a sealed frame', () => {
-    const { to, run, send, said, row, sounds } = writ();
+    const { to, run, lead, said, row, sounds } = writ();
     to(91);
     assert.ok(sounds('breach-alarm') && sounds('root-complaint'), 'the premise: both sound');
-    send(FRAME);
+    lead(VAYLES_PACK, FRAME);
     run(60, () => row('the-section').status === ObjectiveStatus.Met);
     run(0.4);
     assert.ok(!sounds('breach-alarm'), 'the alarm stops with the frame sealed');
@@ -568,9 +602,9 @@ describe('what the writ tells the player as it runs (#2576)', () => {
   });
 
   it('quiets the root instead when the root is sealed, and stage two still comes', () => {
-    const { to, run, send, said, row, sounds } = writ();
+    const { to, run, lead, said, row, sounds } = writ();
     to(91);
-    send(ROOT);
+    lead(THROAT_PACK, ROOT);
     run(60, () => row('the-root').status === ObjectiveStatus.Met);
     run(0.4);
     assert.ok(!sounds('root-complaint'));
@@ -605,5 +639,165 @@ describe('what the writ tells the player as it runs (#2576)', () => {
     assert.equal(row('the-casting').status, ObjectiveStatus.Failed);
     assert.equal(row('the-casting').lift!.phase, 'lost');
     assert.equal(row('the-root').status, ObjectiveStatus.Failed);
+  });
+});
+
+describe('a pack on each road the casting can take — §7 (#2577)', () => {
+  const ROADS = [
+    { name: "Vayle's road", to: FRAME, id: 'the-section', pack: VAYLES_PACK },
+    { name: 'the throat', to: ROOT, id: 'the-root', pack: THROAT_PACK },
+  ] as const;
+  const LINE_M = DEPTH_BANDS[DepthBand.Abyssal].min;
+  const hounds = (match: Match): number =>
+    [...creatures(match.world)].filter((eid) => Health.hp[eid]! > 0).length;
+
+  /** The writ with the casting just aboard, and a haul that says whether anything bit the barge. */
+  function poured() {
+    const play = writ();
+    const { run, to, row, barge } = play;
+    to(89);
+    run(5, () => row('the-casting').status === ObjectiveStatus.Met);
+    assert.equal(row('the-casting').status, ObjectiveStatus.Met, 'the premise: it is aboard');
+    const haul = (
+      { to: place, id, pack }: (typeof ROADS)[number],
+      how: 'alone' | 'silent' | 'led' = 'alone'
+    ) => {
+      let bitten = false;
+      let hull = Health.hp[barge]!;
+      if (how === 'silent') {
+        play.match.setSilentRunning(LEDGER_TOLERANCE.playerSlot, barge, true);
+      }
+      if (how === 'led') play.lead(pack, place);
+      else play.send(place);
+      const sealed = (): boolean => row(id).status === ObjectiveStatus.Met;
+      run(90, () => {
+        // Nothing but a bite takes hull above the line (§4).
+        if (Health.hp[barge]! < hull && Position.depth[barge]! <= LINE_M) bitten = true;
+        hull = Health.hp[barge]!;
+        return sealed() || hull <= 0;
+      });
+      run(0.4);
+      return { bitten, sealed: sealed(), afloat: hull > 0 };
+    };
+    return { ...play, haul };
+  }
+
+  it('takes a barge that sets out alone as the pour ends, on either road', () => {
+    for (const road of ROADS) {
+      const { haul, row } = poured();
+      const went = haul(road);
+      assert.ok(went.bitten, `${road.name}: nothing bit it`);
+      assert.ok(!went.sealed && !went.afloat, `${road.name}: it got through`);
+      assert.equal(row('the-root').status, ObjectiveStatus.Failed);
+      assert.equal(row('the-section').status, ObjectiveStatus.Failed);
+    }
+  });
+
+  it('lets it by twenty seconds behind escorts sent first by ENGAGE, and keeps them afloat', () => {
+    for (const road of ROADS) {
+      const { haul, run, escorts } = poured();
+      const went = haul(road, 'led');
+      assert.ok(went.sealed, `${road.name}: the flagship run correctly is the answer`);
+      assert.ok(!went.bitten, `${road.name}: and nothing bit the barge`);
+      // §12 sends them at the animals, so no order in the panel puts one under the overhang.
+      run(60);
+      for (const id of escorts) {
+        assert.ok(Health.hp[id]! > 0, `${road.name}: an escort was lost`);
+        assert.ok(Position.depth[id]! < LINE_M, `${road.name}: an escort went under the line`);
+      }
+    }
+  });
+
+  it("passes Vayle's pack unheard in Silent Running, and cannot dive to the root that way", () => {
+    const [vayle, throat] = ROADS;
+    const quiet = poured().haul(vayle, 'silent');
+    assert.ok(quiet.sealed && !quiet.bitten, 'a silent barge was heard on the level road');
+    const loud = poured().haul(throat, 'silent');
+    assert.ok(loud.bitten && !loud.sealed, 'the dive ends the silence, and the pack is there');
+  });
+
+  it('is heard at a name before the casting is aboard, and bites nobody at rest in the yard', () => {
+    const { match, to, own, barge, escorts } = writ();
+    const all = [barge, ...escorts];
+    const whole = all.map((id) => Health.hp[id]!);
+    to(88);
+    const heard = own().contacts.filter((contact) => contact.fauna === FaunaSpecies.Draymaw);
+    assert.equal(heard.length, 6, '§5: two packs of three, each classified');
+    assert.equal(heard.filter(({ x }) => x < 1500).length, 3, 'three to the west, by the frame');
+    assert.equal(heard.filter(({ y }) => y > 1500).length, 3, 'and three in the throat');
+    to(160);
+    assert.equal(hounds(match), 0, '§7: escorts at rest have shelled both roads clear');
+    all.forEach((id, i) => assert.ok(Health.hp[id]! >= whole[i]!, `hull ${i} was bitten at rest`));
+  });
+
+  it('leaves either road to a barge that waited for it', () => {
+    for (const road of ROADS) {
+      const { haul, to } = poured();
+      to(140);
+      const went = haul(road);
+      assert.ok(went.sealed && !went.bitten, `${road.name}: still shut at 02:20`);
+    }
+  });
+
+  it('spends on a clean root run what the writ says it does', () => {
+    const { haul, to, run, send, barge } = poured();
+    to(140);
+    assert.ok(haul(ROADS[1]).sealed, 'the premise: the root is sealed');
+    send([...YARD, 1100]);
+    run(60, () => Position.depth[barge]! <= LINE_M);
+    // The crush is the only thing that touched it, at §4's four points a second.
+    const spent = 300 - Health.hp[barge]!;
+    const belowS = spent / crushAttritionPerSecond(2, 2000);
+    assert.ok(belowS > 10 && belowS < 20, `${belowS.toFixed(1)} s below the line`);
+    assert.ok(spent > 300 / 7 && spent < 300 / 4, `${spent.toFixed(0)} of 300 hull: a fifth`);
+    assert.match(
+      LEDGER_TOLERANCE.briefing!.join('\n'),
+      /The root run is roughly fifteen seconds below the line, driven clean\./
+    );
+  });
+
+  it('presses at 15:30 whatever the escort has killed', () => {
+    const { match, to, own } = writ();
+    to(15 * 60 + 29);
+    assert.equal(hounds(match), 0, 'the premise: both packs are dead');
+    to(15 * 60 + 45);
+    assert.equal(hounds(match), 2, 'one hound off each road');
+    const heard = own().contacts.filter((contact) => contact.fauna === FaunaSpecies.Draymaw);
+    assert.equal(heard.length, 2, '§8: the warning in front of the whistle is heard');
+  });
+
+  it('sends the escorts first while one is afloat, and no order to an escort that is gone', () => {
+    const { run, row, escorts } = writ();
+    for (const objective of LEDGER_TOLERANCE.objectives.slice(1)) {
+      assert.equal(
+        row(objective.id).gloss,
+        objective.gloss,
+        'the opening line, and the briefing’s'
+      );
+    }
+    assert.match(row('the-root').gloss!, /your escorts on ENGAGE/);
+    for (const id of escorts.slice(1)) Health.hp[id] = 0;
+    run(0.4);
+    assert.match(row('the-root').gloss!, /your escorts on ENGAGE/, 'one is still an escort');
+    Health.hp[escorts[0]!] = 0;
+    run(0.4);
+    assert.match(row('the-root').gloss!, /^With no escort left/);
+    assert.match(row('the-section').gloss!, /in Silent Running/);
+    for (const id of ['the-root', 'the-section']) {
+      assert.doesNotMatch(row(id).gloss!, /ENGAGE|clear/, `${id} still sends somebody first`);
+    }
+  });
+
+  it('heads the best ending there is with §8’s own name for it', () => {
+    const doc = readFileSync(
+      new URL('../../../docs/mission-tolerance.md', import.meta.url),
+      'utf8'
+    );
+    const named = LEDGER_TOLERANCE.partialHeading;
+    assert.equal(named, 'One order signed');
+    assert.ok(
+      doc.includes(`| **${named}** | The casting set in either aperture |`),
+      '§8 renamed it'
+    );
   });
 });

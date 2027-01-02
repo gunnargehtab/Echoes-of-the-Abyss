@@ -11,6 +11,7 @@ import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
   Faction,
+  FaunaSpecies,
   FOLLOW_FLOOR,
   HarvestThrottle,
   LEDGER_ASSET_RECOVERY_HEADER,
@@ -1319,6 +1320,57 @@ describe('the casting on the hint line and the card (#2576)', () => {
       barge.silentRunning = true;
       show({ phase: 'paused', remainingS: 45 });
       assert.match(hint(), /drive on and Silent Running off/);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('sends the escorts first, while one is afloat and a Draymaw is heard (#2577)', async () => {
+    // docs/mission-tolerance.md §12. The click the line ends on loses a barge that goes alone, and
+    // an order to send a hull that is gone, or to clear a road nothing is heard on, is no order.
+    const world = await boot();
+    try {
+      const snapshot = cannedSnapshot();
+      const barge = snapshot.units.find((unit) => unit.kind === UnitKind.Harvester)!;
+      barge.callsign = 'Casting Barge';
+      const hound = snapshot.contacts.find(({ fauna }) => fauna === FaunaSpecies.Draymaw)!;
+      const bearing: Contact = { ...hound, tier: ResolutionTier.Bearing, fauna: undefined };
+      const hint = (units: OwnUnit[], heard: Contact): string => {
+        world.chart.applySnapshot({ ...snapshot, units, contacts: [heard] });
+        world.chart.setMissionMarkers({
+          missionId: LEDGER_TOLERANCE_HEADER.id,
+          tick: snapshot.tick,
+          markers: [],
+          objectives: [
+            {
+              id: 'the-casting',
+              text: 'Pour the casting.',
+              status: ObjectiveStatus.Met,
+              lift: { callsign: 'Casting Barge', phase: 'delivered' },
+            },
+            { id: 'the-root', text: 'The root.', status: ObjectiveStatus.Pending },
+          ],
+          locks: [],
+          held: [],
+          sigBudget: 70,
+          debtS: 0,
+        });
+        world.frame(1);
+        return (world.chart as unknown as { hintLine(): string }).hintLine();
+      };
+      world.chart.applySnapshot(snapshot);
+      selectHull(world, barge);
+      const go = /RMB inside the ring at the root aperture or Sector Vayle's frame$/;
+      const first = /Escorts first: select them alone, \S+, then click by the Draymaws/;
+      const unnamed = hint(snapshot.units, bearing);
+      assert.match(unnamed, go);
+      assert.doesNotMatch(unnamed, first, 'a bearing may be anything');
+      const named = hint(snapshot.units, hound);
+      assert.match(named, first);
+      assert.match(named, go, 'and the line still says where the casting goes');
+      const alone = hint([barge], hound);
+      assert.match(alone, go);
+      assert.doesNotMatch(alone, first, 'nobody is left to send');
     } finally {
       world.teardown();
     }

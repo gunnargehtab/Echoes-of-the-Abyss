@@ -99,9 +99,10 @@ from you"*):
 - **The line is at 1,800 m.** Above it, a PR-2 hull is whole water. Below it, the ledger
   runs at **four points of hull a second** — flat, per second, uninterested in bravery.
 - **The barge is three hundred points of hull.** The root run — dive through the throat,
-  under the overhang, to the aperture and back, driven clean — is about thirty seconds below
-  the line: roughly forty per cent of the barge, spent, permanently, for one delivery. Driven
-  badly it is the barge.
+  under the overhang, to the aperture and back, driven clean — is about fifteen seconds below
+  the line: roughly a fifth of the barge, spent, permanently, for one delivery. Driven badly it
+  is the barge. This document and the writ said thirty seconds and forty per cent until #2577,
+  twice what the throat and the roof of §11 make it.
 - **Descent is fast and loud; ascent is slow and silent** ([systems-depth.md](systems-depth.md)
   §2). The ledger runs on the way down, at the aperture, and all the slow way back up to the
   line — the climb is where the arithmetic gets personal, and every player will watch the
@@ -129,7 +130,7 @@ does not price noise today. It prices seconds.
 | --- | --- | --- |
 | **The breach writ** — the player | 1 Cruiser, 2 Corvettes, the casting barge | Under emergency writ, the Chair on the channel |
 | **The Holding** | The breach alarm at Vayle's frame; the root's complaint under the overhang | Two sounds, and everything the mission is about between them |
-| **The Drift** | 2 Draymaw packs, on the wall | The breach's audience ([bestiary.md](bestiary.md) §4) — the staple predator, answering the largest noise the wall has made in seventeen years |
+| **The Drift** | 2 Draymaw packs of three, one for each road the casting can take (§7) | The breach's audience ([bestiary.md](bestiary.md) §4) — the staple predator, answering the largest noise the wall has made in seventeen years |
 
 Naming follows [culture.md](culture.md): **Underworks Warden Cass Ohlen** holds the root — a
 third-generation castings engineer whose entire function in the mission is to state the
@@ -157,7 +158,7 @@ writ states them:
 - **The root is the habitat.** Unsealed, the cascade climbs the Underworks and the Holding's
   lower berths begin controlled abandonment — not a detonation, a diminishing: the city that
   owns everyone's air, smaller, poorer, and insolvency eleven years closer. Sealing it costs
-  the ledger: the dive, the overhang, and forty per cent of the barge, if the run is clean.
+  the ledger: the dive, the overhang, and a fifth of the barge, if the run is clean.
 - **The section is the people still in it.** Two hundred and forty behind Vayle's frame when
   the alarm sounded, and the evacuation is slower than the water. Sealing the frame is whole
   water and a long haul — no crush, no dive, and no version of it in which the root is also
@@ -185,10 +186,30 @@ loss, because the register enters them in one column.
 in force — this mission's antagonist is pressure, in both senses the Rift uses the word.
 
 The packs are real pressure: two of them, drawn by the breach, committing to the loudest hull
-in reach on the doctrine the campaign taught in mission 1 — and the flagship run correctly is
-still the answer, which is the Klaxon posture load-bearing at the exact moment the player is
-poorest. A pack that commits to the casting barge on the Vayle haul, or catches the root run
-at the throat with the ledger already spent, is how either delivery actually fails.
+in reach on the doctrine the campaign taught in mission 1. There is no quiet way to cast
+tungsten, so the pour calls them in. At 01:20 they turn, loud, and as the casting comes aboard
+there is one on each road it can take: the first on the way to Vayle's frame, the second risen
+up the throat (#2577). A pack that commits to the casting barge on the Vayle haul, or catches
+the root run at the throat, is how either delivery actually fails. A barge that sets out alone
+as the pour ends is the loudest thing on its road, at SIG 40, and is lost about five seconds
+after the first bite.
+
+**The flagship run correctly is still the answer**, which is the Klaxon posture load-bearing at
+the exact moment the player is poorest. The escorts go first and by `ENGAGE`, because a hull on a
+plain move holds its fire ([systems-combat.md](systems-combat.md) §4), and their guns reach 900 m
+and 550 m against a bite of 160. With the barge twenty seconds behind them, nothing bites it on
+either road. Escorts left at rest in the yard shell both roads from there. Each pack also climbs
+for the 900 m it lives at once it is let go, and the barge's water is under it. So by 02:20 either
+road is safe to a barge that waited, and by 02:40 both packs are dead.
+
+**One road can be gone down quietly, and the other cannot.** A barge in Silent Running passes the
+pack on Vayle's road unheard, at SIG 4.5 and 22 m/s. It does not pass the one in the throat: the
+way to the root is a dive, and a dive ends the silence at SIG 72
+([systems-depth.md](systems-depth.md) §2). It is §4's asymmetry again, in sound.
+
+Until #2577 both packs stood 750 m and more east of the yard, too far off to turn on anything on
+either haul, and the second came at 07:30, five minutes after a direct run was over. Eleven runs
+were played without a bite.
 
 The water is the clock: the cascade's stages are authored beats, and the writ closes at 17:00 when
 the water stops where it has reached. The last ninety seconds are preceded, as ever, by the oldest warning the campaign
@@ -208,6 +229,16 @@ has — a pack, loud, arriving ([campaign.md](campaign.md) §10).
 | **One order signed** | The casting set in either aperture | "One order was signed. The water stops where it has reached, and the count is taken. The Board convenes at the next bell; the reading below is the whole of the minutes." |
 | **No seal set** | The whistle, with the casting unset | "No seal was set. The root goes in the third tide and the section in the first, and the register, which does not strike assets, begins its longest entry since Kell." |
 
+**The middle result is headed by its own name** (#2577): the card says *One order signed*, where
+it said *Partial result*. The row above it is unreachable, so this is the best the writ can end
+on, and §6 calls either delivery the mission succeeding. The heading keeps a partial result's ink
+([ui-ux.md](ui-ux.md) §12.5).
+
+**Once the casting is set the mission asks for nothing more, and it still runs to the whistle.**
+What is left is the tide, and it is there to be heard: the aperture that was written down sounds
+on (§5), stage two is called over a frame nobody sealed, and the packs press once more. A close a
+minute after the Chair's entry would take all of that out of the choice, so there is none (#2577).
+
 Beneath the middle reading, the close assembles which order it was — each aperture's
 objective carries its met and unmet lines, in the arrangement
 [mission-shift-change.md](mission-shift-change.md) §8 built — and the two unmet lines are
@@ -220,7 +251,9 @@ the nearest thing to grief it has ([mission-asset-recovery.md](mission-asset-rec
 The close is not a timer wearing a costume: the cascade has been audible since the first tick
 — the breach alarm at Vayle in one register, the root's complaint under the overhang in
 another. The packs' last press begins at 15:30, ninety seconds ahead of the whistle
-([campaign.md](campaign.md) §10). This section also had both sounds climb as the stages land, and
+([campaign.md](campaign.md) §10). It comes whatever the escort has killed: one hound off each
+road, and another of the Drift in its place where that one is dead (#2577). This section also had
+both sounds climb as the stages land, and
 the alarm call the last stage a minute out. Neither was ever built, and a sealed aperture's sound
 has stopped by then (§5), so the packs' press is the warning (#2576).
 
@@ -234,11 +267,11 @@ has stopped by then (§5), so the packs' press is the warning (#2576).
 
 | Time | Beat |
 | --- | --- |
-| 00:00 | The column stands to at the works yard, the barge at the pour. The alarm at Vayle and the complaint at the root are both already in the water. The first pack is on the wall, interested |
+| 00:00 | The column stands to at the works yard, the barge at the pour. The alarm at Vayle and the complaint at the root are both already in the water. The first pack is on the wall west of the yard, out of the Cruiser's gun |
 | 00:00 onward | **The pour.** Ninety seconds of held presence at the yard, at the pour's own loudness — the lift mechanism of mission 1, at its original trade: there is no quiet way to cast tungsten. A barge that leaves the yard keeps what it has poured |
 | 00:45 | Varr-Kest, on the channel (§12). She will speak twice more, and order nothing |
+| 01:20 | **Both packs turn on the pour**, loud: the first onto the road to Vayle's frame, the second up the throat. They are let go at 01:34, and the escort's real work begins (§7) |
 | *(fired by the pour, not the clock)* | **The casting is aboard**, at 01:30 for a barge that poured without a break. Ohlen states the arithmetic, once (§12) |
-| 07:30 | **The second pack** arrives up the wall, loud, and the escort's real work begins |
 | 11:00 | **Stage two is in Vayle's frame**, unless the frame is sealed. Ohlen says so (§12) |
 | *(fired by the delivery, not the clock)* | **The choice.** The casting is set; the other aperture's objective fails on the beat; Varr-Kest enters the order — hers to enter, nobody's to make but the player's (§6). The sealed aperture goes quiet (§5) |
 | 15:30 | **The packs' last press**, loud — the ninety-second warning in front of the whistle |
@@ -247,7 +280,8 @@ has stopped by then (§5), so the packs' press is the warning (#2576).
 The table opened the pour at 01:00 until #2576, and Ohlen spoke at 02:30, as it would have ended. The
 barge musters in the yard, so the pour runs from the first tick, and a direct run had set the casting
 by 02:00. Her advice on the choice arrived after it. It is the end of the pour that fires it now, so
-no run can hear it late.
+no run can hear it late. The packs are on the clock and not late either, since no pour ends before
+01:30 (#2577).
 
 ---
 
@@ -311,10 +345,10 @@ Five cells of the Face at the west end of the throat's row became Underworks: PF
 and open water to 1,300 m became roofed water between 1,900 and 2,100. No straight line from the
 column's seats, a marker or a cell of the mission's three regions to the alarm, the complaint or
 a pack's authored position crosses those five. A hull that strays into the face's south-west
-corner, though, now hears the complaint through ruin water and is heard that way from the packs'
-spawns, and at 1,050 to 1,300 m the open face has eight fewer cells to sail. Every spawn, hull,
-emitter, marker, pack position, pack leg and mission region stands on the ground it stood on in
-rectangles. The throat's two cells are still the only water that opens into the works, and
+corner, though, now hears the complaint through ruin water and is heard that way from the throat,
+where the second pack rises, and at 1,050 to 1,300 m the open face has eight fewer cells to sail.
+Every spawn, hull, emitter, marker and mission region stands on the ground it stood on in
+rectangles. The packs did too, and have moved since (§7, #2577). The throat's two cells are still the only water that opens into the works, and
 Vayle's frame is still reached from the yard in water with no roof over it.
 
 **The Underworks is a mission map and is not in the public catalogue.** One seat, no
@@ -349,9 +383,13 @@ present. The Consortium's register is defined in [culture.md](culture.md) §3.
 > apologise for either.
 >
 > Below the line at eighteen hundred metres, a hull spends four points a second of what does
-> not heal. The root run is roughly thirty seconds below the line, driven clean. The barge is
+> not heal. The root run is roughly fifteen seconds below the line, driven clean. The barge is
 > three hundred points. The arithmetic is stated so that nobody performs it for the first
 > time under the overhang.
+>
+> The Drift is at the breach, and ninety seconds of pour will bring it to the yard. A pack
+> commits to the loudest hull in reach. The escort is carried so that the loudest hull on the
+> road is not the barge.
 >
 > Two hundred and forty berths were occupied in Vayle at the alarm. The evacuation proceeds
 > and will not finish. The root carries the Holding, which carries the count you already
@@ -417,10 +455,19 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-casting` | Hold the Casting Barge in the casting yard for 90 s to pour the casting. |
-| `the-root` | Carry the casting to the root aperture by T+17:00; below 1,800 m it costs the Casting Barge 4 hull a second, and it seals only one aperture. |
+| `the-root` | With your escorts on ENGAGE, clear what hunts on the way, then take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m. |
+| `the-root` with no escort left | With no escort left, take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m, and seals only one aperture. |
 | `the-root` written down | No casting is left for the root aperture; the writ closes at T+17:00. |
-| `the-section` | Or carry it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed. |
+| `the-section` | Or clear the way and take it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed. |
+| `the-section` with no escort left | Or take it to Sector Vayle's frame by T+17:00 instead, in Silent Running so that nothing on the way hears it: only one of the two can be sealed. |
 | `the-section` written down | No casting is left for Sector Vayle's frame; the writ closes at T+17:00. |
+
+The two deliveries send the escorts first while one of them is afloat, and say how a barge goes alone
+once none is (#2577). They send them at what hunts on the way and never to the ring. An attack-move onto
+the root's ring takes an escort under the overhang, where the crush has a Corvette in 105 s. A gloss names
+no contact the player may not have ([ui-ux.md](ui-ux.md) §10.5), so the animal's name is the hint bar's to
+say. With the barge in hand, the casting aboard and a Draymaw heard, it reads *Escorts first: select them
+alone*, then the key, and a click by the Draymaws, as [mission-baffle.md](mission-baffle.md) §8 has it.
 
 From the first pass of the pour the first row reads the casting's live state in place of its gloss,
 with a clock on the pour, as [mission-asset-recovery.md](mission-asset-recovery.md)'s lifts do. The
@@ -452,6 +499,8 @@ What exists against this document and what does not, continuing the Ledger's lis
 | The pour on the panel, the hint and the card | **Built** (#2576) — a callsign on the barge and on the pour's row, which is what the live lift reading asks for, and the shell's own words for it (`packages/frontend/src/game/casting.ts`) |
 | A sound that ends with an order, and a line that an order makes untrue | **Built** (#2576) — `silencedByObjective` on an emitter, and `unlessMet` on a scheduled beat, which is dropped if its order is met when its tick comes |
 | The alarm and the complaint — placed periodic sounds | **Built** (#240, the emitters) |
+| **A pack on each road, and a last press that always comes** | **Built** (#2577) as `creature` beats, with no rule added to the format. The second pack is driven up from 1,590 m to 1,420, under the Draymaw's 500–1,300 m band, as [bestiary.md](bestiary.md) §4 lets a beat: let go at 1,250 m, it had climbed out of a diving barge's way ten seconds later. The 15:30 beats name a species and a place, so that one arrives where the escort has killed the one they drive. `missionUnderworks.test.ts` plays both roads alone, led, silent and late |
+| **A result headed by its own name** | **Built** (#2577) — `MissionHeader.partialHeading`, which the card reads off the mission's public header, so nothing was added to the wire |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line: Varr-Kest's two conditional lines are the campaign's centre, and under #381 they arrived as the concern's beat under text in a log — hailed, not voiced. **Signed** (#403): the cast in [audio-direction.md](audio-direction.md) §13 gives the chair her own machine — 54 Hz at 3.2 syllables a second, the lowest and slowest in the concern — so both *Entered.* lines arrive in her voice and in nobody else's in the register, and Ohlen's two arrive as the grid's. It is still not a performance; the difference between a signature and a reading is the recorded-lines decision that section makes, and states the terms of |
 
 ---

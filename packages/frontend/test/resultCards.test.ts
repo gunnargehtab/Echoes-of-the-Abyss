@@ -24,6 +24,7 @@ import type { ReactTestInstance } from 'react-test-renderer';
 import {
   AiDifficulty,
   Faction,
+  LEDGER_TOLERANCE_HEADER,
   MissionOutcome,
   ObjectiveForm,
   ObjectiveStatus,
@@ -328,6 +329,24 @@ describe('the mission result: a partial run is a result', () => {
       );
     } finally {
       await view.unmount();
+    }
+  });
+
+  it('heads the best ending of a mission no order can complete by its own name (#2577)', async () => {
+    // docs/mission-tolerance.md §6, §8: one casting, two apertures, and "either delivery is the
+    // mission succeeding". The card headed it as half of one.
+    const missionId = LEDGER_TOLERANCE_HEADER.id;
+    for (const [outcome, heading, ink] of [
+      [MissionOutcome.Partial, 'One order signed', 'var(--glass-tells)'],
+      [MissionOutcome.Lost, 'Mission lost', 'var(--neon-red)'],
+    ] as const) {
+      const { view } = await missionResult(payload({ missionId, outcome }));
+      try {
+        assert.equal(view.root.findByType('h2').props.children, heading);
+        assert.equal(headingInk(view), ink, 'the name is the mission’s, and the ink the outcome’s');
+      } finally {
+        await view.unmount();
+      }
     }
   });
 
