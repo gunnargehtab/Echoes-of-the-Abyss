@@ -1352,7 +1352,8 @@ describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, �
       );
       if (movesAfterS !== undefined) {
         d.until(d.match.world.tick + movesAfterS * SIM.TICK_HZ);
-        d.send(d.cohort(), { x: 3600, y: 2750 });
+        // The line's five hundred metres, and no more.
+        d.send(d.cohort(), { x: 3800, y: 2250 });
       }
       d.until(T(20, 59));
       return d;

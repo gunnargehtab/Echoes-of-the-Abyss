@@ -94,7 +94,7 @@ The lines still asked a player to be quick, and to reckon. The review obeyed the
 | --- | --- | --- |
 | *As an odd minute begins* | Twenty seconds late for it every time, a step took four minutes and the day closed on five | The row [keeps a hull where it waits, on a clock](kept-on-a-clock.jpg), and says [*now*](now.jpg) for half a minute |
 | *To the waiting place* | In an odd minute the way there cost each hull 5 s. Five of those and no step is left | The place is due south of the house. The way is free in any minute |
-| *Without a stop* | The next ring was clicked under way, and the way cut its corner: 22 days of 24 recalled | Each ring once the hull lies still in the last. Waiting costs nothing |
+| *Without a stop* | The next ring was clicked under way, and the way cut its corner: 22 days of 24 recalled | Each ring once the hull lies still in the last. Ten seconds in each costs next to nothing |
 | Nothing of Descant, where Tenor or Treble was in first | The Second was held to a tone it had played, to 16:00, on two voices | Descant's line stands until it is in, whatever else is |
 
 By a reader who clicks anywhere in a ring, each day with a slowness of its own:
@@ -109,6 +109,28 @@ By a reader who clicks anywhere in a ring, each day with a slowness of its own:
 Live, seed `6610`, four seconds late at each: [6 of 6 at 09:48](second-card.jpg), on 14 s. One click of mine never reached
 its hull, and the row kept it there for the next odd minute. The tables above this section are of the older lines.
 
+## After the third review
+
+My reader passed over one line of them all, *send it on*, as a remark. It is an order, and the review's reader obeyed it:
+
+| The line said | What came of it | Now |
+| --- | --- | --- |
+| *Send the Fifth on by the south passage*, for the 6 s in which it was on its way to the waiting place | Obeyed 2 to 5 s after it came, in an even minute: no day of 24 in tune, all recalled | *Keep the Fifth at the waiting place* is said of a hull on its way there as well |
+| *Keep the First there while this row's clock runs* | The clock was another hull's tone. Sent on as it ran out, 7 days of 30 were recalled | The row counts to the odd minute, whoever holds a tone |
+| *Now send the Fourth*, as the last odd minute began | 17 s held of 20 at 16:00, its passage and its turn off the chart at 15:08 | Nobody is sent round the survey after 13:30. Alto's hull is, and a way keeps its rings while a hull is on it |
+
+By the review's own reader, which now obeys every line:
+
+| Late at every line | Result |
+| --- | --- |
+| 2 to 8 s | 24 of 24 *In tune*, 13 to 18 s of the thirty, closed by 07:53 |
+| 2 to 20 s | 24 of 24, 13 to 17 s, closed by 10:04 |
+| 8 to 16 s | 24 of 24, 14 to 20 s, closed by 10:01 |
+| 20 to 28 s | 20 of 24, and 4 certified with five |
+
+The days came out shorter than the script had them. Vrey's one line about the campaign was at 08:00, and 51 of those
+first 72 were over. It comes at 07:00 now.
+
 ## Calls taken
 
 - **Each voice has its ring and its name from the start.** The other side: bearings and metres in the line alone, as it
@@ -117,8 +139,9 @@ its hull, and the row kept it there for the next odd minute. The tables above th
   recall is to stay, and the panel read *KEPT* over it.
 - **The day closes a minute after the last hull is in.** The other side: run to 16:00. Blind, that was from
   02:38, with no order that could change anything.
-- **Each step is three readings of one line: go there, wait, now.** The other side: one line that names the odd minute,
-  as it was. That asks a newcomer to watch two clocks while they read.
+- **Each step is four readings of one line: go there, wait, now, and on.** The other side: one line that names the odd
+  minute, as it was. That asks a newcomer to watch two clocks while they read.
+- **Vrey speaks of the window at 07:00.** The other side: 08:00, as it was, and who plays the day well never hears it.
 - **The panel tells the picket's minute from 00:40**, and its south hull is first heard at 01:00. The other side: wait
   until both are. The house has watched that gate for years, and the line gives neither a class nor a count.
 - **The Corvettes are seated behind the Cruiser.** The other side: before it. It steered round them on its way south,

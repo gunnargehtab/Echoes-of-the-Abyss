@@ -42,7 +42,7 @@ import {
   type MissionView,
   type ObjectiveView,
 } from '@echoes/shared';
-import { Velocity } from '../src/sim/components.ts';
+import { Health, Velocity } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
 import { CHORD_APTITUDE, type MissionLine } from '../src/sim/missions/index.ts';
@@ -265,11 +265,18 @@ const everybodyHome = (match: Match, byTag: Hulls): void =>
 /**
  * The chord's line obeyed as it reads, each time it changes, by a reader who knows nothing else: so
  * many seconds over it, as many between two hulls it names at once, and so long in each ring on a
- * way of several before the next is clicked. Clicks fall anywhere in the rings. `first` is done
- * before anything is read. Returns the run and what was read.
+ * way of several before the next is clicked. Clicks fall anywhere in the rings. *Send it on* is an
+ * order like any other: it passed for a remark until the third review, and who obeyed it was recalled
+ * (#2649). `first` is done before anything is read, and nothing is read before `fromTick`. Returns the
+ * run and what was read.
  */
 function read(
-  { lateS, apartS, restS = 3 }: { lateS: number; apartS: number; restS?: number },
+  {
+    lateS,
+    apartS,
+    restS = 3,
+    fromTick = 0,
+  }: { lateS: number; apartS: number; restS?: number; fromTick?: number },
   seed = 1,
   first: readonly [number, string, string][] = []
 ) {
@@ -279,6 +286,7 @@ function read(
   let due: { at: number; act: () => void }[] = [];
   /** A way of several rings under way: the hull, what is left of it, and how long it has lain still. */
   const ways = new Map<string, { left: string[]; stillS: number }>();
+  const sentTo = new Map<string, string>();
   const opening = [...first];
   const run = play((match, tick, byTag, view) => {
     const gloss = view?.objectives.find(({ id }) => id === 'the-chord')!.gloss;
@@ -291,6 +299,7 @@ function read(
       return byTag.get(unit.tag)!;
     };
     const to = (ordinal: string, name: string, queued = false): void => {
+      sentTo.set(ordinal, name);
       const { x, y, radiusM } = CHORD_APTITUDE.markers.find(
         (marker) => marker.name!.toLowerCase() === name.toLowerCase()
       )!;
@@ -301,6 +310,7 @@ function read(
       const [, ordinal, place] = opening.shift()!;
       to(ordinal, place);
     }
+    if (tick < fromTick) return;
     if (tick % SIM.TICK_HZ === 0) {
       for (const [ordinal, way] of ways) {
         const eid = hull(ordinal);
@@ -327,8 +337,13 @@ function read(
         /^Now send the (\w+) into (the \w+ passage), then (the turn at (?:the Drone|Bass)), then the ring of (the Drone|Bass): each once it lies still in the last\.$/;
       const [, far, ...rings] = gloss.match(round) ?? [];
       const straight = [
-        ...gloss.matchAll(/(?:^Now send| and) the (\w+) straight into the ring of (\w+)/g),
-      ];
+        ...gloss.matchAll(
+          /(?:^Now send|^Send| and) the (\w+) straight (?:on )?into the ring of (\w+)/g
+        ),
+      ].filter(([, ordinal, voice]) => sentTo.get(ordinal!) !== voice);
+      const on =
+        /^Send the (\w+) on by (the \w+ passage) and (the turn at (?:the Drone|Bass)) into the ring of (the Drone|Bass)/;
+      const [, going, ...rest] = gloss.match(on) ?? [];
       if (place !== undefined) {
         [one, other].forEach((ordinal, i) => {
           if (ordinal !== undefined) {
@@ -348,7 +363,15 @@ function read(
           else opening.push([at, ordinal!, voice!]);
         });
       } else {
-        const waits = /^(Leave|Keep|Sound|The survey has|No odd minute)|^Send .* (straight )?on /;
+        // One that is on that way already goes on as it was told to.
+        if (going !== undefined && !rest.includes(sentTo.get(going) ?? '')) {
+          soon(acts, () => {
+            to(going, rest[0]!);
+            ways.set(going, { left: rest.slice(1), stillS: -2 });
+          });
+        }
+        const waits =
+          /^(Leave|Keep|Sound|The survey has|No odd minute|It is too late)|^Send .* on /;
         assert.match(gloss, waits, 'a line no reader can obey');
       }
     }
@@ -719,6 +742,11 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
         assert.equal(run.outcome, MissionOutcome.Complete, who);
         const spent = rowAt(run, Infinity, 'the-tolerance').progress!.done;
         assert.ok(spent <= 28, `${who}, ${seed}: ${spent} s of the thirty`);
+        // §9: the one thing said of the campaign. At 08:00 most of these days were over.
+        const window = run.spoken.filter(({ text }) =>
+          /written to the houses about a window/.test(text)
+        );
+        assert.equal(window.length, 1, `${who}, ${seed}: the day closed before Vrey spoke of it`);
       }
     }
   });
@@ -747,16 +775,33 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
     // §6: nothing scripts which voice is taken when. With Tenor and Treble in and Descant not, the
     // line held the Second to Treble to the end, over a tone that had been played: two of six.
     for (const first of [
-      [[T(1, 2), 'First', 'Tenor']],
-      [[T(1, 2), 'Second', 'Treble']],
+      [['First', 'Tenor']],
+      [['Second', 'Treble']],
       [
-        [T(1, 1), 'First', 'Tenor'],
-        [T(1, 3), 'Second', 'Treble'],
+        ['First', 'Tenor'],
+        ['Second', 'Treble'],
       ],
-    ] as [number, string, string][][]) {
-      const order = first.map(([, , voice]) => voice).join(', ');
-      // The reader begins once those are in, as one would who had set out before reading.
-      const { run, said } = read({ lateS: 6, apartS: 3 }, 5, first);
+    ] as [string, string][][]) {
+      const order = first.map(([, voice]) => voice).join(', ');
+      // By the waiting place, as an odd minute begins, and nothing is read before they are in.
+      const opening = first.flatMap(([hull, voice], i): [number, string, string][] => [
+        [T(0, 5) + i * T(0, 2), hull, 'The waiting place'],
+        [T(1, 1) + i * T(0, 2), hull, voice],
+      ]);
+      const { run, said } = read(
+        { lateS: 6, apartS: 3, fromTick: T(1, 50) },
+        5,
+        opening.sort(([a], [b]) => a - b)
+      );
+      assert.ok(
+        said.some(({ gloss }) => gloss.startsWith('Send the Voice, your Cruiser, alone into')),
+        `${order} first: the line never came back for Descant`
+      );
+      assert.equal(
+        rowAt(run, T(1, 50), 'the-chord').progress!.done,
+        first.length,
+        `${order} first`
+      );
       assert.equal(run.sounded, 6, `${order} first: ${run.sounded} voices`);
       assert.equal(run.outcome, MissionOutcome.Complete, `${order} first`);
       const held = said.filter(({ gloss }) => gloss.startsWith('Leave'));
@@ -765,6 +810,46 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
         assert.ok(next.tick - tick <= T(0, 25), `${order} first: nobody was let go of`);
       }
     }
+  });
+
+  it('keeps a hull at the waiting place while it is on its way there, by its own clock', () => {
+    // §12. In the six seconds between the house and the place the line said *on by the south passage*,
+    // in an even minute: obeyed 2 to 5 s late, no day of 24 was in tune.
+    const fifth: string[] = [];
+    const run = play((match, tick, byTag, view) => {
+      const send = (tag: string, x: number, y: number) => click(match, [byTag.get(tag)!], x, y);
+      if (tick === T(0, 5)) into(match, byTag, 'descant');
+      if (tick === T(0, 45)) send('corvette-one', 4400, 1600);
+      if (tick === T(0, 47)) send('corvette-two', 4400, 1600);
+      // Treble late, so that its tone runs on into the time that Tenor's hull is kept there again.
+      if (tick === T(1, 2)) into(match, byTag, 'tenor');
+      if (tick === T(1, 20)) into(match, byTag, 'treble');
+      if (tick === T(1, 50)) send('corvette-one', 4500, 450);
+      if (tick === T(2, 20)) send('corvette-five', 4400, 1600);
+      const gloss = view?.objectives.find(({ id }) => id === 'the-chord')?.gloss;
+      // Out of the approach in seven seconds, and at the place in fourteen.
+      if (tick > T(2, 28) && tick < T(2, 58) && gloss !== undefined) fifth.push(gloss);
+    });
+    assert.deepEqual(
+      [...new Set(fifth)].map((gloss) => gloss.slice(0, 39)),
+      ['Keep the Fifth at the waiting place whi']
+    );
+    assert.equal(rowAt(run, T(2, 50), 'the-chord').endsAtTick, T(2, 58));
+  });
+
+  it('runs the clock of the hull it keeps, and not that of another’s tone', () => {
+    // §12. *While this row’s clock runs* ran out at the end of Treble's tone, in an odd minute's middle.
+    const run = play((match, tick, byTag) => {
+      if (tick === T(0, 5)) into(match, byTag, 'descant');
+      const pair = [byTag.get('corvette-one')!, byTag.get('corvette-two')!];
+      if (tick === T(1)) click(match, pair, 4400, 1600);
+      if (tick === T(3, 12)) into(match, byTag, 'treble');
+    });
+    const at = rowAt(run, T(3, 45), 'the-chord');
+    assert.match(at.gloss!, /^Keep the First at the waiting place while this row’s clock runs/);
+    const treble = run.tones.find(({ tick }) => tick > T(3, 30));
+    assert.ok(treble !== undefined && treble.tick > T(3, 45), 'the premise: its tone is held then');
+    assert.equal(at.endsAtTick, T(4, 58));
   });
 
   it('sends nobody out after the last odd minute there is', () => {
@@ -778,6 +863,22 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
     assert.equal(at(T(13, 30)).endsAtTick, T(14, 58));
     assert.match(at(T(15, 20)).gloss!, /^No odd minute is left before .* T\+16:00/);
     assert.equal(at(T(15, 20)).endsAtTick, undefined);
+  });
+
+  it('sends nobody round the survey after 13:30, and Alto’s hull instead', () => {
+    // §6. Sent at the last odd minute of all, the Fifth held seventeen seconds of twenty at 16:00.
+    const waits = (voices: readonly string[]) =>
+      play((match, tick, byTag) => {
+        for (const [i, id] of ['descant', ...voices].entries()) {
+          if (tick === T(i === 0 ? 0 : 1, 5 + 2 * i)) into(match, byTag, id);
+        }
+        // Tenor's hull is asked home before anything else.
+        if (tick === T(1, 50)) click(match, [byTag.get('corvette-one')!], 4500, 450);
+      });
+    const run = waits(['tenor', 'treble']);
+    const at = (tick: number) => rowAt(run, tick, 'the-chord').gloss!;
+    assert.match(at(T(13, 20)), /^Send the Fifth to the waiting place/);
+    assert.match(at(T(13, 40)), /^Send the Third to the waiting place/);
   });
 
   it('leaves one that holds its tone alone while the other of the pair goes home', () => {
@@ -1049,8 +1150,19 @@ describe('the recall, and the way home — docs/mission-aptitude.md §5, §8 (#2
     assert.ok(run.resolvedAtTick < T(4), 'the day went on over a party with nothing to do');
   });
 
+  it('has two ends before 16:00, and the Drone’s hull lost early is neither', () => {
+    // §8: recalled and home, or certified and home. Nineteen's rule for a count that nobody can make up
+    // read the day a minute after the Fifth went down, with five at the house and Vrey saying
+    // *that is all of you in*.
+    const run = play((_match, tick, byTag) => {
+      if (tick === T(0, 30)) Health.hp[byTag.get('corvette-five')!] = 0;
+    });
+    assert.equal(run.resolvedAtTick, T(16));
+    assert.ok(!run.spoken.some(({ text }) => /That is all of you in/.test(text)));
+  });
+
   it('says nothing afterwards that the day has made untrue', () => {
-    // *It is not a hull* at 06:00, from the man who had filed six; *carry on* at 08:00, to a party
+    // *It is not a hull* at 06:00, from the man who had filed six; *carry on* at 07:00, to a party
     // called home. Nobody sends it home here, so the day lasts long enough to hear both.
     let sent = false;
     const idle = play((match, tick, byTag) => {

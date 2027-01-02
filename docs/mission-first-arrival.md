@@ -822,7 +822,7 @@ What exists against this document and what does not, continuing the list
 [mission-asset-recovery.md](mission-asset-recovery.md) §13 started and the documents after it
 extended. **This mission is built** (#397): `packages/backend/src/sim/missions/firstArrival.ts`,
 registered in `missions/index.ts`, on `mouth-rim` unchanged, and read back against this document
-by the thirty-nine tests in `missionFirstArrival.test.ts`. It is an ending document whose
+by `missionFirstArrival.test.ts`. It is an ending document whose
 headline row never needed building — the ending is a lock and a silence, and both shipped long
 before the literal did — so what the transcription had to look for was errors of *reading*, and
 it found two: a tier label in §7 and a *because* in §1, each of them sitting on a number that is

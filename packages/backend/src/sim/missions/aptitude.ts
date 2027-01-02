@@ -102,13 +102,14 @@ const entered = (count: number): MissionPredicate => ({
   count,
   of: IN_TURN.slice(0, count),
 });
-/** §6 — the hull that took a voice, while it still lies there. */
-const liesAt = (region: string, callsign: string): MissionPredicate => ({
+/** §6 — the hull that took a voice, while it still lies there; or one that is on its way there too. */
+const liesAt = (region: string, callsign: string, orBound?: true): MissionPredicate => ({
   kind: 'extract',
   role: 'party',
   region,
   count: 1,
   callsign,
+  ...(orBound === undefined ? {} : { orBound }),
 });
 
 type Reading = NonNullable<MissionObjective['states']>[number];
@@ -133,54 +134,93 @@ const whoLies = (
   who: readonly string[],
   region: string,
   when: MissionPredicate,
-  reading: (names: readonly string[]) => Omit<Reading, 'when'>
+  reading: (names: readonly string[]) => Omit<Reading, 'when'>,
+  orBound?: true
 ): Reading[] => [
   ...(who.length > 1
     ? who.map((callsign) => ({
         when,
-        also: liesAt(region, callsign),
+        also: liesAt(region, callsign, orBound),
         unless: liesAt(
           region,
-          who.find((other) => other !== callsign)!
+          who.find((other) => other !== callsign)!,
+          orBound
         ),
         ...reading([callsign]),
       }))
     : []),
-  { when, also: liesAt(region, who[0]!), ...reading(who) },
+  { when, also: liesAt(region, who[0]!, orBound), ...reading(who) },
 ];
+
+/** One step of the chord: who takes what is next, by which way, and what is on the chart for it. */
+interface Step {
+  when: MissionPredicate;
+  who: readonly string[];
+  text: string;
+  way: (names: readonly string[], now: boolean) => string;
+  places?: Pick<Reading, 'markerId' | 'viaMarkerId'>;
+  /** The places each of them goes by once it is sent on, its voice the last. */
+  along: readonly (readonly [callsign: string, region: string])[];
+  /** The voice at the end of a way of several places. */
+  voice?: string;
+}
+
+const toTheWait = (names: readonly string[]): Pick<Reading, 'gloss' | 'markerId'> => ({
+  gloss: `Send ${named(names)} to the waiting place, 1.1 km south: this line says when to go on from there.`,
+  markerId: 'the-wait',
+});
 
 /**
  * §12 — one step: to the waiting place, for no way to a formation is quiet from the house (§6); kept
  * there until the row's clock has run; and then *now*. Sent from where they lay, a line that said only
  * *from Descant* brought home none of ten. The place is due south of the house, so that the way to it
  * is quiet in any minute: 300 m farther west, until the same review, it cost 5 s a hull in an odd one.
+ *
+ * *Keep it there* is said of a hull that is on its way there as well. It was told to *go on* for the six
+ * seconds that it was between the two, in whatever minute that was, and no day of 24 was in tune by who
+ * did it. And one that lies nowhere on any way goes to the waiting place, and on from there (#2649).
  */
-const step = (
-  when: MissionPredicate,
-  who: readonly string[],
-  text: string,
-  way: (names: readonly string[], now: boolean) => string,
-  places: Pick<Reading, 'markerId' | 'viaMarkerId'> = {}
-): Reading[] => [
-  ...whoLies(who, 'approach', when, (names) => ({
-    text,
-    gloss: `Send ${named(names)} to the waiting place, 1.1 km south: this line says when to go on from there.`,
-    markerId: 'the-wait',
-  })),
-  ...whoLies(who, 'at-the-wait', when, (names) => ({
-    during: GO,
-    text,
-    gloss: way(names, true),
-    ...places,
-  })),
-  ...whoLies(who, 'at-the-wait', when, (names) => ({
-    until: GO,
-    text,
-    gloss: `Keep ${named(names)} at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then.`,
-    markerId: 'the-wait',
-  })),
-  { when, text, gloss: way(who, false), ...places },
-];
+const step = (next: Step): Reading[] => {
+  const { when, who, text, way, places = {} } = next;
+  return [
+    ...whoLies(who, 'approach', when, (names) => ({ text, ...toTheWait(names) })),
+    ...whoLies(who, 'at-the-wait', when, (names) => ({
+      during: GO,
+      text,
+      gloss: way(names, true),
+      ...places,
+    })),
+    ...whoLies(
+      who,
+      'at-the-wait',
+      when,
+      (names) => ({
+        until: GO,
+        text,
+        gloss: `Keep ${named(names)} at the waiting place while this row’s clock runs, until an odd minute begins: this line says go then.`,
+        markerId: 'the-wait',
+      }),
+      true
+    ),
+    ...underWay(next),
+    { when, text, ...toTheWait(who) },
+  ];
+};
+/**
+ * The same step, for who has been sent on from there: its line and its rings stand until it is in. Of
+ * two that go together one may be on its way and the other nowhere, and that one begins again.
+ */
+const underWay = ({ when, who, text, way, places = {}, along }: Step): Reading[] => {
+  const on = along.map(([callsign, region]) => liesAt(region, callsign, true));
+  const straightOn = { text, gloss: way(who, false), ...places };
+  if (who.length === 1) return on.map((also) => ({ when, also, ...straightOn }));
+  const [one, other] = on as [MissionPredicate, MissionPredicate];
+  return [
+    { when: one, also: other, ...straightOn },
+    { when, also: one, text, ...toTheWait([who[1]!]) },
+    { when, also: other, text, ...toTheWait([who[0]!]) },
+  ];
+};
 
 /** Straight into their rings, each its own. */
 const straight =
@@ -195,7 +235,8 @@ const straight =
 /**
  * Round the survey, one place at a time. Said *without a stop* until the second review: with a hull in
  * hand that has a ring of its own the hint has no room for the key that queues, so the next place was
- * clicked under way, the way cut its corner, and 22 days of 24 were recalled. Stopping costs nothing.
+ * clicked under way, the way cut its corner, and 22 days of 24 were recalled. Ten seconds still in each
+ * costs nothing.
  */
 const round =
   (passage: string, voice: string) =>
@@ -204,10 +245,79 @@ const round =
       ? `Now send ${named(names)} into the ${passage} passage, then the turn at ${voice}, then the ring of ${voice}: each once it lies still in the last.`
       : `Send ${named(names)} on by the ${passage} passage and the turn at ${voice} into the ring of ${voice}: each once it lies still in the last.`;
 
-const DESCANT_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['descant'] };
-const TENOR_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['tenor'] };
-const TREBLE_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['treble'] };
+const isIn = (voice: string): MissionPredicate => ({ kind: 'sound', count: 1, of: [voice] });
+const DESCANT_IN = isIn('descant');
+const TENOR_IN = isIn('tenor');
+const TREBLE_IN = isIn('treble');
+const ALTO_IN = isIn('alto');
 const SOMEBODY: MissionPredicate = { kind: 'survive', role: 'party', count: 1 };
+/** §6 — the last odd minute in which a hull can be sent round the survey and hold its tone by 16:00. */
+const LAST_ROUND_IS_GONE = T(13, 30);
+const THE_YEAR = 'The year is measured at sixteen minutes, and it is read as it stands.';
+
+const ALTO_LAST: Step = {
+  when: entered(5),
+  who: ['The Third'],
+  text: 'One voice is left, under the leg that their picket walks.',
+  way: straight({ 'The Third': 'Alto' }),
+  places: { markerId: 'alto' },
+  along: [['The Third', 'at-alto']],
+};
+/** The steps before it, in the order they are read: what is next by what is in, the farthest on first. */
+const STEPS: readonly Step[] = [
+  {
+    when: entered(4),
+    who: ['The Fourth'],
+    text: 'The Drone is entered. Bass lies past the survey as the Drone did, on its other side.',
+    way: round('north', 'Bass'),
+    places: { markerId: 'bass-turn', viaMarkerId: 'north-passage' },
+    along: [
+      ['The Fourth', 'by-the-north'],
+      ['The Fourth', 'by-bass'],
+      ['The Fourth', 'at-bass'],
+    ],
+    voice: 'bass',
+  },
+  {
+    when: entered(3),
+    who: ['The Fifth'],
+    text: 'Three are entered. The Drone lies past the survey. You may go west; you may not point west.',
+    way: round('south', 'the Drone'),
+    places: { markerId: 'drone-turn', viaMarkerId: 'south-passage' },
+    along: [
+      ['The Fifth', 'by-the-south'],
+      ['The Fifth', 'by-the-drone'],
+      ['The Fifth', 'at-the-drone'],
+    ],
+    voice: 'the-drone',
+  },
+  {
+    when: TENOR_IN,
+    who: ['The Second'],
+    text: 'Tenor is entered, and Treble is not.',
+    way: straight({ 'The Second': 'Treble' }),
+    places: { markerId: 'treble' },
+    along: [['The Second', 'at-treble']],
+  },
+  {
+    when: TREBLE_IN,
+    who: ['The First'],
+    text: 'Treble is entered, and Tenor is not.',
+    way: straight({ 'The First': 'Tenor' }),
+    places: { markerId: 'tenor' },
+    along: [['The First', 'at-tenor']],
+  },
+  {
+    when: DESCANT_IN,
+    who: ['The First', 'The Second'],
+    text: 'Descant is entered. As the odd minute begins their picket stands together in the middle.',
+    way: straight({ 'The First': 'Tenor', 'The Second': 'Treble' }),
+    along: [
+      ['The First', 'at-tenor'],
+      ['The Second', 'at-treble'],
+    ],
+  },
+];
 /**
  * §12 — what to do next, by what is in and not by the hour: the order stays the player's (§6).
  *
@@ -228,7 +338,7 @@ const CHORD_BY_WHAT_IS_IN: readonly Reading[] = [
     markerId: 'approach',
   },
   {
-    when: { kind: 'sound', count: 1, of: ['alto'] },
+    when: ALTO_IN,
     also: liesAt('at-alto', 'The Third'),
     text: 'Alto is entered. Their picket stands over it again when the minute ends.',
     gloss:
@@ -262,55 +372,35 @@ const CHORD_BY_WHAT_IS_IN: readonly Reading[] = [
       'Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s.',
     markerId: 'descant',
   },
+  // Its passage and its turn went off the chart at 15:08 with a hull between them. Until its tone is
+  // in, since it lies there after.
+  ...STEPS.filter(({ along }) => along.length > 2).flatMap((next) =>
+    underWay(next).map((reading): Reading => ({ ...reading, unless: isIn(next.voice!) }))
+  ),
   {
     when: SOMEBODY,
     fromTick: T(15, 8),
-    text: 'The year is measured at sixteen minutes, and it is read as it stands.',
+    text: THE_YEAR,
     gloss:
       'No odd minute is left before the chord is read at T+16:00: let a hull that is on its way hold its tone, and send out no other.',
     markerId: null,
   },
-  ...step(
-    entered(5),
-    ['The Third'],
-    'One voice is left, under the leg that their picket walks.',
-    straight({ 'The Third': 'Alto' }),
-    { markerId: 'alto' }
-  ),
-  ...step(
-    entered(4),
-    ['The Fourth'],
-    'The Drone is entered. Bass lies past the survey as the Drone did, on its other side.',
-    round('north', 'Bass'),
-    { markerId: 'bass-turn', viaMarkerId: 'north-passage' }
-  ),
-  ...step(
-    entered(3),
-    ['The Fifth'],
-    'Three are entered. The Drone lies past the survey. You may go west; you may not point west.',
-    round('south', 'the Drone'),
-    { markerId: 'drone-turn', viaMarkerId: 'south-passage' }
-  ),
-  ...step(
-    TENOR_IN,
-    ['The Second'],
-    'Tenor is entered, and Treble is not.',
-    straight({ 'The Second': 'Treble' }),
-    { markerId: 'treble' }
-  ),
-  ...step(
-    TREBLE_IN,
-    ['The First'],
-    'Treble is entered, and Tenor is not.',
-    straight({ 'The First': 'Tenor' }),
-    { markerId: 'tenor' }
-  ),
-  ...step(
-    DESCANT_IN,
-    ['The First', 'The Second'],
-    'Descant is entered. As the odd minute begins their picket stands together in the middle.',
-    straight({ 'The First': 'Tenor', 'The Second': 'Treble' })
-  ),
+  ...step(ALTO_LAST),
+  // Round the survey and back to a tone is longer than what is left, and straight to Alto is not.
+  ...step({
+    ...ALTO_LAST,
+    when: entered(3),
+    text: 'It is late to go round the survey, and Alto is on this side of it.',
+  }).map((reading): Reading => ({ ...reading, fromTick: LAST_ROUND_IS_GONE, unless: ALTO_IN })),
+  {
+    when: entered(3),
+    fromTick: LAST_ROUND_IS_GONE,
+    text: THE_YEAR,
+    gloss:
+      'It is too late to send a hull round the survey before the chord is read at T+16:00: let one that is on its way hold its tone.',
+    markerId: null,
+  },
+  ...STEPS.flatMap(step),
 ];
 
 const SIX_OF_YOU = {
@@ -490,6 +580,24 @@ export const CHORD_APTITUDE: MissionDefinition = {
       heightM: 200,
       note: 'The waiting place, and 10 m about its ring: who lies there is told when to go on (§12)',
     },
+    // And the places on the ways west and at their ends: who is bound for one is let go on (§12).
+    ...(
+      [
+        ['by-the-south', 2950, 3250, 250],
+        ['by-the-north', 2300, 350, 250],
+        ['by-the-drone', 1500, 2750, 60],
+        ['by-bass', 1360, 1220, 60],
+        ['at-the-drone', 1100, 3000, 250],
+        ['at-bass', 900, 1100, 250],
+      ] as const
+    ).map(([id, x, y, half]) => ({
+      id,
+      x: x - half,
+      y: y - half,
+      widthM: 2 * half,
+      heightM: 2 * half,
+      note: 'Counted by nothing (§12)',
+    })),
   ],
 
   /**
@@ -532,7 +640,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
       'corvette-three',
       2300,
       3300,
-      "Inside the south picket's leg. A timing problem rather than a geometry one — the first voice that has to be taken in an opening"
+      "Inside the south picket's leg. A timing problem rather than a geometry one: it is taken as an odd minute begins, with their picket in the middle"
     ),
     voice(
       'bass',
@@ -866,6 +974,14 @@ export const CHORD_APTITUDE: MissionDefinition = {
           ...SIX_OF_YOU,
           viaMarkerId: 'approach',
         },
+        // And from there *send out no other* stands over this.
+        {
+          when: { kind: 'sound', count: 4, including: 'the-drone' },
+          fromTick: T(15, 8),
+          text: 'The lattice has its year. You may come home on it.',
+          gloss:
+            'The lattice is certified, and the chord is read at T+16:00: keep all 6 hulls afloat.',
+        },
         {
           when: { kind: 'sound', count: 4, including: 'the-drone' },
           text: 'The lattice has its year. You may come home on it.',
@@ -983,13 +1099,12 @@ export const CHORD_APTITUDE: MissionDefinition = {
     },
 
     ...breath(7, false, ''),
-    ...breath(8, true, ''),
 
-    // 08:00 — the midpoint, and the only thing in the mission that is about the
-    // campaign rather than the exercise. A man refusing to discuss a thing by
-    // describing exactly the thing.
+    // 07:00 — the only thing in the mission that is about the campaign rather than
+    // the exercise. A man refusing to discuss a thing by describing exactly the
+    // thing. At 08:00, 51 of 72 parties that obeyed the panel were done (#2649).
     {
-      atTick: T(8),
+      atTick: T(7),
       // Nor *carry on*, to a party he has called home (#2649).
       unlessMet: 'the-tolerance',
       kind: 'say',
@@ -998,6 +1113,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
       note: '§12 — the campaign, mentioned once and not explained',
     },
 
+    ...breath(8, true, ''),
     ...breath(9, false, ''),
     ...breath(10, true, ''),
     ...breath(11, false, ''),
@@ -1006,7 +1122,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
     ...breath(
       14,
       true,
-      'The last opening a party can use and still be home. Nothing announces it; it is arithmetic the player can do'
+      'The last odd minute is over at 15:08, and the panel sends out nobody after it (§12)'
     ),
     ...breath(15, false, ''),
     ...breath(16, true, 'The metronome does not stop because the exercise has'),
