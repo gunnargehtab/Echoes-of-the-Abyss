@@ -1873,6 +1873,14 @@ describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §
     assert.equal(gone.over?.outcome, MissionOutcome.Lost, 'nobody afloat has a name to play');
     const spoke = gone.lines.filter(({ tick }) => tick > T(0, 31)).map(({ speaker }) => speaker);
     assert.ok(!spoke.some((who) => who.includes('Kalliso')), 'nor has she anything to say');
+    // Nor is anybody bidden home at 16:45 where the last of them went down a minute before.
+    const late = new Day(8);
+    late.until(T(16, 20));
+    for (const tag of TAGS) late.sink(tag);
+    late.until(T(17, 50));
+    assert.equal(late.over?.outcome, MissionOutcome.Lost);
+    assert.ok(late.tick > T(16, 50), 'the minute ran past the line');
+    assert.ok(!late.lines.some(({ text }) => text.includes('Bring the rest home')));
   });
 
   it('hands each hull the last of the names by name, and sends no one home through the walls', () => {
