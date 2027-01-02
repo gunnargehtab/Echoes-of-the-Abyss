@@ -45,7 +45,7 @@ export const TONE = {
   IN_S: 0.08,
   CUT_S: 0.02,
   RING_S: 0.35,
-  /** How long it is gone for where one of several was cut off, or a name follows its own, seconds. */
+  /** How long it is gone for after a break, and a name after the last on its surname, seconds. */
   GAP_S: 0.35,
 } as const;
 
@@ -171,6 +171,8 @@ export class ToneBed {
   private sounding: ToneInterval | null = null;
   /** When it may come in again after a cut. */
   private backAt = 0;
+  /** When a name may next come in on each interval: a gap after the last one there stopped. */
+  private readonly nameAt: Record<ToneInterval, number> = { ...each(() => 0) };
   private stopped = false;
 
   constructor(context: AudioContext, destination: AudioNode) {
@@ -210,27 +212,29 @@ export class ToneBed {
 
   /**
    * Aim the tone at `gain`. One that stops is cut off unless it was held to its end: a
-   * hull lost while it held is cut off too. Where there is another to come in, it does so at
-   * once, and after a gap where the first broke, or where the two are one interval and would be
-   * one tone going on.
+   * hull lost while it held is cut off too. The next comes in at once, but for a gap after a
+   * break, and one between two names on a surname, which would otherwise be one tone.
+   * `interval` is a name's. A tone that is nobody's name has none.
    *
    * It is stopped once. Every tick after says there is no tone and not how the last one
    * ended, and taken for a new stop it would cut a ring off 0.2 s into it.
    */
-  update(gain: number, stop: ToneStop, now: number, interval: ToneInterval = PLAIN): void {
+  update(gain: number, stop: ToneStop, now: number, interval?: ToneInterval): void {
     if (this.stopped) return;
+    const next = interval ?? PLAIN;
     const { sounding } = this;
-    const same = gain > 0 && interval === sounding;
-    if (sounding !== null && (!same || stop !== null)) {
+    if (sounding !== null && (gain === 0 || stop !== null || next !== sounding)) {
       this.tones[sounding].aim(0, now, stop === 'held' ? TONE.RING_S : TONE.CUT_S);
       this.sounding = null;
-      this.backAt = same || stop === 'broken' ? now + TONE.GAP_S : now;
+      this.nameAt[sounding] = now + TONE.GAP_S;
+      if (stop === 'broken') this.backAt = now + TONE.GAP_S;
     }
     // On the first tick past the gap, and never set down ahead: a hold that ended inside
     // the gap would leave the tone to come back with nobody holding it.
     if (gain === 0 || now < this.backAt) return;
-    this.sounding = interval;
-    this.tones[interval].aim(gain, now, TONE.IN_S);
+    if (interval !== undefined && now < this.nameAt[interval]) return;
+    this.sounding = next;
+    this.tones[next].aim(gain, now, TONE.IN_S);
   }
 
   giveWay(gain: number, now: number): void {

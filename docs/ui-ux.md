@@ -1847,7 +1847,7 @@ out* and may never say how many of anybody else's hulls are left.
 
 Audio carries primary information, so accessibility here is a correctness requirement, not a feature tier. The full audio-side commitments are in [audio-direction.md](audio-direction.md) §11; the UI owes:
 
-- **Full playability muted** — the contact log plus tier marks carry everything the mix carries.
+- **Full playability muted** — the contact log plus tier marks carry everything the mix carries, but for the one row below that says **None**.
 - **Visual-first preset** — one toggle removes the fade-in delay from §1.3 so marks arrive at ≤ 30 ms.
 - **Tier encoding is never hue-alone.** Tiers differ in size, alpha, edge hardness and shape before they differ in colour, so the whole scale survives any colour vision deficiency. Three additional palettes ship regardless: deuteranopia, protanopia, tritanopia.
 - **Faction colour is never the only identifier.** Tier-3+ contacts carry a faction glyph as well as a colour.

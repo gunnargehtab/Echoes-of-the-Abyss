@@ -375,6 +375,16 @@ describe('two names are two tones (§4, #2571)', () => {
       ['1 fifth comes in', '100 fifth rings off', '102 fifth comes in', '150 fifth rings off'],
     ],
     [
+      'two on one surname, the second begun as the first ends',
+      [hold(1, 'fifth', 0), hold(2, 'fifth', 100)],
+      ['1 fifth comes in', '100 fifth rings off', '102 fifth comes in', '200 fifth rings off'],
+    ],
+    [
+      'another surname at once, though one on the first is waiting out the gap',
+      [hold(1, 'fifth', 0), hold(2, 'fifth', 50, 101, 'broken'), hold(3, 'octave', 60)],
+      ['1 fifth comes in', '100 fifth rings off', '101 octave comes in', '160 octave rings off'],
+    ],
+    [
       'two on two, the next over the ringing of the first',
       [hold(1, 'sixth', 0), hold(2, 'octave', 50)],
       ['1 sixth comes in', '100 sixth rings off', '100 octave comes in', '150 octave rings off'],
@@ -382,6 +392,11 @@ describe('two names are two tones (§4, #2571)', () => {
     [
       'one that another hull passes a mark beside',
       [hold(1, 'fifth', 0), hold(2, 'fourth', 40, 43, 'broken')],
+      ['1 fifth comes in', '100 fifth rings off'],
+    ],
+    [
+      'one whose hull breaks another it held beside it',
+      [hold(1, 'fifth', 0), hold(1, 'fourth', 1, 42, 'broken')],
       ['1 fifth comes in', '100 fifth rings off'],
     ],
     [
@@ -421,19 +436,23 @@ describe('two names are two tones (§4, #2571)', () => {
     const due = (holds: readonly Hold[]): string[] => {
       const lines: string[] = [];
       let on: Hold | undefined;
-      let from = 0;
+      // When the last one broke, and when the last on each surname stopped: what the next waits for.
+      const since = new Map<ToneInterval | 'broken' | undefined, number>();
       for (let tick = 1; tick <= lastOf(holds); tick++) {
         const heard = heardAt(holds, tick);
         if (on !== undefined && heard !== on) {
           lines.push(`${tick} ${on.interval} ${on.end === undefined ? 'rings off' : 'is cut off'}`);
-          const waits = on.end === 'broken' || heard?.interval === on.interval;
-          from = waits ? tick + GAP_TICKS : tick;
+          since.set(on.interval, tick);
+          if (on.end === 'broken') since.set('broken', tick);
           on = undefined;
         }
-        if (on === undefined && heard !== undefined && tick >= from) {
-          lines.push(`${tick} ${heard.interval} comes in`);
-          on = heard;
-        }
+        if (on !== undefined || heard === undefined) continue;
+        const waits = ['broken' as const, heard.interval].map(
+          (what) => since.get(what) ?? -Infinity
+        );
+        if (tick < Math.max(...waits) + GAP_TICKS) continue;
+        lines.push(`${tick} ${heard.interval} comes in`);
+        on = heard;
       }
       return lines;
     };
@@ -445,7 +464,13 @@ describe('two names are two tones (§4, #2571)', () => {
         for (let n = 0; n < 3 && own.at(-1)?.end !== 'lost'; n++) {
           const end = pick([undefined, undefined, undefined, 'broken', 'broken', 'lost'] as const);
           const to = from + (end === undefined ? TWENTY_S : 1 + Math.floor(next() * TWENTY_S));
-          own.push(hold(hull, pick(names), from, to, end));
+          const interval = pick(names);
+          own.push(hold(hull, interval, from, to, end));
+          // Between two marks a hull holds both, and breaks the second as it moves on.
+          const beside = names.find((name) => name !== interval);
+          if (beside !== undefined && end === undefined && next() < 0.3) {
+            own.unshift(hold(hull, beside, from + 1, from + 40, 'broken'));
+          }
           from = to + Math.floor(next() * 40);
         }
         return own;
