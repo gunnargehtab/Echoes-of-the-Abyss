@@ -43,6 +43,12 @@ export interface ContactAudioEntry {
   /** Biome at the reported position: PF as a DSP chain (§9). */
   biome: Biome;
   /**
+   * Whether the thermocline is between it and the hull in hand: the last row of §9's
+   * table, which is two depths and no biome. Tier 3+ only, and absent below that and
+   * with no hull in hand. The renderer's call, since it holds both depths.
+   */
+  across?: true;
+  /**
    * What the contact is — Tier 3+ only, exactly one of the three, and absent
    * below that so the mix cannot hint at what it is before the server said.
    *
@@ -563,6 +569,7 @@ export class ContactMixer {
       if (entry.fauna !== undefined) inputs.fauna = entry.fauna;
       if (entry.ordnance !== undefined) inputs.ordnance = entry.ordnance;
     }
+    if (entry.across === true) inputs.across = true;
     if (entry.roused === true) inputs.roused = true;
     const struck = struckOf(entry);
     if (struck !== undefined) inputs.struck = struck;

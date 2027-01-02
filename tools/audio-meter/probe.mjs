@@ -171,6 +171,18 @@ for (const [name, tier] of [
     contacts: [contact(1, tier)],
   }));
 }
+/**
+ * The two that are sent a depth, with the layer between them and the hull in hand (§9,
+ * "Crossing the layer"): each against its `-known`, and both against Tier 2's.
+ */
+for (const [name, tier] of [
+  ['tier3', Tier.Classification],
+  ['tier4', Tier.Track],
+]) {
+  add(`contact:${name}-known-across`, { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+    contacts: [contact(1, tier, { across: true })],
+  }));
+}
 /** A creature after something: the turn itself, what follows, and a bus full of them. */
 const ROUSED = { fauna: FaunaSpecies.Draymaw, roused: true };
 add('contact:creature-turns', { bus: 'contact' }, (_, i) => ({

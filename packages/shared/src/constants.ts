@@ -2967,12 +2967,12 @@ export const LIFECYCLE = {
    * Seconds without a snapshot before the client lets go of a socket that still
    * claims to be open, and reconnects to its seat.
    *
-   * Over the notice, so a link that was only slow keeps its socket. Over the
-   * SDK's five-second minimum uptime too, under which it gives the seat up
-   * instead of retrying. And over the six to nine seconds the server's own
-   * pings take to end a socket that does not answer (every 3 s, two missed):
-   * until then it still seats the old one and holds a retry waiting. That is
-   * also when the grace above starts, so this stays far inside it.
+   * Over the notice, so a link that was only slow keeps its socket. And over
+   * the six to nine seconds the server's own pings take to end a socket that
+   * does not answer (every 3 s, two missed): until then it still seats the old
+   * one and holds a retry waiting. That is also when the grace above starts, so
+   * this stays far inside it, and a client that has lost its signal tries for
+   * its seat this much longer than the grace (#2538).
    */
   STALL_DROP_S: 10,
   /**

@@ -1940,6 +1940,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |
 | **Your own mine or depth charge going off** — a crack and two softer thuds, on its side of the picture | **A log row that says which and goes to where it was**, `Mine went off` (§5), the battle site on the chart where a hull hears it, and the blast itself ([art-direction.md](art-direction.md#ui-fx), #2512) |
 | **The player's own bells** — one stroke for each row that rang, or all of them at once | **A log row that counts them and says what for**, `5 bells rang — the walk starts over` (§5), and it goes to the middle of them (#2464) |
+| A Tier-3 or Tier-4 voice gone dull — the thermocline is between the contact and the hull in hand | The depth each is at. The contact's mark stands at its own in the water, where one not yet classified is a column from the Lid to the seabed ([art-direction.md](art-direction.md#camera--projection)), and the depth readout says `DUCT` or `UNDER` for a hull in the layer or below it (§8). A hull's or a structure's track has no mark there once it is lost (§4, #1993), and is heard by the depth it was last drawn at |
 | The hull in hand crossing the thermocline — a soft *whoomp* all round, the same down and up | The depth readout, which gives the hull's depth and says `DUCT` in the layer and `UNDER` below it, and the hull's marker passing the dashed line on the depth ribbon (§8) |
 | **A held tone** — one tone in the plant's place, cut off if the hold breaks, and the crystal's reply after one that is held | **The seconds left**, in the strip's mix word (`TONE 12 s`) and on the hull's card, and a log row for how it ended (§5, #2465) |
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
@@ -2847,7 +2848,7 @@ player is told the server is not answering and that nothing they did caused it.
 
 | What failed | Heading | What it says, and offers |
 | --- | --- | --- |
-| A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again in a minute. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
+| A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again. It names no time to wait, because the seat a reload asks for is held for 90 s at most. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
 | A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player. Retry and Back |
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
@@ -3338,7 +3339,8 @@ A held seat survives a reload (the reconnection token in `sessionStorage`, insid
 server's grace window), so the title screen surfaces it as its first entry, autofocused —
 one keypress back into the match. Resuming is offered, never automatic: the player may be
 reloading precisely because they are done. Leaving on purpose — "Return to port" — clears
-the token, so a stale banner never offers a seat that is gone.
+the token, so a stale banner never offers a seat that is gone. A resume the server does not
+answer keeps it: Retry asks for the same seat again, and Back leaves Resume on the title (#2538).
 
 ### The port has a sound
 

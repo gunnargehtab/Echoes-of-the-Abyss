@@ -14,7 +14,7 @@
  * on the wire, and `emit` is the server putting something on it.
  */
 
-import { CloseCode } from '@colyseus/sdk';
+import { CloseCode, Room } from '@colyseus/sdk';
 import type { LobbyCallbacksFactory } from '../../src/net/GameClient.ts';
 
 /** One message this client would have sent to the server. */
@@ -220,6 +220,9 @@ export class StubRoom {
   reconnectionToken = 'token-0';
   private tokensIssued = 0;
   readonly state = new StubState();
+
+  /** The SDK's own settings, for the client to change. Nothing retries here: `cutLine.ts` does. */
+  readonly reconnection = new Room('match').reconnection;
 
   /** Every `send` this room received, oldest first. */
   readonly sent: SentMessage[] = [];

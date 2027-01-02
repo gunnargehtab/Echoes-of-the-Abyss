@@ -191,6 +191,23 @@ describe('contact mixer', () => {
     assert.equal(built[0]!.last.faction, Faction.Bathyarch);
   });
 
+  it('tells the voice that the layer is in the way, families on or off, and when it is not', () => {
+    // §9, "Crossing the layer": where a contact is and not what it is, so #731's setting
+    // has no say in it. The renderer says which are across, and nothing here works it out.
+    const { mixer, built } = harness();
+    const track = { id: 9, tier: ResolutionTier.Track, faction: Faction.Bathyarch };
+    let tick = 0;
+    for (const on of [false, true]) {
+      mixer.setTimbre(on);
+      for (const over of [{ across: true as const }, {}]) {
+        mixer.update({ tick, entries: [entry({ ...track, ...over })] }, tick / SIM.TICK_HZ);
+        assert.equal(built[0]!.last.across, over.across);
+        tick += SIM.TICK_HZ / SIM.ECHO_HZ;
+      }
+    }
+    assert.equal(built.length, 1, 'and it is one voice throughout');
+  });
+
   it('passes bearing straight through rather than re-deriving it', () => {
     const { mixer, built } = harness();
     mixer.update({ tick: 0, entries: [entry({ id: 3, bearing: -1.2, rangeM: 1500 })] }, 0);
