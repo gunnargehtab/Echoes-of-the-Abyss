@@ -475,16 +475,16 @@ describe('the stations name the picket, so nobody has to ping it (§4, §6, #257
     assert.equal(gained(LEDGER_BAFFLE, ...muster), 0, 'a ping from muster');
     // The control: the same ping finds a hull where no station has heard one.
     assert.ok(gained(unmoored, ...muster) > 0, 'the premise: this can see a ping that works');
-    for (const [where, ...at] of [
-      ['the head of the trench', 1440, 900, 1650],
-      ['the north station', 1060, 1875, 1650],
-      ['the middle of the second leg', 1440, 2500, 1650],
-      ['the south station', 1800, 3125, 1650],
-      ['the mouth', 1440, 3400, 1650],
+    for (const [where, x, y] of [
+      ['the head of the trench', 1440, 900],
+      ['the north station', 1060, 1875],
+      ['the middle of the second leg', 1440, 2500],
+      ['the south station', 1800, 3125],
+      ['the mouth', 1440, 3400],
     ] as const) {
-      assert.equal(gained(LEDGER_BAFFLE, ...at), 0, `a ping from ${where}`);
+      assert.equal(gained(LEDGER_BAFFLE, x, y, 1650), 0, `a ping from ${where}`);
       // §6: past the staging the escorts' own ears reach further than a ping does.
-      assert.equal(gained(unmoored, ...at), 0, `a ping from ${where}, with nothing moored`);
+      assert.equal(gained(unmoored, x, y, 1650), 0, `a ping from ${where}, with nothing moored`);
     }
   });
 
@@ -514,8 +514,8 @@ describe('the stations name the picket, so nobody has to ping it (§4, §6, #257
       .map((line) => line.slice(2))
       .join('\n')
       .split('\n\n')
-      .map((paragraph) => paragraph.replaceAll('\n', ' '));
-    const plain = (text: string) => text.replaceAll('’', "'");
+      .map((paragraph) => paragraph.replace(/\n/g, ' '));
+    const plain = (text: string) => text.replace(/’/g, "'");
     assert.deepEqual(LEDGER_BAFFLE.briefing?.map(plain), writ, '§12 and the literal have drifted');
     for (const briefing of [
       LEDGER_BAFFLE.briefing!,
