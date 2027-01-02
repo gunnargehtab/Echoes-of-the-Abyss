@@ -256,6 +256,27 @@ describe('the tone (§4)', () => {
       assert.deepEqual([next.value, next.at], [0.3, 9]);
     });
 
+    it('is cut off with its hull though another holds the same one, and no other tone is', () => {
+      for (const [interval, lost] of [
+        ['sixth', true],
+        [undefined, false],
+      ] as const) {
+        const { ctx, out } = rig();
+        const { bed, gainOf } = levels(ctx, out);
+        bed.update(0.3, null, 1, interval);
+        bed.update(0.31, null, 1.2, interval);
+        // No event of the tone's: what says it is another's is that a hold only swells.
+        for (const at of [5, 5.2, 5.4, 5.6]) bed.update(0.2, null, at, interval);
+        const [first, ...rest] = gainOf(interval ?? 'fifth').writes.slice(2);
+        const { value, at, timeConstant } = first!;
+        assert.deepEqual(
+          [value, at, timeConstant],
+          lost ? [0, 5, TONE.CUT_S] : [0.2, 5, TONE.IN_S]
+        );
+        assert.ok(rest.every((write) => write.value === 0.2 && write.at! >= (lost ? 5.35 : 5)));
+      }
+    });
+
     it('plays two hulls on one surname as two tones, where two on no name are one', () => {
       // docs/mission-nineteen.md §6: "the Order does not play one tone for four people, it plays
       // four tones". The fifth is a Tessaly's and every other mission's, so it is asked as both.

@@ -165,6 +165,8 @@ export class ToneBed {
   private sounding: ToneInterval | null = null;
   /** Whether its mission gave it that interval, so that it is somebody's name. */
   private named = false;
+  /** What it was last aimed at. */
+  private gain = 0;
   /** When it may come in again after a cut. */
   private backAt = 0;
   private stopped = false;
@@ -209,10 +211,10 @@ export class ToneBed {
    * hull lost while it held is cut off too. Where another hull holds on past a break, the
    * tone is cut and comes in again, or nobody would hear that one of them had failed.
    *
-   * A name is a tone of its own (§4, "Two names are two tones"), so one that is finished rings
-   * off though another hull holds on. The next comes in over the ring, or after a gap where it is
-   * the same interval, which would otherwise be one tone going on. Two that are nobody's name
-   * are one tone.
+   * A name is a tone of its own (§4, "Two names are two tones"), so it stops when its hull does
+   * though another holds on. The next comes in at once, or after a gap where it is the same
+   * interval, which would otherwise be one tone going on. Two that are nobody's name are one
+   * tone.
    *
    * It is stopped once. Every tick after says there is no tone and not how the last one
    * ended, and taken for a new stop it would cut a ring off 0.2 s into it.
@@ -222,7 +224,9 @@ export class ToneBed {
     const next = interval ?? PLAIN;
     const { sounding } = this;
     const same = gain > 0 && next === sounding;
-    if (sounding !== null && (!same || stop === 'broken' || (stop === 'held' && this.named))) {
+    // A hold only swells, so a name that has fallen is another hull's, and the first was lost.
+    const over = this.named && (stop === 'held' || gain < this.gain);
+    if (sounding !== null && (!same || stop === 'broken' || over)) {
       this.tones[sounding].aim(0, now, stop === 'held' ? TONE.RING_S : TONE.CUT_S);
       this.sounding = null;
       this.backAt = same || stop === 'broken' ? now + TONE.GAP_S : now;
@@ -232,6 +236,7 @@ export class ToneBed {
     if (gain === 0 || now < this.backAt) return;
     this.sounding = next;
     this.named = interval !== undefined;
+    this.gain = gain;
     this.tones[next].aim(gain, now, TONE.IN_S);
   }
 
