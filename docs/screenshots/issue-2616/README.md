@@ -59,6 +59,15 @@ No hull, creature or price moved.
 What is left is a design call, and it is the owner's: the hunt that should last until 13:40 is over in one or
 two minutes ([#2617](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2617)).
 
+## Calls taken
+
+- **The finding is a record that is asked, and not an order.** The other side: keep the order. But it told a player to
+  denounce somebody, and then graded it as done.
+- **The warning names an hour and a ring wide enough for twelve.** The other side: a later hour with more room. At 17:10
+  one click past the ring's south side still lost two hulls.
+- **The year is called back at 18:30.** The other side: leave it at the walls, where the hunt is. From there nobody is
+  at the ascent in the last minute, and the row is missed by who did everything else.
+
 ## Handoff
 
 | Route | Played | Next |

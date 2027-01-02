@@ -57,6 +57,15 @@ shows [the seven done](the-board.jpg).
 What is left is a design call, and it is the owner's: one order at 00:30 wins it, and nothing else is asked until 18:30
 ([#2648](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2648)).
 
+## Calls taken
+
+- **The row that decides it stands from the first second.** The other side: keep it for 19:00, two minutes before the
+  end. A cohort that had waited for it was 600 m short.
+- **The ring lies a kilometre east of the line that something comes up on.** The other side: on it, with a word for when
+  to leave. Of 24 watches sent into the old ring, 11 lost somebody.
+- **The budget counts hulls and not the dome.** The other side: count all that is the player's. The dome alone was held
+  for 406 s of a budget of 60, and eighteen silent hulls for none.
+
 ## Handoff
 
 | Route | Played | Next |

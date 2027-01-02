@@ -56,6 +56,17 @@ What is left is a design call, and it is the owner's: that last watch. The docum
 costs a breach, and a hull sent in silence does not pay one
 ([#2613](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2613)).
 
+## Calls taken
+
+- **The dome's own hearing counts for nothing.** The other side: let it count, as it did, and the row cannot be lost by
+  anybody. The document says *what a hull of the watch heard*.
+- **The sixth call's place is shown as the call comes, and not before.** The other side: from the start, which tells
+  the player where an arrival will be before anything has been heard of it.
+- **A missed arrival fails the cycle's row at once.** The other side: leave it open to the close, over a count that can
+  no longer be made.
+- **The watch runs to 18:00 whatever it heard.** The other side: close once all nine are in. Then the best watch is the
+  only one that never hears the record read.
+
 ## Handoff
 
 | Route | Played | Next |

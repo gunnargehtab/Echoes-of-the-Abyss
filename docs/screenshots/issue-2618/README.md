@@ -123,6 +123,17 @@ What is left is a design call, and it is the owner's: yielding takes two orders 
 Call is entered without anybody deciding it
 ([#2620](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2620)).
 
+## Calls taken
+
+- **The fight is offered to four, from the southern seats, until 08:30.** The other side: to whoever is left, at any
+  hour. Three sink the guns and lose a hull, and a fight from above goes down one at a time.
+- **A fight begun goes on, whatever the row reads.** The other side: call it off at the hour the convoy moves. Breaking
+  off is what costs the hulls.
+- **The mouth is attended from 600 m deep, over it.** The other side: on its floor, as the document had it. Four hulls
+  that wait above can stop the convoy in the mouth itself, and then no part of its floor is safe.
+- **Three seats of the convoy's last leg moved.** The other side: leave them, and the Cruiser never reaches the
+  berth the document gives it.
+
 ## Handoff
 
 | Route | Played | Next |

@@ -67,6 +67,17 @@ Headless, by a reader who clicks up to 120 m off and up to 5 s late, 24 days eac
 Nobody lost a hull. The panel fits at every reading but in the last minute, where its foot runs over. The Record holds
 both conclusions.
 
+## Calls taken
+
+- **Each voice has its ring and its name from the start.** The other side: bearings and metres in the line alone, as it
+  was. Blind, one hull held a tone by chance, for 5 s of 20.
+- **The recall breaks what is being held.** The other side: let a tone that stands count on. Then the best answer to a
+  recall is to stay, and the panel read *KEPT* over it.
+- **The day closes a minute after the last hull is in.** The other side: run to 16:00. Blind, that was from
+  02:38, with no order that could change anything.
+- **The Corvettes are seated behind the Cruiser.** The other side: before it. It steered round them on its way south,
+  and lay bow-on to the survey for three of the thirty seconds.
+
 ## Handoff
 
 | Route | Played | Next |
