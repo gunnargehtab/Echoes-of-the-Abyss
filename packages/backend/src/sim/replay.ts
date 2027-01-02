@@ -46,6 +46,11 @@ import { eidOfLocalId } from './world.ts';
  * each pair below 4, where it had been appended, which read as the numbers
  * having gone backwards. They did not; they were shared.
  *
+ * 38: hulls go round each other another way (#2547). One that others hold searches for a way
+ * round them, has those at rest make room where there is none, and stops beside its place where
+ * that is taken. A v37 recording diverges soon after two hulls first touch, and that would be
+ * reported as a fault in determinism. The file layout is unchanged.
+ *
  * 37: a hull boards its transport by the water between the two hulls, and never through
  * rock (#2498, docs/units.md "The transports"). It was by the distance between their
  * middles, so a v36 recording with a boarding in it diverges there. Other changes to how
@@ -353,7 +358,7 @@ import { eidOfLocalId } from './world.ts';
  * map would produce a divergence report about determinism when the real fault
  * was the replay's own age.
  */
-export const REPLAY_FORMAT_VERSION = 37;
+export const REPLAY_FORMAT_VERSION = 38;
 
 /** `unit`, `node` and `structure` are match-local ids — see the note above. */
 export type ReplayCommand =

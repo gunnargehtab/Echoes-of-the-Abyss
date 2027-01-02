@@ -86,7 +86,7 @@ const targetables = defineQuery([Position, Owner, Health]);
  * (`combatSystem`) — so the tolerance is what lets a stationed flight return
  * fire at all. Generous, because the ring is a screen and not a formation.
  */
-const STATION_TOLERANCE_M = 70;
+export const STATION_TOLERANCE_M = 70;
 
 /** Take a craft out of its carrier's flight, on its death or its carrier's. */
 export function forgetCraft(world: SimWorld, eid: number): void {

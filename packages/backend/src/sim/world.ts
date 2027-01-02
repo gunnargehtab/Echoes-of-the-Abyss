@@ -470,10 +470,10 @@ export interface SimWorld extends IWorld {
    */
   paths: Map<number, PathPlan>;
   /**
-   * Where a move was ordered to, for a hull whose order a work or a wedge has since ended
-   * somewhere nearer (`separation.ts`). Nothing that steers a hull reads it: a mission counting
-   * who came asks where they were sent (docs/ui-ux.md §10.5, #2595). Derived, like the route, and
-   * dropped with the entity like it.
+   * Where a move was ordered to, for a hull whose order a work has since ended at its edge
+   * (`separation.ts`). A mission counting who came asks where they were sent (docs/ui-ux.md §10.5,
+   * #2595), and a hull's route whether its point has moved or is another order's. Derived, like
+   * the route, and dropped with the entity like it.
    */
   movedEnds: Map<number, MovedEnd>;
   /**
@@ -491,7 +491,7 @@ export interface SimWorld extends IWorld {
   hullsHeldAt: Map<number, ResolutionTier>;
   /** One search's worth of scratch, sized to the terrain grid once. */
   pathfinder: Pathfinder;
-  /** The way round buildings for a hull one holds (sim/detour.ts). Scratch, like the pathfinder. */
+  /** The way round what holds a hull (sim/detour.ts). Scratch, like the pathfinder. */
   detour: Detour;
   /**
    * Things that happened to a player's own force this tick, drained into the

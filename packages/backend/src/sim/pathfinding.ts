@@ -105,6 +105,13 @@ export interface PathPlan {
    * other routes do not (`wayThroughDepths` in systems/movement.ts, #2409).
    */
   throughDepths: boolean;
+  /**
+   * Where the hull was before its last step, which tells `separation.ts` what it lay in already,
+   * and how deep, which tells whether it climbs or dives (`isSettled` in systems/movement.ts).
+   */
+  fromX: number;
+  fromY: number;
+  fromDepthM: number;
   /** Pair index of the waypoint being steered at. */
   index: number;
   /**
@@ -132,17 +139,43 @@ export interface PathPlan {
   roundX: number;
   roundY: number;
   /**
-   * What a building, or a craft's carrier, does to the hull (`steerPoint`'s `heldByWork`):
-   * the tick one last put it out, whether two did into the notch between them
-   * (`separation.ts`), how many searches in a row found no way round from the one
-   * spot it is held at, that spot and since when, and where it was when a second of that was
-   * last begun.
+   * What a building, another hull or a craft's carrier does to the hull (`steerPoint`'s
+   * `heldByWork`): the tick one last put it out, and a hull under way did, whether two buildings
+   * did into the notch between them (`separation.ts`), how many searches in a row found no way
+   * round from the one spot it is held at, and how many it made while one under way touched it,
+   * that spot and since when, and where it was when a second of that was last begun.
    */
   putOutTick: number;
+  jostledTick: number;
   wedged: boolean;
   /** Whether it is held so, and waits for its search (`Detour.grants`). */
   held: boolean;
+  /** The place it has been held at farthest along its way, or NaN (`pastHeldM`). */
+  heldX: number;
+  heldY: number;
   noWay: number;
+  waits: number;
+  /**
+   * How many it has made from that spot in all, whatever they found. Not the seconds it has been
+   * there: in a crowd it can be jostled about one spot for long before it is held.
+   */
+  tries: number;
+  /**
+   * The least way it has had left to its order, metres, the most it has had since, and for how
+   * many ticks it has come no nearer (`givesUp` in systems/movement.ts).
+   */
+  leastLeftM: number;
+  mostLeftM: number;
+  noNearerTicks: number;
+  /** Whether its move ends where it is, its search having found it no way on. */
+  ends: boolean;
+  /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
+  leans: boolean;
+  /** Whether its place was free as it began to lean: what lies on that now it has pushed there. */
+  clears: boolean;
+  /** What it has run into on this order of other navies': all a search may know of theirs. */
+  metWorks: MetWork[];
+  metHulls: MetHull[];
   spotX: number;
   spotY: number;
   spotTick: number;
@@ -163,8 +196,32 @@ export interface PathPlan {
    */
   edgeDepthM: number;
   edgeTicks: number;
-  /** Turns of the way round such a building, x/y interleaved, steered at before the route's. */
+  /** Turns of the way round what holds it, x/y interleaved, steered at before the route's. */
   detour: number[];
+  /** Whether that way ends beside where it was to lead, if only where the hull is already. */
+  endsBeside: boolean;
+  /** Which turn of its route the hull goes on to from the end of that way. */
+  goesOnAt: number;
+  /** Whether it climbs or dives beside a turn that is shut, and keeps its route until then. */
+  climbs: boolean;
+}
+
+/** A building that a hull ran into: where and how deep it stands, its radius and its height. */
+export interface MetWork {
+  x: number;
+  y: number;
+  standsM: number;
+  radiusM: number;
+  heightM: number;
+}
+
+/** A hull that another ran into: which, where it lay then, how deep, and its radius. */
+export interface MetHull {
+  eid: number;
+  x: number;
+  y: number;
+  depthM: number;
+  radiusM: number;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */

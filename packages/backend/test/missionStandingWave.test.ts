@@ -235,9 +235,7 @@ describe('the build path, as §8 and §13 found it', () => {
       false,
       '§8: a line laid from a Gallery nobody left is the breach'
     );
-    // The southern Corvette has a clear course; the northern one cannot
-    // push through the other five when they stay in the Gallery.
-    const corvette = own.units.find((u) => Math.hypot(u.x - 2870, u.y - 450) < 1)!;
+    const corvette = own.units.find((u) => Math.hypot(u.x - 2870, u.y - 310) < 1)!;
     match.orderMove(PLAYER, corvette.id, WEST_WORKS.x, WEST_WORKS.y);
     for (let i = 0; i < 20 * SIM.TICK_HZ; i++) match.update(STEP_MS);
     assert.equal(match.build(PLAYER, StructureKind.SoundingSpire, WEST_NODE.x, WEST_NODE.y), true);

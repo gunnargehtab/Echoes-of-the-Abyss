@@ -859,11 +859,12 @@ one shipped map where it does, and there a hull may hold its point over or under
 point the hull cannot reach, and a move or an attack-move there is taken to the footprint's
 edge nearest the point, where it ends. A hull coming straight through the centre is taken 0.1
 rad (17 m for a Light Scout at a Refinery) to one side of the point, so it has a side to go
-round. The depth order still runs from the edge, and a leg queued behind the move begins. An
-edge against the map's edge can still hold the hull off its point. Two footprints closer than a
-hull is wide close the water between them (#1361): a hull pressed into the notch where both
-hold it out has no side to go round, so its move ends there, short of the point, and the next
-leg begins.
+round. The depth order still runs from the edge, and a leg queued behind the move begins. Where
+the edge nearest the point lies over other ground than that, the hull is sent to the nearest over
+the same, and with none to the nearest in water: never off the map or into rock (#2547). Two
+footprints closer than a hull is wide close the water between them (#1361): a hull pressed into
+the notch where both hold it out has no side to go round, so its move ends there, short of the
+point, and the next leg begins.
 
 The right button acts on **release**, not on press, and so does a left click that an armed
 attack-move or a pending build is waiting for, so that a press can still become the left +
@@ -1486,12 +1487,14 @@ something new, and a log role would re-announce the whole panel every time a cou
   `missions.test.ts` holds every row. Rim Deposits' *The faces* was the last exception, a ring
   round the cut rather than the staging, and since #1923 it is the first load row's second marker.
 - **A hull counts where it was sent, once it has come to rest there** (#2595). Hulls sent together to
-  one point push each other off it: fourteen come to lie up to 225 m out. The ring is drawn right up
-  to its region's edge, so a column clicked into the lower half of Thin Water's gate lay with six of
-  its ten past the line, and the row read `4 of 10` over a full gate. So a row counts a hull whose
-  last order was to a point in the region, from when it has stopped or has pressed at the crowd for a
-  second without getting nearer, while it lies within 250 m of that point. It stays counted until it
-  is sent somewhere else. One on its way, held on it, stopped short of it or fighting is where it is.
+  one point push each other off it: fourteen come to lie up to 200 m out, and up to 340 m where their
+  ground is as narrow as Thin Water's gate. The ring is drawn right up to its region's edge, so a
+  column clicked into the lower half of that gate lay with six of its ten past the line, and the row
+  read `4 of 10` over a full gate. So a row counts a hull whose last order was to a point in the
+  region, from when it has stopped or has pressed at the crowd for a second without getting nearer,
+  while it lies within 250 m of that point. It stays counted until it is sent somewhere else, though
+  it goes on round the others. One on its way, held on it, stopped short of it or fighting is where
+  it is.
   Where a building stands on the point, the hull comes to rest at the building's edge, and the 250 m
   are from there: the works' Bastion stands in the ring [Standing Wave](mission-standing-wave.md)
   counts its six in. Of the 45 counted rings, seven fell short of their count on a click inside them.

@@ -1153,15 +1153,7 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
     const run = runOut(intakeMatch(), (own, match) => {
       if (own.tick === T(15)) goQuiet(own, match);
       if (own.tick === T(15, 30)) sendAll(own, match, OFF_THE_LINE);
-      if (own.tick === T(19, 5)) {
-        // Send the nearest hull, not one boxed in by the other eleven.
-        const distance = (u: { x: number; y: number }) =>
-          Math.hypot(u.x - THE_ASCENT.x, u.y - THE_ASCENT.y);
-        file(
-          match,
-          own.units.reduce((a, b) => (distance(a) <= distance(b) ? a : b))
-        );
-      }
+      if (own.tick === T(19, 5)) file(match, own.units[0]!);
     });
     assert.equal(run.last.units.length, 12, '§6: everything that moved is not');
     assert.equal(run.outcome, MissionOutcome.Partial, '§8: one of the two');

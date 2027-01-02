@@ -4171,11 +4171,31 @@ export const MOVEMENT = {
    */
   ROUTE_STALL_TICKS: 60,
   /**
-   * How many searches in a row, a second apart, find no way round a building that holds a
-   * hull before its move ends there (docs/systems-depth.md §2, "Round buildings, and into a
-   * crowd"; #2399).
+   * How many searches in a row, a second apart, find no way round what holds a hull before its
+   * move ends there (docs/systems-depth.md §2, "Round buildings, and into a crowd"; #2399).
+   * After as many from one spot, a gap by which it fits in but for a metre is none (#2547).
    */
   NO_WAY_TRIES: 5,
+  /**
+   * How many it makes while one under way touches it, since that may yet sail on (the same
+   * section, #2547). Of 1,600 pairs of fleets that met in one gap 42 ships gave up short of their
+   * orders at five, and none at this or with no such limit.
+   */
+  WAIT_TRIES: 60,
+  /**
+   * After how many of those, wherever on its way it made them, hulls at rest make room for the two
+   * (the same section, #2547). Of 800 such pairs with others parked in the gap 64 ships gave up at
+   * five, 43 at this and 142 where none made room. Of 1,586 fleets on any way 60 moved a parked
+   * hull at five, and 44 at this.
+   */
+  ROOM_TRIES: 15,
+  /**
+   * For how many ticks more than the way it has left takes it a hull comes no nearer its order
+   * before its move ends, once something has put it out, whatever its searches found (the same
+   * section, #2547): two that turned back for each other in a lane met there again for good. In
+   * line at a gap the last of a fleet has waited for 92 seconds.
+   */
+  NO_NEARER_TICKS: 300 * SIM.TICK_HZ,
   /**
    * The share of a disk that a fleet of hulls fills once it has settled in it: a move ends
    * short of its place inside the disk its group fills at this, and not outside it (the
@@ -4189,19 +4209,54 @@ export const MOVEMENT = {
    * climbs or dives there (#2428).
    */
   CROWD_EDGE_STALLS: 5,
-  /** For how many ticks a hull jostled clear of its crowd is still in it. */
+  /**
+   * For how many ticks a hull jostled clear of its crowd is still in it, and one that slides along
+   * another on its place may get no nearer that before it looks for the water beside (#2547).
+   */
   CROWD_JOSTLE_TICKS: 10,
   /**
    * How many cells of the map past its own a hull that a building holds looks for a way
    * round, each way: 1,500 m on a 250 m grid (sim/detour.ts; the same section, #2399).
    */
   DETOUR_CELLS: 6,
-  /** How far from the hull a place on its route has to be for a way round to lead there, metres. */
+  /**
+   * How far from the hull a place on its route has to be for a way round to lead there, metres,
+   * but for its order and a turn at which it climbs or dives.
+   */
   DETOUR_FARTHER_M: 60,
+  /**
+   * How far from a turn that is shut, at which its route climbs or dives, a hull may do that
+   * instead, metres: two cells of the map (#2547). Farther off those that lie in its way make room
+   * first, since it climbs as late as it can (docs/systems-depth.md §2).
+   */
+  BESIDE_TURN_M: 500,
+  /**
+   * TUNABLE — how much farther off a place that others lie on than the free water nearest it a
+   * hull may come to lie, metres, where that is its own side of them: two cells of the search
+   * (sim/detour.ts; docs/systems-depth.md §2, "Where others lie on its place"; #2547).
+   */
+  BESIDE_PLACE_M: 62.5,
+  /**
+   * TUNABLE — how many metres of way it is worth to come to lie a metre nearer such a place: fewer
+   * than it takes to go half round the one that lies there (the same paragraph, #2547).
+   */
+  WAY_PER_M_NEARER: 2,
+  /**
+   * TUNABLE — how much free water joined together is one that a hull may end its move in, in cells
+   * of the map: less, which it cannot get to, is a gap between those that lie about such a place,
+   * and it would have to shove them apart for it (sim/detour.ts, #2547).
+   */
+  OPEN_WATER_CELLS: 1,
   /** A turn of such a way is passed inside this, metres: a third of what it is searched at. */
   DETOUR_TURN_M: 10,
   /** How far a held hull is jostled about one spot, metres. */
   HELD_SPOT_M: 25,
+  /**
+   * How near where another navy's ship lay that it ran into a hull has to come to see that it has
+   * left, past the distance at which the two touch, metres: as far as the water beside a taken
+   * place can be from the one that lies there (sim/systems/separation.ts, #2547).
+   */
+  MET_BESIDE_M: 120,
   /**
    * How far a carrier may have moved, jostled by its fleet, and still stand where it did for
    * a craft on its way round it, metres (docs/systems-combat.md §15, #2408).
@@ -4235,8 +4290,17 @@ export const SEPARATION = {
    * step, since the player can see that state is wrong. This one is not in it
    * yet, and one step threw a hauler rising to its depot up to 173 m sideways.
    * Faster than any hull that takes a depth order, so none presses back in.
+   *
+   * And how fast a hull that sets out from inside one at rest draws clear of it, or the two part
+   * where that one makes room for it. One step sprang it 104 m (#2547).
    */
   EASE_OUT_MPS: 150,
+  /**
+   * On volumetric ground, how far one hull may come to lie in another by its climb or its dive
+   * before the two give way alike, as a share of the distance that keeps them apart at one depth
+   * (docs/systems-depth.md §2, #2547).
+   */
+  DEEP_IN: 0.25,
   /**
    * How far off dead opposite a hull the edge point it is sent to is kept,
    * radians (#1214). A move to a point inside a footprint is sent to the edge

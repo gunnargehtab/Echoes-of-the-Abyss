@@ -429,6 +429,11 @@ export class Terrain {
     return depthM >= this.ceiling[index]! && depthM <= this.floor[index]!;
   }
 
+  /** `admits`, asked of a place that may lie off the map, where it answers for the map's edge. */
+  hasWater(x: number, y: number, depthM: number): boolean {
+    return x >= 0 && y >= 0 && x <= this.widthM && y <= this.heightM && this.admits(x, y, depthM);
+  }
+
   /** Grid width in cells — the pathfinder's row stride (#431). */
   get cols(): number {
     return this.cols_;

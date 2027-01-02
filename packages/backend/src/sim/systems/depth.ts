@@ -51,6 +51,8 @@ import {
   Unit,
 } from '../components.ts';
 import type { SimWorld } from '../world.ts';
+import { wayAdmits } from '../detour.ts';
+import { targetOf } from './chase.ts';
 import { footLineM, roofLineM } from './separation.ts';
 
 // Hulls only: `spawnUnit` is the one place a DepthOrder is added, and every
@@ -337,6 +339,13 @@ function followTheFloor(world: SimWorld, eid: number): void {
     }
     // A route that climbs and dives says the depth each leg of it needs (#2409).
     if (plan !== undefined && !Number.isNaN(plan.routeDepthM)) hold = plan.routeDepthM;
+    // On any other a way round something is one at the depth it was found at. Out over the deep
+    // beside a shelf a hull sank on it, and the rest of it, over the shelf, was shut (#2547). But
+    // one that attacks sinks where the rest has water for that: it has to come down to fire.
+    else if (!world.volumetricRoutes && plan !== undefined && plan.detour.length > 0) {
+      const sinks = targetOf(world, eid) !== 0 && wayAdmits(terrain, plan.detour, x, y, hold);
+      if (!sinks) hold = Math.min(hold, Position.depth[eid]!);
+    }
   }
 
   // Never deeper than a depth order may go (#1179): the mode follows ground

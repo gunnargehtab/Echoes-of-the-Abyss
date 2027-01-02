@@ -11,6 +11,9 @@
  * and it cannot drift out of sync with entity positions.
  */
 
+/** A rectangle of no more cells than this is walked: as many as `separationSystem` asks for at most. */
+const WALKED_CELLS = 16;
+
 export class SpatialHash {
   private readonly cells = new Map<number, number[]>();
   private readonly cellSize: number;
@@ -99,8 +102,12 @@ export class SpatialHash {
     // cell of that rectangle is mostly Map misses on empty water. When the
     // rectangle holds more cells than the hash holds buckets, invert: sweep
     // the occupied buckets and test their coordinates against the rectangle.
+    //
+    // But never for a small one. The sweep finds the same entities in another order, and which
+    // way is taken goes by all that the map holds. Hulls that touch are parted in that order, so
+    // a course was a little other for hidden ships kilometres off (#2547).
     const rectCells = (maxX - minX + 1) * (maxY - minY + 1);
-    if (rectCells > this.cells.size) {
+    if (rectCells > WALKED_CELLS && rectCells > this.cells.size) {
       this.cellsVisited += this.cells.size;
       for (const [k, bucket] of this.cells) {
         if (bucket.length === 0) continue;

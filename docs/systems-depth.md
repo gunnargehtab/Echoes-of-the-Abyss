@@ -194,12 +194,20 @@ it where it lies, though its fleet has shoved it farther off since.
 **A follower climbs and dives where its way does**
 ([#2409](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2409)). A hull goes by a
 level route wherever one at its depth reaches its order. Where none does, one following the
-floor is routed through the depths as well: over the sill of the basin it is in, under a
-roof, up its own terrace. Each leg of such a route has a depth, which the hull holds until
-that leg is behind it, 30 m over the ground where the roof leaves room for that. The order
-keeps the route to its end. It is searched again only where the ground changes, or once the
-hull has got no nearer the next turn for a second, in the plan or in depth, or has been
-round a building that held it.
+floor is routed through the depths as well: over the sill of the basin it is in, under a roof,
+up its own terrace. Each leg of such a route has a depth, which the hull holds until that leg
+is behind it, 30 m over the ground where the roof leaves room for that. The order keeps the
+route to its end. It is searched again only where the ground changes, or once the hull has got
+no nearer the next turn for a second, in the plan or in depth. Sent round a building, the hull
+goes on with it from where that way comes back to it
+([#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547)): a route knows no
+buildings, and one searched from there led back into the same gap. Where the turn at which it
+climbs or dives is shut, it does so as near that as it can get, within 500 m
+(`MOVEMENT.BESIDE_TURN_M`, TUNABLE), or where it is, if nothing makes room for it to come nearer.
+After five searches from one spot it does not do so again, and the others make room: shut in
+by its fleet on the crater, one climbed to its next leg, sank back and climbed again for
+good. On a dive to the depth of its next leg nothing pushes it onto ground shallower than
+that.
 
 **It climbs as late and as little as it can.** Shallow water costs such a route twice as
 much for every 250 m (TUNABLE), so it goes round a wall it can go round, and takes the climb
@@ -220,32 +228,122 @@ it stood beside the rock with its order open.
 rise to a depth keeps to its level route and rises on it. Where its order is out of reach
 until it is up, the route ends at the nearest place it can get on with the climb, for the
 straight line from there: not under a roof no higher than the hull, nor behind one from a
-wall's top it would clear. Led there by the foot of a wall, or shoved under by its fleet, it
-can come to a roof all the same. A second later its route is searched again, and ends at
-such a place or else in the nearest water with less of a roof, where it climbs on.
+wall's top it would clear. Where a building or another hull covers that place it does so from as
+near as it can get, as at a turn of a route through the depths. Led there by the foot of a wall,
+or shoved under by its fleet, it can come to a roof all the same. A second later its route is
+searched again, and ends at such a place or else in the nearest water with less of a roof, where
+it climbs on.
 
 ### Round buildings, and into a crowd
 
 A building's footprint keeps a hull out, and the hull slides round it to the side its course
 leans to. **Where that side is shut, it takes the other**
 ([#2399](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2399),
-[#2405](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2405)). Rock, the map's
-edge, the next building and a craft's own carrier can each shut one. A hull that has stood
-for a second beside a building, or at once in the notch between two, is sent round by
-whatever way is open within about 1,500 m, to the farthest place on its route it can get to.
-A hull asks for its way once a second at most, and one hull is given one each sixtieth of a
-second, the one that has waited longest. A hull that slides round by itself keeps its
-course. Where no way is found in some five seconds, with no climb or dive left to finish,
-the move ends there. An order into a gap no hull fits ends at the gap at once
-([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that
-lies in a footprint ends at its edge
-([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
+[#2405](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2405)). Rock, the map's edge,
+the next building and a craft's own carrier can each shut one. A hull that has stood for a second
+beside a building, or at once in the notch between two, is sent round by whatever way is open
+within about 1,500 m: to the farthest place on its route it can get to, and past any it has been
+held at that lies so near. A hull asks for its way once a second at most, and one hull is given
+one each sixtieth of a second, the one that has waited longest. A hull that slides round by
+itself keeps its course. One that follows the floor sinks no deeper on a way round, since that
+was found at the depth it had: out over the deep beside a shelf the rest of it was shut. But one
+that attacks does where the rest has the water for it, since it has to come down to fire. Where
+no way is found in some five seconds the move ends there, and in a gap that no hull fits it ends
+at once ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)): but not
+before a climb or a dive under way is done, since there can be a way at the depth it ends at. An
+order that lies in a footprint ends at its edge
+([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)): at the nearest to its
+point where the hull lies as deep as it would at that, over the same ground where it follows the
+floor, or at the depth it was told; or with none such, at the nearest that has water for it.
 
-**A hull under way gives way to one at rest** (#2545). It slides round a parked hull
-as it does round a building, and looks for a way round if several close the gap. A hull
-overtaking another gives way too. On opposing courses each gives up the part of its
-step towards the other, so a Light Scout cannot drive a Cruiser backwards. Hulls already
-overlapping at rest still part, as when two launch at the same point.
+**No move goes on for good**
+([#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547)). Once anything has
+put a hull out, its move ends where it is when it has come no nearer its order for five minutes
+more than the way it has left takes it, whatever its searches find. But a chase, a craft's
+flight, a hauler's rounds and a ship that boards a transport go on, and so does a hull that
+nothing but the ground has held, which waits for that to open.
+
+**A hull under way gives way to one at rest**
+([#2545](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2545)). It slides round a
+parked hull as it does round a building, and is sent round where several close the gap. A hull
+overtaking another gives way too. On opposing courses each gives up the part of its step towards
+the other, so a Light Scout cannot drive a Cruiser backwards. Hulls already overlapping at rest
+still part, as when two launch at the same point. One that sets out from inside another draws
+clear at 150 m/s (`SEPARATION.EASE_OUT_MPS`, TUNABLE) and moves nobody. On volumetric ground
+([free-water-slice.md](free-water-slice.md) §9) a hull whose move has ended, but not its climb or
+its dive, gives way to one that lies at its own depth. Where a climb or a dive takes a hull
+farther into another than a quarter of the distance that keeps them apart (`SEPARATION.DEEP_IN`,
+TUNABLE), both give way: in among its own packed fleet it had nowhere to go, and lay in one of
+them for 20 s.
+
+**Where no way leads round them, the others make room**
+([#2547](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2547)). A hull can be shut in
+by its own parked fleet, or shut out by one from a passage, a field, a transport or, as a craft,
+its station. It then presses on along the way it would have without them, and each hull at rest
+that it meets there gives up half of what they overlap, whatever its navy: spacing keeps a
+formation off itself ([bestiary.md](bestiary.md) §4) and is not a wall to hold a passage with. It
+looks again each second, and stops pressing as soon as there is a way. It sails on along the one
+it is on then, and takes the new one only once something holds it again. It gives up where five
+searches in a row find it held, and not while it comes on at a twentieth of its speed or more,
+nor within a minute while one under way touches it as well (below). One that it has pushed onto
+its own place, which was free, makes room there as well, but not for one of a fleet that one
+order sent there: that ends beside its place (below), since the first of them may have got there
+by then. It never presses on the transport it is boarding, nor on the ship it attacks. Nor do
+those about that ship make room where coming nearer does the hull no good: it has that in its
+gun's range but for the depth between them ([systems-combat.md](systems-combat.md) §8), and would
+not reach it from right over it either, or will from where it is once it has come down. And none
+make room where a building or the ground shuts the way as well. But where the water behind them
+goes on past those 1,500 m it does press, since there may be another way from there. One told to
+climb onto a shelf moves nobody at its foot, and waits until it is up; one told to fire on a ship
+up there is let out of its berth, as it fires from below. A gap less than some 30 m wider than
+the hull may not be seen, and count as none.
+
+An order that can be done from beside its place is done from the nearest open water there, if
+there is any, and moves nobody: a field is mined from 80 m off, a craft holds within 70 m of its
+station, and a transport is boarded from any side. Where hulls at rest lie on all of that water
+they make room there, and not at the place alone: a field on the edge of a shelf is mined from
+the deep beside it. A hull that has come up against the ship it attacks goes round that to where
+its gun reaches it: from the edge of a shelf to the deep beside it, and down.
+
+**A hull under way is in nobody's way, but for one that it comes against.** It is gone by the
+time the other is there. But of two that meet head-on in a gap each waited for the other to clear
+it, and neither did. So a hull that stands goes round one under way that touches it and comes the
+other way, as it does round a building. Where that shuts its way it waits for the other to sail
+on: nobody at rest is moved aside for that, nor a climb begun short of its turn. But hulls that
+are parked in a gap can hold the two against each other. So once it has made fifteen searches of
+that kind on its way (`MOVEMENT.ROOM_TRIES`, TUNABLE), the other counts as one at rest to it, and
+those that are make room. While one under way touches it, be it that it waits for that or presses
+on, its move does not end before a minute of it: where two fleets crossed in a gap, one that gave
+up in the crowd lay kilometres short of its order. One that waits at a gap while its fleet passes
+through is held by none of them, and keeps its turn.
+
+**Where others lie on its place, a move ends beside them**: at the free water nearest the place
+that the hull can get to, and of what is about as near at the side it came from. Along the one
+that lies there it slides on for as long as that brings it nearer. It looks twice, a second apart
+or more, before it ends there, and goes on to the place if that is free by then. It has to come
+to lie as deep as over the place: on the same ground where it follows the floor, or at the depth
+it was told. For one of a fleet, all such water in the disk the fleet fills when packed (below)
+is as near, and shut in there by the others it makes none of them move. From no more than its
+radius outside that disk it goes no farther than once round it to come in, and pushes none of
+them aside for that, but ends beside them: with walls about the place the last of eleven had
+sailed 5 km round them to lie 90 m nearer. On volumetric ground only those count that it would
+touch at the depth it is to lie at there: past the others it climbs or dives. No move ends so at
+a turn where its route climbs or dives, since that can take it clear of them. There the others
+make room.
+
+**A way round shows a player nothing they have not met.** It is made of the hull's own navy's
+buildings and hulls, and of what the hull has run into since its order. Another navy's ship or
+building that it ran into counts as being where it was, until the hull is back beside that place
+and finds it gone, or setting out. A hidden hull ahead bent the course, and a player saw their
+own ship steer round empty water. Nor does it know what its player hears: a way that turned aside
+for a true return and not for a phantom would tell the two apart
+([systems-echo.md](systems-echo.md) §3). So among another navy's buildings a hull can be sent
+round one into the next, and then round that. Nor does the order in which hulls are steered and
+parted go by what lies elsewhere, or sinks there: for a dozen hidden ships 5 km off one of six
+Cruisers ended 120 m from where it would have, and for one that sank 7 km off one of six
+Corvettes 170 m. One thing is left: hulls of all navies wait in one line for their searches, so
+one can be shown its way some sixtieths of a second later for what another navy's are looking
+for.
 
 **A fleet arrives together**
 ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends
@@ -254,10 +352,11 @@ for the same place is in the way: one nearer it that has arrived, or any once a 
 pressing brings this one no nearer, and so for a hull that lies on the place with orders of
 its own. A hull that follows the floor and is not yet wholly on the ground its place is on
 presses on for five seconds before it stops, since at the edge of a terrace it would sink
-back. Both count within the disk the group fills when it lies packed about the point,
-or against a parked hull covering the point itself: two Light Scouts meet 60 m apart,
-just outside their packed disk. Farther out a hull goes on round the others. A fleet that
-has arrived reads its idle SIG, and each hull goes on to its next leg.
+back. None stops where it would not lie as deep as at its place: it goes on to free water beside
+where it does. Both count within the disk the group fills when it lies packed about the point, or
+against one of the group that lies on the point itself: two Light Scouts meet 60 m apart, just
+outside their packed disk. Farther out a hull goes on round the others. A fleet that has arrived
+reads its idle SIG, and each hull goes on to its next leg.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

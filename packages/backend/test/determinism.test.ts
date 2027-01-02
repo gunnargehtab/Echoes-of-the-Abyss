@@ -410,6 +410,9 @@ describe('replay', () => {
       /format/,
       'a stale replay must fail loudly rather than replay wrongly'
     );
+    // 35 is what was recorded before one hull went round another, or made room for it, and
+    // what #2546 recorded as well (#2547).
+    assert.throws(() => playReplay({ ...replay, version: 35 }), /format/);
   });
 });
 
