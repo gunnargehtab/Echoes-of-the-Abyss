@@ -44,6 +44,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { mergeByMaterial } from './rosterModels.ts';
 import { swayWeight, type PropSpec } from './environment.ts';
+import { installStormShake } from './stormShake.ts';
 import { installPropSurface, type WorldLook } from './tutorialLook.ts';
 import { keepGlowOutsideToneMapping } from './modelLighting.ts';
 import { installPropVeil } from './veilShading.ts';
@@ -540,6 +541,9 @@ export function buildTemplate(
   };
 }
 
+/** The stand a resonance storm shakes (docs/hazards.md §5, "Crystals vibrating violently"). */
+const CRYSTAL_STAND = 'env-resonance-crystal';
+
 /**
  * The template for a prop slug, or null while it loads. `onReady` fires once
  * when a load completes, so the environment layer can rebuild — props enter
@@ -573,7 +577,14 @@ export function envTemplate(
   waiting.set(key, listeners);
   const started = generation;
   load
-    .then((scene) => buildTemplate(scene, footprintM, swayM, look, worldLit))
+    .then((scene) => {
+      const template = buildTemplate(scene, footprintM, swayM, look, worldLit);
+      // In a match a crystal stand shakes while a storm is on it (stormShake.ts).
+      if (slug === CRYSTAL_STAND && worldLit !== false) {
+        for (const { material } of template.parts) installStormShake(material);
+      }
+      return template;
+    })
     .then(
       (template) => {
         if (started !== generation) return;

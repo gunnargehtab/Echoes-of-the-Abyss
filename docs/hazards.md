@@ -149,6 +149,8 @@ A suppressed field is drawn but inert: no drag, no noise, nothing to route aroun
 - Crystals vibrating violently
 - Magnetic debris floating erratically
 
+How each is drawn, and the bank of silt along the edge: [art-direction.md](art-direction.md#a-storm), "A storm" (#2643).
+
 ### Gameplay Mechanics
 
 - Random sonic shockwaves damaging units
@@ -269,12 +271,12 @@ This does **not** break Silent Running. It is a load, not an event: SIG is added
 ### Readability
 
 - Every hazard must have clear telegraphing
-- Color coding by what a hazard does to a hull: a simulated hazard's ring, countdown and fill are threat red if it takes hull, and cyan if it does not
+- Color coding by what a hazard does to a hull: a simulated hazard's ring, its countdown and any fill are threat red if it takes hull, and cyan if it does not
 - Distinct particle FX
 - Predictable timing (except storms)
 - No public countdown moves with a hull (§1, "What the telegraph tells whom")
 
-**An eruption and a storm are red, a current and a kelp field are cyan**, in every phase. It is the interface's own rule, *red warns you, cyan tells you* ([style-neon-noir.md](style-neon-noir.md), "The neons"). A storm was cyan until #2489, and a whole one takes 408 hull where a harvester has 300. The two reds share one drawing, and the answer to both is to leave; the log names which it is once a hull of the player's is in the ring. A site with no behaviour yet is a faint red too.
+**An eruption and a storm are red, a current and a kelp field are cyan**, in every phase. It is the interface's own rule, *red warns you, cyan tells you* ([style-neon-noir.md](style-neon-noir.md), "The neons"). A storm was cyan until #2489, and a whole one takes 408 hull where a harvester has 300. The two reds share a rim and the ring that closes on it, and the answer to both is to leave. An eruption's ring is filled while it fires, and a storm's is not: the storm itself is in the water inside it (#2643, [art-direction.md](art-direction.md#a-storm)). The log names which it is as well, once a hull of the player's is in the ring. A site with no behaviour yet is a faint red too.
 
 ### Balance
 

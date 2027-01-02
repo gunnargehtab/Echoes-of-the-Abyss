@@ -37,7 +37,8 @@ world pass ([A model in the world's light](#a-model-in-the-worlds-light)). On 22
 water over the ground it lies on ([The crater from above](#the-crater-from-above)). On
 28 December 2026 the owner read it for a lost own hull: its last two seconds are drawn
 ([UI FX](#ui-fx)). On 30 December 2026 the owner picked the same for an own mine or depth
-charge going off ([UI FX](#ui-fx)).*
+charge going off ([UI FX](#ui-fx)). On 2 January 2027 the owner picked a storm drawn in the water
+over the red tint and the rings that stood for one ([A storm](#a-storm)).*
 
 The owner turned the look down three times in two weeks. Three proposed designs "seem
 lifeless" (26 October, #1637). The free-water slice was "a map editor, not an ocean" on
@@ -54,7 +55,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged by the lit world: no mark, ring, lamp or glyph is drawn differently for it. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). A mark stands bare on the lit world, and the glance test is asked of it there (limit 6). Four things the lit world moved, each by the owner's call. The survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). An own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A lost own hull or building goes dark and thins away over two seconds ([UI FX](#ui-fx)). And an own mine or depth charge that has gone off gives way to its blast, whose bubbles are drawn on the canvas; that one is in development ([UI FX](#ui-fx)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged by the lit world: no mark, ring, lamp or glyph is drawn differently for it. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). A mark stands bare on the lit world, and the glance test is asked of it there (limit 6). Five things the lit world moved, each by the owner's call. The survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). An own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A lost own hull or building goes dark and thins away over two seconds ([UI FX](#ui-fx)). An own mine or depth charge that has gone off gives way to its blast, whose bubbles are drawn on the canvas ([UI FX](#ui-fx)). And a storm's tint and the rings inside it give way to the storm, and its rim stays ([A storm](#a-storm)). Those two are in development |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | Lit, inside the limits below. On the campaign board's chart, every rule as written before them |
 
 ### What the world layer may do at High
@@ -250,7 +251,8 @@ A match's frame draws the one scene as two layers
    searchlights scatter in the water, against the world's depth, at half the frame's
    size. The dust of [an arch's fall](sorrowgate-arch-study.md#the-dust-of-the-fall) is
    drawn there too, while any is aloft, and so is the silt an own blast throws
-   ([UI FX](#ui-fx)).
+   ([UI FX](#ui-fx)). While a storm is awake in the frame its bank is drawn beside it, in a
+   pass of its own at the same size ([A storm](#a-storm)).
 3. **The chain** runs at half the frame's size and smaller: ambient occlusion off the
    world's depth, then the frame's light over a soft threshold, spread down four levels
    and back as bloom.
@@ -259,7 +261,8 @@ A match's frame draws the one scene as two layers
    volumes and the bloom. It grades the sum and runs the tone curve, and lays the world's
    depth so the world hides the next pass. While an own blast lights the frame it is another
    program, which adds the blast's light and bends the world behind its front
-   ([UI FX](#ui-fx)).
+   ([UI FX](#ui-fx)). While a storm is awake in it there is a third, which draws the storm as
+   well ([A storm](#a-storm)).
 5. **The tactical pass** draws everything else on the canvas, each material under its own
    curve and the fog. Every lamp is drawn here, and
    so is a contact's model, whole. The survey ink is drawn here,
@@ -2478,6 +2481,78 @@ both columns, beside the same hull silent
 | Share of the light on a puff it sends to the eye | `VENT.ALBEDO` | 0.07 |
 | The vent's own light on a puff at the mouth, in the renderer's linear units | `VENT.GLOW` | 6 |
 | Height over the mouth at which that has halved, metres | `VENT.GLOW_REACH_M` | 14 |
+
+#### A storm
+
+*In development. The owner picked it on 2 January 2027 from a software rasteriser's films of three
+([#2643](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2643);
+[issue-2643](screenshots/issue-2643/README.md)): the third, the whole storm, and of its red ring
+the rim alone. They have not seen it on the named GPU. The numbers to tune are in
+`HIGH_GRAPHICS.STORM`, all TUNABLE, but for how often it strikes, which is its sound's. The
+shapes' own arithmetic is in `stormTime.ts`, `stormLight.ts`, `stormBank.ts` and `stormBodies.ts`.*
+
+A resonance storm was a ring and a red tint. It is now the storm, in the water inside that ring,
+by [hazards.md](hazards.md) §5's own four cues and a bank of silt that says where it ends:
+
+- **The charge.** Veins of light run out over the floor from every crystal stand as it gathers,
+  out to its edge as it sets in, and draw back as it dies. They open and close where they lie.
+  Each stand keeps a pool of light, which comes up with the charge, beats, and goes with it. Where
+  two stand close, one's runs into the other's. A band of veins closes along the storm's edge in
+  the second it sets in. The charge lies on the floor and on nothing that stands over it.
+- **The lightning.** Arcs leap off the stands: up into the water, over to another stand, and along
+  the floor. It strikes as often as it sounds, 1.6 times a second as it starts to gather and 6
+  once it stands ([audio-direction.md](audio-direction.md) §4, "A storm"). One in four is a great
+  strike, as high as 210 drawn metres. It lights the ground, the hulls and the water round it,
+  and nearly half of those that fall while the storm stands light the whole field. Two things
+  strike besides, and make no sound of their own: two small bolts off other stands answer each
+  great strike, and every stand crackles with sparks, which light nothing but themselves.
+- **A ring of sound** leaves each great strike and runs out over the floor, 460 m in 1.5 s, and
+  bends what it passes.
+- **The crystals shake,** 1.2 m at the tip.
+- **The debris.** Seventy splinters of stone lift off the floor as it gathers, and hang round the
+  stands, where they start, stop and turn. They sink back as it dies. The biggest hang lowest, so
+  none as high as a hull sails is large enough to hide one.
+- **The bank.** Silt stands up along the storm's edge, about 105 drawn metres high, and boils
+  where it stands. It is matter, and shows by the light on it: the Lid's glow on its tops, the
+  charge under its foot and the strikes inside it. It lets by two fifths of what is behind it at
+  the least, so a hull in it is a shape.
+
+**It says where the storm is and how far on it is, and nothing else.** Its clock is public and no
+hull moves it ([hazards.md](hazards.md) §1). Its veins, its bolts and the moments they strike come
+of that clock, its id and the map, so it is one storm for every player, and it never says what it
+hit. It builds for the 12 s it gathers, stands at one level for 30 s, since one that swelled would
+promise an end, and dies away over 8 s. All of it ends at the 900 m it takes hull within. It takes
+hull at every depth there, and depth is drawn at 0.22 of plan, so its height says nothing of how
+high that goes.
+
+**Its light is the crystals' own**, `crystal-seam` in the palette in use, and toward white only
+where a bolt strikes ([style-neon-noir.md](style-neon-noir.md) "World light"). It is added in the
+composite, before the curve, and the water between takes its share of it. Every mark, ring and lamp
+is drawn after it, so none is bent or covered (limit 6). Unheard water does not hide it, since a
+hazard announces itself ([ui-ux.md](ui-ux.md) §4.5): the floor there is drained, and takes at
+least half as much of it as a floor that is heard.
+
+**Nothing in it goes one way.** The rings of sound go out on every side at once, and the rest
+keeps to its place, so it states no current ([map-visuals.md](map-visuals.md) §8).
+
+**Its red is the rim, and the ring that closes on it as it gathers.** The tint and the rings
+inside it have gone, by the same pick. An eruption keeps its own.
+
+**No second holds more than two of its white flashes**, and no more than three with those of
+every other storm in the frame and every own blast ([ui-ux.md](ui-ux.md) §11). Those are its great
+strikes. One that would be the fourth keeps its bolt and its ring, and lights nothing else.
+
+**What does not ask that limit is never wide enough in the picture to count.** From near the floor
+it would be, so it is drawn no larger on the page than it is from home in a window 760 px high,
+which is 0.9 px to a metre. A small bolt's light covers no more of the page from nearer than it does
+from there. A ring's wave is no longer, and its bend and its light shrink with it. No bolt is
+thicker, but for a great strike that may flash, which is held at 2 px to a metre. So the nearer the
+eye and the higher the window, the finer the storm is drawn: in one of 1080 px, a small bolt from
+home lights half as much of the picture, and a ring's wave is 15 m long and not 22. A strike is one
+flash: it is there at once, and only ever less after.
+
+Reduced motion holds the storm at one moment of its own. The charge and the bank come up as it
+gathers and go as it dies, and nothing strikes, runs, boils, hangs or shakes.
 
 #### Snow in a beam
 
@@ -4886,7 +4961,8 @@ sideways motion in the water, by the owner's call ([map-visuals.md](map-visuals.
 
 No second holds more than three white flashes, however many mines go off in it
 ([ui-ux.md](ui-ux.md) §11). One that would be the fourth keeps its front, its gas, its column
-and its silt, and a quarter of its glow. Reduced motion keeps that quarter of the glow and
+and its silt, and a quarter of its glow. From near, that front and that glow are wide flashes of
+their own, which nothing counts yet (#2678). Reduced motion keeps that quarter of the glow and
 stands the front at its reach from the first, where it fades over 1.5 s: nothing runs,
 swells, climbs or rolls.
 
