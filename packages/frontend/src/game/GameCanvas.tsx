@@ -1115,7 +1115,7 @@ export function GameCanvas({
     status === 'reconnecting' || status === 'closed' || (status === 'error' && joinFailed === null);
   /**
    * The notice of that display is up. A result outranks it, and so does being
-   * cut off: a seat can be neither kept by a reload nor given up on a dead line.
+   * cut off, since a seat cannot be given up on a dead line.
    */
   const unseen = undrawn && !cutOff;
   /**
@@ -1403,8 +1403,9 @@ export function GameCanvas({
           )}
           {detail !== '' && joinFailed === null && <p className="game-overlay-detail">{detail}</p>}
           {status === 'error' && joinFailed !== null ? (
-            // No seat was ever taken, so nothing is abandoned: Retry joins
-            // the same room again, and Back goes where Return to port would.
+            // Nothing is abandoned: no seat was taken, or a held one that went
+            // unanswered keeps its token (#2538). Retry joins the same room
+            // again, and Back goes where Return to port would.
             <div className="game-overlay-controls">
               <button type="button" className="game-overlay-back" onClick={retry} autoFocus>
                 Retry

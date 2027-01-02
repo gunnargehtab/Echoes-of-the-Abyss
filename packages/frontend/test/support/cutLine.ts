@@ -28,9 +28,17 @@ export type Down = 'refuses' | 'swallows';
 /** How long Chromium waits on a try nothing answers before it fails, as measured on Linux. */
 export const SWALLOWED_S = 134;
 
+/**
+ * The longest Chromium holds a try back before it goes out, once `HELD_BACK_AFTER`
+ * have failed in a match a few minutes old: 1.1 to 4.9 s as measured. Every try
+ * past that count is held for the whole of it here.
+ */
+export const HELD_BACK_S = 5;
+const HELD_BACK_AFTER = 15;
+
 export class CutLine {
   readonly room = new Room('match', BareState);
-  /** When each try to reconnect was made, in seconds since the line was cut. */
+  /** When the SDK made each try to reconnect, in seconds since the line was last cut. */
   readonly tries: number[] = [];
   /** Whether the room has been sent a leave. */
   left = false;
@@ -64,6 +72,7 @@ export class CutLine {
    */
   cut(down: Down, noticedS: number): void {
     this.down = down;
+    this.tries.length = 0;
     this.cutAt = Date.now();
     this.heldUntil = this.cutAt + (noticedS + LIFECYCLE.RECONNECT_GRACE_S) * 1000;
     this.close(CloseCode.ABNORMAL_CLOSURE);
@@ -86,15 +95,17 @@ export class CutLine {
     // The join itself, which the constructor answers.
     if (this.tokens === 0) return;
     this.tries.push((Date.now() - this.cutAt) / 1000);
-    const { down } = this;
-    setTimeout(
-      () => {
-        if (down !== null) this.close(CloseCode.ABNORMAL_CLOSURE);
-        else if (Date.now() >= this.heldUntil) this.close(CloseCode.FAILED_TO_RECONNECT);
-        else this.seat();
-      },
-      down === 'swallows' ? SWALLOWED_S * 1000 : 0
-    );
+    const heldS = this.tries.length > HELD_BACK_AFTER ? HELD_BACK_S : 0;
+    setTimeout(() => this.goOut(), heldS * 1000);
+  }
+
+  /** A try leaves the browser, and meets the line and the room as they are by then. */
+  private goOut(): void {
+    const fail = (): void => this.close(CloseCode.ABNORMAL_CLOSURE);
+    if (this.down === 'refuses') fail();
+    else if (this.down === 'swallows') setTimeout(fail, SWALLOWED_S * 1000);
+    else if (Date.now() >= this.heldUntil) this.close(CloseCode.FAILED_TO_RECONNECT);
+    else this.seat();
   }
 
   /** The room's `JOIN_ROOM`: a new token each time, the serializer, and no state described. */

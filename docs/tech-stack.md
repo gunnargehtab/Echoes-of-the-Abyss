@@ -580,13 +580,18 @@ sooner: after fifteen tries, which is 56 s where each fails at once, and at the 
 room joined less than five seconds before. So `GameClient` ends the tries by the clock, at the
 grace and `LIFECYCLE.STALL_DROP_S` more. The room counts its 90 s from when it notices the drop
 itself, which can be nine seconds after a browser that has gone offline does. The first try to
-reach a room that has let the seat go is refused, and that ends them sooner. A page reloaded
-while the signal is gone keeps its token too: only an answer can say the seat is lost, and until
-one does Retry asks for it again.
+reach a room that has let the seat go is refused, and that ends them sooner. The client tries as
+long in the ready room and at a result, since a match may have begun as the signal went. Where
+none did, the room holds no seat, and the first try to get through is refused.
 
-A try comes at most five seconds after the last one failed, so a signal that returns in the last
-five seconds of the grace can find the seat gone. So can one that returns while the browser
-waits on a try the network swallowed: Chromium on Linux takes 134 s to call that one failed.
+A page reloaded while the signal is gone keeps its token too. Only an answer can say the seat is
+lost, and until one does Retry asks for it again.
+
+**A signal that returns in the last ten seconds of the grace can find the seat gone.** The SDK
+waits up to five seconds after a try has failed, and Chromium can hold the next one back for
+five more, once about fifteen have failed in a match a few minutes old. A signal that returns
+while the browser waits on a try the network swallowed can find it gone too: Chromium on Linux
+waits 134 s (#2652). No other browser has been measured.
 
 **The fleet keeps making noise.** It is not frozen, hidden, or lifted out of the world:
 hulls hold station and keep emitting, and an opponent listening in the right place hears an

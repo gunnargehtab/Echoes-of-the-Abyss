@@ -694,9 +694,9 @@ export class GameClient {
    * Left alone it gives up a seat that is still held: after fifteen tries, 56 s
    * where each fails at once, and at the first drop of a room joined less than
    * five seconds before. The end is told by a clock and not by a larger count,
-   * because a try the network swallows takes Chromium over two minutes to fail:
-   * enough tries for a line that refuses them would hold the overlay, which has
-   * no button, for most of an hour on one that swallows them.
+   * because Chromium on Linux waits over two minutes on a try the network
+   * swallows: enough tries for a line that refuses them would hold the overlay,
+   * which has no button, for most of an hour on one that swallows them.
    *
    * The clock runs `STALL_DROP_S` past the grace, since the room counts its
    * grace from when it notices the drop itself. A room that can be reached

@@ -36,7 +36,7 @@ import {
 } from '@echoes/shared';
 import { clearStorage, installStorage } from './support/headless.ts';
 import { StubClient, StubRoom, stubCallbacks, type SentMessage } from './support/colyseusStub.ts';
-import { CutLine, SWALLOWED_S, type Down } from './support/cutLine.ts';
+import { CutLine, HELD_BACK_S, SWALLOWED_S, type Down } from './support/cutLine.ts';
 import {
   defaultEndpoint,
   GameClient,
@@ -1044,8 +1044,8 @@ describe('the match client: a signal lost for a while', () => {
   const GRACE_S = LIFECYCLE.RECONNECT_GRACE_S;
   /** How late the room can notice a line gone without a word: `STALL_DROP_S` says why. */
   const LATEST_S = 9;
-  /** The SDK's longest wait between two tries, so the longest a signal is back unfound. */
-  const WAIT_S = new StubRoom().reconnection.maxDelay / 1000;
+  /** The longest a signal is back unfound: the SDK's longest wait, then the browser's hold. */
+  const WAIT_S = new StubRoom().reconnection.maxDelay / 1000 + HELD_BACK_S;
 
   const letGo = (): void => {
     mock.timers.reset();
@@ -1082,8 +1082,8 @@ describe('the match client: a signal lost for a while', () => {
   it('finds its seat whenever it comes back inside the grace, however young the seat', async () => {
     for (const ageS of [0, 60]) {
       for (const noticedS of [0, 6, LATEST_S]) {
-        // All the 90 s the overlay promises, but for the wait between two tries
-        // where the room noticed as soon as the client and lets go as they end.
+        // The overlay promises 90 s. The room lets go `noticedS` after them, and
+        // a signal has to be back one whole wait before it does.
         const lastS = Math.min(GRACE_S, GRACE_S + noticedS - WAIT_S);
         for (let backS = 0; backS <= lastS; backS += 5) {
           const { line, log } = await lost('refuses', { ageS, noticedS });
