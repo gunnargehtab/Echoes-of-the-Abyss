@@ -485,9 +485,11 @@ south of the closure's edge, and Rell asked for the first time eighteen seconds 
 - **The nine who do not listen have a way home as well**, in `the-slope`, and from the first tick. The first playthrough's
   next slip was all eleven by the east in one click. Who then did as every line said had two of them left, for nothing
   spoke to the nine until 16:00, and that sent them straight down. They go by the rows and the north-east, and by the
-  western slope from the strip and the rock. Once the Holding stands across that way, one that is at the rows stays
-  there: it is whole, and not on the slope at the close. `the-ears` sends nobody straight down with the Cruiser while it
-  is one of those.
+  western slope from the strip and the rock, awake where the escort is on its way or over it. Once the Holding stands
+  across that way, one that is at the rows stays there: no gun reaches it, and it is not on the slope at the close.
+  `the-ears` gives the Cruiser its own way then. And from 16:00 the eight that are still on the shoulder are sent first,
+  whoever is where: one of the nine over the rows had hidden that order to the close. Nor is one that is on its way round
+  called back any more. From x 1,700 to 2,600 it had read the rows' line again, and eight days of eight ended `PARTIAL`.
 - **Who is nearer a gun is spoken to first**, and who can wait comes after every order to the other. A row speaks to
   one place at a time, and a line that had a hull wait in the east until 16:15 hid the other's way home.
 - **From 13:00 at the seat, 14:15 on the western slope and 15:25 on the rock** it says that who has not set out
@@ -497,11 +499,12 @@ south of the closure's edge, and Rell asked for the first time eighteen seconds 
   rest. With both Submersibles lost the row sends nobody and rings nothing: one click into its rings sinks the eight
   Choristers.
 
-**Every line is walked** (#2626). Four reviews each found a place beside those that had been tried. So the three rows are
+**Every line is walked** (#2626). Five reviews each found a place beside those that had been tried. So the three rows are
 read from every 200 m of the map that no gun reaches, in each leg of the corridor's day, asked and not, with none, five
 and eight heard and the other hull in five places, and the way a line orders is walked against the guns that stand
-then. Of 73,000 ways none sinks a hull, and eight pass a gun for a moment. The lines before the fourth review sank one
-on 1,204. Two corners are left out, at the map's two edges, where the closure's own two stand until 14:00 and from
+then, at the speed and with the hull of whoever it is for. Of 71,733 readings none sinks a hull, and six pass a gun for
+a moment. They are 9,438 different ways. The lines before the fourth review sank one on 1,104 of 53,743. Until the fifth
+the nine were walked as Submersibles are, which hid one place where a Chorister was sunk by its line. Two corners are left out, at the map's two edges, where the closure's own two stand until 14:00 and from
 16:54: no line sends anybody there. And it walks one hull on time. Who reads a line twenty seconds late as the guns
 come is in the plays below, and not in this.
 
@@ -1021,9 +1024,12 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-transcript`, past saving | Fewer than 5 of the 10 sounds were heard, and no more can be. |
 | `the-slope` | Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00, and leave them silent where they began until T+16:00. |
 | `the-slope`, one of the nine in the corridor's east or north of it, and over the rows until the third asking is made | Bring any Chorister, or the Cruiser, north of the corridor or in its east home by the north-east and the eastern shoulder, silent, clear of every gun. |
-| `the-slope`, one of them in the closure, about the frame or north of it, until then | Take any Chorister, or the Cruiser, in the closure or near the rows to the ring over them first, silent: other ways home are under corridor guns. |
-| `the-slope`, one of them in either of those or over the rows, from then on | Keep any Chorister, or the Cruiser, in the closure or near the rows in the ring over them, silent: corridor guns are on every way home from there. |
+| `the-slope`, one of them in the closure or about the frame, until then | Take any Chorister, or the Cruiser, in the closure or near the rows to the ring over them first, silent: other ways home are under corridor guns. |
+| `the-slope`, one of them in either of those or over the rows, from then on | Keep any Chorister, or the Cruiser, in the closure or near the rows in the ring over them, silent: no gun reaches it there, as they do on most ways home. |
 | `the-slope`, one of them in the strip or on the rock | Bring any Chorister, or the Cruiser, in the strip or on the rock home by the western slope, silent: straight east to the Kell Slope is under corridor guns. |
+| `the-slope`, the same from 04:00 to 09:00, and once the third asking is made | Guns come: bring any Chorister, or the Cruiser, in the strip or on the rock to the Kell Slope by the western slope now, awake. |
+| `the-slope`, from 16:00 with one of them north of the shoulder's ring and the third asking made | Take any Chorister, or the Cruiser, north of the eastern shoulder to the ring on it first, silent: from there the Kell Slope is clear of every gun. |
+| `the-slope`, from 16:00 with one of the nine away and any of the eight where they began | Send the Choristers on the shoulder to the Kell Slope now: 6 of your 8 have to be on it, the map's southern 500 m, at T+19:00. |
 | `the-slope`, from 16:00 | Send the Choristers to the Kell Slope now, and the Cruiser with them: 6 of your 8 have to be on it, the map's southern 500 m, at T+19:00. |
 | `the-slope`, past saving | Fewer than 6 Choristers are left to stand on the Kell Slope. |
 | `the-ears`, and with one in the closure or near the rows from 09:15 until eight are heard or 13:00 | Have 2 of your 3 listeners, Submersibles and Cruiser, on the Kell Slope at T+19:00, and leave the Cruiser silent where it began until T+16:00. |
@@ -1036,7 +1042,10 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-ears`, five heard and one on the western slope or short of the Kell Slope, and on the first from 16:00 whatever is heard | Take any Submersible on the western slope, or short of the Kell Slope, on to the Kell Slope's ring, silent, and keep it there until T+19:00. |
 | `the-ears`, one on the rock, from 16:00 | Send any Submersible on the rock down to the Kell Slope's ring now, and go silent there: it has to be on the slope at T+19:00. |
 | `the-ears`, from 16:00 | Send 2 of your 3 listeners, the Submersibles and the Cruiser, to the Kell Slope now: they have to be on it at T+19:00. |
-| `the-ears`, from 16:00, with the Cruiser where `the-slope` gives it a way of its own | Send 2 of your 3 listeners to the Kell Slope now, the Cruiser by the way the order above gives it: they have to be on it at T+19:00. |
+| `the-ears`, from 16:00, with the Cruiser in the strip or on the rock | Send 2 of your 3 listeners to the Kell Slope now, for T+19:00, the Cruiser by the western slope. |
+| `the-ears`, with it in the corridor's east, or north of it on the way round | Send 2 of your 3 listeners to the Kell Slope now, for T+19:00, the Cruiser by the north-east and the eastern shoulder. |
+| `the-ears`, with it in the closure or about the frame | Send 2 of your 3 listeners to the Kell Slope now, for T+19:00, the Cruiser by the rows, the north-east and the eastern shoulder. |
+| `the-ears`, with it in either of those or over the rows, once the third asking is made | Send 2 of your 3 listeners to the Kell Slope now, for T+19:00, the Cruiser only if a Submersible is lost, past corridor guns. |
 | `the-ears`, one in the strip, from 17:25 | It is too late to go by the western slope: send any Submersible in the strip straight to the Kell Slope's ring now, under corridor guns. |
 | `the-ears`, past saving | Fewer than 2 of your 3 listeners are left to stand on the Kell Slope. |
 | `the-record` | How long your hulls have been classified: a dive fills it fast. |
@@ -1056,7 +1065,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 What exists against this document and what does not, continuing the list
 [mission-asset-recovery.md](mission-asset-recovery.md) §13 started. **This mission is built** —
 the literal is `shallow.ts` (#394), the map is `kellShoulder.ts` reused literal for literal from
-`seeding-thin-water`, and `missionShallow.test.ts` plays it: sixty-seven tests, one of which runs
+`seeding-thin-water`, and `missionShallow.test.ts` plays it: seventy-three tests, one of which runs
 the whole nineteen minutes with no order given and finds the column whole and the count
 Nobody's. The headline row held exactly as written — the system this mission teaches was already
 built and had never been fired, so the work was authoring rather than engineering, and the format
@@ -1093,7 +1102,7 @@ zero, and the same open question, now shipped rather than proposed.
 | Progression — the fifteen per cent carried forward | **The record is built; the carry is not** (#371, #374). `packages/frontend/src/progression/store.ts` keeps a per-mission history and the campaign board reads it, so it is no longer true that nothing remembers a mission was played — cross-mission Drift Health (#379) and permanent attrition (#380) now stand on it ([campaign.md](campaign.md) §11). What is still absent is a hull that arrives at mission 5 carrying what mission 4 took out of it, so §10's sentence about the column reaching *Trench Awakening* at eighty-five per cent is **prose only**, and deliberately not asked for here ([mission-item-nine.md](mission-item-nine.md) §13, the row every campaign leans on and none owns) |
 | A silence order | **Not authored, and the absence is a claim.** [habitats.md](habitats.md) §8: the Directorate's hush is written, the court's is enforced, and everybody else's is courtesy — "a mission on a plateau or in the Holding should price them as such". The plateaus' hush at the watch-edge is the loudest example of that in the bible and this mission declines to enforce it, which is the difference between attending somebody's ground and policing it. The literal carries `silenceCeilingSig: 100`, `debtCapS: 0` and no `arrayTag`, so the ledger never runs |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line. Eleven clocked `say` beats and five conditional ones — three of which are Rell's first asking reached three ways — are authored, asserted in their order, and hailed and read: Rell's and the watch at Kell's edge in the plateaus' breath, the rest in the cohorts' ticks |
-| The mix — a garden heard from a bare rock, and two bells nobody counts | **Partial.** The water is quiet over the gardens' kelp and not off it ([audio-direction.md](audio-direction.md) §9, "The regions"); the rows and the two bells are not started. §6's whole argument — that the loudest things on the map are worth nothing and the quietest are worth everything — now exists in prose, in a detection table, in a literal and in sixty-seven tests, and not yet in the sound of a row or a bell |
+| The mix — a garden heard from a bare rock, and two bells nobody counts | **Partial.** The water is quiet over the gardens' kelp and not off it ([audio-direction.md](audio-direction.md) §9, "The regions"); the rows and the two bells are not started. §6's whole argument — that the loudest things on the map are worth nothing and the quietest are worth everything — now exists in prose, in a detection table, in a literal and in seventy-three tests, and not yet in the sound of a row or a bell |
 | **Where a sound is heard from, and the way there and back** | **Built** (#2626), after three blind days of the earned campaign were lost by sitting still, by going where the briefing puts the sounds, and by going round. No hull, price, gun or hour moved. The first and the third row read by the Submersibles' place and the hour, each place has a ring, and both rows about the slope stand from 00:00 |
 | **A reading that asks for two things at once** | **Built** (#2626): `also` on a `states` entry, a second predicate over the player's own force. On the western slope *with five heard* the row takes the listeners home, and without them it sends them up. Place alone could say only one of the two |
 | **A reading that asks when a beat was made** | **Built** (#2626): `onceFired` on a `states` entry names a choice group of conditional beats, and may set the hour it has to have fired from. The third asking stands the escort over the strip until its next leg, and which leg that is depends on when it was made. The tally alone could say only that it had been, and a row that read it so kept the listeners out until 13:15 for one made at 03:20 |

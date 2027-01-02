@@ -165,14 +165,31 @@ had been tried:
 | One in the way home and one beside it, five heard | *Over the rows, or south of them*, to both: 45 pairs of 50 fired on | To the ring over the rows first |
 | On the rock, east of its ring, as the guns come | Along to the ring under them: 14 of 14 lost | Down to the western slope |
 
-The walk is a test now. Of 73,000 ways, from every 200 m, in each leg of the corridor's day, none sinks a hull. On the
-lines before, 1,204 did. And 300 random states were played to the close by the review's own player: no hull was lost
+The walk is a test now. Of 71,733 readings, from every 200 m, in each leg of the corridor's day, none sinks a hull. On the
+lines before, 1,104 of 53,743 did. And 300 random states were played to the close by the review's own player: no hull was lost
 that the slip had not lost already.
 
 Live, seed `9904`: all eleven by the east at 00:08, and each line after that. Home at 03:30, five heard at 10:20, all
 down by 17:30. `MISSION COMPLETE`, eleven afloat. That slip had ended partial with two.
 
-This was the fourth round of five, and its answer has had no review yet.
+## After the fifth, which is the last
+
+Four faults, each after a slip and none in ordinary play:
+
+| Where | Before | Now |
+| --- | --- | --- |
+| One of the nine on its way home from the rows, by the line | Called back to the rows from x 1,700 to 2,600, 16 to 19 times a day. 8 days of 8 `PARTIAL` | The line of that way holds the whole of it. 15 of 15 complete |
+| One of the nine over the rows when the third asking is made | *Keep it there* stood to the close, and the eight were never sent down. 6 of 6 `PARTIAL` | From 16:00 the eight go first. 8 of 8 complete |
+| The Cruiser away, from 16:00 | *By the way the order above gives it*, over an order that gave none | Its own way, by where it lies |
+| A Chorister north of the shoulder's ring, once asked | Straight down past the escort's gun: 11 of 30 sunk. My walk had given it a Submersible's speed | To the ring first |
+
+Those days are the review's own, by its own reader. The numbers this page gave for the walk were wrong, and are right above.
+
+**This answer has had no review.** Five rounds are the cap. What the fifth named and I have not changed:
+
+- Told down from the rock at 18:05, five hulls of eight were sunk by the pack. At 17:50 it was one.
+- On the climb to the rock, between 04:00 and 09:15, a hull at x 700 to 720 is called down again in 6 starts of 72.
+  Nobody was hurt.
 
 ## Calls taken
 
@@ -187,7 +204,8 @@ This was the fourth round of five, and its answer has had no review yet.
   minute of being classified before the third. But one that goes silent then is not asked again, and the closure is
   where the Holdfast's are heard.
 - **One of the nine over the rows when the third asking is made stays there.** The other side: home by the strip, once
-  the escort has left it. It is whole there, and the count may be short for it.
+  the escort has left it, which 24 of 24 did unhurt at the hours the review tried. But the others are enough, and the
+  hour is one more to read.
 
 ## What is left
 

@@ -1636,6 +1636,8 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       at: readonly Point[];
       cruiser?: Point;
       chorister?: Point;
+      /** Where the other seven lie, if not where they began. */
+      others?: Point;
     }) => {
       const { tick, heard, asked, at } = now;
       const subs = [west!, east!].slice(0, at.length).map((sub, i) => ({ ...sub, ...at[i]! }));
@@ -1663,7 +1665,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       const units = [
         ...subs,
         { ...cruiser, ...now.cruiser },
-        ...cohort.map((hull, i) => (i === 0 ? { ...hull, ...now.chorister } : hull)),
+        ...cohort.map((hull, i) => ({ ...hull, ...(i === 0 ? now.chorister : now.others) })),
       ];
       const views = objectiveViews(ATTENDING_SHALLOW, state, { ...own, tick, units } as never);
       return new Map(views.map((view) => [view.id, view]));
@@ -2317,9 +2319,20 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       'slope',
     ];
     const STAY = [
-      'Keep any Chorister, or the Cruiser, in the closure or near the rows in the ring over them, silent: corridor guns are on every way home from there.',
+      'Keep any Chorister, or the Cruiser, in the closure or near the rows in the ring over them, silent: no gun reaches it there, as they do on most ways home.',
       undefined,
       'rows',
+    ];
+    const OUT_NOW = [
+      'Guns come: bring any Chorister, or the Cruiser, in the strip or on the rock to the Kell Slope by the western slope now, awake.',
+      'west-slope',
+      'slope',
+    ];
+    // Whoever is up there, the eight that are still on the shoulder are sent first from 16:00.
+    const THE_EIGHT = [
+      "Send the Choristers on the shoulder to the Kell Slope now: 6 of your 8 have to be on it, the map's southern 500 m, at T+19:00.",
+      undefined,
+      'slope',
     ];
     const LEAVE = [
       "Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00, and leave them silent where they began until T+16:00.",
@@ -2333,19 +2346,31 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     ];
     const ALL_DOWN =
       'Send 2 of your 3 listeners, the Submersibles and the Cruiser, to the Kell Slope now: they have to be on it at T+19:00.';
-    const TWO_WAYS =
-      'Send 2 of your 3 listeners to the Kell Slope now, the Cruiser by the way the order above gives it: they have to be on it at T+19:00.';
+    /** And the Cruiser's own way with it, under each of those lines. */
+    const two = (way: string): string =>
+      `Send 2 of your 3 listeners to the Kell Slope now, for T+19:00, the Cruiser ${way}.`;
+    const CRUISER_BY = new Map<readonly (string | undefined)[], string>([
+      [BY_THE_EAST, two('by the north-east and the eastern shoulder')],
+      [BY_THE_ROWS, two('by the rows, the north-east and the eastern shoulder')],
+      [BY_THE_WEST, two('by the western slope')],
+      [OUT_NOW, two('by the western slope')],
+      [STAY, two('only if a Submersible is lost, past corridor guns')],
+    ]);
     const at = [inRing('slope'), inRing('slope', 1, 0.5)];
     for (const [place, free, asked] of [
       [{ x: 3500, y: 560 }, BY_THE_EAST, BY_THE_EAST],
       [{ x: 4000, y: 1200 }, BY_THE_EAST, BY_THE_EAST],
       [{ x: 950, y: 300 }, BY_THE_EAST, STAY],
       [{ x: 1020, y: 1335 }, BY_THE_ROWS, STAY],
-      [{ x: 2100, y: 300 }, BY_THE_ROWS, STAY],
+      // On that way home already: it was called back to the rows from here, and never came.
+      [{ x: 1750, y: 330 }, BY_THE_EAST, STAY],
+      [{ x: 2100, y: 300 }, BY_THE_EAST, STAY],
+      [{ x: 2550, y: 480 }, BY_THE_EAST, STAY],
+      [{ x: 2100, y: 620 }, BY_THE_ROWS, STAY],
       [{ x: 2000, y: 720 }, BY_THE_ROWS, STAY],
-      [{ x: 1060, y: 1870 }, BY_THE_WEST, BY_THE_WEST],
-      [{ x: 560, y: 2390 }, BY_THE_WEST, BY_THE_WEST],
-      [{ x: 100, y: 2100 }, BY_THE_WEST, BY_THE_WEST],
+      [{ x: 1060, y: 1870 }, BY_THE_WEST, OUT_NOW],
+      [{ x: 560, y: 2390 }, BY_THE_WEST, OUT_NOW],
+      [{ x: 100, y: 2100 }, BY_THE_WEST, OUT_NOW],
       [{ x: 3400, y: 2160 }, LEAVE, LEAVE],
       [{ x: 2500, y: 2750 }, LEAVE, LEAVE],
     ] as const)
@@ -2354,16 +2379,28 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
           for (const askedAt of [undefined, T(0, 1)]) {
             const now = rows({ tick, heard: 0, asked: askedAt, at, [who]: place });
             const here = `${who} at ${place.x}, ${place.y}, ${tick / SIM.TICK_HZ} s, asked ${askedAt}`;
-            const line = askedAt === undefined ? free : asked;
+            // Awake where the escort is on its way or over it, which unasked is from 04:00 to 09:00.
+            const comes = askedAt === undefined && free === BY_THE_WEST && tick === T(5);
+            const line = comes ? OUT_NOW : askedAt === undefined ? free : asked;
             const { gloss, viaMarkerId, markerId } = now.get('the-slope')!;
-            const want = line === LEAVE && tick >= T(16) ? DOWN : line;
+            const late = tick >= T(16);
+            const want = late && line === LEAVE ? DOWN : late ? THE_EIGHT : line;
             assert.deepEqual([gloss, viaMarkerId, markerId], want, here);
             // And the row under it does not send the Cruiser straight down from there.
-            if (tick < T(16)) continue;
-            const two = who === 'cruiser' && line !== LEAVE;
-            assert.equal(now.get('the-ears')!.gloss, two ? TWO_WAYS : ALL_DOWN, here);
+            if (!late) continue;
+            const own = who === 'cruiser' ? CRUISER_BY.get(line) : undefined;
+            assert.equal(now.get('the-ears')!.gloss, own ?? ALL_DOWN, here);
           }
         }
+    // With the eight on the slope the one that is away has its own line again.
+    const alone = rows({
+      tick: T(16, 30),
+      heard: 0,
+      at,
+      others: inRing('slope'),
+      chorister: { x: 2100, y: 300 },
+    });
+    assert.equal(alone.get('the-slope')!.gloss, BY_THE_EAST[0]);
   });
 
   it('sends no hull past a gun that sinks it, from any place none reaches, at any hour', () => {
@@ -2406,7 +2443,12 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     const inReach = (hull: Point, { x, y, depthM, reachM }: Gun): boolean =>
       Math.hypot(hull.x - x, hull.y - y, deep(hull) - depthM) < reachM;
     /** The hull points a walk costs, straight from ring to ring along the ground. */
-    const fire = (way: readonly Point[], guns: readonly Gun[], silent: boolean): number => {
+    const fire = (
+      way: readonly Point[],
+      guns: readonly Gun[],
+      silent: boolean,
+      speedMps: number
+    ): number => {
       let hp = 0;
       way.slice(1).forEach((to, leg) => {
         const from = way[leg]!;
@@ -2419,8 +2461,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
           const shallow = inDirectorateShallows(Faction.Directorate, deep(at))
             ? DIRECTORATE_SHALLOW.SPEED_MULTIPLIER
             : 1;
-          const speed =
-            SUBMERSIBLE.speed * shallow * (silent ? SILENT_RUNNING.SPEED_MULTIPLIER : 1);
+          const speed = speedMps * shallow * (silent ? SILENT_RUNNING.SPEED_MULTIPLIER : 1);
           wentM += speed * 0.5;
           for (const each of guns) if (inReach(at, each)) hp += each.hpPerS * 0.5;
         }
@@ -2517,7 +2558,19 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       ],
       [/^(Take|Keep) any Chorister.* in the closure or near/, [NORTH_WEST], ['rows'], true],
       [/^Bring any Chorister.* in the strip or on the rock/, [STRIP, ROCK], ['west-slope'], true],
-      [/^Send the Choristers to the Kell Slope now/, [ANYWHERE], ['slope'], true],
+      [
+        /^Guns come: bring any Chorister.* in the strip or on/,
+        [STRIP, ROCK],
+        ['west-slope'],
+        false,
+      ],
+      [
+        /^Take any Chorister.* north of the eastern/,
+        [[2700, 1750, 5000, 2090]],
+        ['east-shoulder'],
+        true,
+      ],
+      [/^Send the Choristers/, [[2700, 1750, 5000, 3000]], ['slope'], true],
     ];
     const within = ({ x, y }: Point, [x0, y0, x1, y1]: Ground): boolean =>
       x >= x0 && x <= x1 && y >= y0 && y <= y1;
@@ -2540,7 +2593,6 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       [T(17, 10), T(16, 10)],
     ];
     const rows = reader();
-    const whole = SUBMERSIBLE.maxHp * DIRECTORATE_SHALLOW.HULL_FLOOR;
     const sunk: string[] = [];
     let walked = 0;
     let hit = 0;
@@ -2548,15 +2600,23 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     HOURS.forEach(([tick, asked], i) => {
       const guns = gunsAt(tick, asked);
       const under = (at: Point): boolean => guns.some((each) => inReach(at, each));
-      const follow = (row: string, gloss: string, hull: Point, where: string): void => {
+      const follow = (
+        row: string,
+        gloss: string,
+        hull: Point,
+        where: string,
+        { speed, maxHp }: { speed: number; maxHp: number } = SUBMERSIBLE
+      ): void => {
         for (const [line, who, way, silent] of ORDERS) {
           if (!line.test(gloss) || !who.some((ground) => within(hull, ground))) continue;
           const { x, y, radiusM } = ring(way.at(-1)!);
           if (rangeM(hull, { x, y }) <= radiusM) return;
-          const hp = fire([hull, ...way.map((id) => inRing(id))], guns, silent);
+          const hp = fire([hull, ...way.map((id) => inRing(id))], guns, silent, speed);
           walked++;
           if (hp > 0) hit++;
-          if (hp >= whole) sunk.push(`${row} at ${where}: "${gloss.slice(0, 60)}"`);
+          if (hp >= maxHp * DIRECTORATE_SHALLOW.HULL_FLOOR) {
+            sunk.push(`${row} at ${where}: "${gloss.slice(0, 60)}"`);
+          }
           return;
         }
       };
@@ -2592,7 +2652,10 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             }
           for (const who of ['chorister', 'cruiser'] as const) {
             const view = rows({ tick, heard: 0, asked, at: [home, home], [who]: hull });
-            follow('the-slope', view.get('the-slope')!.gloss!, hull, `${where}, a ${who}`);
+            // At its own speed and with its own hull: walked as a Submersible, a Chorister that was sunk
+            // by its line passed (#2626).
+            const stats = who === 'chorister' ? CHORISTER : CRUISER;
+            follow('the-slope', view.get('the-slope')!.gloss!, hull, `${where}, a ${who}`, stats);
           }
         }
     });
