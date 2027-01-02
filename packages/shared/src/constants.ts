@@ -4025,9 +4025,9 @@ export const MOVEMENT = {
    */
   NO_WAY_TRIES: 5,
   /**
-   * How many it makes while one under way holds it as well, against it or ahead of it, since that
-   * may yet sail on (the same section, #2547). Of 1,600 pairs of fleets that met in one gap 42
-   * ships gave up short of their orders at five, and none at this or with no such limit.
+   * How many it makes while one under way touches it, since that may yet sail on (the same
+   * section, #2547). Of 1,600 pairs of fleets that met in one gap 42 ships gave up short of their
+   * orders at five, and none at this or with no such limit.
    */
   WAIT_TRIES: 60,
   /**

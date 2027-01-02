@@ -561,8 +561,8 @@ function goRoundWorks(
     return;
   }
   const settled = isSettled(world, eid, plan);
-  // One that comes on as the others make room is not held by them. And while one under way holds it,
-  // against it or ahead of it, it learns nothing of what those at rest do.
+  // One that comes on as the others make room is not held by them. And while one under way touches
+  // it, it learns nothing of what those at rest do.
   const jostled = world.tick - plan.jostledTick <= MOVEMENT.ROUTE_STALL_TICKS;
   const behind = waits || (patient && way === 'through' && jostled);
   if (!held || behind) plan.noWay = 0;

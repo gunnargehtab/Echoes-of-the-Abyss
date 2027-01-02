@@ -142,8 +142,8 @@ export interface PathPlan {
    * What a building, another hull or a craft's carrier does to the hull (`steerPoint`'s
    * `heldByWork`): the tick one last put it out, and a hull under way did, whether two buildings
    * did into the notch between them (`separation.ts`), how many searches in a row found no way
-   * round from the one spot it is held at, and how many it made while one under way held it as
-   * well, that spot and since when, and where it was when a second of that was last begun.
+   * round from the one spot it is held at, and how many it made while one under way touched it,
+   * that spot and since when, and where it was when a second of that was last begun.
    */
   putOutTick: number;
   jostledTick: number;
