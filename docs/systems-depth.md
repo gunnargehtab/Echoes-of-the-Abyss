@@ -330,11 +330,12 @@ and finds it gone, or setting out. A hidden hull ahead bent the course, and a pl
 own ship steer round empty water. Nor does it know what its player hears: a way that turned aside
 for a true return and not for a phantom would tell the two apart
 ([systems-echo.md](systems-echo.md) §3). So among another navy's buildings a hull can be sent
-round one into the next, and then round that. Nor does the order in which hulls that touch are
-parted go by what lies elsewhere: for a dozen hidden ships 5 km off one of six Cruisers ended 120
-m from where it would have. One thing is left: hulls of all navies wait in one line for their
-searches, so one can be shown its way some sixtieths of a second later for what another navy's
-are looking for.
+round one into the next, and then round that. Nor does the order in which hulls are steered and
+parted go by what lies elsewhere, or sinks there: for a dozen hidden ships 5 km off one of six
+Cruisers ended 120 m from where it would have, and for one that sank 7 km off one of six
+Corvettes 170 m. One thing is left: hulls of all navies wait in one line for their searches, so
+one can be shown its way some sixtieths of a second later for what another navy's are looking
+for.
 
 **A fleet arrives together**
 ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends

@@ -778,6 +778,51 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
     assert.equal(bent, -1, `they did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
   });
 
+  it('nor for one of an enemy’s that sinks seven kilometres off', () => {
+    // The last of the fleet came into that one's place in the order they are steered and parted in,
+    // and one ended 170 m from where it had.
+    function sail(sinks: boolean): Place[][] {
+      const match = water();
+      const theirs = hull(match, THEIRS, [UnitKind.Cruiser, 8500, 8500]);
+      const fleet = Array.from({ length: 6 }, (_, i) => {
+        const at = [2000 + 100 * (i % 3), 3000 + 100 * Math.floor(i / 3)] as const;
+        return hull(match, OWN, [UnitKind.Corvette, ...at]);
+      });
+      match.orderMoves(0, fleet, 3800, 3600);
+      advance(match, 1);
+      if (sinks) Health.hp[theirs] = 0;
+      const course = Array.from({ length: 60 * SIM.TICK_HZ }, () => {
+        step(match);
+        return fleet.map(placeOf);
+      });
+      assert.equal(hasComponent(match.world, Position, theirs), !sinks, 'the premise: it sinks');
+      return course;
+    }
+    const afloat = sail(false);
+    const bent = sail(true).findIndex((at, tick) => `${at}` !== `${afloat[tick]}`);
+    assert.equal(bent, -1, `they did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
+  });
+
+  it('nor between two of its own buildings for one of an enemy’s that is lost as far off', () => {
+    function sail(lost: boolean): Place[] {
+      const match = water();
+      const theirs = work(match, THEIRS, StructureKind.Refinery, [8500, 8500]);
+      work(match, OWN, StructureKind.SentinelTurret, [3140, 3020]);
+      work(match, OWN, StructureKind.SentinelTurret, [3060, 3180]);
+      const eid = hull(match, OWN, [UnitKind.Corvette, 2500, 3100]);
+      match.orderMove(0, eid, 4200, 3050);
+      advance(match, 1);
+      if (lost) Health.hp[theirs] = 0;
+      return Array.from({ length: 40 * SIM.TICK_HZ }, () => {
+        step(match);
+        return placeOf(eid);
+      });
+    }
+    const stands = sail(false);
+    const bent = sail(true).findIndex((at, tick) => `${at}` !== `${stands[tick]}`);
+    assert.equal(bent, -1, `it did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
+  });
+
   it('and it stops no sooner beside its place for one of an enemy’s that lies there', () => {
     // Theirs is at the far side of the place, and neither of the two that are sent there runs into it.
     const lies: Place = [3020, 2936];

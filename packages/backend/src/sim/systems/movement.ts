@@ -18,7 +18,7 @@
  */
 
 import { hasComponent } from 'bitecs';
-import { defineQuery } from '../query.ts';
+import { defineQuery, inSpawnOrder } from '../query.ts';
 import {
   DEPTH,
   DEPTH_BANDS,
@@ -1340,7 +1340,7 @@ function endAttackMove(world: SimWorld, eid: number): void {
 
 export function movementSystem(world: SimWorld): void {
   const dt = world.dt;
-  const entities = movable(world);
+  const entities = inSpawnOrder(world, movable(world));
 
   for (let i = 0; i < entities.length; i++) {
     const eid = entities[i]!;

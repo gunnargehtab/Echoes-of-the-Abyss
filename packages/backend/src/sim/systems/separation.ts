@@ -21,7 +21,7 @@
  */
 
 import { hasComponent } from 'bitecs';
-import { defineQuery } from '../query.ts';
+import { defineQuery, inSpawnOrder } from '../query.ts';
 import {
   DEPTH,
   DEPTH_VISUAL_M_PER_M,
@@ -55,7 +55,7 @@ const movable = defineQuery([Position, Unit]);
 const blockers = defineQuery([Position, Structure]);
 
 export function separationSystem(world: SimWorld): void {
-  const units = movable(world);
+  const units = inSpawnOrder(world, movable(world));
   if (units.length === 0) return;
 
   // Both grids' probe counters are zeroed here rather than by the grids
@@ -485,7 +485,7 @@ function ownCraftOf(world: SimWorld, a: number, b: number): number {
  */
 function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void {
   const terrain = world.terrain;
-  const structures = blockers(world);
+  const structures = inSpawnOrder(world, blockers(world));
   world.workLevels.length = 0;
   if (structures.length === 0) return;
 
