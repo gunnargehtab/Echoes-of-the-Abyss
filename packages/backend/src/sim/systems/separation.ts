@@ -259,12 +259,13 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
       // rest still have to unstack after a launch, and a hull with no way
       // round is given room: shut in by its own parked fleet, it could not
       // leave (`leansOn`, #2547). So is one that has dived a good way into
-      // another. In the midst of its own packed fleet it had nowhere to go,
-      // and lay in one of them for 20 s.
+      // another, and goes on in. In the midst of its own packed fleet it had
+      // nowhere to go, and lay in one of them for 20 s.
       const mover = loneMover(world, a, b);
       const still = mover === a ? b : a;
-      const deepIn = volumetric && overlap > SEPARATION.DEEP_IN * minD;
-      if (mover !== 0 && !deepIn && !leansOn(world, mover, still)) {
+      const deep = volumetric && overlap > SEPARATION.DEEP_IN * minD;
+      const divesIn = deep && dz * (depthCourse(world, b) - depthCourse(world, a)) < 0;
+      if (mover !== 0 && !divesIn && !leansOn(world, mover, still)) {
         const away = mover === b ? 1 : -1;
         giveWay(world, mover, still, clearD, overlap, nx * away, ny * away);
         continue;
@@ -309,15 +310,18 @@ function loneMover(world: SimWorld, a: number, b: number): number {
   const [movesA, movesB] = [underWay(a), underWay(b)];
   if (movesA !== movesB) return movesA ? a : b;
   if (movesA || !world.volumetric) return 0;
-  const [divesA, divesB] = [changesDepth(world, a), changesDepth(world, b)];
+  const [divesA, divesB] = [depthCourse(world, a) !== 0, depthCourse(world, b) !== 0];
   if (divesA === divesB) return 0;
   return divesA ? a : b;
 }
 
-/** Whether a hull is not yet as deep as it comes to lie where it is. */
-function changesDepth(world: SimWorld, eid: number): boolean {
-  const endsM = liesAtM(world, eid, Position.x[eid]!, Position.y[eid]!);
-  return Math.abs(endsM - Position.depth[eid]!) > DEPTH.ARRIVAL_EPSILON_M;
+/** Which way a hull goes in depth: 1 on a dive, -1 on a climb, and 0 where it keeps its own. */
+function depthCourse(world: SimWorld, eid: number): number {
+  const depthM = Position.depth[eid]!;
+  if (underWay(eid)) return Math.sign(depthM - (world.paths.get(eid)?.fromDepthM ?? depthM));
+  // At rest it goes on to as deep as it comes to lie where it is.
+  const leftM = liesAtM(world, eid, Position.x[eid]!, Position.y[eid]!) - depthM;
+  return Math.abs(leftM) > DEPTH.ARRIVAL_EPSILON_M ? Math.sign(leftM) : 0;
 }
 
 /**

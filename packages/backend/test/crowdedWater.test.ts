@@ -605,22 +605,29 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     assert.ok(apartM > 2 * unitRadiusM(UnitKind.Cruiser) - 1, `${apartM.toFixed(0)} m apart`);
   });
 
-  it('but one that sets out from inside another draws clear at its ease, and moves nobody', () => {
-    // Hulls of one yard are launched at one point: the second has somewhere to go.
-    const match = water();
-    const parked = hull(match, OWN, [UnitKind.Cruiser, 3000, 3000]);
-    advance(match, 1);
-    const eid = hull(match, OWN, [UnitKind.Cruiser, 3005, 3000]);
-    match.orderMove(0, eid, 5000, 3000);
-    const mostM = (statsFor(UnitKind.Cruiser).speed + SEPARATION.EASE_OUT_MPS) / SIM.TICK_HZ;
-    for (let tick = 0; tick < 3 * SIM.TICK_HZ; tick++) {
-      const was = placeOf(eid);
-      step(match);
-      assert.ok(offM(eid, was) < mostM + 0.01, `${offM(eid, was).toFixed(1)} m in one tick`);
-    }
-    assert.ok(offM(eid, placeOf(parked)) >= 2 * unitRadiusM(UnitKind.Cruiser), 'it is not clear');
-    assert.ok(offM(parked, [3000, 3000]) < 0.01, 'it moved the other');
-  });
+  for (const [where, volumetric, toM] of [
+    ['nobody', false, undefined],
+    ['nobody on volumetric ground either', true, undefined],
+    ['nobody there as it dives', true, 1800],
+  ] as const) {
+    it(`but one that sets out from inside another draws clear at its ease, and moves ${where}`, () => {
+      // Hulls of one yard are launched at one point: the second has somewhere to go.
+      const match = water();
+      match.world.volumetric = volumetric;
+      const parked = hull(match, OWN, [UnitKind.Cruiser, 3000, 3000]);
+      advance(match, 1);
+      const eid = hull(match, OWN, [UnitKind.Cruiser, 3005, 3000]);
+      match.orderMove(0, eid, 5000, 3000, false, toM);
+      const mostM = (statsFor(UnitKind.Cruiser).speed + SEPARATION.EASE_OUT_MPS) / SIM.TICK_HZ;
+      for (let tick = 0; tick < 3 * SIM.TICK_HZ; tick++) {
+        const was = placeOf(eid);
+        step(match);
+        assert.ok(offM(eid, was) < mostM + 0.01, `${offM(eid, was).toFixed(1)} m in one tick`);
+      }
+      assert.ok(offM(eid, placeOf(parked)) >= 2 * unitRadiusM(UnitKind.Cruiser), 'it is not clear');
+      assert.ok(offM(parked, [3000, 3000]) < 0.01, 'it moved the other');
+    });
+  }
 
   it('and shut in there by others, it and the one it lay in part at that ease as well', () => {
     const match = water();

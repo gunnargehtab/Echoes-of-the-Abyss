@@ -267,8 +267,8 @@ the other, so a Light Scout cannot drive a Cruiser backwards. Hulls already over
 still part, as when two launch at the same point. One that sets out from inside another draws
 clear at 150 m/s (`SEPARATION.EASE_OUT_MPS`, TUNABLE) and moves nobody. On volumetric ground
 ([free-water-slice.md](free-water-slice.md) §9) a hull whose move has ended, but not its climb or
-its dive, gives way to one that lies at its own depth. Where a climb or a dive has brought a hull
-more than a quarter of the distance that keeps them apart into another (`SEPARATION.DEEP_IN`,
+its dive, gives way to one that lies at its own depth. Where a climb or a dive takes a hull
+farther into another than a quarter of the distance that keeps them apart (`SEPARATION.DEEP_IN`,
 TUNABLE), both give way: in among its own packed fleet it had nowhere to go, and lay in one of
 them for 20 s.
 
