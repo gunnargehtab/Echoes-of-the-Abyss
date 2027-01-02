@@ -785,8 +785,8 @@ own tools and read the world there. It is their match, with nobody else in it.
 | An error nothing caught | Goes to the server's log | Stays in the browser's console |
 
 The water does not wait there either. The worker steps on while the esc menu is up, and while the
-tab is behind another: in Chromium, which cuts a hidden page's own timers to one a second, it
-still sent its five snapshots.
+tab is behind another. Chromium cuts a hidden page's own timers to one a second, and the worker
+behind one still sent five snapshots a second.
 
 Related: [ui-ux.md](ui-ux.md) §14 · [threat-model.md](threat-model.md) · `SETUP.md` (Deployment)
 

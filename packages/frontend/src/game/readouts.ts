@@ -276,7 +276,7 @@ export function contactsDetail(count: number): string {
 export function clockDetail(): string {
   return (
     'time since the match began' +
-    ' · the same T+ stamp the contact log puts on every row, from the server tick both read' +
+    ' · the same T+ stamp the contact log puts on every row, from the match tick both read' +
     ' · it is the match clock, not your own — it does not stop when you do'
   );
 }

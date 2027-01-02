@@ -11,8 +11,8 @@ view (the world) under a transparent PixiJS HUD, on one shared camera
 
 **One build runs the room too** (#2515, `docs/tech-stack.md`, "Solo play with no server"): `npm run
 build:solo`, where `GameClient` opens `soloClient.ts` and the server's own room runs in a worker. It
-is still a terminal, sent what a socket would have sent it. A sentence on screen that speaks of a
-server, a held seat or a room code asks `soloPage()` (`src/net/soloPage.ts`) first.
+is still a terminal, sent what a socket would have sent it. A sentence on screen that is true only
+with a server behind the page asks `soloPage()` (`src/net/soloPage.ts`) first.
 
 The conn view lights its models with the
 shared `MODEL_LIGHTING` rig and a static PMREM water environment, baked once per mounted
