@@ -575,6 +575,28 @@ for a drop, and the next snapshot clears it on the same socket. After
 `LIFECYCLE.STALL_DROP_S` (10 s) it closes that socket and reconnects to its seat. The ready
 room and the result send no snapshots and are not counted.
 
+**It tries for as long as the room may hold the seat** (#2538). Left alone the SDK gives up
+sooner: after fifteen tries, which is 56 s where each fails at once, and at the first drop of a
+room joined less than five seconds before. So `GameClient` ends the tries by the clock, at the
+grace and `LIFECYCLE.STALL_DROP_S` more. The room counts its 90 s from when it notices the drop
+itself, which can be nine seconds after a browser that has gone offline does. The first try to
+reach a room that has let the seat go is refused, and that ends them sooner.
+
+In the ready room and at a result the room holds no seat, so the SDK's own limits stand there. A
+player who had readied is tried for like one in a match: the last to ready may have begun the
+match, or the rematch, in the seconds before the room noticed the drop, and the room holds a seat
+in that. One case is left. A Ready that reached the room, and whose answer never reached the
+client, still gets the SDK's limits.
+
+A page reloaded while the signal is gone keeps its token too. Only an answer can say the seat is
+lost, and until one does Retry asks for it again.
+
+**A signal that returns in the last ten seconds of the grace can find the seat gone.** The SDK
+waits up to five seconds after a try has failed, and Chromium can hold the next one back for
+five more, once about fifteen have failed in a match a few minutes old. A signal that returns
+while the browser waits on a try the network swallowed can find it gone too: Chromium on Linux
+waits 134 s (#2652). No other browser has been measured.
+
 **The fleet keeps making noise.** It is not frozen, hidden, or lifted out of the world:
 hulls hold station and keep emitting, and an opponent listening in the right place hears an
 unpiloted fleet exactly as it hears a piloted one. Anything gentler would make pulling your
@@ -598,8 +620,8 @@ for a player who has gone as for any other. So the client leaves again each time
 back, and that is the resignation.
 
 The retries are not stopped on the way out, or the opponent would always wait out the grace
-against an unpiloted fleet. Sometimes they still do. The SDK gives up after fifteen tries, about
-a minute where each fails at once, and a socket that is never found dead starts none.
+against an unpiloted fleet. Sometimes they still do: a signal that stays away for the grace
+carries no leave, and a socket that is never found dead starts no retry.
 
 A commander can also leave a match without anyone resigning and without their Bastion
 falling. `Match` reads the **scuttling** rule once per simulated second, inside the fixed
