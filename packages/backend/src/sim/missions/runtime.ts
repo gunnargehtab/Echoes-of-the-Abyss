@@ -1901,10 +1901,15 @@ export class MissionRuntime {
       const held = accrueSounding(before, holding, ECHO_TICK_INTERVAL);
       this.soundingProgress.set(sounding.id, held);
       const ofS = sounding.holdTicks / SIM.TICK_HZ;
-      const word = sounding.doing === undefined ? {} : { doing: sounding.doing };
+      // What its mission says of it, told while it is held and again with how it ended.
+      const { doing, interval } = sounding;
+      const said = {
+        ...(doing === undefined ? {} : { doing }),
+        ...(interval === undefined ? {} : { interval }),
+      };
       if (!holding) {
         if (before > 0 && eid !== 0) {
-          this.endTone(eid, { heldS: before / SIM.TICK_HZ, ofS, ...word });
+          this.endTone(eid, { heldS: before / SIM.TICK_HZ, ofS, ...said });
         }
         continue;
       }
@@ -1912,7 +1917,7 @@ export class MissionRuntime {
       if (held >= sounding.holdTicks) {
         this.soundedIds.add(sounding.id);
         const answered = soundingAnswers(world.terrain, sounding);
-        this.endTone(eid, { heldS: ofS, ofS, ...word, ...(answered ? { answered } : {}) });
+        this.endTone(eid, { heldS: ofS, ofS, ...said, ...(answered ? { answered } : {}) });
         continue;
       }
       const atTick = world.tick + sounding.holdTicks - held;
@@ -1920,7 +1925,7 @@ export class MissionRuntime {
       const heldS = held / SIM.TICK_HZ;
       const other = this.toneOf.get(eid);
       if (other === undefined || ofS - heldS < other.ofS - other.heldS) {
-        this.toneOf.set(eid, { heldS, ofS, sig: sounding.sig, ...word });
+        this.toneOf.set(eid, { heldS, ofS, sig: sounding.sig, ...said });
       }
     }
     this.tonePlaces = this.placesToSound(world);

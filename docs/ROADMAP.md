@@ -282,7 +282,7 @@ sonification by tier, and the player's own loudness in the mix.
 state may feed back into the simulation, and the mix must never be why two clients disagree.
 And accessibility is a gate rather than a follow-up — audio-only information is a bug
 ([audio-direction.md](audio-direction.md) §11), so every cue ships with its visual
-equivalent.
+equivalent, but for the one [ui-ux.md](ui-ux.md) §11 records.
 
 ---
 

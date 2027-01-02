@@ -36,6 +36,7 @@ import type {
   ResolutionTier,
   SpentGloss,
   StructureKind,
+  ToneInterval,
   UnitKind,
 } from '@echoes/shared';
 
@@ -629,6 +630,11 @@ export interface MissionSounding {
    * word, in the running form, for the card, the hint and the meter to say.
    */
   doing?: string;
+  /**
+   * The interval its tone is, for a mission whose tones are not all one: Nineteen plays each name
+   * the interval it resolves to (docs/mission-nineteen.md §6, #2571). Omitted is the fifth.
+   */
+  interval?: ToneInterval;
   /**
    * The region its hull has to be in before the ring is offered as its own. Deep Furrow's sower is
    * sent to the garden first, and a click in the furrow's ring from the Foot is what killed it.

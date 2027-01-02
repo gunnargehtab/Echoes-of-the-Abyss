@@ -10,7 +10,7 @@
 
 1. **Fidelity law — pixel precision equals information precision.** A Tier-1 return is drawn as a haze because a haze is genuinely what the server sent. Any UI that renders a low tier crisply is telling a lie on the server's behalf.
 2. **The client cannot know more than the player earned.** Detection is server-authoritative and per-player ([tech-stack.md](tech-stack.md)); the client never holds enemy state it is not rendering. The UI has no hidden layer to leak.
-3. **Ear leads eye.** Visual marks fade in on a delay so audio always arrives first ([audio-direction.md](audio-direction.md) §2), and every audio-only cue has a visual mirror (§11).
+3. **Ear leads eye.** Visual marks fade in on a delay so audio always arrives first ([audio-direction.md](audio-direction.md) §2), and every audio-only cue but one has a visual mirror (§11).
 4. **Own loudness is always on screen.** Never a submenu, never a toggle.
 5. **Nothing that costs you information may be an accident.** The ping is previewed before commit, always.
 
@@ -1850,7 +1850,7 @@ out* and may never say how many of anybody else's hulls are left.
 
 Audio carries primary information, so accessibility here is a correctness requirement, not a feature tier. The full audio-side commitments are in [audio-direction.md](audio-direction.md) §11; the UI owes:
 
-- **Full playability muted** — the contact log plus tier marks carry everything the mix carries.
+- **Full playability muted** — the contact log plus tier marks carry everything the mix carries, but for the one row below that says **None**.
 - **Visual-first preset** — one toggle removes the fade-in delay from §1.3 so marks arrive at ≤ 30 ms.
 - **Tier encoding is never hue-alone.** Tiers differ in size, alpha, edge hardness and shape before they differ in colour, so the whole scale survives any colour vision deficiency. Three additional palettes ship regardless: deuteranopia, protanopia, tritanopia.
 - **Faction colour is never the only identifier.** Tier-3+ contacts carry a faction glyph as well as a colour.
@@ -1916,7 +1916,7 @@ Audio carries primary information, so accessibility here is a correctness requir
 
 ### Audible cue to visual equivalent
 
-The parity table. Every row is a claim that the mix tells the player nothing the screen does not, and it is the artefact to check when a cue is added — an audible fact with no row here is a bug, not a backlog item.
+The parity table. Every row but one is a claim that the mix tells the player nothing the screen does not, and it is the artefact to check when a cue is added — an audible fact with no row here is a bug, not a backlog item. The one is the interval of a name's tone (#2571), and its row says why it stands.
 
 | Audible cue | Visual equivalent |
 | --- | --- |
@@ -1952,6 +1952,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | A Tier-3 or Tier-4 voice gone dull — the thermocline is between the contact and the hull in hand | The depth each is at. The contact's mark stands at its own in the water, where one not yet classified is a column from the Lid to the seabed ([art-direction.md](art-direction.md#camera--projection)), and the depth readout says `DUCT` or `UNDER` for a hull in the layer or below it (§8). A hull's or a structure's track has no mark there once it is lost (§4, #1993), and is heard by the depth it was last drawn at |
 | The hull in hand crossing the thermocline — a soft *whoomp* all round, the same down and up | The depth readout, which gives the hull's depth and says `DUCT` in the layer and `UNDER` below it, and the hull's marker passing the dashed line on the depth ribbon (§8) |
 | **A held tone** — one tone in the plant's place, cut off if the hold breaks, and the crystal's reply after one that is held | **The seconds left**, in the strip's mix word (`TONE 12 s`) and on the hull's card, and a log row for how it ended (§5, #2465) |
+| Which interval that tone is, in the one mission whose tones are names ([mission-nineteen.md](mission-nineteen.md) §6) | **None.** The strip, the card and the log read alike for all five, and nothing else says whose name is being played. No order turns on it: every mark asks its hull for the same twenty seconds at the same SIG, whichever name it is (#2571) |
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
@@ -1961,7 +1962,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Thirteen rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, your own bells, a held tone, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Fourteen rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, your own mine or charge going off, your own bells, a held tone, which interval it is where it is a name, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each but the interval ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 
@@ -2775,6 +2776,9 @@ title screen, and reads the briefing on the way in.
   briefing on the prologue directly, one mission behind two doors. With no seat held the
   focus starts on Tutorial as well, so a first run's Enter goes where the list points
   ([#1587](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1587)).
+  On a page with no server behind it ([tech-stack.md](tech-stack.md), "Solo play with no
+  server") Multiplayer is listed and closed, and its note says that the page has no game server
+  to meet anyone on.
 - **Campaign** — the board of four campaigns and their slots. A board rather than a list
   because the order is free after the prologue ([campaign.md](campaign.md) §1): a list
   would assert a sequence the campaign refuses to have, and mission ids are namespaced by
@@ -2821,7 +2825,8 @@ them: it launches the prologue, *Sorrowgate*
 ([mission-sorrowgate.md](mission-sorrowgate.md)), which is the same content the campaign's
 first slot will launch — one mission behind two doors, because a separate tutorial would be
 a second first mission teaching the same four systems ([campaign.md](campaign.md) §10).
-Campaign is no longer one of them either, and this screen now has none. Dimming it was
+Campaign is no longer one of them either, and this screen now has none but the Multiplayer of a
+page with no server. Dimming it was
 always a statement about the build rather than about the game — it waited first on a
 mission runtime and then on the missions themselves — and neither is what a *board* waits
 on. The board exists, so Campaign is a live entry onto it, and a door there that does not
@@ -2842,8 +2847,9 @@ port's register; the sentence under it is plain.
 
 A raw error is not a sentence. Where the client can tell what failed, it says so in its own
 words and shows nothing else. Only a failure it cannot explain — a match screen that crashed,
-an error the room raised mid-match — keeps the error's own text, small, under the sentence,
-as something the player can quote in a report.
+an error the room raised mid-match, a match that stopped itself on a page with no server —
+keeps the error's own text, small, under the sentence, as something the player can quote in a
+report.
 
 **Whether the server answered decides the sentence.** A join that got an answer and was
 turned down was refused. The room's reason is shown only for a refusal from the room's own
@@ -2858,12 +2864,15 @@ player is told the server is not answering and that nothing they did caused it.
 | What failed | Heading | What it says, and offers |
 | --- | --- | --- |
 | A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again. It names no time to wait, because the seat a reload asks for is held for 90 s at most. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
-| A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player. Retry and Back |
+| A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player, which a page with no server words as a match that could not be opened. Retry and Back |
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
 | No WebGL, or a display that cannot draw the lit world ([graphics-standards.md](graphics-standards.md) gate 6) | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
 | A display that loses the lit world in a match | No light in the water | The browser lost that 3D view and could not start it again, the match goes on, and a reload may bring it back with the seat held for 90 s. Reload and Return to port |
 | The match screen crashed, or did not load outside a board launch | The match stopped | Something went wrong with the match screen, Retry reloads the game and usually clears it, and the error's text. Retry and Back |
+| A match that did not load, on a page with no server | No signal | The match did not load, the connection may have dropped or the game been updated since the page was opened, nothing the player did caused it, and Retry reloads the page. It names no server. Retry and Back |
+| A match that stopped, on a page with no server | The match stopped | Something went wrong in the game itself and the match cannot go on, it can be started again from the port, and the error's text. Return to port |
+| A display that loses the lit world in a match, on a page with no server | No light in the water | The browser lost that 3D view, and the page runs the match itself, so reloading ends it: return to port, then reload before the next. Return to port |
 | The match browser got no answer | (in the list) | The server is not answering, so no rooms can be listed. The code field and both doors stay |
 
 **A display that fails in a match costs a seat only if the player gives it up.** It loses its
@@ -2874,7 +2883,9 @@ under the esc menu. The notice stands aside for a result, which needs no water b
 lost signal and a closed room, whose own notices say what is left of the seat. It goes by itself if
 the display loses its graphics once more and gets them back whole. Before the match
 begins a reload keeps no seat ([tech-stack.md](tech-stack.md), "Reconnection"), so a display that
-fails in the ready room gets the first of the two notices.
+fails in the ready room gets the first of the two notices. On a page with no server a reload keeps
+none at any time. There the notice offers Return to port alone, armed as it always is, with the
+focus.
 
 ### The listening room
 
@@ -3319,7 +3330,7 @@ opposition. Neither offers a toggle, because neither has a question to ask.
 
 The host's room code is shown in the ready room, and only there: it is the one piece of a
 private room worth handing to somebody, and the ready room is where the host is standing
-when they want to.
+when they want to. A page with no server shows none, because nobody else can reach its room.
 
 ### The ready room
 
@@ -3351,6 +3362,12 @@ one keypress back into the match. Resuming is offered, never automatic: the play
 reloading precisely because they are done. Leaving on purpose — "Return to port" — clears
 the token, so a stale banner never offers a seat that is gone. A resume the server does not
 answer keeps it: Retry asks for the same seat again, and Back leaves Resume on the title (#2538).
+
+A page with no server holds no seat, because the match is in the page and goes with it. So its
+title never offers Resume, and while a match is under way the browser asks before the page is
+reloaded or closed (§1.5). It does not ask in the ready room or over a result. A tab can hold a
+seat from a page on the same site that has a server, and this page neither offers that seat nor
+clears it.
 
 ### The port has a sound
 

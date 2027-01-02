@@ -4,6 +4,16 @@
   "description": "Echoes of the Abyss - Game server",
   "type": "module",
   "main": "dist/index.js",
+  "imports": {
+    "#host": {
+      "solo": "./src/solo/host.ts",
+      "default": "./src/rooms/host.ts"
+    },
+    "#handle-crypto": {
+      "solo": "./src/solo/handleCrypto.ts",
+      "default": "./src/sim/handleCrypto.ts"
+    }
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/index.js --banner:js=\"import{createRequire as __cr}from'module';const require=__cr(import.meta.url);\"",
@@ -11,7 +21,7 @@
     "test": "node --import tsx --test \"test/*.test.ts\"",
     "bench": "node --import tsx bench/echo-pass.mjs",
     "lint": "eslint src --ext .ts",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.solo.json"
   },
   "dependencies": {
     "@colyseus/core": "^0.18.17",

@@ -8,6 +8,7 @@ node_modules
 # also let a stale local build silently become the shipped one.
 dist
 **/dist
+**/dist-solo
 build
 **/build
 *.tsbuildinfo

@@ -22,5 +22,6 @@
     }
   },
   "include": ["src", "test"],
-  "exclude": ["node_modules", "dist"]
+  // `src/solo` runs in a browser, on another `#host`: tsconfig.solo.json has it.
+  "exclude": ["node_modules", "dist", "src/solo"]
 }

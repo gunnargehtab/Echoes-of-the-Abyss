@@ -205,9 +205,13 @@ A hull taking a sounding holds one tone for twenty seconds, thirty or sixty, and
 
 **It is a fifth**, 220 Hz and 330, with 440, 660 and 880 over them. Those are the notes crystal country already rings on, an octave or two down (§9, "Tuned water"), so a tone played there is in tune with the ground. It does not slide, since falling is the Lid's *dive* and rising is owed to *rise*, and it has no pulse, since a beat is the Consortium's (§8). Its middle is still and a fainter copy at each side wanders by four cents, which keeps it from being an alarm.
 
+**A name has an interval of its own** (#2571). The Order plays over each of its dead the interval the name resolves to, and the same one again where the name repeats ([mission-nineteen.md](mission-nineteen.md) §6). So a mission may say which interval a sounding is, and the server says it with the hold. There are five: the third, the fourth, the fifth, the sixth and the octave, 5:4, 4:3, 3:2, 5:3 and 2:1. The lower note is 220 Hz in every one, with 440 and 880 over it, and the upper is what moves, with an octave of its own. Nothing else about them differs, their loudness included. A sounding whose mission says nothing is the fifth.
+
 **It is as loud as the hold is.** At SIG 80 it ends as loud as the full plant it stands for, and it is 0.15 dB more or less for each SIG either way. The Second Chord's, at SIG 100, is 3 dB over a tuning's, and a sowing's, at 45, is 5 dB under one. It stands back for a strike or a ping as the plant does (§13), and it deafens as any SIG does: only the plant's place is taken, and the table above still sets the water.
 
 **The rest of the fleet keeps its plant.** The bed follows the loudest hull that is not holding, and does not creak under a tone. Several hulls holding are one tone, as loud as the loudest, and it is cut off and comes in again when one of theirs breaks.
+
+**Two names are two tones** (#2571). Names held side by side are still heard one at a time, and it is the loudest that is heard, which at one SIG is the one nearest its end. All of them at once would be a chord, and no name resolves to one. But the one that is heard stops when its own hull does, whoever still holds another: it rings off if it was finished, and is cut off if it broke or the hull was lost. The next comes in at once, over the ringing if there is any. After a break it waits for a short gap. So does a name that follows the last on its own surname, begun already or not, or two Tessalys would run together into one long tone, where the Order plays a tone for each. What it costs is that a name begun beside another is heard only for what is left of it, and one begun on the same tick not at all. Nor is a break heard of a name that was not: that is the log's to tell, and the name that is heard goes on.
 
 **Only crystal answers.** The server looks at the ground the sounding is aimed at. A tuning's formations and a survey's faces stand in Resonance Field, and they reply. The Rest is a trench with names in it ([mission-nineteen.md](mission-nineteen.md)), a furrow is bare rock, and the Second Chord is aimed at the Mouth, whose reply is not shown ([mission-second-chord.md](mission-second-chord.md) §6). After those there is the ringing off, and then the water.
 
@@ -785,7 +789,7 @@ It plays on the same `music` bus the score will, which is how the Music slider a
 
 ## 11. Accessibility — Audio-Only Information Is a Bug
 
-Because audio carries primary information, every audible fact **must** have a visual equivalent, and the game must be fully playable with the mix muted. This is a hard requirement, not a setting to be added later.
+Because audio carries primary information, every audible fact **must** have a visual equivalent, and the game must be fully playable with the mix muted. This is a hard requirement, not a setting to be added later. One fact has none: which interval a name's tone is (§4, #2571). The game plays the same without it, and [ui-ux.md](ui-ux.md) §11 records the exception in its table.
 
 - **Contact log** — a running, timestamped text feed of every detection event, at the fidelity the player earned: `T+04:12 · HEARD · bearing unknown`. Specified in [ui-ux.md](ui-ux.md) §10.
 - **Visual-first preset** — inverts the precedence law: marks appear at ≤ 30 ms and audio follows. One toggle, no other behavioural change.
@@ -905,7 +909,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A creature turning, and eight of them roused with the force running silent | | -21.3, -13.8 |
 | The hull in hand crossing the layer, a dive's plant, and the two together | | -22.1, -25.1, -21.5 |
 | One own gun | | -24.8 |
-| A held tone: a sowing's, a tuning's as it starts and as it ends, and the Second Chord's | -28, -27, -23, -20 | -27, -26, -22, -18 |
+| A held tone: a sowing's, a tuning's as it starts and as it ends, and the Second Chord's. A name's reads as a tuning's, whichever of the five it is | -28, -27, -23, -20 | -27, -26, -22, -18 |
 | The crystal's reply | | -25.6 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | A storm gathering on a hull, its first five seconds and its last | -32, -31 | -23, -27 |
@@ -1277,17 +1281,14 @@ same test, so the ear and the eye have one.
 **The hull in hand crossing the layer is the fourth** (§9, "Crossing the layer", #2463). Its depth is on
 the snapshot and the thermocline's is a published constant (`layerWatch.ts`).
 
-**What this document asks for and the mix does not do.** One of these is deliberate. The Abyssal
-Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
-model, and voicing it would be the mix claiming to know something the game does not. The rest are
-gaps:
+**What this document asks for and the mix does not do.** There are two, and one is deliberate. The
+Abyssal Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
+model, and voicing it would be the mix claiming to know something the game does not. The other is a
+gap:
 
 - **Which works they are.** One set of pumps runs from the Holding to the Vein, where a grid-walker
   *knows which sector they are in by the note of the circulation* ([habitats.md](habitats.md) §3), and
   the freight screws in the Wall's hum are not in it.
-- **An interval for each name.** [mission-nineteen.md](mission-nineteen.md) §6 has the Order play the
-  interval a name resolves to, and the same one again where a name repeats. The mix has one tone (§4,
-  "A held tone"), so all nineteen are alike.
 
 ---
 

@@ -7,14 +7,15 @@
  * (`Hydrophone.tsx`), which is decoration; this screen only tells it which
  * entry the player's hand is on.
  *
- * Two rules from §14 still shape the list itself: disabled entries would be
- * visible with the reason attached (none are, any more), and a held seat is
- * offered back first, autofocused, because the commonest reason to be here with
- * a live seat is a reload mid-match.
+ * Two rules from §14 still shape the list itself: a disabled entry is visible
+ * with the reason attached (Multiplayer is one on a page with no server, and
+ * nothing is anywhere else), and a held seat is offered back first, autofocused,
+ * because the commonest reason to be here with a live seat is a reload mid-match.
  */
 
 import type { MutableRefObject } from 'react';
 import { hasStoredSession } from '../net/GameClient.ts';
+import { soloPage } from '../net/soloPage.ts';
 import { GlassBacking } from '../game/GlassBacking.tsx';
 import { MenuPanel } from './MenuPanel.tsx';
 import { MouthMark } from './MouthMark.tsx';
@@ -45,6 +46,8 @@ interface Entry {
   open(): void;
   /** A held seat asks, so it takes the ink that asks. */
   resume?: boolean;
+  /** Not open on this page. The note then says why (§14). */
+  closed?: boolean;
 }
 
 /**
@@ -60,7 +63,7 @@ function markFor(index: number): number {
 }
 
 /**
- * No entry on this screen is disabled any more.
+ * No entry on this screen is disabled any more, on a page with a server.
  *
  * Campaign was the last one, and dimming it was always a statement about the
  * build rather than about the game: it waited first on a mission runtime and
@@ -120,8 +123,11 @@ export function TitleScreen({
     {
       id: 'multiplayer',
       label: 'Multiplayer',
-      note: 'Join whoever is listening on the same water',
+      note: soloPage()
+        ? 'Closed here: this page has no game server to meet anyone on'
+        : 'Join whoever is listening on the same water',
       open: onMultiplayer,
+      closed: soloPage(),
     },
     { id: 'settings', label: 'Settings', note: 'Volumes, mono, visual-first', open: onSettings },
     { id: 'credits', label: 'Credits', open: onCredits },
@@ -187,6 +193,7 @@ export function TitleScreen({
               // the list points: a first run's Enter on Solo game put a
               // newcomer in a skirmish nothing had taught (#1587).
               autoFocus={entry.resume === true || (!held && entry.id === 'tutorial')}
+              disabled={entry.closed === true}
               // A door taken leaves its entry with no blur to take the mark off.
               onClick={() => {
                 point(null);

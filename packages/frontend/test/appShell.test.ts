@@ -41,7 +41,7 @@ import { installHeadlessAudio, uninstallHeadlessAudio } from './support/headless
 import { click, render, type Rendered } from './support/screen.ts';
 import App from '../src/App.tsx';
 import { worldView } from '../src/game/worldView.ts';
-import { reloadForRetry } from '../src/menu/launch.ts';
+import { reloadForRetry, reopenedFrom } from '../src/menu/launch.ts';
 import { hasStoredSession } from '../src/net/GameClient.ts';
 import { saveSettings } from '../src/settings/store.ts';
 
@@ -91,6 +91,45 @@ describe('the shell: where it opens', () => {
       assert.ok(view.shows(TITLE), 'the title screen is the front door');
     } finally {
       await view.unmount();
+    }
+  });
+
+  it('closes Multiplayer on a page with no server, says why, and leaves every other door (#2515)', async () => {
+    process.env.VITE_SOLO_PAGE = 'true';
+    const view = await shell();
+    try {
+      const shut = view.allByClass('title-entry').filter((entry) => entry.props.disabled === true);
+      assert.equal(shut.length, 1);
+      assert.equal(shut[0], view.button('Multiplayer'));
+      assert.ok(view.shows('this page has no game server'), '§14: the reason is attached');
+    } finally {
+      await view.unmount();
+      delete process.env.VITE_SOLO_PAGE;
+    }
+    const served = await shell();
+    try {
+      assert.ok(served.allByClass('title-entry').every((entry) => entry.props.disabled !== true));
+    } finally {
+      await served.unmount();
+    }
+  });
+
+  it('offers no Resume on a page with no server, whatever seat its tab holds elsewhere (#2515)', async () => {
+    // One site can serve both pages, and a tab's storage belongs to the site.
+    window.sessionStorage.setItem('echoes.reconnection', 'a-seat-on-a-server');
+    const served = await shell();
+    try {
+      assert.equal(served.allByClass('menu-resume').length, 1, 'the premise: a served page does');
+    } finally {
+      await served.unmount();
+    }
+    process.env.VITE_SOLO_PAGE = 'true';
+    const view = await shell();
+    try {
+      assert.equal(view.allByClass('menu-resume').length, 0);
+    } finally {
+      await view.unmount();
+      delete process.env.VITE_SOLO_PAGE;
     }
   });
 
@@ -739,5 +778,31 @@ describe('the shell: the title offers a seat only while one is held', () => {
       });
     }
     assert.deepEqual(offered, [], 'after these the title still offers the seat');
+  });
+
+  it('reloads from a failed join on a page with no server, back to where it was launched (#2515)', async () => {
+    const g = globalThis as unknown as { window: { location: { reload?: () => void } } };
+    const reopened: Array<string | null> = [];
+    g.window.location.reload = () => void reopened.push(reopenedFrom());
+    process.env.VITE_SOLO_PAGE = 'true';
+    let asked: unknown;
+    const failed: Step = async ({ view, net }) => {
+      await until(view, () => view.shows('No signal'), 'the failure');
+      asked = (net.calls[0]!.options as { missionId?: string }).missionId;
+    };
+    const unanswered: Step = ({ net }) => {
+      net.fail('create');
+      net.fail('joinOrCreate');
+    };
+    try {
+      await go([unanswered, 'Solo game', 'Descend', failed, 'Retry'], () => {});
+      assert.deepEqual(reopened, [null], 'to the title, where a skirmish starts');
+      await go([unanswered, 'Campaign', firstSlot, 'Descend', failed, 'Retry'], () => {});
+      assert.ok(asked);
+      assert.deepEqual(reopened, [null, asked], 'and to the board, on the slot it left from');
+    } finally {
+      delete process.env.VITE_SOLO_PAGE;
+      delete g.window.location.reload;
+    }
   });
 });

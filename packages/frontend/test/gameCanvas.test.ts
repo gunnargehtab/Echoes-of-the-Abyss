@@ -153,6 +153,7 @@ async function mount(
         mapId: 'smoke-basin',
         resume: false,
         onExit: () => {},
+        onReload: () => {},
         onRecord: () => {},
         harness: {
           environment: gl.environment,
@@ -2333,6 +2334,99 @@ describe('the shell: the persistent world view', () => {
     }
   });
 
+  describe('on a page with no server behind it (#2515)', () => {
+    beforeEach(() => {
+      process.env.VITE_SOLO_PAGE = 'true';
+    });
+    afterEach(() => {
+      delete process.env.VITE_SOLO_PAGE;
+    });
+
+    /** Press the notice's Retry. */
+    const retry = async (world: Mounted): Promise<void> => {
+      const [button] = world.tree.root.findAll(
+        (node) => node.type === 'button' && node.children.join('') === 'Retry'
+      );
+      await act(async () => (button!.props as { onClick(): void }).onClick());
+    };
+
+    it('blames no server for a match that did not load, and Retry asks for a fresh page', async () => {
+      let reloads = 0;
+      const world = await mount({ refuse: true, props: { onReload: () => (reloads += 1) } });
+      try {
+        assert.ok(shows(world.tree, 'The match did not load.'));
+        assert.ok(shows(world.tree, 'nothing you did caused it'));
+        assert.ok(shows(world.tree, 'Retry reloads the page.'));
+        assert.equal(shows(world.tree, 'server'), false);
+        // The match is one of the page's own files, and a host with a newer build
+        // has it no longer, however often this page asks.
+        await retry(world);
+        assert.equal(reloads, 1);
+        assert.equal(world.net.calls.length, 1, 'rather than for the same file again');
+      } finally {
+        await world.unmount();
+      }
+    });
+
+    it('tries a match the room refused again in place', async () => {
+      let reloads = 0;
+      const world = await mount({
+        refuse: { code: 526, message: 'This match is full.' },
+        props: { onReload: () => (reloads += 1) },
+      });
+      try {
+        await retry(world);
+        assert.equal(world.net.calls.length, 2);
+        assert.equal(reloads, 0);
+      } finally {
+        await world.unmount();
+      }
+    });
+
+    it('says a match that stopped cannot go on, with the fault’s own text to quote', async () => {
+      const world = await mount();
+      try {
+        await joinMatch(world);
+        world.room.finishLeave(0, 'the step tore');
+        await world.settle();
+        assert.ok(shows(world.tree, 'The match stopped'));
+        assert.ok(shows(world.tree, 'the step tore'));
+        for (const server of ['room', 'seat', 'signal']) {
+          assert.equal(shows(world.tree, server), false, `there is no ${server} to speak of`);
+        }
+      } finally {
+        await world.unmount();
+      }
+    });
+  });
+
+  it('asks before the page goes while a match that runs in it is under way, and no other time', async () => {
+    const asked = (): boolean => {
+      let held = false;
+      dispatchWindow('beforeunload', { preventDefault: () => void (held = true) });
+      return held;
+    };
+    for (const solo of [true, false]) {
+      if (solo) process.env.VITE_SOLO_PAGE = 'true';
+      const world = await mount();
+      try {
+        await joinMatch(world);
+        const at = async (phase: MatchPhase): Promise<boolean> => {
+          stateIn(phase)(world);
+          await world.settle();
+          return asked();
+        };
+        assert.equal(await at(MatchPhase.Lobby), false, 'the ready room costs nothing to leave');
+        assert.equal(await at(MatchPhase.Playing), solo, 'a server holds the seat meanwhile');
+        assert.equal(await at(MatchPhase.Ended), false, 'and a result has nothing left to lose');
+      } finally {
+        await world.unmount();
+        delete process.env.VITE_SOLO_PAGE;
+      }
+      assert.equal(asked(), false, 'nor does the port ask');
+    }
+  });
+
   it('runs one render loop however many times it is entered', async () => {
     let world = await mount(pilot);
     const gl = world.gl;
@@ -2590,6 +2684,7 @@ describe('the shell: a chart dropped while another draws (#2348)', () => {
             mapId: 'smoke-basin',
             resume: false,
             onExit: () => {},
+            onReload: () => {},
             onRecord: () => {},
             harness: {
               environment: gl.environment,

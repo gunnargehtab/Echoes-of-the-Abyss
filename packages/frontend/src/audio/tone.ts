@@ -4,10 +4,12 @@
  *
  * One tone, in the place of the plant of the hull that is holding it. It is a fifth and
  * its octaves, on the notes crystal country already rings on (§9), so it is in tune with
- * the ground it is played to. What tells a hold that broke from one that was finished is
+ * the ground it is played to. A mission that plays a name plays the interval it resolves to,
+ * on the same lower note (#2571). What tells a hold that broke from one that was finished is
  * the end of it: the first is cut off and the second rings.
  */
 
+import type { ToneInterval } from '@echoes/shared';
 import { Layer, perBlock } from './layer.ts';
 import { createDrift } from './noise.ts';
 import { panned } from './selfVoice.ts';
@@ -18,10 +20,18 @@ export interface ToneHeard {
   sig: number;
   /** How much of it is done, 0-1. */
   share: number;
+  /** Somebody's name, where its mission says which interval it is. */
+  name?: ToneName;
 }
 
-/** How a hold stopped on this snapshot, where one did. */
-export type ToneStop = 'held' | 'broken' | null;
+/** A name being played: the interval it resolves to, and the hull playing it. */
+export interface ToneName {
+  interval: ToneInterval;
+  unitId: number;
+}
+
+/** How what was being heard stopped on this snapshot, where it did: `lost` is with its hull. */
+export type ToneStop = 'held' | 'broken' | 'lost' | null;
 
 /** The figures are SPEC where §4 gives them, and TUNABLE otherwise. */
 export const TONE = {
@@ -35,7 +45,7 @@ export const TONE = {
   IN_S: 0.08,
   CUT_S: 0.02,
   RING_S: 0.35,
-  /** How long it is gone for where one of several was cut off, seconds. */
+  /** How long it is gone for after a break, and a name after the last on its surname, seconds. */
   GAP_S: 0.35,
 } as const;
 
@@ -46,25 +56,81 @@ export function toneGainFor(tone: ToneHeard | undefined): number {
   return TONE.LEVEL * 10 ** (db / 20);
 }
 
-/** What the partials are multiples of, Hz. It has none on it itself: the lowest is 220. */
-export const TONE_BASE_HZ = 110;
-/** SPEC — §4: 220 and 330, with 440, 660 and 880 over them. The shares are TUNABLE. */
-export const TONE_PARTS = { 2: 0.5, 3: 0.4, 4: 0.34, 6: 0.16, 8: 0.07 } as const;
+/** SPEC — §4 and docs/mission-nineteen.md §6: the two notes of each interval, in whole numbers. */
+const INTERVALS: Readonly<Record<ToneInterval, readonly [upper: number, lower: number]>> = {
+  third: [5, 4],
+  fourth: [4, 3],
+  fifth: [3, 2],
+  sixth: [5, 3],
+  octave: [2, 1],
+};
+
+/** SPEC — §4: what a tone is where its mission says nothing. */
+const PLAIN: ToneInterval = 'fifth';
+
+/** SPEC — §4: the lower note of all of them, Hz: the Fields' root (§9), two octaves down. */
+export const LOWER_HZ = 220;
+
+/** One of something for each interval. */
+function each<T>(make: (interval: ToneInterval) => T): Readonly<Record<ToneInterval, T>> {
+  const intervals = Object.keys(INTERVALS) as ToneInterval[];
+  return Object.fromEntries(intervals.map((name) => [name, make(name)])) as Record<ToneInterval, T>;
+}
+
+/** An interval for an oscillator to play: what its partials are multiples of, and their shares. */
+export interface Voicing {
+  baseHz: number;
+  parts: Readonly<Record<number, number>>;
+}
+
+/** How much there is of each of the two notes, and then of each octave over it. */
+interface Shares {
+  lower: readonly number[];
+  upper: readonly number[];
+}
+
+/**
+ * An interval over a lower note of `lowerHz`. Where its two notes meet on a partial, as an octave's
+ * do, they add in power, or that interval would be nearly 2 dB over the rest.
+ */
+function voicing(interval: ToneInterval, lowerHz: number, { lower, upper }: Shares): Voicing {
+  const [over, under] = INTERVALS[interval];
+  const parts: Record<number, number> = {};
+  for (const [note, shares] of [
+    [under, lower],
+    [over, upper],
+  ] as const) {
+    for (const [octave, share] of shares.entries()) {
+      const partial = note * 2 ** octave;
+      parts[partial] = Math.hypot(parts[partial] ?? 0, share);
+    }
+  }
+  return { baseHz: lowerHz / under, parts };
+}
+
+/**
+ * SPEC — §4: both notes, with two octaves over the lower one and one over the upper. How much
+ * there is of each is TUNABLE.
+ */
+const TONE_SHARES: Shares = { lower: [0.5, 0.34, 0.07], upper: [0.4, 0.16] };
 /** The reply: the same notes, higher and softer. TUNABLE. */
-export const REPLY_PARTS = { 4: 0.4, 6: 0.3, 8: 0.22, 12: 0.1 } as const;
+const REPLY_SHARES: Shares = { lower: [0.4, 0.22], upper: [0.3, 0.1] };
 
-type Parts = Readonly<Record<number, number>>;
+/** Every interval as it is held, and as crystal answers it: an octave up. */
+export const TONES = each((interval) => voicing(interval, LOWER_HZ, TONE_SHARES));
+export const REPLIES = each((interval) => voicing(interval, 2 * LOWER_HZ, REPLY_SHARES));
 
-/** Waves, built once a context, and kept by which partials they are of. */
-const WAVES = new WeakMap<AudioContext, Map<Parts, PeriodicWave | null>>();
+/** Waves, built once a context, and kept by which voicing they are of. */
+const WAVES = new WeakMap<AudioContext, Map<Voicing, PeriodicWave | null>>();
 
-function waveFor(context: AudioContext, parts: Parts): PeriodicWave | null {
+function waveFor(context: AudioContext, voicing: Voicing): PeriodicWave | null {
   let waves = WAVES.get(context);
   if (waves === undefined) WAVES.set(context, (waves = new Map()));
-  let wave = waves.get(parts);
+  let wave = waves.get(voicing);
   if (wave === undefined) {
-    const imag = new Float32Array(13);
-    for (const [n, share] of Object.entries(parts)) imag[Number(n)] = share;
+    const partials = Object.entries(voicing.parts).map(([n, share]) => [Number(n), share] as const);
+    const imag = new Float32Array(1 + Math.max(...partials.map(([n]) => n)));
+    for (const [n, share] of partials) imag[n] = share;
     try {
       wave = context.createPeriodicWave(new Float32Array(imag.length), imag, {
         disableNormalization: true,
@@ -72,17 +138,18 @@ function waveFor(context: AudioContext, parts: Parts): PeriodicWave | null {
     } catch {
       wave = null;
     }
-    waves.set(parts, wave);
+    waves.set(voicing, wave);
   }
   return wave;
 }
 
-function voice(context: AudioContext, parts: Parts): OscillatorNode {
+function voice(context: AudioContext, voicing: Voicing): OscillatorNode {
   const osc = context.createOscillator();
-  const wave = waveFor(context, parts);
+  const wave = waveFor(context, voicing);
+  const { baseHz, parts } = voicing;
   // A bare sine on the lowest partial where there are no waves: poorer, and still a tone.
   osc.frequency.value =
-    wave === null ? TONE_BASE_HZ * Math.min(...Object.keys(parts).map(Number)) : TONE_BASE_HZ;
+    wave === null ? baseHz * Math.min(...Object.keys(parts).map(Number)) : baseHz;
   if (wave !== null) osc.setPeriodicWave(wave);
   return osc;
 }
@@ -91,67 +158,83 @@ function voice(context: AudioContext, parts: Parts): OscillatorNode {
 const SIDES = { CENTS: 4, TURNS_HZ: 0.4, LEVEL: 0.45 } as const;
 
 /**
- * The tone. Built once with the graph and moved by one gain, so a tick builds nothing
- * (§12), and not rendered while nobody is holding (`layer.ts`).
+ * The tone. Built once with the graph, all five of it, and each moved by one gain, so a tick builds
+ * nothing (§12), and none is rendered while nobody is holding it (`layer.ts`).
  */
 export class ToneBed {
-  private readonly out: Layer;
+  private readonly tones: Readonly<Record<ToneInterval, Layer>>;
   /** Standing back for a cue on its bus, as the plant does — `SelfBed.giveWay`. */
   private readonly way: GainNode;
   private readonly sources: AudioScheduledSourceNode[] = [];
   private given = 1;
-  private sounding = false;
-  /** When it may come in again after a cut. */
+  /** The one being held. Another may still be ringing off under it. */
+  private sounding: ToneInterval | null = null;
+  /** When it may come in again after a break. */
   private backAt = 0;
+  /** When a name may next come in on each interval: a gap after the last one there stopped. */
+  private readonly nameAt: Record<ToneInterval, number> = { ...each(() => 0) };
   private stopped = false;
 
   constructor(context: AudioContext, destination: AudioNode) {
     this.way = context.createGain();
     this.way.connect(destination);
-    this.out = new Layer(context, this.way);
-
-    const middle = voice(context, TONE_PARTS);
-    middle.connect(this.out.level);
-    middle.start();
-    this.sources.push(middle);
-    // A fainter copy in each ear, wandering: still in the middle, and never a test signal.
-    for (const side of [-1, 1]) {
-      const copy = voice(context, TONE_PARTS);
-      const level = context.createGain();
-      level.gain.value = SIDES.LEVEL;
-      copy.connect(level).connect(panned(context, this.out.level, side));
+    // One walk a side for all five to wander by: two are heard together only as one rings off.
+    const sides = [-1, 1].map((side) => {
       const drift = createDrift(context, SIDES.TURNS_HZ);
+      const cents = context.createGain();
+      cents.gain.value = SIDES.CENTS;
       if (drift !== null) {
-        const cents = context.createGain();
-        cents.gain.value = SIDES.CENTS;
-        drift.connect(cents).connect(perBlock(copy.detune));
+        drift.connect(cents);
         this.sources.push(drift);
       }
-      copy.start();
-      this.sources.push(copy);
-    }
+      return { side, cents };
+    });
+    this.tones = each((interval) => {
+      const tone = new Layer(context, this.way);
+      const play = (): OscillatorNode => {
+        const osc = voice(context, TONES[interval]);
+        osc.start();
+        this.sources.push(osc);
+        return osc;
+      };
+      play().connect(tone.level);
+      // A fainter copy in each ear, wandering: still in the middle, and never a test signal.
+      for (const { side, cents } of sides) {
+        const copy = play();
+        const level = context.createGain();
+        level.gain.value = SIDES.LEVEL;
+        copy.connect(level).connect(panned(context, tone.level, side));
+        cents.connect(perBlock(copy.detune));
+      }
+      return tone;
+    });
   }
 
   /**
    * Aim the tone at `gain`. One that stops is cut off unless it was held to its end: a
-   * hull lost while it held is cut off too. Where another hull holds on past a break, the
-   * tone is cut and comes in again, or nobody would hear that one of them had failed.
+   * hull lost while it held is cut off too. The next comes in at once, but for a gap after a
+   * break, and one between two names on a surname, which would otherwise be one tone.
+   * `interval` is a name's. A tone that is nobody's name has none.
    *
    * It is stopped once. Every tick after says there is no tone and not how the last one
    * ended, and taken for a new stop it would cut a ring off 0.2 s into it.
    */
-  update(gain: number, stop: ToneStop, now: number): void {
+  update(gain: number, stop: ToneStop, now: number, interval?: ToneInterval): void {
     if (this.stopped) return;
-    if (this.sounding && (gain === 0 || stop === 'broken')) {
-      this.out.aim(0, now, stop === 'held' ? TONE.RING_S : TONE.CUT_S);
-      this.sounding = false;
-      this.backAt = stop === 'broken' ? now + TONE.GAP_S : now;
+    const next = interval ?? PLAIN;
+    const { sounding } = this;
+    if (sounding !== null && (gain === 0 || stop !== null || next !== sounding)) {
+      this.tones[sounding].aim(0, now, stop === 'held' ? TONE.RING_S : TONE.CUT_S);
+      this.sounding = null;
+      this.nameAt[sounding] = now + TONE.GAP_S;
+      if (stop === 'broken') this.backAt = now + TONE.GAP_S;
     }
     // On the first tick past the gap, and never set down ahead: a hold that ended inside
     // the gap would leave the tone to come back with nobody holding it.
     if (gain === 0 || now < this.backAt) return;
-    this.sounding = true;
-    this.out.aim(gain, now, TONE.IN_S);
+    if (interval !== undefined && now < this.nameAt[interval]) return;
+    this.sounding = next;
+    this.tones[next].aim(gain, now, TONE.IN_S);
   }
 
   giveWay(gain: number, now: number): void {
@@ -163,7 +246,7 @@ export class ToneBed {
   stop(now: number): void {
     if (this.stopped) return;
     this.stopped = true;
-    this.out.aim(0, now, 0.15);
+    for (const tone of Object.values(this.tones)) tone.aim(0, now, 0.15);
     for (const source of this.sources) {
       try {
         source.stop(now + 1);
@@ -181,10 +264,18 @@ export const REPLY_S = 2.4;
 /** TUNABLE: its level, how it comes up, how it dies away, and how far apart its two halves are. */
 const REPLY = { PEAK: 0.24, RISE_S: 0.3, DECAY_S: 0.7, CENTS: 4, WIDE: 0.7 } as const;
 
-/** The crystal answering: soft at the front, since nothing struck it. */
-export function playReply(context: AudioContext, destination: AudioNode, at: number): void {
+/**
+ * The crystal answering, in the interval it was played: soft at the front, since nothing
+ * struck it.
+ */
+export function playReply(
+  context: AudioContext,
+  destination: AudioNode,
+  at: number,
+  interval: ToneInterval = PLAIN
+): void {
   for (const side of [-1, 1]) {
-    const osc = voice(context, REPLY_PARTS);
+    const osc = voice(context, REPLIES[interval]);
     const gain = context.createGain();
     osc.detune.value = side * REPLY.CENTS;
     gain.gain.setValueAtTime(0, at);
