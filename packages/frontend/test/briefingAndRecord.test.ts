@@ -201,18 +201,22 @@ describe('the briefing: the orders it gives (docs/ui-ux.md §14, "The orders")',
     } finally {
       await view.unmount();
     }
-    // One of them short, and the line is about the others, with the lost one's own beside it.
-    const lost = (i: number) => ({ spent: ['first'], gloss: `lost ${i}` });
-    const short = {
-      ...header,
-      orders: header.orders!.map((order, i) =>
-        i === 2 ? { ...order, spentGlosses: [lost(i)] } : order
-      ),
-    };
-    assert.deepEqual(
-      briefingOrders(short, new Set(['first'])).map(({ gloss }) => gloss),
-      [header.orders![0]!.gloss, header.roll!.some.gloss, 'lost 2', header.orders!.at(-1)!.gloss]
-    );
+    // Opened again with one of them lost: the line is about the others, with the lost one's own
+    // beside it (#2566), and the count is not asked for whole.
+    const again = await briefing(header.id, new Set(), new Set(['first']));
+    try {
+      const [count, roll, lost, record, ...more] = orders(again.view);
+      assert.match(
+        count!,
+        /^Not all 19 can be played: a hull lost in an earlier run took its names/
+      );
+      assert.equal(roll, header.roll!.some.gloss);
+      assert.match(lost!, /^The First was lost in an earlier run of Nineteen and does not sail/);
+      assert.match(record!, /^Under 60 s classified in all/);
+      assert.deepEqual(more, []);
+    } finally {
+      await again.view.unmount();
+    }
   });
 
   it('names a cutter lost in Nineteen before the descent, and still descends', async () => {

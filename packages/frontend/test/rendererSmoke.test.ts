@@ -2635,6 +2635,56 @@ describe('what the mix is told', () => {
     }
   });
 
+  it('says which contacts are across the layer from the hull in hand, and none it was sent no depth for', async () => {
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const [first, second] = cannedSnapshot().units;
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const { Contact, Bearing, Classification, Track } = ResolutionTier;
+      /** Of a contact that deep, whether the mix is told that it is across, by the hulls' depths. */
+      const across = (depth: number, one: number, two = one, tier = Track) => {
+        const { entries } = heard({
+          units: [
+            { ...first!, depth: one },
+            { ...second!, depth: two },
+          ],
+          contacts: [{ ...track, id: 7777, tier, depth }],
+        });
+        return entries.find((each) => each.id === 7777)!.across;
+      };
+      assert.equal(across(1500, 600), undefined, 'with no hull in hand there is no side to be on');
+
+      selectHull(world, first!);
+      assert.equal(across(1500, 600), true);
+      assert.equal(across(600, 1500), true, 'nor does it matter which of the two is under it');
+      assert.equal(across(1500, 600, 600, Classification), true);
+      assert.equal(across(900, 600), undefined);
+      assert.equal(across(1500, 2000), undefined);
+      assert.equal(across(1500, 2000, 600), undefined, 'the other hull is in nobody’s hand');
+      // Of a group it is the one the readout names, which is the first of it.
+      selectHull(world, { ...second!, depth: 600 }, true);
+      const both = textContents(world.app.stage).some((text) => text.includes('2 selected'));
+      assert.ok(both, 'the premise: there are two in hand');
+      assert.equal(across(1500, 600, 2000), true, 'the other of a group was the one in hand');
+      assert.equal(across(1500, 2000, 600), undefined, 'the other of a group was the one in hand');
+      selectHull(world, { ...first!, depth: 2000 });
+      // The duct is on neither side, for the one in hand as for the contact.
+      for (const edge of [1100, 1200, 1300]) {
+        assert.equal(across(edge, 600), undefined, `a contact at ${edge} m, from above`);
+        assert.equal(across(edge, 2000), undefined, `a contact at ${edge} m, from below`);
+        assert.equal(across(1500, edge), undefined, `a hull in hand at ${edge} m`);
+        assert.equal(across(600, edge), undefined, `a hull in hand at ${edge} m`);
+      }
+      // The server sends neither a depth, and the mix does not lean on that.
+      for (const tier of [Contact, Bearing]) {
+        assert.equal(across(1500, 600, 600, tier), undefined, `Tier ${tier} was told apart`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('says when a hull goes quiet, on the snapshot it does', async () => {
     const world = await boot();
     try {

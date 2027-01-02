@@ -1627,9 +1627,9 @@ describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §
     readonly lines: MissionLine[] = [];
     private random: number;
 
-    constructor(seed = 7) {
+    constructor(seed = 7, spent: ReadonlySet<string> = new Set()) {
       const map = missionMapById(CHORD_NINETEEN.mapId)!;
-      this.match = new Match(map, { mission: CHORD_NINETEEN, fauna: false, seed });
+      this.match = new Match(map, { mission: CHORD_NINETEEN, fauna: false, seed, spent });
       this.random = seed;
       while (this.own === undefined || this.view === undefined) this.step();
     }
@@ -1834,6 +1834,44 @@ describe('the committal, obeyed as it reads — docs/mission-nineteen.md §6, §
     day.until(day.tick + T(0, 1));
     assert.ok(!rows().includes(ROLL_ROW_ID), 'nobody is left to answer');
     assert.equal(rows().filter((id) => id.endsWith('-answers')).length, 6);
+  });
+
+  it('says of a hull an earlier run lost that it was lost then, and of one lost here that it is', () => {
+    // §12, "Plain lines when an earlier run has kept a hull" (#2566). The reading for a hull that is
+    // gone said *here* of both, and hid the sentence written for the other.
+    const rows = (day: Day) => day.view.objectives.map(({ id }) => id);
+    const day = new Day(8, new Set(['third']));
+    assert.deepEqual(rows(day), ['the-nineteen', ROLL_ROW_ID, 'third-answers', 'the-count']);
+    assert.equal(day.row(ROLL_ROW_ID)!.gloss, CHORD_NINETEEN.roll!.some.gloss);
+    const before = {
+      text: 'The Third does not answer the count.',
+      gloss:
+        'The Third was lost in an earlier run of Nineteen and does not sail; nothing here brings it back.',
+    };
+    const said = (id: string) => ({ text: day.row(id)!.text, gloss: day.row(id)!.gloss });
+    assert.deepEqual(said('third-answers'), before);
+    // The count says where the five go next, as to a whole party, and that it is short once they are
+    // where their rings are.
+    assert.match(said('the-nineteen').gloss!, /^Send every hull into the ring in the middle/);
+    day.down();
+    assert.match(said('the-nineteen').gloss!, /^A lost hull took its names with it\./);
+    day.sink('the-first');
+    day.until(day.tick + T(0, 1));
+    assert.equal(
+      said('first-answers').gloss,
+      'The First is lost, here and for the rest of the campaign.'
+    );
+    assert.deepEqual(said('third-answers'), before, 'beside one that was lost here');
+
+    // And with nobody left to sail, what it can end as, and then that it has.
+    const nobody = new Day(8, new Set(party.units.map(({ cadre }) => cadre!)));
+    assert.match(
+      nobody.row('the-nineteen')!.gloss!,
+      /^This mission can only end lost: all six hulls/
+    );
+    assert.ok(!rows(nobody).includes(ROLL_ROW_ID));
+    nobody.until(T(3));
+    assert.equal(nobody.over?.outcome, MissionOutcome.Lost);
   });
 
   it('says the count is short while there is more to play, and reads the day when there is not', () => {

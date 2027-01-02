@@ -24,16 +24,19 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   MissionOutcome,
   ObjectiveStatus,
   SIM,
+  briefingOrders,
   spentGloss,
+  statsFor,
   type EchoSnapshot,
-  type SpentGloss,
+  type MissionView,
 } from '@echoes/shared';
-import { Health } from '../src/sim/components.ts';
+import { Health, Position } from '../src/sim/components.ts';
 import { Match } from '../src/sim/match.ts';
 import { missionMapById } from '../src/sim/maps/index.ts';
 import {
@@ -42,10 +45,12 @@ import {
   CHORD_NINETEEN,
   CHORD_RIM_DEPOSITS,
   CHORD_SECOND_CHORD,
+  CHORD_THE_THREE,
   MISSIONS,
   fieldDefinition,
   validateSpent,
   type MissionDefinition,
+  type MissionObjective,
   type MissionUnit,
 } from '../src/sim/missions/index.ts';
 import { CADRE_CALLSIGNS } from '../src/sim/missions/roster.ts';
@@ -388,8 +393,16 @@ function everySpend(mission: MissionDefinition): ReadonlySet<string>[] {
   );
 }
 
+/** Every mission that seats a hull the campaign can have lost. */
+const SHORTABLE = MISSIONS.filter((mission) => cadreOf(mission).length > 0);
+
+const openings = new Map<string, MissionView>();
+
 /** The mission view on the first Echo pass: what the panel opens with. */
-function openingView(mission: MissionDefinition, spent: ReadonlySet<string>) {
+function openingView(mission: MissionDefinition, spent: ReadonlySet<string>): MissionView {
+  const key = [mission.id, ...[...spent].sort()].join(' ');
+  const seen = openings.get(key);
+  if (seen !== undefined) return seen;
   const match = new Match(missionMapById(mission.mapId)!, {
     mission,
     fauna: false,
@@ -399,106 +412,286 @@ function openingView(mission: MissionDefinition, spent: ReadonlySet<string>) {
   for (let tick = 0; tick < SIM.TICK_HZ / SIM.ECHO_HZ; tick++) match.update(STEP_MS);
   const view = match.takeMissionView();
   assert.ok(view, `${mission.id}: the first Echo pass carries the orders`);
+  openings.set(key, view);
   return view;
 }
 
-describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5, #2475', () => {
-  const glossed = MISSIONS.filter((m) => m.objectives.some((o) => o.spentGlosses !== undefined));
+/** What a row says to the party that sails: its sentence for what is lost, or else its own. */
+function lineFor(objective: MissionObjective, spent: ReadonlySet<string>): string {
+  return spentGloss(objective.spentGlosses, spent) ?? objective.gloss!;
+}
 
-  it('authors a gloss for exactly each set of a row’s hulls that can be missing', () => {
-    // First match wins, so a heavier loss listed under a lighter one would
-    // never show, and a set nobody wrote would fall through to a sentence
-    // that forgets a hull. Walked whole rather than sampled: the entry a row
-    // picks names precisely the lost hulls the row is about.
-    assert.ok(glossed.length > 0, 'some mission authors one');
-    for (const mission of glossed) {
-      const fielded = new Set(cadreOf(mission));
-      for (const objective of mission.objectives) {
-        const rows = objective.spentGlosses;
-        if (rows === undefined) continue;
-        const about = new Set(rows.flatMap((row) => row.spent));
-        for (const id of about) assert.ok(fielded.has(id), `${objective.id}: no hull is "${id}"`);
-        for (const spent of everySpend(mission)) {
-          const lost = [...about].filter((id) => spent.has(id)).sort();
-          const where = `${mission.id} ${objective.id} [${lost.join(',') || 'nothing lost'}]`;
-          const picked = spentGloss(rows, spent);
-          if (lost.length === 0) {
-            assert.equal(picked, undefined, `${where}: a whole party reads the authored gloss`);
-            continue;
-          }
-          const row: SpentGloss | undefined = rows.find((r) => r.gloss === picked);
-          assert.deepEqual([...(row?.spent ?? [])].sort(), lost, where);
+/** A hull's name as a plain line writes it: the card's, without the article. */
+function bareName(cadre: string): string {
+  return CADRE_CALLSIGNS[cadre]!.replace(/^The /, '');
+}
+
+/** Whether a line says a word, plural, possessive or as *escorted* says escort. */
+function says(line: string, word: string): boolean {
+  return new RegExp(`\\b${word}(?:'s|s|ed)?\\b`).test(line);
+}
+
+/** A plain line in two: the clause that says who is lost, and the rest, which is what it asks. */
+function halves(line: string): { lost: string; asks: string } {
+  const clause =
+    /(?:^|[:;.] |, and )([^:;.]*?\blost in (?:an earlier run(?: of Nineteen)?|Nineteen))/.exec(
+      line
+    );
+  const lost = clause?.[1] ?? '';
+  return { lost, asks: line.replace(lost, '') };
+}
+
+/**
+ * What a row's own sentence counts on that a short party has not got, or null.
+ *
+ * Read off the literal, so a mission nobody has written yet is held as these are. A count of
+ * seconds is exempt: it asks nothing of a hull.
+ */
+function countsOn(
+  mission: MissionDefinition,
+  { gloss = '', predicate }: MissionObjective,
+  spent: ReadonlySet<string>
+): string | null {
+  if (predicate.kind === 'tolerance') return null;
+  const units = playerUnits(mission);
+  const sails = (unit: MissionUnit): boolean => unit.cadre === undefined || !spent.has(unit.cadre);
+  // A hull by its name, and a class, a role or any hull at all with none of them left.
+  for (const id of spent) if (says(gloss, bareName(id))) return CADRE_CALLSIGNS[id]!;
+  for (const unit of units) {
+    for (const [noun, alike] of [
+      [statsFor(unit.kind).name, units.filter(({ kind }) => kind === unit.kind)],
+      [unit.role ?? 'hull', units.filter(({ role }) => role === unit.role)],
+      ['hull', units],
+    ] as const) {
+      if (says(gloss, noun) && !alike.some(sails)) return `a ${noun}`;
+    }
+  }
+  // A roll call that came short, and a ceiling over *the three*, which are two.
+  if (predicate.kind === 'survive' || predicate.kind === 'quiet') {
+    const counted = units.filter(({ role }) => role === predicate.role);
+    const number = /\b(?:both|two|three|four|five|six)\b/.test(gloss);
+    if ((predicate.kind === 'survive' || number) && !counted.every(sails)) return 'the whole count';
+  }
+  // Tones, each of which one hull can play and no other.
+  if (predicate.kind === 'sound') {
+    const played = new Set(units.filter(sails).map(({ tag }) => tag));
+    const left = (mission.soundings ?? []).filter(({ tag }) => played.has(tag)).length;
+    if (left < predicate.count) return `${predicate.count} tones of the ${left} left`;
+  }
+  return null;
+}
+
+describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5, #2475, #2566', () => {
+  it('has a sentence for every loss that makes a row’s own one wrong', () => {
+    // #2475 mended The Rim Deposits, and the other four went on giving orders to hulls that were
+    // not there. So every mission that seats a hull the campaign can have lost is walked, over
+    // every set of its hulls.
+    assert.ok(SHORTABLE.length >= 5, 'Nineteen, and the four missions after it');
+    for (const mission of SHORTABLE) {
+      for (const spent of everySpend(mission)) {
+        for (const objective of mission.objectives) {
+          const missing = countsOn(mission, objective, spent);
+          if (missing === null) continue;
+          assert.ok(
+            spentGloss(objective.spentGlosses, spent) !== undefined,
+            `${mission.id} ${objective.id} [${[...spent].join(',')}] counts on ${missing}: ` +
+              `"${objective.gloss}"`
+          );
         }
       }
     }
   });
 
   it('never sends a lost hull, whatever Nineteen kept', () => {
-    // The issue's own fault, over all sixty-four rosters: *Keep all 3 cutter
-    // Corvettes* beside `KEPT 2 of 2`, and two loads ordered of a hull that
-    // is not there. Read off the panel's first view, so it is the running
-    // room that is held and not the table.
-    for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
-      const where = `[${[...spent].join(',') || 'nothing spent'}]`;
-      const view = openingView(CHORD_RIM_DEPOSITS, spent);
-      const said = view.objectives.map((row) => row.gloss ?? '');
-      for (const [id, callsign] of Object.entries(CADRE_CALLSIGNS)) {
-        const name = callsign.replace(/^The /, '');
-        const lines = said.filter((gloss) => new RegExp(`\\b${name}\\b`).test(gloss));
-        assert.ok(lines.length > 0, `${where}: no order mentions ${callsign}`);
-        for (const line of lines) {
-          if (!spent.has(id)) {
-            const roll = /[^:;]*\blost in Nineteen/.exec(line)?.[0] ?? '';
-            assert.doesNotMatch(roll, new RegExp(`\\b${name}\\b`), `${where}: "${line}"`);
-            continue;
+    // The issue's own fault, over every row and every roster: *Keep all 3 cutter Corvettes*
+    // beside `KEPT 2 of 2`, and two loads ordered of a hull that is not there. A set nobody wrote
+    // a sentence for falls through to one that names a hull it forgot, and that shows here too.
+    for (const mission of SHORTABLE) {
+      const units = playerUnits(mission);
+      for (const spent of everySpend(mission)) {
+        const sailing = units.filter(({ cadre }) => cadre === undefined || !spent.has(cadre));
+        const gone = units.filter((unit) => !sailing.includes(unit)).map(({ kind }) => kind);
+        const none = gone.filter((kind) => !sailing.some((unit) => unit.kind === kind));
+        for (const objective of mission.objectives) {
+          const line = lineFor(objective, spent);
+          const where = `${mission.id} ${objective.id} [${[...spent].join(',')}]: "${line}"`;
+          if (spent.size === 0) assert.equal(line, objective.gloss, `${where}: nobody is lost`);
+          const { lost, asks } = halves(line);
+          for (const id of cadreOf(mission)) {
+            const wrong = spent.has(id) ? asks : lost;
+            assert.ok(!says(wrong, bareName(id)), `${where} and ${CADRE_CALLSIGNS[id]}`);
           }
-          // Outside the clause that says who is lost, a lost hull is named
-          // nowhere in the line.
-          const asked = line.replace(/[^:;,]*(?:, [^:;,]*)*\blost in Nineteen/, '');
-          assert.match(line, /lost in Nineteen/, `${where}: "${line}"`);
-          assert.doesNotMatch(asked, new RegExp(`\\b${name}\\b`), `${where}: "${line}"`);
+          for (const kind of none) {
+            const noun = statsFor(kind).name;
+            assert.ok(!says(asks, noun), `${where} and no ${noun} sails`);
+          }
         }
       }
+    }
+  });
+
+  it('names in each sentence the hulls it is for, and has none that can never show', () => {
+    // First match wins, so a heavier loss listed under a lighter one would never show.
+    for (const mission of SHORTABLE) {
+      const fielded = cadreOf(mission);
+      for (const { id, spentGlosses = [] } of mission.objectives) {
+        for (const [i, { spent, gloss }] of spentGlosses.entries()) {
+          const where = `${mission.id} ${id} [${spent.join(',')}]: "${gloss}"`;
+          for (const hull of spent)
+            assert.ok(fielded.includes(hull), `${where}: who is "${hull}"?`);
+          for (const earlier of spentGlosses.slice(0, i)) {
+            assert.ok(!earlier.spent.every((hull) => spent.includes(hull)), `${where} never shows`);
+          }
+          const { lost } = halves(gloss);
+          const named = fielded.filter((hull) => says(lost, bareName(hull)));
+          if (/\ball six\b/.test(lost)) {
+            assert.equal(spent.length, 6, where);
+          } else if (/\ba hull\b/.test(lost)) {
+            // Any one of them, where a row of its own names each (docs/mission-nineteen.md §12).
+            assert.equal(spent.length, 1, where);
+            const own = mission.objectives.flatMap((row) => row.spentGlosses ?? []);
+            assert.ok(
+              own.some(
+                (row) =>
+                  row.spent.join() === spent.join() &&
+                  says(halves(row.gloss).lost, bareName(spent[0]!))
+              ),
+              `${where}: and no row says it was ${CADRE_CALLSIGNS[spent[0]!]}`
+            );
+          } else {
+            assert.deepEqual(named.sort(), [...spent].sort(), where);
+          }
+        }
+      }
+    }
+  });
+
+  it('says what its document’s table says, for each loss the table names', () => {
+    // §12 is where each sentence is written, and `missions.test.ts` holds that the literal has no
+    // other. This is the way back. A sentence the literal drops leaves the row its own, or the one
+    // for a lighter loss, and either can ask nothing of a lost hull and still mislead: *bring
+    // another within 600 m*, to a party with no escort left.
+    for (const mission of SHORTABLE) {
+      const doc = readFileSync(new URL(`../../../${mission.doc}`, import.meta.url), 'utf8');
+      const table = /^### Plain lines when .* kept a hull$([^]*?)^---$/m.exec(doc)?.[1] ?? '';
+      const rows = [...table.matchAll(/^\| `([^`]+)` \| ([^|]+) \| ([^|]+) \|$/gm)];
+      const fielded = cadreOf(mission);
+      for (const [, id, loss, gloss] of rows) {
+        const objective = mission.objectives.find((row) => row.id === id)!;
+        const named = fielded.filter((hull) => says(loss!, bareName(hull)));
+        const losses = {
+          'all six': [fielded],
+          'any of the six': fielded.map((hull) => [hull]),
+        }[loss!] ?? [named];
+        for (const lost of losses) {
+          const where = `${mission.id} ${id} [${lost.join(',')}]`;
+          assert.ok(lost.length > 0, `${where}: who is "${loss}"?`);
+          assert.equal(lineFor(objective, new Set(lost)), gloss, where);
+        }
+      }
+      const written = mission.objectives.flatMap((row) =>
+        (row.spentGlosses ?? []).map(({ gloss }) => `${row.id}: ${gloss}`)
+      );
+      const tabled = rows.map(([, id, , gloss]) => `${id}: ${gloss}`);
+      assert.deepEqual([...new Set(written)].sort(), tabled.sort(), mission.doc);
     }
   });
 
   it('opens the panel with the sentences the briefing read, and moves nothing else', () => {
     // The briefing reads the client's record and the panel the set the room
     // was given, so the two are compared rather than trusted.
-    const whole = openingView(CHORD_RIM_DEPOSITS, new Set());
-    for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
-      const view = openingView(CHORD_RIM_DEPOSITS, spent);
-      const where = `[${[...spent].join(',')}]`;
-      assert.deepEqual(
-        view.objectives.map((row) => row.gloss),
-        CHORD_RIM_DEPOSITS.orders!.map((o) => spentGloss(o.spentGlosses, spent) ?? o.gloss),
-        where
-      );
-      const rest = (rows: typeof view.objectives) =>
-        rows.map(({ id, text, form, weight, markerId, viaMarkerId }) => ({
-          id,
-          text,
-          form,
-          weight,
-          markerId,
-          viaMarkerId,
-        }));
-      assert.deepEqual(rest(view.objectives), rest(whole.objectives), `${where}: a row moved`);
+    //
+    // Two rows of Nineteen's are read otherwise since #2668. The roll is one row in both while it
+    // holds (`briefingOrders`), so a hull that is lost has one of its own in both. And a row whose
+    // readings say what to do next opens with the first of them, where the briefing says the whole:
+    // that one is compared by its place, and missionNineteen.test.ts holds what it says.
+    for (const mission of SHORTABLE) {
+      const rows = new Map(mission.objectives.map((row) => [row.id, row]));
+      const inSteps = (id: string): boolean => rows.get(id)?.statesWhileOpen === true;
+      const rest = (view: MissionView) =>
+        view.objectives
+          .filter(({ id }) => rows.get(id)?.inRoll !== true && rows.has(id) && !inSteps(id))
+          .map(({ id, text, form, weight, markerId, viaMarkerId }) => ({
+            id,
+            text,
+            form,
+            weight,
+            markerId,
+            viaMarkerId,
+          }));
+      const whole = openingView(mission, new Set());
+      for (const spent of everySpend(mission)) {
+        const view = openingView(mission, spent);
+        const where = `${mission.id} [${[...spent].join(',')}]`;
+        const opening = mission.objectives.filter(({ revealAtTick }) => revealAtTick === undefined);
+        assert.deepEqual(
+          mission.orders!.map((o) => spentGloss(o.spentGlosses, spent) ?? o.gloss),
+          opening.map((objective) => lineFor(objective, spent)),
+          where
+        );
+        const steps = new Map(
+          opening.filter(({ id }) => inSteps(id)).map((row) => [lineFor(row, spent), row.id])
+        );
+        // With nobody left to play, the minute before the day is read has a row of its own.
+        const shown = view.objectives.filter(({ id }) => id !== 'last-call');
+        assert.deepEqual(
+          shown.map(({ id, gloss }) => (inSteps(id) ? id : gloss)),
+          briefingOrders(mission, spent).map(({ gloss }) => steps.get(gloss) ?? gloss),
+          where
+        );
+        assert.deepEqual(rest(view), rest(whole), `${where}: a row moved`);
+      }
     }
   });
 
-  it('says the mission can only end lost exactly when fewer than two cutters sail', () => {
-    const chord = (spent: ReadonlySet<string>) =>
-      openingView(CHORD_RIM_DEPOSITS, spent).objectives.find((row) => row.id === 'the-chord')!;
-    for (const spent of everySpend(CHORD_RIM_DEPOSITS)) {
-      const cutters = ['first', 'second', 'third'].filter((id) => !spent.has(id)).length;
-      const gloss = chord(spent).gloss!;
-      assert.equal(
-        gloss.startsWith('This mission can only end lost'),
-        cutters < 2,
-        `${cutters} sail: "${gloss}"`
-      );
+  it('says a mission can only end lost exactly when it can', () => {
+    // Before the descent, so on a row the briefing lists, which Conclave's critical marker is not.
+    const lost: Record<string, (sails: readonly string[]) => boolean> = {
+      [CHORD_RIM_DEPOSITS.id]: (sails) =>
+        ['first', 'second', 'third'].filter((id) => sails.includes(id)).length < 2,
+      [CHORD_CONCLAVE.id]: (sails) => sails.length === 0,
+      [CHORD_NINETEEN.id]: (sails) => sails.length === 0,
+    };
+    for (const mission of SHORTABLE) {
+      for (const spent of everySpend(mission)) {
+        const sails = cadreOf(mission).filter((id) => !spent.has(id));
+        const said = openingView(mission, spent).objectives.map((row) => row.gloss ?? '');
+        assert.equal(
+          said.some((gloss) => gloss.startsWith('This mission can only end lost')),
+          lost[mission.id]?.(sails) ?? false,
+          `${mission.id}, with [${sails.join(',')}]: ${JSON.stringify(said)}`
+        );
+      }
     }
+    // And it is so. Nobody left loses Nineteen here, and Conclave below. One Corvette can still
+    // be inside the Drone's marker as Conclave closes.
+    const nobody = play(CHORD_NINETEEN, null, new Set(cadreOf(CHORD_NINETEEN)));
+    assert.equal(nobody.seated, 0);
+    assert.equal(nobody.outcome, MissionOutcome.Lost);
+    assert.equal(loneCorvette().over?.outcome, MissionOutcome.Partial);
+  });
+
+  it('says of a row nobody is left to break what it asks, and that nobody can', () => {
+    // Such a row is kept by itself. *Nothing can play the tone* was true of Conclave without the
+    // Voice, and beside CRITICAL and a countdown it read as the thing that had gone wrong.
+    for (const mission of SHORTABLE) {
+      for (const spent of everySpend(mission)) {
+        for (const objective of mission.objectives) {
+          const { predicate } = objective;
+          if (predicate.kind !== 'quiet') continue;
+          const under = playerUnits(mission).filter(({ role }) => role === predicate.role);
+          if (!under.every(({ cadre }) => cadre !== undefined && spent.has(cadre))) continue;
+          assert.match(lineFor(objective, spent), /^Nothing to keep (?:quiet|silent): /);
+        }
+      }
+    }
+    const { gloss, over } = loneCorvette();
+    assert.match(
+      gloss('the-rest')!,
+      /^The tone must not play before T\+14:30, and nothing can play it: /
+    );
+    const rest = CHORD_CONCLAVE.objectives.find(({ id }) => id === 'the-rest')!;
+    assert.ok(over!.epilogue.includes(rest.reading!.met!), 'and it was kept to the close');
   });
 
   it('closes Lost on one cutter that did everything it could', () => {
@@ -538,6 +731,145 @@ describe('the plain orders of a party that sails short — docs/ui-ux.md §10.5,
     assert.ok(met.has('load-one-home') && met.has('load-two-home'), 'both its loads came home');
     assert.ok(!met.has('the-chord'), 'one carrier is not two');
     assert.equal(match.missionOver?.outcome, MissionOutcome.Lost);
+  });
+
+  /** Play a short party to a second of the mission's clock, or to its close, under orders. */
+  function sail(
+    mission: MissionDefinition,
+    lost: readonly string[],
+    untilS: number,
+    orders: (match: Match, atS: number, hull: (tag: string) => number) => void
+  ) {
+    const match = new Match(missionMapById(mission.mapId)!, {
+      mission,
+      fauna: false,
+      seed: 4,
+      spent: new Set(lost),
+    });
+    const tags = new Map<string, number>();
+    let own: EchoSnapshot | undefined;
+    let view: MissionView | undefined;
+    for (let tick = 0; tick < untilS * SIM.TICK_HZ && match.missionOver === null; tick++) {
+      own = (match.update(STEP_MS)?.get(mission.playerSlot) as EchoSnapshot | undefined) ?? own;
+      view = match.takeMissionView() ?? view;
+      if (own === undefined) continue;
+      if (tags.size === 0) {
+        for (const { tag, x, y } of playerUnits(mission)) {
+          const seated = own.units.find((unit) => Math.hypot(unit.x - x, unit.y - y) < 1);
+          if (seated !== undefined) tags.set(tag, seated.id);
+        }
+      }
+      if (tick % SIM.TICK_HZ === 0) orders(match, tick / SIM.TICK_HZ, (tag) => tags.get(tag)!);
+    }
+    const at = (tag: string) => own!.units.find(({ id }) => id === tags.get(tag))!;
+    const gloss = (id: string) => view!.objectives.find((row) => row.id === id)?.gloss;
+    return { at, gloss, view: view!, over: match.missionOver };
+  }
+
+  /** Conclave with the First alone, sent in where only a Cruiser's gun bears: played once. */
+  const loneCorvette = (() => {
+    let run: ReturnType<typeof sail> | undefined;
+    const way: Record<number, readonly [number, number]> = {
+      700: [400, 1500],
+      790: [420, 2520],
+      865: [770, 2770],
+    };
+    return () =>
+      (run ??= sail(
+        CHORD_CONCLAVE,
+        cadreOf(CHORD_CONCLAVE).filter((id) => id !== 'first'),
+        CHORD_CONCLAVE.lengthBandS[1],
+        (match, atS, hull) => {
+          const to = way[atS];
+          if (to) match.orderMove(CHORD_CONCLAVE.playerSlot, hull('first'), to[0], to[1]);
+        }
+      ));
+  })();
+
+  it('leaves the First’s tender where it began, and deaf, with no escort to move it', () => {
+    // What The Three's three lines say of that party. Sent to the room and down to it every
+    // second, the tender never moves, neither sound is heard, and a silence nobody can break is
+    // kept: the tide closes on its middle reading.
+    const { at, gloss, view, over } = sail(
+      CHORD_THE_THREE,
+      ['voice', 'first', 'second'],
+      CHORD_THE_THREE.lengthBandS[1],
+      (match, _, hull) => {
+        match.orderMove(CHORD_THE_THREE.playerSlot, hull('the-choirmaster'), 2750, 2250);
+        match.orderDepth(CHORD_THE_THREE.playerSlot, hull('the-choirmaster'), 2900);
+      }
+    );
+    const tender = at('the-choirmaster');
+    assert.deepEqual([tender.x, tender.y, tender.depth], [2000, 300, 2300]);
+    const row = (id: string) => view.objectives.find((objective) => objective.id === id)!;
+    assert.equal(row('the-room').status, ObjectiveStatus.Pending);
+    assert.match(gloss('the-room')!, /cannot reach the sealed room/);
+    assert.equal(row('the-house-hears').progress?.done, 0);
+    assert.match(gloss('the-house-hears')!, /cannot go near enough to hear/);
+    assert.equal(row('the-hush').status, ObjectiveStatus.Met);
+    assert.equal(over?.outcome, MissionOutcome.Partial);
+  });
+
+  it('moves the Second Chord’s Cruiser only with an escort, and the Fifth was the one beside it', () => {
+    // The Fifth waits with it to the release, so with the Fifth lost a player who kept every other
+    // line had nobody there at 15:30, and no tone (docs/mission-second-chord.md §3). Released from
+    // the first tick here, which is all that is changed: the rule is the same at any hour.
+    const released: MissionDefinition = {
+      ...CHORD_SECOND_CHORD,
+      parties: CHORD_SECOND_CHORD.parties.map((party) => ({
+        ...party,
+        units: party.units.map((unit) => {
+          const free = { ...unit };
+          delete free.releaseTick;
+          return free;
+        }),
+      })),
+    };
+    const slot = released.playerSlot;
+    const gone = { alone: Number.NaN, fetched: Number.NaN };
+    const { gloss } = sail(released, ['fifth'], 130, (match, atS, hull) => {
+      const cruiser = hull('the-choirmaster');
+      const offM = Math.hypot(Position.x[cruiser]! - 3000, Position.y[cruiser]! - 300);
+      // The other two are at the Chord, as the orders have them, and then one is sent for.
+      if (atS === 1)
+        for (const tag of ['the-voice', 'escort-a']) match.orderMove(slot, hull(tag), 4750, 3150);
+      if (atS === 60 || atS === 115) match.orderMove(slot, cruiser, 4800, 3200);
+      if (atS === 70) {
+        gone.alone = offM;
+        match.orderMove(slot, hull('escort-a'), 3000, 500);
+      }
+      gone.fetched = offM;
+    });
+    assert.equal(gone.alone, 0, 'ordered, and nobody within 600 m of it');
+    assert.ok(gone.fetched > 300, `fetched, it has gone ${gone.fetched.toFixed(0)} m`);
+    assert.match(gloss('the-choirmaster')!, /bring another within 600 m/);
+
+    const none = sail(released, ['voice', 'fourth', 'fifth'], 60, (match, _, hull) =>
+      match.orderMove(slot, hull('the-choirmaster'), 4800, 3200)
+    );
+    const { x, y } = none.at('the-choirmaster');
+    assert.deepEqual([x, y], [3000, 300], 'and with none left it stays where it is');
+    assert.match(none.gloss('the-choirmaster')!, /cannot move without an escort/);
+  });
+
+  it('says it on a row that comes later too', () => {
+    // Conclave gives its ceiling at 13:30, so no briefing lists the row and the opening panel has
+    // not got it: its sentence is the literal's alone (docs/ui-ux.md §14).
+    const { gloss } = sail(CHORD_CONCLAVE, ['voice'], 13 * 60 + 31, () => {});
+    const ceiling = CHORD_CONCLAVE.objectives.find(({ id }) => id === 'the-quiet')!;
+    assert.ok(spentGloss(ceiling.spentGlosses, new Set(['voice'])) !== undefined);
+    assert.equal(gloss('the-quiet'), lineFor(ceiling, new Set(['voice'])));
+  });
+
+  it('has one hull for every tone it says is lost with it', () => {
+    // *No other hull can* is Conclave's, and *not all 19 can be played* is Nineteen's for
+    // whichever of the six is gone.
+    assert.deepEqual([...new Set(CHORD_CONCLAVE.soundings!.map(({ tag }) => tag))], ['the-voice']);
+    const carriers = new Set(CHORD_NINETEEN.soundings!.map(({ tag }) => tag));
+    assert.deepEqual(
+      playerUnits(CHORD_NINETEEN).map(({ tag }) => carriers.has(tag)),
+      Array.from({ length: 6 }, () => true)
+    );
   });
 });
 
@@ -616,7 +948,7 @@ describe('the acceptance, played — docs/campaign.md §7 row 3', () => {
     // epilogue "Six stood, nothing struck."
     const run = play(CHORD_CONCLAVE, null, new Set(cadreOf(CHORD_CONCLAVE)));
     assert.equal(run.seated, 0, 'the whole cadre is spent, so nobody sails');
-    assert.notEqual(run.outcome, MissionOutcome.Complete, 'a chord nobody stood is not certified');
+    assert.equal(run.outcome, MissionOutcome.Lost, 'a chord nobody stood is not certified');
     // And the close is the one its author wrote for a chord that did not
     // happen, read voice by voice rather than passed over in silence.
     for (const voice of ['Descant', 'Tenor', 'Treble', 'Alto', 'Bass', 'The Drone']) {

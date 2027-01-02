@@ -158,6 +158,24 @@ const waysOf = (objective: MissionObjective): string[] =>
     ...(objective.states ?? []).flatMap((state) => [state.viaMarkerId, state.markerId]),
   ].filter((id): id is string => typeof id === 'string');
 
+/** Every plain line a row can show: its own, each other reading's, and each for who the campaign had lost. */
+function everyGloss(mission: MissionDefinition, objective: MissionObjective): string[] {
+  const { debtGloss, stands, states = [], requiresAlive, wornOut, gapped, failed } = objective;
+  const byWhoSailed = [objective, ...states, objective.playedOut].flatMap((said) => [
+    said?.gloss,
+    ...(said?.spentGlosses ?? []).map(({ gloss }) => gloss),
+  ]);
+  const others = [
+    ...(stands === undefined ? [] : Object.values(stands)),
+    ...holdReadings(mission, objective),
+    requiresAlive,
+    wornOut,
+    gapped,
+    failed,
+  ].map((said) => said?.gloss);
+  return [...byWhoSailed, debtGloss, ...others].filter((gloss) => gloss !== undefined);
+}
+
 /** What a row reads while somebody else stands on the ground it is about. */
 const holdReadings = (mission: MissionDefinition, { id }: MissionObjective): RowReading[] =>
   (mission.holds ?? []).filter((hold) => hold.objectiveId === id).map(({ reading }) => reading);
@@ -1074,20 +1092,7 @@ describe('the objectives', () => {
           .map((id) => (id === undefined ? undefined : names.get(id)))
           .filter((name): name is string => name !== undefined)
           .map((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'));
-        const glosses = [
-          objective.gloss,
-          objective.debtGloss,
-          ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
-          ...holdReadings(mission, objective).map((reading) => reading.gloss),
-          objective.requiresAlive?.gloss,
-          objective.wornOut?.gloss,
-          objective.gapped?.gloss,
-          objective.playedOut?.gloss,
-          objective.failed?.gloss,
-          ...(objective.states ?? []).map((state) => state.gloss),
-          ...(objective.spentGlosses ?? []).map((row) => row.gloss),
-        ].filter((gloss): gloss is string => gloss !== undefined);
-        for (const gloss of glosses) {
+        for (const gloss of everyGloss(mission, objective)) {
           const swept = places.reduce((text, place) => text.replace(place, ' '), gloss);
           assert.equal(
             gloss.trim(),
@@ -1141,7 +1146,7 @@ describe('the objectives', () => {
         // Adding the paired field is a two-line change; shipping the mismatch
         // is silent, so the gate is here. The walk's readings and a hold's are
         // typed with both (`RowReading`), which leaves nothing to forget.
-        if (glosses.length > 0) {
+        if (everyGloss(mission, objective).length > 0) {
           // Every alternate reading a glossed objective authors needs its own
           // gloss, `debtText` included — this one is the near miss, because
           // `glossFor` *does* have a debt branch and would still fall back to
@@ -1484,7 +1489,7 @@ describe('the objectives', () => {
   });
 
   it('opens no fire on a sound of the player’s own side, at any tier, in any mission (#2641)', () => {
-    // docs/systems-combat.md §4, invariants row 91. A right click on a contact is an attack order, and
+    // docs/systems-combat.md §4, invariants row 93. A right click on a contact is an attack order, and
     // a mission that sends the player to hear their own side sends them to click on it. The shell
     // turns the click into a move from Classification up (#2567, #2585), and at Bearing it cannot know.
     // An armed hull is set down in hearing of each such sound, sent at it, and watched for half a
@@ -3001,20 +3006,7 @@ describe('the words a player reads', () => {
       for (const objective of mission.objectives) {
         const where = `${mission.id}: "${objective.id}"`;
         assert.ok(objective.gloss !== undefined, `${where} has no plain gloss beside its reading`);
-        const glosses = [
-          objective.gloss,
-          objective.debtGloss,
-          ...Object.values(objective.stands ?? {}).map((reading) => reading.gloss),
-          ...holdReadings(mission, objective).map((reading) => reading.gloss),
-          objective.requiresAlive?.gloss,
-          objective.wornOut?.gloss,
-          objective.gapped?.gloss,
-          objective.playedOut?.gloss,
-          objective.failed?.gloss,
-          ...(objective.states ?? []).map((state) => state.gloss),
-          ...(objective.spentGlosses ?? []).map((row) => row.gloss),
-        ].filter((gloss): gloss is string => gloss !== undefined);
-        for (const gloss of glosses) {
+        for (const gloss of everyGloss(mission, objective)) {
           assert.ok(doc.includes(gloss), `${where}: "${gloss}" is not in ${mission.doc}`);
           assert.ok(gloss.length <= MAX_GLOSS, `${where}: a ${gloss.length}-character gloss`);
         }

@@ -520,7 +520,9 @@ function objectiveView(
     // A count of sounds keeps its counter: what was heard is still what was heard (#2612). So does
     // one of tones, that a beat has closed (#2649).
     const said = objective.gapped ?? objective.playedOut ?? objective.failed;
-    if (said !== undefined) Object.assign(view, said);
+    if (said !== undefined) {
+      Object.assign(view, { text: said.text, gloss: lineFor(said, definition.spent) });
+    }
   }
   // Another reading's place in its stead, and `null` is none (types.ts, `states`).
   const place = reading?.markerId === undefined ? objective.markerId : reading.markerId;
@@ -816,11 +818,9 @@ export function objectiveCodes(objective: MissionObjective): {
  * `stands`, a hold's `reading` and `states`), and `missions.test.ts` refuses an
  * objective that authors one without the other (#1883).
  *
- * The row's own reading has one more choice under it: the gloss for the hulls
- * the campaign has lost (`spentGlosses`, #2475). `spent` is fixed when the
- * mission is fielded, so the line never moves during a match.
+ * Whichever is live has one more choice under it: the gloss for the hulls the campaign had already
+ * lost (`lineFor`).
  */
-
 function glossFor(
   objective: MissionObjective,
   state: MissionState,
@@ -834,9 +834,20 @@ function glossFor(
   }
   const now = standing(objective, state);
   if (now !== undefined) return now.reading.gloss;
-  if (reading !== undefined) return reading.gloss;
-  // The row's own reading is live, so the only question left is who sailed.
-  return (spent && spentGloss(objective.spentGlosses, spent)) ?? objective.gloss;
+  return lineFor(reading ?? objective, spent);
+}
+
+/**
+ * A sentence for who sailed: what stands in for it by the hulls the campaign had already lost
+ * (`spentGlosses`, #2475), or itself. `spent` is fixed when the mission is fielded, so the choice
+ * never moves during a match. A hull lost in an earlier run of Nineteen is not lost in this one, so
+ * the reading that says it is gone has this under it as the row does (#2566, #2668).
+ */
+function lineFor(
+  { gloss, spentGlosses }: Pick<MissionObjective, 'gloss' | 'spentGlosses'>,
+  spent: ReadonlySet<string> | undefined
+): string | undefined {
+  return (spent && spentGloss(spentGlosses, spent)) ?? gloss;
 }
 
 /**

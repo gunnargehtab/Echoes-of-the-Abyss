@@ -10,6 +10,10 @@
  * - **The stations are moored in advance.** Two pre-built player Baffle
  *   Barges at the lay-bys — masking as logistics, installed by riggers before
  *   the convoy sailed (§4). The aura does the rest; nothing here adds to it.
+ *   They listen as well, at the roster's HYD 40, and in this water that names
+ *   both watches from the first tick. So the ping is handed over on a road
+ *   that does not need it, and the writ says so rather than ordering one
+ *   (§6, #2570).
  * - **The picket holds its water.** Two standing watches on authored legs,
  *   armed, engaging what stands into range and hunting nothing (§6). Their
  *   law is one `say` beat in the passive voice.

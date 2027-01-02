@@ -129,6 +129,7 @@ import {
   THERMOCLINE_DUCT_TOP_M,
   THERMOCLINE_ZONE_MAX,
   ThermoclineZone,
+  thermoclineFactor,
   thermoclineZone,
   UnitKind,
   YARDS,
@@ -9209,14 +9210,20 @@ export class EchoRenderer {
       }),
       ...(tolling === null ? {} : { tolling }),
       ...(bells === undefined ? {} : { bells: { call: bells.call, bells: tolling! } }),
-      crossed: this.layerWatch.read(
-        this.units,
-        // The readout's hull (`drawDepthRibbon`), without filling `selectedUnits`' cache early.
-        this.units.find((unit) => this.selected.has(unit.id))?.id
-      ),
+      crossed: this.layerWatch.read(this.units, this.hullInHand()?.id),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };
+  }
+
+  /**
+   * The hull in hand: the one whose depth the readout gives (`drawDepthRibbon`), and whose side
+   * of the thermocline the mix is heard from (docs/audio-direction.md §9, "Crossing the layer").
+   * Found without filling `selectedUnits`' cache, since both who ask do so while a snapshot is
+   * being applied and the selection has yet to let go of what it lost.
+   */
+  private hullInHand(): OwnUnit | undefined {
+    return this.units.find((unit) => this.selected.has(unit.id));
   }
 
   /** How far a place is from the ear over the ground, and where across the picture. */
@@ -9395,6 +9402,7 @@ export class EchoRenderer {
   ): ContactAudioFrame {
     const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
     const ear = this.earPosition();
+    const inHand = this.hullInHand();
 
     const entries: ContactAudioEntry[] = [];
     for (const entry of this.tracked.values()) {
@@ -9418,6 +9426,16 @@ export class EchoRenderer {
         if (contact.faction !== undefined) audio.faction = contact.faction;
         if (contact.fauna !== undefined) audio.fauna = contact.fauna;
         if (contact.ordnance !== undefined) audio.ordnance = contact.ordnance;
+        // And its side of the layer, under the same gate: that takes two depths, and the
+        // contact's is a Tier-3 fact. By the rule the server prices a pair with, in which
+        // whatever is inside the duct is across from nothing.
+        if (
+          inHand !== undefined &&
+          contact.depth !== undefined &&
+          thermoclineFactor(inHand.depth, contact.depth) === THERMOCLINE.ACROSS
+        ) {
+          audio.across = true;
+        }
       }
       if (contact.tier >= ResolutionTier.Bearing) {
         const dx = contact.x - ear.x;

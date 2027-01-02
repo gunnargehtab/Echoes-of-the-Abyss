@@ -1936,7 +1936,7 @@ describe('the rows, obeyed as they read â€” docs/mission-conclave-attending.md Â
   });
 
   it('goes to a cell from any posture as the hull would go anywhere, and stays there', () => {
-    // invariants row 91, "the hull goes to where the sound was shown". The order set a course and
+    // invariants row 93, "the hull goes to where the sound was shown". The order set a course and
     // nothing else: one on an attack-move turned round at the cell and went on to where that had
     // been bound, one on hold left its post, and one in the trench pressed on the terrace's face at
     // SIG 28 until the close.

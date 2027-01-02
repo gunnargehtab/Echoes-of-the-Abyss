@@ -1165,6 +1165,11 @@ export interface MissionObjective {
     /** The plain line beside this reading, paired as `debtGloss` is (#1883). */
     gloss?: string;
     /**
+     * What stands in for it by who the campaign had already lost, on the row's own terms: a hull lost
+     * in an earlier run is not lost here (docs/mission-nineteen.md §12, #2566, #2668).
+     */
+    spentGlosses?: readonly SpentGloss[];
+    /**
      * The place on the way while this reading stands, in place of the row's own
      * `viaMarkerId`; absent, this reading has none. Baffle's plant goes to one
      * station, then the next, then the yard (docs/mission-baffle.md §11).
@@ -1230,7 +1235,7 @@ export interface MissionObjective {
    * words. While somebody can it stays open, and its `states` say that it is short (`onceShort`), for
    * each tone more is counted all the same (docs/mission-nineteen.md §8, #2668).
    */
-  playedOut?: RowReading;
+  playedOut?: RowReading & Pick<MissionObjective, 'spentGlosses'>;
   /**
    * Its words once an `objective` beat has failed it, with every hull it needs still afloat: the
    * Third's recall takes what is not sounded off the chord (docs/mission-aptitude.md §5, #2649).

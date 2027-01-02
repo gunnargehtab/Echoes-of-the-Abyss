@@ -100,6 +100,7 @@ import {
   Faction,
   FaunaSpecies,
   MissionOutcome,
+  NINETEEN_SPENT_GLOSSES,
   ObjectiveStatus,
   ResolutionTier,
   SIM,
@@ -328,12 +329,18 @@ const hull = (
  * `the-nineteen` is terminal and Pending, so the close cannot fire on the first
  * one.
  */
-const answers = (id: string, role: MissionRole, name: string, gloss: string): MissionObjective => ({
+const answers = (
+  id: keyof typeof NINETEEN_SPENT_GLOSSES,
+  role: MissionRole,
+  name: string,
+  gloss: string
+): MissionObjective => ({
   id,
   text: `${name} answers the count.`,
   // Authored per hull at the call, never assembled: docs/mission-nineteen.md
   // §12's table is where each sentence lives (#1883).
   gloss,
+  spentGlosses: NINETEEN_SPENT_GLOSSES[id],
   // While it holds it is read with the others (`roll`), so *answers* never stands beside BROKEN.
   inRoll: true,
   states: [
@@ -342,6 +349,8 @@ const answers = (id: string, role: MissionRole, name: string, gloss: string): Mi
       onceGone: `the-${role}`,
       text: `${name} does not answer the count.`,
       gloss: `${name} is lost, here and for the rest of the campaign.`,
+      // Or in an earlier run of this one, and then not here (#2566).
+      spentGlosses: NINETEEN_SPENT_GLOSSES[id],
     },
   ],
   initial: ObjectiveStatus.Met,
@@ -833,11 +842,16 @@ export const CHORD_NINETEEN: MissionDefinition = {
       // The whole of it: the briefing and the card read this one (#2668).
       gloss:
         'Play the 19 names over the Rest, each with the hull its ring is for: 20 s there, out of Silent Running.',
+      spentGlosses: NINETEEN_SPENT_GLOSSES['the-nineteen'],
       states: WHAT_IS_LEFT,
       statesWhileOpen: true,
       playedOut: {
         text: 'Entered short. What is not played is a rest, and it is not on purpose.',
         gloss: 'What is missing were the names of a hull that is lost, and no other can play them.',
+        // With nobody left to sail the row is past saving from the first second.
+        spentGlosses: NINETEEN_SPENT_GLOSSES['the-nineteen'].filter(
+          ({ spent }) => spent.length === PARTY.length
+        ),
       },
       initial: ObjectiveStatus.Pending,
       markerId: 'the-rest',

@@ -127,12 +127,13 @@ function cssVariables(uiScale: number, palette: PaletteName, commandsX: number):
  * Stand-ins for the things this shell constructs that need a device: the
  * Pixi application, the conn view's GL renderer, and the socket.
  *
- * A seam with one non-default caller — test/gameCanvas.test.ts (#487) — and
- * the same seam `EchoRenderer`, `PerspectiveView` and `GameClient` each
- * already take one level down. It has to exist *here* because this component
- * is where those three are constructed: without it the boot stops at `mount()`
- * on a runner with no GPU, and the 277 lines below that wire the four
- * subsystems to each other never run at all.
+ * A seam with two non-default callers — test/gameCanvas.test.ts (#487), and
+ * test/appShell.test.ts by way of `App` (#2539) — and the same seam
+ * `EchoRenderer`, `PerspectiveView` and `GameClient` each already take one
+ * level down. It has to exist *here* because this component is where those
+ * three are constructed: without it the boot stops at `mount()` on a runner
+ * with no GPU, and the 277 lines below that wire the four subsystems to each
+ * other never run at all.
  *
  * All of them or none: a harness that supplied only some would be a half-real
  * client, which is a worse thing to test than either a real one or a stubbed
@@ -187,9 +188,10 @@ export interface GameCanvasProps {
    */
   returnsToBoard?: boolean;
   /**
-   * Leave the match and return to the shell. The teardown in the unmount
-   * effect is the actual exit — disconnecting clears the reconnection token,
-   * so the title screen does not offer to resume a seat left on purpose.
+   * Return to the shell. A room that was joined has been left by then (`exit`)
+   * and its reconnection token cleared, so the title screen does not offer to
+   * resume a seat left on purpose. The rest of the teardown is the unmount
+   * effect's.
    */
   onExit(): void;
   /** Leave a concluded mission for the record rather than the title (docs/ui-ux.md §14). */
@@ -1024,9 +1026,14 @@ export function GameCanvas({
   /**
    * Return to port, from wherever it is offered. The record is a different
    * door (`onRecord`) and leaves the world as any exit used to.
+   *
+   * The room is left first. The teardown above leaves it too, but React runs
+   * that once the next screen has rendered, and the title reads the reconnection
+   * token as it renders: it offered back the seat just given up (#2539).
    */
   const exit = useCallback(() => {
     returningRef.current = returnsToBoard;
+    clientRef.current?.disconnect();
     onExit();
   }, [returnsToBoard, onExit]);
 
@@ -1118,7 +1125,7 @@ export function GameCanvas({
     status === 'reconnecting' || status === 'closed' || (status === 'error' && joinFailed === null);
   /**
    * The notice of that display is up. A result outranks it, and so does being
-   * cut off: a seat can be neither kept by a reload nor given up on a dead line.
+   * cut off, since a seat cannot be given up on a dead line.
    */
   const unseen = undrawn && !cutOff;
   /**
@@ -1384,7 +1391,7 @@ export function GameCanvas({
           {status === 'error' && joinFailed === 'unanswered' && (
             <p>
               The game server is not answering. It may be down or restarting, or your connection may
-              have dropped; nothing you did caused it. Try again in a minute.
+              have dropped; nothing you did caused it. Try again.
             </p>
           )}
           {status === 'error' && joinFailed === 'refused' && (
@@ -1406,8 +1413,9 @@ export function GameCanvas({
           )}
           {detail !== '' && joinFailed === null && <p className="game-overlay-detail">{detail}</p>}
           {status === 'error' && joinFailed !== null ? (
-            // No seat was ever taken, so nothing is abandoned: Retry joins
-            // the same room again, and Back goes where Return to port would.
+            // Nothing is abandoned: no seat was taken, or a held one that went
+            // unanswered keeps its token (#2538). Retry joins the same room
+            // again, and Back goes where Return to port would.
             <div className="game-overlay-controls">
               <button type="button" className="game-overlay-back" onClick={retry} autoFocus>
                 Retry

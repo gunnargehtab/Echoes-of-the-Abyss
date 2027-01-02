@@ -56,7 +56,7 @@ The voice of Tier 1 and Tier 2 is a thump with water either side of it: under ha
 
 The wait to the next is drawn, by each contact for itself. Worked out from the clock, as it was, a train came to repeat itself every eight thumps and every contact came to the same round, so that a third of all pairs took strict turns for minutes on end, like the two halves of one machine (#2229). That is a beat, and a beat is the Consortium's (§8).
 
-With §8's families switched off, which is how the game ships, the same thump carries every tier, a little higher from Tier 2 up, and what tells the tiers apart is the water in front of it. Tier 2 adds the wash, and with it the tail of the water it is in (§9, "The tails"). Tier 3 lifts half the veil off them and Tier 4 the rest. From Tier 2 up, where the server sent a range, the low-pass comes down with distance as well as the level, and stops above the thump's own partials: a contact a small speaker can no longer find is not further off, it is gone.
+With §8's families switched off, which is how the game ships, the same thump carries every tier, a little higher from Tier 2 up, and what tells the tiers apart is the water in front of it. Tier 2 adds the wash, and with it the tail of the water it is in (§9, "The tails"). Tier 3 lifts half the veil off them and Tier 4 the rest. From Tier 2 up, where the server sent a range, the low-pass comes down with distance as well as the level, and stops above the thump's own partials: a contact a small speaker can no longer find is not further off, it is gone. From Tier 3 up, where it sent a depth, the low-pass comes down for a contact across the thermocline too (§9, "Crossing the layer").
 
 **The lock is one event, on the screen and in the ear.** The tone and the acquisition brackets ([ui-ux.md](ui-ux.md) §11) are timed by one rule. A track is acquired when it is first held at Tier 4, and again only after ten seconds without it, since a contact at the edge of the tier crosses it for as long as it is there. Found by the player's own ping, both wait for its echo (§5), and a contact the water has lost by then gets neither: a lock says that this became exact, and of a hull already gone it would be the mix sounding surer than the server is (§1). A place's own sound is never acquired, however well it is held: it is where the orders send the player and nobody to shoot, and brackets closing on the middle of its ring would draw it as a target again ([ui-ux.md](ui-ux.md) §10.5, #2567). The tone is no part of the contact's voice, because not every track has one (§12).
 
@@ -339,11 +339,11 @@ A player must identify a faction at Tier 3 by ear alone, with no visual. Each fa
 
 The Knights' entry is the one that must not be softened. Their emissions are a cone ([factions.md](factions.md)), and **the cone is heard as the tier it earns**, never as a level (#2238). A Knight that is a bare Tier-1 thump to the hull listening on its flank is at least classified by that hull once it turns its bow on it. The thump gains a side and a wash, half its veil lifts, and a contact resolved further than it ever has been is news and speaks at once (§3). Turned away, it goes back down the same ladder, or falls off it and fades. That climb *is* the tell. A Knight already tracked from its flank has no rung left, so its turn is not heard: a Track sends its heading, and the turn is the screen's to show.
 
-**The families are built and are switched off** ([#731](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/731)). Two of the four mechanisms above — the Consortium's stroke and return, the Directorate's converging cluster — were transcribed from this table and, on the reporting phone, read as "alien sounds out of this world" rather than as steel or chitin. The section's own acceptance test is an ear on a device, so the gate is a player toggle rather than a flag: **Contact timbre**, off by default ([ui-ux.md](ui-ux.md) §14). Off, a classified contact keeps the unidentifying thump of the tiers below and every other thing its tier earned — pan authority, range, freshness, the Tier-4 lock tone. What it stops carrying is *identity*, which is the one part of it §11's parity table never left to the ear alone: the mark is faction-coloured and the log row names the class either way.
+**The families are built and are switched off** ([#731](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/731)). Two of the four mechanisms above — the Consortium's stroke and return, the Directorate's converging cluster — were transcribed from this table and, on the reporting phone, read as "alien sounds out of this world" rather than as steel or chitin. The section's own acceptance test is an ear on a device, so the gate is a player toggle rather than a flag: **Contact timbre**, off by default ([ui-ux.md](ui-ux.md) §14). Off, a classified contact keeps the unidentifying thump of the tiers below and every other thing its tier earned — pan authority, range, its side of the thermocline (§9), freshness, the Tier-4 lock tone. What it stops carrying is *identity*, which is the one part of it §11's parity table never left to the ear alone: the mark is faction-coloured and the log row names the class either way.
 
 Switching it off is **not** a verdict on this table. The mechanisms stay specified here and stay built, because the redesign is a listening exercise and a listening exercise needs something to audition. What it says is that a sound the player cannot name is worse than a sound the player does not get, and that the second is reversible in one checkbox.
 
-**The mix has no decibels of its own for any of this.** [systems-echo.md](systems-echo.md) §8 spec's the directional term as ×1.00 in the cone, ×0.35 on the flank and ×0.10 in the wake. The server multiplies it into what each listener hears and sends the tier that comes of it. A contact carries neither its loudness nor its sector, so its voice is as loud as its range, its water, its age and its news make it. Two Knights alike in all of those and in tier sound alike, one bow-on and one beam-on, and a quiet Commune hull is no softer than a loud one. This section used to place a Knight off its axis at up to −20 dB. The mix never did, and short of a Track, the one tier that sends a heading, it has nothing to do it from: guessed, it would sound surer than the server is (§1).
+**The mix has no decibels of its own for any of this.** [systems-echo.md](systems-echo.md) §8 spec's the directional term as ×1.00 in the cone, ×0.35 on the flank and ×0.10 in the wake. The server multiplies it into what each listener hears and sends the tier that comes of it. A contact carries neither its loudness nor its sector, so its voice is as loud as its range, its water, its age and its news make it. Two Knights alike in all of those and in tier, and on one side of the thermocline (§9), sound alike, one bow-on and one beam-on, and a quiet Commune hull is no softer than a loud one. This section used to place a Knight off its axis at up to −20 dB. The mix never did, and short of a Track, the one tier that sends a heading, it has nothing to do it from: guessed, it would sound surer than the server is (§1).
 
 Sending the *received* level from Tier 3 up would let a voice say how loud its hull is. That is a decision about what a tier earns ([systems-echo.md](systems-echo.md) §4) before it is one about the mix, and it has not been taken.
 
@@ -408,9 +408,10 @@ Six rules keep it from costing what the voice is for:
 - **It is heard as far over as its contact**, by §3's one rule. As loud in one ear as the other it
   covered the wash, which is what says the bearing: the side a contact stood on fell from 8 dB to 1.
   Only the Fields do that, because *unlocatable* is what they are.
-- **It comes through what its contact comes through**, the same low-pass, so far water and a lower
-  tier dull it too, and its top goes first. It is never brighter than 1,800 Hz: let through whole,
-  they brought eight tracks close by to within half a decibel of being lit (§12).
+- **It comes through what its contact comes through**, the same low-pass, so far water, a lower
+  tier and the thermocline (below) dull it too, and its top goes first. It is never brighter than
+  1,800 Hz: let through whole, they brought eight tracks close by to within half a decibel of being
+  lit (§12).
 - **Tier 1 has none.** The wash is Tier 2's and this is made of the same thing, and a Tier-1 voice is
   the one sound that stands alone in the middle (§3). It lies under every filter in the table as well,
   so what tells a player their water there is the water (below).
@@ -447,6 +448,12 @@ The table's last row is a depth and not a place, and what it says of crossing ha
 **A hull that holds the layer is heard once.** It is told as it passes 1,200 m, and not again until it has been out of the duct, 1,100 to 1,300 m. One that turns back inside the duct is told as it leaves by the side it came in on, so for a hull that is out of the duct the last crossing heard is the one that put it there.
 
 It is an own cue (§13), and the water standing back for it and coming up again is half of what it says. It stands two decibels under a blow and three over the plant of a dive, which is 72 SIG (§12).
+
+**What is on the far side is dull** (#2527). The table's low-pass stands before a contact at Tier 3 or 4 that is across the duct from the hull in hand, one of them above 1,100 m and the other below 1,300. It brings the top of the contact down to 0.3 of where its water, its tier and its range have it, which is the factor the layer has in the detection maths, and stops where range does, over the thump (§3). A track 900 m off in open water is cut at 800 Hz and not at 2,670. It is as loud as it was, to within a decibel, and what it loses is most of its wash and its tail: the twentieth of it that was over 2 kHz is gone (`tools/audio-meter`, `contact:tier4-known-across`). A gentler cut would hide the layer: at 0.45 that track has the top a contact at Tier 2 has, and would pass for one.
+
+**A contact no depth was sent for is never dulled by it.** At Tier 2 one on the far side sounds as one on this side does, or the mix would be telling a depth the server had not (§1). So a contact that is classified there goes duller as it is made out, where any other comes out from behind the water (§3). That is the news of it: it is on the other side. Its echo off a ping is not dulled, since a ping's reveal goes straight through the layer ([systems-echo.md](systems-echo.md) §5).
+
+**The side is the hull in hand's**, as the whoomp is, and the two together are the table's *the map changes state in the mix*. On the way down what lies under the layer clears at 1,100 m, the whoomp comes at 1,200, and what lies over it goes dull at 1,300. Whatever is inside the duct is across from nothing, as in the detection maths ([systems-echo.md](systems-echo.md) §3), and with no hull in hand nothing is dull. A contact that has been lost goes by the last depth it had, as its range does by its last place.
 
 ### The water itself
 
@@ -1054,8 +1061,9 @@ engine. On a phone the held breath is silence, by §10's design and not by accid
 pedal is under the cut, and the first of its harmonics above 320 Hz is the 11th.
 
 Contacts are sonified (§3): a voice per contact, panned with the authority its tier earned,
-filtered by the biome it arrived through (§9), and carrying from Tier 3 up, where the setting for
-it is on (§8), the timbre family of whatever the server said it **is** (§8, §8.1) — one of the four navies, the creature
+filtered by the biome it arrived through and, from Tier 3 up, by the thermocline where it is across
+it (§9), and carrying from Tier 3 up, where the setting for it is on (§8), the timbre family of
+whatever the server said it **is** (§8, §8.1) — one of the four navies, the creature
 family, or the ordnance family. The mix asks what a contact is rather than whose it is, and
 those six are the only answers it holds: a Tier-3 contact the server classified as none of
 them keeps the unidentifying thump of the tiers below, because a mix with no identity has
@@ -1190,7 +1198,8 @@ about what was not sent.
 **The mix is told what the chart knows.** An own ping's echoes come off what that ping's own
 snapshot carries and are placed from the ear, where their contacts are heard. A lock's time is
 handed to the tone and to the brackets together. Whose ping a strike was is whatever contact stands
-on its bearing (§5). That much is worked out in the renderer, off the
+on its bearing (§5). Which contacts are across the layer is their depth, from Tier 3 up, against the
+depth of the hull in hand (§9). That much is worked out in the renderer, off the
 snapshot, and not asked of the server. **Which pings nobody ordered is asked**, and `SelfEvent.routine`
 answers. It cannot be read off the hull's SIG, 80 for a picket's cadence against the button's 95
 ([systems-echo.md](systems-echo.md) §5): kelp and a cold shock current add to what a pinging hull is
@@ -1275,9 +1284,6 @@ gaps:
 - **Which works they are.** One set of pumps runs from the Holding to the Vein, where a grid-walker
   *knows which sector they are in by the note of the circulation* ([habitats.md](habitats.md) §3), and
   the freight screws in the Wall's hum are not in it.
-- **The low-pass across the thermocline** (§9's table, #2527). The simulation models the layer as a
-  property of a listening pair's depths rather than of a place, so there is no biome for the voicing
-  table to key on, and a contact across it sounds as one on the same side does.
 - **An interval for each name.** [mission-nineteen.md](mission-nineteen.md) §6 has the Order play the
   interval a name resolves to, and the same one again where a name repeats. The mix has one tone (§4,
   "A held tone"), so all nineteen are alike.

@@ -1334,7 +1334,7 @@ describe('the shift, run out — docs/mission-intake.md §4, §6, §8, §9', () 
   });
 
   it('loses nobody of a year sent just past the ring by the hour named, from any side (#2622, #2631)', () => {
-    // docs/invariants.md row 90. Twelve sent to one place push each other off it. Past a 300 m ring,
+    // docs/invariants.md row 92. Twelve sent to one place push each other off it. Past a 300 m ring,
     // 23 plays of 120 had pushed somebody back onto the line, and it enters this one at 17:30.
     const { x, y, radiusM } = ATTENDING_INTAKE.markers.find(({ id }) => id === 'the-muster')!;
     const named = ATTENDING_INTAKE.objectives

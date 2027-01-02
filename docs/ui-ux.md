@@ -1753,15 +1753,25 @@ something new, and a log role would re-announce the whole panel every time a cou
   ends and that a row's gloss names each marker the row points at (#1922); whether a gloss
   is *true* of the runtime is review, as the anti-reveal rule is.
   **A gloss never gives an order to a hull the player has already lost for the campaign.**
-  Where a hull lost in one mission is not seated in a later one, a row that asks something of
-  it authors a gloss for each set of its hulls that can be missing (`spentGlosses`), in the
-  same §12. Each names the lost hull and either asks for the hulls that sailed or says the row
-  cannot be met. The choice is made once, when the mission is fielded, and still among
-  authored sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3
-  cutters afloat beside `KEPT 2 of 2` (#2475), and is the first to author them; the Order's
-  other missions do not yet. The reading, the counter and the status word
-  keep their own rules: a load nobody can bring stays `OPEN`, and a roll call with nobody left
-  reads `BROKEN`.
+  Where a hull lost in one mission is not seated in a later one, or in the same one opened
+  again, a row authors a gloss for every loss that makes its own one wrong (`spentGlosses`), in
+  the same §12. A row that names or counts its hulls has one for each set of them that can be
+  missing. A row that any one of several hulls can answer keeps its own while one of them sails,
+  and has one for the party with none left. Each names the lost hull and either asks for the
+  hulls that sailed or says the row cannot be met. A loss can also leave nobody who could break a
+  row, and such a row is kept by itself. Its gloss then says what the row asks and that nobody is
+  left to break it: without the Voice, [Conclave](mission-conclave-chord.md)'s tone *must not play
+  before T+14:30, and nothing can play it*. The second half alone reads as a failure. A party that
+  can only end lost is told that instead, on a row the briefing lists. Where every loss says the
+  same thing to a row, one gloss serves them all, and the rows that count the hulls one by one name
+  them: no party short of a hull can play [Nineteen](mission-nineteen.md)'s nineteen tones, whoever
+  it is short of. A row with a reading for a hull lost in this mission gives that reading the same
+  choice: one lost in an earlier run was not lost here (#2668). The choice is made once, when the
+  mission is fielded, and still among authored sentences. [The Rim Deposits](mission-rim-deposits.md) told a player to keep all 3 cutters
+  afloat beside `KEPT 2 of 2` (#2475), and was the first to author them. The other four of the
+  Order's that seat a hull the campaign can lose do now (#2566). The reading, the counter and the
+  status word keep their own rules: a load nobody can bring stays `OPEN`, and a roll call with
+  nobody left reads `BROKEN`.
   In [Asset Recovery](mission-asset-recovery.md) the opening gloss gives way to that
   lift's live work reading. Its clock is time left to load, not time left to deliver.
   The header calls out that SIG 65 is not a limit: a working lift exceeds it.
@@ -2017,6 +2027,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |
 | **Your own mine or depth charge going off** — a crack and two softer thuds, on its side of the picture | **A log row that says which and goes to where it was**, `Mine went off` (§5), the battle site on the chart where a hull hears it, and the blast itself ([art-direction.md](art-direction.md#ui-fx), #2512) |
 | **The player's own bells** — one stroke for each row that rang, or all of them at once | **A log row that counts them and says what for**, `5 bells rang — the walk starts over` (§5), and it goes to the middle of them (#2464) |
+| A Tier-3 or Tier-4 voice gone dull — the thermocline is between the contact and the hull in hand | The depth each is at. The contact's mark stands at its own in the water, where one not yet classified is a column from the Lid to the seabed ([art-direction.md](art-direction.md#camera--projection)), and the depth readout says `DUCT` or `UNDER` for a hull in the layer or below it (§8). A hull's or a structure's track has no mark there once it is lost (§4, #1993), and is heard by the depth it was last drawn at |
 | The hull in hand crossing the thermocline — a soft *whoomp* all round, the same down and up | The depth readout, which gives the hull's depth and says `DUCT` in the layer and `UNDER` below it, and the hull's marker passing the dashed line on the depth ribbon (§8) |
 | **A held tone** — one tone in the plant's place, cut off if the hold breaks, and the crystal's reply after one that is held | **The seconds left**, in the strip's mix word (`TONE 12 s`) and on the hull's card, and a log row for how it ended (§5, #2465) |
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
@@ -2924,7 +2935,7 @@ player is told the server is not answering and that nothing they did caused it.
 
 | What failed | Heading | What it says, and offers |
 | --- | --- | --- |
-| A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again in a minute. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
+| A join the server did not answer | No signal | The game server is not answering, it may be down or restarting, and to try again. It names no time to wait, because the seat a reload asks for is held for 90 s at most. Retry and Back (§7.6 of [world-map.md](world-map.md)) |
 | A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player. Retry and Back |
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
@@ -3301,8 +3312,9 @@ backend's mission suite holds every header's list to its literal's opening rows:
 its two codes. A briefing variant changes the prose and never the orders
 ([campaign.md](campaign.md) §1). The campaign's lost hulls do the reverse: they
 change the glosses and never the prose. The briefing reads the same record the join presents
-to the room, so a loss is on the screen before *Descend*, in the sentence the panel then
-opens with (§10.5, `spentGlosses`). *Descend* is never withheld for it.
+to the room, so a loss that changes one of these orders is on the screen before *Descend*, in
+the sentence the panel then opens with (§10.5, `spentGlosses`). *Descend* is never withheld for
+it.
 
 ### The record
 
@@ -3416,7 +3428,8 @@ A held seat survives a reload (the reconnection token in `sessionStorage`, insid
 server's grace window), so the title screen surfaces it as its first entry, autofocused —
 one keypress back into the match. Resuming is offered, never automatic: the player may be
 reloading precisely because they are done. Leaving on purpose — "Return to port" — clears
-the token, so a stale banner never offers a seat that is gone.
+the token, so a stale banner never offers a seat that is gone. A resume the server does not
+answer keeps it: Retry asks for the same seat again, and Back leaves Resume on the title (#2538).
 
 ### The port has a sound
 
