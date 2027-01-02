@@ -1808,6 +1808,25 @@ describe('a climb or a dive goes on past a building on its way (#2547)', () => {
     assert.ok(agoS < 0.1, `its route is ${agoS.toFixed(1)} s old`);
   });
 
+  it('nor begun kilometres early for one that comes against it in a corridor: it waits for that', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(1500, 0, 2000, 9000, SOLID);
+      terrain.fillGround(1500, 3000, 2000, 250, { floorM: 1800 });
+      terrain.fillGround(5000, 0, 250, 9000, SOLID);
+      terrain.fillGround(5000, 3000, 250, 250, { floorM: 900 });
+    });
+    const eid = hull(match, OWN, [UnitKind.Bulwark, 1000, 3125], 1770);
+    const comes = hull(match, OWN, [UnitKind.Bulwark, 4200, 3125], 1770);
+    match.orderMove(0, eid, 6500, 3125, false, 1800);
+    match.orderMove(0, comes, 400, 3125);
+    while (Position.x[eid]! < 3500) {
+      assert.ok(match.world.tick < 150 * SIM.TICK_HZ, 'it is in the corridor still after 150 s');
+      step(match);
+      assert.ok(Position.depth[eid]! > 1700, `it climbs at ${placeOf(eid).map(Math.round)}`);
+    }
+    assert.ok(offM(comes, [400, 3125]) < 2000, 'the premise: the two have met');
+  });
+
   it('nor held before the shelf it climbed for, as it sinks back from that by metres', () => {
     const match = crater(THEIRS, Refinery, [2821, 1526]);
     hull(match, OWN, [UnitKind.Corvette, 3050, 1400], 650);

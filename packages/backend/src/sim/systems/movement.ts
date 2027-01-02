@@ -513,10 +513,16 @@ function goRoundWorks(
   const look = (shut: number[]): Way => {
     return world.detour.find(terrain, shut, hulls, seeker, detour);
   };
-  // One under way makes no room, and a way leads round it. Where that led through those at rest, and
-  // none of them has to make room once it has sailed on, the hull waits for that.
+  // One under way makes no room, and a way leads round it. Where there is none, the hull does as it
+  // would without that one, but for a way that is open then: it waits for that, and has nobody at
+  // rest make room, and no climb begun far from where its route has it.
   let way = others ? look([...works, ...moving]) : 'none';
-  if (way === 'through' && moving.length > 0 && look(works) !== 'through') {
+  let waits = false;
+  if (moving.length > 0 && (way === 'none' || way === 'through')) {
+    way = others ? look(works) : 'none';
+    waits = way === 'on' || way === 'beside';
+  }
+  if (waits) {
     way = 'none';
     detour.length = 0;
   }
@@ -532,7 +538,7 @@ function goRoundWorks(
   const ends = !sentAfresh(world, eid);
   // As near as it gets to a turn where it climbs or dives, it goes on with that. But one whose route
   // stops short has no way there, and its next route may have one.
-  if (!toPlace && (way === 'there' || (way === 'none' && !endsShort))) {
+  if (!toPlace && (way === 'there' || (way === 'none' && !endsShort && !waits))) {
     goOnAt(plan, i);
     plan.climbs = true;
     return;
@@ -557,7 +563,7 @@ function goRoundWorks(
     plan.leans = true;
     plan.clears = clears || !hits(hulls, plan.targetX, plan.targetY);
   }
-  // Those under way may yet sail on.
+  // Those under way may yet sail on, and out of a gap too narrow to be seen as a way.
   const tries = moving.length > 0 ? MOVEMENT.WAIT_TRIES : MOVEMENT.NO_WAY_TRIES;
   if (plan.noWay >= tries || (wedged && settled && way === 'none')) plan.ends = ends;
 }
