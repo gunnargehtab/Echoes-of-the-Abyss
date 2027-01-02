@@ -153,6 +153,7 @@ async function mount(
         mapId: 'smoke-basin',
         resume: false,
         onExit: () => {},
+        onReload: () => {},
         onRecord: () => {},
         harness: {
           environment: gl.environment,
@@ -2341,12 +2342,42 @@ describe('the shell: the persistent world view', () => {
       delete process.env.VITE_SOLO_PAGE;
     });
 
-    it('blames no server for a match that did not load', async () => {
-      const world = await mount({ refuse: true });
+    /** Press the notice's Retry. */
+    const retry = async (world: Mounted): Promise<void> => {
+      const [button] = world.tree.root.findAll(
+        (node) => node.type === 'button' && node.children.join('') === 'Retry'
+      );
+      await act(async () => (button!.props as { onClick(): void }).onClick());
+    };
+
+    it('blames no server for a match that did not load, and Retry asks for a fresh page', async () => {
+      let reloads = 0;
+      const world = await mount({ refuse: true, props: { onReload: () => (reloads += 1) } });
       try {
         assert.ok(shows(world.tree, 'The match did not load.'));
         assert.ok(shows(world.tree, 'nothing you did caused it'));
+        assert.ok(shows(world.tree, 'Retry reloads the page.'));
         assert.equal(shows(world.tree, 'server'), false);
+        // The match is one of the page's own files, and a host with a newer build
+        // has it no longer, however often this page asks.
+        await retry(world);
+        assert.equal(reloads, 1);
+        assert.equal(world.net.calls.length, 1, 'rather than for the same file again');
+      } finally {
+        await world.unmount();
+      }
+    });
+
+    it('tries a match the room refused again in place', async () => {
+      let reloads = 0;
+      const world = await mount({
+        refuse: { code: 526, message: 'This match is full.' },
+        props: { onReload: () => (reloads += 1) },
+      });
+      try {
+        await retry(world);
+        assert.equal(world.net.calls.length, 2);
+        assert.equal(reloads, 0);
       } finally {
         await world.unmount();
       }
@@ -2653,6 +2684,7 @@ describe('the shell: a chart dropped while another draws (#2348)', () => {
             mapId: 'smoke-basin',
             resume: false,
             onExit: () => {},
+            onReload: () => {},
             onRecord: () => {},
             harness: {
               environment: gl.environment,

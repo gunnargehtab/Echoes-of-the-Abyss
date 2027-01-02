@@ -25,7 +25,7 @@ export interface AuthContext {
 }
 
 /** A throw the room is told of, with what was thrown under it as `cause`. */
-class RoomFault extends Error {
+export class RoomFault extends Error {
   constructor(
     readonly cause: Error,
     message: string = cause.message

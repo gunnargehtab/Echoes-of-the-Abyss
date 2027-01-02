@@ -91,6 +91,8 @@ describe('a solo room', () => {
     assert.deepEqual(lost.posted, [
       { kind: 'refused', byRoom: false, reason: 'unknown mission: no-such-mission' },
     ]);
+    // No server log has it, and the player is not shown it.
+    assert.match(lost.errors.join('\n'), /onCreate[^]*unknown mission: no-such-mission/);
 
     // A record nobody's play could have written.
     const forged = await SoloWorkerRealm.start();
@@ -102,6 +104,7 @@ describe('a solo room', () => {
       forged.posted.map((event) => event.kind),
       ['refused']
     );
+    assert.match(forged.errors.join('\n'), /onCreate[^]*malformed spent roster/);
   });
 
   it('seats one player, once', async () => {

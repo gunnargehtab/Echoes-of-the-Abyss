@@ -195,6 +195,11 @@ export interface GameCanvasProps {
    * effect's.
    */
   onExit(): void;
+  /**
+   * Load the page again, to come back to where this match was launched: what a
+   * load failure's Retry does (docs/world-map.md §7.6).
+   */
+  onReload(): void;
   /** Leave a concluded mission for the record rather than the title (docs/ui-ux.md §14). */
   onRecord(): void;
   /**
@@ -215,6 +220,7 @@ export function GameCanvas({
   travelled = false,
   returnsToBoard = false,
   onExit,
+  onReload,
   onRecord,
   harness,
 }: GameCanvasProps) {
@@ -1039,10 +1045,15 @@ export function GameCanvas({
    * Join again after a failed join. A second press while the first retry is
    * under way joins nothing: `GameClient.connect` answers it with the join in
    * flight (§7.6, "at most one join is ever in flight").
+   *
+   * A solo page's match is one of its own files (#2515), so a join nothing
+   * answered there is that file not loading. A host with a newer build of the
+   * page has it no longer, and only a fresh page asks for the one it has.
    */
   const retry = useCallback(() => {
-    void joinRef.current?.();
-  }, []);
+    if (soloPage() && joinFailed === 'unanswered') onReload();
+    else void joinRef.current?.();
+  }, [joinFailed, onReload]);
 
   /**
    * The esc menu's Resign (§9.5, #1588): send it and give the water back. The
@@ -1403,7 +1414,7 @@ export function GameCanvas({
           {status === 'error' && joinFailed === 'unanswered' && (
             <p>
               {solo
-                ? 'The match did not load. Your connection may have dropped; nothing you did caused it. Try again.'
+                ? 'The match did not load. Your connection may have dropped, or the game may have been updated since you opened this page; nothing you did caused it. Retry reloads the page.'
                 : 'The game server is not answering. It may be down or restarting, or your connection may have dropped; nothing you did caused it. Try again.'}
             </p>
           )}

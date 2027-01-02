@@ -299,6 +299,10 @@ function App({ harness }: AppProps) {
       screen.kind === 'travel' ||
       (screen.kind === 'briefing' && screen.from === 'campaign'));
 
+  /** A match that did not load: a fresh page, and a board launch's reopens on its slot (§7.6). */
+  const reloadMatch = (): void =>
+    reloadForRetry(screen.kind === 'match' && screen.board === true ? screen.missionId : undefined);
+
   return (
     <div className={overWorld ? 'app app-over-world' : 'app'}>
       {overWorld && (
@@ -480,7 +484,7 @@ function App({ harness }: AppProps) {
       {screen.kind === 'credits' && <CreditsScreen onBack={toTitle} />}
       {screen.kind === 'match' && (
         <MatchBoundary
-          onRetry={() => reloadForRetry(screen.board === true ? screen.missionId : undefined)}
+          onRetry={reloadMatch}
           onBack={screen.board === true ? () => toCampaign(screen.missionId) : toTitle}
         >
           <Suspense
@@ -509,6 +513,7 @@ function App({ harness }: AppProps) {
               // the board stands alone, as it was left.
               returnsToBoard={screen.board === true && !worldFailed}
               onExit={screen.board === true ? () => toCampaign(screen.missionId) : toTitle}
+              onReload={reloadMatch}
               onRecord={toRecord}
               harness={harness}
             />

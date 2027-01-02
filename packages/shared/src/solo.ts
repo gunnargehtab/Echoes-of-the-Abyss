@@ -45,7 +45,8 @@ export type SoloEvent =
       kind: 'refused';
       /**
        * True where the room's own join check refused, whose reasons are written
-       * for the player. Any other reason is for whoever reads the console.
+       * for the player. Any other is for whoever reads the worker's console,
+       * where the room has logged it.
        */
       byRoom: boolean;
       reason: string;

@@ -10,7 +10,7 @@ import { Encoder, Reflection } from '@colyseus/schema';
 import type { SoloEvent, SoloRequest } from '@echoes/shared';
 import { MatchRoom } from '../rooms/MatchRoom.ts';
 import type { MatchState } from '../schema/MatchState.ts';
-import type { Client } from './host.ts';
+import { RoomFault, type Client } from './host.ts';
 
 const SESSION_ID = 'you';
 
@@ -39,7 +39,7 @@ export class SoloHost {
     try {
       await room.onCreate(options);
     } catch (thrown) {
-      return this.refuse(thrown, false);
+      return this.refuse(room, 'onCreate', thrown);
     }
     try {
       // Seated before it joins, as Colyseus does it: a mission starts inside
@@ -47,7 +47,7 @@ export class SoloHost {
       room.clients.push(this.player);
       room.onJoin(this.player, options);
     } catch (thrown) {
-      return this.refuse(thrown, true);
+      return this.refuse(room, 'onJoin', thrown);
     }
 
     const encoder = new Encoder(room.state);
@@ -68,9 +68,14 @@ export class SoloHost {
     room.onClosed = (reason) => this.post({ kind: 'closed', reason });
   }
 
-  private refuse(thrown: unknown, byRoom: boolean): void {
-    const reason = thrown instanceof Error ? thrown.message : String(thrown);
-    this.post({ kind: 'refused', byRoom, reason });
+  /**
+   * As Colyseus does with a throw out of either call: the room is told, which
+   * logs it, and so is whoever asked.
+   */
+  private refuse(room: MatchRoom, method: 'onCreate' | 'onJoin', thrown: unknown): void {
+    const cause = thrown instanceof Error ? thrown : new Error(String(thrown));
+    room.onUncaughtException(new RoomFault(cause), method);
+    this.post({ kind: 'refused', byRoom: method === 'onJoin', reason: cause.message });
   }
 
   private say(event: SoloEvent): void {
