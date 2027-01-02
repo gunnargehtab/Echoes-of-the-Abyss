@@ -194,9 +194,9 @@ const standing = (ordinal: string, x: number, note: string): MissionUnit => ({
  * Marr's six outer rows: six emitters sharing one string would append the same
  * two sentences up to six times and read as one row heard three times rather
  * than as three rows entered by name. And each is `called` by its row, so that
- * nobody can shoot at one: *go and hear them* is a right click on a contact,
+ * no gun is turned on one: *go and hear them* is a right click on a contact,
  * which is an attack order, and the first two columns that crossed opened fire
- * on the cohort in its sleep (#2641).
+ * on the cohort in its sleep (#2641). A torpedo still can be (§5).
  */
 const cell = (cardinal: string, ordinal: string, x: number, note: string): MissionEmitter => ({
   tag: `cell-${cardinal}`,
@@ -224,32 +224,31 @@ const cell = (cardinal: string, ordinal: string, x: number, note: string): Missi
  * it lie and the fourth row asks, 3 and a half.
  */
 type Reading = NonNullable<MissionObjective['states']>[number];
-/** §9 — Korrin closes the calling, and the last start from the seats that is still in time. */
+/** §9 — Korrin closes the calling. */
 const CALLING_CLOSES = T(17);
-const TOO_LATE_TO_LEAVE = T(18);
+/**
+ * §8 — from here it asks for every hull, and not for the twelve: a Chorister that leaves now is there
+ * with little to spare, and the four are half a minute quicker and count as much. So one click wins
+ * from whatever a box has missed, to 18:05 with nobody gone before and to 18:35 with four away.
+ */
+const EVERY_HULL_GOES = T(17, 45);
+/** With thirteen still at home no click makes eight, and from the other nobody at home does. */
+const TOO_LATE_FOR_THIRTEEN = T(18, 10);
+const TOO_LATE_TO_LEAVE = T(18, 35);
 /** §8 — who of the sixteen is still at home, at least so many of them. */
-const atHome = (count: number): MissionPredicate => ({
+const atHome = (count: number, hull?: UnitKind): MissionPredicate => ({
   kind: 'extract',
   role: 'called',
   region: 'north-terrace',
   count,
+  ...(hull === undefined ? {} : { hull }),
 });
-/** §8 — and the four Submersibles at the axis already, where the muster's row lets them lie. */
-const FOUR_AT_THE_AXIS: MissionPredicate = {
-  kind: 'extract',
-  role: 'called',
-  region: 'the-axis',
-  count: 4,
-  hull: UnitKind.AbyssalSubmersible,
-};
-const SEND_THE_TWELVE = {
-  text: 'The calling closes at the cycle. What is assigned descends, and eight of sixteen is a column.',
-  gloss:
-    'Send the 12 Choristers to the axis now and leave them awake: they are 2 minutes on the way, and 8 hulls have to be inside it at T+20:00.',
-};
+/** The twelve have not all gone. Once they have, the row goes on asking for what they are doing. */
+const A_CHORISTER_AT_HOME = atHome(1, UnitKind.Chorister);
 const TOO_LATE = {
   text: 'What is assigned has not descended.',
-  gloss: 'It is too late to leave the north terrace: any hull on its way to the axis goes on.',
+  gloss:
+    'It is too late to leave the north terrace: send every hull that has left it on to the axis now, awake.',
 };
 const CALLING_BY_THE_HOUR: readonly Reading[] = [
   {
@@ -258,27 +257,27 @@ const CALLING_BY_THE_HOUR: readonly Reading[] = [
     gloss:
       'At least 8 hulls are inside the axis: keep them there until T+20:00, when they are counted.',
   },
-  // Nine still here are nine that cannot be there, and who is on the way is told to go on. But the
-  // four are half a minute quicker than a Chorister and count as much, and a day that had four to seven
-  // of the twelve away at 18:00 was closed by this row with a winning click left in it (#2641).
-  // With the four there already it is the first four Choristers that are wanted, and not the eighth.
-  { when: FOUR_AT_THE_AXIS, also: atHome(9), fromTick: T(18, 10), ...TOO_LATE },
-  { when: FOUR_AT_THE_AXIS, also: atHome(9), fromTick: TOO_LATE_TO_LEAVE, ...SEND_THE_TWELVE },
-  { when: atHome(13), fromTick: TOO_LATE_TO_LEAVE, ...TOO_LATE },
-  { when: atHome(9), fromTick: T(18, 35), ...TOO_LATE },
+  { when: A_CHORISTER_AT_HOME, fromTick: TOO_LATE_TO_LEAVE, ...TOO_LATE },
+  { when: atHome(13), fromTick: TOO_LATE_FOR_THIRTEEN, ...TOO_LATE },
   {
-    when: atHome(9),
-    fromTick: TOO_LATE_TO_LEAVE,
-    text: 'The twelve have not descended. The four still may.',
+    when: A_CHORISTER_AT_HOME,
+    fromTick: EVERY_HULL_GOES,
+    text: 'What is called descends, all of it. Eight of sixteen is a column.',
     gloss:
-      'It is too late for Choristers to leave the north terrace: send the 4 Submersibles to the axis now, awake, and any hull on its way goes on.',
+      'Send every hull to the axis now, in one group and awake: 8 have to be inside it at T+20:00, and a Chorister is 2 minutes on the way.',
   },
   {
     when: { kind: 'survive', role: 'called', count: 8 },
     fromTick: CALLING_CLOSES,
-    ...SEND_THE_TWELVE,
+    text: 'The calling closes at the cycle. What is assigned descends, and eight of sixteen is a column.',
+    gloss:
+      'Send the 12 Choristers to the axis now and leave them awake: they are 2 minutes on the way, and 8 hulls have to be inside it at T+20:00.',
   },
 ];
+const THE_MUSTER = {
+  text: 'Twelve of sixteen. The Undermarshalcy does not round up.',
+  gloss: 'Keep at least 12 of your 16 hulls afloat.',
+} as const;
 
 export const ATTENDING_CONCLAVE: MissionDefinition = {
   ...ATTENDING_CONCLAVE_HEADER,
@@ -520,15 +519,16 @@ export const ATTENDING_CONCLAVE: MissionDefinition = {
     },
     {
       id: 'the-muster',
-      text: 'Twelve of sixteen. The Undermarshalcy does not round up.',
-      gloss: 'Keep at least 12 of your 16 hulls afloat.',
+      ...THE_MUSTER,
       states: [
+        // Under a row that sends every hull off awake it asks nobody to lie silent.
+        { when: A_CHORISTER_AT_HOME, fromTick: EVERY_HULL_GOES, ...THE_MUSTER },
         {
           // §6, §8 — from the stalls' call on, since nothing comes up the Ninth before it. It names
           // no second arrival and no line of theirs, because nobody in the water does (#2641).
           when: { kind: 'survive', role: 'called', count: 12 },
           fromTick: T(9, 40),
-          text: 'Something comes up the Ninth that does not attend. The muster is twelve of sixteen.',
+          text: 'What comes up the Ninth attends nothing. Twelve of sixteen.',
           // In one group, because a Submersible sent by itself out of a parked column is hemmed in by
           // it and stays where the trench is crossed (#2621).
           gloss:

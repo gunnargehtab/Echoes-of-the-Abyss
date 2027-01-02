@@ -1595,10 +1595,9 @@ describe('the rows, obeyed as they read â€” docs/mission-conclave-attending.md Â
     ] as const) {
       const d = day();
       d.until(start);
-      assert.match(
-        gloss(d, 'the-calling'),
-        /^Send the 12 Choristers to the axis now and leave them/
-      );
+      // From 17:45 the line sends the four as well. The twelve alone are in time to 18:00, as the
+      // line of the seventeen minutes before says.
+      assert.match(gloss(d, 'the-calling'), start < T(17, 45) ? THE_TWELVE : EVERY_HULL);
       d.sendTo(d.choristers(), 'axis', turn, out);
       d.until(T(19, 59));
       assert.match(
@@ -1625,71 +1624,126 @@ describe('the rows, obeyed as they read â€” docs/mission-conclave-attending.md Â
   });
 
   const TOO_LATE =
-    /^It is too late to leave the north terrace: any hull on its way to the axis goes/;
-  const THE_FOUR =
-    /^It is too late for Choristers .*: send the 4 Submersibles to the axis now, awake/;
+    /^It is too late to leave the north terrace: send every hull that has left it on to the axis/;
+  const EVERY_HULL =
+    /^Send every hull to the axis now, in one group and awake: 8 have to be inside/;
   const THE_TWELVE = /^Send the 12 Choristers to the axis now and leave them awake/;
+  const AFLOAT = /^Keep at least 12 of your 16 hulls afloat\.$/;
+  const SILENT_FOUR = /^Send all that has crossed .*, and keep the 4 Submersibles silent/;
 
-  it('says that it is too late at the last moment that is not, and calls nobody back', () => {
+  it('says that it is too late when it is, and not before, and to nobody on the way', () => {
     const gone = day();
     gone.until(T(17, 59));
     gone.sendTo(gone.choristers(), 'axis');
-    gone.until(T(18, 20));
-    assert.doesNotMatch(gloss(gone, 'the-calling'), /too late/, 'the twelve are on their way');
+    for (const at of [T(18, 20), T(18, 40)]) {
+      gone.until(at);
+      assert.match(gloss(gone, 'the-calling'), THE_TWELVE, 'the twelve are on their way');
+      assert.match(gloss(gone, 'the-muster'), SILENT_FOUR);
+    }
 
+    // It said so from 18:00 to who had sent nobody, and a click on all of them won until 18:05.
     const d = day();
-    d.until(T(17, 59));
+    d.until(T(17, 44));
     assert.match(gloss(d, 'the-calling'), THE_TWELVE);
-    d.until(T(18, 1));
-    assert.match(gloss(d, 'the-calling'), TOO_LATE);
-    // And it is: ten seconds later the same click is short, and so are the four with it.
-    d.until(T(18, 10));
+    d.until(T(18, 5));
+    assert.match(gloss(d, 'the-calling'), EVERY_HULL);
     d.sendTo(d.units(), 'axis');
     d.until(T(20, 1));
-    assert.ok(inside(d) < 8, `${inside(d)} were inside`);
+    assert.ok(inside(d) >= 8, `${inside(d)} were inside`);
+    assert.equal(d.match.missionOver?.outcome, MissionOutcome.Complete);
+
+    const late = day();
+    late.until(T(18, 11));
+    assert.match(gloss(late, 'the-calling'), TOO_LATE);
+    late.sendTo(late.units(), 'axis');
+    late.until(T(20, 1));
+    assert.ok(inside(late) < 8, `and it is: ${inside(late)} were inside`);
   });
 
-  it('asks for the four while they can still make the eighth, with some of the twelve gone', () => {
-    // A box that missed some of them: the first row closed a day that one click still won. By the
-    // count of who is gone, and by the second the four are sent.
-    for (const [away, at] of [
-      [4, T(18, 34)],
-      [7, T(18, 20)],
-    ] as const) {
-      const d = day();
+  it('asks for every hull while a Chorister is still at home, and one click wins from any state', () => {
+    // It asked for the twelve, or for the four, by how many of the sixteen were at home. So it was
+    // wrong wherever one of them was neither at home nor on its way.
+    const box = (d: Day, many: number): void => {
       d.until(T(17, 20));
-      d.sendTo(d.choristers().slice(0, away), 'axis', 2, 0.5);
-      d.until(T(17, 59));
-      assert.match(gloss(d, 'the-calling'), THE_TWELVE);
+      d.sendTo(
+        d
+          .choristers()
+          .filter(({ y }) => y < 750)
+          .slice(0, many),
+        'axis',
+        2,
+        0.5
+      );
+    };
+    const lose = (d: Day): void => void (Health.hp[d.subs()[1]!.id] = 0);
+    const states: readonly (readonly [string, (d: Day) => void, number])[] = [
+      ['four of the twelve are away', (d) => box(d, 4), T(18, 34)],
+      ['seven are', (d) => box(d, 7), T(18, 20)],
+      [
+        'four are, and the Submersibles lie on the trenchâ€™s bed',
+        (d) => {
+          d.until(T(5));
+          d.send(d.subs(), 2500, 1500);
+          box(d, 4);
+        },
+        T(18, 30),
+      ],
+      [
+        'one lies on the south terrace, and seven are away',
+        (d) => {
+          d.until(T(1));
+          d.sendTo(d.choristers().slice(0, 1), 'south-terrace');
+          box(d, 7);
+        },
+        T(18, 30),
+      ],
+      [
+        'a Submersible is lost, and seven are away',
+        (d) => {
+          d.until(T(12));
+          lose(d);
+          box(d, 7);
+        },
+        T(18, 30),
+      ],
+      [
+        'eight left at 17:57',
+        (d) => {
+          d.until(T(17, 57));
+          d.sendTo(d.choristers().slice(4), 'axis', 3, 0.5);
+        },
+        T(18, 30),
+      ],
+      [
+        'three Submersibles are at the axis and the fourth is lost',
+        (d) => {
+          d.until(T(5));
+          d.sendTo(d.subs(), 'axis');
+          d.until(T(12));
+          lose(d);
+        },
+        T(18, 2),
+      ],
+    ];
+    for (const [name, before, at] of states) {
+      const d = day();
+      before(d);
+      d.until(T(17, 46));
+      if (!name.startsWith('eight')) assert.match(gloss(d, 'the-calling'), EVERY_HULL, name);
       d.until(at);
-      assert.match(gloss(d, 'the-calling'), THE_FOUR, `${away} are away`);
-      d.sendTo(d.subs(), 'axis', 4, 0.5);
+      assert.match(gloss(d, 'the-calling'), EVERY_HULL, `${name}, at the click`);
+      assert.match(gloss(d, 'the-muster'), AFLOAT, `${name}: and nobody is to lie silent`);
+      const afloat = d.units().length;
+      d.sendTo(d.units(), 'axis', 4, 0.5);
       d.until(T(20, 1));
-      assert.ok(inside(d) >= 8, `${inside(d)} were inside, with ${away} away`);
-      assert.equal(d.match.missionOver?.outcome, MissionOutcome.Complete);
-      assert.equal(d.units().length, 16);
+      assert.ok(inside(d) >= 8, `${name}: ${inside(d)} were inside`);
+      assert.equal(d.match.missionOver?.outcome, MissionOutcome.Complete, name);
+      assert.equal(d.units().length, afloat, `${name}: nobody is lost on the way`);
     }
     const late = day();
     late.until(T(17, 20));
     late.sendTo(late.choristers().slice(0, 4), 'axis');
     late.until(T(18, 36));
-    assert.match(gloss(late, 'the-calling'), TOO_LATE);
-  });
-
-  it('still sends the twelve at 18:00 with the four at the axis, when the first four of them count', () => {
-    const d = day();
-    d.until(T(5));
-    d.sendTo(d.subs(), 'axis');
-    d.until(T(18, 5));
-    assert.match(gloss(d, 'the-calling'), THE_TWELVE);
-    d.sendTo(d.choristers(), 'axis', 1, 0.5);
-    d.until(T(20, 1));
-    assert.ok(inside(d) >= 8, `${inside(d)} were inside`);
-
-    const late = day();
-    late.until(T(5));
-    late.sendTo(late.subs(), 'axis');
-    late.until(T(18, 11));
     assert.match(gloss(late, 'the-calling'), TOO_LATE);
   });
 

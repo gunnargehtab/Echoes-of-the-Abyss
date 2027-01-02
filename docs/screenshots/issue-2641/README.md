@@ -36,7 +36,7 @@ No hull, hour, count or number moved.
   Classification. The rule holds for every sound a mission calls the player's own side's: Baffle's yard was still
   shot at from Bearing. A torpedo ordered at one is launched as before, since a refusal would show.
 - **The column's row stands from the first tick** ([the orders](the-orders.jpg)). It says when to go, who, and awake;
-  then to go now; then, with eight inside, [to stay](eight-inside.jpg); and from 18:00 who can still be in time.
+  then to go now; then, with eight inside, [to stay](eight-inside.jpg); and at the end who can still be in time.
 - **From 09:40 [the second row](keep-the-four.jpg) says what is in danger**, and where to take it.
 - Korrin says that the sixteen are silent in the second they go silent.
 
@@ -68,6 +68,25 @@ inside as they read before.
 An order on a cell now leaves a hull on `H` at its post, is not taken over by the attack-move it came from, and climbs out
 of the trench to it.
 
+## After a second review
+
+It obeyed the rows in states the first had not reached. Two failed there:
+
+- **The last two minutes asked for the twelve, or for the four, by how many were at home.** With seven on the way, and
+  one Chorister left on the south terrace or one Submersible lost, it went on asking for Choristers that could not come:
+  no day won of 32. From 17:45 it asks for [every hull](second-every-hull.jpg), in one click. From ten such states that
+  won 88 plays of 88.
+- **The second row asked the four to lie silent while the first sent them off awake.** Both obeyed, in that order, made 30
+  partial days of 30. Under the first row's *every hull* it asks for the twelve of sixteen, and no more.
+
+A reader of both rows, up to 25 s late at each, completes 120 days of 120 from six states. Live, seed `6101`: two
+Submersibles in the trench since 00:42, five Choristers sent at 17:05, every hull at 17:57. Sixteen inside or near it,
+`MISSION COMPLETE`, all afloat. The Orders fit with a debt on them too, which they did not by 7 px.
+
+And two orders are right now that were not. A hull called to a cell while it dives climbs to it. On `H`, an order on a
+phantom stands as one on a true return does
+([#2666](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2666)).
+
 ## Calls taken
 
 | Call | Taken | The other way |
@@ -75,7 +94,7 @@ of the trench to it.
 | A right click on the player's own side's sound below Classification | A move to it | Its name from Bearing, which gives away a tier. Or a refusal, which says whose it is |
 | The column's row | From 00:00 | At 16:00. Or at 17:00 as it was, with *awake* in it |
 | The cells' ring | The terrace's east end | Its middle, where an awake Chorister fires at what passes and breaks the order for half a minute |
-| From 18:00 | Who can still be in time | *Too late* for everybody, and a partial over a winning click |
+| From 17:45, with a Chorister at home | Every hull | The twelve, or the four, by who is gone: fewer hulls, and wrong in four states |
 
 The board opens First Arrival after a reload, and the Record holds the day.
 
