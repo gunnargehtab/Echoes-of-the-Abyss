@@ -102,7 +102,7 @@ Seven plates: five survey plates in the **Pressure Cartography** visual language
 **Backend:** Node.js · Colyseus · bitecs (ECS) · Redis and PostgreSQL (planned — no persistence code yet)
 **Build:** Vite · ESBuild · Docker images and a compose file · Vercel (frontend) · Hetzner Cloud (game servers)
 
-Detection is **server-authoritative and per-player** — in a game about hidden information, maphack is the whole threat model. The Echo Layer runs on a spatial hash at 5 Hz with a hard **2 ms/tick budget**.
+Detection is **server-authoritative and per-player** — in a game about hidden information, maphack is the whole threat model. The Echo Layer runs on a spatial hash at 5 Hz with a hard **2 ms/tick budget**. Alone against the computer, a match can also run in the player's own browser, from a folder of static files with no server behind it.
 
 → **[tech-stack.md](docs/tech-stack.md)**
 
@@ -131,6 +131,7 @@ Quick setup
 Common commands (root workspace)
 - Start development (frontend + backend): npm run dev
 - Build all: npm run build
+- Build the page that plays solo with no server: npm run build:solo (into packages/frontend/dist-solo)
 - Run tests: npm run test
 - Lint (workspace): npm run lint
 - Check formatting: npx prettier --check .

@@ -123,3 +123,30 @@ describe('no light in the water, over a match', () => {
     }
   });
 });
+
+/** A page with no server behind it (#2515): the match is in the page, and a reload takes both. */
+describe('no light in the water, over a match the page runs itself', () => {
+  beforeEach(() => {
+    process.env.VITE_SOLO_PAGE = 'true';
+  });
+  afterEach(() => {
+    delete process.env.VITE_SOLO_PAGE;
+  });
+
+  it('offers no reload, since there is no seat held for one, and says what a reload does', async () => {
+    const { view, doors } = await notice();
+    try {
+      assert.ok(view.shows('reloading ends it'));
+      assert.equal(view.shows(`${LIFECYCLE.RECONNECT_GRACE_S}`), false, 'no seat is promised');
+      assert.deepEqual(view.buttonNames(), ['Return to port']);
+      assert.equal(view.focused()?.name, 'Return to port', 'whose first press costs nothing');
+      await click(view, 'Return to port');
+      assert.equal(doors.exits, 0);
+      assert.equal(view.focused()?.name, 'Stay');
+      await click(view, 'Abandon the water');
+      assert.equal(doors.exits, 1);
+    } finally {
+      await view.unmount();
+    }
+  });
+});

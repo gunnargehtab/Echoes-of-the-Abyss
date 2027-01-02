@@ -26,12 +26,14 @@
  * an application code from 4000 up — came from the server, and is a refusal.
  */
 
+import { soloPage } from './soloPage.ts';
+
 export type JoinFailure = 'unanswered' | 'refused';
 
 const GATEWAY_DOWN = new Set([502, 503, 504]);
 
 /** colyseus's `ErrorCode.APPLICATION_ERROR`: what core gives an `onJoin` that threw. */
-const ROOM_REFUSED = 526;
+export const ROOM_REFUSED = 526;
 /** `ErrorCode.MATCHMAKE_INVALID_ROOM_ID`: no open room has the id asked for. */
 const NO_SUCH_ROOM = 522;
 
@@ -74,5 +76,8 @@ export function refusalSentence(error: unknown): string {
   if (code === NO_SUCH_ROOM) {
     return 'That room is not open. Its match may have started, filled or closed.';
   }
-  return 'The server would not seat you in this match.';
+  // A solo page has no server to have said no (#2515).
+  return soloPage()
+    ? 'This match could not be opened.'
+    : 'The server would not seat you in this match.';
 }

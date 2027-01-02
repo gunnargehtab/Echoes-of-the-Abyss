@@ -75,6 +75,7 @@ import {
   type MissionLine,
 } from '../net/GameClient.ts';
 import type { JoinFailure } from '../net/failure.ts';
+import { soloPage } from '../net/soloPage.ts';
 import { resolveBindings } from '../input/bindings.ts';
 import { dressFor, FACTION_DRESS, PORT_DRESS } from './hudDress.ts';
 import { DressContext, GlassBacking } from './GlassBacking.tsx';
@@ -194,6 +195,11 @@ export interface GameCanvasProps {
    * effect's.
    */
   onExit(): void;
+  /**
+   * Load the page again, to come back to where this match was launched: what a
+   * load failure's Retry does (docs/world-map.md §7.6).
+   */
+  onReload(): void;
   /** Leave a concluded mission for the record rather than the title (docs/ui-ux.md §14). */
   onRecord(): void;
   /**
@@ -214,6 +220,7 @@ export function GameCanvas({
   travelled = false,
   returnsToBoard = false,
   onExit,
+  onReload,
   onRecord,
   harness,
 }: GameCanvasProps) {
@@ -1038,10 +1045,15 @@ export function GameCanvas({
    * Join again after a failed join. A second press while the first retry is
    * under way joins nothing: `GameClient.connect` answers it with the join in
    * flight (§7.6, "at most one join is ever in flight").
+   *
+   * A solo page's match is one of its own files (#2515), so a join nothing
+   * answered there is that file not loading. A host with a newer build of the
+   * page has it no longer, and only a fresh page asks for the one it has.
    */
   const retry = useCallback(() => {
-    void joinRef.current?.();
-  }, []);
+    if (soloPage() && joinFailed === 'unanswered') onReload();
+    else void joinRef.current?.();
+  }, [joinFailed, onReload]);
 
   /**
    * The esc menu's Resign (§9.5, #1588): send it and give the water back. The
@@ -1147,6 +1159,20 @@ export function GameCanvas({
     rendererRef.current?.setMenuOpen(covered);
     if (underRef.current !== null) underRef.current.inert = covered;
   }, [covered]);
+
+  /**
+   * A match that runs in the page ends with it (#2515), where a server would hold
+   * the seat through a reload. So while one is under way the browser asks before
+   * the page goes (docs/ui-ux.md §14, "Resume").
+   */
+  const solo = soloPage();
+  const endsWithThePage = solo && live && phase === MatchPhase.Playing;
+  useEffect(() => {
+    if (!endsWithThePage) return;
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  }, [endsWithThePage]);
 
   /**
    * A result outranks chrome: the menu steps aside as one comes up, so the
@@ -1377,7 +1403,7 @@ export function GameCanvas({
             {waiting && 'Listening…'}
             {status === 'reconnecting' && 'Signal lost — re-acquiring'}
             {status === 'error' && (joinFailed === 'refused' ? 'Turned away' : 'No signal')}
-            {status === 'closed' && 'Connection closed'}
+            {status === 'closed' && (solo ? 'The match stopped' : 'Connection closed')}
           </h2>
           {status === 'reconnecting' && (
             <p>
@@ -1387,8 +1413,9 @@ export function GameCanvas({
           )}
           {status === 'error' && joinFailed === 'unanswered' && (
             <p>
-              The game server is not answering. It may be down or restarting, or your connection may
-              have dropped; nothing you did caused it. Try again.
+              {solo
+                ? 'The match did not load. Your connection may have dropped, or the game may have been updated since you opened this page; nothing you did caused it. Retry reloads the page.'
+                : 'The game server is not answering. It may be down or restarting, or your connection may have dropped; nothing you did caused it. Try again.'}
             </p>
           )}
           {status === 'error' && joinFailed === 'refused' && (
@@ -1404,8 +1431,9 @@ export function GameCanvas({
           )}
           {status === 'closed' && (
             <p>
-              The room has closed, or the signal was gone too long to hold your seat. The match
-              cannot be rejoined from here.
+              {solo
+                ? 'Something went wrong in the game itself, and this match cannot go on. You can start it again from the port.'
+                : 'The room has closed, or the signal was gone too long to hold your seat. The match cannot be rejoined from here.'}
             </p>
           )}
           {detail !== '' && joinFailed === null && <p className="game-overlay-detail">{detail}</p>}

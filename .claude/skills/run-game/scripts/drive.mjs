@@ -10,7 +10,7 @@
  *
  * Usage:
  *   node .claude/skills/run-game/scripts/drive.mjs --out <dir> [--steps <file>] [--url <url>]
- *     [--entry solo|tutorial] [--faction 0-3] [--headed] [--channel msedge|chrome]
+ *     [--entry solo|tutorial] [--faction 0-3] [--headed] [--channel msedge|chrome] [--solo]
  *
  * VIEW_W and VIEW_H move the 1440×900 viewport, and VIEW_DPR its device pixel
  * ratio (default 1): gate 6 reads GPU time at 1 and at 1.5, the conn view's cap.
@@ -37,6 +37,10 @@
  * reference for a clip, not the clip itself (docs/screenshots/issue-1674/
  * gpu.mjs), and a steps module gets `recordingStartedMs` to write offsets
  * into it, since a context records from its first page to its close.
+ *
+ * --solo drives the page that plays with no server (#2515), which --url must name. It
+ * will not start while a game server answers on :3000, so a run that passes was played
+ * in the page and nowhere else.
  *
  * With no --steps it runs the default smoke: connect, select a unit, ping.
  * A steps file is an ES module with `export default async ({ page, shot }) => {...}`.
@@ -109,17 +113,30 @@ if (!['solo', 'tutorial'].includes(ENTRY)) {
 
 mkdirSync(OUT, { recursive: true });
 
+const SOLO = process.argv.includes('--solo');
+const GAME_SERVER = 'http://localhost:3000/';
+if (SOLO && (await fetch(GAME_SERVER).catch(() => null)) !== null) {
+  console.error(
+    `A game server answers at ${GAME_SERVER}, and --solo is for a page with none.\n` +
+      'Stop it first:  .claude/skills/run-game/scripts/dev.sh stop'
+  );
+  process.exit(1);
+}
+
 // Fail fast and specifically: a dead dev server otherwise surfaces as an
 // opaque 45s selector timeout.
 for (const [label, probe] of [
   ['frontend (vite)', URL],
-  ['backend (colyseus)', 'http://localhost:3000/'],
+  ...(SOLO ? [] : [['backend (colyseus)', GAME_SERVER]]),
 ]) {
   const res = await fetch(probe).catch(() => null);
   if (res === null) {
     console.error(
       `${label} is not responding at ${probe}.\n` +
-        'Start both with:  npm run dev   (from the repo root)'
+        (SOLO
+          ? 'Build and serve it with:  npm run build:solo, then ' +
+            'npm -w packages/frontend exec -- vite preview --mode solo'
+          : 'Start both with:  npm run dev   (from the repo root)')
     );
     process.exit(1);
   }
@@ -243,7 +260,10 @@ const outcome = await Promise.race([
 ]);
 if (outcome !== 'ok') {
   await shot('connect-failed');
-  console.error(`Client never joined a match (${outcome}). Is the backend up on :3000?`);
+  console.error(
+    `Client never joined a match (${outcome}). ` +
+      (SOLO ? 'Is its worker loading?' : 'Is the backend up on :3000?')
+  );
   await browser.close();
   process.exit(1);
 }

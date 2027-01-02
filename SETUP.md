@@ -114,7 +114,7 @@ Production is on the command card's yard pages: select a yard to open its page.
 ## Build, test, lint
 
 ```bash
-npm run build       # shared -> frontend -> backend
+npm run build       # shared -> frontend -> the solo page -> backend
 npm test            # 981 tests across shared, frontend and backend (~35s)
 npm run type-check
 npm run lint
@@ -201,6 +201,23 @@ This is the deployed shape rather than the development loop: the client is a
 static build, so a source edit needs a rebuild. Use `npm run dev` for iterating;
 compose is for checking that what deploys actually comes up.
 
+### A page with no server
+
+```bash
+npm run build:solo            # → packages/frontend/dist-solo
+npm -w packages/frontend exec -- vite preview --mode solo   # to try it here
+```
+
+`dist-solo` is a folder of static files that plays the tutorial, the campaign and a
+solo skirmish with no game server anywhere (#2515). Put it on any static host, at any
+path: every address in it is relative. None of the variables above changes it, and it
+sends nothing to anyone. The match runs in the player's own browser, in
+`MatchRoom` as the server runs it, so a reload ends it where a server would hold the
+seat. Multiplayer is closed there, and says why. How it works, and what it may and may
+not do, is [docs/tech-stack.md](docs/tech-stack.md), "Solo play with no server".
+
+Nothing here publishes it yet.
+
 ### The playtest host
 
 One VPS serves the public playtest build (#1575): the same two images, behind
@@ -271,7 +288,9 @@ the client's command panel renders from it.
 Detection runs only on the server, per player, and **only resolved results are
 sent to each client** (docs/glossary.md, "Acoustic Fog of War"). This is not a
 performance decision — in a game whose core system is hidden information, a
-client holding unresolved world state is a maphack no matter what it draws.
+client holding unresolved world state is a maphack no matter what it draws. The one
+exception is [a page with no server](#a-page-with-no-server), whose only player has
+nobody to cheat.
 
 Two consequences show up in the code:
 

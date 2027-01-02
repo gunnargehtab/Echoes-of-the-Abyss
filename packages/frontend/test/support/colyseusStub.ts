@@ -444,9 +444,9 @@ export class StubRoom {
     this.reconnectionToken = `token-${this.tokensIssued}`;
   }
 
-  /** Permanently leave after a drop or an intentional disconnect. */
-  finishLeave(code = 1000): void {
-    for (const handler of [...this.leaveHandlers]) handler(code);
+  /** Permanently leave after a drop or an intentional disconnect, with the close's own text if any. */
+  finishLeave(code = 1000, reason?: string): void {
+    for (const handler of [...this.leaveHandlers]) handler(code, reason);
   }
 
   /** Every payload sent under one message type. */

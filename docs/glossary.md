@@ -217,7 +217,7 @@ Thermocline
 
 Acoustic Fog of War
 
-- The principle that all detection and resolution is computed server-authoritatively and delivered to each player as resolved results only; clients never receive unexplored map state.
+- The principle that all detection and resolution is computed server-authoritatively and delivered to each player as resolved results only; clients never receive unexplored map state. A match with one person in it may be resolved in that person's own browser instead, apart from the page that draws it, which while the match runs is still sent resolved results only (tech-stack.md, "Solo play with no server").
 
 Mission
 

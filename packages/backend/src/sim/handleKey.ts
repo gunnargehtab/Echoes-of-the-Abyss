@@ -17,10 +17,12 @@
  * a seed. Only a match somebody named a seed for derives its key from it
  * (`handleKeyForSeed`).
  *
- * Server-only, and deliberately not in `@echoes/shared`: `node:crypto` does not
- * exist in the client, and nothing in the client mints or inverts a handle.
+ * Deliberately not in `@echoes/shared`, because nothing in the client mints or
+ * inverts a handle. The three primitives are `node:crypto`'s on the server. A
+ * solo page's room has no Node (#2515), so `#handle-crypto` gives it
+ * `solo/handleCrypto.ts` instead, and the same key mints the same handles.
  */
-import { createCipheriv, createHash, randomBytes, type Cipher } from 'node:crypto';
+import { blockCipher, randomHex, sha256Hex, type BlockCipher } from '#handle-crypto';
 
 /** 128 bits, the floor TM-001 sets. */
 export const HANDLE_KEY_BYTES = 16;
@@ -48,7 +50,7 @@ const MARK_TAG = 2;
 
 /** A fresh key for a match nobody chose a seed for. */
 export function randomHandleKey(): string {
-  return randomBytes(HANDLE_KEY_BYTES).toString('hex');
+  return randomHex(HANDLE_KEY_BYTES);
 }
 
 /**
@@ -61,10 +63,7 @@ export function randomHandleKey(): string {
  * of these.
  */
 export function handleKeyForSeed(seed: number): string {
-  return createHash('sha256')
-    .update(`echoes-handle-key:${seed >>> 0}`)
-    .digest('hex')
-    .slice(0, HANDLE_KEY_BYTES * 2);
+  return sha256Hex(`echoes-handle-key:${seed >>> 0}`).slice(0, HANDLE_KEY_BYTES * 2);
 }
 
 export function isHandleKey(value: unknown): value is string {
@@ -81,17 +80,14 @@ export function isHandleKey(value: unknown): value is string {
  * the identical handles.
  */
 export class HandleCipher {
-  private readonly cipher: Cipher;
-  private readonly block = Buffer.alloc(16);
+  private readonly cipher: BlockCipher;
+  private readonly block = new DataView(new ArrayBuffer(16));
 
   constructor(key: string) {
     if (!isHandleKey(key)) {
       throw new Error(`a handle key is ${HANDLE_KEY_BYTES * 2} lower-case hex digits`);
     }
-    // ECB over single blocks, each a distinct input: the mode's weakness is
-    // equal blocks encrypting equal, and no two blocks here are equal.
-    this.cipher = createCipheriv('aes-128-ecb', Buffer.from(key, 'hex'), null);
-    this.cipher.setAutoPadding(false);
+    this.cipher = blockCipher(key);
   }
 
   /** The handle a slot's `index`-th minted contact is published under. */
@@ -119,12 +115,12 @@ export class HandleCipher {
   }
 
   private round(tag: number, slot: number, round: number, right: number): number {
+    // The ten bytes a round is told, big-endian; the other six are never written.
     const block = this.block;
-    block.fill(0);
-    block[0] = tag;
-    block[1] = round;
-    block.writeInt32BE(slot | 0, 2);
-    block.writeUInt32BE(right >>> 0, 6);
-    return this.cipher.update(block).readUInt32BE(0) & HALF_MASK;
+    block.setUint8(0, tag);
+    block.setUint8(1, round);
+    block.setInt32(2, slot | 0);
+    block.setUint32(6, right >>> 0);
+    return this.cipher(block) & HALF_MASK;
   }
 }

@@ -11,6 +11,14 @@ than in the room. `src/sim/maps/` holds the authored map archetypes — data lit
 generated — and `Terrain.demo()` is a test fixture, not a map. Built as a Node + esbuild
 bundle.
 
+**The room also runs in a browser** (#2515, `docs/tech-stack.md`, "Solo play with no server"), so
+neither `src/rooms/MatchRoom.ts` nor anything it imports may reach for Node or for
+`@colyseus/core`. What its host gives it comes from `#host`, and the handle key's crypto from
+`#handle-crypto`. `package.json`'s `imports` answers each with the server's file, or with
+`src/solo/`'s under the condition `solo`.
+`npm run type-check` compiles the room against both, so a new thing asked of one host is an error
+until the other has it.
+
 ## Two clocks
 
 `packages/backend/src/sim/match.ts` runs a fixed 60 Hz simulation step (`SIM.TICK_HZ`) so
@@ -33,7 +41,8 @@ milliseconds are still tracked and still worth printing; they are not what a tes
 ## Colyseus
 
 The backend runs Colyseus **0.18**: `@colyseus/core`, `@colyseus/ws-transport` and
-`@colyseus/schema` 5, with `@colyseus/sdk` on the client. Import from `@colyseus/core`. The
+`@colyseus/schema` 5, with `@colyseus/sdk` on the client. Import from `@colyseus/core`, and in
+the room from `#host`, which re-exports it. The
 `colyseus` meta-package is not a dependency, and was avoided before it was dropped: under
 0.15 it re-exported via `__exportStar`, which Node's static CJS export detection cannot see,
 so `import { Room } from 'colyseus'` failed at runtime under the unbundled ESM dev server

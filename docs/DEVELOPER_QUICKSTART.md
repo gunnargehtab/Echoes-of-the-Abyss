@@ -43,6 +43,7 @@ npm ci
 ```bash
 npm run dev            # backend + frontend together
 npm run build          # build all packages
+npm run build:solo     # only the page that plays solo with no server
 npm test               # run all tests
 npm run type-check     # type-check frontend and backend
 npm run lint           # ESLint across workspaces

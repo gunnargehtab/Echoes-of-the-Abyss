@@ -4,10 +4,13 @@
  * The client is a thin terminal: it sends intents and renders what the server
  * says it is allowed to see. It never simulates, and it never receives world
  * state it has not resolved — see packages/backend/src/rooms/MatchRoom.ts.
+ *
+ * On a solo page the same room runs in a worker and not on a server (#2515,
+ * `soloClient.ts`), and this is no thicker a terminal to it there.
  */
 
-import { Callbacks, Client, CloseCode, type Room } from '@colyseus/sdk';
-import type { MapSchema, Schema } from '@colyseus/schema';
+import { Callbacks, Client, CloseCode } from '@colyseus/sdk';
+import type { Decoder, MapSchema, Schema } from '@colyseus/schema';
 import {
   // A value, not just a type: `pushLobby` names the phase an undecoded state
   // stands in for.
@@ -45,6 +48,8 @@ import {
 import { type JoinFailure, joinFailure, refusalSentence } from './failure.ts';
 import { toListings } from './rooms.ts';
 import { leaveReportRoom, setReportRoom } from './reports.ts';
+import { SoloClient } from './soloClient.ts';
+import { soloPage } from './soloPage.ts';
 import { FREE_WATER_DUEL, FREE_WATER_SLICE } from '../game/freeWaterControls.ts';
 
 /**
@@ -105,7 +110,7 @@ interface MatchPlayerState extends Schema, LobbyPlayerView {}
  * lobby view 300 times a minute to discover the roster had not moved, which is
  * what the `JSON.stringify` guard here used to be for.
  */
-interface MatchLobbyState extends Schema {
+export interface MatchLobbyState extends Schema {
   /**
    * The SDK initially returns an empty Schema when the join handshake ends;
    * the first `ROOM_STATE` supplies the roster as well as these primitives.
@@ -118,7 +123,43 @@ interface MatchLobbyState extends Schema {
   players?: MapSchema<MatchPlayerState>;
 }
 
-type MatchRoom = Room<unknown, MatchLobbyState>;
+/**
+ * As much of a room as this client uses.
+ *
+ * The SDK's `Room` is one, and so is the room a solo page runs for itself
+ * (`soloClient.ts`, #2515). Written out so that whatever is asked of the one
+ * from here on, the compiler asks of the other.
+ */
+export interface MatchRoom {
+  readonly roomId: string;
+  readonly sessionId: string;
+  /** Empty for a room that holds no seat for a page that has gone. */
+  readonly reconnectionToken: string;
+  readonly state: MatchLobbyState;
+  /** Where the SDK's `Callbacks` finds the state it is asked to watch. */
+  readonly serializer: { readonly decoder: Decoder<MatchLobbyState> };
+  readonly connection: { readonly isOpen: boolean; close(code?: number): void };
+  readonly reconnection: { maxRetries: number; minUptime: number; readonly retryCount: number };
+  readonly onStateChange: {
+    once(handler: (state: MatchLobbyState) => void): void;
+    remove(handler: (state: MatchLobbyState) => void): void;
+  };
+  onMessage<Payload>(type: string, handler: (payload: Payload) => void): unknown;
+  onError(handler: (code: number, message?: string) => void): unknown;
+  onDrop(handler: () => void): unknown;
+  onReconnect(handler: () => void): unknown;
+  onLeave(handler: (code: number, reason?: string) => void): unknown;
+  send(type: string, payload: unknown): void;
+  leave(): Promise<unknown>;
+}
+
+/** Whoever opens a room: the SDK's `Client`, or a solo page's own. */
+export interface RoomDoor {
+  create(name: string, options: object): Promise<MatchRoom>;
+  joinOrCreate(name: string, options: object): Promise<MatchRoom>;
+  joinById(roomId: string, options: object): Promise<MatchRoom>;
+  reconnect(token: string): Promise<MatchRoom>;
+}
 
 interface LobbyCallbacks {
   listen<K extends 'phase' | 'mapId' | 'winnerSlot'>(
@@ -220,8 +261,15 @@ const TOKEN_KEY = 'echoes.reconnection';
 const TOKEN_MISSION_KEY = 'echoes.reconnection.mission';
 const TOKEN_STUDY_KEY = 'echoes.reconnection.study';
 
-/** Storage throws in some privacy modes; a missing token is only a re-join. */
+/**
+ * Storage throws in some privacy modes; a missing token is only a re-join.
+ *
+ * A solo page has no seat to park (#2515). One that is parked here anyway belongs
+ * to a page with a server on the same site, in the same tab, and is that page's to
+ * offer and to clear.
+ */
 function rememberToken(token: string | null, missionId = ''): void {
+  if (soloPage()) return;
   try {
     if (token === null) {
       window.sessionStorage.removeItem(TOKEN_KEY);
@@ -238,6 +286,7 @@ function rememberToken(token: string | null, missionId = ''): void {
 }
 
 function recallToken(): string | null {
+  if (soloPage()) return null;
   try {
     return window.sessionStorage.getItem(TOKEN_KEY);
   } catch {
@@ -364,7 +413,7 @@ export interface ConnectOptions {
 }
 
 export class GameClient {
-  private readonly client: Client;
+  private readonly client: RoomDoor;
   private readonly handlers: GameClientHandlers;
   private readonly callbacks: LobbyCallbacksFactory;
   private room: MatchRoom | null = null;
@@ -410,15 +459,16 @@ export class GameClient {
   private readonly seen = new Map<number, LobbyPlayerView>();
 
   /**
-   * `client` is a seam with exactly one non-default caller: the headless
-   * message-contract test (#487) hands in a stand-in room, so `attach`'s
-   * wiring and every order this class sends are verified without a socket.
-   * Production calls this with one or two arguments.
+   * `client` is a seam only the headless tests use. The message-contract test
+   * (#487) hands in a stand-in room, so `attach`'s wiring and every order this
+   * class sends are verified without a socket, and a solo page's test (#2515)
+   * hands in its own door over a worker it runs itself. Production leaves it
+   * undefined, and then the page decides which door it gets.
    */
   constructor(
     handlers: GameClientHandlers,
     endpoint: string = defaultEndpoint(),
-    client: Client = new Client(endpoint),
+    client: RoomDoor = soloPage() ? new SoloClient() : new Client(endpoint),
     callbacks: LobbyCallbacksFactory = (room) => Callbacks.get(room)
   ) {
     this.client = client;
@@ -492,7 +542,7 @@ export class GameClient {
     // and `attach` overwrites the token with the new room's anyway.
     if (stored !== null && storedMissionId() === wanted && storedStudyMatches()) {
       try {
-        if (this.attach(await this.client.reconnect<MatchLobbyState>(stored))) {
+        if (this.attach(await this.client.reconnect(stored))) {
           this.handlers.onStatus('connected');
         }
         return;
@@ -515,9 +565,7 @@ export class GameClient {
       // improve on that.
       if (options.roomId !== undefined && options.roomId !== '') {
         const name = options.name === undefined || options.name === '' ? undefined : options.name;
-        if (
-          this.attach(await this.client.joinById<MatchLobbyState>(options.roomId.trim(), { name }))
-        ) {
+        if (this.attach(await this.client.joinById(options.roomId.trim(), { name }))) {
           this.handlers.onStatus('connected');
         }
         return;
@@ -545,8 +593,8 @@ export class GameClient {
       // is still the fastest way into a game with strangers.
       const joined = this.attach(
         options.create === undefined
-          ? await this.client.joinOrCreate<MatchLobbyState>('match', joinOptions)
-          : await this.client.create<MatchLobbyState>('match', joinOptions)
+          ? await this.client.joinOrCreate('match', joinOptions)
+          : await this.client.create('match', joinOptions)
       );
       if (joined) this.handlers.onStatus('connected');
     } catch (error) {
@@ -672,14 +720,17 @@ export class GameClient {
       this.pushLobby();
     });
 
-    room.onLeave(() => {
+    room.onLeave((_code, reason) => {
       if (this.leaving || room !== this.room) return;
       this.unwatchLobby();
       this.unwatchSignal();
       this.room = null;
       leaveReportRoom(room.roomId);
       rememberToken(null);
-      this.handlers.onStatus('closed');
+      // A server's close carries nothing a player can use. A solo page's room
+      // only ever ends over an error, whose text is theirs to quote: no log
+      // anywhere else has it (docs/ui-ux.md §14, "When something fails").
+      this.handlers.onStatus('closed', soloPage() ? reason : undefined);
     });
 
     this.watchSignal(room);
@@ -779,6 +830,9 @@ export class GameClient {
    */
   private watchSignal(room: MatchRoom): void {
     this.unwatchSignal();
+    // A solo page's room is a worker beside it (#2515): no link to lose, and no
+    // seat to come back to for letting go of it.
+    if (soloPage()) return;
     this.signalWatch = setInterval(() => {
       if (room.state.phase !== MatchPhase.Playing) {
         this.hearSignal();
@@ -942,10 +996,11 @@ export class GameClient {
 
   /**
    * The room's id — the code a host hands somebody so they can join a private
-   * match (docs/ui-ux.md §14). Null before a room has been joined.
+   * match (docs/ui-ux.md §14). Null before a room has been joined, and on a
+   * solo page (#2515), whose room nobody else can reach.
    */
   get roomId(): string | null {
-    return this.room?.roomId ?? null;
+    return soloPage() ? null : (this.room?.roomId ?? null);
   }
 
   // --- Lobby intents ---------------------------------------------------------

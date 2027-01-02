@@ -49,6 +49,9 @@ proxy under one host name, and `.github/workflows/deploy.yml` ships each green
 commands and the environment variables, including `CORS_ORIGIN`, which the
 server refuses to start without when `NODE_ENV=production`.
 
+A page for one player needs none of that: see
+[Solo play with no server](#solo-play-with-no-server).
+
 ## Audio assets: size budget and loading
 
 The client ships no audio file. Every voice, bed and cue is synthesised in code
@@ -101,7 +104,7 @@ adds the first file adds the check that fails the build over a cap.
 
 ## Echo Layer Implementation Notes
 
-Detection (see [systems-echo.md](systems-echo.md)) is **server-authoritative and per-player** — in a game about hidden information, a client-side maphack is the whole threat model, so acoustic resolution tiers must be computed server-side and only the resolved result sent to each client.
+Detection (see [systems-echo.md](systems-echo.md)) is **server-authoritative and per-player** — in a game about hidden information, a client-side maphack is the whole threat model, so acoustic resolution tiers must be computed server-side and only the resolved result sent to each client. The one exception is a match with one person in it ([Solo play with no server](#solo-play-with-no-server)).
 
 - The Echo Layer runs on a **spatial hash**, evaluated at **5 Hz**
 - Hard budget: **2 ms/tick** for the full detection pass, to stay inside the simulation's frame budget under Colyseus
@@ -704,7 +707,10 @@ divergence surfaces minutes later as something else entirely. The room stops ste
 immediately rather than when the asynchronous disconnect settles, and it ends **without
 announcing anything**: an announcement would be a twelfth server message and a new way a
 match can end, which is a decision about this section rather than a patch to the room. A
-closed socket is what a client already handles for a server that went away.
+closed socket is what a client already handles for a server that went away. On a page with no
+server the room announces nothing either. What it stands on there tells the page that it has
+ended, as a closing socket does, and adds the error's text, because there is no server log to
+hold it ([Solo play with no server](#solo-play-with-no-server)).
 
 A **departure that throws frees the seat, and ends the room if the match is playing.**
 Colyseus re-raises from the room's leave hook, and one caller has no try/catch of its own:
@@ -738,6 +744,63 @@ released after the result in a rated match and three minutes behind in a custom 
 with every commander's consent — and the rest of rated play beside it.
 
 Related: [systems-echo.md](systems-echo.md) · [ui-ux.md](ui-ux.md) · [maps.md](maps.md)
+
+---
+
+## Solo play with no server
+
+A match with one person in it can run in that person's own browser, on a page with no game
+server behind it ([#2515](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2515)).
+It is the one exception to server-authoritative detection, and the owner's: "Solo only", on
+2 January 2027. A match with two people in it keeps the server, because in either one's browser
+it would put what the other is hiding.
+
+**It is a build of its own.** `npm run build:solo` writes `packages/frontend/dist-solo`, a folder
+of static files that any host can serve, at any path. It plays the tutorial, the campaign and a
+solo skirmish. The ordinary client has no part of it. A page that has a server still plays solo
+there, because a server keeps a seat through a reload and a page cannot.
+
+**The room is the same room.** `MatchRoom` runs in a worker of the page, with its lobby, its
+commanders, its missions and its results. Only what it stands on differs. On the server that is
+Colyseus (`packages/backend/src/rooms/host.ts`). In the browser it is a stand-in for the few
+things the room asks of Colyseus (`packages/backend/src/solo/host.ts`). The room imports `#host`,
+and `packages/backend/package.json` answers with the one or, under the condition `solo`, the
+other. The AES behind a contact's handle is swapped the same way (`#handle-crypto`): Node's is not
+there, and the browser's own answers only through a promise, which the Echo pass cannot wait for.
+So there is no second room to keep in step with the first, only the stand-in and that cipher, and
+four things hold them:
+
+- `tsconfig.solo.json` compiles the room against both, with no Node type in reach.
+- `soloRoom.test.ts` and `soloMission.test.ts` play a skirmish and a mission on both hosts, on one
+  seed and one set of orders, and compare every message the player is sent.
+- `handleCipher.test.ts` holds the cipher to Node's, block for block, and to the standard's own
+  example.
+- `soloCondition.mjs` fails a solo build that took a server's half of anything.
+
+**The rule holds at the worker's edge.** While the room runs, the page is sent what a client on a
+socket is sent and nothing else: the messages of `wire.ts`, resolved for its seat, and the lobby's
+state. What draws the water still cannot draw a hull nobody heard. A match that stops over an error
+sends one thing more, the error's text, and by then there is no match left for it to give away
+("A room that fails", above). A player can open the worker in the browser's own tools and read the
+world there. It is their match, with nobody else in it.
+
+| | A page with a server | The solo page |
+| --- | --- | --- |
+| The world is in | The server | A worker of the page |
+| A reload in a match | Keeps the seat for 90 s | Ends the match, so the browser asks first |
+| The result | The room closes after 180 s | It stays until the player leaves |
+| The room code | Shown in the ready room | None, since nobody else can reach the room |
+| Multiplayer | Open | Closed, and the entry says why |
+| A silence in a match | Said after 4 s, and the link let go after 10 s | Not watched, since there is no link to lose |
+| An error nothing caught | Goes to the server's log | Stays in the browser's console |
+
+The water does not wait there either. A pause would keep nobody else waiting, and there is none all
+the same, so that a match played alone is one game on both pages ([ui-ux.md](ui-ux.md) §9.5). The
+worker steps on while the esc menu is up, and while the tab is behind another. Chromium cuts a
+hidden page's own timers to one a second, and the worker behind one still sent five snapshots a
+second.
+
+Related: [ui-ux.md](ui-ux.md) §14 · [threat-model.md](threat-model.md) · `SETUP.md` (Deployment)
 
 ---
 
