@@ -9,6 +9,7 @@
  * The match screen mounts `GameCanvas` and nothing else does — the renderer,
  * the socket and the AudioContext live exactly as long as the screen that
  * needs them, and the unmount teardown is what makes "Return to port" true.
+ * Only the room is left before it, so the title never offers that seat again.
  * The shell holds an AudioContext of its own for the menu bed, on the same
  * terms, and the two overlap only while one of them fades: see `useMenuAudio`.
  *
@@ -57,6 +58,7 @@ import {
   type TravelState,
 } from './menu/launch.ts';
 import { storedMissionId } from './net/GameClient.ts';
+import type { GameCanvasHarness } from './game/GameCanvas.tsx';
 import {
   hasPlayed,
   isMissionUnlocked,
@@ -223,7 +225,15 @@ function initialScreen(): Screen {
   return { kind: 'title' };
 }
 
-function App() {
+export interface AppProps {
+  /**
+   * Device stand-ins for the shell's own test, handed to the match it mounts
+   * (`GameCanvasHarness`). Absent in production.
+   */
+  harness?: GameCanvasHarness;
+}
+
+function App({ harness }: AppProps) {
   const [screen, setScreen] = useState<Screen>(initialScreen);
   const toTitle = () => setScreen({ kind: 'title' });
   const toCampaign = (from?: string) =>
@@ -500,6 +510,7 @@ function App() {
               returnsToBoard={screen.board === true && !worldFailed}
               onExit={screen.board === true ? () => toCampaign(screen.missionId) : toTitle}
               onRecord={toRecord}
+              harness={harness}
             />
           </Suspense>
         </MatchBoundary>

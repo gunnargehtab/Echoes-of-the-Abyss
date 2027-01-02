@@ -30,9 +30,9 @@ export interface EscMenuProps {
   /** Close the menu and give the water its keyboard back. */
   onResume(): void;
   /**
-   * Leave the match for the title screen. The caller's teardown clears the
-   * reconnection token — a seat left on purpose is not held (§14, "Resume") —
-   * which is why this component arms the entry before it will call this.
+   * Leave the match for the title screen. The caller clears the reconnection
+   * token — a seat left on purpose is not held (§14, "Resume") — which is why
+   * this component arms the entry before it will call this.
    */
   onExit(): void;
   /**

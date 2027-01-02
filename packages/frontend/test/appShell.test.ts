@@ -17,14 +17,31 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { createElement } from 'react';
-import { Faction, MissionOutcome, PROLOGUE_SORROWGATE_HEADER } from '@echoes/shared';
+import {
+  Faction,
+  MatchPhase,
+  MissionOutcome,
+  PROLOGUE_SORROWGATE_HEADER,
+  SERVER_MSG,
+} from '@echoes/shared';
 import { PALETTES, setActivePalette, type PaletteName } from '../src/game/palette.ts';
 import { recordMissionResult } from '../src/progression/store.ts';
-import { clearStorage, installStorage, setSearch } from './support/headless.ts';
+import { StubClient, StubRoom, stubCallbacks } from './support/colyseusStub.ts';
+import {
+  clearStorage,
+  dispatchWindow,
+  HeadlessApplication,
+  HeadlessWebGLRenderer,
+  installStorage,
+  pumpAnimationFrames,
+  setSearch,
+} from './support/headless.ts';
 import { installHeadlessAudio, uninstallHeadlessAudio } from './support/headlessAudio.ts';
 import { click, render, type Rendered } from './support/screen.ts';
 import App from '../src/App.tsx';
+import { worldView } from '../src/game/worldView.ts';
 import { reloadForRetry } from '../src/menu/launch.ts';
+import { hasStoredSession } from '../src/net/GameClient.ts';
 import { saveSettings } from '../src/settings/store.ts';
 
 /** Mount the shell on a given query string. */
@@ -41,6 +58,15 @@ function endPrologue(outcome = MissionOutcome.Partial): void {
     epilogue: 'The court adjourns.',
     objectives: [],
   });
+}
+
+/** Wait, a few milliseconds at a time, for the shell to reach a state. */
+async function until(view: Rendered, done: () => boolean, what: string): Promise<void> {
+  for (let waited = 0; waited < 5_000; waited += 20) {
+    if (done()) return;
+    await view.act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+  }
+  assert.fail(`timed out waiting for ${what}`);
 }
 
 /** The heading each screen is recognisable by. */
@@ -351,14 +377,6 @@ describe('the shell: Back returns through the door it came in by', () => {
  * the world is drawn behind.
  */
 describe('the shell: the world behind the board', () => {
-  /** Wait, a few milliseconds at a time, for the shell to reach a state. */
-  async function until(view: Rendered, done: () => boolean, what: string): Promise<void> {
-    for (let waited = 0; waited < 5_000; waited += 20) {
-      if (done()) return;
-      await view.act(() => new Promise((resolve) => setTimeout(resolve, 20)));
-    }
-    assert.fail(`timed out waiting for ${what}`);
-  }
   /** The match screen, as a runner with no WebGL draws it. */
   const inMatch = (view: Rendered) =>
     view.shows('Listening…') || view.shows('No light in the water');
@@ -541,5 +559,165 @@ describe('the shell: the world behind the board', () => {
     } finally {
       await view.unmount();
     }
+  });
+});
+
+/**
+ * docs/ui-ux.md §14, "Resume": the title offers a seat only while this tab
+ * holds one, and a seat left on purpose is not held (#2539). The match is the
+ * real one, in a stub room and on stand-ins for the devices this runner lacks,
+ * so the client writes and clears the token itself, as it does in play.
+ */
+describe('the shell: the title offers a seat only while one is held', () => {
+  interface Dive {
+    view: Rendered;
+    room: StubRoom;
+    net: StubClient;
+    gl: HeadlessWebGLRenderer;
+  }
+  /** A button the player presses, by its name, or something that happens to them. */
+  type Step = string | ((dive: Dive) => void | Promise<void>);
+
+  /** The match the last press opened is joined, and its room seats the player. */
+  const joined: Step = async ({ view, room, net }) => {
+    await until(view, () => net.calls.length > 0, 'the join');
+    await view.act(() => room.emit(SERVER_MSG.assigned, { slot: 0, faction: Faction.Bathyarch }));
+    assert.ok(hasStoredSession(), 'the premise: in the match, this tab holds its seat');
+  };
+  const phase =
+    (to: MatchPhase): Step =>
+    ({ room }) =>
+      room.changeState({
+        phase: to,
+        mapId: 'smoke-basin',
+        winnerSlot: -1,
+        players: new Map([['seat-1', { sessionId: 'seat-1', name: 'Marr' }]]),
+      });
+  const concluded: Step = ({ room }) => {
+    room.emit(SERVER_MSG.missionOver, {
+      missionId: PROLOGUE_SORROWGATE_HEADER.id,
+      outcome: MissionOutcome.Complete,
+      epilogue: '',
+      objectives: [],
+    });
+  };
+  const escape: Step = () => dispatchWindow('keydown', { code: 'Escape' });
+  /** The display loses its graphics, and gets back a context that cannot draw a match. */
+  const dark: Step = ({ gl }) => {
+    gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    gl.extensionNames.delete('EXT_color_buffer_float');
+    gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+  };
+  const firstSlot: Step = ({ view }) => {
+    (view.allByClass('campaign-slot').at(0)!.props as { onClick?: () => void }).onClick?.();
+  };
+
+  const solo: Step[] = ['Solo game', 'Descend', joined];
+  const match: Step[] = [...solo, phase(MatchPhase.Playing)];
+  const result: Step[] = [...solo, phase(MatchPhase.Ended)];
+  const debrief: Step[] = ['Tutorial', 'Descend', joined, concluded, phase(MatchPhase.Ended)];
+  const abandon: Step[] = [escape, 'Return to port', 'Abandon the water'];
+
+  /** From the title into a match, out of it, and back to the title. */
+  const WAYS: Record<string, Step[]> = {
+    'the ready room, by the menu': [...solo, phase(MatchPhase.Lobby), ...abandon],
+    'the ready room, as the display fails': [
+      ...solo,
+      phase(MatchPhase.Lobby),
+      dark,
+      'Return to port',
+    ],
+    'a match, by the menu': [...match, ...abandon],
+    'a match, as the display fails': [...match, dark, 'Return to port', 'Abandon the water'],
+    'a match, as the room fails': [
+      ...match,
+      ({ room }) => room.raiseError(4212, 'room is locked'),
+      'Return to port',
+    ],
+    'a match, as the room closes': [
+      ...match,
+      ({ room }) => room.finishLeave(4002),
+      'Return to port',
+    ],
+    'a match taken back after a reload': [
+      'Resume match',
+      joined,
+      phase(MatchPhase.Playing),
+      ...abandon,
+    ],
+    'a mission launched from the board': [
+      'Campaign',
+      firstSlot,
+      'Descend',
+      joined,
+      phase(MatchPhase.Playing),
+      ...abandon,
+      'Back',
+    ],
+    'a result': [...result, 'Return to port'],
+    'a result, by the menu': [...result, escape, 'Return to port The match is decided'],
+    "a mission's result": [...debrief, 'Return to port'],
+    "a mission's result, by the record": [...debrief, 'The record', 'Back', 'Back'],
+    'a join nobody answered': [
+      ({ net }) => net.fail('create'),
+      'Solo game',
+      'Descend',
+      ({ view }) => until(view, () => view.shows('No signal'), 'the failure'),
+      'Back',
+    ],
+  };
+
+  /** Go one way from a fresh page's title, and read the title it ends on. */
+  async function go(steps: Step[], read: (title: Rendered) => void): Promise<void> {
+    const room = new StubRoom();
+    const net = new StubClient(room);
+    const app = new HeadlessApplication();
+    const gl = new HeadlessWebGLRenderer();
+    // A page reloaded in a match still has the token of its seat.
+    if (steps[0] === 'Resume match') {
+      window.sessionStorage.setItem('echoes.reconnection', room.reconnectionToken);
+    }
+    const view = await render(
+      createElement(App, {
+        harness: {
+          application: () => app.asApplication(),
+          glRenderer: () => gl.asRenderer(),
+          environment: gl.environment,
+          netClient: () => net as unknown as never,
+          callbacks: stubCallbacks,
+        },
+      })
+    );
+    try {
+      for (const step of steps) {
+        if (typeof step === 'string') await click(view, step);
+        else await view.act(() => step({ view, room, net, gl }));
+        // A turn for the socket to answer in, and a frame for the HUD to dress in.
+        await view.act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+          pumpAnimationFrames();
+          app.frame();
+        });
+      }
+      read(view);
+    } finally {
+      // A match left mounted keeps this file from exiting, and a mission's world
+      // view outlives its match by design (#1458).
+      await view.unmount();
+      worldView.dispose();
+    }
+  }
+
+  it('offers no seat once it is left, whichever way out is taken (#2539)', async () => {
+    const offered: string[] = [];
+    for (const [way, steps] of Object.entries(WAYS)) {
+      await go(steps, (title) => {
+        assert.ok(title.shows(TITLE), `${way}: ends on the title`);
+        assert.equal(hasStoredSession(), false, `${way}: this tab holds no seat`);
+        if (title.buttonNames().some((name) => name.startsWith('Resume'))) offered.push(way);
+        else assert.equal(title.button('Tutorial').props.autoFocus, true, `${way}: the focus`);
+      });
+    }
+    assert.deepEqual(offered, [], 'after these the title still offers the seat');
   });
 });
