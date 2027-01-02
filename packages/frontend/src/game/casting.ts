@@ -69,7 +69,8 @@ export function castingCard(lift: Lift, fate: CastingFate): [string, string] {
 /**
  * The hint line with the barge in hand. `engage` is the key the attack-move is on, while there is an
  * escort to send ahead and a Draymaw heard to send it at (§12, #2577): the click this line ends on
- * lost the barge to any newcomer who gave it first.
+ * lost the barge to any newcomer who gave it first. It names the two rings and not the animals. A
+ * click on one over the shaft lands behind it, which from the north can be under the works' roof.
  */
 export function castingHint(
   lift: Lift,
@@ -82,7 +83,7 @@ export function castingHint(
     const first =
       engage === null
         ? ''
-        : `Escorts first: select them alone, ${engage}, then click by the Draymaws  ·  `;
+        : `Escorts first: select them alone, ${engage}, then the throat's edge or the frame  ·  `;
     return `Casting aboard  ·  ${first}RMB inside the ring at the root aperture or Sector Vayle's frame`;
   }
   if (lift.phase === 'cutting') return 'Casting pouring  ·  Keep it in the casting yard';

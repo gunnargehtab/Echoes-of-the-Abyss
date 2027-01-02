@@ -191,15 +191,16 @@ tungsten, so the pour calls them in. At 01:20 they turn, loud, and as the castin
 there is one on each road it can take: the first on the way to Vayle's frame, the second risen
 up the throat (#2577). A pack that commits to the casting barge on the Vayle haul, or catches
 the root run at the throat, is how either delivery actually fails. A barge that sets out alone
-as the pour ends is the loudest thing on its road, at SIG 40, and is lost about five seconds
+as the pour ends is the loudest hull on its road, at SIG 40, and is lost about five seconds
 after the first bite.
 
 **The flagship run correctly is still the answer**, which is the Klaxon posture load-bearing at
 the exact moment the player is poorest. The escorts go first and by `ENGAGE`, because a hull on a
 plain move holds its fire ([systems-combat.md](systems-combat.md) §4), and their guns reach 900 m
 and 550 m against a bite of 160. With the barge twenty seconds behind them, nothing bites it on
-either road. Escorts left at rest in the yard shell both roads from there. Each pack also climbs
-for the 900 m it lives at once it is let go, and the barge's water is under it. So by 02:20 either
+either road. The Cruiser left at rest in the yard shells both roads from there. The pack in the throat
+also climbs for the 900 m it lives at once it is let go, and the dive to the root passes under it. On
+Vayle's road it is the gun alone, since that pack comes back down to anything loud. So by 02:20 either
 road is safe to a barge that waited, and by 02:40 both packs are dead.
 
 **One road can be gone down quietly, and the other cannot.** A barge in Silent Running passes the
@@ -207,9 +208,9 @@ pack on Vayle's road unheard, at SIG 4.5 and 22 m/s. It does not pass the one in
 way to the root is a dive, and a dive ends the silence at SIG 72
 ([systems-depth.md](systems-depth.md) §2). It is §4's asymmetry again, in sound.
 
-Until #2577 both packs stood 750 m and more east of the yard, too far off to turn on anything on
-either haul, and the second came at 07:30, five minutes after a direct run was over. Eleven runs
-were played without a bite.
+Until #2577 neither pack came within 650 m of the barge on either haul, too far off to turn on it, and
+the second came at 07:30, five minutes after a direct run was over. Eleven runs were played without a
+bite.
 
 The water is the clock: the cascade's stages are authored beats, and the writ closes at 17:00 when
 the water stops where it has reached. The last ninety seconds are preceded, as ever, by the oldest warning the campaign
@@ -455,7 +456,7 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | Row | Gloss |
 | --- | --- |
 | `the-casting` | Hold the Casting Barge in the casting yard for 90 s to pour the casting. |
-| `the-root` | With your escorts on ENGAGE, clear what hunts on the way, then take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m. |
+| `the-root` | Once poured, clear the throat's edge with escorts on ENGAGE, then take the Casting Barge to the root aperture by T+17:00, losing 4 hull a second below 1,800 m. |
 | `the-root` with no escort left | With no escort left, take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m, and seals only one aperture. |
 | `the-root` written down | No casting is left for the root aperture; the writ closes at T+17:00. |
 | `the-section` | Or clear the way and take it to Sector Vayle's frame by T+17:00 instead: there is one casting, so only one of the two can be sealed. |
@@ -463,11 +464,21 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-section` written down | No casting is left for Sector Vayle's frame; the writ closes at T+17:00. |
 
 The two deliveries send the escorts first while one of them is afloat, and say how a barge goes alone
-once none is (#2577). They send them at what hunts on the way and never to the ring. An attack-move onto
-the root's ring takes an escort under the overhang, where the crush has a Corvette in 105 s. A gloss names
-no contact the player may not have ([ui-ux.md](ui-ux.md) §10.5), so the animal's name is the hint bar's to
-say. With the barge in hand, the casting aboard and a Draymaw heard, it reads *Escorts first: select them
-alone*, then the key, and a click by the Draymaws, as [mission-baffle.md](mission-baffle.md) §8 has it.
+once none is (#2577). **The root's row gives the escorts a place and an hour**, because a wrong guess at
+either can lose one. The place is *The throat's edge*, the row's second marker: the open face at 1,300 m
+between the yard and the shaft, ringed on the chart while there is an escort to send. Their guns reach
+down the throat from there. A ring over the shaft itself would sink them. From the game's own camera the
+works' roof stands in front of most of it, so an `ENGAGE` clicked on its middle orders 1,900 m, under the
+overhang, as one on the root's own ring does, and the crush there has a Corvette in 105 s. The hour is the
+end of the pour: an escort parked at the edge before 01:20 has the second pack come up beneath it, and
+nothing can hurt the pack until it is let go at 01:34. The section's row needs neither, since its road is
+above the line and the frame's own ring is safe to them at any hour.
+
+The hint bar says how, with the barge in hand, the casting aboard and a Draymaw heard: *Escorts first:
+select them alone*, then the key, and the two rings they can go to. It names the rings and not the animals.
+A click on an animal over the shaft lands on the ground behind it, and with the camera turned to look south
+that can be under the works' roof. The clause goes when the last Draymaw is no longer heard. Neither row names
+one, since a gloss names no contact the player may not have ([ui-ux.md](ui-ux.md) §10.5).
 
 From the first pass of the pour the first row reads the casting's live state in place of its gloss,
 with a clock on the pour, as [mission-asset-recovery.md](mission-asset-recovery.md)'s lifts do. The

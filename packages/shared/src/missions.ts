@@ -718,7 +718,7 @@ export const LEDGER_TOLERANCE_HEADER: MissionHeader = {
     },
     {
       gloss:
-        'With your escorts on ENGAGE, clear what hunts on the way, then take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m.',
+        "Once poured, clear the throat's edge with escorts on ENGAGE, then take the Casting Barge to the root aperture by T+17:00, losing 4 hull a second below 1,800 m.",
     },
     {
       gloss:

@@ -27,6 +27,8 @@ import {
   type MissionView,
   type OwnUnit,
 } from '@echoes/shared';
+import { missionMapById, terrainFor } from '../../backend/src/sim/maps/index.ts';
+import { LEDGER_TOLERANCE } from '../../backend/src/sim/missions/index.ts';
 import { dispatchWindow } from './support/headless.ts';
 import { cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { collarRadius, SELECTION_GAP_M } from '../src/game/EchoRenderer.ts';
@@ -541,6 +543,53 @@ describe("a mission's named markers on the chart (#1611)", () => {
  * hull is read from the simulation's own `DAMAGE_PER_S`, so a hazard given one,
  * or whose own goes to nothing, fails here until its ink is decided again.
  */
+describe('the ring Tolerance sends its escorts to (#2577)', () => {
+  it('stands where a click on it orders the ground it is drawn on, from any side', async () => {
+    // docs/mission-tolerance.md §12. The order is a click on the picture, and the works' roof is
+    // drawn in front of the shaft its row is about: a ring over the throat itself sent them under
+    // the overhang, at 1,900 m, from its own middle.
+    const world = await boot();
+    try {
+      world.conn.setTerrain(terrainFor(missionMapById(LEDGER_TOLERANCE.mapId)!).serialize());
+      world.frame(3);
+      world.conn.home();
+      const aim = (
+        globalThis as unknown as {
+          window: {
+            __perspectiveCamera: (x: number, z: number, d?: number, a?: { yawDeg: number }) => void;
+          };
+        }
+      ).window.__perspectiveCamera;
+      const clicked = (x: number, y: number) => {
+        const at = world.conn.projectPoint(x, y, null);
+        assert.ok(at.visible, `${x}, ${y} is on screen`);
+        return world.conn.resolveWater(at.x, at.y);
+      };
+      const { viaMarkerId } = LEDGER_TOLERANCE.objectives.find(({ id }) => id === 'the-root')!;
+      const ring = LEDGER_TOLERANCE.markers.find(({ id }) => id === viaMarkerId)!;
+      for (const yawDeg of [0, 90, 180, 270]) {
+        aim(ring.x, ring.y, undefined, { yawDeg });
+        for (const [dx, dy] of [
+          [0, 0],
+          [0, -0.9],
+          [0, 0.9],
+          [-0.9, 0],
+          [0.9, 0],
+        ] as const) {
+          const [x, y] = [ring.x + dx * ring.radiusM, ring.y + dy * ring.radiusM];
+          const order = clicked(x, y);
+          assert.ok(Math.hypot(order.x - x, order.y - y) < 20, `${x}, ${y} from ${yawDeg}°`);
+          assert.equal(order.depthM, 1300, `a click at ${x}, ${y} from ${yawDeg}°`);
+        }
+      }
+      aim(2000, 1625, undefined, { yawDeg: 0 });
+      assert.equal(clicked(2000, 1625).depthM, 1900, 'the control: the middle of the shaft');
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
 describe('a live hazard is red if it takes hull, and cyan if it does not (#2489)', () => {
   // Keyed by the numbers, so a fifth simulated hazard does not compile until it is here.
   const SIMULATED: Record<keyof typeof HAZARDS, HazardKind> = {

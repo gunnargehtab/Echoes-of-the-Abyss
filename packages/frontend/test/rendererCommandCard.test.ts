@@ -1335,8 +1335,8 @@ describe('the casting on the hint line and the card (#2576)', () => {
       barge.callsign = 'Casting Barge';
       const hound = snapshot.contacts.find(({ fauna }) => fauna === FaunaSpecies.Draymaw)!;
       const bearing: Contact = { ...hound, tier: ResolutionTier.Bearing, fauna: undefined };
-      const hint = (units: OwnUnit[], heard: Contact): string => {
-        world.chart.applySnapshot({ ...snapshot, units, contacts: [heard] });
+      const hint = (units: OwnUnit[], heard: Contact[]): string => {
+        world.chart.applySnapshot({ ...snapshot, units, contacts: heard });
         world.chart.setMissionMarkers({
           missionId: LEDGER_TOLERANCE_HEADER.id,
           tick: snapshot.tick,
@@ -1361,14 +1361,18 @@ describe('the casting on the hint line and the card (#2576)', () => {
       world.chart.applySnapshot(snapshot);
       selectHull(world, barge);
       const go = /RMB inside the ring at the root aperture or Sector Vayle's frame$/;
-      const first = /Escorts first: select them alone, \S+, then click by the Draymaws/;
-      const unnamed = hint(snapshot.units, bearing);
+      const first = /Escorts first: select them alone, \S+, then the throat's edge or the frame/;
+      const unnamed = hint(snapshot.units, [bearing]);
       assert.match(unnamed, go);
       assert.doesNotMatch(unnamed, first, 'a bearing may be anything');
-      const named = hint(snapshot.units, hound);
+      const named = hint(snapshot.units, [hound]);
       assert.match(named, first);
       assert.match(named, go, 'and the line still says where the casting goes');
-      const alone = hint([barge], hound);
+      // The chart keeps its ghost for twenty seconds more, and nobody is sent at a ghost.
+      const sunk = hint(snapshot.units, []);
+      assert.match(sunk, go);
+      assert.doesNotMatch(sunk, first, 'there is nothing left to send them at');
+      const alone = hint([barge], [hound]);
       assert.match(alone, go);
       assert.doesNotMatch(alone, first, 'nobody is left to send');
     } finally {

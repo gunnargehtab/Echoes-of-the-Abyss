@@ -2862,6 +2862,8 @@ export class EchoRenderer {
   private shoals: ShoalTell[] = [];
   /** Tetherjelly clusters — living terrain, public chart data (§4). */
   private jellies: JellyCluster[] = [];
+  /** Whether the newest snapshot names a Draymaw: `tracked` keeps one 20 s past its last sound (#2577). */
+  private draymawHeard = false;
   /**
    * Thermal Draw. A rate, so it is drawn as one — see `drawHud`.
    */
@@ -8598,6 +8600,7 @@ export class EchoRenderer {
     this.hazards = snapshot.hazards;
     this.shoals = snapshot.shoals;
     this.jellies = snapshot.jellies;
+    this.draymawHeard = snapshot.contacts.some(({ fauna }) => fauna === FaunaSpecies.Draymaw);
     this.drawReport = snapshot.draw;
     this.biomass = snapshot.biomass;
     this.berths = snapshot.berths;
@@ -15812,10 +15815,7 @@ export class EchoRenderer {
     const afloat = this.units.some(
       ({ kind }) => kind === UnitKind.Cruiser || kind === UnitKind.Corvette
     );
-    const heard = [...this.tracked.values()].some(
-      ({ contact }) => contact.fauna === FaunaSpecies.Draymaw
-    );
-    return afloat && heard ? this.keyHint('attackMove') : null;
+    return afloat && this.draymawHeard ? this.keyHint('attackMove') : null;
   }
 
   /** What a fleet can do without being sent anywhere, as the hint line's last clauses. */

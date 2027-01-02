@@ -107,15 +107,16 @@ const pack = (
   }));
 
 /**
- * §12 — who goes first, while there is anybody to send. The opening line is the briefing's too, and
- * a barge whose escorts are gone is told how to go alone (#2577).
+ * §12 — who goes first, while there is anybody to send, and by way of where. The opening line is the
+ * briefing's too, and a barge whose escorts are gone is told how to go alone (#2577).
  */
-const sentFirst = (text: string, gloss: string, alone: string) =>
+const sentFirst = (text: string, gloss: string, alone: string, viaMarkerId?: string) =>
   ({
     text,
     gloss,
+    viaMarkerId,
     states: [
-      { when: { kind: 'survive', role: 'escort', count: 1 }, text, gloss },
+      { when: { kind: 'survive', role: 'escort', count: 1 }, text, gloss, viaMarkerId },
       { when: { kind: 'endure', ticks: 0 }, text, gloss: alone },
     ],
     statesWhileOpen: true,
@@ -174,6 +175,17 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       x: 2000,
       y: 1000,
       radiusM: 250,
+    },
+    // §12 — where the escorts go: the open face beside the shaft, and not the shaft. From the game's
+    // own camera the works' roof stands in front of that, so a click in a ring over the throat orders
+    // 1,900 m under the overhang, in the crush (#2577). Inscribed in the Face's one row above it.
+    {
+      id: 'throat-edge',
+      label: "The throat's edge. Below it is the one way down to the root.",
+      name: "The throat's edge",
+      x: 2000,
+      y: 1375,
+      radiusM: 125,
     },
     {
       id: 'root',
@@ -308,8 +320,9 @@ export const LEDGER_TOLERANCE: MissionDefinition = {
       id: 'the-root',
       ...sentFirst(
         'The root is the habitat. What it costs to reach is on the ledger, per second, and does not heal.',
-        'With your escorts on ENGAGE, clear what hunts on the way, then take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m.',
-        'With no escort left, take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m, and seals only one aperture.'
+        "Once poured, clear the throat's edge with escorts on ENGAGE, then take the Casting Barge to the root aperture by T+17:00, losing 4 hull a second below 1,800 m.",
+        'With no escort left, take the Casting Barge to the root aperture by T+17:00: it loses 4 hull a second below 1,800 m, and seals only one aperture.',
+        'throat-edge'
       ),
       // §6 — by the choice or by the loss of the barge, in the same words: the runtime
       // reads them over a row either way, so they claim neither (#2576).
