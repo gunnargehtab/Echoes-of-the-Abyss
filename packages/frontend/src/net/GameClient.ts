@@ -701,18 +701,28 @@ export class GameClient {
    * The clock runs `STALL_DROP_S` past the grace, since the room counts its
    * grace from when it notices the drop itself. A room that can be reached
    * refuses the first try after that, and the SDK takes a refusal for the end.
+   *
+   * The ready room and a result hold no seat (`MatchRoom.onDrop`), so there the
+   * SDK's own limits stand: a longer wait would be for nothing.
    */
   private keepTrying(room: MatchRoom): void {
     const { reconnection } = room;
+    const { maxRetries, minUptime } = reconnection;
     const heldMs = (LIFECYCLE.RECONNECT_GRACE_S + LIFECYCLE.STALL_DROP_S) * 1000;
     let lostAt: number | null = null;
-    reconnection.minUptime = 0;
     // Each try that fails is a drop too, and straight after these handlers the
-    // SDK (0.18.4) asks whether it has a try left.
+    // SDK (0.18.4) asks how old the room is and whether it has a try left.
     room.onDrop(() => {
+      // Undefined until the room's first patch, when it may well be a match.
+      const { phase } = room.state;
+      if (phase === MatchPhase.Lobby || phase === MatchPhase.Ended) {
+        Object.assign(reconnection, { maxRetries, minUptime });
+        return;
+      }
       lostAt ??= Date.now();
       const held = Date.now() - lostAt < heldMs;
       reconnection.maxRetries = held ? Infinity : reconnection.retryCount;
+      reconnection.minUptime = 0;
     });
     room.onReconnect(() => {
       lostAt = null;

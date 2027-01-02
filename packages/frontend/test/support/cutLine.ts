@@ -19,8 +19,8 @@ import { WebSocketTransport } from '@colyseus/sdk/transport/WebSocketTransport';
 import { schema, t } from '@colyseus/schema';
 import { LIFECYCLE } from '@echoes/shared';
 
-/** A state with no roster, which is what a client reads before the first patch. */
-const BareState = schema({ tick: t.number() }, 'BareState');
+/** The state before its first patch: no roster, and a phase nobody has told yet. */
+const BareState = schema({ phase: t.number() }, 'BareState');
 
 /** What a line that is down does with a try: refuse it at once, or leave it unanswered. */
 export type Down = 'refuses' | 'swallows';
