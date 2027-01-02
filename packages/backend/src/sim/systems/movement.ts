@@ -456,7 +456,7 @@ function goRoundWorks(
   // Those it has pushed onto its place make room as well: it moved them, and ended short of that. Not
   // for one of a fleet: pressing on, the last pushed the first 75 m off, which had got there (#2547).
   const packedM = packAtPlace(world, eid);
-  const clears = plan.clears && packedM === 0;
+  const clears = plan.clears && !atPlace.some((b) => wereSentTogether(world, eid, b));
   plan.held = false;
   plan.wedged = false;
   plan.leans = false;
@@ -1258,6 +1258,12 @@ function packAtPlace(world: SimWorld, eid: number): number {
     if (Owner.slot[b] === Owner.slot[eid]) area += rb * rb;
   }
   return alone ? 0 : Math.sqrt(area / MOVEMENT.CROWD_PACKED);
+}
+
+/** Whether two hulls of a navy were sent to one point, as one order sends a fleet. */
+function wereSentTogether(world: SimWorld, a: number, b: number): boolean {
+  const [to, other] = [orderedTo(world, a), orderedTo(world, b)];
+  return Owner.slot[a] === Owner.slot[b] && to.x === other.x && to.y === other.y;
 }
 
 /**

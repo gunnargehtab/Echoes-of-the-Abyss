@@ -263,15 +263,24 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     assert.ok(past.shortM < 10, `${past.shortM.toFixed(0)} m short`);
   });
 
-  it('to a free place that it pushes one of them onto on its way', () => {
-    // That one lay on its place then, and it ended 262 m short.
-    const match = water();
-    for (const at of ring([4000, 4000], 165, 6)) hull(match, OWN, [UnitKind.Freighter, ...at]);
-    const eid = hull(match, OWN, [UnitKind.Freighter, 5200, 4000]);
-    match.orderMove(0, eid, 4000, 4000);
-    assert.ok(untilEnded(match, [eid], 120) < 120, 'still under way after 120 s');
-    assert.ok(offM(eid, [4000, 4000]) < 10, `${offM(eid, [4000, 4000]).toFixed(0)} m short`);
-  });
+  for (const [sent, toM] of [
+    ['', null],
+    [', though an earlier order had sent them near it', [4030, 4020]],
+  ] as const) {
+    it(`to a free place that it pushes one of them onto on its way${sent}`, () => {
+      // That one lay on its place then, and it ended 262 m short.
+      const match = water();
+      for (const at of ring([4000, 4000], 165, 6)) {
+        const parked = hull(match, OWN, [UnitKind.Freighter, ...at]);
+        // Kept off that by each other, they ended their moves about it.
+        if (toM !== null) [MoveOrder.x[parked], MoveOrder.y[parked]] = toM;
+      }
+      const eid = hull(match, OWN, [UnitKind.Freighter, 5200, 4000]);
+      match.orderMove(0, eid, 4000, 4000);
+      assert.ok(untilEnded(match, [eid], 120) < 120, 'still under way after 120 s');
+      assert.ok(offM(eid, [4000, 4000]) < 10, `${offM(eid, [4000, 4000]).toFixed(0)} m short`);
+    });
+  }
 
   it('but one that lay on the place before keeps that', () => {
     const match = water();
