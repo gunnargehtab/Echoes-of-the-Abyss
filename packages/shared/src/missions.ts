@@ -1449,7 +1449,8 @@ export const ATTENDING_TRENCH_AWAKENING_HEADER: MissionHeader = {
         'Bank 260 Biomass by hunting: the animals on the West Overhang and East Overhang hold up to 35 each, and what comes up the trench at T+10:00 up to 260.',
     },
     {
-      gloss: 'Keep at least 6 of the 8 hulls you began with afloat: one you buy is not counted.',
+      gloss:
+        'Keep at least 6 of the 8 hulls you began with afloat, not counting any you buy, and keep the Bastion standing: every hull goes down with it.',
       form: ObjectiveForm.Rule,
     },
     {

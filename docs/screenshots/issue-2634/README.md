@@ -39,7 +39,7 @@ No hull, price, gun, animal or hour moved.
 - **A row that guards its grower** is [sent to the walls](the-guard.jpg) at 10:00. One that stayed is told
   [where the rest is](worn-ground.jpg).
 - **The second animal** is read only once 260 is banked, and has the hulls [wait at the Foundry](the-second.jpg),
-  1,000 m north of it.
+  830 m north of it.
 - The other lines say, [in the briefing](the-orders.jpg) too, that a bought hull is not counted and that Biomass
   spent is off the count. Two voices no longer say what is not so.
 - After a click on an order's line [the keys work](the-keys.jpg) (#2633).
@@ -92,6 +92,18 @@ attacked at 14:32. 400 at 16:09, eight afloat. `8803`: two animals of the west w
 walls: 400 at 19:36. On the way the heavy hulls stopped at the head of the axis to shoot at the second, which an
 attack-move does, and the six went on. Both `MISSION COMPLETE`.
 
+## After the third review
+
+- **One animal of the west wall could take the plant, and every hull with it.** Sent there from the east, the row
+  shoots it from below, and it goes for the loudest thing it can reach. Eight days of a hundred were lost at 04:20 to
+  05:50, with the row still reading *hunt*. The muster's line says now that every hull goes down with the Bastion.
+  Sent back within 25 s of its being under fire, they saved it 17 times of 17.
+- **The optional row led the army from wall to wall, past the second animal.** One or both heavy hulls were lost in 31
+  plays of 50. From 17:30 it has them wait at the Foundry. Nobody was lost in 41 plays, and 29 met the 400.
+- *1,000 m north* of where the second stops was 830.
+
+The muster's line in the frames above is the shorter one of before.
+
 ## Calls taken
 
 - **Nothing says at 13:00 where the animal goes.** The other side: a warning would save the hull a row loses at its own
@@ -99,8 +111,10 @@ attack-move does, and the six went on. Both `MISSION COMPLETE`.
   muster holds with six.
 - **The rows read by the animals and not by the bank.** The other side: the bank needs no new field. But it grows
   hulls, and sent a row back to two empty walls.
-- **One wall short, the optional row goes to the walls.** The other side: wait for the second, which is its point. It
-  cannot be harmed before 18:30 and the close is at 20:00.
+- **One wall short, the optional row goes to the walls, until 17:30.** The other side: wait for the second, which is its
+  point. It cannot be harmed before 18:30 and the close is at 20:00. After 17:30 it lies between the two walls.
+- **The plant is named as what every hull goes down with, and not what comes for it.** The other side: say that a Hollow
+  can. The log says who is under fire as it happens, and a day that goes west first never meets it.
 
 ## What is left
 

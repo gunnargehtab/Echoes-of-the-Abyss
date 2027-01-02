@@ -86,9 +86,10 @@
  *    seats, and says so rather than letting a player discover it at the close.
  * 4. **A Bastion on the player's party is the player's stake.** `reap`
  *    eliminates the slot whose Bastion falls, and elimination removes every
- *    entity that slot owns. Nothing on this map is aimed at the plant, and
- *    that is the document's answer to it (§3): the colossus is kept off the
- *    plant by geometry rather than by a flag that does not exist.
+ *    entity that slot owns. No colossus is aimed at the plant, and that is the
+ *    document's answer to it (§3): it is kept off by geometry rather than by a
+ *    flag that does not exist. A Hollow of the west wall can come for it, and
+ *    the muster's line says what goes with it (#2634).
  *
  * Two things the document names and this literal deliberately does not build,
  * because §13 assigns them elsewhere: cross-mission Drift Health, and a
@@ -394,7 +395,40 @@ const A_WALL_SHORT: MissionPredicate = {
   account: 'biomass',
   amount: SECOND_READING - 3 * faunaStatsFor(FaunaSpecies.Hollow).biomass,
 };
+/** §8 — what is banked at once, and never what was (the other line says it of a bought hull). */
+const FOUR_HUNDRED = {
+  text: 'Nobody said how many would answer.',
+  gloss: 'Have 400 Biomass banked at once: what you spend on hulls is off the count.',
+} as const;
+/**
+ * §8 — from here it sends nobody to a wall: the way from one to the other is the second's, and a row
+ * sent across it between 17:46 and 18:12 stopped there to shoot, and lost a heavy hull in 31 plays
+ * of 50 (#2634).
+ */
+const PAST_THE_WALLS = T(17, 30);
+const WAIT_FOR_THE_SECOND = {
+  // From a wall it is out of reach by the close, and inside 450 m of its ring a heavy hull was ground
+  // as it turned in three waits of ten: so they wait at the yard, 830 m north of it.
+  when: BAND_BANKED,
+  text: 'Two answered. The second is not rendered on its way.',
+  gloss:
+    'A second comes up the trench to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, for up to 260 Biomass more.',
+  markerId: 'the-axis-head',
+  viaMarkerId: 'the-grower',
+} as const;
 const SECOND_BY_THE_HOUR: readonly Reading[] = [
+  {
+    when: BAND_BANKED,
+    fromTick: SECOND_RELEASED,
+    whileAfloat: 'the-second',
+    text: 'Two answered. The second is at the head of the axis, and it is rendered now.',
+    gloss:
+      'Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it.',
+    markerId: 'the-axis-head',
+  },
+  // Dead, and short yet: no wall is there by the close.
+  { when: BAND_BANKED, fromTick: SECOND_RELEASED, ...FOUR_HUNDRED },
+  { ...WAIT_FOR_THE_SECOND, fromTick: PAST_THE_WALLS },
   ...byWall({
     when: A_WALL_SHORT,
     fromTick: IN_THE_WATER,
@@ -402,25 +436,7 @@ const SECOND_BY_THE_HOUR: readonly Reading[] = [
     gloss: (walls) =>
       `At most 105 Biomass are short of 400: attack-move at what is left on the ${walls}, where an animal holds up to 35.`,
   }),
-  {
-    when: BAND_BANKED,
-    fromTick: SECOND_RELEASED,
-    text: 'Two answered. The second is at the head of the axis, and it is rendered now.',
-    gloss:
-      'Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it.',
-    markerId: 'the-axis-head',
-  },
-  {
-    // From a wall it is out of reach by the close, and inside 450 m of its ring a heavy hull was ground
-    // as it turned in three waits of ten: so they wait at the yard, 1,000 m north of it.
-    when: BAND_BANKED,
-    fromTick: SECOND_COMES,
-    text: 'Two answered. The second is not rendered on its way.',
-    gloss:
-      'A second comes up the trench to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, for up to 260 Biomass more.',
-    markerId: 'the-axis-head',
-    viaMarkerId: 'the-grower',
-  },
+  { ...WAIT_FOR_THE_SECOND, fromTick: SECOND_COMES },
 ];
 
 export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
@@ -552,7 +568,7 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
           x: 1000,
           y: 1000,
           depthM: ROW_DEPTH_M,
-          note: "The band's own plant, and the difference between a ten-second hull and a forty-second one: six of draw capacity against the grower's demand of four is satisfaction 1.0 from tick zero (§3). It is also the row's stake — `reap` eliminates the slot whose Bastion falls — and nothing on this map is aimed at it, which is the document's answer to that (§13)",
+          note: "The band's own plant, and the difference between a ten-second hull and a forty-second one: six of draw capacity against the grower's demand of four is satisfaction 1.0 from tick zero (§3). It is also the row's stake — `reap` eliminates the slot whose Bastion falls — and no colossus is aimed at it, which is the document's answer to that (§13). A Hollow may be (§3)",
         },
         {
           tag: 'dome',
@@ -641,7 +657,8 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
     {
       id: 'the-row',
       text: 'Six of eight muster. The Undermarshalcy does not round up.',
-      gloss: 'Keep at least 6 of the 8 hulls you began with afloat: one you buy is not counted.',
+      gloss:
+        'Keep at least 6 of the 8 hulls you began with afloat, not counting any you buy, and keep the Bastion standing: every hull goes down with it.',
       initial: ObjectiveStatus.Pending,
       terminal: true,
       // §8 — a standing count over the eight hulls the mission seated,
@@ -652,8 +669,7 @@ export const ATTENDING_TRENCH_AWAKENING: MissionDefinition = {
     },
     {
       id: 'the-second',
-      text: 'Nobody said how many would answer.',
-      gloss: 'Have 400 Biomass banked at once: what you spend on hulls is off the count.',
+      ...FOUR_HUNDRED,
       states: SECOND_BY_THE_HOUR,
       statesWhileOpen: true,
       initial: ObjectiveStatus.Pending,

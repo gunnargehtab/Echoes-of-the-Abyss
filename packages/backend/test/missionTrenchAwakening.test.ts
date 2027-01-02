@@ -2178,15 +2178,23 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
       words: /^Attack-move at the second with all your hulls, at the head of the axis/,
       rings: ['the-axis-head', undefined],
     };
-    const LATE = [T(14, 31), T(16, 29), T(16, 31), T(18, 29), T(18, 31)];
+    // And from 17:30 there is no wall in it, for the way between the two is the second's.
+    const LATE = [T(14, 31), T(16, 29), T(16, 31), T(17, 29), T(17, 31), T(18, 29), T(18, 31)];
+    const HUNTED = [SHORT, SHORT, SHORT, SHORT, WAIT, WAIT, AT_IT];
+    const WAITED = [OPEN, OPEN, WAIT, WAIT, WAIT, WAIT, AT_IT];
+    const SPENT = [OPEN, OPEN, WAIT, WAIT, WAIT, WAIT, OPEN];
+    const all7 = (line: Said): Said[] => LATE.map(() => line);
     for (const [biomass, sunk, lines, walls] of [
-      [259, ['the-first'], [OPEN, OPEN, OPEN, OPEN, OPEN], WALLS.both],
-      [260, ['the-first'], [OPEN, OPEN, WAIT, WAIT, AT_IT], WALLS.both],
-      [294, [...west, 'the-first'], [OPEN, OPEN, WAIT, WAIT, AT_IT], WALLS.east],
-      [295, [...west, 'the-first'], [SHORT, SHORT, SHORT, SHORT, SHORT], WALLS.east],
-      [330, [...west.slice(1), 'the-first'], [SHORT, SHORT, SHORT, SHORT, SHORT], WALLS.both],
-      [399, [...east, 'the-first'], [SHORT, SHORT, SHORT, SHORT, SHORT], WALLS.west],
-      [399, [...west, ...east, 'the-first'], [OPEN, OPEN, WAIT, WAIT, AT_IT], undefined],
+      [259, ['the-first'], all7(OPEN), WALLS.both],
+      [260, ['the-first'], WAITED, WALLS.both],
+      [294, [...west, 'the-first'], WAITED, WALLS.east],
+      [295, [...west, 'the-first'], HUNTED, WALLS.east],
+      [330, [...west.slice(1), 'the-first'], HUNTED, WALLS.both],
+      [399, [...east, 'the-first'], HUNTED, WALLS.west],
+      [399, [...west, ...east, 'the-first'], WAITED, undefined],
+      // Dead as well, and short: no wall is there by the close.
+      [399, [...west, ...east, 'the-first', 'the-second'], SPENT, undefined],
+      [399, [...west, 'the-first', 'the-second'], [...HUNTED.slice(0, 6), OPEN], WALLS.east],
     ] as const) {
       for (const [i, line] of lines.entries()) {
         const when = `${biomass} banked, ${LATE[i]! / SIM.TICK_HZ} s`;
@@ -2312,6 +2320,121 @@ describe('the rows, obeyed as they read — docs/mission-trench-awakening.md §8
     assert.ok(met(), `${d.own().biomass} banked`);
     assert.ok(d.match.world.tick < T(19, 15), `at ${d.match.world.tick / SIM.TICK_HZ} s`);
     assert.equal(d.hulls().length, 8);
+  });
+
+  it('sends nobody from wall to wall once the second lies between them', () => {
+    // §8: the row turned to the other wall as the last of one died, mostly at 17:46 to 18:12. The
+    // heavy hulls stopped at the head of the axis to shoot at what lay there, and it woke at 18:30.
+    const atTheWall = (): ReturnType<typeof day> => {
+      const d = day();
+      d.engage(all(d), ring('west-overhang'));
+      d.until(T(5), () => d.own().biomass >= 70);
+      d.send(all(d), { x: 2000, y: 600 });
+      d.until(T(14, 32));
+      d.engage(all(d), ring('the-grower'));
+      d.until(T(16, 20), () => d.row('the-band').status === ObjectiveStatus.Met);
+      d.until(d.match.world.tick + T(1, 31));
+      d.engage(all(d), { x: 500, y: 2450 });
+      d.until(d.match.world.tick + T(2, 30), () => d.own().biomass >= 365);
+      d.until(d.match.world.tick + T(0, 1));
+      assert.ok(d.match.world.tick > T(17, 30), 'the premise: past the hour');
+      assert.equal(d.hulls().length, 8);
+      return d;
+    };
+    const met = (d: ReturnType<typeof day>): boolean =>
+      d.row('the-second').status === ObjectiveStatus.Met;
+    const waits = atTheWall();
+    assert.deepEqual(said(waits, 'the-second'), [
+      'the-axis-head',
+      'the-grower',
+      'A second comes up the trench to the head of the axis',
+    ]);
+    waits.until(waits.match.world.tick + T(0, 10));
+    waits.send(all(waits), ring('the-grower'));
+    waits.until(T(18, 32));
+    waits.engage(all(waits), ring('the-axis-head'));
+    waits.until(T(19, 59), () => met(waits));
+    assert.ok(met(waits), `${waits.own().biomass} banked`);
+    assert.equal(waits.hulls().length, 8);
+
+    // The control, which the row used to order: across to the other wall.
+    const crosses = atTheWall();
+    crosses.until(crosses.match.world.tick + T(0, 10));
+    crosses.engage(all(crosses), ring('east-overhang'));
+    crosses.until(T(19, 30));
+    assert.ok(crosses.hulls().length < 8, 'the premise: a heavy hull stops beside it');
+  });
+
+  it('names the plant beside the muster, because one of the west wall’s can take it', () => {
+    // §3: reached from the east, across the trench's floor, the nearer one is shot from below its own
+    // band. It lets go of what shot it and goes for the loudest thing it can reach.
+    const fromTheEast = (): { d: ReturnType<typeof day>; plant: () => number } => {
+      const d = day();
+      const plant = (): number =>
+        d.own().structures.find(({ kind }) => kind === StructureKind.Bastion)?.hp ?? 0;
+      d.engage(all(d), ring('east-overhang'));
+      d.until(T(1, 50));
+      d.engage(all(d), inRing('west-overhang', 1.05, 0.6));
+      d.until(T(4), () => plant() < BASTION.maxHp);
+      assert.ok(plant() > 0 && plant() < BASTION.maxHp, 'the premise: it is at the plant');
+      assert.match(
+        d.row('the-row').gloss!,
+        /keep the Bastion standing: every hull goes down with it\.$/
+      );
+      return { d, plant };
+    };
+    const stays = fromTheEast();
+    stays.d.until(stays.d.match.world.tick + T(2));
+    assert.equal(stays.plant(), 0);
+    assert.equal(stays.d.hulls().length, 0, 'and every hull with it');
+
+    const goes = fromTheEast();
+    goes.d.until(goes.d.match.world.tick + T(0, 20));
+    goes.d.engage(all(goes.d), { x: 1000, y: 1150 });
+    goes.d.until(goes.d.match.world.tick + T(2));
+    assert.ok(goes.plant() > 0, 'sent back 20 s after the first bite, it is saved');
+    assert.equal(goes.d.hulls().length, 8);
+  });
+
+  it('knows what is gone by every hull a reading waits on, and not by the others alone', () => {
+    // The runtime gathers the tags of both kinds of reading. Left to one of them, a reading that
+    // waits for an animal to be dead is never read (types.ts, `onceGone`).
+    const [band, ...others] = ATTENDING_TRENCH_AWAKENING.objectives;
+    const line = 'The first of the west wall is dead.';
+    const match = new Match(missionMapById(ATTENDING_TRENCH_AWAKENING.mapId)!, {
+      mission: {
+        ...ATTENDING_TRENCH_AWAKENING,
+        objectives: [
+          {
+            ...band!,
+            states: [
+              {
+                when: { kind: 'survive', role: 'yard', count: 1 },
+                fromTick: T(0, 1),
+                onceGone: 'hollow-one',
+                text: line,
+                gloss: line,
+              },
+            ],
+          },
+          ...others.map(({ states: _, ...row }) => row),
+        ],
+      },
+      fauna: false,
+      seed: 3,
+    });
+    const reads = (): string | undefined => {
+      const until = match.world.tick + T(0, 1);
+      while (match.world.tick < until) match.update(1000 / SIM.TICK_HZ);
+      return match.missionView!.objectives.find(({ id }) => id === band!.id)!.gloss;
+    };
+    reads();
+    assert.equal(reads(), band!.gloss);
+    const eid = (
+      match as unknown as { missionRuntime: { eidOf(w: unknown, t: string): number } }
+    ).missionRuntime.eidOf(match.world, 'hollow-one');
+    Health.hp[eid] = 0;
+    assert.equal(reads(), line);
   });
 
   it('is harmed by no gun before the hour it names, and by every gun after', () => {

@@ -136,9 +136,17 @@ is a slot's sum and not a radius: a mission-placed structure counts its capacity
 Without it a Chorister takes forty seconds and this is a different mission. **And it is the row's
 stake, which nothing else on this map is** — `reap` eliminates the slot whose Bastion falls, and
 elimination removes every entity that slot owns, so a plant lost is not a plant lost, it is the row
-gone. Nothing here is aimed at it: a released colossus reads a structure at 14 and commits only
+gone. No colossus is aimed at it: a released one reads a structure at 14 and commits only
 inside 225 m, and one centre-line pass costs a Bastion 3,777 of its 5,000. It takes two, which
 takes a row that spent ninety seconds making noise beside its own plant (§13).
+
+**A Hollow can take it, and the row that sends hulls to the walls can send one there** (#2634). Hunted from
+the east, across the trench's floor, the nearer one of the west wall is shot from below its own band. It
+gives up what shot it for the loudest thing it can reach, which is the plant, and has its 5,000 in
+ninety-one seconds: eight days of a hundred that took the east wall first, and none of forty that went west
+from their seats. Hulls sent back within 25 s of the log's `Bastion under fire` saved it in seventeen of
+seventeen. So the line under the muster names it (§12). It named nothing, and the day was lost with the row
+still reading *hunt*.
 
 **The dome covers six of the eight.** At (1500, 1000) with a 1,200 m radius it reaches `row-one` at
 510 m and the Choristers seated at x 2,200 through 2,680; the easternmost Chorister at 1,301 m and
@@ -447,13 +455,21 @@ the mission's turn (§10), and the row names the Foundry only once the grower is
 wall's animals short of 400, which is 295 banked, it sends them to what is left on the walls and not to the second.
 That cannot be harmed before 18:30 and is a minute in dying: waiting for it, 24 rows of 28 met the count that
 acted on each line within 25 s, and none of ten that took half a minute. At the walls 27 of 30 had it between 16:36
-and 18:30, and six Choristers alone, who never kill the second in time, in 6 plays of 10. Otherwise, from 16:30
-it has them wait at the Foundry, 1,000 m north of where the second stops. Nobody was lost in ten waits 650 m and more
-from the middle of its ring, and somebody in three of ten inside 450: awake beside it at 18:30, a heavy hull is
-ground as it turns. From a wall it is out of reach by the close. From 18:30 it is the same attack-move, dead by 19:41 from the yard and by 19:46
-from 800 m off on any side, where a plain move lost fourteen hulls in eight plays. Every promise is *up to* 260,
-because worn ground pays less, and what the ground keeps is still said by nobody (§10). The other two lines say
-what does not count: a hull that was bought, and Biomass that was spent on one.
+and 18:30, and six Choristers alone, who never kill the second in time, in 6 plays of 10.
+
+**From 17:30 it sends nobody to a wall** (#2634). Between the two lies the second's way. A row that had one
+animal left on the west and three on the east was sent from one to the other between 17:46 and 18:12, stopped
+to shoot at what lay on the axis, and was under it at 18:30: one or both heavy hulls in 31 plays of 50, and the
+count met in 39. Waiting from 17:30 instead, one play of 50 lost a hull and 48 met it. Before that hour a wall is
+there and back. And once the second is dead there is no time left for one.
+
+Otherwise, from 16:30 it has them wait at the Foundry, 830 m north of where the second stops. Nobody was lost in
+ten waits 650 m and more from the middle of its ring, and somebody in three of ten inside 450: awake beside it at
+18:30, a heavy hull is ground as it turns. From a wall it is out of reach by the close. From 18:30 it is the same
+attack-move, dead by 19:41 from the yard and by 19:46 from 800 m off on any side, where a plain move lost fourteen
+hulls in eight plays. Every promise is *up to* 260, because worn ground pays less, and what the ground keeps is
+still said by nobody (§10). The other two lines say what does not count: a hull that was bought, and Biomass that
+was spent on one.
 
 **`the-band` is a floor that latches.** An objective is monotone unless it is standing and only
 `quiet` and `survive` are standing, so the first pass on which the stockpile reaches 260 sets Met.
@@ -853,13 +869,13 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | the same, with the west wall empty | What came up the trench at T+10:00 is dead, and the band is short: hunt what is left on the East Overhang, for up to 35 Biomass an animal. |
 | `the-band`, from 14:30 once it is dead, the walls empty | The walls are empty and what came up the trench is dead, so nothing is left to hunt now: keep at least 6 of the hulls you began with afloat. |
 | `the-band`, the same, from 16:30 | Only a second is left, and it comes to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, then attack-move at it with all hulls. |
-| `the-row` | Keep at least 6 of the 8 hulls you began with afloat: one you buy is not counted. |
+| `the-row` | Keep at least 6 of the 8 hulls you began with afloat, not counting any you buy, and keep the Bastion standing: every hull goes down with it. |
 | `the-second` | Have 400 Biomass banked at once: what you spend on hulls is off the count. |
-| `the-second`, 295 banked and more, an animal alive on both walls | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang and East Overhang, where an animal holds up to 35. |
+| `the-second`, 295 banked and more, until 17:30, an animal alive on both walls | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang and East Overhang, where an animal holds up to 35. |
 | the same, with the east wall empty | At most 105 Biomass are short of 400: attack-move at what is left on the West Overhang, where an animal holds up to 35. |
 | the same, with the west wall empty | At most 105 Biomass are short of 400: attack-move at what is left on the East Overhang, where an animal holds up to 35. |
-| `the-second`, 260 banked, 16:30–18:30 | A second comes up the trench to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, for up to 260 Biomass more. |
-| `the-second`, 260 banked, from 18:30 | Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it. |
+| `the-second`, 260 banked, 16:30–18:30 otherwise, and from 17:30 whatever is on the walls | A second comes up the trench to the head of the axis: wait at the Foundry until T+18:30, when guns can harm it, for up to 260 Biomass more. |
+| `the-second`, 260 banked, from 18:30, while the second is alive | Attack-move at the second with all your hulls, at the head of the axis: guns harm it now, and it holds up to 260; a plain move ends under it. |
 
 ---
 
