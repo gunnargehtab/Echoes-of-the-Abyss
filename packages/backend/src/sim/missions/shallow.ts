@@ -373,19 +373,28 @@ const CLOSURE = listening('the-closure');
 /** Among the rows, and east of them as far as one is there before the third asking's guns are across the way. */
 const NORTH = listening('north-of-the-closure');
 const NORTH_OF_THE_FRAME = listening('north-of-the-frame');
-const NEAR_THE_ROWS = [NORTH, NORTH_OF_THE_FRAME];
-/** Of both, the one strip of water that the way back to the strip's east end goes through. */
+/** And about the frame itself, where the ring over the rows is the nearest place no gun reaches. */
+const BY_THE_FRAME = listening('by-the-frame');
+const NEAR_THE_ROWS = [NORTH, NORTH_OF_THE_FRAME, BY_THE_FRAME];
+/** Of all that, the one strip of water that the way back to the strip's east end goes through. */
 const LANE = listening('the-way-from-the-rows');
+const WEST_OF_THE_LANE = listening('west-of-the-way');
+const EAST_OF_THE_LANE = [listening('east-of-the-way'), NORTH_OF_THE_FRAME, BY_THE_FRAME];
 /** And from 14:15 all of it that is west of the lane too, with the way to the rock: nobody is called back on that. */
 const WAY_TO_THE_ROCK = listening('the-way-to-the-rock');
 /** East of the frame: far north of the corridor, and in it or so near that its guns are between there and the rows. */
 const FAR_EAST = listening('north-and-east');
 const EAST_OF_THE_FRAME = listening('the-corridor-east');
 /** And south of it until the shoulder's ring: from any nearer the corridor, the way west is in the escort's reach. */
-const SHORT_OF_THE_SHOULDER = listening('short-of-the-shoulder');
-const THE_EAST = [EAST_OF_THE_FRAME, SHORT_OF_THE_SHOULDER, FAR_EAST];
+const SHORT_OF_THE_SHOULDER = [
+  listening('short-of-the-shoulder'),
+  listening('the-shoulders-corner'),
+];
+const THE_EAST = [EAST_OF_THE_FRAME, ...SHORT_OF_THE_SHOULDER, FAR_EAST];
 /** §9 — between the strip and the rock's ring, as far as a gun over the strip reaches. */
-const SHORT_OF_THE_ROCK = [listening('the-way-up'), listening('east-of-the-rock')];
+const SHORT_OF_THE_ROCK = listening('the-way-up');
+/** And east of that ring, from where the way to it is along under that gun, and the slope is away from it. */
+const EAST_OF_THE_ROCK = [listening('the-rocks-far-side'), listening('east-of-the-rock')];
 const ANYWHERE = afloat(1);
 const BOTH = afloat(2);
 const FIVE_HEARD: MissionPredicate = { kind: 'attend', count: 5 };
@@ -480,7 +489,7 @@ const alone = (until: string): Line => ({
 });
 const WALKED = 'The closure is being walked. The strip is not attended while it is.';
 /**
- * Awake, and one line for both places, for the two may be in one each: the first gun is in reach 14 s
+ * Awake, and one line for most places, for the two may be in one each: the first gun is in reach 14 s
  * after the asking. From the closure it is north. By either way out of that a hull is hit 12 s late and
  * afloat 18 s late, and 24 s late it was sunk in 12 plays of 24 by the north and in 7 of 8 by the
  * strip's west end, the way it was (#2626). And one on its way up from the rock is named, or it walks
@@ -489,9 +498,19 @@ const WALKED = 'The closure is being walked. The strip is not attended while it 
 const OUT_OF_THE_STRIP: Line = {
   text: 'The closure is being walked.',
   gloss:
-    'Guns come: take any Submersible in or near the strip to the rock, and any in the closure or near the rows to the ring over them, not silent.',
+    "Guns come: take any Submersible in or just south of the strip to the rock, any in the closure or near the rows to the rows' ring, not silent.",
   markerId: 'rock',
   viaMarkerId: 'rows',
+};
+/**
+ * And one on the rock east of its ring, by a line of its own after that: along to the ring it went
+ * under the escort's Cruiser all the way, and was sunk 14 times of 14 where one that lay still was not.
+ */
+const OFF_THE_ROCK: Line = {
+  text: OUT_OF_THE_STRIP.text,
+  gloss:
+    'Guns come: take any Submersible on the rock, east of its ring, down to the western slope, not silent, and go silent there.',
+  markerId: 'west-slope',
 };
 const waitOverTheRows = (until: string): Line => ({
   text: WALKED,
@@ -544,6 +563,16 @@ const HOME_BY_THE_EAST: Line = {
   viaMarkerId: 'north-east',
   markerId: 'east-shoulder',
 };
+/**
+ * But one on the shoulder already is home but for a step. The line above took it north again, through
+ * the corridor's guns and back: 41 hulls of 41 that lay out of their reach were sunk by it (#2626).
+ */
+const ON_THE_SHOULDER: Line = {
+  text: 'The shoulder is the way home, and the corridor is north of it.',
+  gloss:
+    "Take any Submersible on the shoulder, south of the corridor, to the eastern shoulder's ring, silent: no gun reaches it there.",
+  markerId: 'east-shoulder',
+};
 const ENFORCED = 'The closure is enforced, and the rows are turned until the sixteenth minute.';
 const CLOSED_ON_THE_ROCK: Line = {
   text: ENFORCED,
@@ -585,9 +614,15 @@ const readsIn = (
  * third asking has the Holding's column stand across it for the rest of the day, whenever it was made.
  */
 const inTheEast = (fromTick: number): Reading[] => [
-  ...readsIn([EAST_OF_THE_FRAME, SHORT_OF_THE_SHOULDER], fromTick, HOME_BY_THE_EAST),
+  reads(fromTick, EAST_OF_THE_FRAME, HOME_BY_THE_EAST),
   ...askedFrom(0, [reads(fromTick, FAR_EAST, HOME_BY_THE_EAST)]),
   reads(fromTick, FAR_EAST, WEST_TO_THE_ROWS),
+  ...readsIn(SHORT_OF_THE_SHOULDER, fromTick, ON_THE_SHOULDER),
+];
+/** And from there home, by the one way that is open all day. */
+const homeFromTheEast = (fromTick: number, also?: MissionPredicate): Reading[] => [
+  ...readsIn([EAST_OF_THE_FRAME, FAR_EAST], fromTick, HOME_BY_THE_EAST, also),
+  ...readsIn(SHORT_OF_THE_SHOULDER, fromTick, ON_THE_SHOULDER, also),
 ];
 /** And west of that, at any hour no gun comes over the closure. */
 const inTheNorth = (fromTick: number, inTheClosure: Line = OVER_THE_ROWS): Reading[] => [
@@ -628,12 +663,18 @@ const ahead = (
 ): Reading[] =>
   places.flatMap((place) => late.map((where) => reads(fromTick, place, LAST_ROWS.alone, where)));
 /** The escort on its way to the strip or over it: who is under it goes. */
-const UNDER_THE_ESCORT = [STRIP, ...SHORT_OF_THE_ROCK, CLOSURE];
-const underTheEscort = (fromTick: number, also?: MissionPredicate): Reading[] =>
-  readsIn(UNDER_THE_ESCORT, fromTick, OUT_OF_THE_STRIP, also);
+const UNDER_THE_ESCORT = [STRIP, SHORT_OF_THE_ROCK, CLOSURE];
+const underTheEscort = (
+  fromTick: number,
+  also?: MissionPredicate,
+  places = UNDER_THE_ESCORT
+): Reading[] => [
+  ...readsIn(places, fromTick, OUT_OF_THE_STRIP, also),
+  ...readsIn(EAST_OF_THE_ROCK, fromTick, OFF_THE_ROCK, also),
+];
 /** And the third asking, which brings the Holding's column as well, past the ground east of the rows. */
 const asTheyAreAsked = (fromTick: number, also?: MissionPredicate): Reading[] =>
-  readsIn([...UNDER_THE_ESCORT, NORTH_OF_THE_FRAME], fromTick, OUT_OF_THE_STRIP, also);
+  underTheEscort(fromTick, also, [...UNDER_THE_ESCORT, NORTH_OF_THE_FRAME, BY_THE_FRAME]);
 /** And who is south of it waits. */
 const waiting = (fromTick: number, until: string): Reading[] => [
   reads(fromTick, SLOPE, upToWait(until)),
@@ -646,19 +687,19 @@ const TRANSCRIPT_BY_THE_HOUR: readonly Reading[] = [
     ...asTheyAreAsked(ESCORT_EAST),
     reads(ESCORT_EAST, NORTH, OVER_THE_ROWS),
     reads(ESCORT_EAST, ROCK, CLOSED_ON_THE_ROCK),
-    ...readsIn(THE_EAST, ESCORT_EAST, HOME_BY_THE_EAST),
+    ...homeFromTheEast(ESCORT_EAST),
     reads(ESCORT_EAST, ANYWHERE, CLOSED),
   ]),
   ...inTheNorth(ESCORT_EAST_GONE),
   ...ahead(TOO_LATE_FROM_THE_ROCK, [SEAT, SLOPE, ...THE_EAST], [STRIP]),
   ...fromTheStrip(TOO_LATE_FROM_THE_ROCK, LAST_ROWS),
-  ...readsIn(THE_EAST, TOO_LATE_FROM_THE_ROCK, HOME_BY_THE_EAST),
+  ...homeFromTheEast(TOO_LATE_FROM_THE_ROCK),
   reads(TOO_LATE_FROM_THE_ROCK, ANYWHERE, TOO_LATE),
   ...ahead(TOO_LATE_FROM_THE_SLOPE, [SEAT, SLOPE, ...THE_EAST]),
   ...fromTheRock(TOO_LATE_FROM_THE_SLOPE, LAST_ROWS),
   ...fromTheStrip(TOO_LATE_FROM_THE_SLOPE, LAST_ROWS),
   // Nobody that far off is in time for the rows any more.
-  ...readsIn(THE_EAST, TOO_LATE_FROM_THE_SLOPE, HOME_BY_THE_EAST),
+  ...homeFromTheEast(TOO_LATE_FROM_THE_SLOPE),
   reads(TOO_LATE_FROM_THE_SLOPE, ANYWHERE, TOO_LATE),
   reads(ESCORT_EAST_GONE, SLOPE, ON_THE_SLOPE),
   ...ahead(ESCORT_EAST_GONE, [SEAT, ...THE_EAST]),
@@ -670,7 +711,7 @@ const TRANSCRIPT_BY_THE_HOUR: readonly Reading[] = [
     ...asTheyAreAsked(ESCORT_GONE),
     reads(ESCORT_GONE, NORTH, OVER_THE_ROWS),
     ...waiting(TOO_LATE_FROM_THE_SEAT, 'T+13:15'),
-    ...readsIn(THE_EAST, ESCORT_GONE, HOME_BY_THE_EAST),
+    ...homeFromTheEast(ESCORT_GONE),
     reads(TOO_LATE_FROM_THE_SEAT, ANYWHERE, TOO_LATE),
     ...behind(ESCORT_GONE),
     ...waiting(ESCORT_GONE, 'T+13:15'),
@@ -754,12 +795,12 @@ const HOME_BY_THE_ROWS: Line = {
 const LEFT_IN_THE_NORTH: Line = {
   text: 'One is north of the closure, and the closure is enforced.',
   gloss:
-    'Leave any Submersible near the rows there, silent, out of corridor guns, and send the others to the Kell Slope now, the Cruiser with them.',
+    'Leave any Submersible near the rows there, silent, out of corridor guns, and send the others to the Kell Slope now.',
 };
 const ALONG_THE_SLOPE: Line = {
   text: 'Two of three ears on the slope, past its west end.',
   gloss:
-    "Take any Submersible on the western slope on to the Kell Slope's ring, silent, and keep it there until T+19:00.",
+    "Take any Submersible on the western slope, or short of the Kell Slope, on to the Kell Slope's ring, silent, and keep it there until T+19:00.",
 };
 /** Later than this, one that reads slowly and goes by the west meets the pack there. */
 const TOO_LATE_BY_THE_WEST = T(17, 25);
@@ -774,31 +815,97 @@ const EARS: Words = {
   gloss:
     'Have 2 of your 3 listeners, Submersibles and Cruiser, on the Kell Slope at T+19:00, and leave the Cruiser silent where it began until T+16:00.',
 };
-/** Who is north of the corridor west of the frame, and the way home is open: from the lane, or to it. */
-const homeFromTheNorth = (fromTick: number, also?: MissionPredicate): Reading[] => [
+/**
+ * Who is north of the corridor, as far east as the frame, and the way home is open: to the rows from
+ * beside it, and from there along it. One beside it first, for *over the rows, or south of them* names
+ * that one as well, and the two of 45 pairs of 50 were fired on so (#2626).
+ */
+const homeFromTheNorth = (fromTick: number, also?: MissionPredicate): Reading[] =>
   fromTick < TWO_WALK_EAST
-    ? reads(fromTick, LANE, HOME_FROM_THE_ROWS, also)
-    : reads(fromTick, WAY_TO_THE_ROCK, TO_THE_ROCK, also),
-  ...readsIn([CLOSURE, ...NEAR_THE_ROWS], fromTick, HOME_BY_THE_ROWS, also),
-];
-/** And from the far east, by the one way that is open all day. */
-const homeFromTheEast = (fromTick: number, also?: MissionPredicate): Reading[] =>
-  readsIn(THE_EAST, fromTick, HOME_BY_THE_EAST, also);
+    ? [
+        ...readsIn([WEST_OF_THE_LANE, ...EAST_OF_THE_LANE], fromTick, HOME_BY_THE_ROWS, also),
+        reads(fromTick, LANE, HOME_FROM_THE_ROWS, also),
+      ]
+    : [
+        ...readsIn(EAST_OF_THE_LANE, fromTick, HOME_BY_THE_ROWS, also),
+        reads(fromTick, WAY_TO_THE_ROCK, TO_THE_ROCK, also),
+      ];
 /**
  * After a third asking one may be on the rock and the other over the rows, and only the second has to
  * wait: the pack is on the first one's way from 18:15.
  */
 const DOWN_FROM_THE_ROCK: Line = {
-  text: 'Two of three ears on the slope, and the way down from the rock is clear.',
+  text: 'Two of three ears on the slope, and the way down is clear.',
   gloss:
     "Send any Submersible on the rock down to the Kell Slope's ring now, and go silent there: it has to be on the slope at T+19:00.",
 };
 /** The row's word to all three, once the rows have stopped. */
 const COME_DOWN: Words = {
-  text: 'The rows have stopped. Two of three ears on the slope is a column.',
+  text: 'The rows have stopped. Two of three ears is a column.',
   gloss:
     'Send 2 of your 3 listeners, the Submersibles and the Cruiser, to the Kell Slope now: they have to be on it at T+19:00.',
 };
+/**
+ * §8 — the nine who do not listen, and a click that took them along (#2626). At 16:00 they were sent
+ * straight down from wherever they lay, and all eleven taken round by the east in the first minute, by
+ * who then did as every line said, came down two strong. So `the-slope` has the way home for them from
+ * the first tick: by the rows and the north-east, which no gun reaches until the third asking is made.
+ */
+const ofTheNine = (region: string): MissionPredicate[] => [
+  { kind: 'extract', role: 'cohort', region, count: 1 },
+  { kind: 'extract', role: 'ears', hull: UnitKind.Cruiser, region, count: 1 },
+];
+const nineIn = (regions: readonly string[], line: Line): Reading[] =>
+  regions.flatMap(ofTheNine).map((when) => ({ when, ...line }));
+const NINE_BY_THE_EAST: Line = {
+  text: 'The column lies south of the corridor, and some of it does not.',
+  gloss:
+    'Bring any Chorister, or the Cruiser, north of the corridor or in its east home by the north-east and the eastern shoulder, silent, clear of every gun.',
+  viaMarkerId: 'north-east',
+  markerId: 'east-shoulder',
+};
+const NINE_BY_THE_ROWS: Line = {
+  text: NINE_BY_THE_EAST.text,
+  gloss:
+    'Take any Chorister, or the Cruiser, in the closure or near the rows to the ring over them first, silent: other ways home are under corridor guns.',
+  markerId: 'rows',
+};
+const NINE_BY_THE_WEST: Line = {
+  text: NINE_BY_THE_EAST.text,
+  gloss:
+    'Bring any Chorister, or the Cruiser, in the strip or on the rock home by the western slope, silent: straight east to the Kell Slope is under corridor guns.',
+  viaMarkerId: 'west-slope',
+};
+/** The Holding's column lies across that way then. They are whole there, and not on the slope at the close. */
+const NINE_STAY: Line = {
+  text: NINE_BY_THE_EAST.text,
+  gloss:
+    'Keep any Chorister, or the Cruiser, in the closure or near the rows in the ring over them, silent: corridor guns are on every way home from there.',
+  markerId: 'rows',
+};
+const IN_THE_EAST = ['the-corridor-east', 'north-and-east'];
+const BESIDE_THE_ROWS = ['the-closure', 'north-of-the-frame', 'by-the-frame'];
+const IN_THE_WEST = ['the-strip', 'the-way-up', 'the-rock'];
+const AWAY = [...BESIDE_THE_ROWS, 'north-of-the-closure', ...IN_THE_EAST, ...IN_THE_WEST];
+const NINE_BY_PLACE: readonly Reading[] = [
+  ...askedFrom(0, [
+    ...nineIn(IN_THE_EAST, NINE_BY_THE_EAST),
+    ...nineIn(IN_THE_WEST, NINE_BY_THE_WEST),
+    ...nineIn([...BESIDE_THE_ROWS, 'north-of-the-closure'], NINE_STAY),
+  ]),
+  ...nineIn(BESIDE_THE_ROWS, NINE_BY_THE_ROWS),
+  ...nineIn(['north-of-the-closure', ...IN_THE_EAST], NINE_BY_THE_EAST),
+  ...nineIn(IN_THE_WEST, NINE_BY_THE_WEST),
+];
+/** And nobody is told to come straight down with it while the Cruiser is one of those. */
+const COME_DOWN_BY_TWO_WAYS: readonly Reading[] = AWAY.map((region) => ({
+  when: { kind: 'survive', role: 'ears', count: 2 },
+  also: ofTheNine(region)[1]!,
+  fromTick: ROWS_STOP,
+  text: COME_DOWN.text,
+  gloss:
+    'Send 2 of your 3 listeners to the Kell Slope now, the Cruiser by the way the order above gives it: they have to be on it at T+19:00.',
+}));
 /**
  * §8 — latest first. Who is nearer a gun comes first, and who is far from every one last. On the rock
  * nothing is asked of a hull before 16:00, and that is said at each hour the escort has gone, or *guns
@@ -823,6 +930,7 @@ const EARS_BY_THE_HOUR: readonly Reading[] = [
   reads(ROWS_STOP, STRIP, HOME_FROM_THE_STRIP),
   reads(ROWS_STOP, SLOPE, ALONG_THE_SLOPE),
   ...homeFromTheEast(ROWS_STOP),
+  ...COME_DOWN_BY_TWO_WAYS,
   { when: { kind: 'survive', role: 'ears', count: 2 }, fromTick: ROWS_STOP, ...COME_DOWN },
 
   ...askedFrom(ESCORT_EAST, [
@@ -830,11 +938,11 @@ const EARS_BY_THE_HOUR: readonly Reading[] = [
     ...homeFromTheEast(ESCORT_EAST, FIVE_HEARD),
     reads(ESCORT_EAST, NORTH, waitOverTheRows('T+16:15'), FIVE_HEARD),
   ]),
-  reads(TWO_WALK_EAST, WAY_TO_THE_ROCK, TO_THE_ROCK, FIVE_HEARD),
+  ...homeFromTheNorth(TWO_WALK_EAST, FIVE_HEARD),
   ...homeFromTheNorth(ESCORT_EAST_GONE, FIVE_HEARD),
   reads(ESCORT_EAST_GONE, STRIP, HOME_FROM_THE_STRIP, FIVE_HEARD),
   ...homeFromTheEast(ESCORT_EAST_GONE, FIVE_HEARD),
-  reads(ESCORT_EAST_GONE, SLOPE, ALONG_THE_SLOPE, FIVE_HEARD),
+  ...readsIn([SLOPE, SEAT], ESCORT_EAST_GONE, ALONG_THE_SLOPE, FIVE_HEARD),
   reads(ESCORT_EAST_GONE, ROCK, EARS, FIVE_HEARD),
   ...askedFrom(ESCORT_LEAVES, [
     ...asTheyAreAsked(ESCORT_GONE, FIVE_HEARD),
@@ -848,7 +956,7 @@ const EARS_BY_THE_HOUR: readonly Reading[] = [
   // Until then one is there for the Holdfast's, and nobody calls it home.
   ...readsIn([CLOSURE, ...NEAR_THE_ROWS], ESCORT_GONE, EARS),
   reads(ESCORT_GONE, STRIP, HOME_FROM_THE_STRIP, FIVE_HEARD),
-  reads(ESCORT_GONE, SLOPE, ALONG_THE_SLOPE, FIVE_HEARD),
+  ...readsIn([SLOPE, SEAT], ESCORT_GONE, ALONG_THE_SLOPE, FIVE_HEARD),
   reads(ESCORT_GONE, ROCK, EARS, FIVE_HEARD),
 
   // Until the escort has left: out of the strip by the rock, and over the rows it waits.
@@ -859,7 +967,7 @@ const EARS_BY_THE_HOUR: readonly Reading[] = [
   ...readsIn(NEAR_THE_ROWS, TOO_LATE_FROM_THE_ROWS, waitOverTheRows('T+09:15'), FIVE_HEARD),
   ...homeFromTheNorth(0, FIVE_HEARD),
   reads(0, STRIP, HOME_BEFORE_THE_ESCORT, FIVE_HEARD),
-  reads(0, SLOPE, ALONG_THE_SLOPE, FIVE_HEARD),
+  ...readsIn([SLOPE, SEAT], 0, ALONG_THE_SLOPE, FIVE_HEARD),
 ];
 
 /**
@@ -1046,17 +1154,41 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
       id: 'north-of-the-frame',
       x: 1700,
       y: 0,
-      widthM: 1150,
+      widthM: 900,
       heightM: 700,
       note: 'And the ground east of them from which a listener is there before the Holding’s column is across the way, and has to be: where that stands it reaches most of this. Counted by nothing (#2626)',
     },
     {
       id: 'the-way-from-the-rows',
-      x: 850,
+      x: 800,
       y: 0,
-      widthM: 350,
+      widthM: 400,
       heightM: 1750,
       note: "From the rows to the strip's east end, clear of the gate's Corvettes on one side and of the western turret on the other: a listener here goes on south, and one beside it goes to the rows first. Counted by nothing (#2626)",
+    },
+    {
+      id: 'west-of-the-way',
+      x: 0,
+      y: 0,
+      widthM: 800,
+      heightM: 1750,
+      note: "The water beside that way, on the gate's side. By every way but the one to the rows' ring a hull passes a gun from here. Counted by nothing (#2626)",
+    },
+    {
+      id: 'east-of-the-way',
+      x: 1200,
+      y: 0,
+      widthM: 500,
+      heightM: 1750,
+      note: "And on the frame's side. Counted by nothing (#2626)",
+    },
+    {
+      id: 'by-the-frame',
+      x: 1700,
+      y: 700,
+      widthM: 650,
+      heightM: 1050,
+      note: 'The corridor about the frame. The ring over the rows is the nearest place no gun reaches, and from its northern edge the one way that passes none. Counted by nothing (#2626)',
     },
     {
       id: 'the-way-to-the-rock',
@@ -1068,27 +1200,35 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
     },
     {
       id: 'north-and-east',
-      x: 2850,
+      x: 2600,
       y: 0,
-      widthM: 2150,
+      widthM: 2400,
       heightM: 700,
       note: 'And farther east, where a listener comes that goes round the guns that way. To the rows from here it passes north of them, until the third asking has the Holding’s column across the way. Counted by nothing (#2626)',
     },
     {
       id: 'the-corridor-east',
-      x: 1700,
+      x: 2350,
       y: 700,
-      widthM: 3300,
+      widthM: 2650,
       heightM: 1050,
       note: 'And the corridor there, with the ground from which the way to the rows is under its guns. Counted by nothing (#2626)',
     },
     {
       id: 'short-of-the-shoulder',
-      x: 3000,
+      x: 2700,
       y: 1750,
-      widthM: 2000,
+      widthM: 2300,
       heightM: 450,
-      note: "And the shoulder's north side, above the ring there: a hull sent west from here passes inside the escort's 900 m. Counted by nothing (#2626)",
+      note: "And the shoulder's north side, above the ring there. From here that ring is a short step away from every gun, and a hull sent west passes inside the escort's 900 m. Counted by nothing (#2626)",
+    },
+    {
+      id: 'the-shoulders-corner',
+      x: 2700,
+      y: 2200,
+      widthM: 600,
+      heightM: 100,
+      note: 'And its western corner, as far as the seats, for the same reason. Counted by nothing (#2626)',
     },
     {
       // §11 — the way the listeners take, for the rows' readings alone (#2626).
@@ -1109,19 +1249,27 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
     },
     {
       id: 'the-way-up',
-      x: 300,
+      x: 0,
       y: 2000,
-      widthM: 1400,
+      widthM: 1050,
       heightM: 250,
       note: 'The rock between its ring and the strip, all of it in reach of an escort that stands there. Counted by nothing (#2626)',
+    },
+    {
+      id: 'the-rocks-far-side',
+      x: 1050,
+      y: 2000,
+      widthM: 850,
+      heightM: 250,
+      note: 'The same farther east, from where the way to the ring is along under that escort, and down to the western slope is away from it. Counted by nothing (#2626)',
     },
     {
       id: 'east-of-the-rock',
       x: 700,
       y: 2250,
-      widthM: 1000,
+      widthM: 1200,
       heightM: 250,
-      note: 'And the rock east of the ring, most of it in that reach too. Counted by nothing (#2626)',
+      note: 'And the rock east of the ring, most of it in that reach too, and the same way out of it. Counted by nothing (#2626)',
     },
     {
       id: 'the-strip',
@@ -1529,6 +1677,7 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
       gloss:
         "Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00, and leave them silent where they began until T+16:00.",
       states: [
+        ...NINE_BY_PLACE,
         {
           when: { kind: 'survive', role: 'cohort', count: 6 },
           fromTick: T(16),

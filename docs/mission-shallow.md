@@ -463,19 +463,31 @@ south of the closure's edge, and Rell asked for the first time eighteen seconds 
   short of its ring to that ring, and from the closure and near the rows to the ring over them. The first gun is in
   reach 14 s after the asking and has fired by 32 s. Straight to the rock, from either end of the strip, a hull is
   whole 18 s late. Out of the closure it is whole 6 s late, hit 12 s late and afloat 18 s late, by either way. 24 s
-  late it was sunk in 12 plays of 24 by the north, and in 7 of 8 by the strip's west end, the way it was.
+  late it was sunk in 12 plays of 24 by the north, and in 7 of 8 by the strip's west end, the way it was. One on the
+  rock east of that ring has a line of its own after that one, and goes down to the western slope: along to the ring
+  it was under the escort's Cruiser all the way, and sunk 14 times of 14 from where one that lay still was not.
 - **One that is north of the corridor goes to the rows, and is not called back to hear them from the strip.** From
   the ring over them all ten are heard, and no gun of the corridor reaches it from anywhere one stands, at any hour,
   asked or not. So that is where the row has it wait, and where five are heard. The way home is from there as well, by
   the strip's east end: straight to that from beside the rows, a hull passes the gate's Corvettes or the western turret.
+  So one beside that way is spoken to before one in it, and both go to the ring first: *over the rows, or south of them*
+  names both, and of fifty such pairs 45 were fired on.
   From 14:15 those two have walked east, and the rock is one click from the rows, whole at every minute to 17:50.
 - **And one that went round the guns by the east, as the first playthrough did next,** had been told to go to the
   western slope, through all of them: 24 rows of 24 lost a hull. North of y 700 the way west to the rows is open until
   the third asking is made. Then the Holding's column stands across it for the rest of the day, at (2500, 1100), and
-  who is west of x 2,850 is at the rows before it. From farther east the way home is by the edge of the map: out to
+  who is west of x 2,600 is at the rows before it. From farther east the way home is by the edge of the map: out to
   the north-east first, then south to the shoulder the column lay on. Straight back is under the escort from 13:00 to
-  16:15, and under the Holding after an asking. By the edge it is whole at ten hours of ten, from all that is not under
-  a gun where it lies.
+  16:15, and under the Holding after an asking. By the edge it passes no gun at any hour, from wherever none reaches it,
+  but for the map's far corner once the closure's own two are there at 16:54.
+- **One that is south of the corridor already goes down to the shoulder's ring.** It had the line above, and that took
+  it north again, through the guns and back: 41 hulls of 41 were sunk that had lain out of every gun's reach.
+- **The nine who do not listen have a way home as well**, in `the-slope`, and from the first tick. The first playthrough's
+  next slip was all eleven by the east in one click. Who then did as every line said had two of them left, for nothing
+  spoke to the nine until 16:00, and that sent them straight down. They go by the rows and the north-east, and by the
+  western slope from the strip and the rock. Once the Holding stands across that way, one that is at the rows stays
+  there: it is whole, and not on the slope at the close. `the-ears` sends nobody straight down with the Cruiser while it
+  is one of those.
 - **Who is nearer a gun is spoken to first**, and who can wait comes after every order to the other. A row speaks to
   one place at a time, and a line that had a hull wait in the east until 16:15 hid the other's way home.
 - **From 13:00 at the seat, 14:15 on the western slope and 15:25 on the rock** it says that who has not set out
@@ -484,6 +496,14 @@ south of the closure's edge, and Rell asked for the first time eighteen seconds 
 - **At 16:00 the last row stops, and one that is short then fails.** So does one with nobody left to hear the
   rest. With both Submersibles lost the row sends nobody and rings nothing: one click into its rings sinks the eight
   Choristers.
+
+**Every line is walked** (#2626). Four reviews each found a place beside those that had been tried. So the three rows are
+read from every 200 m of the map that no gun reaches, in each leg of the corridor's day, asked and not, with none, five
+and eight heard and the other hull in five places, and the way a line orders is walked against the guns that stand
+then. Of 73,000 ways none sinks a hull, and eight pass a gun for a moment. The lines before the fourth review sank one
+on 1,204. Two corners are left out, at the map's two edges, where the closure's own two stand until 14:00 and from
+16:54: no line sends anybody there. And it walks one hull on time. Who reads a line twenty seconds late as the guns
+come is in the plays below, and not in this.
 
 **The hours are posted** (#2626). An ear resolves where the escort is, Track from the first tick, and never where
 it will be. So a row that names 05:00 has to have it from somebody. The stalls read the corridor's own posting at
@@ -505,6 +525,8 @@ the third review they lost a hull on 80 such days of 189. These lost one on 3 of
 new ones: three read theirs in the closure more than 20 s late, two lay where the rows had long called them away from,
 and the sixth, sent west before it had reached the shoulder, has a place of its own since. Ordinary days that began at
 the seat by 11:40 were complete and whole on 80 of 80, and on 40 of 40 where nobody ever asked for silence again.
+A reviewer's own player did the same from 300 more, half of them with both under way somewhere, the Cruiser too in
+many, and one in seven never silent again. It lost no hull that had not been lost by lying where it was put.
 
 **`the-whole` has a way of its own, and the strip's east end is its door.** Eight are heard from one ring in the
 closure, 846 m from the turret and 723 from the gate, while the Holdfast turns. Straight there from the rock the
@@ -777,18 +799,23 @@ it reads ([maps.md](maps.md), "How a map is written").
 | `kell-slope` | 0, 2500, 5000, 500 | The withdrawal. `the-slope` and `the-ears` count into it |
 | `the-closure` | 0, 550, 1700, 1200 | The closure west of the frame, and the ground over it that the escort reaches from the strip: a listener here goes north to the rows at once when the escort is on its way (#2626) |
 | `north-of-the-closure` | 0, 0, 1700, 700 | The gardens where the rows are, with the ring over them, which no gun of the corridor reaches from anywhere it stands (#2626) |
-| `north-of-the-frame` | 1700, 0, 1150, 700 | And the ground east of them, from which a listener is there before the Holding's column is across the way, and has to be: where that stands it reaches most of this (#2626) |
-| `the-way-from-the-rows` | 850, 0, 350, 1750 | From the rows to the strip's east end, clear of the gate's Corvettes on one side and of the western turret on the other (#2626) |
+| `north-of-the-frame` | 1700, 0, 900, 700 | And the ground east of them, from which a listener is there before the Holding's column is across the way, and has to be: where that stands it reaches most of this (#2626) |
+| `the-way-from-the-rows` | 800, 0, 400, 1750 | From the rows to the strip's east end, clear of the gate's Corvettes on one side and of the western turret on the other (#2626) |
+| `west-of-the-way` | 0, 0, 800, 1750 | The water beside that way, on the gate's side. By every way but the one to the rows' ring a hull passes a gun from here (#2626) |
+| `east-of-the-way` | 1200, 0, 500, 1750 | And on the frame's side (#2626) |
+| `by-the-frame` | 1700, 700, 650, 1050 | The corridor about the frame. The ring over the rows is the nearest place no gun reaches, and from its northern edge the one way that passes none (#2626) |
 | `the-way-to-the-rock` | 0, 0, 1200, 1750 | And from the rows to the rock, with everything west of it, once the closure's own two have walked east (#2626) |
-| `north-and-east` | 2850, 0, 2150, 700 | And farther east, where a listener comes that goes round the guns that way (#2626) |
-| `the-corridor-east` | 1700, 700, 3300, 1050 | The corridor there, with the ground from which the way to the rows is under its guns (#2626) |
-| `short-of-the-shoulder` | 3000, 1750, 2000, 450 | And the shoulder's north side, above the ring there: a hull sent west from here passes inside the escort's 900 m (#2626) |
+| `north-and-east` | 2600, 0, 2400, 700 | And farther east, where a listener comes that goes round the guns that way (#2626) |
+| `the-corridor-east` | 2350, 700, 2650, 1050 | The corridor there, with the ground from which the way to the rows is under its guns (#2626) |
+| `short-of-the-shoulder` | 2700, 1750, 2300, 450 | And the shoulder's north side, above the ring there. From here that ring is a short step away from every gun, and a hull sent west passes inside the escort's 900 m (#2626) |
+| `the-shoulders-corner` | 2700, 2200, 600, 100 | And its western corner, as far as the seats, for the same reason (#2626) |
 | `the-western-slope` | 300, 2500, 1600, 500 | The Kell Slope's west end, and the way up to the rock (#2626) |
 | `east-of-the-slope` | 1900, 1750, 3100, 1250 | The seat and the way down from it. A Submersible in it is still to be sent (#2626) |
 | `the-rock` | 300, 2000, 1400, 500 | That rock alone, 340 m down: nobody dives to stand on it (#2626) |
-| `the-way-up` | 300, 2000, 1400, 250 | The part of it between its ring and the strip, all in reach of an escort that stands there (#2626) |
-| `east-of-the-rock` | 700, 2250, 1000, 250 | And the part east of the ring, most of it in that reach too (#2626) |
-| `the-strip` | 0, 1750, 2000, 250 | The water directly beneath Marr's outer rows, from the closure's southern edge to y 2,000, which falls between §7's two Bearing lines: y 1,900 for a Chorister and 2,050 for a submersible. Its first seven cells, x 0 to 1,750, are the shoulder's Open Water at 340 m and PF 1.00. The last, under the sixth row, is the Vent Under-run's west edge, Thermal Vein at 620 m and PF 0.45, and directly beneath that row it draws both lines north, to y 1,863 and y 1,924. The three rows that listeners are in read by it and by the five above, and nothing is counted into any of the six (#2626) |
+| `the-way-up` | 0, 2000, 1050, 250 | The part of it between its ring and the strip, all in reach of an escort that stands there (#2626) |
+| `the-rocks-far-side` | 1050, 2000, 850, 250 | The same farther east, from where the way to the ring is along under that escort, and down to the western slope is away from it (#2626) |
+| `east-of-the-rock` | 700, 2250, 1200, 250 | And the part east of the ring, most of it in that reach too, and the same way out of it (#2626) |
+| `the-strip` | 0, 1750, 2000, 250 | The water directly beneath Marr's outer rows, from the closure's southern edge to y 2,000, which falls between §7's two Bearing lines: y 1,900 for a Chorister and 2,050 for a submersible. Its first seven cells, x 0 to 1,750, are the shoulder's Open Water at 340 m and PF 1.00. The last, under the sixth row, is the Vent Under-run's west edge, Thermal Vein at 620 m and PF 0.45, and directly beneath that row it draws both lines north, to y 1,863 and y 1,924. The rows read by it and by those above from `the-closure` on, and nothing is counted into any of them (#2626) |
 
 Nine markers, each shipped while a row names it (#2626):
 
@@ -801,7 +828,7 @@ Nine markers, each shipped while a row names it (#2626):
 | `rock` | 560, 2390 | 75 | Out of the escort's 900 m while it stands at x 1,200, with room for the hull that stops behind |
 | `closure` | 1020, 1335 | 75 | Where one holds all of Marr's and three of the Holdfast's, between the gate's guns and the turret's |
 | `rows` | 950, 300 | 75 | Where one holds all ten, 1,166 m and more from every place the escort stands |
-| `north-east` | 3900, 500 | 75 | The way home from the far east, by the edge of the map: 1,000 m and more from every place a gun stands, and 660 m from the closure's own Corvettes once they come this far at 16:54 |
+| `north-east` | 3900, 500 | 75 | The way home from the far east, by the edge of the map: 1,000 m and more from every place a gun stands. Once the closure's own Corvettes come this far, at 16:54, the way on from it to the shoulder passes 623 m from them, and they reach 550 |
 | `east-shoulder` | 3850, 2400 | 75 | And its end. On the shoulder: bound for the slope, a hull goes down by the vents, from wherever it starts |
 
 **Depth, party by party**, against `requiredPressureRating` — Shelf PR-1, Mid-Water PR-2
@@ -830,7 +857,8 @@ by map** (§13), so the shoulder carries between the two campaigns as well as th
 resources, not balanced, resolved by mission id and nothing else ([maps.md](maps.md)).
 
 **Named on the chart** (#1617). *The Kell Slope*, *The western slope*, *The west end*, *The east end*, *The
-rock* and *The closure* are printed with their markers' rings while a row that names them is open
+rock*, *The closure*, *The rows*, *The north-east* and *The eastern shoulder* are printed with their markers' rings
+while a row that names them is open
 ([ui-ux.md](ui-ux.md) §10.5).
 
 ---
@@ -891,7 +919,8 @@ or the impersonal:
 - *The Shelf is not listened to further. Nobody is left who was sent for it.*
 - *Fewer than five are entered, and no more can be.*
 - *The line is at four hundred. Six of eight on the slope is a column.*
-- *The rows have stopped. Six of eight on the slope is a column.* From 16:00, and *two of three ears* on the other row.
+- *The rows have stopped. Six of eight on the slope is a column.* From 16:00, and *two of three ears is a column* on
+  the other row.
 - *Nothing that is left can change the count.* In the last minute of a tide that is read early.
 - *Two of three ears on the slope.*
 - *Two of three ears on the slope, by the long way.* In the strip, in the closure and north of it, once five are heard.
@@ -899,7 +928,9 @@ or the impersonal:
   asking made from 16:00.
 - *Two of three ears on the slope, past its west end.* On the western slope, on the way home.
 - *The long way to the slope is over.* In the strip, from 17:25.
-- *Two of three ears on the slope, and the way down from the rock is clear.* On the rock, from 16:00.
+- *Two of three ears on the slope, and the way down is clear.* On the rock, from 16:00.
+- *The shoulder is the way home, and the corridor is north of it.* On it, short of the ring there.
+- *The column lies south of the corridor, and some of it does not.* With one of the nine anywhere else.
 - *Six of eight is a column, and six are not left.* And *two of three ears, and two are not left*.
 - *Fewer than eight can be entered now.*
 - *What is heard of the column is entered by the concern, and read later, elsewhere.*
@@ -974,10 +1005,12 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-transcript`, the same from 09:15, and with the other too late where it lies | One Submersible alone hears 5: hold it silent in the west end or the east end until 4 are heard, then in the other for the 5th, before T+16:00. |
 | `the-transcript`, on the rock 04:00–09:15, and before that once the third asking is made | Until T+09:15 keep any Submersible on the rock in its ring, silent: corridor guns come over the strip's west end and its east end. |
 | `the-transcript`, on the rock 09:15–13:15, with a third asking made from 09:00 to 13:00 | Until T+13:15 keep any Submersible on the rock in its ring, silent: corridor guns come over the strip's west end and its east end. |
-| `the-transcript`, and `the-ears` once five are heard, in the strip, between it and the rock's ring or in the closure, from 04:00 to 09:15, and from a third asking until the escort's next leg, then north of the frame too; `the-ears` after one made from 16:00, to the close | Guns come: take any Submersible in or near the strip to the rock, and any in the closure or near the rows to the ring over them, not silent. |
+| `the-transcript`, and `the-ears` once five are heard, in the strip, between it and the rock's ring or in the closure, from 04:00 to 09:15, and from a third asking until the escort's next leg, then about the frame and north of it too; `the-ears` after one made from 16:00, to the close | Guns come: take any Submersible in or just south of the strip to the rock, any in the closure or near the rows to the rows' ring, not silent. |
+| The same two rows at the same hours, on the rock east of its ring | Guns come: take any Submersible on the rock, east of its ring, down to the western slope, not silent, and go silent there. |
 | `the-transcript`, near the rows at any hour, and in the closure at the others, but for 09:15–13:00 there | Take any Submersible in the closure or near the rows north of it to the ring over the rows, silent, and hold it there: it hears 5, out of every corridor gun. |
 | `the-transcript`, farther east, until 14:15 and the third asking | Take any Submersible far to the east, north of the corridor, west to the ring over the rows, silent, and hold it there: it hears 5, out of every gun. |
 | `the-transcript`, there from then on, and at any hour in the corridor east of the frame; `the-ears`, in either once five are heard, and from 16:00 whatever is heard | Bring any Submersible in the corridor's east, or north of it, home by the north-east and the eastern shoulder, silent, clear of every gun. |
+| The same two rows at the same hours, south of the corridor and short of the shoulder's ring | Take any Submersible on the shoulder, south of the corridor, to the eastern shoulder's ring, silent: no gun reaches it there. |
 | `the-ears`, five heard and one near the rows, 03:30–09:15, and before that once the third asking is made | Until T+09:15 keep any Submersible near the rows in the ring over them, silent: corridor guns come between there and the strip. |
 | `the-ears`, the same until 13:15, with a third asking made from 09:00 to 13:00: from 13:00, or with eight heard | Until T+13:15 keep any Submersible near the rows in the ring over them, silent: corridor guns come between there and the strip. |
 | `the-ears`, the same until 16:15, with one made from 13:00 on, and from 16:00 whatever is heard | Until T+16:15 keep any Submersible near the rows in the ring over them, silent: corridor guns come between there and the strip. |
@@ -987,6 +1020,10 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-transcript`, with both Submersibles lost | No Submersible is left to hear the rest: keep the Choristers and the Cruiser silent where they began, out of the corridor's guns. |
 | `the-transcript`, past saving | Fewer than 5 of the 10 sounds were heard, and no more can be. |
 | `the-slope` | Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00, and leave them silent where they began until T+16:00. |
+| `the-slope`, one of the nine in the corridor's east or north of it, and over the rows until the third asking is made | Bring any Chorister, or the Cruiser, north of the corridor or in its east home by the north-east and the eastern shoulder, silent, clear of every gun. |
+| `the-slope`, one of them in the closure, about the frame or north of it, until then | Take any Chorister, or the Cruiser, in the closure or near the rows to the ring over them first, silent: other ways home are under corridor guns. |
+| `the-slope`, one of them in either of those or over the rows, from then on | Keep any Chorister, or the Cruiser, in the closure or near the rows in the ring over them, silent: corridor guns are on every way home from there. |
+| `the-slope`, one of them in the strip or on the rock | Bring any Chorister, or the Cruiser, in the strip or on the rock home by the western slope, silent: straight east to the Kell Slope is under corridor guns. |
 | `the-slope`, from 16:00 | Send the Choristers to the Kell Slope now, and the Cruiser with them: 6 of your 8 have to be on it, the map's southern 500 m, at T+19:00. |
 | `the-slope`, past saving | Fewer than 6 Choristers are left to stand on the Kell Slope. |
 | `the-ears`, and with one in the closure or near the rows from 09:15 until eight are heard or 13:00 | Have 2 of your 3 listeners, Submersibles and Cruiser, on the Kell Slope at T+19:00, and leave the Cruiser silent where it began until T+16:00. |
@@ -994,11 +1031,12 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `the-ears`, five heard and one in the strip, from 09:15, and from 16:00 whatever is heard | Bring any Submersible in the strip home by the western slope, and go silent there: straight east to the Kell Slope is under corridor guns. |
 | `the-ears`, over the rows or between them and the strip: five heard until the escort's hours and from 13:00, eight in between, and from 16:00 whatever is heard | Bring any Submersible over the rows, or south of them, to the strip's east end, silent: straight to the Kell Slope is under corridor guns. |
 | `the-ears`, the same from 14:15 | Bring any Submersible over the rows, or south of them, to the rock, silent: straight on to the Kell Slope it is under corridor guns. |
-| `the-ears`, in the closure or near the rows, beside that way, at the same hours | Take any Submersible in the closure or near the rows to the ring over them first, silent: other ways to the Kell Slope are under corridor guns. |
-| `the-ears`, near the rows, with a third asking made from 16:00 on | Leave any Submersible near the rows there, silent, out of corridor guns, and send the others to the Kell Slope now, the Cruiser with them. |
-| `the-ears`, five heard and one on the western slope, and from 16:00 whatever is heard | Take any Submersible on the western slope on to the Kell Slope's ring, silent, and keep it there until T+19:00. |
+| `the-ears`, in the closure or near the rows, beside that way, at the same hours and before one that is in it | Take any Submersible in the closure or near the rows to the ring over them first, silent: other ways to the Kell Slope are under corridor guns. |
+| `the-ears`, near the rows, with a third asking made from 16:00 on | Leave any Submersible near the rows there, silent, out of corridor guns, and send the others to the Kell Slope now. |
+| `the-ears`, five heard and one on the western slope or short of the Kell Slope, and on the first from 16:00 whatever is heard | Take any Submersible on the western slope, or short of the Kell Slope, on to the Kell Slope's ring, silent, and keep it there until T+19:00. |
 | `the-ears`, one on the rock, from 16:00 | Send any Submersible on the rock down to the Kell Slope's ring now, and go silent there: it has to be on the slope at T+19:00. |
 | `the-ears`, from 16:00 | Send 2 of your 3 listeners, the Submersibles and the Cruiser, to the Kell Slope now: they have to be on it at T+19:00. |
+| `the-ears`, from 16:00, with the Cruiser where `the-slope` gives it a way of its own | Send 2 of your 3 listeners to the Kell Slope now, the Cruiser by the way the order above gives it: they have to be on it at T+19:00. |
 | `the-ears`, one in the strip, from 17:25 | It is too late to go by the western slope: send any Submersible in the strip straight to the Kell Slope's ring now, under corridor guns. |
 | `the-ears`, past saving | Fewer than 2 of your 3 listeners are left to stand on the Kell Slope. |
 | `the-record` | How long your hulls have been classified: a dive fills it fast. |

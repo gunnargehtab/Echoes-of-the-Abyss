@@ -1604,7 +1604,10 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     );
     d.send(d.subs(), inRing('west-slope', turn, out));
     still(d);
-    assert.match(gloss(d, 'the-ears'), /^Take any Submersible on the western slope on to the Kell/);
+    assert.match(
+      gloss(d, 'the-ears'),
+      /^Take any Submersible on the western slope, or short of the Kell Slope, on to/
+    );
     d.hush(d.subs());
     d.send(d.subs(), inRing('slope', turn, out));
     still(d);
@@ -1615,9 +1618,60 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     d.of().length === 11 &&
     d.of().every(({ hp, maxHp }) => Math.round(hp) === Math.round(maxHp * 0.85));
 
+  /**
+   * The rows as the panel has them in a state: the view is a function of the mission, its state and
+   * the player's own hulls, so a state can be read that no day has been played to.
+   */
+  function reader() {
+    const d = day();
+    const own = d.snapshot();
+    const [west, east] = d.subs();
+    const cruiser = d.of(UnitKind.Cruiser)[0]!;
+    const cohort = d.of(UnitKind.Chorister);
+    return (now: {
+      tick: number;
+      heard: number;
+      asked?: number | undefined;
+      /** The Submersibles that are left, and where; the Cruiser; and one of the Choristers. */
+      at: readonly Point[];
+      cruiser?: Point;
+      chorister?: Point;
+    }) => {
+      const { tick, heard, asked, at } = now;
+      const subs = [west!, east!].slice(0, at.length).map((sub, i) => ({ ...sub, ...at[i]! }));
+      const exposed = new Array<number>(ResolutionTier.Track + 1).fill(0);
+      if (asked !== undefined) exposed[ResolutionTier.Classification] = 90 * SIM.TICK_HZ;
+      const state = {
+        statuses: new Map(ATTENDING_SHALLOW.objectives.map(({ id, initial }) => [id, initial])),
+        startedAt: new Map(),
+        roleIds: new Map([
+          ['ears', new Set([west!.id, east!.id, cruiser.id])],
+          ['cohort', new Set(cohort.map(({ id }) => id))],
+        ]),
+        loadedIds: new Set(),
+        loadedByLift: new Map(),
+        attended: heard,
+        firedGroups: new Map(asked === undefined ? [] : [['third', asked]]),
+        sounded: new Set<string>(),
+        exposedByTier: exposed,
+        hullsByTier: exposed,
+        paired: new Set(),
+        held: [],
+        sunk: new Set(at.length === 0 ? ['submersible-west', 'submersible-east'] : []),
+        debtS: 0,
+      } as unknown as MissionState;
+      const units = [
+        ...subs,
+        { ...cruiser, ...now.cruiser },
+        ...cohort.map((hull, i) => (i === 0 ? { ...hull, ...now.chorister } : hull)),
+      ];
+      const views = objectiveViews(ATTENDING_SHALLOW, state, { ...own, tick, units } as never);
+      return new Map(views.map((view) => [view.id, view]));
+    };
+  }
+
   it('reads by place, hour, what is heard and when it was asked, over the whole table', () => {
-    // §8, §12, one cell at a time and every one of them: the view is a function of the mission, its
-    // state and the player's own hulls, so a cell is a state and no day has to be played to it.
+    // §8, §12, one cell at a time and every one of them.
     //
     // Every line whole, with its rings, the way first. A row's own place is where no reading moves it.
     type Said = readonly [words: string, via: string | undefined, at: string | undefined];
@@ -1634,9 +1688,19 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     const overTheRows = (until: string): string =>
       `Until ${until} keep any Submersible near the rows in the ring over them, silent: corridor guns come between there and the strip.`;
     const OUT: Said = [
-      'Guns come: take any Submersible in or near the strip to the rock, and any in the closure or near the rows to the ring over them, not silent.',
+      "Guns come: take any Submersible in or just south of the strip to the rock, any in the closure or near the rows to the rows' ring, not silent.",
       'rows',
       'rock',
+    ];
+    const OFF: Said = [
+      'Guns come: take any Submersible on the rock, east of its ring, down to the western slope, not silent, and go silent there.',
+      undefined,
+      'west-slope',
+    ];
+    const ON_THE_SHOULDER: Said = [
+      "Take any Submersible on the shoulder, south of the corridor, to the eastern shoulder's ring, silent: no gun reaches it there.",
+      undefined,
+      'east-shoulder',
     ];
     const BY_THE_EAST: Said = [
       "Bring any Submersible in the corridor's east, or north of it, home by the north-east and the eastern shoulder, silent, clear of every gun.",
@@ -1676,6 +1740,8 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
         'rock',
       ],
       O: OUT,
+      Q: OFF,
+      D: ON_THE_SHOULDER,
       N: [
         'Take any Submersible in the closure or near the rows north of it to the ring over the rows, silent, and hold it there: it hears 5, out of every corridor gun.',
         undefined,
@@ -1735,7 +1801,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
         'slope',
       ],
       a: [
-        "Take any Submersible on the western slope on to the Kell Slope's ring, silent, and keep it there until T+19:00.",
+        "Take any Submersible on the western slope, or short of the Kell Slope, on to the Kell Slope's ring, silent, and keep it there until T+19:00.",
         undefined,
         'slope',
       ],
@@ -1755,7 +1821,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
         'slope',
       ],
       l: [
-        'Leave any Submersible near the rows there, silent, out of corridor guns, and send the others to the Kell Slope now, the Cruiser with them.',
+        'Leave any Submersible near the rows there, silent, out of corridor guns, and send the others to the Kell Slope now.',
         undefined,
         'slope',
       ],
@@ -1763,7 +1829,9 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       2: [overTheRows('T+13:15'), undefined, 'rows'],
       3: [overTheRows('T+16:15'), undefined, 'rows'],
       O: OUT,
+      Q: OFF,
       E: BY_THE_EAST,
+      D: ON_THE_SHOULDER,
     };
     const WHOLE: Record<string, Said> = {
       '-': ["Hear 8 of the 10, the Holdfast's among them.", undefined, undefined],
@@ -1787,36 +1855,42 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     type Rect = readonly [x0: number, y0: number, x1: number, y1: number];
     const AT: Record<string, Rect[]> = {
       seat: [
-        [2001, 1751, 2999, 2499],
-        [3001, 2201, 4999, 2499],
+        [2001, 1751, 2699, 2499],
+        [2701, 2301, 4999, 2499],
+        [3301, 2201, 4999, 2299],
         [1901, 2501, 4999, 2999],
       ],
       slope: [[301, 2501, 1899, 2999]],
       rock: [[301, 2251, 699, 2499]],
-      'short of it': [
-        [301, 2001, 1699, 2249],
+      'short of it': [[301, 2001, 1049, 2249]],
+      'east of it': [
+        [1051, 2001, 1699, 2249],
         [701, 2251, 1699, 2499],
       ],
       strip: [[1, 1751, 1899, 1999]],
       closure: [
-        [1, 701, 849, 1749],
+        [1, 701, 799, 1749],
         [1201, 701, 1699, 1749],
       ],
-      lane: [[851, 701, 1199, 1749]],
+      lane: [[801, 701, 1199, 1749]],
       rows: [
-        [1, 1, 849, 549],
+        [1, 1, 799, 549],
         [1201, 1, 1699, 549],
       ],
-      'the ring over them': [[851, 1, 1199, 549]],
-      'west of the lane': [[1, 701, 849, 1749]],
+      'the ring over them': [[801, 1, 1199, 549]],
+      'west of the lane': [[1, 701, 799, 1749]],
       'east of the lane': [[1201, 701, 1699, 1749]],
-      'the western rows': [[1, 1, 849, 549]],
+      'the western rows': [[1, 1, 799, 549]],
       'the eastern rows': [[1201, 1, 1699, 549]],
-      'by the frame': [[1701, 1, 2849, 699]],
-      'far east': [[2851, 1, 4999, 699]],
-      'corridor east': [
-        [1701, 701, 4999, 1749],
-        [3001, 1751, 4999, 2199],
+      'by the frame': [
+        [1701, 1, 2599, 699],
+        [1701, 701, 2349, 1749],
+      ],
+      'far east': [[2601, 1, 4999, 699]],
+      'corridor east': [[2351, 701, 4999, 1749]],
+      shoulder: [
+        [2701, 1751, 4999, 2199],
+        [2701, 2201, 3299, 2299],
       ],
     };
     const corners = (place: string): Point[] =>
@@ -1844,6 +1918,8 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': 'UUWWUUUUUULL',
               'rock, rock': 'PPGGpppppppL',
               'short of it, short of it': 'PPOOpppppppL',
+              'east of it, east of it': 'PPQQpppppppL',
+              'east of it, strip': 'PPOOppppppph',
               'strip, strip': 'HHOOhhhhhhhh',
               'closure, closure': 'NNOO----NNNN',
               'lane, lane': 'NNOO----NNNN',
@@ -1852,6 +1928,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'by the frame, by the frame': 'NNNNNNNNNNNN',
               'far east, far east': 'FFFFFFFFFFEE',
               'corridor east, corridor east': 'EEEEEEEEEEEE',
+              'shoulder, shoulder': 'DDDDDDDDDDDD',
               'slope, seat': 'bbbbbbbbUULL',
               'rock, seat': 'bbbbbbbbiiiL',
               'strip, seat': 'bbOObbbbiiii',
@@ -1871,6 +1948,12 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'corridor east, slope': 'EEEEEEEEUUEE',
               'corridor east, rock': 'EEEEEEEEiiiE',
               'corridor east, rows': 'EEEEEEEENNNN',
+              'shoulder, seat': 'DDDDDDDDDDDD',
+              'shoulder, slope': 'DDDDDDDDUUDD',
+              'shoulder, rock': 'DDDDDDDDiiiD',
+              'shoulder, strip': 'DDOODDDDiiii',
+              'shoulder, corridor east': 'EEEEEEEEEEEE',
+              'shoulder, far east': 'FFFFFFFFFFEE',
               seat: 'bbbbbbbbLLLL',
               slope: 'UUWWUUUUUULL',
               rock: 'IIGGiiiiiiiL',
@@ -1889,12 +1972,14 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': 'WWWWUUUUUULL',
               'rock, rock': 'GGGGpppppppL',
               'short of it, short of it': 'OOOOpppppppL',
+              'east of it, east of it': 'QQQQpppppppL',
               'strip, strip': 'OOOOhhhhhhhh',
               'closure, closure': 'OOOO----NNNN',
               'rows, rows': 'NNNNNNNNNNNN',
               'by the frame, by the frame': 'OOOONNNNNNNN',
               'far east, far east': 'EEEEEEEEEEEE',
               'corridor east, corridor east': 'EEEEEEEEEEEE',
+              'shoulder, shoulder': 'DDDDDDDDDDDD',
               'slope, seat': 'bbbbbbbbUULL',
               'rock, seat': 'bbbbbbbbiiiL',
               'strip, seat': 'OOOObbbbiiii',
@@ -1920,6 +2005,8 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': '...WwwwwwULL',
               'rock, rock': '...GgggggppL',
               'short of it, short of it': '...OOOOOOppL',
+              'east of it, east of it': '...QQQQQQppL',
+              'shoulder, shoulder': '...DDDDDDDDD',
               'strip, strip': '...OOOOOOhhh',
               'closure, closure': '...OOOOOONNN',
               'rows, rows': '...NNNNNNNNN',
@@ -1945,6 +2032,8 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'slope, slope': '........CCCC',
               'rock, rock': '........RRRR',
               'short of it, rock': '........OOOO',
+              'east of it, rock': '........QQQQ',
+              'shoulder, seat': '........DDDD',
               'rock, seat': '........RRRR',
               'rock, slope': '........RRRR',
               'strip, strip': '........OOOO',
@@ -1982,10 +2071,12 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
           {
             heard: 5,
             cells: {
-              'seat, seat': '------------zzz',
+              'seat, seat': 'aaaaaaaaaaaazzz',
               'slope, slope': 'aaaaaaaaaaaaaaa',
               'rock, rock': '------------kkk',
+              'rock, seat': 'aaaaaaaaaaaakkk',
               'short of it, short of it': '--OO--------kkk',
+              'east of it, east of it': '--QQ--------kkk',
               'strip, strip': 'eeOOwwwwwwwwwwx',
               'west of the lane, west of the lane': 'ffOO----ffddddd',
               'east of the lane, east of the lane': 'ffOO----fffffff',
@@ -1996,6 +2087,13 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'by the frame, by the frame': 'f111----fffffff',
               'far east, far east': 'EEEEEEEEEEEEEEE',
               'corridor east, corridor east': 'EEEEEEEEEEEEEEE',
+              'shoulder, shoulder': 'DDDDDDDDDDDDDDD',
+              'lane, west of the lane': 'ffOO----ffddddd',
+              'lane, east of the lane': 'ffOO----fffffff',
+              'lane, the western rows': 'f1OO----ffddddd',
+              'lane, the eastern rows': 'f1OO----fffffff',
+              'lane, by the frame': 'f1OO----fffffff',
+              'the ring over them, by the frame': 'f111----fffffff',
               'west of the lane, strip': 'ffOO----ffddddd',
               'east of the lane, strip': 'ffOO----fffffff',
               'the western rows, strip': 'f1OO----ffddddd',
@@ -2024,6 +2122,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             cells: {
               'strip, strip': 'OOOOwwwwwwwwwwx',
               'short of it, short of it': 'OOOO--------kkk',
+              'east of it, east of it': 'QQQQ--------kkk',
               'west of the lane, west of the lane': 'OOOO----ffddddd',
               'east of the lane, east of the lane': 'OOOO----fffffff',
               'the western rows, the western rows': '1111----ffddddd',
@@ -2049,6 +2148,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'rock, rock': '...---------kkk',
               'short of it, short of it': '...OOOOOO---kkk',
               'short of it, slope': '...OOOOOOaaakkk',
+              'east of it, slope': '...QQQQQQaaakkk',
             },
           },
           {
@@ -2065,9 +2165,10 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
               'east of the lane, east of the lane': '........OOOOOff',
               'the western rows, the western rows': '........33333dd',
               'the eastern rows, the eastern rows': '........33333ff',
-              'by the frame, the western rows': '........OOOOOdd',
+              'by the frame, the western rows': '........OOOOOff',
               'by the frame, the eastern rows': '........OOOOOff',
               'short of it, short of it': '........OOOOOkk',
+              'east of it, east of it': '........QQQQQkk',
               'short of it, slope': '........OOOOOkk',
               'short of it, far east': '........OOOOOkk',
               'rock, rows': '........3333kkk',
@@ -2093,6 +2194,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             cells: {
               'strip, strip': '............OOO',
               'short of it, slope': '............OOO',
+              'east of it, slope': '............QQQ',
               'lane, slope': '............OOO',
               'rows, slope': '............lll',
               'by the frame, slope': '............OOO',
@@ -2157,41 +2259,16 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       },
     };
 
-    const d = day();
-    const own = d.snapshot();
-    const [west, east] = d.subs();
-    const cruiser = d.of(UnitKind.Cruiser)[0]!;
-    const cohort = d.of(UnitKind.Chorister);
-    const classified = ResolutionTier.Classification;
+    const rows = reader();
     /** What a row reads, with the Submersibles in these places and the Cruiser in that one. */
-    const cell = (row: string, at: Point[], third: Point, tick: number, table: Table) => {
-      const { heard, asked } = table;
-      const subs = [west!, east!].slice(0, at.length).map((sub, i) => ({ ...sub, ...at[i]! }));
-      const exposed = new Array<number>(ResolutionTier.Track + 1).fill(0);
-      if (asked !== undefined) exposed[classified] = 90 * SIM.TICK_HZ;
-      const state = {
-        statuses: new Map(ATTENDING_SHALLOW.objectives.map(({ id, initial }) => [id, initial])),
-        startedAt: new Map(),
-        roleIds: new Map([
-          ['ears', new Set([west!.id, east!.id, cruiser.id])],
-          ['cohort', new Set(cohort.map(({ id }) => id))],
-        ]),
-        loadedIds: new Set(),
-        loadedByLift: new Map(),
-        attended: heard,
-        firedGroups: new Map(asked === undefined ? [] : [['third', asked]]),
-        sounded: new Set<string>(),
-        exposedByTier: exposed,
-        hullsByTier: exposed,
-        paired: new Set(),
-        held: [],
-        sunk: new Set(at.length === 0 ? ['submersible-west', 'submersible-east'] : []),
-        debtS: 0,
-      } as unknown as MissionState;
-      const force = { ...own, tick, units: [...subs, { ...cruiser, ...third }, ...cohort] };
-      return objectiveViews(ATTENDING_SHALLOW, state, force as never).find(({ id }) => id === row)!;
-    };
-    const thirds = [inRing('east-shoulder'), inRing('west-slope'), inRing('east-end')];
+    const cell = (
+      row: string,
+      at: Point[],
+      cruiser: Point,
+      tick: number,
+      { heard, asked }: Table
+    ) => rows({ at, cruiser, tick, heard, asked }).get(row)!;
+    const thirds = [inRing('east-shoulder'), inRing('west-slope'), inRing('slope')];
     let read = 0;
     for (const [row, { said, tables }] of Object.entries(ROWS))
       for (const table of tables)
@@ -2218,6 +2295,444 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
             }
           }
     assert.ok(read > 20_000, `${read} readings`);
+  });
+
+  it('has the way home for the nine too, from the first tick and by where a click has taken them', () => {
+    // §8: at 16:00 they were sent straight down from wherever they lay. All eleven taken round by the
+    // east in the first minute came down two strong by who then did as every line said.
+    const rows = reader();
+    const BY_THE_EAST = [
+      'Bring any Chorister, or the Cruiser, north of the corridor or in its east home by the north-east and the eastern shoulder, silent, clear of every gun.',
+      'north-east',
+      'east-shoulder',
+    ];
+    const BY_THE_ROWS = [
+      'Take any Chorister, or the Cruiser, in the closure or near the rows to the ring over them first, silent: other ways home are under corridor guns.',
+      undefined,
+      'rows',
+    ];
+    const BY_THE_WEST = [
+      'Bring any Chorister, or the Cruiser, in the strip or on the rock home by the western slope, silent: straight east to the Kell Slope is under corridor guns.',
+      'west-slope',
+      'slope',
+    ];
+    const STAY = [
+      'Keep any Chorister, or the Cruiser, in the closure or near the rows in the ring over them, silent: corridor guns are on every way home from there.',
+      undefined,
+      'rows',
+    ];
+    const LEAVE = [
+      "Have 6 of your 8 Choristers on the Kell Slope, the map's southern 500 m, at T+19:00, and leave them silent where they began until T+16:00.",
+      undefined,
+      'slope',
+    ];
+    const DOWN = [
+      "Send the Choristers to the Kell Slope now, and the Cruiser with them: 6 of your 8 have to be on it, the map's southern 500 m, at T+19:00.",
+      undefined,
+      'slope',
+    ];
+    const ALL_DOWN =
+      'Send 2 of your 3 listeners, the Submersibles and the Cruiser, to the Kell Slope now: they have to be on it at T+19:00.';
+    const TWO_WAYS =
+      'Send 2 of your 3 listeners to the Kell Slope now, the Cruiser by the way the order above gives it: they have to be on it at T+19:00.';
+    const at = [inRing('slope'), inRing('slope', 1, 0.5)];
+    for (const [place, free, asked] of [
+      [{ x: 3500, y: 560 }, BY_THE_EAST, BY_THE_EAST],
+      [{ x: 4000, y: 1200 }, BY_THE_EAST, BY_THE_EAST],
+      [{ x: 950, y: 300 }, BY_THE_EAST, STAY],
+      [{ x: 1020, y: 1335 }, BY_THE_ROWS, STAY],
+      [{ x: 2100, y: 300 }, BY_THE_ROWS, STAY],
+      [{ x: 2000, y: 720 }, BY_THE_ROWS, STAY],
+      [{ x: 1060, y: 1870 }, BY_THE_WEST, BY_THE_WEST],
+      [{ x: 560, y: 2390 }, BY_THE_WEST, BY_THE_WEST],
+      [{ x: 100, y: 2100 }, BY_THE_WEST, BY_THE_WEST],
+      [{ x: 3400, y: 2160 }, LEAVE, LEAVE],
+      [{ x: 2500, y: 2750 }, LEAVE, LEAVE],
+    ] as const)
+      for (const who of ['chorister', 'cruiser'] as const)
+        for (const tick of [T(0, 1), T(5), T(12), T(15, 59), T(16, 1), T(18, 59)]) {
+          for (const askedAt of [undefined, T(0, 1)]) {
+            const now = rows({ tick, heard: 0, asked: askedAt, at, [who]: place });
+            const here = `${who} at ${place.x}, ${place.y}, ${tick / SIM.TICK_HZ} s, asked ${askedAt}`;
+            const line = askedAt === undefined ? free : asked;
+            const { gloss, viaMarkerId, markerId } = now.get('the-slope')!;
+            const want = line === LEAVE && tick >= T(16) ? DOWN : line;
+            assert.deepEqual([gloss, viaMarkerId, markerId], want, here);
+            // And the row under it does not send the Cruiser straight down from there.
+            if (tick < T(16)) continue;
+            const two = who === 'cruiser' && line !== LEAVE;
+            assert.equal(now.get('the-ears')!.gloss, two ? TWO_WAYS : ALL_DOWN, here);
+          }
+        }
+  });
+
+  it('sends no hull past a gun that sinks it, from any place none reaches, at any hour', () => {
+    // §8, §9: every line of three rows, read over a grid of the whole map in each leg of the
+    // corridor's, asked and not, and the way it orders walked against the guns that stand then. Four
+    // reviews each found a place beside those that had been tried (#2626).
+    interface Gun extends Point {
+      depthM: number;
+      reachM: number;
+      hpPerS: number;
+    }
+    const concern = ATTENDING_SHALLOW.parties.filter(({ slot }) => slot !== PLAYER);
+    const gun = (stats: {
+      attackRangeM: number;
+      attackDamage: number;
+      attackCooldownS: number;
+    }) => ({ reachM: stats.attackRangeM, hpPerS: stats.attackDamage / stats.attackCooldownS });
+    const scheduled = ATTENDING_SHALLOW.beats.filter((beat) => beat.kind === 'move');
+    const once = (ATTENDING_SHALLOW.conditionalBeats ?? []).filter((beat) => beat.kind === 'move');
+    /** Who stands where, a minute and more after whatever moved them. The Holding's hold their fire till asked. */
+    const gunsAt = (tick: number, asked?: number): Gun[] => [
+      ...concern
+        .flatMap(({ structures }) => structures ?? [])
+        .filter(({ kind }) => kind === StructureKind.SentinelTurret)
+        .map(({ x, y, depthM }) => ({ x, y, depthM, ...gun(TURRET as never) })),
+      ...concern
+        .flatMap(({ units }) => units)
+        .filter(({ tag }) => asked !== undefined || !tag.startsWith('holding'))
+        .map(({ tag, kind, x, y, depthM }) => {
+          const moved = [
+            ...scheduled.filter((beat) => beat.tag === tag && beat.atTick <= tick),
+            ...once
+              .filter((beat) => beat.tag === tag && asked !== undefined)
+              .map((beat) => ({ ...beat, atTick: asked! })),
+          ].sort((one, other) => other.atTick - one.atTick)[0];
+          return { x: moved?.x ?? x, y: moved?.y ?? y, depthM, ...gun(statsFor(kind)) };
+        }),
+    ];
+    const deep = ({ x, y }: Point): number => terrain.floorAt(x, y) - 30;
+    const inReach = (hull: Point, { x, y, depthM, reachM }: Gun): boolean =>
+      Math.hypot(hull.x - x, hull.y - y, deep(hull) - depthM) < reachM;
+    /** The hull points a walk costs, straight from ring to ring along the ground. */
+    const fire = (way: readonly Point[], guns: readonly Gun[], silent: boolean): number => {
+      let hp = 0;
+      way.slice(1).forEach((to, leg) => {
+        const from = way[leg]!;
+        const lengthM = rangeM(from, to);
+        for (let wentM = 0; wentM < lengthM;) {
+          const at = {
+            x: from.x + ((to.x - from.x) * wentM) / lengthM,
+            y: from.y + ((to.y - from.y) * wentM) / lengthM,
+          };
+          const shallow = inDirectorateShallows(Faction.Directorate, deep(at))
+            ? DIRECTORATE_SHALLOW.SPEED_MULTIPLIER
+            : 1;
+          const speed =
+            SUBMERSIBLE.speed * shallow * (silent ? SILENT_RUNNING.SPEED_MULTIPLIER : 1);
+          wentM += speed * 0.5;
+          for (const each of guns) if (inReach(at, each)) hp += each.hpPerS * 0.5;
+        }
+      });
+      return hp;
+    };
+    // What a line orders, for whom it names and not for whom it is read: by what ground its words say.
+    type Ground = readonly [x0: number, y0: number, x1: number, y1: number];
+    const STRIP: Ground = [0, 1750, 2000, 2000];
+    const ROCK: Ground = [300, 2000, 1700, 2500];
+    const NORTH_WEST: Ground = [0, 0, 2350, 1750];
+    const HOME: Ground = [0, 2000, 5000, 3000];
+    const ANYWHERE: Ground = [0, 0, 5000, 3000];
+    type Order = readonly [
+      line: RegExp,
+      who: readonly Ground[],
+      way: readonly string[],
+      silent: boolean,
+    ];
+    const ORDERS: readonly Order[] = [
+      [/^Send only the 2 Submersibles to the western/, [ANYWHERE], ['west-slope'], false],
+      [
+        /^Send the Submersible that is still short/,
+        [[1900, 1750, 5000, 3000]],
+        ['west-slope'],
+        false,
+      ],
+      [/up to the rock, /, [[0, 2500, 1900, 3000]], ['rock'], true],
+      [
+        /^(Send|Hold) one Submersible,? silent|^One Submersible alone/,
+        [STRIP, ROCK],
+        ['east-end'],
+        true,
+      ],
+      [/keep any Submersible on the rock in its ring/, [ROCK], ['rock'], true],
+      [/^Until .* keep any Submersible near the rows/, [[0, 0, 2350, 700]], ['rows'], true],
+      [
+        /^Guns come: take any Submersible in or just south/,
+        [STRIP, [0, 2000, 1050, 2250]],
+        ['rock'],
+        false,
+      ],
+      [/^Guns come: take any Submersible in or just south/, [NORTH_WEST], ['rows'], false],
+      [
+        /^Guns come: take any Submersible on the rock, east/,
+        [
+          [1050, 2000, 1900, 2250],
+          [700, 2250, 1900, 2500],
+        ],
+        ['west-slope'],
+        false,
+      ],
+      [/^Take any Submersible in the closure or near the rows/, [NORTH_WEST], ['rows'], true],
+      [/^Take any Submersible far to the east/, [[2600, 0, 5000, 700]], ['rows'], true],
+      [
+        /^Bring any Submersible in the corridor's east, or north/,
+        [
+          [2350, 700, 5000, 1750],
+          [2600, 0, 5000, 700],
+        ],
+        ['north-east', 'east-shoulder'],
+        true,
+      ],
+      [
+        /^Take any Submersible on the shoulder/,
+        [[2700, 1750, 5000, 2200]],
+        ['east-shoulder'],
+        true,
+      ],
+      [/^Bring any Submersible in the strip/, [STRIP], ['west-slope'], false],
+      [/^Bring any Submersible over the rows.* to the strip/, [NORTH_WEST], ['east-end'], true],
+      [/^Bring any Submersible over the rows.* to the rock/, [NORTH_WEST], ['rock'], true],
+      [
+        /^Take any Submersible on the western slope, or short/,
+        [
+          [300, 2500, 1900, 3000],
+          [1900, 1750, 5000, 3000],
+        ],
+        ['slope'],
+        true,
+      ],
+      [/^Send any Submersible on the rock down/, [ROCK], ['slope'], false],
+      [/^Send 2 of your 3 listeners/, [ANYWHERE], ['slope'], false],
+      [/^Leave any Submersible near the rows/, [HOME], ['slope'], false],
+      // The nine's.
+      [
+        /north of the corridor or in its east home by/,
+        [
+          [0, 0, 5000, 550],
+          [2350, 0, 5000, 1750],
+        ],
+        ['north-east', 'east-shoulder'],
+        true,
+      ],
+      [/^(Take|Keep) any Chorister.* in the closure or near/, [NORTH_WEST], ['rows'], true],
+      [/^Bring any Chorister.* in the strip or on the rock/, [STRIP, ROCK], ['west-slope'], true],
+      [/^Send the Choristers to the Kell Slope now/, [ANYWHERE], ['slope'], true],
+    ];
+    const within = ({ x, y }: Point, [x0, y0, x1, y1]: Ground): boolean =>
+      x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    const HOURS: readonly (readonly [tick: number, asked?: number])[] = [
+      [T(1, 30)],
+      [T(3, 45)],
+      [T(6)],
+      [T(10, 30)],
+      [T(13, 20)],
+      [T(14, 40)],
+      [T(16, 20)],
+      [T(17, 5)],
+      [T(2), T(1)],
+      [T(6, 30), T(5, 20)],
+      [T(9, 45), T(2)],
+      [T(10, 30), T(9, 30)],
+      [T(13, 45), T(9, 30)],
+      [T(14, 40), T(13, 30)],
+      [T(16, 20), T(15)],
+      [T(17, 10), T(16, 10)],
+    ];
+    const rows = reader();
+    const whole = SUBMERSIBLE.maxHp * DIRECTORATE_SHALLOW.HULL_FLOOR;
+    const sunk: string[] = [];
+    let walked = 0;
+    let hit = 0;
+    const home = inRing('slope');
+    HOURS.forEach(([tick, asked], i) => {
+      const guns = gunsAt(tick, asked);
+      const under = (at: Point): boolean => guns.some((each) => inReach(at, each));
+      const follow = (row: string, gloss: string, hull: Point, where: string): void => {
+        for (const [line, who, way, silent] of ORDERS) {
+          if (!line.test(gloss) || !who.some((ground) => within(hull, ground))) continue;
+          const { x, y, radiusM } = ring(way.at(-1)!);
+          if (rangeM(hull, { x, y }) <= radiusM) return;
+          const hp = fire([hull, ...way.map((id) => inRing(id))], guns, silent);
+          walked++;
+          if (hp > 0) hit++;
+          if (hp >= whole) sunk.push(`${row} at ${where}: "${gloss.slice(0, 60)}"`);
+          return;
+        }
+      };
+      // A cell of 200 m, and another one of its places at each hour.
+      for (let x = 25 + 50 * (i % 4); x < 5000; x += 200)
+        for (let y = 25 + 50 * ((i >> 2) % 4); y < 3000; y += 200) {
+          const hull = { x, y };
+          if (under(hull)) continue;
+          // §9: until 14:00 the closure's own two stand here and from 16:54 there, at the map's two
+          // edges. No line sends anybody to either, and who lay there all day is between their guns.
+          if (x < 400 && y > 1200 && y < 1750 && tick > T(14)) continue;
+          if (x > 4700 && y > 700 && y < 2100 && tick > T(16, 54)) continue;
+          const where = `${x}, ${y} at ${tick / SIM.TICK_HZ} s, asked ${asked}`;
+          for (const heard of [0, 5, 8])
+            for (const other of [
+              undefined,
+              home,
+              inRing('rock'),
+              inRing('rows'),
+              inRing('east-end'),
+            ]) {
+              if (other !== undefined && under(other)) continue;
+              const view = rows({ tick, heard, asked, at: [hull, other ?? { x: x + 20, y }] });
+              for (const row of ['the-transcript', 'the-ears']) {
+                const gloss = view.get(row)!.gloss!;
+                follow(
+                  row,
+                  gloss,
+                  hull,
+                  `${where}, ${heard} heard, the other ${JSON.stringify(other)}`
+                );
+              }
+            }
+          for (const who of ['chorister', 'cruiser'] as const) {
+            const view = rows({ tick, heard: 0, asked, at: [home, home], [who]: hull });
+            follow('the-slope', view.get('the-slope')!.gloss!, hull, `${where}, a ${who}`);
+          }
+        }
+    });
+    assert.deepEqual(sunk, []);
+    assert.ok(walked > 30_000, `${walked} ways walked`);
+    assert.ok(hit < 20, `${hit} of ${walked} ways pass a gun`);
+  });
+
+  /** A hull somewhere else: at rest on the ground there, and silent. */
+  const put = (d: Day, { id }: { id: number }, at: Point): void => {
+    Position.x[id] = at.x;
+    Position.y[id] = at.y;
+    Position.depth[id] = terrain.floorAt(at.x, at.y) - 30;
+    d.match.orderStop(PLAYER, id);
+    d.match.setSilentRunning(PLAYER, id, true);
+  };
+  const lives = (d: Day, { id }: { id: number }): boolean => d.of().some((hull) => hull.id === id);
+
+  it('sends one on the shoulder down to its ring, and not north through the guns again', () => {
+    for (const [place, hour] of [
+      [{ x: 3400, y: 2160 }, T(13, 30)],
+      [{ x: 4100, y: 2000 }, T(17, 5)],
+    ] as const) {
+      const there = (): readonly [Day, { id: number }] => {
+        const d = day();
+        d.until(hour);
+        const [hull] = d.subs();
+        put(d, hull!, place);
+        d.until(d.match.world.tick + T(0, 1));
+        return [d, hull!];
+      };
+      const row = hour < T(16) ? 'the-transcript' : 'the-ears';
+      const [d, hull] = there();
+      assert.match(
+        gloss(d, row),
+        /^Take any Submersible on the shoulder, south of the corridor, to the eastern shoulder's ring/
+      );
+      assert.equal(d.row(row).markerId, 'east-shoulder');
+      d.send([hull], inRing('east-shoulder', 2, 0.9));
+      d.until(d.match.world.tick + T(1, 30));
+      assert.ok(whole(d), `${place.x}, ${place.y}: nobody fires`);
+      const [old, same] = there();
+      old.send([same], inRing('north-east'), inRing('east-shoulder'));
+      old.until(old.match.world.tick + T(2));
+      assert.ok(
+        !lives(old, same),
+        'the premise: by the north-east, as the line had it, it is sunk'
+      );
+    }
+  });
+
+  it('takes one beside the way home over the rows first, whoever lies in the way itself', () => {
+    // The line to the one in it, *over the rows, or south of them*, names the other as well. Of fifty
+    // pairs 45 were fired on so, and 13 hulls sunk.
+    const both = (): readonly [Day, { id: number }, { id: number }] => {
+      const d = day();
+      d.until(T(0, 10));
+      const [one, other] = d.subs();
+      for (const hull of d.subs()) put(d, hull, inRing('rows', hull.id, 0.5));
+      d.until(T(4), () => heard(d));
+      assert.ok(heard(d), 'the premise: five are heard');
+      d.until(T(13, 20));
+      put(d, one!, { x: 1020, y: 1000 });
+      put(d, other!, { x: 400, y: 500 });
+      d.until(d.match.world.tick + T(0, 1));
+      return [d, one!, other!];
+    };
+    const [d] = both();
+    assert.match(
+      gloss(d, 'the-ears'),
+      /^Take any Submersible in the closure or near the rows to the ring over them first, silent/
+    );
+    d.send(d.subs(), inRing('rows', 1, 0.5));
+    still(d);
+    assert.match(
+      gloss(d, 'the-ears'),
+      /^Bring any Submersible over the rows, or south of them, to the strip's east end/
+    );
+    d.send(d.subs(), inRing('east-end', 1, 0.5));
+    still(d);
+    home(d, 2, 0.5);
+    assert.ok(whole(d), 'both are home');
+    const [old] = both();
+    old.send(old.subs(), inRing('east-end'));
+    old.until(old.match.world.tick + T(1, 30));
+    assert.ok(!whole(old), 'the premise: straight from beside it one is fired on');
+  });
+
+  it('takes one on the rock east of its ring down and away, and not along under the guns', () => {
+    const there = (): readonly [Day, { id: number }] => {
+      const d = day();
+      d.until(T(5, 40));
+      const [hull] = d.subs();
+      put(d, hull!, { x: 1575, y: 2325 });
+      d.until(d.match.world.tick + T(0, 1));
+      return [d, hull!];
+    };
+    const [d, hull] = there();
+    assert.match(
+      gloss(d, 'the-transcript'),
+      /^Guns come: take any Submersible on the rock, east of its ring, down to the western slope/
+    );
+    assert.equal(d.row('the-transcript').markerId, 'west-slope');
+    d.hush([hull], false);
+    d.send([hull], inRing('west-slope', 1, 0.5));
+    d.until(d.match.world.tick + T(1));
+    assert.ok(whole(d));
+    const [old, same] = there();
+    old.hush([same], false);
+    old.send([same], inRing('rock'));
+    old.until(old.match.world.tick + T(1));
+    assert.ok(!whole(old), 'the premise: to the rock it is fired on all the way');
+  });
+
+  it('brings all eleven home from the east, where the first click of the first day took them', () => {
+    // All of them by one click round the guns at 00:10. Who then did as every line said had two left
+    // at the close, for nothing spoke to the nine until 16:00, and then it sent them straight down.
+    const d = day();
+    d.until(T(0, 10));
+    d.send(d.of(), { x: 3500, y: 560 });
+    d.settle(T(3));
+    assert.ok(whole(d), 'the premise: round by the east nobody fires');
+    assert.match(
+      gloss(d, 'the-slope'),
+      /^Bring any Chorister, or the Cruiser, north of the corridor or in its east home by the/
+    );
+    const { viaMarkerId, markerId } = d.row('the-slope');
+    assert.deepEqual([viaMarkerId, markerId], ['north-east', 'east-shoulder']);
+    const nine = d.of(UnitKind.Chorister, UnitKind.Cruiser);
+    d.send(nine, inRing('north-east', 1, 0.5), inRing('east-shoulder', 2, 0.5));
+    d.settle(T(6), UnitKind.Chorister, UnitKind.Cruiser);
+    d.hush(nine);
+    assert.match(gloss(d, 'the-slope'), /^Have 6 of your 8 Choristers on the Kell Slope/);
+    d.until(T(16, 5));
+    assert.match(gloss(d, 'the-slope'), /^Send the Choristers to the Kell Slope now/);
+    d.send(nine, inRing('slope'));
+    d.until(T(18, 59));
+    assert.equal(d.of(UnitKind.Chorister).length, 8);
+    assert.equal(d.of(UnitKind.Cruiser).length, 1);
+    assert.equal(d.row('the-slope').status, ObjectiveStatus.Met);
   });
 
   it('holds five from any place in the two rings, outside every gun and clear of the closure', () => {
@@ -2410,7 +2925,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
       d.send(d.subs(), inRing('west-slope'));
       still(d);
       d.until(T(16, 1));
-      assert.match(gloss(d, 'the-ears'), /^Take any Submersible on the western slope on to the/);
+      assert.match(gloss(d, 'the-ears'), /^Take any Submersible on the western slope, or short of/);
     }
     on.hush(on.subs());
     on.send(on.subs(), inRing('slope'));
@@ -2690,9 +3205,9 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     const { gloss: out, viaMarkerId, markerId } = d.row(row);
     assert.match(
       out!,
-      /^Guns come: take any Submersible in or near the strip to the rock, and any in the/
+      /^Guns come: take any Submersible in or just south of the strip to the rock, any in the/
     );
-    assert.match(out!, / any in the closure or near the rows to the ring over them, not silent\.$/);
+    assert.match(out!, / any in the closure or near the rows to the rows' ring, not silent\.$/);
     assert.deepEqual([viaMarkerId, markerId], ['rows', 'rock']);
     const stays = d.match.world.tick;
     // Each by its own half of it, the one in the closure first.
@@ -2751,7 +3266,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     const row = heard(d) ? 'the-ears' : 'the-transcript';
     assert.match(
       gloss(d, row),
-      /^Guns come: take any Submersible in or near the strip to the rock, and/
+      /^Guns come: take any Submersible in or just south of the strip to the rock, any/
     );
     d.until(d.match.world.tick + T(0, 10));
     d.send(
@@ -2850,9 +3365,8 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     // §9, §11: the ring is where three lines have a hull wait, so no gun may reach any of it: from a
     // stand of the escort's, the asked Cruiser's, the closure's two or the Holding's five.
     const rows = ring('rows');
-    const seats = ATTENDING_SHALLOW.parties
-      .filter(({ slot }) => slot !== PLAYER)
-      .flatMap(({ units }) => units);
+    const concern = ATTENDING_SHALLOW.parties.filter(({ slot }) => slot !== PLAYER);
+    const seats = concern.flatMap(({ units }) => units);
     const stands = [...ATTENDING_SHALLOW.beats, ...(ATTENDING_SHALLOW.conditionalBeats ?? [])]
       .filter((beat) => beat.kind === 'move')
       .map(({ tag, x, y }) => ({ tag, x, y }));
@@ -2868,7 +3382,14 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
         asked++;
       }
     }
-    assert.ok(asked > 12, `${asked} stands`);
+    for (const { tag, kind, x, y } of concern.flatMap(({ structures }) => structures ?? [])) {
+      const range = structureStatsFor(kind).attackRangeM;
+      if (range === undefined) continue;
+      const clear = rangeM({ x, y }, rows) - rows.radiusM - range;
+      assert.ok(clear > 150, `${tag} is ${clear.toFixed(0)} m short of it`);
+      asked++;
+    }
+    assert.ok(asked > 14, `${asked} stands`);
   });
 
   it('takes who went round by the east to the rows, and home by the north-east once it is asked', () => {
@@ -2935,7 +3456,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     early.until(early.match.world.tick + T(0, 1));
     assert.match(
       gloss(early, 'the-ears'),
-      /^Guns come: take any Submersible in or near the strip to/
+      /^Guns come: take any Submersible in or just south of the strip to/
     );
     early.until(early.match.world.tick + T(0, 12));
     early.send(early.subs(), inRing('rock'));
@@ -2962,7 +3483,7 @@ describe('the rows, obeyed as they read — docs/mission-shallow.md §8, §12 (#
     const late = into();
     assert.match(
       gloss(late, 'the-ears'),
-      /^Guns come: take any Submersible in or near the strip to/
+      /^Guns come: take any Submersible in or just south of the strip to/
     );
     late.until(late.match.world.tick + T(0, 5));
     late.send(late.subs(), inRing('rows'));

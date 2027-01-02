@@ -153,6 +153,27 @@ Live, on the partial save:
 | `9902` | Both by the east, then each line | Six heard at 03:45 and eight at 10:04, not one second classified. Home at 12:41, `MISSION COMPLETE`, eleven afloat |
 | `9903` | One in the closure, one in the strip, both awake | The third asking at 10:45. Seven seconds later each by its half of the line, both whole |
 
+## After the fourth review
+
+It read every line over a grid of the map and walked the way it orders past the guns. Four places lay beside those that
+had been tried:
+
+| Where | Before | Now |
+| --- | --- | --- |
+| On the shoulder, south of the corridor already | *Home by the north-east*: north again through the guns and back. 41 of 41 lost, from where nobody fired | Down to the shoulder's ring |
+| All eleven taken by the east, which was my own first slip | Nothing spoke to the nine until 16:00, and then it sent them straight down. Two afloat | [A way home of their own](fifth-nine.jpg), from the first tick |
+| One in the way home and one beside it, five heard | *Over the rows, or south of them*, to both: 45 pairs of 50 fired on | To the ring over the rows first |
+| On the rock, east of its ring, as the guns come | Along to the ring under them: 14 of 14 lost | Down to the western slope |
+
+The walk is a test now. Of 73,000 ways, from every 200 m, in each leg of the corridor's day, none sinks a hull. On the
+lines before, 1,204 did. And 300 random states were played to the close by the review's own player: no hull was lost
+that the slip had not lost already.
+
+Live, seed `9904`: all eleven by the east at 00:08, and each line after that. Home at 03:30, five heard at 10:20, all
+down by 17:30. `MISSION COMPLETE`, eleven afloat. That slip had ended partial with two.
+
+This was the fourth round of five, and its answer has had no review yet.
+
 ## Calls taken
 
 - **Who is north goes to the rows and not home.** The other side: call it back, since the strip is the mission's place
@@ -162,8 +183,11 @@ Live, on the partial save:
   in one each, and a row speaks once.
 - **The Cruiser comes down by the Choristers' line.** The other side: its own row says so, as soon as no Submersible has
   an order. That came at 18:43 in one day.
-- **Who reads the closure's line 24 s late may be sunk.** The other side: call them out before the asking. Nothing the
-  player has heard says that it is near.
+- **Who reads the closure's line 24 s late may be sunk.** The other side: call them out at the second asking, which is a
+  minute of being classified before the third. But one that goes silent then is not asked again, and the closure is
+  where the Holdfast's are heard.
+- **One of the nine over the rows when the third asking is made stays there.** The other side: home by the strip, once
+  the escort has left it. It is whole there, and the count may be short for it.
 
 ## What is left
 
