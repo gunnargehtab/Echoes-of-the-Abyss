@@ -48,6 +48,7 @@ import { CHORD_APTITUDE, type MissionLine } from '../src/sim/missions/index.ts';
 import type { MissionDefinition } from '../src/sim/missions/types.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
+const ECHO_TICK_INTERVAL = Math.round(SIM.TICK_HZ / SIM.ECHO_HZ);
 const PLAYER = CHORD_APTITUDE.playerSlot;
 const T = (minutes: number, seconds = 0): number => (minutes * 60 + seconds) * SIM.TICK_HZ;
 
@@ -194,11 +195,12 @@ const marksAt = (run: Run, tick: number): string[] =>
     .at(-1)!
     .markers.map(({ id }) => id);
 
-/** §11 — where each far voice's hull turns: outside its ring, on the side the survey is on. */
-const TURNS: Record<string, { by: string; x: number; y: number }> = {
-  'the-drone': { by: 'south-passage', x: 1440, y: 2660 },
-  bass: { by: 'north-passage', x: 1240, y: 1440 },
+/** §11 — the two rings on each far voice's way: past the picket, and where its hull turns. */
+const TURNS: Record<string, readonly string[]> = {
+  'the-drone': ['south-passage', 'drone-turn'],
+  bass: ['north-passage', 'bass-turn'],
 };
+const markerOf = (id: string) => CHORD_APTITUDE.markers.find((marker) => marker.id === id)!;
 
 /** §12's lines, done as they read: the minute each hull sets out on, and where it waits for it. */
 const BY_THE_LINES: readonly (readonly [number, (match: Match, byTag: Hulls) => void])[] = [
@@ -212,23 +214,22 @@ const BY_THE_LINES: readonly (readonly [number, (match: Match, byTag: Hulls) => 
     ] as const
   ).flatMap(([minute, voices]): [number, (match: Match, byTag: Hulls) => void][] => [
     [
-      T(minute) - T(0, 14),
+      // A quarter of a minute on the way, and the first two go as soon as Descant is in.
+      T(minute) - T(0, minute === 1 ? 14 : 20),
       (match, byTag) => {
         const eids = voices.map((id) => byTag.get(voiceOf(id).tag)!);
-        click(match, eids, 4250, 1550);
+        const { x, y } = markerOf('the-wait');
+        click(match, eids, x, y);
       },
     ],
     ...voices.map((id, i): [number, (match: Match, byTag: Hulls) => void] => [
       T(minute, 1 + 2 * i),
       (match, byTag) => {
-        const turn = TURNS[id];
-        if (turn !== undefined) {
-          const by = CHORD_APTITUDE.markers.find((marker) => marker.id === turn.by)!;
-          const eid = byTag.get(voiceOf(id).tag)!;
-          click(match, [eid], by.x, by.y);
-          click(match, [eid], turn.x, turn.y, true);
-        }
-        into(match, byTag, id, turn !== undefined);
+        const way = TURNS[id] ?? [];
+        way.map(markerOf).forEach(({ x, y }, leg) => {
+          click(match, [byTag.get(voiceOf(id).tag)!], x, y, leg > 0);
+        });
+        into(match, byTag, id, way.length > 0);
       },
     ]),
   ]),
@@ -253,8 +254,73 @@ function tuned(): Run {
   return tunedRun;
 }
 
+/** §5's tally, by tier, which a test may fill: the survey's ears would take half a minute to. */
+const tallyOf = (match: Match): number[] =>
+  (match as unknown as { missionRuntime: { exposedByTier: number[] } }).missionRuntime
+    .exposedByTier;
 const everybodyHome = (match: Match, byTag: Hulls): void =>
   click(match, [...byTag.values()], 4450, 500);
+
+/**
+ * The chord's line obeyed as it reads, each time it changes, by a reader who knows nothing else: so
+ * many seconds over it, so many into the odd minute it names, and as many between two hulls it
+ * names at once. Clicks fall anywhere in the rings. Returns the run and what was read.
+ */
+function read(pace: { lateS: number; intoS: number; apartS: number }, seed = 1) {
+  let random = seed;
+  const roll = (): number => (random = (random * 16807) % 2147483647) / 2147483647;
+  const said: { tick: number; gloss: string }[] = [];
+  let due: { at: number; act: () => void }[] = [];
+  const run = play((match, tick, byTag, view) => {
+    const gloss = view?.objectives.find(({ id }) => id === 'the-chord')!.gloss;
+    if (gloss === undefined) return;
+    const soon = (at: number, act: () => void): void => void due.push({ at, act });
+    const hull = (ordinal: string): number => {
+      const unit = CHORD_APTITUDE.parties
+        .find(({ slot }) => slot === PLAYER)!
+        .units.find(({ callsign }) => callsign === `The ${ordinal}`)!;
+      return byTag.get(unit.tag)!;
+    };
+    const to = (ordinal: string, name: string, queued = false): void => {
+      const { x, y, radiusM } = CHORD_APTITUDE.markers.find(
+        (marker) => marker.name!.toLowerCase() === name.toLowerCase()
+      )!;
+      const [turn, out] = [roll() * 2 * Math.PI, Math.sqrt(roll()) * radiusM];
+      click(match, [hull(ordinal)], x + Math.cos(turn) * out, y + Math.sin(turn) * out, queued);
+    };
+    if (gloss !== said.at(-1)?.gloss) {
+      said.push({ tick, gloss });
+      due = [];
+      const acts = tick + pace.lateS * SIM.TICK_HZ;
+      const sent =
+        /^Send the (\w+)(?:, your Cruiser, alone)?(?: and the (\w+))? (?:home )?(?:in)?to (?:the ring of )?(the waiting place|the approach|Descant)/;
+      const [, one, other, place] = gloss.match(sent) ?? [];
+      if (place !== undefined) {
+        for (const ordinal of [one, other]) {
+          if (ordinal !== undefined) soon(acts, () => to(ordinal, place));
+        }
+      } else if (gloss.startsWith('From the waiting place, as an odd minute begins')) {
+        let minute = Math.ceil(acts / T(1));
+        if (minute % 2 === 0) minute++;
+        const ways = gloss.matchAll(
+          /the (First|Second|Third|Fourth|Fifth) (?:straight )?(?:by (the \w+ passage) and (the turn at (?:the Drone|Bass)) )?into the ring of (the Drone|\w+)/g
+        );
+        [...ways].forEach(([, ordinal, passage, turn, voice], i) =>
+          soon(T(minute) + (pace.intoS + i * pace.apartS) * SIM.TICK_HZ, () => {
+            const way = [passage, turn, voice].filter((name) => name !== undefined);
+            way.forEach((name, leg) => to(ordinal!, name, leg > 0));
+          })
+        );
+      } else {
+        assert.match(gloss, /^(Leave|Sound|The survey has)/, 'a line no reader can obey');
+      }
+    }
+    const now = due.filter(({ at }) => at <= tick);
+    due = due.filter(({ at }) => at > tick);
+    for (const { act } of now) act();
+  });
+  return { run, said };
+}
 
 let recalledRun: Run | null = null;
 /** Six clicks at once, each straight at its voice, and home as soon as the panel says so. */
@@ -567,22 +633,60 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
     const run = tuned();
     const steps: [number, RegExp, string[]][] = [
       [T(0, 1), /^Send the Voice, .* the ring of Descant/, ['descant']],
-      [T(0, 50), /the First straight into the ring of Tenor and the Second into/, ['descant']],
-      [T(1, 45), /^Send the First home to the Third's approach/, ['approach']],
-      [T(2), /send the Fifth by the south passage .* the Drone/, ['the-drone', 'south-passage']],
-      [T(4, 30), /send the Fourth by the north passage .* Bass/, ['bass', 'north-passage']],
-      [T(6, 30), /send the Third straight into the ring of Alto/, ['alto']],
+      [T(0, 48), /^Send the First and the Second to the waiting place, west of/, ['the-wait']],
+      [T(0, 58), /the First straight into the ring of Tenor and the Second into/, []],
+      [T(1, 45), /^Send the First home to the approach/, ['approach']],
+      [T(2, 10), /^Send the Fifth to the waiting place/, ['the-wait']],
+      [T(2, 58), /the Fifth by the south passage and the turn at/, ['drone-turn', 'south-passage']],
+      [T(4, 30), /^Send the Fourth to the waiting place/, ['the-wait']],
+      [T(4, 58), /the Fourth by the north passage and the turn at/, ['bass-turn', 'north-passage']],
+      [T(6, 30), /^Send the Third to the waiting place/, ['the-wait']],
+      [T(6, 58), /send the Third straight into the ring of Alto/, ['alto']],
     ];
     for (const [tick, gloss, places] of steps) {
       const row = rowAt(run, tick, 'the-chord');
       assert.match(row.gloss!, gloss, `at ${tick / SIM.TICK_HZ} s`);
       for (const place of places) {
         assert.ok(marksAt(run, tick).includes(place), `"${place}" is named and not sent`);
-        assert.ok([row.markerId, row.viaMarkerId].includes(place) || place === 'descant');
+        assert.ok([row.markerId, row.viaMarkerId].includes(place));
       }
     }
     // And a passage only while its voice is the one on offer: a ring reads as an order.
-    assert.ok(!marksAt(run, T(0, 50)).some((id) => /passage/.test(id)));
+    assert.ok(!marksAt(run, T(0, 50)).some((id) => /passage|turn/.test(id)));
+  });
+
+  it('brings all six in by whoever reads it, and however slowly', () => {
+    // §6: a reader with no other knowledge. Fifteen seconds between the pair's two clicks broke
+    // Treble's tone in every minute, because the line came back to both as the First went home.
+    for (const [who, pace] of Object.entries({
+      'at once': { lateS: 3, intoS: 2, apartS: 2 },
+      'fifteen seconds late, and fifteen into the minute': { lateS: 15, intoS: 15, apartS: 3 },
+      'with fifteen seconds between two hulls': { lateS: 5, intoS: 3, apartS: 15 },
+    })) {
+      for (const seed of [7, 11]) {
+        const { run } = read(pace, seed);
+        assert.equal(run.sounded, 6, `${who}: ${run.sounded} voices`);
+        assert.equal(run.outcome, MissionOutcome.Complete, who);
+        const spent = rowAt(run, Infinity, 'the-tolerance').progress!.done;
+        assert.ok(spent <= 25, `${who}: ${spent} s of the thirty`);
+      }
+    }
+  });
+
+  it('leaves one that holds its tone alone while the other of the pair goes home', () => {
+    const { said } = read({ lateS: 4, intoS: 2, apartS: 15 });
+    const at = (words: RegExp): number => said.findIndex(({ gloss }) => words.test(gloss));
+    const home = at(/^Send the First home to the approach/);
+    assert.ok(home > 0);
+    assert.match(
+      said[home + 1]!.gloss,
+      /^Leave the Second in the ring of Treble, out of Silent Running, until Treble is entered\.$/
+    );
+    assert.match(
+      said[home + 2]!.gloss,
+      /^Send the Fifth to the waiting place/,
+      'and then it is in'
+    );
   });
 
   it('takes a hull away from a voice its picket walks back to, until it is gone', () => {
@@ -614,9 +718,9 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
       return over;
     };
     const [obeyed, left] = [spent(true), spent(false)];
-    assert.match(obeyed.said[0]!, /^Send the First home to the Third's approach before the minute/);
-    assert.match(obeyed.said[1]!, /^From Descant, .* the ring of Tenor/, 'it goes with the hull');
-    assert.match(obeyed.said[2]!, /^Send the Third home to the Third's approach before the minute/);
+    assert.match(obeyed.said[0]!, /^Send the First home to the approach before the minute/);
+    assert.match(obeyed.said[1]!, /^Send the Second to the waiting place/, 'it goes with the hull');
+    assert.match(obeyed.said[2]!, /^Send the Third home to the approach before the minute/);
     assert.equal(obeyed.s, 0, 'obeyed, and heard all the same');
     assert.ok(left.s >= 25, `left lying it cost ${left.s} s, and the line cries wolf`);
   });
@@ -647,9 +751,14 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
     });
     const at = (tick: number) => rowAt(run, tick, 'the-chord');
     assert.deepEqual(at(T(2, 20)).progress, { done: 3, of: 6 }, 'Descant, Tenor and Alto');
-    assert.match(at(T(2, 20)).gloss!, /the ring of Treble/, 'three are in, and Treble is not');
+    assert.match(
+      at(T(2, 20)).gloss!,
+      /^Send the Second to the waiting/,
+      'three are in, and Treble is not'
+    );
+    assert.match(at(T(2, 50)).gloss!, /send the Second straight into the ring of Treble\.$/);
     assert.deepEqual(at(T(3, 50)).progress, { done: 4, of: 6 });
-    assert.match(at(T(3, 50)).gloss!, /the ring of the Drone/);
+    assert.match(at(T(3, 50)).gloss!, /^Send the Fifth to the waiting place/);
     const lattice = rowAt(run, T(3, 50), 'the-lattice');
     assert.deepEqual(
       [lattice.status, lattice.progress],
@@ -678,9 +787,9 @@ describe('the panel, obeyed as it reads — docs/mission-aptitude.md §6, §12 (
     const spent = (tick: number) => rowAt(run, tick, 'the-tolerance').progress!.done;
     assert.equal(spent(T(2, 30)), 0, 'Descant, Tenor and Treble were heard');
     const drone = spent(T(4, 30));
-    assert.ok(drone >= 3 && drone <= 9, `the Drone cost ${drone} s`);
+    assert.ok(drone >= 3 && drone <= 6, `the Drone cost ${drone} s`);
     const bass = spent(T(6, 30)) - drone;
-    assert.ok(bass >= 7 && bass <= 12, `Bass cost ${bass} s`);
+    assert.ok(bass >= 5 && bass <= 8, `Bass cost ${bass} s`);
     const alto = spent(Infinity) - spent(T(6, 30));
     assert.ok(alto >= 4 && alto <= 8, `Alto cost ${alto} s`);
   });
@@ -787,7 +896,7 @@ describe('the recall, and the way home — docs/mission-aptitude.md §5, §8 (#2
     // A row the recall brings, and not one that stood there saying nothing was to be done yet.
     assert.ok(!run.views[0]!.objectives.some(({ id }) => id === 'the-way-home'));
     const home = rowAt(run, at + SIM.TICK_HZ, 'the-way-home');
-    assert.match(home.gloss!, /^Bring every hull back to the Third's approach/);
+    assert.match(home.gloss!, /^Bring every hull back to the approach/);
     assert.deepEqual([home.markerId, home.status], ['approach', ObjectiveStatus.Pending]);
     assert.ok(marksAt(run, at + SIM.TICK_HZ).includes('approach'));
     // It counts who is in: beside the six afloat, five at home read *6 of 6*.
@@ -849,7 +958,7 @@ describe('the recall, and the way home — docs/mission-aptitude.md §5, §8 (#2
       while (acts[0] !== undefined && acts[0][0] <= tick) acts.shift()![1](match, byTag);
     });
     const party = rowAt(run, T(4, 29), 'the-party');
-    assert.match(party.gloss!, /All 6 hulls back at the Third's approach end the day/);
+    assert.match(party.gloss!, /All 6 hulls back at the approach end the day/);
     assert.equal(party.viaMarkerId, 'approach');
     assert.equal(run.sounded, 4);
     assert.equal(run.outcome, MissionOutcome.Partial);
@@ -859,6 +968,45 @@ describe('the recall, and the way home — docs/mission-aptitude.md §5, §8 (#2
     );
     assert.equal(run.spoken.filter((line) => /That is all of you in/.test(line.text)).length, 1);
     assert.ok(run.lines.some((line) => /certified against what was entered/.test(line)));
+    // The first step stood in the last minute and on the card, over a day closed on four voices.
+    const words = /^Sound the 6 formations, each with the hull its ring is for/;
+    assert.match(run.card.find(({ id }) => id === 'the-chord')!.gloss!, words);
+    assert.match(rowAt(run, run.resolvedAtTick - T(0, 10), 'the-chord').gloss!, words);
+  });
+
+  it('offers no more formations once the recall has come, certified or not', () => {
+    // *Or sound the other formations first* stood beside *no more formations count*.
+    const lines = following(T(4, 30));
+    let filed = false;
+    const run = play((match, tick, byTag) => {
+      lines(match, tick, byTag);
+      if (filed || tick < T(4, 40)) return;
+      filed = true;
+      tallyOf(match)[ResolutionTier.Classification] = 30 * SIM.TICK_HZ;
+    });
+    const at = recallOf(run).tick + SIM.TICK_HZ;
+    assert.equal(rowAt(run, at, 'the-lattice').status, ObjectiveStatus.Met, 'the premise');
+    assert.match(rowAt(run, at, 'the-chord').gloss!, /no more formations count\.$/);
+    assert.match(rowAt(run, at, 'the-party').gloss!, /^Keep all 6 hulls afloat; they set out from/);
+  });
+
+  it('takes a sixth tone that ends on the pass the thirtieth second is counted on', () => {
+    // §8: what is taken is taken. The beat that closes the counts was fired before the row was read.
+    const lines = following();
+    let filed = false;
+    const run = play((match, tick, byTag) => {
+      lines(match, tick, byTag);
+      const { missionRuntime } = match as unknown as {
+        missionRuntime: { soundingProgress: ReadonlyMap<string, number> };
+      };
+      const heldTicks = missionRuntime.soundingProgress.get('alto') ?? 0;
+      if (filed || heldTicks !== voiceOf('alto').holdTicks - ECHO_TICK_INTERVAL) return;
+      filed = true;
+      tallyOf(match)[ResolutionTier.Classification] = 30 * SIM.TICK_HZ;
+    });
+    assert.ok(filed, 'the premise: the tally was filled as the tone ended');
+    assert.equal(run.card.find(({ id }) => id === 'the-chord')!.status, ObjectiveStatus.Met);
+    assert.equal(run.outcome, MissionOutcome.Complete);
   });
 });
 

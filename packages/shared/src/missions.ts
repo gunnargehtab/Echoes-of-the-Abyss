@@ -1552,11 +1552,11 @@ export const CHORD_APTITUDE_HEADER: MissionHeader = {
   orders: [
     {
       gloss:
-        'Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s.',
+        'Sound the 6 formations, each with the hull its ring is for: 20 s there, out of Silent Running.',
     },
     { gloss: 'Sound at least 4 of the 6 formations, the Drone among them.' },
     {
-      gloss: "Keep all 6 hulls afloat; they set out from the Third's approach.",
+      gloss: 'Keep all 6 hulls afloat; they set out from the approach.',
       form: ObjectiveForm.Rule,
       weight: ObjectiveWeight.Critical,
     },

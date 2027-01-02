@@ -40,8 +40,8 @@ No hull, hour, distance or tolerance moved. The five Corvettes are seated behind
 
 - **[Each formation has its ring and its name](the-start.jpg)**, for the one hull that takes it, until it has. The hulls
   have names too.
-- **The panel offers one step at a time**: who goes, from where, in which minute. [The way past the picket](the-passage.jpg)
-  is on the chart while it is the one to take.
+- **The panel offers one step at a time**: who goes, from where, in which minute. [The waiting place](the-waiting-place.jpg),
+  [the way past the picket and the turn behind it](the-passage.jpg) are on the chart while they are the ones to take.
 - **The recall settles the count.** What is in counts and a tone being held breaks. [A row of its own](the-recall.jpg)
   counts who is home.
 - **The day closes a minute after the last hull is in**, once recalled or once the lattice is certified.
@@ -52,20 +52,39 @@ No hull, hour, distance or tolerance moved. The five Corvettes are seated behind
 
 | Seed | What I did | Result |
 | --- | --- | --- |
-| `4404` | Every line as it came | 6 of 6 at 09:45, 20 of 30 s. [`MISSION COMPLETE`](the-card.jpg) |
-| `5505` | All six straight in at 00:05, and home when called | 2 of 6, recalled at 00:40, [five home](five-home.jpg) and then six. `PARTIAL RESULT` at 03:28 |
+| `6608` | Every line as it came, and the Second fifteen seconds after the First | 6 of 6 at 07:45, 14 of 30 s. [`MISSION COMPLETE`](the-card.jpg) |
+| `5505` | All six straight in at 00:05, and home when called | 2 of 6, recalled at 00:41. [The last one in at 06:15](the-last-minute.jpg), and `PARTIAL RESULT` a minute after it |
 
-Headless, by a reader who clicks up to 120 m off and up to 5 s late, 24 days each:
+Headless, by a reader who clicks anywhere in the rings a line names, 12 days each:
 
 | Reader | Result |
 | --- | --- |
-| Lays each way in one go | 24 of 24 *In tune*, 18 to 29 s |
-| Stops at each turn | 20 of 24 *In tune*; the other 4 certified with five, and recalled |
-| Ignores the minute (8 days) | 8 of 8 certified with four, and recalled |
-| Sends all six straight in (4 days) | Two voices, not certified |
+| Acts 2 to 8 s after a line comes | 12 of 12 *In tune*, 15 to 22 s |
+| Acts 5 to 25 s after it, and up to 20 s into the minute | 12 of 12, 16 to 23 s |
+| Sends the two that go together 15 s apart | 12 of 12, 14 to 17 s |
+| Stops at each ring on the way | 12 of 12, 17 to 22 s |
+| Leaves 30 s into the minute | 9 of 12; the others certified with five, and recalled |
+| Leaves 35 s into it | None. Certified with five, and recalled |
+
+My driver's order home on `5505` reached one hull of the five it was meant for, and the rest went at 04:41: the hour is mine.
 
 Nobody lost a hull. The panel fits at every reading but in the last minute, where its foot runs over. The Record holds
 both conclusions.
+
+## After the first review
+
+The first version of these lines brought a day home only to somebody who read them as I did. A reviewer obeyed each by
+its words, and I have measured what each left out:
+
+| The line said | What it left out | What that cost | Now |
+| --- | --- | --- | --- |
+| *From Descant* | That anybody has to be there | Sent from where they lay, ten days of ten were recalled | Two lines a step: [to the waiting place](the-waiting-place.jpg), and from there as an odd minute begins |
+| *To the north-east of the ring* | Inside it, or outside | Inside, 24 s a voice, and no day of twelve in tune | A ring 75 m outside it: [the turn](the-passage.jpg) |
+| *The First and the Second* | That one of them may be in already | Clicked 15 s apart, the line came back to both and broke Treble's tone: no day of sixteen in tune | Each by itself, and [one that holds its tone is left alone](leave-it.jpg) |
+
+- This page had said *up to 120 m off, 24 of 24*. It is 16 of 24. That table is gone, and the one above took its place.
+- The card and the last minute read the first step over a day closed on four voices. They read the whole task now.
+- A sixth tone that ended on the very pass the thirtieth second was counted on was not entered. It is.
 
 ## Calls taken
 
@@ -75,6 +94,10 @@ both conclusions.
   recall is to stay, and the panel read *KEPT* over it.
 - **The day closes a minute after the last hull is in.** The other side: run to 16:00. Blind, that was from
   02:38, with no order that could change anything.
+- **Each step is two lines, by a place beside Descant.** The other side: one line, and *from Descant* read as an order.
+  Nor would Descant's own ring do, 400 m round: the way from its south-east to Alto costs 22 s where the others cost 6.
+- **The panel tells the picket's minute from 00:38**, and its south hull is first heard at 01:00. The other side: wait
+  until both are. The house has watched that gate for years, and the line gives neither a class nor a count.
 - **The Corvettes are seated behind the Cruiser.** The other side: before it. It steered round them on its way south,
   and lay bow-on to the survey for three of the thirty seconds.
 

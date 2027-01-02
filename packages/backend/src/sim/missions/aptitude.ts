@@ -55,6 +55,7 @@ import type {
   AuthoredMarker,
   MissionBeat,
   MissionDefinition,
+  MissionObjective,
   MissionPredicate,
   MissionSounding,
 } from './types.ts';
@@ -109,6 +110,133 @@ const liesAt = (region: string, callsign: string): MissionPredicate => ({
   callsign,
 });
 
+type Reading = NonNullable<MissionObjective['states']>[number];
+/**
+ * §12 — one step: to the waiting place first, for no way to a formation is quiet from the house
+ * (§6), and from there as an odd minute begins. Sent from where they lay, a line that said only
+ * *from Descant* brought home none of ten. And not anywhere in Descant's ring: from its south-east
+ * the way to Alto has the survey on its bow, for 22 s and not 6.
+ */
+const step = (
+  when: MissionPredicate,
+  who: readonly string[],
+  text: string,
+  go: Pick<Reading, 'gloss' | 'markerId' | 'viaMarkerId'>,
+  minutes = ''
+): Reading[] => [
+  ...who.map((callsign) => ({
+    when,
+    also: liesAt('approach', callsign),
+    text,
+    gloss: `Send ${who.map((name) => name.replace('The', 'the')).join(' and ')} to the waiting place, west of Descant, until an odd minute begins${minutes}.`,
+    markerId: 'the-wait',
+  })),
+  { when, text, ...go },
+];
+const TENOR_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['tenor'] };
+const TREBLE_IN: MissionPredicate = { kind: 'sound', count: 1, of: ['treble'] };
+/**
+ * §12 — what to do next, by what is in and not by the hour: the order stays the player's (§6).
+ *
+ * Before it, the two voices whose hull may not lie there when the minute ends. Tenor's from a
+ * quarter of Descant's ring only, and that is the quarter nearest the house. And the two that go
+ * together are two lines once one of them is in. Its line went on sending both, over the other that
+ * was holding its tone: obeyed then, it broke that, and the clicks ten seconds apart lost half the
+ * days of sixteen (#2649).
+ */
+const CHORD_BY_WHAT_IS_IN: readonly Reading[] = [
+  {
+    when: TENOR_IN,
+    also: liesAt('at-tenor', 'The First'),
+    text: 'Tenor is entered. Their picket stands off it again when the minute ends.',
+    gloss:
+      'Send the First home to the approach before the minute ends: their picket comes back to within 750 m of Tenor, and may find its bow.',
+    markerId: 'approach',
+  },
+  {
+    when: { kind: 'sound', count: 1, of: ['alto'] },
+    also: liesAt('at-alto', 'The Third'),
+    text: 'Alto is entered. Their picket stands over it again when the minute ends.',
+    gloss:
+      'Send the Third home to the approach before the minute ends: their picket comes back to within 250 m of Alto.',
+    markerId: 'approach',
+  },
+  ...step(entered(5), ['The Third'], 'One voice is left, under the leg that their picket walks.', {
+    gloss:
+      'From the waiting place, as an odd minute begins, send the Third straight into the ring of Alto: their picket is back beside it when the minute ends.',
+    markerId: 'alto',
+  }),
+  ...step(
+    entered(4),
+    ['The Fourth'],
+    'The Drone is entered. Bass lies past the survey as the Drone did, on its other side.',
+    {
+      gloss:
+        'From the waiting place, as an odd minute begins and without a stop, send the Fourth by the north passage and the turn at Bass into the ring of Bass.',
+      markerId: 'bass-turn',
+      viaMarkerId: 'north-passage',
+    }
+  ),
+  ...step(
+    entered(3),
+    ['The Fifth'],
+    'Three are entered. The Drone lies past the survey. You may go west; you may not point west.',
+    {
+      gloss:
+        'From the waiting place, as an odd minute begins and without a stop, send the Fifth by the south passage and the turn at the Drone into the ring of the Drone.',
+      markerId: 'drone-turn',
+      viaMarkerId: 'south-passage',
+    }
+  ),
+  {
+    when: TENOR_IN,
+    also: liesAt('at-treble', 'The Second'),
+    text: 'Treble answers. A tone you interrupt is a tone you have not played.',
+    gloss:
+      'Leave the Second in the ring of Treble, out of Silent Running, until Treble is entered.',
+    markerId: 'treble',
+  },
+  {
+    when: TREBLE_IN,
+    also: liesAt('at-tenor', 'The First'),
+    text: 'Tenor answers. A tone you interrupt is a tone you have not played.',
+    gloss: 'Leave the First in the ring of Tenor, out of Silent Running, until Tenor is entered.',
+    markerId: 'tenor',
+  },
+  ...step(TENOR_IN, ['The Second'], 'Tenor is entered, and Treble is not.', {
+    gloss:
+      'From the waiting place, as an odd minute begins, send the Second straight into the ring of Treble.',
+    markerId: 'treble',
+  }),
+  ...step(TREBLE_IN, ['The First'], 'Treble is entered, and Tenor is not.', {
+    gloss:
+      'From the waiting place, as an odd minute begins, send the First straight into the ring of Tenor.',
+    markerId: 'tenor',
+  }),
+  ...step(
+    entered(1),
+    ['The First', 'The Second'],
+    'Descant is entered. As the odd minute begins their picket stands together in the middle.',
+    {
+      gloss:
+        'From the waiting place, as an odd minute begins, send the First straight into the ring of Tenor and the Second into the ring of Treble.',
+    },
+    ' (T+03:00, 05:00)'
+  ),
+  {
+    when: { kind: 'survive', role: 'party', count: 1 },
+    text: 'The chord begins at Descant. A tone you interrupt is a tone you have not played.',
+    gloss:
+      'Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s.',
+    markerId: 'descant',
+  },
+];
+
+const SIX_OF_YOU = {
+  text: 'Six of you. Six voices. I would like both of those numbers to be the same at the end as they are now.',
+  gloss: 'Keep all 6 hulls afloat; they set out from the approach.',
+} as const;
+
 /** §11 — the survey sits in the middle of the map and never moves. */
 const SURVEY_X = 1600;
 const SURVEY_Y = 2000;
@@ -117,8 +245,9 @@ const SURVEY_Y = 2000;
  * §11 — the picket's two legs, both on x 2,500, walked in opposite phase.
  *
  * `IN` is the closed gate: north at 1,800 and south at 2,200 is 400 m apart at
- * the centre. `OUT` is the open one: 800 and 3,200 is 2,400 m apart, which is
- * the passage west.
+ * the centre. `OUT` is the open one: 800 and 3,200 is 2,400 m apart. The ways
+ * west are round the closed one all the same, north and south of both hulls
+ * (§6): an open gate has one of them beside Tenor and the other beside Alto.
  */
 const PICKET_X = 2500;
 const NORTH_OUT = 800;
@@ -250,11 +379,19 @@ export const CHORD_APTITUDE: MissionDefinition = {
     },
     {
       id: 'at-tenor',
-      x: 2950,
-      y: 350,
+      x: 2850,
+      y: 300,
+      widthM: 700,
+      heightM: 700,
+      note: 'Where the hull that took Tenor comes to rest, 60 m short of it, or farther if it was clicked back. Counted by nothing: it says that one still lies there (§12)',
+    },
+    {
+      id: 'at-treble',
+      x: 3350,
+      y: 2850,
       widthM: 500,
       heightM: 500,
-      note: 'Where the hull that took Tenor comes to rest, 60 m short of it. Counted by nothing: it says that one still lies there (§12)',
+      note: 'The same at Treble, whose hull may hold its tone yet as the other of the two goes home',
     },
     {
       id: 'at-alto',
@@ -348,10 +485,40 @@ export const CHORD_APTITUDE: MissionDefinition = {
       y: 350,
       radiusM: 250,
     },
+    // §6, §11 — where a hull waits for its minute. From anywhere in it each voice costs the same.
+    {
+      id: 'the-wait',
+      label: 'West of Descant. The ways to the other five begin here.',
+      name: 'The waiting place',
+      x: 4080,
+      y: 1580,
+      radiusM: 90,
+    },
+    // §11 — and where each of them turns, 75 m outside the ring of its voice and on the quiet side of
+    // it. Turned inside that ring the click was the order to hold the tone, from the side the hull came
+    // from: twenty-four seconds a voice, and none of twelve days in tune. Each lies where the way costs
+    // least, and the ground past it, farther round toward the survey, costs three times that.
+    {
+      id: 'drone-turn',
+      label: 'From here the Drone lies away from the survey.',
+      name: 'The turn at the Drone',
+      x: 1500,
+      y: 2750,
+      radiusM: 50,
+    },
+    {
+      id: 'bass-turn',
+      label: 'From here Bass lies away from the survey.',
+      name: 'The turn at Bass',
+      x: 1360,
+      y: 1220,
+      radiusM: 50,
+    },
     {
       id: 'approach',
       label: "The Third's approach. Six of you came out of it.",
-      name: "The Third's approach",
+      // Not *the Third's*: the Third is a hull as well, and a line sends that one here.
+      name: 'The approach',
       // Wholly on the water that counts as home (§8): at 800 m it ran past it on three sides.
       x: 4375,
       y: 500,
@@ -559,66 +726,18 @@ export const CHORD_APTITUDE: MissionDefinition = {
   objectives: [
     {
       id: 'the-chord',
+      // The whole of it, and not its first step: the card and the last minute read this line over a
+      // day that has been closed on four (#2649).
       text: 'The lattice stands at six voices. A tone you interrupt is a tone you have not played.',
       gloss:
-        'Send the Voice, your Cruiser, alone into the ring of Descant, 1 km south: out of Silent Running, it holds a tone there for 20 s.',
-      // §12 — what to do next, by what is in and not by the hour: the order stays the player's (§6).
-      // Before it, the two voices whose hull may not lie there when the minute ends. Tenor's from a
-      // quarter of Descant's ring only, and that is the quarter nearest the house.
-      states: [
-        {
-          when: { kind: 'sound', count: 1, of: ['tenor'] },
-          also: liesAt('at-tenor', 'The First'),
-          text: 'Tenor is entered. Their picket stands off it again when the minute ends.',
-          gloss:
-            "Send the First home to the Third's approach before the minute ends: their picket comes back to within 750 m of Tenor, and may find its bow.",
-          markerId: 'approach',
-        },
-        {
-          when: { kind: 'sound', count: 1, of: ['alto'] },
-          also: liesAt('at-alto', 'The Third'),
-          text: 'Alto is entered. Their picket stands over it again when the minute ends.',
-          gloss:
-            "Send the Third home to the Third's approach before the minute ends: their picket comes back to within 250 m of Alto.",
-          markerId: 'approach',
-        },
-        {
-          when: entered(5),
-          text: 'One voice is left, under the leg that their picket walks.',
-          gloss:
-            'From Descant, on an odd minute, send the Third straight into the ring of Alto: their picket is back beside it when the minute ends.',
-          markerId: 'alto',
-        },
-        {
-          when: entered(4),
-          text: 'The Drone is entered. Bass lies past the survey as the Drone did, on its other side.',
-          gloss:
-            'From Descant, on an odd minute and without a stop, send the Fourth by the north passage to the south-east of the ring of Bass, and then into it.',
-          markerId: 'bass',
-          viaMarkerId: 'north-passage',
-        },
-        {
-          when: entered(3),
-          text: 'Three are entered. The Drone lies past the survey. You may go west; you may not point west.',
-          gloss:
-            'From Descant, on an odd minute and without a stop, send the Fifth by the south passage to the north-east of the ring of the Drone, and then into it.',
-          markerId: 'the-drone',
-          viaMarkerId: 'south-passage',
-        },
-        {
-          when: entered(1),
-          text: 'Descant is entered. On the odd minute their picket stands together in the middle.',
-          gloss:
-            'From Descant, on an odd minute (T+03:00, 05:00), send the First straight into the ring of Tenor and the Second into the ring of Treble.',
-        },
-      ],
+        'Sound the 6 formations, each with the hull its ring is for: 20 s there, out of Silent Running.',
+      states: CHORD_BY_WHAT_IS_IN,
       statesWhileOpen: true,
       failed: {
         text: 'What is not taken is not taken.',
         gloss: 'The survey has classified you for 30 s: no more formations count.',
       },
       initial: ObjectiveStatus.Pending,
-      markerId: 'descant',
       terminal: true,
       predicate: { kind: 'sound', count: 6 },
       reading: {
@@ -648,16 +767,21 @@ export const CHORD_APTITUDE: MissionDefinition = {
     },
     {
       id: 'the-party',
-      text: 'Six of you. Six voices. I would like both of those numbers to be the same at the end as they are now.',
-      gloss: "Keep all 6 hulls afloat; they set out from the Third's approach.",
+      ...SIX_OF_YOU,
       // §8 — home on the player's own word. `viaMarkerId`, since a rule that is kept has its ring so and
       // no other way (docs/ui-ux.md §10.5, #2616).
       states: [
         {
+          // Recalled, nobody is offered the other formations: they no longer count (#2649).
+          when: ENTERED,
+          ...SIX_OF_YOU,
+          viaMarkerId: 'approach',
+        },
+        {
           when: { kind: 'sound', count: 4, including: 'the-drone' },
           text: 'The lattice has its year. You may come home on it.',
           gloss:
-            "The lattice is certified. All 6 hulls back at the Third's approach end the day, a minute later; or sound the other formations first.",
+            'The lattice is certified. All 6 hulls back at the approach end the day, a minute later; or sound the other formations first.',
           viaMarkerId: 'approach',
         },
       ],
@@ -677,7 +801,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
       id: 'the-way-home',
       text: 'They have entered us. Come home.',
       gloss:
-        "Bring every hull back to the Third's approach, where they set out: the chord is read a minute after the last one is in.",
+        'Bring every hull back to the approach, where they set out: the chord is read a minute after the last one is in.',
       initial: ObjectiveStatus.Pending,
       revealedBy: 'the-tolerance',
       markerId: 'approach',
@@ -744,7 +868,11 @@ export const CHORD_APTITUDE: MissionDefinition = {
     },
 
     ...breath(1, false, 'The gate closes for the first time — 400 m at the centre'),
-    ...breath(2, true, 'The gate opens — 2,400 m, and the passage west is taken on this one'),
+    ...breath(
+      2,
+      true,
+      'The gate opens — 2,400 m, and the passage west is not taken on this one: their escort stands behind it'
+    ),
     ...breath(3, false, ''),
     ...breath(4, true, ''),
     ...breath(5, false, ''),
@@ -861,6 +989,8 @@ export const CHORD_APTITUDE: MissionDefinition = {
       status: ObjectiveStatus.Failed,
       note: 'What is not taken is not taken (§5)',
       when: ENTERED,
+      // A sixth that ends on the pass the thirtieth second is counted on was taken.
+      unless: { kind: 'sound', count: 6 },
     },
     {
       kind: 'objective',
@@ -868,6 +998,7 @@ export const CHORD_APTITUDE: MissionDefinition = {
       status: ObjectiveStatus.Failed,
       note: 'And the lattice is certified against what was entered by then, or is not',
       when: ENTERED,
+      unless: { kind: 'sound', count: 4, including: 'the-drone' },
     },
     // The escort turns onto the water between the survey and the party's own
     // approach — the only bearing the survey can have held them on, since that
