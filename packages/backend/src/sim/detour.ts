@@ -43,8 +43,8 @@ export type Footprints = readonly number[];
 const SHUT = 0;
 const LAIN_ON = 1;
 const FREE = 2;
-/** Fewer free cells joined together than one of the terrain's holds are a gap, and no water. */
-const OPEN_WATER = FINE * FINE;
+/** Fewer free cells than these joined together are a gap, and no water. */
+const OPEN_WATER = MOVEMENT.OPEN_WATER_CELLS * FINE * FINE;
 /** From a cell to those that share a side with it. */
 const STEPS = [-SIDE, -1, 1, SIDE];
 /** The cells at the edge of the water searched. */
@@ -185,7 +185,7 @@ export class Detour {
     let inWay: Footprints = [...works, ...hulls];
     if (goal === null) {
       this.reach(terrain, inWay, hull, FREE);
-      goal = this.doneFrom(terrain, inWay, hull);
+      goal = this.doneFrom(terrain, inWay, hull, FREE);
     }
     if (goal === null) {
       way = 'on';
@@ -209,6 +209,8 @@ export class Detour {
       // to goes on out of sight: there may be another way from there.
       const gains = EDGE.some((cell) => this.cost[cell]! >= 0 && this.seen[cell] === 0);
       if (this.endShut && !gains) goal = null;
+      // What it came for can lie on ground that shuts it out, and be done from beside that.
+      goal ??= this.doneFrom(terrain, inWay, hull, LAIN_ON);
     }
     if (goal === null) return 'none';
     const [goalX, goalY, passes = 0] = goal;
@@ -313,12 +315,12 @@ export class Detour {
   }
 
   /**
-   * The nearest water a hull can get to from which its order can be done, or null where that is
-   * done at its place alone. Asked of its route and no more, a hauler shoved off a ship that lay
-   * on its own side of its field (#2547). Places 8 m apart, and not the middles of cells, of
-   * which some twenty lie within reach of a field.
+   * The nearest water of kind `least` or more open that a hull can get to (`reach`) and from which
+   * its order can be done, or null where that is done at its place alone. Asked of its route and no
+   * more, a hauler shoved off a ship that lay on its own side of its field (#2547). Places 8 m
+   * apart, and not the middles of cells, of which some twenty lie within reach of a field.
    */
-  private doneFrom(terrain: Terrain, inWay: Footprints, hull: Seeker): Goal | null {
+  private doneFrom(terrain: Terrain, inWay: Footprints, hull: Seeker, least: number): Goal | null {
     const [toX, toY] = [hull.route.at(-2)!, hull.route.at(-1)!];
     let best: Goal | null = null;
     let bestAt = -1;
@@ -328,7 +330,7 @@ export class Detour {
       // A metre inside, since the hull steers right up to it.
       if (Math.hypot(dx, dy) > hull.doneM - 1) break;
       const [x, y] = [toX + dx, toY + dy];
-      const [from, cost] = this.fromBeside(terrain, inWay, hull, FREE, x, y);
+      const [from, cost] = this.fromBeside(terrain, inWay, hull, least, x, y);
       if (cost >= bestCost) continue;
       [best, bestAt, bestFrom, bestCost] = [[x, y], this.at(x, y), from, cost];
     }
@@ -417,15 +419,20 @@ export class Detour {
     // By the way there and how far off its place that is. What it can set out for at once has no cost
     // (`startsAt`), so its way is as far as it lies off: counted as none, the nearest to the place
     // was always the best, and it went half round who lies there (#2547).
-    let best = -1;
-    let leastM = Infinity;
+    let [best, leastM] = [-1, Infinity];
+    let [other, otherM] = [-1, Infinity];
     for (let cell = 0; cell < open.length; cell++) {
-      if (cost[cell]! < 0 || away[cell]! > farthest || !suits(cell)) continue;
+      const near = away[cell]! <= farthest;
+      if (cost[cell]! < 0 || !(near || packed > 0) || !suits(cell)) continue;
       const offM = Math.hypot(this.xOf(cell) - hull.x, this.yOf(cell) - hull.y);
       const wayM = Math.max(offM, cost[cell]! * perCost);
       const byM = wayM + MOVEMENT.WAY_PER_M_NEARER * away[cell]! * perCost;
-      if (byM < leastM) [best, leastM] = [cell, byM];
+      if (near && byM < leastM) [best, leastM] = [cell, byM];
+      if (!near && byM < otherM) [other, otherM] = [cell, byM];
     }
+    // To come in among its fleet is worth a way once round that, and no more: with walls about the
+    // place the last of eleven sailed 5 km round them, to lie 90 m nearer (#2547).
+    if (best !== -1 && leastM > otherM + 2 * Math.PI * hull.packedM) best = other;
     return best === -1 ? null : [this.xOf(best), this.yOf(best)];
   }
 

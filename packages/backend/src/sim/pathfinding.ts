@@ -169,7 +169,10 @@ export interface PathPlan {
   ends: boolean;
   /** Whether hulls at rest in its way make room for it, the last search having shown it none. */
   leans: boolean;
-  /** Whether its place was free as it began to lean: what lies on that now it has pushed there. */
+  /**
+   * Whether its place was free as it began to lean: what lies on that now it has pushed there, but
+   * for one that was sent there too (`hasCome` in systems/movement.ts).
+   */
   clears: boolean;
   /** What it has run into on this order of other navies': all a search may know of theirs. */
   metWorks: MetWork[];
@@ -202,6 +205,13 @@ export interface PathPlan {
   goesOnAt: number;
   /** Whether it climbs or dives beside a turn that is shut, and keeps its route until then. */
   climbs: boolean;
+  /**
+   * The hull under way that it presses on while that presses on it, on opposing courses, since which
+   * tick, and when it last did (`isHeadOn` in systems/separation.ts).
+   */
+  headOnEid: number;
+  headOnSince: number;
+  headOnTick: number;
 }
 
 /** A building that a hull ran into: where and how deep it stands, its radius and its height. */

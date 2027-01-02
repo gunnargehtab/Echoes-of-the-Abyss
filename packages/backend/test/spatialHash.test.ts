@@ -13,6 +13,21 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SpatialHash } from '../src/sim/spatialHash.ts';
 
+describe('a query about one hull (#2547)', () => {
+  it('finds the same in the same order, however much of the map is taken elsewhere', () => {
+    // Hulls that touch are parted in that order, so it may not tell of hulls far off.
+    const near = (elsewhere: number): number[] => {
+      const grid = new SpatialHash(100);
+      grid.insert(1, 250, 50);
+      grid.insert(2, 50, 50);
+      for (let i = 0; i < elsewhere; i++) grid.insert(3 + i, 5050 + 100 * i, 5050);
+      return [...grid.queryRadius(150, 50, 150, [])];
+    };
+    assert.deepEqual(near(0), near(30));
+    assert.equal(near(0).length, 2);
+  });
+});
+
 describe('spatial hash buckets', () => {
   it('releases a bucket that stayed empty for a whole rebuild', () => {
     const grid = new SpatialHash(100);

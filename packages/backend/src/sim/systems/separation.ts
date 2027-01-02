@@ -256,18 +256,17 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
 
       // Splitting the correction to a step carries a parked hull along for
       // the whole voyage. Leave the step to the hull that took it. Two at
-      // rest still have to unstack after a launch or a change of depth, and
-      // a hull with no way round is given room: shut in by its own parked
-      // fleet, it could not leave (`leansOn`, #2547).
-      if (!movingA && movingB && !leansOn(world, b, a)) {
-        // What it has entered since its last tick is taken back whole. What it lay in before
-        // that it leaves at its ease: put clear at once, a hull launched on another sprang
-        // 104 m in a tick (#2547).
-        const { fromX, fromY } = world.paths.get(b) ?? { fromX: bx, fromY: by };
-        const layInM = clearD - Math.hypot(fromX - ax, fromY - ay);
-        const outM = overlap - Math.max(0, layInM - SEPARATION.EASE_OUT_MPS * world.dt);
-        if (outM > 0) settle(world, b, bx + nx * outM, by + ny * outM);
-        if (orderBeyond(b, ax, ay, clearD)) slideOffAxis(world, b, ax, ay);
+      // rest still have to unstack after a launch, and a hull with no way
+      // round is given room: shut in by its own parked fleet, it could not
+      // leave (`leansOn`, #2547). So is one that has dived a good way into
+      // another. In the midst of its own packed fleet it had nowhere to go,
+      // and lay in one of them for 20 s.
+      const mover = loneMover(world, a, b);
+      const still = mover === a ? b : a;
+      const deepIn = volumetric && overlap > SEPARATION.DEEP_IN * minD;
+      if (mover !== 0 && !deepIn && !leansOn(world, mover, still)) {
+        const away = mover === b ? 1 : -1;
+        giveWay(world, mover, still, clearD, overlap, nx * away, ny * away);
         continue;
       }
 
@@ -278,6 +277,10 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
         const intoA = Math.max(0, Velocity.x[a]! * nx + Velocity.y[a]! * ny);
         const intoB = Math.max(0, -Velocity.x[b]! * nx - Velocity.y[b]! * ny);
         const closing = intoA + intoB;
+        if (intoA > 0 && intoB > 0 && areOpposed(a, b)) {
+          noteHeadOn(world, a, b);
+          noteHeadOn(world, b, a);
+        }
         if (closing > 0) {
           const perSpeed = Math.min(world.dt, overlap / closing);
           if (intoA > 0) {
@@ -293,12 +296,57 @@ function separatePairs(world: SimWorld, units: ArrayLike<number>, movingA: boole
         }
       }
       // Where one lay deep in the other as it began to lean, they part at that ease as well.
-      const mostM = movingA === movingB ? Infinity : SEPARATION.EASE_OUT_MPS * world.dt;
+      const mostM = mover === 0 ? Infinity : SEPARATION.EASE_OUT_MPS * world.dt;
       const push = Math.min(overlap * SEPARATION.STIFFNESS * 0.5, mostM);
       settle(world, a, Position.x[a]! - nx * push, Position.y[a]! - ny * push);
       settle(world, b, Position.x[b]! + nx * push, Position.y[b]! + ny * push);
     }
   }
+}
+
+/**
+ * Which of two that touch alone moves into the other, or 0 where neither or both do: the one under
+ * way, and of two at rest on volumetric ground the one still on a climb or a dive. A hull that had
+ * ended its move beside a parked one pushed that along as it sank to its own depth (#2547).
+ */
+function loneMover(world: SimWorld, a: number, b: number): number {
+  const [movesA, movesB] = [underWay(a), underWay(b)];
+  if (movesA !== movesB) return movesA ? a : b;
+  if (movesA || !world.volumetric) return 0;
+  const [divesA, divesB] = [changesDepth(world, a), changesDepth(world, b)];
+  if (divesA === divesB) return 0;
+  return divesA ? a : b;
+}
+
+/** Whether a hull is not yet as deep as it comes to lie where it is. */
+function changesDepth(world: SimWorld, eid: number): boolean {
+  const endsM = liesAtM(world, eid, Position.x[eid]!, Position.y[eid]!);
+  return Math.abs(endsM - Position.depth[eid]!) > DEPTH.ARRIVAL_EPSILON_M;
+}
+
+/**
+ * Put a hull clear of one that stays where it is: `overlapM` along (nx, ny), which leads from that
+ * one to it, `clearD` the distance at which they are clear.
+ *
+ * What it has entered since its last tick is taken back whole. What it lay in before that it leaves
+ * at its ease: put clear at once, a hull launched on another sprang 104 m in a tick (#2547).
+ */
+function giveWay(
+  world: SimWorld,
+  eid: number,
+  other: number,
+  clearD: number,
+  overlapM: number,
+  nx: number,
+  ny: number
+): void {
+  const [x, y] = [Position.x[eid]!, Position.y[eid]!];
+  const [otherX, otherY] = [Position.x[other]!, Position.y[other]!];
+  const { fromX, fromY } = world.paths.get(eid) ?? { fromX: x, fromY: y };
+  const layInM = clearD - Math.hypot(fromX - otherX, fromY - otherY);
+  const outM = overlapM - Math.max(0, layInM - SEPARATION.EASE_OUT_MPS * world.dt);
+  if (outM > 0) settle(world, eid, x + nx * outM, y + ny * outM);
+  if (orderBeyond(eid, otherX, otherY, clearD)) slideOffAxis(world, eid, otherX, otherY);
 }
 
 /**
@@ -341,6 +389,33 @@ function noteHull(world: SimWorld, eid: number, other: number, keepM: number): v
   if (detour.length === 0 || plan.leans) return;
   const offM = Math.hypot(detour[0]! - Position.x[other]!, detour[1]! - Position.y[other]!);
   if (offM < keepM) plan.held = true;
+}
+
+/** Whether two hulls under way are on opposing courses. */
+function areOpposed(a: number, b: number): boolean {
+  return Velocity.x[a]! * Velocity.x[b]! + Velocity.y[a]! * Velocity.y[b]! < 0;
+}
+
+/**
+ * Tell a hull's route which one it presses on head-on, and since when (`PathPlan.headOnEid`). One at
+ * a time, for as long as the two touch: of several by turns none would be it for long.
+ */
+function noteHeadOn(world: SimWorld, eid: number, other: number): void {
+  const plan = MoveOrder.active[eid] ? world.paths.get(eid) : undefined;
+  if (plan === undefined) return;
+  const { tick } = world;
+  const lately = tick - plan.headOnTick <= MOVEMENT.ROUTE_STALL_TICKS;
+  if (lately && plan.headOnEid !== other) return;
+  if (!lately) plan.headOnSince = tick;
+  plan.headOnEid = other;
+  plan.headOnTick = tick;
+}
+
+/** Whether a hull and another have pressed on each other head-on for as long as five searches take. */
+function isHeadOn(world: SimWorld, { headOnEid, headOnSince, headOnTick }: PathPlan, b: number) {
+  const second = MOVEMENT.ROUTE_STALL_TICKS;
+  if (headOnEid !== b || world.tick - headOnTick > second) return false;
+  return world.tick - headOnSince >= MOVEMENT.NO_WAY_TRIES * second;
 }
 
 /**
@@ -708,7 +783,9 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
  * that was and finds it gone or leaving. A hull under way is gone by the time this one is there.
  * But where this one has been about one spot since `heldFrom`, one that touches it and has been
  * about its own for as long is in its way too, and goes into `moving`: two that meet head-on in a
- * gap each wait for the other to clear it. One of a stream that passes is not.
+ * gap each wait for the other to clear it. So is one that it has pressed on head-on for as long,
+ * wherever they have got to: two turned about each other at a corner of rock till the clock ended
+ * their moves (#2547). One of a stream that passes is not.
  *
  * False where the hull is at such a work already: it is as near its order as it gets.
  */
@@ -731,7 +808,8 @@ export function inWayAbout(
   const x = Position.x[eid]!;
   const y = Position.y[eid]!;
   const depthM = Position.depth[eid]!;
-  const { metWorks = [], metHulls = [] } = world.paths.get(eid) ?? {};
+  const plan = world.paths.get(eid);
+  const { metWorks = [], metHulls = [] } = plan ?? {};
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
   const toEdge = orderedTo(world, eid).onWork;
   const boards = hasComponent(world, Embarking, eid) ? Embarking.carrier[eid] : 0;
@@ -772,7 +850,10 @@ export function inWayAbout(
     // Aboard a transport since the grid was made, it is out of the water.
     if (!hasComponent(world, Unit, b) || !hasComponent(world, Position, b)) continue;
     const known = Owner.slot[b] === slot && !underWay(b);
-    const stands = underWay(b) && (world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom;
+    const stands =
+      underWay(b) &&
+      ((world.paths.get(b)?.spotTick ?? Infinity) <= heldFrom ||
+        (plan !== undefined && isHeadOn(world, plan, b)));
     if (!known && !stands) continue;
     world.stepWork.separationPairs++;
     const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);

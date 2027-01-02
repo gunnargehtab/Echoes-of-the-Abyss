@@ -247,6 +247,9 @@ function steerPoint(
         endsBeside: false,
         goesOnAt: 0,
         climbs: false,
+        headOnEid: 0,
+        headOnSince: tick,
+        headOnTick: -Infinity,
       };
       world.paths.set(eid, plan);
     }
@@ -445,8 +448,10 @@ function goRoundWorks(
   const { terrain } = world;
   const { wedged, waypoints, depths, detour } = plan;
   // One that is held by nothing now, and has been given room so far, keeps the way it is on.
-  const { held, clears } = plan;
+  const { held } = plan;
   const keeps = held ? null : [...detour];
+  // Those it has pushed onto its place make room as well: it moved them, and ended short of that.
+  const clears = plan.clears && !hasCome(world, eid);
   plan.held = false;
   plan.wedged = false;
   plan.leans = false;
@@ -486,7 +491,6 @@ function goRoundWorks(
   if (endsShort) nextM = Math.min(plan.risesToM, depthM);
   const toPlace = !endsShort && i === count && !(Math.abs(nextM - legM) > DEPTH.ARRIVAL_EPSILON_M);
   if (toPlace) ahead.push(plan.targetX, plan.targetY);
-  // Those it has pushed onto its place make room as well: it moved them, and ended short of that.
   const mayEnd = toPlace && !clears ? besideSuits(world, eid, plan) : null;
   // As deep as its route was found at: a metre short of its climb, or sinking back from it on the
   // last stretch, it saw the shelf that it had climbed for as shut (#2547).
@@ -1211,6 +1215,20 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
 
 /** Reused across hulls and ticks: who a hull shares its place with, and who else lies on it. */
 const atPlace: number[] = [];
+
+/**
+ * Whether one that was sent to a hull's place as well has got there, and keeps it: pressing on
+ * since the place was free, the last of a fleet pushed the first 75 m off that (#2547).
+ */
+function hasCome(world: SimWorld, eid: number): boolean {
+  packAtPlace(world, eid);
+  const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  return atPlace.some((b) => {
+    const minD = ra + unitRadiusM(Unit.kind[b] as UnitKind);
+    if (MoveOrder.active[b] || !sharePlace(world, eid, b, minD)) return false;
+    return liesOnPlace(world, eid, b, minD);
+  });
+}
 
 /**
  * How far from its place a hull's fleet lies once it is packed about it, with those of its navy

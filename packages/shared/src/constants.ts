@@ -4083,6 +4083,12 @@ export const MOVEMENT = {
    * than it takes to go half round the one that lies there (the same paragraph, #2547).
    */
   WAY_PER_M_NEARER: 2,
+  /**
+   * TUNABLE — how much free water joined together is one that a hull may end its move in, in cells
+   * of the map: less, which it cannot get to, is a gap between those that lie about such a place,
+   * and it would have to shove them apart for it (sim/detour.ts, #2547).
+   */
+  OPEN_WATER_CELLS: 1,
   /** A turn of such a way is passed inside this, metres: a third of what it is searched at. */
   DETOUR_TURN_M: 10,
   /** How far a held hull is jostled about one spot, metres. */
@@ -4131,6 +4137,12 @@ export const SEPARATION = {
    * where that one makes room for it. One step sprang it 104 m (#2547).
    */
   EASE_OUT_MPS: 150,
+  /**
+   * On volumetric ground, how far one hull may come to lie in another by its climb or its dive
+   * before the two give way alike, as a share of the distance that keeps them apart at one depth
+   * (docs/systems-depth.md §2, #2547).
+   */
+  DEEP_IN: 0.25,
   /**
    * How far off dead opposite a hull the edge point it is sent to is kept,
    * radians (#1214). A move to a point inside a footprint is sent to the edge

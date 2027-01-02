@@ -25,6 +25,7 @@ import {
 import { FREE_WATER_SLICE } from '../src/sim/maps/freeWaterSlice.ts';
 import { mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
+import { inWayAbout } from '../src/sim/systems/separation.ts';
 import { SOLID, Terrain } from '../src/sim/terrain.ts';
 import { spawnResourceNode, spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import {
@@ -37,6 +38,7 @@ import {
   MoveOrder,
   Position,
   Pressure,
+  Unit,
   Weapon,
 } from '../src/sim/components.ts';
 
@@ -525,6 +527,18 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     assert.ok(offM(lies, [5000, 6500]) < 130, 'and no farther off than it had to be');
   });
 
+  it('and off one at the edge of a shelf, which it mines from the deep beside', () => {
+    const match = water((terrain) => terrain.fillGround(5000, 0, 4000, 9000, { floorM: 700 }));
+    match.addPlayer(0, Faction.Bathyarch);
+    const node = spawnResourceNode(match.world, 5030, 5000);
+    const lies = hull(match, OWN, [UnitKind.Cruiser, 5000, 5000], 670);
+    const eid = hull(match, OWN, [UnitKind.Harvester, 4300, 5000], 1770);
+    match.orderHarvest(0, eid, node);
+    advance(match, 115);
+    assert.ok(Harvester.cargo[eid]! > 0, 'it mined nothing');
+    assert.ok(offM(lies, [5000, 5000]) < 50, 'and no farther off than it had to be');
+  });
+
   it('but not one parked by the field, where it can mine from beside that', () => {
     const match = water();
     match.addPlayer(0, Faction.Bathyarch);
@@ -640,6 +654,52 @@ describe('hulls that shut another in, or out, make room for it (#2547)', () => {
     assert.ok(nearM > clearM - 0.01, `one lay ${(clearM - nearM).toFixed(1)} m inside it`);
     assert.ok(nearM < clearM + 1, 'the premise: they passed it by');
   });
+
+  it('nor is one at rest pushed by one that comes down on it, its move ended and its dive not', () => {
+    const match = onMap('kelp-labyrinth');
+    const lie = [
+      [4000, 7000, 1300],
+      [4140, 7060, 1600],
+    ].map(([x, y, depth]) => hull(match, OWN, [UnitKind.Cruiser, x!, y!], depth));
+    const lay = lie.map(placeOf);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 4500, 7000]);
+    match.orderMove(0, eid, 4000, 7000, false, 1300);
+    assert.ok(untilEnded(match, [eid], 30) < 30, 'still under way after 30 s');
+    assert.ok(Position.depth[eid]! < 1200, 'the premise: it dives still');
+    advance(match, 20);
+    assert.equal(Position.depth[eid], 1300);
+    const movedM = Math.max(...lie.map((it, i) => offM(it, lay[i]!)));
+    assert.ok(movedM < 1, `it moved one ${movedM.toFixed(0)} m`);
+  });
+
+  it('and one that dives in among its own fleet does not come to lie in one of that', () => {
+    // It had nowhere to go, and lay in one for 20 s. Once its move had ended the two sprang apart.
+    const match = onMap('kelp-labyrinth');
+    const fleet = (
+      [
+        [UnitKind.Clarion, 2305, 4233],
+        [UnitKind.Clarion, 2373, 4366],
+        [UnitKind.Lure, 2450, 4216],
+        [UnitKind.Freighter, 2207, 4384],
+        [UnitKind.Responsory, 2246, 4151],
+      ] as const
+    ).map((it) => hull(match, OWN, it, match.world.terrain.floorAt(it[1], it[2]) - 30));
+    match.orderMoves(0, fleet, 2988, 5500, false, match.world.terrain.floorAt(2988, 5500));
+    let inTicks = 0;
+    while (fleet.some((eid) => MoveOrder.active[eid])) {
+      assert.ok(match.world.tick < 200 * SIM.TICK_HZ, 'still under way after 200 s');
+      step(match);
+      for (const [i, a] of fleet.entries()) {
+        for (const b of fleet.slice(0, i)) {
+          const apartM = (Position.depth[a]! - Position.depth[b]!) * DEPTH_VISUAL_M_PER_M;
+          const alongM = unitRadiusM(Unit.kind[a]!) + unitRadiusM(Unit.kind[b]!);
+          const keepM = Math.sqrt(Math.max(0, alongM ** 2 - apartM ** 2));
+          if (offM(a, placeOf(b)) < keepM / 2) inTicks++;
+        }
+      }
+    }
+    assert.ok(inTicks < SIM.TICK_HZ / 2, `one lay in another for ${inTicks} ticks`);
+  });
 });
 
 describe('a way round shows its player nothing they have not met (#2547)', () => {
@@ -671,6 +731,36 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
       assert.equal(bent, -1, `it turned aside at ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
     });
   }
+
+  it('nor do those of a fleet go otherwise for an enemy’s ships five kilometres off', () => {
+    // Those that touch were parted in another order, for how much of the map was taken: one of the
+    // six ended 120 m from where it had lain with none there.
+    function sail(foes: number): Place[][] {
+      const match = water();
+      const fleet = (
+        [
+          [2000, 3000],
+          [2097, 3005],
+          [2183, 3010],
+          [2010, 3092],
+          [2096, 3097],
+          [2182, 3102],
+        ] as const
+      ).map(([x, y]) => hull(match, OWN, [UnitKind.Cruiser, x, y]));
+      for (let i = 0; i < foes; i++) {
+        const at = [7000 + 250 * (i % 4), 6000 + 250 * Math.floor(i / 4)] as const;
+        hull(match, THEIRS, [UnitKind.LightScout, ...at]);
+      }
+      match.orderMoves(0, fleet, 3500, 3300);
+      return Array.from({ length: 40 * SIM.TICK_HZ }, () => {
+        step(match);
+        return fleet.map(placeOf);
+      });
+    }
+    const clear = sail(0);
+    const bent = sail(12).findIndex((at, tick) => `${at}` !== `${clear[tick]}`);
+    assert.equal(bent, -1, `they did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
+  });
 
   it('and it stops no sooner beside its place for one of an enemy’s that lies there', () => {
     // Theirs is at the far side of the place, and neither of the two that are sent there runs into it.
@@ -767,7 +857,8 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
       }
       match.orderMove(0, a!, 3900, 3000);
       match.orderMove(0, b!, 2100, 3000);
-      return Array.from({ length: 38 * SIM.TICK_HZ }, () => {
+      // Till just before one of them runs into that.
+      return Array.from({ length: 35 * SIM.TICK_HZ }, () => {
         step(match);
         return `${placeOf(a!)} ${placeOf(b!)}`;
       });
@@ -775,6 +866,22 @@ describe('a way round shows its player nothing they have not met (#2547)', () =>
     const clear = meet(false);
     const bent = meet(true).findIndex((at, i) => at !== clear[i]);
     assert.equal(bent, -1, `they did otherwise from ${(bent / SIM.TICK_HZ).toFixed(1)} s`);
+  });
+
+  it('nor is its search told of one under way that it does not touch, however long that stands', () => {
+    const match = water();
+    match.addPlayer(1, Faction.Pelagia);
+    work(match, THEIRS, StructureKind.Bastion, [3000, 3780]);
+    const theirs = hull(match, THEIRS, [UnitKind.Harvester, 3000, 3500]);
+    match.orderHarvest(1, theirs, spawnResourceNode(match.world, 3000, 3780));
+    advance(match, 10);
+    const eid = hull(match, OWN, [UnitKind.Cruiser, 2200, 3000]);
+    match.orderMove(0, eid, 3900, 3000);
+    advance(match, 1);
+    const moving: number[] = [];
+    inWayAbout(match.world, eid, 2000, match.world.tick, [], [], moving, []);
+    assert.ok(MoveOrder.active[theirs], 'the premise: theirs is under way');
+    assert.deepEqual(moving, []);
   });
 
   /**
@@ -1180,6 +1287,24 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     );
   });
 
+  it('nor round a building on a level route to a deeper place, though it goes down to that', () => {
+    // It sank to the ground beside a shelf that its way round led over, and gave up at that.
+    const match = water((terrain) => {
+      terrain.fillGround(0, 0, 9000, 2250, { floorM: 1600 });
+      terrain.fillGround(0, 2250, 9000, 6750, { floorM: 1750 });
+      terrain.fillGround(4750, 1500, 500, 500, { floorM: 1500 });
+      terrain.fillGround(4500, 1250, 250, 500, { floorM: 1450 });
+    });
+    work(match, OWN, StructureKind.Bastion, [4486, 1977]);
+    hull(match, OWN, [UnitKind.Furnace, 4494, 1619]);
+    const eid = hull(match, OWN, [UnitKind.Dredge, 4610, 1701], 1400);
+    match.orderMove(0, eid, 3816, 2630, false, 1750);
+    assert.ok(untilEnded(match, [eid], 100) < 100, 'still under way after 100 s');
+    assert.ok(offM(eid, [3816, 2630]) < 10, `${offM(eid, [3816, 2630]).toFixed(0)} m short`);
+    advance(match, 20);
+    assert.equal(Position.depth[eid], 1720);
+  });
+
   it('and the last of a fleet, shut in where that lies packed, pushes the first off it no more', () => {
     const match = water((terrain) => terrain.fillGround(0, 0, 4500, 9000, { floorM: 700 }));
     const fleet = (
@@ -1197,6 +1322,52 @@ describe('on a place that others lie on, a move ends beside them (#2547)', () =>
     assert.ok(untilEnded(match, fleet, 60) < 60, 'one is still under way after 60 s');
     const nearM = Math.min(...fleet.map((eid) => offM(eid, [4500, 4500])));
     assert.ok(nearM < 10, `none lies nearer than ${nearM.toFixed(0)} m`);
+  });
+
+  it('nor one of its fleet that has got there since it began to press for the place', () => {
+    const match = water((terrain) => {
+      terrain.fillGround(0, 0, 9000, 9000, { floorM: 1100 });
+      terrain.fillGround(0, 1500, 9000, 500, { floorM: 1300 });
+      terrain.fillGround(250, 2000, 9000, 7000, { floorM: 1350 });
+    });
+    work(match, OWN, StructureKind.SoundingSpire, [135, 1900]);
+    for (const it of [
+      [UnitKind.Herald, 110, 1692],
+      [UnitKind.Dredge, 235, 1544],
+      [UnitKind.Verger, 380, 1682],
+      [UnitKind.Spinner, 282, 1752],
+    ] as const) {
+      hull(match, OWN, it, 1270);
+    }
+    const last = hull(match, OWN, [UnitKind.Corvette, 733, 2293], 1035);
+    const first = hull(match, OWN, [UnitKind.Corvette, 599, 2254], 1320);
+    match.orderMoves(0, [last, first], 130, 1527, false, 1300);
+    assert.ok(untilEnded(match, [first], 30) < 30, 'the first is under way after 30 s');
+    assert.ok(MoveOrder.active[last] && offM(first, [130, 1527]) < 10, 'the premise: it is there');
+    assert.ok(untilEnded(match, [last], 30) < 30, 'the last is under way 30 s after');
+    assert.ok(offM(first, [130, 1527]) < 10, `it is ${offM(first, [130, 1527]).toFixed(0)} m off`);
+  });
+
+  it('nor does that go round a maze to come in among its fleet on the other side of it', () => {
+    // Five kilometres, to lie 90 m nearer the place than it did.
+    const match = onMap('kelp-labyrinth');
+    const fleet = (
+      [
+        [2003, 4173],
+        [1850, 4205],
+        [2083, 4309],
+        [2115, 4033],
+        [1844, 3997],
+        [1849, 4428],
+        [2285, 4377],
+        [2241, 4169],
+        [2146, 3875],
+        [2319, 3872],
+        [1684, 3990],
+      ] as const
+    ).map(([x, y]) => hull(match, OWN, [UnitKind.Bulwark, x, y], 1770));
+    match.orderMoves(0, fleet, 2622, 4067, false, 1800);
+    assert.ok(untilEnded(match, fleet, 100) < 100, 'one is still under way after 100 s');
   });
 
   it('but on the place itself, once an enemy’s ship that it ran into there has left it', () => {

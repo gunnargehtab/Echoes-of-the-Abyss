@@ -337,9 +337,9 @@ function followTheFloor(world: SimWorld, eid: number): void {
     }
     // A route that climbs and dives says the depth each leg of it needs (#2409).
     if (plan !== undefined && !Number.isNaN(plan.routeDepthM)) hold = plan.routeDepthM;
-    // Past the last leg a way round something is one at the depth it was found at. Out over the deep
+    // On any other a way round something is one at the depth it was found at. Out over the deep
     // beside a shelf a hull sank on it, and the rest of it, over the shelf, was shut (#2547).
-    else if (plan?.throughDepths && plan.detour.length > 0) {
+    else if (!world.volumetricRoutes && plan !== undefined && plan.detour.length > 0) {
       hold = Math.min(hold, Position.depth[eid]!);
     }
   }
