@@ -6,12 +6,15 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import * as node from '../src/sim/handleCrypto.ts';
 import {
   HandleCipher,
   handleKeyForSeed,
   isHandleKey,
   randomHandleKey,
 } from '../src/sim/handleKey.ts';
+import * as solo from '../src/solo/handleCrypto.ts';
 
 const KEY = '00112233445566778899aabbccddeeff';
 
@@ -94,5 +97,35 @@ describe('handle keys', () => {
       assert.ok(!isHandleKey(bad), String(bad));
     }
     assert.throws(() => new HandleCipher('abc'), /handle key/);
+  });
+});
+
+describe('the cipher a solo page has no Node for (#2515)', () => {
+  /** One block, sixteen bytes, as the ciphers read it. */
+  const block = (bytes: Uint8Array): DataView =>
+    new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+
+  it('is AES-128, by the standard’s own example', () => {
+    // FIPS 197, Appendix C.1: this key turns this block into 69c4e0d8 …
+    const cipher = solo.blockCipher('000102030405060708090a0b0c0d0e0f');
+    const plain = Uint8Array.from({ length: 16 }, (_, i) => i * 0x11);
+    assert.equal(cipher(block(plain)), 0x69c4e0d8);
+  });
+
+  it('agrees with Node’s on any key and any block, so a match has the same handles', () => {
+    for (let k = 0; k < 200; k++) {
+      const key = randomHandleKey();
+      const [theirs, ours] = [node.blockCipher(key), solo.blockCipher(key)];
+      for (let i = 0; i < 20; i++) {
+        const bytes = new Uint8Array(randomBytes(16));
+        assert.equal(ours(block(bytes)), theirs(block(bytes)), `${key} over ${bytes}`);
+      }
+    }
+  });
+
+  it('draws keys a handle cipher takes', () => {
+    const [a, b] = [solo.randomHex(16), solo.randomHex(16)];
+    assert.ok(isHandleKey(a) && isHandleKey(b));
+    assert.notEqual(a, b);
   });
 });

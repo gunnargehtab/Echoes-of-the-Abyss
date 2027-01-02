@@ -94,6 +94,26 @@ describe('the shell: where it opens', () => {
     }
   });
 
+  it('closes Multiplayer on a page with no server, says why, and leaves every other door (#2515)', async () => {
+    process.env.VITE_SOLO_PAGE = 'true';
+    const view = await shell();
+    try {
+      const shut = view.allByClass('title-entry').filter((entry) => entry.props.disabled === true);
+      assert.equal(shut.length, 1);
+      assert.equal(shut[0], view.button('Multiplayer'));
+      assert.ok(view.shows('this page has no game server'), '§14: the reason is attached');
+    } finally {
+      await view.unmount();
+      delete process.env.VITE_SOLO_PAGE;
+    }
+    const served = await shell();
+    try {
+      assert.ok(served.allByClass('title-entry').every((entry) => entry.props.disabled !== true));
+    } finally {
+      await served.unmount();
+    }
+  });
+
   it('goes straight into the water for `?map=` and `?mission=`', async () => {
     // The developer's door and the harness's, deliberately skipping the
     // fiction — App.tsx says so, and the run-game skill depends on it.
