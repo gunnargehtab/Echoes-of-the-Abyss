@@ -1306,8 +1306,8 @@ describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, �
       missionRuntime.exposedByTier[ResolutionTier.Classification]! > 60 * SIM.TICK_HZ,
       'the premise: the dome was classified for more than the minute'
     );
-    // Two to a face, as the briefing stands them: nobody files anything of them until the Order comes
-    // to stand over the sixth at 17:30, and its pair has most of a minute to move off in.
+    // Two to a face, on the faces' own metres: nobody files anything of them until the Order comes to
+    // stand over the sixth at 17:30, and its pair has most of a minute to move off in.
     const spread = (moves: boolean): ReturnType<typeof day> => {
       const d = day();
       d.until(T(0, 30));
@@ -1332,8 +1332,36 @@ describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, �
     assert.equal(awake.row('the-record').status, ObjectiveStatus.Met, 'and it can be spent');
   });
 
+  it('keeps its budget by moving off, where silence alone does not (#2647)', () => {
+    // §8: one silent click in the ring, and nothing after. The reconnaissance comes to stand 221 m from
+    // the ring's edge at 11:00, and read them for 174 s. The row said *stay silent* and no more.
+    const inTheRing = (movesAfterS?: number): ReturnType<typeof day> => {
+      const d = day();
+      d.until(T(0, 30));
+      d.send(d.cohort(), { x: 4300, y: 2250 });
+      const counted = (): number => d.row('the-record').progress!.done;
+      d.until(T(14), () => counted() > 0);
+      assert.ok(d.match.world.tick < T(12), 'the premise: they are read there');
+      assert.match(
+        d.row('the-record').gloss!,
+        /^Stay silent, and move off from whoever comes close: keep your hulls under 60 s/
+      );
+      if (movesAfterS !== undefined) {
+        d.until(d.match.world.tick + movesAfterS * SIM.TICK_HZ);
+        d.send(d.cohort(), { x: 3600, y: 2750 });
+      }
+      d.until(T(20, 59));
+      return d;
+    };
+    const moved = inTheRing(25);
+    assert.ok(moved.row('the-record').progress!.done < 45, 'twenty-five seconds late');
+    assert.equal(moved.row('the-rim').progress!.done, 8, 'and the rim is held');
+    assert.equal(inTheRing().row('the-record').status, ObjectiveStatus.Met, 'left, it is spent');
+  });
+
   it('sends a watch off the riser’s line once it is heard, and not before', () => {
-    const OFF = /^Move any Submersible on or south of the middle terraces 500 m east or west now/;
+    const OFF =
+      /^Move any Submersible on or south of the middle terraces 500 m east or west now, away from what/;
     const onTheLine = (): ReturnType<typeof day> => {
       const d = day();
       d.until(T(1));
@@ -1352,6 +1380,17 @@ describe('the rows, obeyed as they read — docs/mission-first-arrival.md §8, �
     const stays = onTheLine();
     stays.until(T(20, 59));
     assert.ok(stays.watch().length < 4, 'the premise: it takes them');
+
+    // From 19:30 it stands at the head of the line, and a watch put on that then is whole at the close.
+    const late = day();
+    late.until(T(18));
+    late.send(late.watch(), { x: 3700, y: 2700 });
+    late.until(T(19, 31));
+    late.send(late.watch(), { x: 3000, y: 2800 });
+    late.until(T(20, 20));
+    assert.match(late.row('the-watch').gloss!, /^Keep at least 4 of your 6/, 'and the row lets go');
+    late.until(T(20, 59));
+    assert.equal(late.watch().length, 6);
   });
 
   it('says what the dome’s silence is while a debt runs (#2647)', () => {

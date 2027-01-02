@@ -277,6 +277,17 @@ const attendant = (
   note,
 });
 
+const SIX_ATTEND = {
+  text: 'Six attend the lip. Four is a watch.',
+  gloss: 'Keep at least 4 of your 6 Submersibles afloat.',
+} as const;
+const ON_THE_RISERS_LINE: MissionPredicate = {
+  kind: 'extract',
+  role: 'watch',
+  region: 'the-risers-line',
+  count: 1,
+};
+
 export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
   ...ATTENDING_FIRST_ARRIVAL_HEADER,
   doc: 'docs/mission-first-arrival.md',
@@ -660,17 +671,18 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
     },
     {
       id: 'the-watch',
-      text: 'Six attend the lip. Four is a watch.',
-      gloss: 'Keep at least 4 of your 6 Submersibles afloat.',
+      ...SIX_ATTEND,
       // §8 — nobody is told of the riser before it is heard, and from then on
-      // whoever stands where it comes up is. It takes the 95 m hull and not the 50.
+      // whoever stands where it comes up is, until it stands at the head of
+      // its line. It takes the 95 m hull and not the 50.
       states: [
+        { when: ON_THE_RISERS_LINE, fromTick: T(19, 30), ...SIX_ATTEND },
         {
-          when: { kind: 'extract', role: 'watch', region: 'the-risers-line', count: 1 },
+          when: ON_THE_RISERS_LINE,
           fromTick: T(18, 30),
           text: 'One is up off the lip. Its line is the middle terraces.',
           gloss:
-            'Move any Submersible on or south of the middle terraces 500 m east or west now: what came up crosses there until T+21:00.',
+            'Move any Submersible on or south of the middle terraces 500 m east or west now, away from what came up: it crosses there until T+19:30.',
         },
       ],
       initial: ObjectiveStatus.Pending,
@@ -703,7 +715,9 @@ export const ATTENDING_FIRST_ARRIVAL: MissionDefinition = {
     {
       id: 'the-record',
       text: 'What is heard of the column is entered in accounts that are not ours.',
-      gloss: 'Stay silent: keep your hulls under 60 s of being classified.',
+      // §8 — silence alone does not keep it: three navies come and stand about.
+      gloss:
+        'Stay silent, and move off from whoever comes close: keep your hulls under 60 s of being classified.',
       initial: ObjectiveStatus.Pending,
       // §8 — sixty seconds, cumulative, at Classification or better. Read out
       // and never ranked: being heard is not a failure, it is an entry in

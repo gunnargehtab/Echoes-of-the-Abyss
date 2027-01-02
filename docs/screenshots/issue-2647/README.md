@@ -54,6 +54,19 @@ No hull, beat, lock or hour moved.
 The panel fits at every reading. The Record holds [all eight conclusions](the-record.jpg), and after a reload the board
 shows [the seven done](the-board.jpg).
 
+## After a review
+
+- **The budget's row said *stay silent*, and a silent cohort spent it.** The reconnaissance comes to stand 221 m from the
+  ring at 11:00: 174 s, in three cohorts of eight. Two to a face and a little off the mark, the charting pair reads the
+  first face for five to ten minutes. The row says *and move off from whoever comes close* now. Done up to 25 s late,
+  it kept the minute in 16 cohorts of 16.
+- **The line to leave the riser's path stood until 21:00, over a riser that had stopped at 19:30.** It lets go then, and
+  it says *away from what came up*: across the line one hull of six was lost that had been whole lying still.
+- A watch on the lip just where it comes up is short three or four before the line can be read. The document had said
+  that nobody was lost there.
+
+The frames above show both lines in their older words.
+
 What is left is a design call, and it is the owner's: one order at 00:30 wins it, and nothing else is asked until 18:30
 ([#2648](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2648)).
 

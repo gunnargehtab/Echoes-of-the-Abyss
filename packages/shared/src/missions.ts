@@ -1667,7 +1667,8 @@ export const ATTENDING_FIRST_ARRIVAL_HEADER: MissionHeader = {
       weight: ObjectiveWeight.Optional,
     },
     {
-      gloss: 'Stay silent: keep your hulls under 60 s of being classified.',
+      gloss:
+        'Stay silent, and move off from whoever comes close: keep your hulls under 60 s of being classified.',
       form: ObjectiveForm.Budget,
       weight: ObjectiveWeight.Optional,
     },
