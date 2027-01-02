@@ -36,6 +36,7 @@ import {
 } from '@echoes/shared';
 import { clearStorage, installStorage } from './support/headless.ts';
 import { StubClient, StubRoom, stubCallbacks, type SentMessage } from './support/colyseusStub.ts';
+import { CutLine, SWALLOWED_S, type Down } from './support/cutLine.ts';
 import {
   defaultEndpoint,
   GameClient,
@@ -437,7 +438,7 @@ describe('the match client: getting into a room', () => {
 
     const room = new StubRoom();
     const net = new StubClient(room);
-    net.fail('reconnect');
+    net.fail('reconnect', { code: 524, message: 'reconnection token invalid or expired.' });
     const { handlers, log } = recordingHandlers();
     const client = clientOver(handlers, net);
     await client.connect({});
@@ -445,6 +446,22 @@ describe('the match client: getting into a room', () => {
     assert.ok(net.callOf('reconnect') !== undefined, 'the seat was tried');
     assert.ok(net.callOf('joinOrCreate') !== undefined, 'and the refusal cost one round trip');
     assert.deepEqual(log.statuses(), ['connecting', 'connected']);
+  });
+
+  it('keeps a held seat that nothing answers for, and Retry asks for it again (#2538)', async () => {
+    await connected({});
+    const net = new StubClient();
+    net.fail('reconnect');
+    const { handlers, log } = recordingHandlers();
+    const client = clientOver(handlers, net);
+    await client.connect({});
+    assert.equal(net.callOf('joinOrCreate'), undefined, 'no other match is joined over it');
+    assert.deepEqual(log.argsOf('onStatus').at(-1), ['error', '', 'unanswered']);
+
+    await client.connect({});
+    const asked = net.calls.map(({ method, target }) => [method, target]);
+    assert.deepEqual(asked, Array(2).fill(['reconnect', 'token-0']), 'the same seat, twice');
+    assert.equal(log.statuses().at(-1), 'connected');
   });
 
   it('redeems a held seat before creating, unless the caller abandons it first', async () => {
@@ -1002,6 +1019,115 @@ describe('the match client: a link that stalls', () => {
     failed.room.raiseError(4212, 'room is locked');
     pass(LIFECYCLE.STALL_DROP_S * 2);
     assert.equal(failed.log.statuses().at(-1), 'error', 'the failure keeps its own words');
+  });
+});
+
+/**
+ * How long a lost signal is tried for (#2538, docs/tech-stack.md "Reconnection").
+ *
+ * The retry loop is the SDK's own here (test/support/cutLine.ts): the fault was
+ * in when it stops, and the cure rests on when it asks.
+ */
+describe('the match client: a signal lost for a while', () => {
+  const GRACE_S = LIFECYCLE.RECONNECT_GRACE_S;
+  /** How late the room can notice a line gone without a word: `STALL_DROP_S` says why. */
+  const LATEST_S = 9;
+  /** The SDK's longest wait between two tries, so the longest a signal is back unfound. */
+  const WAIT_S = new StubRoom().reconnection.maxDelay / 1000;
+
+  const letGo = (): void => {
+    mock.timers.reset();
+    mock.restoreAll();
+  };
+  afterEach(letGo);
+
+  /**
+   * A client whose line goes down `ageS` after it took its seat, which with
+   * `late` was given to a player who had already left.
+   */
+  async function lost(
+    down: Down,
+    { ageS = 60, noticedS = LATEST_S, late = false } = {}
+  ): Promise<{ client: GameClient; line: CutLine; log: HandlerLog }> {
+    letGo();
+    // Not from zero, which the SDK reads as a room never joined.
+    mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: 1_000_000 });
+    const line = new CutLine();
+    const net = new StubClient(line.room as unknown as StubRoom);
+    if (late) net.hang('joinOrCreate');
+    const { handlers, log } = recordingHandlers();
+    const client = clientOver(handlers, net);
+    const joining = client.connect({ resume: false });
+    if (late) client.disconnect();
+    net.answerHung();
+    await joining;
+    line.pass(ageS);
+    line.left = false; // a leave sent just before the line went reached nobody
+    line.cut(down, noticedS);
+    return { client, line, log };
+  }
+
+  it('finds its seat whenever it comes back inside the grace, however young the seat', async () => {
+    for (const ageS of [0, 60]) {
+      for (const noticedS of [0, 6, LATEST_S]) {
+        // The room's ninety seconds, or the player's own where the room's end later.
+        const lastS = Math.min(GRACE_S, GRACE_S + noticedS - WAIT_S);
+        for (let backS = 0; backS <= lastS; backS += 5) {
+          const { line, log } = await lost('refuses', { ageS, noticedS });
+          line.pass(backS);
+          line.restore();
+          line.pass(WAIT_S);
+          const how = `${ageS} s old, back after ${backS} s, noticed after ${noticedS} s`;
+          assert.equal(log.statuses().at(-1), 'connected', how);
+          assert.equal(hasStoredSession(), true, `${how}: and a reload can resume it`);
+        }
+      }
+    }
+  });
+
+  it('is given the whole grace each time it is lost', async () => {
+    const { line, log } = await lost('refuses');
+    for (const loss of ['first', 'second', 'third']) {
+      line.pass(GRACE_S);
+      line.restore();
+      line.pass(WAIT_S);
+      assert.equal(log.statuses().at(-1), 'connected', `the ${loss} time`);
+      line.cut('refuses', LATEST_S);
+    }
+  });
+
+  it('is given up once no room can hold its seat, and not before', async () => {
+    const { line, log } = await lost('refuses');
+    line.pass(GRACE_S + LATEST_S);
+    assert.equal(log.statuses().at(-1), 'reconnecting', 'the room may hold it until now');
+    line.pass(WAIT_S);
+    assert.equal(log.statuses().at(-1), 'closed');
+    const made = line.tries.length;
+    const last = line.tries.at(-1) ?? 0;
+    assert.ok(last >= GRACE_S + LATEST_S, `the last of ${made} tries was made at ${last} s`);
+    line.pass(GRACE_S);
+    assert.equal(line.tries.length, made, 'and none is made after it');
+  });
+
+  it('is not tried for past the grace where the line swallows a try', async () => {
+    const { line, log } = await lost('swallows');
+    line.pass(SWALLOWED_S);
+    assert.equal(log.statuses().at(-1), 'reconnecting', 'the browser still waits on the first');
+    line.pass(1);
+    assert.equal(log.statuses().at(-1), 'closed', 'the overlay has no button to leave it by');
+    assert.equal(line.tries.length, 1);
+  });
+
+  it('carries the leave of a player who has gone, for as long', async () => {
+    for (const late of [false, true]) {
+      const { client, line } = await lost('refuses', { late });
+      client.disconnect();
+      line.pass(GRACE_S);
+      assert.equal(line.left, false, 'the premise: nothing has got through');
+      line.restore();
+      line.pass(WAIT_S);
+      assert.equal(line.left, true, `gone ${late ? 'before the join was answered' : 'since'}`);
+    }
   });
 });
 

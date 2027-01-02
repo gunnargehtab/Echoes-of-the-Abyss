@@ -493,7 +493,15 @@ export class GameClient {
           this.handlers.onStatus('connected');
         }
         return;
-      } catch {
+      } catch (error) {
+        // Only an answer says the seat is gone (#2538). Until one comes the room
+        // may still hold it, so the token stays for Retry to ask with again. A
+        // join made over it would take a seat in another match, and leave this
+        // one's fleet to run out its grace.
+        if (joinFailure(error) === 'unanswered') {
+          this.handlers.onStatus('error', '', 'unanswered');
+          return;
+        }
         rememberToken(null);
       }
     }
@@ -582,6 +590,7 @@ export class GameClient {
    * the same wiring.
    */
   private attach(room: MatchRoom): boolean {
+    this.keepTrying(room);
     // A join that answers after the player left is a seat nobody is in: give
     // it straight back and wire none of its messages. Before #1458 its handlers
     // wrote into a view already destroyed; now a mission's view is the page's
@@ -672,6 +681,38 @@ export class GameClient {
     this.watchSignal(room);
     this.pushLobby();
     return true;
+  }
+
+  /**
+   * Have the SDK try for as long as the room may hold the seat (#2538,
+   * docs/tech-stack.md "Reconnection").
+   *
+   * Left alone it gives up a seat that is still held: after fifteen tries, 56 s
+   * where each fails at once, and at the first drop of a room joined less than
+   * five seconds before. The end is told by a clock and not by a larger count,
+   * because a try the network swallows takes Chromium over two minutes to fail:
+   * enough tries for a line that refuses them would hold the overlay, which has
+   * no button, for most of an hour on one that swallows them.
+   *
+   * The clock runs `STALL_DROP_S` past the grace, since the room counts its
+   * grace from when it notices the drop itself. A room that can be reached
+   * refuses the first try after that, and the SDK takes a refusal for the end.
+   */
+  private keepTrying(room: MatchRoom): void {
+    const { reconnection } = room;
+    const heldMs = (LIFECYCLE.RECONNECT_GRACE_S + LIFECYCLE.STALL_DROP_S) * 1000;
+    let lostAt: number | null = null;
+    reconnection.minUptime = 0;
+    // Each try that fails is a drop too, and straight after these handlers the
+    // SDK (0.18.4) asks whether it has a try left.
+    room.onDrop(() => {
+      lostAt ??= Date.now();
+      const held = Date.now() - lostAt < heldMs;
+      reconnection.maxRetries = held ? Infinity : reconnection.retryCount;
+    });
+    room.onReconnect(() => {
+      lostAt = null;
+    });
   }
 
   /**

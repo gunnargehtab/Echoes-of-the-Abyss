@@ -3335,7 +3335,8 @@ A held seat survives a reload (the reconnection token in `sessionStorage`, insid
 server's grace window), so the title screen surfaces it as its first entry, autofocused —
 one keypress back into the match. Resuming is offered, never automatic: the player may be
 reloading precisely because they are done. Leaving on purpose — "Return to port" — clears
-the token, so a stale banner never offers a seat that is gone.
+the token, so a stale banner never offers a seat that is gone. A resume the server does not
+answer keeps it, and Retry asks for the same seat again (#2538).
 
 ### The port has a sound
 
