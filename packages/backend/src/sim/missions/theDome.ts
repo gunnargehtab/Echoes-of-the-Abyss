@@ -173,7 +173,7 @@ const SOUTH = { viaMarkerId: 'southern-seats' };
 const COMES_ON = {
   text: 'The second watch is seated where the convoy will stand next. The water may be yielded.',
   gloss:
-    "At T+10:00 the convoy comes on south: by then have every Submersible no deeper than 600 m, out of its guns' reach; a fight already begun goes on.",
+    "At T+10:00 the convoy comes on south: by then have every Submersible no deeper than 600 m, out of its guns' reach; a fight begun by four goes on.",
 };
 const STOOD_INTO = {
   text: 'The first watch is seated where the convoy will stand. It is not required to remain there.',
@@ -184,7 +184,7 @@ const STOOD_INTO = {
 const COME_SOUTH = {
   text: "The northern half of the trench is the convoy's until it comes south.",
   gloss:
-    "Until T+10:00 the convoy's guns reach 900 m in the north: bring every Submersible on its seabed along it to the southern seats; a fight already begun goes on.",
+    "Until T+10:00 the convoy's guns reach 900 m in the north: bring every Submersible on its seabed along it to the southern seats; a fight begun by four goes on.",
   ...SOUTH,
 };
 /**
@@ -195,7 +195,7 @@ const COME_SOUTH = {
 const COME_SOUTH_OR_ENGAGE = {
   text: COME_SOUTH.text,
   gloss:
-    'Bring every Submersible on the northern seabed along it to the southern seats; attack-move only from there, all four; a fight already begun goes on.',
+    'Bring every Submersible on the northern seabed along it to the southern seats; attack-move only from there, all four; a fight begun by four goes on.',
   ...SOUTH,
 };
 /**
@@ -206,7 +206,7 @@ const COME_SOUTH_OR_ENGAGE = {
 const THREE_IN_THE_NORTH = {
   text: 'Three are stood into, and three are not a watch and a second. The water may be yielded.',
   gloss:
-    'Three lose a hull in this fight: bring every Submersible on the northern seabed along it to the southern seats; a fight already begun goes on.',
+    'Three lose a hull in this fight: bring every Submersible on the northern seabed along it to the southern seats; a fight begun by four goes on.',
   ...SOUTH,
 };
 const ENGAGE_IN_THE_NORTH =
@@ -214,9 +214,11 @@ const ENGAGE_IN_THE_NORTH =
 /**
  * §12 — what the convoy's guns reach and the way out of it, latest first (#2618, #2627).
  *
- * From 02:30 every line that sends a hull south says that a fight already begun goes on, and sends only
- * those on the seabed: one that waits above is told to stay there by a line of its own, and to come down
- * is to dive through the guns.
+ * From 02:30 every line that sends a hull south but one says that a fight begun by four goes on, and
+ * each sends only those on the seabed: one that waits above is told to stay there by a line of its own,
+ * and to come down is to dive through the guns. *By four*, because two at the first seats fire by
+ * themselves as the convoy comes, and going on loses them. The one is to two that are apart from the
+ * other two, and that is the fight it keeps them out of.
  */
 const PICKET_BY_THE_HOUR: readonly Reading[] = [
   reads(T(10), afloat(1), {
@@ -260,7 +262,7 @@ const PICKET_BY_THE_HOUR: readonly Reading[] = [
   ...NORTHERN.flatMap((place) => [
     reads(T(9), downIn(place, 1), COME_SOUTH),
     reads(CONVOY_IS_DOWN, downIn(place, 1), COME_SOUTH_OR_ENGAGE, afloat(4)),
-    reads(T(3), downIn(place, 1), COME_SOUTH),
+    reads(CONVOY_IS_DOWN, downIn(place, 1), COME_SOUTH),
     reads(0, downIn(place, 1), STOOD_INTO),
   ]),
   // A pair may wait above the north, and the other is in its seats, where the convoy comes at 10:00:

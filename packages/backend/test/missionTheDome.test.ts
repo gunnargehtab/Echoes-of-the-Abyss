@@ -1907,7 +1907,7 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
     const calledOff = [...during].filter(
       (line) =>
         /\b(bring|600 m)\b/i.test(line) &&
-        !/a fight already begun goes on|If every .* attack-move|or gather them/.test(line)
+        !/a fight begun by four goes on|If every .* attack-move|or gather them/.test(line)
     );
     assert.ok(during.size >= 2, `${during.size} lines were read in the middle of it`);
     assert.deepEqual(calledOff, [], 'in the middle of it');
@@ -1926,6 +1926,23 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       /^The yard can hear/,
     ]) {
       assert.ok(!tide.lines.some(({ text }) => line.test(text)), `${line} over a sunk convoy`);
+    }
+  });
+
+  it('does not tell two who fight by themselves to go on', () => {
+    // §6: a pair moved once is not silent, and fires as the convoy comes. The line from 02:30 said that
+    // a fight already begun goes on, and going on kept three of four in ten plays of 140.
+    const there: Order = [T(0, 20), (match, first) => send(match, 1500, 1200, first)];
+    const goes = played([there, [T(5), up]]);
+    assert.ok(goes.left < 3, `the premise: ${goes.left} of four came through it`);
+    const line = goes.row('the-picket', T(2, 40))!;
+    assert.match(line.gloss, /^Bring every Submersible on the northern seabed/);
+    assert.match(line.gloss, /; a fight begun by four goes on\.$/);
+    assert.equal(line.ring, SEATS);
+    // And taken at its word, south, no day of three costs the row.
+    for (const at of [T(2, 33), T(2, 36)]) {
+      const south = played([there, [at, (match, first) => into(match, SEATS, first)], [T(8), up]]);
+      assert.ok(south.left >= 3, `sent south at ${at / SIM.TICK_HZ} s, ${south.left} of four`);
     }
   });
 
@@ -1953,11 +1970,11 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       assert.ok(sunkAt > begins && sunkAt < begins + T(3), `the guns went at ${sunkAt} ticks`);
       assert.ok(tide.left >= 3, `${tide.left} of four came through it`);
       const calledBack = [...during].filter(
-        (line) => /southern seats/.test(line) && !/already begun goes on|If every /.test(line)
+        (line) => /southern seats/.test(line) && !/begun by four goes on|If every /.test(line)
       );
       assert.deepEqual(calledBack, [], `begun at ${begins / SIM.TICK_HZ} s`);
       assert.ok(
-        [...during].some((line) => /already begun goes on/.test(line)),
+        [...during].some((line) => /begun by four goes on/.test(line)),
         'the premise: none of it was read from there'
       );
     }
@@ -2008,12 +2025,15 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       S: [/^Your Submersibles are apart, .* every one on the northern seabed along it/, SEATS],
       C: [/^Attack-move at the convoy with every Submersible in the north/, undefined],
       K: [/^If every Submersible in the north is together on the seabed, attack-move/, SEATS],
-      T: [/^Three lose a hull in this fight: bring every .* already begun goes on\.$/, SEATS],
-      D: [/^Bring every Submersible on the northern seabed .* begun goes on\.$/, SEATS],
-      E: [/^Until T\+10:00 the convoy's guns .* on its seabed along it .* goes on\.$/, SEATS],
+      T: [/^Three lose a hull in this fight: bring every .* begun by four goes on\.$/, SEATS],
+      D: [/^Bring every Submersible on the northern seabed .* begun by four goes on\.$/, SEATS],
+      E: [
+        /^Until T\+10:00 the convoy's guns .* on its seabed along it .* by four goes on\.$/,
+        SEATS,
+      ],
       U: [/^The convoy stands under your northern Submersibles/, undefined],
       G: [/^At T\+10:00 .* have all four .* or gather them and attack-move/, undefined],
-      F: [/^At T\+10:00 .* have every Submersible .* begun goes on\.$/, undefined],
+      F: [/^At T\+10:00 .* have every Submersible .* begun by four goes on\.$/, undefined],
       I: [/^Until T\+20:00 keep every Submersible no deeper than 600 m/, undefined],
     };
     type At = readonly [x: number, y: number, depthM?: number];
@@ -2088,10 +2108,16 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
       ['four a metre higher', deep(gathered, 1349), 'U U U U F F I'],
       ['of three, all at the first seats', gathered.slice(0, 3), 'B B T T T T I'],
       ['of three, all half way', halfWay.slice(0, 3), 'B B T T T T I'],
-      ['of three, one stopped short', [[1400, 2400], ...south.slice(0, 2)], 'B B B E E E I'],
+      ['of three, one stopped short', [[1400, 2400], ...south.slice(0, 2)], 'B B E E E E I'],
+      // From 02:30 it asks for who is on that seabed: *your northern* ones took the one above it down.
+      [
+        'of three, one stopped short and one above it',
+        [[1400, 2400], [1500, 2000, 600], ...south.slice(0, 1)],
+        'B B E E E E I',
+      ],
       ['of three, one above', [[1400, 2400, 600], ...south.slice(0, 2)], 'U U U U F F I'],
       ['of three, all at the southern seats', south.slice(0, 3), 'F F F F F F I'],
-      ['of two, both at the first seats', seat, 'B B B E E E I'],
+      ['of two, both at the first seats', seat, 'B B E E E E I'],
       ['of two, both at the southern seats', south.slice(0, 2), 'F F F F F F I'],
       // One alone is not told where to be: nobody is left to attend the mouth with it, and the count is
       // read early (§8).
@@ -2304,7 +2330,7 @@ describe('what the picket is told, as docs/mission-the-dome.md §6, §8 and §12
         if (sunkAt === 0 && gunsOf(match).length === 0) sunkAt = match.world.tick;
       }
     );
-    assert.match(tide.row('the-picket', T(8, 31))!.gloss, /; a fight already begun goes on\.$/);
+    assert.match(tide.row('the-picket', T(8, 31))!.gloss, /; a fight begun by four goes on\.$/);
     assert.ok(sunkAt > 0 && sunkAt < T(10), `the guns went at ${sunkAt / SIM.TICK_HZ}s`);
     assert.ok(tide.left >= 3);
   });

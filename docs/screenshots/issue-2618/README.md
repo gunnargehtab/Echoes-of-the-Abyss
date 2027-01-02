@@ -112,7 +112,7 @@ A third review read the lines to pickets of three and to a pair that waits, whic
 | --- | --- | --- |
 | *Attack-move with every Submersible in the north together*, with three there | The picket short of three on 46 days of 63, all lost on ten | [*Three lose a hull in this fight*](third-three.jpg), which the frame has in its older words: south instead, 40 of 40 kept |
 | *Keep them no deeper than 600 m*, to a pair above the north, while the other lay in its seats | One of those, on 30 days of 41 that read the next line 25 to 40 s late | From 08:30 [both pairs are spoken to](third-above.jpg): 54 days of 54 whole, never hit |
-| *Bring them south*, to the first of four on their way to a fight the row had offered | Nobody. But the page said that no fight is called back | Every such line says that a fight already begun goes on, since a fourth review those of 02:30 to 03:00 and from 09:00 too |
+| *Bring them south*, to the first of four on their way to a fight the row had offered | Nobody. But the page said that no fight is called back | Every such line says that a fight goes on, since a fourth review those of 02:30 to 03:00 and from 09:00 too, and since a fifth one *begun by four* |
 | *Bring your northern Submersibles south*, over one that waited 600 m above the north, with three afloat | It dived through the guns: the third hull, and the row, on 20 days of 78 | It asks for those on the seabed: 78 of 78 whole |
 
 Replayed live on them, both on the same save. `5505` kept the first watch 470 m deep over the trench from 01:06 and
@@ -127,8 +127,8 @@ Call is entered without anybody deciding it
 
 - **The fight is offered to four, from the southern seats, until 08:30.** The other side: to whoever is left, at any
   hour. Three sink the guns and lose a hull, and a fight from above goes down one at a time.
-- **A fight begun goes on, whatever the row reads.** The other side: call it off at the hour the convoy moves. Breaking
-  off is what costs the hulls.
+- **A fight begun by four goes on, whatever the row reads.** The other side: call it off at the hour the convoy moves.
+  Breaking off is what costs the hulls. Two or three that fire by themselves are sent south: they lose it.
 - **The mouth is attended from 600 m deep, over it.** The other side: on its floor, as the document had it. Four hulls
   that wait above can stop the convoy in the mouth itself, and then no part of its floor is safe.
 - **Three seats of the convoy's last leg moved.** The other side: leave them, and the Cruiser never reaches the
