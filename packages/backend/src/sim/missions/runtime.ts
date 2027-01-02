@@ -3246,9 +3246,10 @@ export class MissionRuntime {
           (o) =>
             this.statuses.get(o.id) === ObjectiveStatus.Failed ||
             this.cannotBeMet(world, own, o) ||
+            this.isShortForGood(own, o) ||
             // Where the day is its tones. Aptitude's has two ends of its own (docs/mission-aptitude.md
             // §8), and a hull lost early is neither.
-            (tones && (this.isShortOfTones(world, o) || this.isShortForGood(own, o)))
+            (tones && this.isShortOfTones(world, o))
         ))
     ) {
       this.giveMinute(world, own, call, words);

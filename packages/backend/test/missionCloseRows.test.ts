@@ -29,6 +29,7 @@ import {
   PROLOGUE_SORROWGATE,
 } from '../src/sim/missions/index.ts';
 import type { MissionDefinition } from '../src/sim/missions/types.ts';
+import { OPEN_ROLL_ROW_ID } from '../src/sim/missions/view.ts';
 import { economyFor } from '../src/sim/world.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
@@ -70,13 +71,28 @@ function closedAtOnce(mission: MissionDefinition): Close {
 }
 
 /**
- * The card as the panel shows it: a roll that holds is one row there, and every row of it on the
- * card, which has the room (docs/ui-ux.md §10.5, "Rows that repeat", #2668).
+ * The card as the panel shows it: a roll that holds is one row there, and so are the tasks of one that
+ * are open yet, and every row of either is on the card, which has the room (docs/ui-ux.md §10.5, "Rows
+ * that repeat", #2668, #2674).
  */
 function asThePanel(mission: MissionDefinition, card: ObjectiveView[]): ObjectiveView[] {
   const named = new Set(
     mission.objectives.filter(({ inRoll }) => inRoll === true).map(({ id }) => id)
   );
+  const open = card.filter(({ id, status }) => named.has(id) && status === ObjectiveStatus.Pending);
+  if (mission.roll?.open !== undefined && open.length > 1) {
+    const { markerId: _, ...first } = open[0]!;
+    const { text, gloss } = mission.roll.open;
+    const one: ObjectiveView = {
+      ...first,
+      id: OPEN_ROLL_ROW_ID,
+      text,
+      gloss,
+      progress: { done: open.filter(({ progress }) => progress!.done > 0).length, of: open.length },
+      alsoMarkerIds: open.map(({ markerId }) => markerId!),
+    };
+    return card.flatMap((row) => (row === open[0] ? [one] : open.includes(row) ? [] : [row]));
+  }
   const kept = card.filter(({ id, status }) => named.has(id) && status === ObjectiveStatus.Met);
   if (mission.roll === undefined || kept.length < 2) return card;
   const words = kept.length === named.size ? mission.roll.all : mission.roll.some;

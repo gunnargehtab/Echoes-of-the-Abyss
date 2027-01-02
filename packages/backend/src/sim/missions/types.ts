@@ -2006,9 +2006,9 @@ export interface MissionDefinition extends MissionHeader {
   /**
    * The minute before a mission that runs its length is read early, because nothing the player
    * does can change its result (docs/mission-deep-furrow.md §8, #2600): each row it counts is met
-   * for good or has lost the hulls it needs (`requiresAlive`, or with `tonesLeft` a `survive` or a
-   * count of tones that is short), or a beat has failed it, one not yet shown included, and not every
-   * one is met.
+   * for good or has lost the hulls it needs (`requiresAlive`, or a `survive` short of its own count,
+   * or with `tonesLeft` a count of tones), or a beat has failed it, one not yet shown included, and
+   * not every one is met.
    * Omitted runs on.
    */
   overCall?: MissionLastCallWords & {
