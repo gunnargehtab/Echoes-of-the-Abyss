@@ -7,8 +7,8 @@
  * - **The ping is finally on the table** (§3): the first mission in the
  *   campaign whose locks do not name `activeSonar`.
  * - **And this road does not need it** (§4, §6, #2570): the moored stations
- *   listen, so the chart names both watches from the first pass, and a ping
- *   names nobody else from anywhere on the road.
+ *   listen, so the chart names both watches from the first pass, and while
+ *   both stand a ping names nobody else. Once the northern one is gone it can.
  * - **The escort is armed, the barge is not, and the picket is** (§3, §5) —
  *   the campaign's first combat against another navy, seated as authored.
  * - **The northern station goes off the chart at 13:00** (§7): a `lose` beat
@@ -452,10 +452,17 @@ describe('the stations name the picket, so nobody has to ping it (§4, §6, #257
     assert.equal(match.echo.tierFor(picket.slot, escorts[0]!), Track);
   });
 
-  it('gains nobody by a ping, from any place the writ sends the convoy', () => {
+  it('gains nobody by a ping while both stations stand, and the first watch after', () => {
     /** Hulls a ping from the flagship names that the chart did not, with the convoy set down. */
-    const gained = (mission: MissionDefinition, x: number, y: number, depthM: number): number => {
+    const gained = (
+      mission: MissionDefinition,
+      x: number,
+      y: number,
+      depthM: number,
+      afterS = 0
+    ): number => {
       const { match, run, escorts, plant } = convoy(mission);
+      run(afterS);
       for (const [i, id] of [...escorts, plant].entries()) {
         Position.x[id] = x + 40 * i;
         Position.y[id] = y;
@@ -486,6 +493,9 @@ describe('the stations name the picket, so nobody has to ping it (§4, §6, #257
       // §6: past the staging the escorts' own ears reach further than a ping does.
       assert.equal(gained(unmoored, x, y, 1650), 0, `a ping from ${where}, with nothing moored`);
     }
+    // §7: the live case of the writ's "for what it does not". From 13:00 no station names the
+    // first watch, a convoy this far up the staging cannot either, and a ping names both hulls.
+    assert.equal(gained(LEDGER_BAFFLE, 1500, 400, 1000, 13 * 60 + 5), 2, 'a ping after 13:00');
   });
 
   it('hears a watch at rest further off than a ping reaches, in clean trench (§6)', () => {

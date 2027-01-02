@@ -175,10 +175,10 @@ What that means at the table:
   what stands into a watch is engaged. *The Dome* seats the same four hulls silent, and there
   their fire is the player's to give ([mission-the-dome.md](mission-the-dome.md) §3). Past the
   staging the escorts' own ears would do: in clean trench a Corvette holds a watch at rest at
-  Track to 1,290 m and the Cruiser to 1,520, where a ping reaches 900. So a transmission here
-  returns what the chart already names, for three seconds, at the price of telling the whole
-  trench — which already knew — and the Drift, which now cares. The array is for a hull the chart
-  does not name, and the writ says so (§12).
+  Track to 1,290 m and the Cruiser to 1,520, where a ping reaches 900. So while both stations
+  stand a transmission returns what the chart already names, for three seconds, at the price of
+  telling the whole trench, which already knew. The array is for a hull the chart does not name,
+  and the writ says so (§12).
 
 ---
 
@@ -194,7 +194,7 @@ removes what was installed against it. Their announcement afterwards is one sent
 passive voice. The convoy's road home now has one quiet chamber in it instead of two, and
 every player will feel exactly what was lost, because they stood in it twenty minutes ago. Its
 ears go with it: from 13:00 a first watch still standing is named only by a convoy near enough to
-hear it for itself.
+hear it, or to ping it.
 
 The rest of the cost is emergent and expected: the gate fights are real, the barge is soft,
 and the escort is three hulls against four in ground that carries every mistake to every ear.
@@ -489,7 +489,7 @@ What exists against this document and what does not, continuing the Ledger's lis
 | --- | --- |
 | The mission format — beats, predicates, registry, private rooms | **Built** (#190). The watches are `move` beats, the challenges `say` beats, the station loss a `lose` beat on a player structure, and the close a plain `resolve` with the telegraph in front of it |
 | The Baffle bubble — 400 m, PF × 0.6, allied units inside | **Built** (`STRUCTURE_AURAS.BAFFLE_BARGE`; [units.md](units.md)). The mission moors two as pre-built player structures and adds nothing to the aura |
-| The stations' ears, and a picket named from the first tick | **Built, and it was the documents that were silent** (#2570). `structures.ts` has the Barge at HYD 40 and [units.md](units.md) gave it none, so §6 had the watches as "smudges at best" and the writ ordered a ping that returned nothing new. The documents and the writ moved, and no number did. `missionBaffle.test.ts` holds who is named and for how long, and that a ping from six places on the road names nobody else |
+| The stations' ears, and a picket named from the first tick | **Built, and it was the documents that were silent** (#2570). `structures.ts` has the Barge at HYD 40 and [units.md](units.md) gave it none, so §6 had the watches as "smudges at best" and the writ ordered a ping that returned nothing new. The documents and the writ moved, and no number did. `missionBaffle.test.ts` holds who is named and for how long, that a ping from six places on the road names nobody else while both stations stand, and whom it names once the northern one is gone |
 | The yard's sound as the yard's own, and the stations as places on the way | **Built** (#2567, #2568) — `sound` on the yard's marker, and a `viaMarkerId` on the plant row and each of its readings but the last leg's |
 | The escort hold, with guns outside it | **Built** (#190 — Sorrowgate's `escortRadiusM`, non-zero here for the first time since the prologue: the barge is deaf freight again, and this corridor prices deafness) |
 | Active sonar as a player ability, with its §5 costs | **Built** — the ping, its self-reveal, its Tier-4 solutions and its tripled fauna aggro are core systems; this mission is merely the first in the campaign that does not lock the button |
